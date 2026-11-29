@@ -1,0 +1,1 @@
+{"at": "2026-11-29T23:39:10.426577+00:00", "command": ["C:\\Program Files\\Git\\bin\\bash.exe", "./gradlew", "--offline", ":web-api:test", "--tests", "com.cryptoautotrader.api.service.BtcGateUnknownEntryTest", "--tests", "com.cryptoautotrader.api.service.BtcRoundSecondKeyCollisionTest"]}

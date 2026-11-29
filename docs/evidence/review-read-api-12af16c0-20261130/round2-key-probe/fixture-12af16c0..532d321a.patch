@@ -1,0 +1,52 @@
+diff --git a/web-api/src/test/java/com/cryptoautotrader/api/service/BtcGateUnknownEntryTest.java b/web-api/src/test/java/com/cryptoautotrader/api/service/BtcGateUnknownEntryTest.java
+index 4a5bf5f26..1af799b06 100644
+--- a/web-api/src/test/java/com/cryptoautotrader/api/service/BtcGateUnknownEntryTest.java
++++ b/web-api/src/test/java/com/cryptoautotrader/api/service/BtcGateUnknownEntryTest.java
+@@ -278,7 +278,7 @@ class BtcGateUnknownEntryTest extends IntegrationTestBase {
+         assertThat(buys("DYNAMIC", d.getId())).isEmpty();
+ 
+         // 대조 — 같은 절차에서 BTC 캔들이 남아 있으면 둘 다 승인된다. 처리된 회차는 늦은 접수를 받지 않으므로 다른 회차(마지막 봉 5초 앞)로.
+-        Instant lastOpen2 = lastOpen.minusSeconds(5);
++        Instant lastOpen2 = com.cryptoautotrader.api.support.TestRoundKeys.claim(lastOpen.minusSeconds(5));
+         List<Candle> cs2 = candles(lastOpen2);
+         for (String c : coins) jdbc.update("DELETE FROM market_data_cache WHERE coin_pair = ? AND timeframe = 'H1'", c);
+         insertCache("KRW-CRO", cs2);
+diff --git a/web-api/src/test/java/com/cryptoautotrader/api/service/BtcRoundSecondKeyCollisionTest.java b/web-api/src/test/java/com/cryptoautotrader/api/service/BtcRoundSecondKeyCollisionTest.java
+new file mode 100644
+index 000000000..fa373f7c8
+--- /dev/null
++++ b/web-api/src/test/java/com/cryptoautotrader/api/service/BtcRoundSecondKeyCollisionTest.java
+@@ -0,0 +1,33 @@
++package com.cryptoautotrader.api.service;
++
++import com.cryptoautotrader.api.support.TestRoundKeys;
++import org.junit.jupiter.api.Test;
++import java.time.Clock;
++import java.time.Instant;
++import java.time.ZoneOffset;
++import static org.assertj.core.api.Assertions.assertThat;
++import static org.mockito.Mockito.mock;
++
++/** Reproduce the second, unregistered key colliding with another test's closed round. */
++class BtcRoundSecondKeyCollisionTest {
++    @Test
++    void secondRoundMustAlsoClaimAUniqueKey() {
++        Instant first = Instant.parse("2030-01-01T00:00:00Z");
++        Instant occupied = TestRoundKeys.claim(first.minusSeconds(5));
++        EntryClock clock = new EntryClock();
++        clock.setForTest(Clock.fixed(first.plusSeconds(64 * 60), ZoneOffset.UTC));
++        EntryPriorityRounds rounds = new EntryPriorityRounds(mock(CapitalPoolLimits.class), clock);
++        var prior = new EntryPriorityRounds.RoundKey("H1", occupied);
++        assertThat(rounds.submit(new EntryPriorityRounds.Candidate("LIVE", 1L, "KRW-CRO", prior, () -> null), clock.now())).isNull();
++        assertThat(rounds.processDue(EntryPriorityRounds.deadline(prior))).hasSize(1);
++        Instant firstClaimed = TestRoundKeys.claim(first);
++        var oldSecond = new EntryPriorityRounds.RoundKey("H1", firstClaimed.minusSeconds(5));
++        assertThat(oldSecond).isEqualTo(prior);
++        assertThat(rounds.submit(new EntryPriorityRounds.Candidate("LIVE", 2L, "KRW-CRO", oldSecond, () -> null), clock.now())).isNotNull();
++        assertThat(rounds.processDue(EntryPriorityRounds.deadline(oldSecond))).isEmpty();
++        var fixedSecond = new EntryPriorityRounds.RoundKey("H1", TestRoundKeys.claim(firstClaimed.minusSeconds(5)));
++        assertThat(fixedSecond).isNotEqualTo(prior);
++        assertThat(rounds.submit(new EntryPriorityRounds.Candidate("LIVE", 3L, "KRW-CRO", fixedSecond, () -> null), clock.now())).isNull();
++        assertThat(rounds.processDue(EntryPriorityRounds.deadline(fixedSecond))).hasSize(1).allSatisfy(x -> assertThat(x.reason()).isNull());
++    }
++}

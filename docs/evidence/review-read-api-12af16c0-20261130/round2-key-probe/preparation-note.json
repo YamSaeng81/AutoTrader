@@ -1,0 +1,1 @@
+{"first_preparation": "Git ownership guard refused read; script was not created and attempted launch did not run tests. Fixed with per-command safe.directory; no global settings changed."}

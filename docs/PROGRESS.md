@@ -1,5 +1,7 @@
 # 최근 작업 이력
 
+**11-30 통합FE수용/최종검증 후속:** 44ab73de 근거21/21·backend12af동일확인.첫전체회귀1실패로jar미실행; BTC둘째회차키의구조적충돌직접재현·시험보완532d321a 4/4 후전체r2실행중.제품변경/운영반영0. [검토·다음 순서](evidence/review-frontend-44ab73de-20261130/README.md)
+
 **11-30 FE 읽기 API 통합 후보 제출(운영0):** 12af16c0 위 FE03 3커밋 원문 이식(patch-id 3/3)+`44ab73de`(frontend만, backend 차이0). LIVE·DYNAMIC 공용 OrderView 주문 표(실패 원문 비공개·식별값 꼬리·정산 확정 표시 없음·정정·부분 체결)·DYNAMIC 주문 탭(범위/쪽/정렬 검사)·설정 탭 시험 누적 한도(prior 포함·비회원 REJECT 차단·blocking 우선). 통합 11/13→시험 기대 URL 수정 2/2, 최종 상세+목록+통합 55/55, build 성공, GET501건 전부 MSW·쓰기0. backend 회귀/jar 미실행(Codex). [근거](evidence/frontend-readapi-12af16c0-20261130/README.md)
 
 **11-30 총괄 검토·아침 회수:** 읽기API12af16c0 소스/근거13항목 일치·개발범위수용,격리LF 전체회귀진행·운영반영0.야간DYNAMIC94 무매수완료/gatePASS/현금일치·아침비용9,954.18210375원,REAL실행0.22시N03은⚪구간로그미확보 유지. [근거·프런트통합 지시](evidence/review-read-api-12af16c0-20261130/README.md)

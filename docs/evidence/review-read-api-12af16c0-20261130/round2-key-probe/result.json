@@ -1,0 +1,20 @@
+{
+  "rc": 0,
+  "at": "2026-11-29T23:39:34.147708+00:00",
+  "suites": [
+    {
+      "name": "BTC \uae09\ub77d \uad00\ubb38 \ud310\uc815 \ubd88\uac00 \u2014 \uce94\ub4e4\uc774 \uc5c6\uac70\ub098 \ub0a1\uc73c\uba74 LIVE\u00b7DYNAMIC \uc758 \ud3c9\uac00\u00b7\uc2b9\uc778 \uc2dc\uc810 \ub9e4\uc218\ub97c \ub9c9\uace0, \ucd5c\uc2e0\uc774\uba74 \ub098\uac04\ub2e4",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.cryptoautotrader.api.service.BtcRoundSecondKeyCollisionTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    }
+  ]
+}
