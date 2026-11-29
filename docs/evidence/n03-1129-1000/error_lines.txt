@@ -1,0 +1,5 @@
+backend-1  | 15:00:51.532 [scheduler-4] ERROR c.c.api.service.LiveTradingService - [§9] REST ticker fallback 실패: request timed out
+backend-1  | 15:01:05.586 [scheduler-5] ERROR c.c.api.llm.provider.ClaudeProvider - [ClaudeProvider] 요청 실패
+backend-1  | 15:01:05.647 [scheduler-4] ERROR c.c.exchange.upbit.UpbitOrderClient - 계좌 조회 실패: null
+backend-1  | 15:01:29.818 [HttpClient-24-Worker-2] ERROR c.c.e.upbit.UpbitWebSocketClient - Upbit WebSocket 오류: Connection reset
+backend-1  | 16:15:27.816 [telegram-1] ERROR c.c.a.s.TelegramNotificationService - [Telegram] 메시지 전송 중 오류(응답 미수신): Connection reset

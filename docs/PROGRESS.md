@@ -4,6 +4,8 @@
 
 ## 최신 제출과 수용을 구분한다
 
+**11-29 ETH 실제 진행:** 입력0/격리 로더 실패 시도는 신규 생성0으로 보존. 별도 정상 수집기 초기 시작17경계 확인 뒤 LIVE#214 실제 시작·14:35 RUNNING/HOLD/BUY0. 누적9,954.18210375원/5만원. 정기 보고2회 회수·10:00 미분류 시세 통신2건,14:32 현재 ETH WS/REST 정상·정확한 복구 시각 미확인. [진행](evidence/eth-strategy-coldstart-20261129/STARTED.md) · [통신](evidence/connectivity-recovery-20261129/README.md)
+
 **11-29 v1.264 야간 결과 회수:**13:56~13:57 실제 읽기,03:16 서버 COMPLETE 확인.4전략#210~213 각최대2h·신호HOLD/보유없는SELL·추가BUY0·모두정지/게이트PASS/현금불변。현재BTC/잠금/미결/보유0·프로세스종료·기존SID203/66세션/기동불변。누적원가9,954.18210375원/5만원。앱 실체결/전략수익성 미검증, 추가주문/배포0。[결과](evidence/strategy-night-result-20261129/README.md)
 
 **11-28 v1.262~263:** 누적 매수+수수료5만원 사용자 확정. 첫 비활성거절·신규0 보존, 활성 선검사39/39→허용4전략 실제HOLD3/SELL1·BUY0·정지/게이트/잔량/현금 대조 완료. 고정4전략 야간 각최대2h/단일진입 실행안21/21,19:14 실제시작→19:15 프로세스/heartbeat·LIVE#210 RUNNING 확인. 누적확정9,954.18210375원, 새제품/빌드/전역 변경0. [짧은 결과](evidence/strategy-live-suite-r2-20261128/RESULT.md) · [진행](evidence/strategy-live-night-20261128/STARTED.md)

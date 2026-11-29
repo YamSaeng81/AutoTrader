@@ -1,5 +1,7 @@
 # 제한 실거래 시작 준비 — 확인 목록
 
+**11-29 14:35:** ETH4전략 운영 시험 진행·LIVE#214 HOLD/추가BUY0. 앱 전략 실체결·자연청산/수익성·최종S 미확정.10:00 보고의 시세 통신 빨강2건 보존,14:32 ETH WS/REST 현재 정상 확인. [현재 실행](evidence/eth-strategy-coldstart-20261129/STARTED.md). 다음주는 고정1 시작 조건부터 판정하며 DYNAMIC을 자동으로 병행하지 않는다.
+
 2026-11-28 갱신。backend 배포·기동은 [v1.254 인수](evidence/d81b-u2u4-20261128/README.md)、시작 조건은 [v1.218 일정·시작조건](evidence/dec-launch-order-20261123/README.md)을 따른다. 12월1일 기존SID203 고정 LIVE 우선, DYNAMIC은 병행 조건을 닫아 별도 판정한다. 총예산100,000원·12월 최대손실40,000원 결정과 후속 FD/FE 목록 등록은 자금 이동/배정·생성·시작 승인이 아니다.
 
 **현재는 SID 203 CREATED 유지, 최종 S 미확정이다.** 운영 상태와 후보는 [현재 계획](LIMITED_LIVE_TEST_PLAN.md), 명령 원문은 [F 실행 절차](LIMITED_LIVE_TEST_RUNBOOK.md)에서만 관리한다.
