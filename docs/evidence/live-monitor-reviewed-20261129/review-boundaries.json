@@ -1,0 +1,54 @@
+{
+  "results": [
+    {
+      "name": "heartbeat_record_failure_propagates",
+      "pass": true
+    },
+    {
+      "name": "watchdog_missing_first_heartbeat_stops",
+      "pass": true
+    },
+    {
+      "name": "watchdog_hard_limit_stops",
+      "pass": true
+    },
+    {
+      "name": "gate_rc_0_stderr_0",
+      "pass": true
+    },
+    {
+      "name": "gate_rc_1_stderr_0",
+      "pass": true
+    },
+    {
+      "name": "gate_rc_0_stderr_3",
+      "pass": true
+    },
+    {
+      "name": "explicit_closed_abort_handoff",
+      "pass": true
+    },
+    {
+      "name": "wrong_error_hash_rejected",
+      "pass": true
+    },
+    {
+      "name": "foreign_running_rejected",
+      "pass": true
+    },
+    {
+      "name": "new_buy_cost_mismatch_rejected",
+      "pass": true
+    },
+    {
+      "name": "unconfirmed_creation_rejected",
+      "pass": true
+    },
+    {
+      "name": "dynamic_start_config_rejected",
+      "pass": true
+    }
+  ],
+  "passed": 12,
+  "network_calls": 0
+}

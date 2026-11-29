@@ -1,5 +1,7 @@
 # 현재 인계
 
+**11-29 18:17 정정:** ETH는#214 무거래 gatePASS 뒤 다음 사전 검사에서 중단, 전체완료 아님·실행 프로세스0/실노출0. 추가생성#215/#94와 옛SID203 단독 전제 충돌 확인. Claude감시기 검토 후 총괄 별도 LIVE전용 사본/새 실패종료 인계12경계 통과. 운영 시작 전이며 동적은 제품누적한도 전 보류. [검토·새출처](evidence/review-monitor-2dc83e33-20261129/README.md)
+
 **11-29 Codex 인계(감시·종료 실행안):** `evidence/live-dynamic-monitor-20261129`의 원문·SHA256SUMS를 대조한 뒤 [RUNBOOK](evidence/live-dynamic-monitor-20261129/RUNBOOK.md) 순서로 진행한다. 선행 조건은 ETH 순차 시험 final COMPLETE다. 그 뒤 run-config 작성 → dry-run → `launch.py --send` 1회. 세션 재생성·재전송 금지. BLOCKED 표지가 있으면 새 회차를 시작하지 않는다. Claude 쪽 운영 호출은 0회다.
 
 **운영 단계 결정(11-29):** 사용자 요청으로 지금부터 소액 실전매매 검증으로 관리. 날짜 대기 없이 가능한 작업 진행, 기존5만원 누적 매수원가 한도 유지.14:49 ETH#214 RUNNING/BUY0, 추가#215/#94 CREATED. 신규 동적 실행 전 단일 비용·유한 감시/정지/잔량 계약 연결. [정책/순서](evidence/extra-live-dynamic-20261129/OPERATING_POLICY.md)

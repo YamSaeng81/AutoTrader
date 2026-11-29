@@ -1,5 +1,7 @@
 # 12월 제한 실거래 시험 — 현재 계획
 
+**11-29 18:17 실제 확인/총괄 검토:** ETH#214 무거래 정상 종료·gate PASS, 다음 사례는 추가 CREATED#215/#94와 옛 단독 전제 충돌로 POST 전 중단. 전체 COMPLETE 아님·프로세스/미결/보유/정리0. Claude2dc83e33 원문19/19 확인, 총괄 새 사본에서 감시 기록·최초heartbeat·게이트rc 보완12경계 통과. `CLOSED_ABORTED_NO_EXPOSURE` 비용 인계 뒤 LIVE#215만 시작 준비, DYNAMIC#94는 내부 누적 한도 보호 전 시작 보류. [검토/Claude 후속 지시](evidence/review-monitor-2dc83e33-20261129/README.md)
+
 **11-29 감시·종료 실행안 제출(Claude, 운영0):** #215·#94용 단일 누적 비용 집계(외부 선행+DB의 REAL 매수 전체, 미확정은 5,600 최악값), ETH 인계 확인 전 시작 거절, DYNAMIC 반복 매수 감시·종료·다중코인 잔량/현금 대조, LIVE#215는 v4 게이트 동일 사본으로 연결, 결과표. 합성100/100·격리PG(V96)25/25. 앱 밖 정지만으로는 감시 공백·재기동·정지 실패 때 한도를 보장하지 못함 → 예약 잠금 안 누적 한도 제품 변경 제안(미구현). 실행은 ETH final 뒤 Codex 1회. [원문·한계](evidence/live-dynamic-monitor-20261129/README.md) · [절차](evidence/live-dynamic-monitor-20261129/RUNBOOK.md)
 
 **11-29 사용자 결정:** 지금부터 소액 실전매매 검증 단계로 운용. 누적 매수+수수료5만원 유지·매도대금 재사용 한도 복원 없음. ETH#214 실제RUNNING/추가BUY0(14:49확인), 추가#215/#94는CREATED. 단일 비용 집계를 유지하며 동적 반복진입/종료 감시 연결 후 순차 시작. [운용 기준과 다음 순서](evidence/extra-live-dynamic-20261129/OPERATING_POLICY.md)

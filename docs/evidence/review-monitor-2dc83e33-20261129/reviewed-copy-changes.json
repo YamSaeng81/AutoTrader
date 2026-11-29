@@ -1,0 +1,42 @@
+{
+  "ledger.py": {
+    "old": "e0a07b3bb55275cefc472cdc37ac3276b7e7a3b55276a9191ddc7f68e30dd1e1",
+    "new": "e0a07b3bb55275cefc472cdc37ac3276b7e7a3b55276a9191ddc7f68e30dd1e1"
+  },
+  "monitor.py": {
+    "old": "90a842caee2c6127e943e4a893e8b13806a909623ce8a2e894f0ba766c3215ed",
+    "new": "c0d03123e8a171c7ba4c4f4bcf38feb483a028fe5a28fe2d4b131cd3d1bf41f5"
+  },
+  "runner.py": {
+    "old": "d8b3441b77c4ac7dd17ab90e0cc262fdb7d82fc7e786f3d3f9b305b5dee3cf22",
+    "new": "91e11f3c89ea8c8067aee44db65b769549578edc662b912bfc3a754e8ad368f9"
+  },
+  "safe_api.py": {
+    "old": "a31ca84e6c75837b88abdb5fb0afaa35f81f851dd439782ea7aa07ca23849366",
+    "new": "a31ca84e6c75837b88abdb5fb0afaa35f81f851dd439782ea7aa07ca23849366"
+  },
+  "gate-dynamic.sql": {
+    "old": "8b0c7f98ac3c5d0bae974d2bfe56d7fce45344a32cb4ce8d5f96cc04636d6785",
+    "new": "8b0c7f98ac3c5d0bae974d2bfe56d7fce45344a32cb4ce8d5f96cc04636d6785"
+  },
+  "dyn_gate_check.py": {
+    "old": "6498fe8ef87cc1b39a1a87682ccf82894938bdf16c7a569534a97d30e8978d89",
+    "new": "6498fe8ef87cc1b39a1a87682ccf82894938bdf16c7a569534a97d30e8978d89"
+  },
+  "gate_check.py": {
+    "old": "feaef6a8d1377d3ced1333bac4958df7504e4d2b5df4341550fa79b2f9b0c9f6",
+    "new": "feaef6a8d1377d3ced1333bac4958df7504e4d2b5df4341550fa79b2f9b0c9f6"
+  },
+  "recovery-gate-v4.sql": {
+    "old": "ecc0faa38176c7de290a51240c3320f984263cea41c6e3c630323f5f05d0528a",
+    "new": "ecc0faa38176c7de290a51240c3320f984263cea41c6e3c630323f5f05d0528a"
+  },
+  "launch.py": {
+    "old": "40be7aaa4175e88080aad8971c31e93c845c3516eb8b1fe6b8db795a3267171e",
+    "new": "40be7aaa4175e88080aad8971c31e93c845c3516eb8b1fe6b8db795a3267171e"
+  },
+  "read_status.py": {
+    "old": "b69420acb7a793db57443e6c39cb81af68eff201476c4502e97b59dbeacd5561",
+    "new": "b69420acb7a793db57443e6c39cb81af68eff201476c4502e97b59dbeacd5561"
+  }
+}

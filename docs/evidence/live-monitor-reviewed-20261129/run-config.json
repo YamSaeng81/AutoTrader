@@ -1,0 +1,16 @@
+{
+  "batch_name": "live-dynamic-20261129-r1",
+  "cases": [
+    {
+      "kind": "LIVE",
+      "sid": 215,
+      "observe_seconds": 10800,
+      "no_decision_grace_seconds": 480,
+      "session_budget": "5600"
+    }
+  ],
+  "not_after_epoch": 1795951157.112172,
+  "backend_started_at": "2026-11-28T03:10:38.948790758Z",
+  "allow_emergency_escalation": false,
+  "closed_predecessor_error_sha256": "277129ef66a3e9da93913d60f3714b8ff9bd982762d4ba6f55072f0b110be341"
+}
