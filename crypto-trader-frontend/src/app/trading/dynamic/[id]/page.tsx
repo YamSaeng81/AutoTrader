@@ -16,7 +16,7 @@ import type { StrategyLogEntry, PageResponse } from '@/lib/types';
 import { useStartDynamicSession, useStopDynamicSession, useEmergencyStopDynamicSession } from '@/hooks';
 import { num, numOrNull, str, coinLabel, fmtPctValue, fmtMinutes, toDate } from '@/lib/sessionDetail/format';
 import { strict, isArr, isPage, hasIdStatus, useDetailQuery, useNow, dataOf, isFresh } from '@/lib/sessionDetail/query';
-import { sessionStatusView, fundModeView, positionGroup, positionStatusView, closedTradeKind, ratioToPct, type BadgeTone } from '@/lib/sessionDetail/model';
+import { sessionStatusView, fundModeView, positionGroup, positionStatusView, closedTradeKind, ratioToPct, scanStateView, parseWatchlist } from '@/lib/sessionDetail/model';
 import {
   Badge, Val, Time, Unknown, Panel, Metric, MetricRow, KV, Notice, QueryState, WithData, Tabs, TabPanel,
   DataTable, HeaderFacts, RefreshState, ControlButton, type Col,
@@ -32,23 +32,6 @@ const EXIT_REASON: Record<string, string> = {
   STRATEGY_SIGNAL: '전략신호', BLACK_SWAN: '급락가드', FORCED_STOP: '강제정지', ENTRY_REJECTED: '예약 거절', UNKNOWN: '미분류',
 };
 const exitLabel = (r: unknown) => (typeof r === 'string' ? EXIT_REASON[r] ?? r : null);
-
-function scanStateView(raw: unknown, running: boolean): { label: string; tone: BadgeTone } {
-  if (raw === 'SCANNING') return { label: '스캔 단계', tone: 'info' };
-  if (raw === 'POSITION_MONITORING') return { label: '보유 감시 단계', tone: 'warn' };
-  if (raw == null && !running) return { label: '단계 없음(미운영)', tone: 'neutral' };
-  return { label: `단계 불명${str(raw) ? `: ${raw}` : ''}`, tone: 'warn' };
-}
-
-type Watch = { state: 'ok'; coins: string[] } | { state: 'missing' } | { state: 'invalid' };
-function parseWatchlist(raw: unknown): Watch {
-  if (raw == null || raw === '') return { state: 'missing' };
-  if (typeof raw !== 'string') return { state: 'invalid' };
-  try {
-    const v: unknown = JSON.parse(raw);
-    return Array.isArray(v) && v.every(x => typeof x === 'string') ? { state: 'ok', coins: v as string[] } : { state: 'invalid' };
-  } catch { return { state: 'invalid' }; }
-}
 
 export default function DynamicSessionDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
