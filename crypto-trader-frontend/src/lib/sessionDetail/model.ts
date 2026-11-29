@@ -1,0 +1,95 @@
+/**
+ * 세션 상세의 상태 어휘 — LIVE·DYNAMIC 공용. 알려지지 않은 값은 정상값으로 접지 않고 '불명' 으로 남긴다.
+ */
+import { num, str, type Num } from './format';
+
+export type BadgeTone = 'neutral' | 'info' | 'ok' | 'warn' | 'danger';
+
+export function sessionStatusView(raw: unknown): { label: string; tone: BadgeTone; known: boolean } {
+  switch (raw) {
+    case 'CREATED': return { label: '대기(생성됨)', tone: 'neutral', known: true };
+    case 'RUNNING': return { label: '운영 중', tone: 'ok', known: true };
+    case 'STOPPED': return { label: '정지', tone: 'neutral', known: true };
+    case 'EMERGENCY_STOPPED': return { label: '비상 정지', tone: 'danger', known: true };
+    default: return { label: `상태 불명${str(raw) ? `: ${raw}` : ''}`, tone: 'warn', known: false };
+  }
+}
+
+/** 자금 모드 — 세션 유형(LIVE/DYNAMIC)과 별개. 값이 없으면 REAL 로 채우지 않는다. */
+export function fundModeView(raw: unknown): { label: string; tone: BadgeTone; mode: 'REAL' | 'PAPER' | null } {
+  if (raw === 'REAL') return { label: 'REAL 실자금', tone: 'danger', mode: 'REAL' };
+  if (raw === 'PAPER') return { label: 'PAPER 모의', tone: 'info', mode: 'PAPER' };
+  return { label: '자금 모드 미확인', tone: 'warn', mode: null };
+}
+
+export type PosGroup = 'current' | 'closed' | 'unknown';
+
+/** OPEN/CLOSING → 현재 보유, CLOSED → 이력(양수 size 는 과거 수량), 그 외 → 불명. */
+export function positionGroup(status: unknown): PosGroup {
+  if (status === 'OPEN' || status === 'CLOSING') return 'current';
+  if (status === 'CLOSED') return 'closed';
+  return 'unknown';
+}
+
+export function positionStatusView(status: unknown, size: Num): { label: string; tone: BadgeTone } {
+  if (status === 'OPEN') return { label: '보유 중', tone: 'info' };
+  if (status === 'CLOSING') return { label: '청산 진행 중', tone: 'warn' };
+  if (status === 'CLOSED') {
+    if (size.ok && size.v === 0) return { label: '미체결 정리', tone: 'neutral' };
+    return { label: '청산됨', tone: 'neutral' };
+  }
+  return { label: `불명${str(status) ? `: ${status}` : ''}`, tone: 'warn' };
+}
+
+const ORDER_STATE: Record<string, { label: string; tone: BadgeTone; open: boolean }> = {
+  PENDING: { label: '접수 대기', tone: 'warn', open: true },
+  SUBMITTED: { label: '거래소 제출', tone: 'warn', open: true },
+  PARTIAL_FILLED: { label: '부분 체결', tone: 'warn', open: true },
+  FILLED: { label: '체결', tone: 'ok', open: false },
+  CANCELLED: { label: '취소', tone: 'neutral', open: false },
+  FAILED: { label: '실패', tone: 'danger', open: false },
+  UNKNOWN: { label: '상태 미확정', tone: 'danger', open: true },
+};
+
+/** 주문 상태. 모르는 상태는 '미결로 간주' — 끝난 주문으로 접지 않는다. */
+export function orderStateView(raw: unknown): { label: string; tone: BadgeTone; open: boolean } {
+  if (typeof raw === 'string' && ORDER_STATE[raw]) return ORDER_STATE[raw];
+  return { label: `불명${str(raw) ? `: ${raw}` : ''}`, tone: 'danger', open: true };
+}
+
+/**
+ * 판단 로그 한 건의 '실행 결과' — 신호와 주문 승인·체결은 다르다.
+ * wasExecuted 는 "주문을 냈는가" 이지 체결 확정이 아니다.
+ */
+export function decisionView(log: { signal?: unknown; wasExecuted?: unknown; blockedReason?: unknown }): { label: string; tone: BadgeTone } {
+  const sig = log.signal;
+  if (sig === 'HOLD') return { label: '관망(HOLD) — 주문 대상 아님', tone: 'neutral' };
+  if (sig !== 'BUY' && sig !== 'SELL') return { label: `신호 불명${str(sig) ? `: ${sig}` : ''}`, tone: 'warn' };
+  if (log.wasExecuted === true) return { label: '주문 진행(체결은 주문 탭 확인)', tone: 'ok' };
+  if (log.wasExecuted === false) {
+    const why = str(log.blockedReason);
+    return why ? { label: `차단: ${why}`, tone: 'warn' } : { label: '미실행 — 사유 기록 없음', tone: 'warn' };
+  }
+  return { label: '실행 여부 미기록', tone: 'warn' };
+}
+
+export function signalTone(sig: unknown): BadgeTone {
+  return sig === 'BUY' ? 'ok' : sig === 'SELL' ? 'danger' : sig === 'HOLD' ? 'neutral' : 'warn';
+}
+
+/** 숫자 원값 합계 — 누락/오류 건수는 따로 센다(0 으로 합치지 않는다). */
+export function sumNums(values: unknown[]): { sum: number; okCount: number; badCount: number } {
+  let sum = 0, okCount = 0, badCount = 0;
+  for (const raw of values) {
+    const n = num(raw);
+    if (n.ok) { sum += n.v; okCount++; } else badCount++;
+  }
+  return { sum, okCount, badCount };
+}
+
+/** 비율 원값(0.8 또는 80) → % 숫자. 0~1 은 비율로, 1 초과는 이미 % 로 본다(backend normalizeRatio 와 같은 규칙). */
+export function ratioToPct(raw: unknown): Num {
+  const n = num(raw);
+  if (!n.ok) return n;
+  return { ok: true, v: n.v <= 1 ? n.v * 100 : n.v, raw };
+}
