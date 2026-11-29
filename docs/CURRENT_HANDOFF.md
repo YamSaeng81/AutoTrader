@@ -2,6 +2,8 @@
 
 **11-29 야간 추가 지시:** DYNAMIC94 기존 유한 실전 관측 유지(20:21 BUY0·누적9,954.18210375원). 별도 읽기 회수 배치 준비: 22시 보고/시험 종료 즉시 보존/11-30 07:55 비용 스냅숏. 등록 성공 여부는 launch-result로 확인. Claude는 F1~F3→목록 개선→읽기API설계 순서로 로컬 후보. [야간 실행·전달 문서](evidence/overnight-20261129/README.md)
 
+**20:26 서버 등록 확인:** overnight-evidence-20261129-r1 PID1477256·state/첫 스냅숏 확인·SSH rc0/stderr0. DYNAMIC94 계속 RUNNING·누적불변. 추가 배치는 읽기/보존 전용,07:55 스냅숏 후 종료·재부팅복원없음. 다음 접속에 같은 폴더 read_result.py로 즉시 회수한다. Claude 지시는 CLAUDE_ORDER.md 전달 필요.
+
 **11-29 20:13 총괄 FE 검토:** eaec4494 구성 방향 수용·운영 반영 보류. 실제 시험 세션 GET 4경로 형식 확인. 손익 정의·오래된 자료의 확정0·수량0의 무거래 단정 보완 지시. DYNAMIC94 RUNNING/BUY0·누적9,954.18210375원. [검토와 후속 지시](evidence/review-frontend-eaec4494-20261129/README.md)
 
 **11-29 프런트엔드 1차 제출:** 후보 `eaec4494`(가지 candidate/frontend-session-stage1-7afb5df5, 사본 D:/tmp/fe-stage1-7afb5df5) — LIVE·DYNAMIC 상세만, 운영 반영0. Codex 검토 대상: 화면·필드표·추가 API 요청표. [근거](evidence/frontend-stage1-20261129/README.md)

@@ -13,6 +13,10 @@
 
 ## 검증과 기록
 
+**실제 등록 완료:** 11-29 20:26:16 KST PID1477256·프로세스 생존·state.json·초기 비용 스냅숏을 확인했다. 서버 원문 SHA256 `1c19d38a03bcf5b33b5be8c0585880bd1015d22c9a4bedbea2d05ef0262bad42`, 고정 원문 커밋 ce4fc2fe. 초기 스냅숏 DYNAMIC94 RUNNING/누적9,954.18210375원/미확정0/차단0. SSH rc0·stderr0바이트. 이는 22시 보고/종료/아침 단계가 완료됐다는 뜻은 아니다.
+
+다음 접속 때 `python -B -X utf8 docs/evidence/overnight-20261129/read_result.py`로 메타데이터와 시험 결과를 회수한다. 보고 원문은 서버에 보존하며 기존 N03 읽기 절차로 따로 회수·판정한다. 마지막 조회의 final이 없으면 완료로 쓰지 않는다.
+
 로컬 직접 8경계 확인: 보고 원문 바이트 보존, 보고 없음/빈 파일 거절, 오류 우선, 종료 파일 없음/미완료 보존, 덮어쓰기 거절, 고정 UTC→KST 일정. unittest8/8 성공. 최초 PowerShell 파이프는 unittest의 정상 stderr를 NativeCommandError로 감쌌다(`test-result.txt` 보존). 명시 subprocess 포착 결과의 실제 종료0은 `test-confirmed.json`이다. 제품 회귀/PG/브라우저/build는 반복하지 않았다.
 
 서버 등록과 실제 PID/첫 스냅숏 확인 결과는 `launch-result.json`, 전송 상태는 `launch-transport.json`에 기록한다. 이 파일이 없거나 rc비0이면 등록 확인 완료로 읽지 않는다. 서버 작업 폴더가 있으면 실행기는 재시도하지 않는다.
