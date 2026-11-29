@@ -115,3 +115,31 @@ export function ratioToPct(raw: unknown): Num {
   if (!n.ok) return n;
   return { ok: true, v: n.v <= 1 ? n.v * 100 : n.v, raw };
 }
+
+/** DYNAMIC 세션 단계(scanState) — 상세·목록 공용. 운영 중이 아니면 단계 없음, 모르는 값은 불명. */
+export function scanStateView(raw: unknown, running: boolean): { label: string; tone: BadgeTone } {
+  if (raw === 'SCANNING') return { label: '스캔 단계', tone: 'info' };
+  if (raw === 'POSITION_MONITORING') return { label: '보유 감시 단계', tone: 'warn' };
+  if (raw == null && !running) return { label: '단계 없음(미운영)', tone: 'neutral' };
+  return { label: `단계 불명${str(raw) ? `: ${raw}` : ''}`, tone: 'warn' };
+}
+
+/** 감시목록 원문(watchlistJson) — null 은 미수신(0종목과 다름), 형식 오류는 해석하지 않는다. */
+export type Watch = { state: 'ok'; coins: string[] } | { state: 'missing' } | { state: 'invalid' };
+export function parseWatchlist(raw: unknown): Watch {
+  if (raw == null || raw === '') return { state: 'missing' };
+  if (typeof raw !== 'string') return { state: 'invalid' };
+  try {
+    const v: unknown = JSON.parse(raw);
+    return Array.isArray(v) && v.every(x => typeof x === 'string') ? { state: 'ok', coins: v as string[] } : { state: 'invalid' };
+  } catch { return { state: 'invalid' }; }
+}
+
+/** 세션 상태 묶음 — 목록 필터용. 알려지지 않은 상태는 'unknown' 으로 따로 둔다(정지·운영으로 접지 않음). */
+export type StatusGroup = 'running' | 'created' | 'stopped' | 'unknown';
+export function statusGroup(raw: unknown): StatusGroup {
+  if (raw === 'RUNNING') return 'running';
+  if (raw === 'CREATED') return 'created';
+  if (raw === 'STOPPED' || raw === 'EMERGENCY_STOPPED') return 'stopped';
+  return 'unknown';
+}

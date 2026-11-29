@@ -10,16 +10,16 @@
 import { http, HttpResponse } from 'msw';
 
 const T0 = Date.parse('2026-11-29T00:00:00Z');
-const iso = (minAgo: number) => new Date(T0 - minAgo * 60_000).toISOString();
-const ok = (data: unknown) => HttpResponse.json({ success: true, data, error: null });
+export const iso = (minAgo: number) => new Date(T0 - minAgo * 60_000).toISOString();
+export const ok = (data: unknown) => HttpResponse.json({ success: true, data, error: null });
 // 원문 메시지에 SQL·내부 경로를 일부러 넣는다 — 화면이 이를 노출하지 않아야 한다.
 const LEAK = 'ERROR: relation "position" does not exist; SELECT * FROM position WHERE api_token=SECRET-e2e';
-const fail = (code: string, status = 200) => HttpResponse.json({ success: false, data: null, error: { code, message: LEAK } }, { status });
+export const fail = (code: string, status = 200) => HttpResponse.json({ success: false, data: null, error: { code, message: LEAK } }, { status });
 const page = (content: unknown[]) => ({ content, totalElements: content.length, totalPages: 1, number: 0 });
 
 // ── LIVE ──────────────────────────────────────────────────────────────────────
 
-const liveBase = (id: number, over: Record<string, unknown> = {}) => ({
+export const liveBase = (id: number, over: Record<string, unknown> = {}) => ({
   id, sessionType: 'REAL', strategyType: 'DAILY_SMA20', coinPair: 'KRW-BTC', timeframe: 'H1',
   initialCapital: 20000, availableKrw: 20000, totalAssetKrw: 20000, status: 'RUNNING',
   strategyParams: { lookback: 20 }, investRatio: 0.8, maxInvestment: 16000, stopLossPct: 3, maxHoldHours: null,
@@ -170,7 +170,7 @@ const LIVE: Record<number, LiveScenario> = {
 
 // ── DYNAMIC ──────────────────────────────────────────────────────────────────
 
-const dynBase = (id: number, over: Record<string, unknown> = {}) => ({
+export const dynBase = (id: number, over: Record<string, unknown> = {}) => ({
   id, strategyType: 'MTF_BTC', timeframe: 'H1', status: 'RUNNING', tradingMode: 'REAL', scanState: 'SCANNING',
   currentCoinPair: null, initialCapital: 20000, availableKrw: 20000, totalAssetKrw: 20000, returnPct: 0,
   investRatio: 0.8, stopLossPct: 3, maxCandidateSize: 30, targetWatchSize: 5, minAtrPct: 1.5, maxSpreadPct: 0.3,

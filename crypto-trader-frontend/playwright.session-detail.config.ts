@@ -2,7 +2,7 @@ import { defineConfig } from '@playwright/test';
 import { AUTH_PASSWORD, AUTH_SECRET, STORAGE_STATE } from './e2e/auth-fixtures';
 
 /**
- * FE03 1차 — LIVE·DYNAMIC 세션 상세 화면 확인 전용 설정.
+ * FE03 — LIVE·DYNAMIC 세션 상세·목록 화면 확인 전용 설정.
  *
  * - 독립 포트 3100, 기존 3000/3210 서버를 재사용하지 않는다(reuseExistingServer=false).
  * - MSW 목 모드(NEXT_PUBLIC_USE_MOCK=true)로 합성 시나리오(src/mocks/sessionDetailScenarios.ts)를 쓴다.
@@ -13,7 +13,7 @@ const PORT = 3100;
 
 export default defineConfig({
   testDir: './e2e',
-  testMatch: 'session-detail.spec.ts',
+  testMatch: /session-(detail|list)\.spec\.ts$/,
   globalSetup: './e2e/global-setup.ts',
   retries: 0,
   workers: 1,
