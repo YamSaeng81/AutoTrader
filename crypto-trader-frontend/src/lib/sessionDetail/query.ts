@@ -112,5 +112,11 @@ export function useDetailQuery<T>(opts: {
   return { state: 'loading' };
 }
 
+/**
+ * 신선한 정상 자료인가 — 성공 자료가 있고 갱신 실패·지연 표시가 없을 때만 true.
+ * 🔴 오래된 자료(마지막 성공 뒤 갱신 실패)는 '마지막 확인 시' 값이지 현재 값이 아니다. 현재 0건·정상을 확정할 때는 이 판정을 쓴다.
+ */
+export const isFresh = <T,>(d: Detail<T>): boolean => d.state === 'ok' && d.stale === null;
+
 /** 성공 자료만 꺼낸다(오래된 자료 포함). 없으면 undefined. */
 export const dataOf = <T,>(d: Detail<T>): T | undefined => (d.state === 'ok' ? d.data : undefined);

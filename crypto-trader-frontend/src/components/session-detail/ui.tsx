@@ -115,8 +115,8 @@ export function Metric({ label, value, sub, note }: { label: string; value: Reac
       <div className="text-xs text-slate-500 dark:text-slate-400">{label}</div>
       <div className="mt-1 truncate text-lg font-semibold text-slate-900 dark:text-slate-50">{value}</div>
       {sub && <div className="mt-0.5 text-xs text-slate-600 dark:text-slate-300">{sub}</div>}
-      {/* 모바일은 정의를 접어 두고 MetricRow 의 '값 정의 보기'로 펼친다 */}
-      {note && <div className="mt-1 hidden text-[11px] leading-snug text-slate-500 group-data-[notes=on]:block sm:block dark:text-slate-500">{note}</div>}
+      {/* 정의·원천 열 이름은 접어 두고 MetricRow 의 '값 정의 보기'로 펼친다(모든 화면 폭) — 값을 먼저 읽게 한다 */}
+      {note && <div className="mt-1 hidden text-[11px] leading-snug text-slate-500 group-data-[notes=on]:block dark:text-slate-500">{note}</div>}
     </div>
   );
 }
@@ -130,7 +130,7 @@ export function MetricRow({ children }: { children: ReactNode }) {
         {children}
       </div>
       <button type="button" aria-expanded={notes} onClick={() => setNotes(v => !v)}
-        className="mt-1 rounded text-xs text-slate-500 underline-offset-2 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-sky-500 sm:hidden">
+        className="mt-1 rounded text-xs text-slate-500 underline-offset-2 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-sky-500">
         {notes ? '값 정의 접기' : '값 정의 보기'}
       </button>
     </div>
