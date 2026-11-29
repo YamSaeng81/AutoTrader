@@ -4,6 +4,8 @@
 
 ## 최신 제출과 수용을 구분한다
 
+**11-29 프런트엔드 병행 지시 준비:** 사용자가 Claude 후속/프런트엔드 착수를 문의해 7afb기점 독립후보의LIVE/DYNAMIC상세2경로·표시진실성/디자인/로컬검증 범위를 고정했다. main과기점frontend8경로차이를확인해PAPER평가/렌더검증되돌림을금지했다. 구현/운영배포완료 아님.19:34 DYNAMIC94 실제RUNNING/매수0·한도정상 확인. [지시](evidence/frontend-stage1-order-20261129/README.md)
+
 **11-29 19:26 총괄 실제반영:** 후보7afb5df5 수용·추가env연결3/3·회귀1,896건실패0/통과1,784/skip112·LFjar1회(변경클래스1추가5). backend19:12:26이미지0368f867/V96/frontend불변·5만원누적보호활성. LIVE215무거래gatePASS정지→DYNAMIC94비용인계/19:23시작·RUNNING/판단있음/BUY0. WS유휴/기존캔들404분리확인, 진행중이며수익성미확정. [결과](evidence/review-trialcap-20261129/RESULT.md) · [실제동적실행](evidence/dynamic-guarded-20261129/STARTED.md)
 
 **11-29 누적 원가 한도 제품 후보(제출, 운영0):** Codex 후속 지시대로 계좌 잠금 안 판정·설정 고정(시험ID/기준시각/외부원가/회원)·미확정 상한·조회 실패 롤백·동시 직렬화를 격리PG로 확인(후보7/7, 기점6/7 실패), 기존 46/46. 수용 전. [근거](evidence/trial-cost-cap-candidate-20261129/README.md)

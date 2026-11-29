@@ -1,0 +1,9 @@
+{
+  "candidate_base": "7afb5df5ef29e3ace6dcff57173422bacab25436",
+  "frontend_tree": "ba34ee0fdb60912664cfb1e8243f77f30aae2020",
+  "prior_operating_0e_frontend_tree": "ba34ee0fdb60912664cfb1e8243f77f30aae2020",
+  "same_frontend_tree": true,
+  "main_diff": "M\tcrypto-trader-frontend/.dockerignore\nD\tcrypto-trader-frontend/e2e/paper-render.spec.ts\nD\tcrypto-trader-frontend/playwright.paper-render.config.ts\nM\tcrypto-trader-frontend/src/app/paper-trading/[sessionId]/page.tsx\nM\tcrypto-trader-frontend/src/app/paper-trading/history/page.tsx\nM\tcrypto-trader-frontend/src/app/paper-trading/page.tsx\nD\tcrypto-trader-frontend/src/lib/paperValuation.ts\nM\tcrypto-trader-frontend/src/lib/types.ts\n",
+  "production_frontend_image_changed": false,
+  "production_calls_for_design": 0
+}
