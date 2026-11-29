@@ -1,0 +1,70 @@
+[
+  {
+    "case": "known_empty_can_start_native_warmup",
+    "pass": true
+  },
+  {
+    "case": "empty_not_relabeled_ready",
+    "pass": true
+  },
+  {
+    "case": "stale_nonempty",
+    "pass": true
+  },
+  {
+    "case": "unknown_count",
+    "pass": true
+  },
+  {
+    "case": "bool_count",
+    "pass": true
+  },
+  {
+    "case": "not_empty_sentinel",
+    "pass": true
+  },
+  {
+    "case": "existing_eth",
+    "pass": true
+  },
+  {
+    "case": "eth_locked",
+    "pass": true
+  },
+  {
+    "case": "cash_locked",
+    "pass": true
+  },
+  {
+    "case": "cash_short",
+    "pass": true
+  },
+  {
+    "case": "wrong_market",
+    "pass": true
+  },
+  {
+    "case": "wrong_currency",
+    "pass": true
+  },
+  {
+    "case": "minimum_larger",
+    "pass": true
+  },
+  {
+    "case": "warmup_waits_beyond_two_minutes",
+    "pass": true
+  },
+  {
+    "case": "warmup_finite_eight_minutes",
+    "pass": true
+  },
+  {
+    "case": "unknown_stops_during_warmup",
+    "pass": true
+  },
+  {
+    "case": "budget_unchanged",
+    "pass": true
+  }
+]

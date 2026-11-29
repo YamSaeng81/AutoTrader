@@ -1,0 +1,25 @@
+{
+  "product": "1b719645",
+  "files": {
+    "web-api/src/main/java/com/cryptoautotrader/api/service/MarketDataSyncService.java": {
+      "sha256": "4ff378a996d620ab9ce4c02aa26c79b2959ec0311551ceeadd222adb40997db9",
+      "selected_lines": [
+        "private static final int SYNC_CANDLE_COUNT = 520;",
+        "private final MarketDataUpsertService upsertService;",
+        "liveTradingSessionRepository.findByStatus(\"RUNNING\")",
+        "upsertService.upsert(coinPair, timeframe, toEntities(candles, coinPair, timeframe));",
+        "upsertService.upsert(coinPair, timeframe, toEntities(fetched, coinPair, timeframe));"
+      ]
+    },
+    "web-api/src/main/java/com/cryptoautotrader/api/service/LiveTradingService.java": {
+      "sha256": "e40daa473030ad29faafc8b5e4b7065a1aa6dfe3cc3b8d09fc89d64de7edb8cd",
+      "selected_lines": [
+        "private final MarketDataCacheRepository candleDataRepository;",
+        "List<Candle> candles = freshCandles(coinPair, timeframe, fetchRecentCandles(coinPair, timeframe));",
+        "if (candles.size() < 10) {",
+        "exitsWithoutCandles(session, coinPair);",
+        "boolean exitsWithoutCandles(LiveTradingSessionEntity session, String coinPair) {"
+      ]
+    }
+  }
+}
