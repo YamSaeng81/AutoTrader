@@ -1,5 +1,7 @@
 # 최근 작업 이력
 
+**11-29 야간 읽기 API 계약 설계(구현0):** DYNAMIC 주문 페이지(허용 필드 DTO)·세션별 구독/감시 판정·저장/주문원천/평가 손익 분리·시험 누적 한도 조회의 원천·누락·최소 계약·검증 사례·우선순위. 기존 LIVE 주문 API 의 엔티티 직렬화(responseJson 포함)와 WS receivedAt=거래소 tms 를 알림. [설계](evidence/read-api-contracts-20261130/README.md)
+
 **11-29 야간 FE 목록 정리 제출:** 후보 `913f5ebf`(48539956 위, frontend만, 운영 반영0). LIVE·DYNAMIC 목록 같은 열·상태 필터(불명 포함)·ID/전략 검색·정렬·복귀 유지·390 카드, 실패≠0개·오래된 자료 표시, 모든 제어 확인창. 목록 11/12→선택자 수정 1/1, 최종 상세+목록 42/42, build 성공. [근거](evidence/frontend-list-20261129/README.md)
 
 **11-29 야간 FE F1~F3 보완 제출:** 후보 `48539956`(eaec4494 위, frontend 7파일만, 운영 반영0). 저장 실현손익 표기·순손익/가정손익 철회, 신선·불명0·포인터 일치일 때만 보유0, 수량0은 ENTRY_REJECTED·주문0일 때만 무거래. 브라우저 29/30→시험 문구 수정 후 해당 1/1, build 성공. [근거](evidence/frontend-stage1-fix-20261129/README.md)
