@@ -1,0 +1,487 @@
+[
+  {
+    "path": "web-api/src/main/resources/application.yml",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V10__paper_trading_multi_session.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V11__add_manual_override_to_strategy_config.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V12__create_live_trading_session.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V13__create_market_data_cache.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V14__create_strategy_type_enabled.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V15__add_telegram_to_paper_trading.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V16__create_telegram_notification_log.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V17__add_session_type_to_strategy_log.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V18__add_pnl_fee_to_virtual_balance.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V19__add_invest_ratio_to_live_trading_session.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V1__create_candle_data.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V20__add_position_fee_to_paper_position.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V21__add_version_to_virtual_balance.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V22__add_position_fee_to_position.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V23__add_closing_at_to_position.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V24__add_circuit_breaker.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V25__fix_market_regime_varchar_length.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V26__add_sl_tp_to_positions.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V27__add_response_json_to_order.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V28__add_executed_funds_to_order.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V29__add_invested_krw_to_position.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V2__create_backtest_tables.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V30__add_backtest_job.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V31__add_signal_quality_to_strategy_log.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V32__add_market_regime_to_position.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V33__create_regime_change_log.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V34__create_llm_config.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V35__create_news_source_config.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V36__create_notion_report.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V37__create_discord_config.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V38__add_wf_result_json.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V39__add_exit_rule_to_risk_config.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V3__create_strategy_config.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V40__create_llm_call_log.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V41__create_nightly_scheduler_config.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V42__fix_scheduler_config_column_types.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V43__add_version_to_live_trading_session.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V44__create_execution_drift_log.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V45__add_capital_utilization_to_risk_config.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V46__add_session_type_to_live_trading_session.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V47__add_confidence_score_to_strategy_log.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V48__add_portfolio_drawdown_to_risk_config.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V49__create_weight_optimizer_snapshot.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V4__create_position_order.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V50__create_dynamic_session.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V51__add_session_kind_to_position.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V52__add_session_kind_to_order.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V53__add_profit_factor_expectancy_to_backtest_metrics.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V54__add_signal_price_to_order.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V55__add_circuit_breaker_to_dynamic_session.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V56__add_dynamic_scan_tuning_to_risk_config.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V57__add_watchlist_quality_to_risk_config.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V58__switch_llm_to_claude.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V59__set_llm_model_sonnet.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V5__create_risk_config.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V60__expand_news_sources.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V61__drop_polymorphic_session_id_fk.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V62__add_max_hold_hours.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V63__default_max_hold_hours_off.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V64__add_max_hold_hours_to_live_trading_session.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V65__create_daily_health_snapshot.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V66__align_paper_trading_with_live.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V67__add_trading_mode_to_dynamic_session.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V68__default_max_hold_hours_on.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V69__add_circuit_breaker_trip_count.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V6__create_log_tables.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V70__create_kill_criteria_judgment.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V71__add_ruleset_fingerprint.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V72__create_dynamic_sell_settlement.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V73__add_exit_reason_and_analysis_columns.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V74__add_session_strategy_params.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V75__hold_baseline_index.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V76__add_timeframe_to_strategy_log.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V77__timestamptz_for_naive_tables.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V78__add_exit_rules_version_to_backtest_run.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V79__add_timeframe_to_weight_optimizer_snapshot.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V7__create_strategy_signal.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V80__create_strategy_timeframe_enabled.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V81__order_reported_vs_applied_settlement.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V82__order_settlement_tracking_and_discrepancy.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V83__order_fill_observation_and_pending.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V84__order_intent_claim_and_unknown.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V85__account_capital_lock_and_reservation.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V86__failure_code_and_intent_owner.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V87__cancel_confirmation_and_stop_cleanup.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V88__seed_default_risk_config.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V89__pool_loss_limit_baseline_and_snapshot.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V8__create_paper_trading_schema.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V90__position_limit_allocation_peak_breach.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V91__order_manual_adjustment.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V92__order_fill_price_source.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V93__exchange_maintenance_window.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V94__sell_quarantine_release.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V96__paper_aligned_runtime_state.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/db/migration/V9__enhance_paper_trading.sql",
+    "crlf": false,
+    "blob_match": true
+  },
+  {
+    "path": "web-api/src/main/resources/logback-spring.xml",
+    "crlf": false,
+    "blob_match": true
+  }
+]

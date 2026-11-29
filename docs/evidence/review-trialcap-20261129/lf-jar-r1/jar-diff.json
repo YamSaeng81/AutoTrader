@@ -1,0 +1,13 @@
+{
+  "changed": [
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/CapitalReservationService.class"
+  ],
+  "added": [
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/TrialCostCap$Config.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/TrialCostCap.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/TrialCostLedger$Cost.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/TrialCostLedger$Row.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/TrialCostLedger.class"
+  ],
+  "deleted": []
+}

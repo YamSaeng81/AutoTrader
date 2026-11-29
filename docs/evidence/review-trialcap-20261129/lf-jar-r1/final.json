@@ -1,0 +1,12 @@
+{
+  "status": "LOCAL_VALIDATED_BUILT",
+  "head": "7afb5df5ef29e3ace6dcff57173422bacab25436",
+  "jar_path": "D:\\tmp\\trialcap-lf-7afb5df5\\web-api\\build\\libs\\web-api-0.1.0.jar",
+  "jar_sha256": "dd59a59a984ee075cf29f3718861139f962f321457b492d749c6221c0488dc1f",
+  "jarm": "ee338c00c84bc1bc2808bfabc79cfe92a3a9c9359ce406353552034cffdc3267",
+  "jarn": 905,
+  "old_jarn": 900,
+  "changed": 1,
+  "added": 5,
+  "production_calls": 0
+}

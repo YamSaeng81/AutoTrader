@@ -1,5 +1,7 @@
 # 12월 제한 실거래 시험 — 현재 계획
 
+**11-29 19:26 실제 반영/가동:** 누적한도제품7afb5df5·이미지0368f867로19:12:26 backend만재기동·V96/frontend유지·7환경/활성로그확인. 회귀1,896=성공1,784/실패0/skip112·LFjar1회/JARN905. LIVE215무거래정상종료후 DYNAMIC94를19:23시작·19:26 RUNNING/실제다수코인판단/BUY0·누적9,954.18210375원/5만원. 최대약23:25유한서버감시. WS는OPEN보유전용/무보유구독0유휴정상. 12월203시작전현재비회원REJECT설정정합화필요. [반영결과](evidence/review-trialcap-20261129/RESULT.md) · [동적실행/회수](evidence/dynamic-guarded-20261129/STARTED.md)
+
 **11-29 19:00 검토 진행:** trialcap7afb5df5 구조 수용·근거14/14·표준Spring환경 연결3/3. 후보 전체회귀1회 실행 중(18:48시작), 동일SHA LF 전용 사본 준비·회귀성공 때 jar1회. LIVE#215 19:00 RUNNING/BUY0·누적9,954.18210375원, DYNAMIC#94 CREATED. 반영은 이미지/원가검증·LIVE정상종료 뒤 backend만. 시험비회원REJECT는SID203도막으므로12월시작전별도정합화필요. [검토/진행](evidence/review-trialcap-20261129/README.md)
 
 **11-29 DYNAMIC 누적 한도 제품 후보(Claude 제출, 운영0):** 1b719645 위 `candidate/trial-cost-cap-1b719645`=7afb5df5. `reserveForBuy` 계좌 잠금 안 ①-4에서 등록 회원 LIVE/DYNAMIC 수명 BUY 행 상한+외부 선행 원가+신규×(1+수수료율)>상한이면 거절, 매도 비복원·무체결 입증만0. 설정 `trading.trial-cost-cap.*` 전부 빈 값=기존 동작. 격리PG 후보7/7·단위5/5·기존 예약 시험46/46, 같은 시험 기점은6/7 실패(초과 승인 재현). 전체 회귀/jar/배포/재기동 미실행·수용 대기. [원문·한계·반영안](evidence/trial-cost-cap-candidate-20261129/README.md)

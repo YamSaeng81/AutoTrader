@@ -1,5 +1,7 @@
 # 현재 인계
 
+**우선19:26:** 운영7afb5df5/이미지0368f867·19:12:26기동·누적5만원내부보호활성,frontend/V96유지. LIVE215 STOPPED/무거래gatePASS후DYNAMIC94 RUNNING(19:23시작)·master1396897/obs1397172/dog1397264·BUY0·누적9,954.18210375원. 서버배치live-dynamic-20261129-r2 최대약23:25. read_status.py로결과즉시회수·동일시작중복금지. 무보유WS구독0은정상이며보유가생기면구독확인. 현재REJECT는203신규매수도막음. [반영/복구](evidence/review-trialcap-20261129/RESULT.md) · [실행](evidence/dynamic-guarded-20261129/STARTED.md)
+
 **11-29 19:00:** 후보7afb5df5 구조 검토/환경연결3/3, 전체회귀18:48부터 진행(사본D:/tmp/trialcap-1b719645·원문 review-trialcap/full-and-jar-r1). 리소스97 CRLF라 회귀는유지하고 LF전용사본D:/tmp/trialcap-lf-7afb5df5로 jar예정. LIVE215 RUNNING/BUY0, 아직배포0·DYNAMIC94 CREATED. 회귀/빌드완료전stage/deploy도구실행금지. [순서/도구](evidence/review-trialcap-20261129/README.md)
 
 **11-29 Claude 후보(운영0):** DYNAMIC 반복용 예약 잠금 안 누적 원가 한도 `7afb5df5`(기점 1b719645). 검토 수용 뒤 전체 회귀·jar 해시 고정·`.env` 7값·재기동은 #215 종료/대조 뒤 단계별로. 기동 로그 활성 줄과 jar 해시 확인 전 #94 시작 금지. #215·서버 배치 조작 없음. [후보](evidence/trial-cost-cap-candidate-20261129/README.md)

@@ -1,5 +1,7 @@
 # 제한 실거래 시작 준비 — 확인 목록
 
+**11-29 19:26:** 새backend7afb5df5/0368f867에내부누적5만원보호활성·기동초기인수확인, LIVE215무거래정지/잔량0·DYNAMIC94 실제RUNNING. 아직앱실체결/자연청산/수익성/동적종료는미확정. 현재비회원REJECT설정은SID203을막으므로12월시작전등록정합화필수. [실제반영](evidence/review-trialcap-20261129/RESULT.md)
+
 **11-29 18:21:** 추가 LIVE#215 실제 RUNNING·최대3시간/매수1회·서버 감시/보조감시 확인. ETH#214 무거래 gatePASS이나 다음 사전 검사 중단으로 전체 완료 아님, 별도 무노출 비용 인계. DYNAMIC#94 CREATED 유지·제품 내부 누적 매수 한도 보호 전 시작 보류. 누적9,954.18210375원/5만원·앱 실체결/수익성/최종S 미확정. [현재 실제 진행](evidence/live-monitor-reviewed-20261129/STARTED.md)
 
 **11-29 14:35:** ETH4전략 운영 시험 진행·LIVE#214 HOLD/추가BUY0. 앱 전략 실체결·자연청산/수익성·최종S 미확정.10:00 보고의 시세 통신 빨강2건 보존,14:32 ETH WS/REST 현재 정상 확인. [현재 실행](evidence/eth-strategy-coldstart-20261129/STARTED.md). 다음주는 고정1 시작 조건부터 판정하며 DYNAMIC을 자동으로 병행하지 않는다.
