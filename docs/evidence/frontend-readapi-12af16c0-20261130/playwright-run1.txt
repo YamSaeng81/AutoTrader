@@ -1,0 +1,58 @@
+﻿
+Running 13 tests using 1 worker
+
+  x   1 e2e\session-readapi.spec.ts:54:7 › LIVE 주문 — OrderView 계약 › 허용 필드 표시: 실패 원문 비공개·식별값 꼬리·정산 표시·정정·부분 체결·NULL/불명 (3.5s)
+  ok  2 e2e\session-readapi.spec.ts:105:7 › LIVE 주문 — OrderView 계약 › 모바일 390·밝은 테마 — 가로 넘침 없음 (1.1s)
+  ok  3 e2e\session-readapi.spec.ts:115:7 › LIVE 주문 — OrderView 계약 › 응답 범위 불일치 — 다른 세션 종류 행이 섞이면 자료로 쓰지 않음 (2.2s)
+  x   4 e2e\session-readapi.spec.ts:127:7 › DYNAMIC 주문 탭 › REAL — 범위 표시·계약 표시·다음 쪽 지연 동안 이전 쪽 행을 보이지 않음·정렬 (3.8s)
+  ok  5 e2e\session-readapi.spec.ts:150:7 › DYNAMIC 주문 탭 › 세션 전환 — 늦게 오는 새 세션 응답 전까지 이전 세션 주문을 보이지 않음 (3.0s)
+  ok  6 e2e\session-readapi.spec.ts:172:7 › DYNAMIC 주문 탭 › PAPER — DYN_PAPER 범위, 정상 0건 (851ms)
+  ok  7 e2e\session-readapi.spec.ts:180:7 › DYNAMIC 주문 탭 › 자금 모드 미확인 — 주문을 조회하지 않음 (1.3s)
+  ok  8 e2e\session-readapi.spec.ts:189:7 › DYNAMIC 주문 탭 › success=false — 빈 목록으로 바꾸지 않고 원문 미노출 (2.2s)
+  ok  9 e2e\session-readapi.spec.ts:200:7 › DYNAMIC 주문 탭 › 응답 범위 불일치 — REAL 세션에 DYN_PAPER 봉투 (2.2s)
+  ok 10 e2e\session-readapi.spec.ts:208:7 › DYNAMIC 주문 탭 › 오래된 자료 — 첫 성공 뒤 503 이면 마지막 행 유지 + 경고 (12.1s)
+  ok 11 e2e\session-readapi.spec.ts:221:7 › 시험 누적 한도 — 설정·위험 탭 › LIVE 회원 정상 — prior 포함·미확정 행·남은 보수적 한도, 계좌 잔고와 구분 (1.0s)
+  ok 12 e2e\session-readapi.spec.ts:241:7 › 시험 누적 한도 — 설정·위험 탭 › LIVE 변형 — 비활성·설정 무효·503·비회원 ALLOW·모드 미확인 (3.9s)
+  ok 13 e2e\session-readapi.spec.ts:262:7 › 시험 누적 한도 — 설정·위험 탭 › DYNAMIC — 비회원 REJECT 차단·회원 무효(사용액 있어도 정상 아님)·행 판정 불가·초과·PAPER (2.5s)
+
+
+  1) e2e\session-readapi.spec.ts:54:7 › LIVE 주문 — OrderView 계약 › 허용 필드 표시: 실패 원문 비공개·식별값 꼬리·정산 표시·정정·부분 체결·NULL/불명 
+
+    Error: expect(received).toContain(expected) // indexOf
+
+    Expected value: "/api/proxy/api/v1/trading/sessions/9214/orders?page=1&size=20&sort=createdAt%2Cdesc"
+    Received array: ["/api/proxy/api/v1/trading/sessions/9214", "/api/proxy/api/v1/trading/sessions/9214/positions", "/api/proxy/api/v1/trading/sessions/9214/orders?page=0&size=20&sort=createdAt,desc", "/api/proxy/api/v1/logs/strategy?page=0&size=20&sessionType=LIVE&sessionId=9214", "/api/proxy/api/v1/trading/sessions/9214/chart", "/api/proxy/api/v1/trading/sessions/9214/orders?page=0&size=20&sort=createdAt,desc", "/api/proxy/api/v1/trading/sessions/9214/orders?page=1&size=20&sort=createdAt,desc", "/api/proxy/api/v1/trading/sessions/9214/orders?page=0&size=20&sort=createdAt,asc"]
+
+       98 |     await expect(orderTable(page).locator('tbody tr').first()).toContainText('합성 과거 주문 16');
+       99 |     const paths = s.proxyPaths();
+    > 100 |     expect(paths).toContain('/api/proxy/api/v1/trading/sessions/9214/orders?page=1&size=20&sort=createdAt%2Cdesc');
+          |                   ^
+      101 |     expect(paths).toContain('/api/proxy/api/v1/trading/sessions/9214/orders?page=0&size=20&sort=createdAt%2Casc');
+      102 |     await s.verify('ra-live-9214');
+      103 |   });
+        at D:\tmp\fe-readapi-12af16c0\crypto-trader-frontend\e2e\session-readapi.spec.ts:100:19
+
+    Error Context: test-results\session-readapi-LIVE-주문-—--f98d8-값-꼬리·정산-표시·정정·부분-체결·NULL-불명\error-context.md
+
+  2) e2e\session-readapi.spec.ts:127:7 › DYNAMIC 주문 탭 › REAL — 범위 표시·계약 표시·다음 쪽 지연 동안 이전 쪽 행을 보이지 않음·정렬 
+
+    Error: expect(received).toContain(expected) // indexOf
+
+    Expected value: "/api/proxy/api/v1/dynamic-sessions/9302/orders?page=0&size=20&sort=id%2Casc"
+    Received array: ["/api/proxy/api/v1/dynamic-sessions/9302", "/api/proxy/api/v1/dynamic-sessions/9302/positions", "/api/proxy/api/v1/logs/strategy?page=0&size=20&sessionType=DYNAMIC&sessionId=9302", "/api/proxy/api/v1/dynamic-sessions/9302/orders?page=0&size=20&sort=createdAt,desc", "/api/proxy/api/v1/dynamic-sessions/9302/orders?page=1&size=20&sort=createdAt,desc", "/api/proxy/api/v1/dynamic-sessions/9302/orders?page=0&size=20&sort=id,asc"]
+
+      144 |     await expect(page.getByText(/정렬 id,asc/)).toBeVisible();
+      145 |     await expect(orderTable(page).locator('tbody tr').first()).toContainText('계약-정상체결'); // id 2401 이 가장 작다
+    > 146 |     expect(s.proxyPaths()).toContain('/api/proxy/api/v1/dynamic-sessions/9302/orders?page=0&size=20&sort=id%2Casc');
+          |                            ^
+      147 |     await s.verify('ra-dyn-9302');
+      148 |   });
+      149 |
+        at D:\tmp\fe-readapi-12af16c0\crypto-trader-frontend\e2e\session-readapi.spec.ts:146:28
+
+    Error Context: test-results\session-readapi-DYNAMIC-주문-b4c18-음-쪽-지연-동안-이전-쪽-행을-보이지-않음·정렬\error-context.md
+
+  2 failed
+    e2e\session-readapi.spec.ts:54:7 › LIVE 주문 — OrderView 계약 › 허용 필드 표시: 실패 원문 비공개·식별값 꼬리·정산 표시·정정·부분 체결·NULL/불명 
+    e2e\session-readapi.spec.ts:127:7 › DYNAMIC 주문 탭 › REAL — 범위 표시·계약 표시·다음 쪽 지연 동안 이전 쪽 행을 보이지 않음·정렬 
+  11 passed (48.8s)

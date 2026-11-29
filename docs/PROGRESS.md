@@ -1,5 +1,7 @@
 # 최근 작업 이력
 
+**11-30 FE 읽기 API 통합 후보 제출(운영0):** 12af16c0 위 FE03 3커밋 원문 이식(patch-id 3/3)+`44ab73de`(frontend만, backend 차이0). LIVE·DYNAMIC 공용 OrderView 주문 표(실패 원문 비공개·식별값 꼬리·정산 확정 표시 없음·정정·부분 체결)·DYNAMIC 주문 탭(범위/쪽/정렬 검사)·설정 탭 시험 누적 한도(prior 포함·비회원 REJECT 차단·blocking 우선). 통합 11/13→시험 기대 URL 수정 2/2, 최종 상세+목록+통합 55/55, build 성공, GET501건 전부 MSW·쓰기0. backend 회귀/jar 미실행(Codex). [근거](evidence/frontend-readapi-12af16c0-20261130/README.md)
+
 **11-30 총괄 검토·아침 회수:** 읽기API12af16c0 소스/근거13항목 일치·개발범위수용,격리LF 전체회귀진행·운영반영0.야간DYNAMIC94 무매수완료/gatePASS/현금일치·아침비용9,954.18210375원,REAL실행0.22시N03은⚪구간로그미확보 유지. [근거·프런트통합 지시](evidence/review-read-api-12af16c0-20261130/README.md)
 
 **11-29 읽기 API 1단계 구현 제출(운영0):** 후보 `12af16c0`(7afb기점, backend만). LIVE 세션주문 허용DTO(Page모양 유지·responseJson/clientOrderId/intentOwner/failedReason/거래소번호전체 제거)·DYNAMIC 주문페이지·시험한도GET(check와 같은 집계 공유, REPEATABLE READ 스냅숏, 실패503). H2 33/33·격리PG 15/15(기존 한도 승인/동시 7/7 불변), 기점 같은시험 13/14 실패. 수용 전. [근거](evidence/read-api-stage1-20261129/README.md)

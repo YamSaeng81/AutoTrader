@@ -1,0 +1,7 @@
+﻿
+D:\tmp\fe-readapi-12af16c0\crypto-trader-frontend\src\lib\api.ts
+  28:12  warning  '_page' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+✖ 1 problem (0 errors, 1 warning)
+
+eslint exit 0
