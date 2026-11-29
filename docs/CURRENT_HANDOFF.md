@@ -1,5 +1,7 @@
 # 현재 인계
 
+**11-29 Claude 후보(운영0):** DYNAMIC 반복용 예약 잠금 안 누적 원가 한도 `7afb5df5`(기점 1b719645). 검토 수용 뒤 전체 회귀·jar 해시 고정·`.env` 7값·재기동은 #215 종료/대조 뒤 단계별로. 기동 로그 활성 줄과 jar 해시 확인 전 #94 시작 금지. #215·서버 배치 조작 없음. [후보](evidence/trial-cost-cap-candidate-20261129/README.md)
+
 **11-29 18:21 실제 시작:** LIVE#215 RUNNING, 서버 `live-dynamic-20261129-r1` runner1329561/observer1329736/watchdog1329834·원가9,954.18210375원/5만원·BUY0·차단0. 약21:22 최대기한·자연청산 정산 시 조기종료. 같은 배치/시작 중복 금지. 동적#94는 CREATED. [실제 상태와 회수](evidence/live-monitor-reviewed-20261129/STARTED.md)
 
 **11-29 18:17 정정:** ETH는#214 무거래 gatePASS 뒤 다음 사전 검사에서 중단, 전체완료 아님·실행 프로세스0/실노출0. 추가생성#215/#94와 옛SID203 단독 전제 충돌 확인. Claude감시기 검토 후 총괄 별도 LIVE전용 사본/새 실패종료 인계12경계 통과. 운영 시작 전이며 동적은 제품누적한도 전 보류. [검토·새출처](evidence/review-monitor-2dc83e33-20261129/README.md)

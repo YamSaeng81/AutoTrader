@@ -1,0 +1,2 @@
+tested 1729d01cee7564e003308a157fa5caf7ef4a29af (java+tests; cand-r3/adj-r1 ran on this tree)
+head   7afb5df5ef29e3ace6dcff57173422bacab25436 (+ docker-compose.prod.yml env pass-through only)

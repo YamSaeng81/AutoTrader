@@ -1,5 +1,7 @@
 # 12월 제한 실거래 시험 — 현재 계획
 
+**11-29 DYNAMIC 누적 한도 제품 후보(Claude 제출, 운영0):** 1b719645 위 `candidate/trial-cost-cap-1b719645`=7afb5df5. `reserveForBuy` 계좌 잠금 안 ①-4에서 등록 회원 LIVE/DYNAMIC 수명 BUY 행 상한+외부 선행 원가+신규×(1+수수료율)>상한이면 거절, 매도 비복원·무체결 입증만0. 설정 `trading.trial-cost-cap.*` 전부 빈 값=기존 동작. 격리PG 후보7/7·단위5/5·기존 예약 시험46/46, 같은 시험 기점은6/7 실패(초과 승인 재현). 전체 회귀/jar/배포/재기동 미실행·수용 대기. [원문·한계·반영안](evidence/trial-cost-cap-candidate-20261129/README.md)
+
 **11-29 18:21 실제 LIVE 가동:** #215 RUNNING·감시/보조감시 준비 확인, 최대약21:22까지 자연 신호/청산 관측. 누적 원가9,954.18210375원/5만원·BUY0·미확정/차단0. 기존 ETH는 실패 이력 보존 후 CLOSED_ABORTED_NO_EXPOSURE로 비용 일치 인계. DYNAMIC#94는 CREATED 유지, 제품 누적 한도 보호 후보 필요. [실제 진행/회수](evidence/live-monitor-reviewed-20261129/STARTED.md) · [검토/Claude 지시](evidence/review-monitor-2dc83e33-20261129/README.md)
 
 **11-29 18:17 실제 확인/총괄 검토:** ETH#214 무거래 정상 종료·gate PASS, 다음 사례는 추가 CREATED#215/#94와 옛 단독 전제 충돌로 POST 전 중단. 전체 COMPLETE 아님·프로세스/미결/보유/정리0. Claude2dc83e33 원문19/19 확인, 총괄 새 사본에서 감시 기록·최초heartbeat·게이트rc 보완12경계 통과. `CLOSED_ABORTED_NO_EXPOSURE` 비용 인계 뒤 LIVE#215만 시작 준비, DYNAMIC#94는 내부 누적 한도 보호 전 시작 보류. [검토/Claude 후속 지시](evidence/review-monitor-2dc83e33-20261129/README.md)

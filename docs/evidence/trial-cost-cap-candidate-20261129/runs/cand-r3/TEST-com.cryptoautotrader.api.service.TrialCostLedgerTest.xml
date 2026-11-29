@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="시험 누적 원가 — 주문 1행 상한·설정 해석(순수)" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-29T09:37:03" hostname="DESKTOP-SF1KUQ5" time="0.003">
+  <properties/>
+  <testcase name="FILLED 확정도 상한으로 센다(정정 대비), 확정 원가는 따로 보고. 반영값이 상한보다 크면 반영값" classname="com.cryptoautotrader.api.service.TrialCostLedgerTest" time="0.0"/>
+  <testcase name="설정 해석 — 전부 비면 비활성, 하나라도 있으면 전부 필요·형식 검사, 정상 해석" classname="com.cryptoautotrader.api.service.TrialCostLedgerTest" time="0.001"/>
+  <testcase name="진행·UNKNOWN·모르는 상태·회계 대기는 약정 상한, 확정 원가 없음" classname="com.cryptoautotrader.api.service.TrialCostLedgerTest" time="0.0"/>
+  <testcase name="약정액 — 예약액이 더 크면 예약액, 지정가는 가격×수량, 판단 불가 행은 예외" classname="com.cryptoautotrader.api.service.TrialCostLedgerTest" time="0.001"/>
+  <testcase name="무체결 입증만 0 — 근거 코드 FAILED(체결 0/NULL·반영 없음), 취소 확인 + 보고 체결량 0" classname="com.cryptoautotrader.api.service.TrialCostLedgerTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
