@@ -1,8 +1,12 @@
 # 최근 작업 이력
 
+**11-29 20:13 총괄 FE 검토:** eaec4494 구성 방향 수용·운영 반영 보류. 실제 시험 세션 GET 4경로 형식 확인. 손익 정의·오래된 자료의 확정0·수량0의 무거래 단정 보완 지시. DYNAMIC94 RUNNING/BUY0·누적9,954.18210375원. [검토와 후속 지시](evidence/review-frontend-eaec4494-20261129/README.md)
+
 현재 할 일은 [현재 계획](LIMITED_LIVE_TEST_PLAN.md), 문서 선택은 [시작 안내](START_HERE.md)를 따른다. 이 파일은 최근 결과의 색인이며 정책·운영 핀을 별도로 복제하지 않는다.
 
 ## 최신 제출과 수용을 구분한다
+
+**11-29 프런트엔드 1차 후보(제출, 운영0):** Claude가 7afb기점 후보eaec4494로 LIVE·DYNAMIC 상세2경로를 요약/탭/모바일·밝은/어두운 화면으로 재구성. 확정0·미확인·조회실패·오래된자료·상태불명을 구분, backend/PAPER/권한 불변. 로컬3100·MSW합성17상태 브라우저21/21·GET99건 전부목·외부0·tsc/lint/build통과. 수용·배포 전. [근거](evidence/frontend-stage1-20261129/README.md)
 
 **11-29 프런트엔드 병행 지시 준비:** 사용자가 Claude 후속/프런트엔드 착수를 문의해 7afb기점 독립후보의LIVE/DYNAMIC상세2경로·표시진실성/디자인/로컬검증 범위를 고정했다. main과기점frontend8경로차이를확인해PAPER평가/렌더검증되돌림을금지했다. 구현/운영배포완료 아님.19:34 DYNAMIC94 실제RUNNING/매수0·한도정상 확인. [지시](evidence/frontend-stage1-order-20261129/README.md)
 

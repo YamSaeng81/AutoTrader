@@ -1,0 +1,142 @@
+{
+  "files": 34,
+  "mismatches": 0,
+  "rows": [
+    {
+      "path": "README.md",
+      "match": true
+    },
+    {
+      "path": "playwright-run.txt",
+      "match": true
+    },
+    {
+      "path": "screens/dyn-9301-scanning-desktop-dark.png",
+      "match": true
+    },
+    {
+      "path": "screens/dyn-9302-decisions-desktop-dark.png",
+      "match": true
+    },
+    {
+      "path": "screens/dyn-9302-positions-desktop-dark.png",
+      "match": true
+    },
+    {
+      "path": "screens/dyn-9302-positions-mobile-light.png",
+      "match": true
+    },
+    {
+      "path": "screens/dyn-9302-settings-desktop-dark.png",
+      "match": true
+    },
+    {
+      "path": "screens/dyn-9302-summary-desktop-dark.png",
+      "match": true
+    },
+    {
+      "path": "screens/dyn-9302-summary-desktop-light.png",
+      "match": true
+    },
+    {
+      "path": "screens/dyn-9302-summary-mobile-dark.png",
+      "match": true
+    },
+    {
+      "path": "screens/dyn-9302-summary-mobile-light.png",
+      "match": true
+    },
+    {
+      "path": "screens/dyn-9303-closing.png",
+      "match": true
+    },
+    {
+      "path": "screens/dyn-9304-stopped.png",
+      "match": true
+    },
+    {
+      "path": "screens/dyn-9305-missing-unknown.png",
+      "match": true
+    },
+    {
+      "path": "screens/dyn-9306-errors.png",
+      "match": true
+    },
+    {
+      "path": "screens/dyn-9307-stale.png",
+      "match": true
+    },
+    {
+      "path": "screens/dyn-9308-paper-created.png",
+      "match": true
+    },
+    {
+      "path": "screens/live-9201-created.png",
+      "match": true
+    },
+    {
+      "path": "screens/live-9202-decisions-desktop-dark.png",
+      "match": true
+    },
+    {
+      "path": "screens/live-9202-positions-desktop-dark.png",
+      "match": true
+    },
+    {
+      "path": "screens/live-9202-positions-mobile-light.png",
+      "match": true
+    },
+    {
+      "path": "screens/live-9202-settings-desktop-dark.png",
+      "match": true
+    },
+    {
+      "path": "screens/live-9202-summary-desktop-dark.png",
+      "match": true
+    },
+    {
+      "path": "screens/live-9202-summary-desktop-light.png",
+      "match": true
+    },
+    {
+      "path": "screens/live-9202-summary-mobile-dark.png",
+      "match": true
+    },
+    {
+      "path": "screens/live-9202-summary-mobile-light.png",
+      "match": true
+    },
+    {
+      "path": "screens/live-9203-closing-partial.png",
+      "match": true
+    },
+    {
+      "path": "screens/live-9204-stopped.png",
+      "match": true
+    },
+    {
+      "path": "screens/live-9205-missing-unknown.png",
+      "match": true
+    },
+    {
+      "path": "screens/live-9206-errors.png",
+      "match": true
+    },
+    {
+      "path": "screens/live-9207-notfound.png",
+      "match": true
+    },
+    {
+      "path": "screens/live-9208-stale.png",
+      "match": true
+    },
+    {
+      "path": "screens/live-9209-zero.png",
+      "match": true
+    },
+    {
+      "path": "screens/requests.jsonl",
+      "match": true
+    }
+  ]
+}

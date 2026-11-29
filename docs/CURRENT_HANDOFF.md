@@ -1,5 +1,9 @@
 # 현재 인계
 
+**11-29 20:13 총괄 FE 검토:** eaec4494 구성 방향 수용·운영 반영 보류. 실제 시험 세션 GET 4경로 형식 확인. 손익 정의·오래된 자료의 확정0·수량0의 무거래 단정 보완 지시. DYNAMIC94 RUNNING/BUY0·누적9,954.18210375원. [검토와 후속 지시](evidence/review-frontend-eaec4494-20261129/README.md)
+
+**11-29 프런트엔드 1차 제출:** 후보 `eaec4494`(가지 candidate/frontend-session-stage1-7afb5df5, 사본 D:/tmp/fe-stage1-7afb5df5) — LIVE·DYNAMIC 상세만, 운영 반영0. Codex 검토 대상: 화면·필드표·추가 API 요청표. [근거](evidence/frontend-stage1-20261129/README.md)
+
 **11-29 19:34 확인/후속 분리:** DYNAMIC94 RUNNING·BUY0·누적9,954.18210375원·미확정/차단0. 운영은 Codex 단독 유지. Claude 전달용 FE01/02+FE03 첫 범위(7afb기점 LIVE/DYNAMIC상세2경로·로컬mock/미확인표시·모바일/테마검증)를 작성했다. frontend 자동배포/운영연결 없음. [전달 지시서](evidence/frontend-stage1-order-20261129/README.md)
 
 **우선19:26:** 운영7afb5df5/이미지0368f867·19:12:26기동·누적5만원내부보호활성,frontend/V96유지. LIVE215 STOPPED/무거래gatePASS후DYNAMIC94 RUNNING(19:23시작)·master1396897/obs1397172/dog1397264·BUY0·누적9,954.18210375원. 서버배치live-dynamic-20261129-r2 최대약23:25. read_status.py로결과즉시회수·동일시작중복금지. 무보유WS구독0은정상이며보유가생기면구독확인. 현재REJECT는203신규매수도막음. [반영/복구](evidence/review-trialcap-20261129/RESULT.md) · [실행](evidence/dynamic-guarded-20261129/STARTED.md)
