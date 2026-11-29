@@ -1,0 +1,20 @@
+[
+  {
+    "case": "old_with_base_file_present",
+    "base_file_present": true,
+    "rc": 1,
+    "pass": true,
+    "stderr_bytes": 171,
+    "stderr_sha256": "e66c9feacd9507bcb598eccb5413c55ee474d7bb9035cc1d20c34c1295bdaf88",
+    "external_calls": 0
+  },
+  {
+    "case": "fixed_with_base_file_present",
+    "base_file_present": true,
+    "rc": 0,
+    "pass": true,
+    "stderr_bytes": 0,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "external_calls": 0
+  }
+]

@@ -1,0 +1,20 @@
+[
+  {
+    "case": "original_isolated_import",
+    "rc": 1,
+    "pass": true,
+    "stdout": "",
+    "stderr_bytes": 446,
+    "stderr_sha256": "9262c17eea7e267aff2a6c04168562057b7c90e188fdbdd31e23d6ba43c6d33f",
+    "network_or_db_or_order_calls": 0
+  },
+  {
+    "case": "fixed_isolated_import",
+    "rc": 0,
+    "pass": true,
+    "stdout": "LOAD_OK_NO_MAIN\r\n",
+    "stderr_bytes": 0,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "network_or_db_or_order_calls": 0
+  }
+]
