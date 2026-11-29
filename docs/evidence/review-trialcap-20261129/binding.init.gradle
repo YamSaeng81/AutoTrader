@@ -1,0 +1,7 @@
+allprojects {
+    afterEvaluate { p ->
+        if (p.name == 'web-api') {
+            sourceSets.test.java.srcDir('D:/Claude Code/projects/crypto-auto-trader/docs/evidence/review-trialcap-20261129/java')
+        }
+    }
+}

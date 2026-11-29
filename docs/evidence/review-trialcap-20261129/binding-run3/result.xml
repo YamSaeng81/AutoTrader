@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.cryptoautotrader.api.service.TrialCostCapEnvironmentBindingTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-29T09:47:40" hostname="DESKTOP-SF1KUQ5" time="1.195">
+  <properties/>
+  <testcase name="exactComposeEnvironmentNamesActivateGuard()" classname="com.cryptoautotrader.api.service.TrialCostCapEnvironmentBindingTest" time="1.16"/>
+  <testcase name="emptyEnvironmentKeepsExistingDisabledContract()" classname="com.cryptoautotrader.api.service.TrialCostCapEnvironmentBindingTest" time="0.017"/>
+  <testcase name="partialEnvironmentFailsClosed()" classname="com.cryptoautotrader.api.service.TrialCostCapEnvironmentBindingTest" time="0.016"/>
+  <system-out><![CDATA[18:47:41.277 [Test worker] INFO com.cryptoautotrader.api.service.TrialCostCap -- 시험 누적 매수 원가 한도: trial=review-trial cap=50000 prior=9954.18210375 epoch=2026-11-27T15:00:00Z feeRate=0.0025 LIVE=[215] DYNAMIC=[94] nonMembers=REJECT
+18:47:41.486 [Test worker] INFO com.cryptoautotrader.api.service.TrialCostCap -- 시험 누적 매수 원가 한도: 비활성 (trading.trial-cost-cap.* 미설정 ? 기존 동작)
+18:47:41.501 [Test worker] ERROR com.cryptoautotrader.api.service.TrialCostCap -- ? 시험 누적 매수 원가 한도 설정이 무효다 ? 모든 실자금 매수 예약을 거절한다: 설정 누락 [members]
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

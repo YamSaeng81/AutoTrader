@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.cryptoautotrader.api.service.TrialCostCapEnvironmentBindingTest" tests="3" skipped="0" failures="2" errors="0" timestamp="2026-11-29T09:47:01" hostname="DESKTOP-SF1KUQ5" time="1.219">
+  <properties/>
+  <testcase name="exactComposeEnvironmentNamesActivateGuard()" classname="com.cryptoautotrader.api.service.TrialCostCapEnvironmentBindingTest" time="1.194">
+    <failure message="org.opentest4j.AssertionFailedError: &#13;&#10;Expecting value to be true but was false" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: 
+Expecting value to be true but was false
+	at java.base@17.0.12/jdk.internal.reflect.NativeConstructorAccessorImpl.newInstance0(Native Method)
+	at java.base@17.0.12/jdk.internal.reflect.NativeConstructorAccessorImpl.newInstance(NativeConstructorAccessorImpl.java:77)
+	at java.base@17.0.12/jdk.internal.reflect.DelegatingConstructorAccessorImpl.newInstance(DelegatingConstructorAccessorImpl.java:45)
+	at java.base@17.0.12/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:499)
+	at app//com.cryptoautotrader.api.service.TrialCostCapEnvironmentBindingTest.lambda$exactComposeEnvironmentNamesActivateGuard$1(TrialCostCapEnvironmentBindingTest.java:44)
+	at app//org.springframework.boot.test.context.runner.AbstractApplicationContextRunner.accept(AbstractApplicationContextRunner.java:434)
+	at app//org.springframework.boot.test.context.runner.AbstractApplicationContextRunner.consumeAssertableContext(AbstractApplicationContextRunner.java:363)
+	at app//org.springframework.boot.test.context.runner.AbstractApplicationContextRunner.lambda$run$0(AbstractApplicationContextRunner.java:341)
+	at app//org.springframework.boot.test.util.TestPropertyValues.lambda$applyToSystemProperties$1(TestPropertyValues.java:174)
+	at app//org.springframework.boot.test.util.TestPropertyValues.applyToSystemProperties(TestPropertyValues.java:188)
+	at app//org.springframework.boot.test.util.TestPropertyValues.applyToSystemProperties(TestPropertyValues.java:173)
+	at app//org.springframework.boot.test.context.runner.AbstractApplicationContextRunner.lambda$run$1(AbstractApplicationContextRunner.java:341)
+	at app//org.springframework.boot.test.context.runner.AbstractApplicationContextRunner.withContextClassLoader(AbstractApplicationContextRunner.java:369)
+	at app//org.springframework.boot.test.context.runner.AbstractApplicationContextRunner.run(AbstractApplicationContextRunner.java:340)
+	at app//com.cryptoautotrader.api.service.TrialCostCapEnvironmentBindingTest.exactComposeEnvironmentNamesActivateGuard(TrialCostCapEnvironmentBindingTest.java:41)
+	at java.base@17.0.12/java.lang.reflect.Method.invoke(Method.java:568)
+	at java.base@17.0.12/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base@17.0.12/java.util.ArrayList.forEach(ArrayList.java:1511)
+</failure>
+  </testcase>
+  <testcase name="emptyEnvironmentKeepsExistingDisabledContract()" classname="com.cryptoautotrader.api.service.TrialCostCapEnvironmentBindingTest" time="0.011"/>
+  <testcase name="partialEnvironmentFailsClosed()" classname="com.cryptoautotrader.api.service.TrialCostCapEnvironmentBindingTest" time="0.012">
+    <failure message="org.opentest4j.AssertionFailedError: &#13;&#10;Expecting value to be true but was false" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: 
+Expecting value to be true but was false
+	at java.base@17.0.12/jdk.internal.reflect.NativeConstructorAccessorImpl.newInstance0(Native Method)
+	at java.base@17.0.12/jdk.internal.reflect.NativeConstructorAccessorImpl.newInstance(NativeConstructorAccessorImpl.java:77)
+	at java.base@17.0.12/jdk.internal.reflect.DelegatingConstructorAccessorImpl.newInstance(DelegatingConstructorAccessorImpl.java:45)
+	at java.base@17.0.12/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:499)
+	at app//com.cryptoautotrader.api.service.TrialCostCapEnvironmentBindingTest.lambda$partialEnvironmentFailsClosed$2(TrialCostCapEnvironmentBindingTest.java:56)
+	at app//org.springframework.boot.test.context.runner.AbstractApplicationContextRunner.accept(AbstractApplicationContextRunner.java:434)
+	at app//org.springframework.boot.test.context.runner.AbstractApplicationContextRunner.consumeAssertableContext(AbstractApplicationContextRunner.java:363)
+	at app//org.springframework.boot.test.context.runner.AbstractApplicationContextRunner.lambda$run$0(AbstractApplicationContextRunner.java:341)
+	at app//org.springframework.boot.test.util.TestPropertyValues.lambda$applyToSystemProperties$1(TestPropertyValues.java:174)
+	at app//org.springframework.boot.test.util.TestPropertyValues.applyToSystemProperties(TestPropertyValues.java:188)
+	at app//org.springframework.boot.test.util.TestPropertyValues.applyToSystemProperties(TestPropertyValues.java:173)
+	at app//org.springframework.boot.test.context.runner.AbstractApplicationContextRunner.lambda$run$1(AbstractApplicationContextRunner.java:341)
+	at app//org.springframework.boot.test.context.runner.AbstractApplicationContextRunner.withContextClassLoader(AbstractApplicationContextRunner.java:369)
+	at app//org.springframework.boot.test.context.runner.AbstractApplicationContextRunner.run(AbstractApplicationContextRunner.java:340)
+	at app//com.cryptoautotrader.api.service.TrialCostCapEnvironmentBindingTest.partialEnvironmentFailsClosed(TrialCostCapEnvironmentBindingTest.java:54)
+	at java.base@17.0.12/java.lang.reflect.Method.invoke(Method.java:568)
+	at java.base@17.0.12/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base@17.0.12/java.util.ArrayList.forEach(ArrayList.java:1511)
+</failure>
+  </testcase>
+  <system-out><![CDATA[18:47:02.374 [Test worker] INFO com.cryptoautotrader.api.service.TrialCostCap -- 시험 누적 매수 원가 한도: 비활성 (trading.trial-cost-cap.* 미설정 ? 기존 동작)
+18:47:02.561 [Test worker] INFO com.cryptoautotrader.api.service.TrialCostCap -- 시험 누적 매수 원가 한도: 비활성 (trading.trial-cost-cap.* 미설정 ? 기존 동작)
+18:47:02.573 [Test worker] INFO com.cryptoautotrader.api.service.TrialCostCap -- 시험 누적 매수 원가 한도: 비활성 (trading.trial-cost-cap.* 미설정 ? 기존 동작)
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

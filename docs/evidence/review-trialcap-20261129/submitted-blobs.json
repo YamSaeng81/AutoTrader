@@ -1,0 +1,58 @@
+[
+  {
+    "path": ".gitattributes",
+    "match": true
+  },
+  {
+    "path": "README.md",
+    "match": true
+  },
+  {
+    "path": "candidate-1b719645..7afb5df5.patch",
+    "match": true
+  },
+  {
+    "path": "runs/adj-r1/TEST-com.cryptoautotrader.api.service.CapitalPoolLimitTest.xml",
+    "match": true
+  },
+  {
+    "path": "runs/adj-r1/TEST-com.cryptoautotrader.api.service.ConcurrentEntryCapTest.xml",
+    "match": true
+  },
+  {
+    "path": "runs/adj-r1/TEST-com.cryptoautotrader.api.service.DynamicEntryLimitsTest.xml",
+    "match": true
+  },
+  {
+    "path": "runs/adj-r1/TEST-com.cryptoautotrader.api.service.DynamicPoolReservationTest.xml",
+    "match": true
+  },
+  {
+    "path": "runs/adj-r1/TEST-com.cryptoautotrader.api.service.LiveOneEntryLimitPgTest.xml",
+    "match": true
+  },
+  {
+    "path": "runs/base-head.txt",
+    "match": true
+  },
+  {
+    "path": "runs/base-r3/TEST-com.cryptoautotrader.api.service.TrialCostCapPgTest.xml",
+    "match": true
+  },
+  {
+    "path": "runs/cand-r3/TEST-com.cryptoautotrader.api.service.TrialCostCapPgTest.xml",
+    "match": true
+  },
+  {
+    "path": "runs/cand-r3/TEST-com.cryptoautotrader.api.service.TrialCostLedgerTest.xml",
+    "match": true
+  },
+  {
+    "path": "runs/candidate-head.txt",
+    "match": true
+  },
+  {
+    "path": "runs/summary.txt",
+    "match": true
+  }
+]
