@@ -1,0 +1,1 @@
+{"source": "first runtime run, unchanged", "results": [{"case": "capital_below_minimum", "http_status": 400, "application_error_code": null, "pass": false}], "reexecuted": false}

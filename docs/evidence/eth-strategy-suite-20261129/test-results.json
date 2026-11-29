@@ -1,0 +1,110 @@
+[
+  {
+    "case": "valid_eth",
+    "pass": true
+  },
+  {
+    "case": "wrong_market",
+    "pass": true
+  },
+  {
+    "case": "wrong_asset",
+    "pass": true
+  },
+  {
+    "case": "existing_eth",
+    "pass": true
+  },
+  {
+    "case": "eth_locked",
+    "pass": true
+  },
+  {
+    "case": "krw_locked",
+    "pass": true
+  },
+  {
+    "case": "insufficient_cash",
+    "pass": true
+  },
+  {
+    "case": "minimum_too_large",
+    "pass": true
+  },
+  {
+    "case": "sell_minimum_too_large",
+    "pass": true
+  },
+  {
+    "case": "old_input",
+    "pass": true
+  },
+  {
+    "case": "short_input",
+    "pass": true
+  },
+  {
+    "case": "uncovered_gaps",
+    "pass": true
+  },
+  {
+    "case": "absence_not_confirmed",
+    "pass": true
+  },
+  {
+    "case": "no_gap_requires_no_exemption",
+    "pass": true
+  },
+  {
+    "case": "four_reservations_under_budget",
+    "pass": true
+  },
+  {
+    "case": "no_recycling",
+    "pass": true
+  },
+  {
+    "case": "fee_limit",
+    "pass": true
+  },
+  {
+    "case": "thirty_minutes",
+    "pass": true
+  },
+  {
+    "case": "eth_contract_COMPOSITE_MOMENTUM_ICHIMOKU_V2",
+    "pass": true
+  },
+  {
+    "case": "eth_contract_COMPOSITE_MOMENTUM_ICHIMOKU",
+    "pass": true
+  },
+  {
+    "case": "eth_contract_COMPOSITE_MTF_BTC",
+    "pass": true
+  },
+  {
+    "case": "eth_contract_COMPOSITE_MTF_MOMENTUM",
+    "pass": true
+  },
+  {
+    "case": "btc_response_not_accepted_as_eth",
+    "pass": true
+  },
+  {
+    "case": "eth_chance_whitelisted",
+    "pass": true
+  },
+  {
+    "case": "unregistered_market_blocked",
+    "pass": true
+  },
+  {
+    "case": "natural_exit_not_forced_at_fill",
+    "pass": true
+  },
+  {
+    "case": "natural_exit_still_forces_deadline",
+    "pass": true
+  }
+]
