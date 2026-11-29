@@ -133,6 +133,12 @@ public class CapitalReservationService {
     @Autowired(required = false)
     private EntryClock entryClock;
 
+    /**
+     * 등록 시험 누적 매수 원가 한도(시험 누적 한도 후보). 설정이 비어 있으면 판정하지 않는다(기존 동작). 단위 생성(스프링 밖)에서는 없다.
+     */
+    @Autowired(required = false)
+    private TrialCostCap trialCostCap;
+
     @PersistenceContext
     private EntityManager em;
 
@@ -208,6 +214,15 @@ public class CapitalReservationService {
             Decision entryLimit = liveEntryLimit(sessionId);
             if (entryLimit != null) {
                 return logged(sessionId, entryLimit);
+            }
+        }
+
+        // ①-4 등록 시험 누적 매수 원가 한도(시험 누적 한도 후보) — 잠금 뒤, 한도·차감·의도 확정 전. LIVE·DYNAMIC 공통.
+        //      잠금 뒤의 새 문장이라 앞서 예약한 트랜잭션이 커밋한 의도 행을 본다. 조회 실패는 예외로 올라가 예약·의도가 생기지 않는다.
+        if (trialCostCap != null) {
+            Decision trial = trialCostCap.check(kind, sessionId, amount);
+            if (trial != null) {
+                return logged(sessionId, trial);
             }
         }
 
