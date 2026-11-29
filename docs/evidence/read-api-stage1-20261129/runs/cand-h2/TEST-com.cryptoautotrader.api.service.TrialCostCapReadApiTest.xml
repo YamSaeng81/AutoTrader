@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="시험 누적 한도 GET — 비활성·부분 설정·회원 무효·무체결0·부분체결·미확정·정정 초과 음수·매도 비복원·행 판정 불가·check 일치·키 고정" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-29T12:11:43" hostname="DESKTOP-SF1KUQ5" time="0.122">
+  <properties/>
+  <testcase name="① 비활성 — enabled=false, 나머지 값은 모두 null(0 아님)" classname="com.cryptoautotrader.api.service.TrialCostCapReadApiTest" time="0.01"/>
+  <testcase name="③ 회원 무효 — 기준 시각 전 생성·PAPER·없음 → 회원별 코드, blockingProblem=MEMBER_INVALID, 사용량은 그대로 계산, check 도 MEMBER_INVALID" classname="com.cryptoautotrader.api.service.TrialCostCapReadApiTest" time="0.047"/>
+  <testcase name="⑦ 응답에 계좌·세션 금액·주문 원문 키 없음" classname="com.cryptoautotrader.api.service.TrialCostCapReadApiTest" time="0.01"/>
+  <testcase name="④ 사용량 — UNKNOWN·반영 대기·부분 체결 취소는 상한, 무체결 입증 0, FILLED 는 확정, 매도·비회원 미포함, 남은 한도와 check 경계 일치" classname="com.cryptoautotrader.api.service.TrialCostCapReadApiTest" time="0.02"/>
+  <testcase name="⑥ 판정 불가 행 — usage=null·rowProblem=ROW_INVALID, 주문 ID·사유 원문 미포함, check 도 ROW_INVALID" classname="com.cryptoautotrader.api.service.TrialCostCapReadApiTest" time="0.013"/>
+  <testcase name="② 부분 설정 — configProblem=INVALID, 회원·사용량 null, blockingProblem=INVALID, check 도 INVALID" classname="com.cryptoautotrader.api.service.TrialCostCapReadApiTest" time="0.007"/>
+  <testcase name="⑤ 수수료 정정으로 반영값이 상한을 넘으면 큰 쪽 — 남은 한도 음수 그대로·exceeded=true, check 는 REACHED" classname="com.cryptoautotrader.api.service.TrialCostCapReadApiTest" time="0.01"/>
+  <system-out><![CDATA[21:11:43.978 [Test worker] INFO  o.s.b.t.c.SpringBootTestContextBootstrapper - Found @SpringBootConfiguration com.cryptoautotrader.api.CryptoAutoTraderApplication for test class com.cryptoautotrader.api.service.TrialCostCapReadApiTest
+21:11:43.984 [Test worker] INFO  o.a.c.c.C.[Tomcat].[localhost].[/] - Initializing Spring TestDispatcherServlet ''
+21:11:43.995 [Test worker] INFO  o.a.c.c.C.[Tomcat].[localhost].[/] - Initializing Spring TestDispatcherServlet ''
+21:11:44.044 [Test worker] INFO  o.a.c.c.C.[Tomcat].[localhost].[/] - Initializing Spring TestDispatcherServlet ''
+21:11:44.054 [Test worker] INFO  o.a.c.c.C.[Tomcat].[localhost].[/] - Initializing Spring TestDispatcherServlet ''
+21:11:44.074 [Test worker] INFO  o.a.c.c.C.[Tomcat].[localhost].[/] - Initializing Spring TestDispatcherServlet ''
+21:11:44.088 [Test worker] INFO  o.a.c.c.C.[Tomcat].[localhost].[/] - Initializing Spring TestDispatcherServlet ''
+21:11:44.096 [Test worker] INFO  o.a.c.c.C.[Tomcat].[localhost].[/] - Initializing Spring TestDispatcherServlet ''
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

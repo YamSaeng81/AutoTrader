@@ -1,5 +1,7 @@
 # 현재 인계
 
+**11-29 Claude 읽기 API 1단계(완료·검토 대기):** 가지 `candidate/read-api-stage1-7afb5df5`(원격 보존) 코드 `12af16c0`+근거 `67f4965b`. 주문DTO/DYNAMIC 주문페이지/시험한도GET만, 운영·배포0. 다음 결정은 총괄: 후보 검토·통합 범위, 프런트 후속(LiveOrder 타입·DYNAMIC 주문 탭)은 별도 후보. [근거](evidence/read-api-stage1-20261129/README.md)
+
 **11-29 20:50 FE 총괄 수용/후속:** 48539956·913f5ebf 개발 검토 수용(화면/코드/근거40항목 일치),운영반영0. a:LIVE/DYN 허용DTO, b:SL메모리소실UNKNOWN, c:손익원천공유·가드직접호출/복제금지. 다음 Claude 독립7afb후보는 주문DTO/DYNAMIC페이지+시험한도GET만. monitoring/PnL구현은뒤로분리.20:48 야간collector heartbeat정상·미도래결과대기. [검토·구현 지시](evidence/review-frontend-913f5ebf-20261129/README.md)
 
 **11-29 야간 Claude FE(완료·검토 대기):** F1~F3 보완 `48539956` → 목록 정리 `913f5ebf`(가지 candidate/frontend-session-stage1-7afb5df5, 원격 보존) + 읽기 API 계약 설계(구현0). 운영 반영 Codex 단독. 막힌 것 없음; 다음 결정은 총괄: 후보 검토·API 구현 승인(설계 §5 a~c). 사용률은 관측 불가(미확인). [F1~F3](evidence/frontend-stage1-fix-20261129/README.md) · [목록](evidence/frontend-list-20261129/README.md) · [API 설계](evidence/read-api-contracts-20261130/README.md)

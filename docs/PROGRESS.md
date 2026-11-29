@@ -1,5 +1,7 @@
 # 최근 작업 이력
 
+**11-29 읽기 API 1단계 구현 제출(운영0):** 후보 `12af16c0`(7afb기점, backend만). LIVE 세션주문 허용DTO(Page모양 유지·responseJson/clientOrderId/intentOwner/failedReason/거래소번호전체 제거)·DYNAMIC 주문페이지·시험한도GET(check와 같은 집계 공유, REPEATABLE READ 스냅숏, 실패503). H2 33/33·격리PG 15/15(기존 한도 승인/동시 7/7 불변), 기점 같은시험 13/14 실패. 수용 전. [근거](evidence/read-api-stage1-20261129/README.md)
+
 **11-29 FE 후속 검토:** 48539956·913f5ebf 개발범위수용·실제화면/공통판정확인·근거40/40. backend/API설계의a~c결정과 독립 주문DTO/동적주문/한도GET 구현범위 고정.운영반영/브라우저재시험0·야간collector생존확인. [검토·다음 지시](evidence/review-frontend-913f5ebf-20261129/README.md)
 
 **11-29 야간 읽기 API 계약 설계(구현0):** DYNAMIC 주문 페이지(허용 필드 DTO)·세션별 구독/감시 판정·저장/주문원천/평가 손익 분리·시험 누적 한도 조회의 원천·누락·최소 계약·검증 사례·우선순위. 기존 LIVE 주문 API 의 엔티티 직렬화(responseJson 포함)와 WS receivedAt=거래소 tms 를 알림. [설계](evidence/read-api-contracts-20261130/README.md)
