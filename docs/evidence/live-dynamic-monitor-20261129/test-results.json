@@ -1,0 +1,402 @@
+[
+ {
+  "case": "filled_cost_is_funds_plus_fee",
+  "pass": true
+ },
+ {
+  "case": "partial_fill_cancel_confirmed_counts_actual",
+  "pass": true
+ },
+ {
+  "case": "partial_fill_in_progress_reserves_worst",
+  "pass": true
+ },
+ {
+  "case": "filled_accounting_pending_unresolved",
+  "pass": true
+ },
+ {
+  "case": "pending_flag_unreadable_unresolved",
+  "pass": true
+ },
+ {
+  "case": "failed_with_proof_zero",
+  "pass": true
+ },
+ {
+  "case": "failed_without_proof_unresolved",
+  "pass": true
+ },
+ {
+  "case": "cancel_unconfirmed_unresolved",
+  "pass": true
+ },
+ {
+  "case": "unknown_state_unresolved",
+  "pass": true
+ },
+ {
+  "case": "nan_cost_rejected",
+  "pass": true
+ },
+ {
+  "case": "bool_cost_rejected",
+  "pass": true
+ },
+ {
+  "case": "negative_cost_rejected",
+  "pass": true
+ },
+ {
+  "case": "large_unresolved_request_scaled",
+  "pass": true
+ },
+ {
+  "case": "repeated_buys_summed_one_ledger",
+  "pass": true
+ },
+ {
+  "case": "unlisted_state_treated_unresolved",
+  "pass": true
+ },
+ {
+  "case": "headroom_boundary_exact",
+  "pass": true
+ },
+ {
+  "case": "sell_proceeds_never_restore_budget",
+  "pass": true
+ },
+ {
+  "case": "handoff_ok_when_complete_and_db_matches",
+  "pass": true
+ },
+ {
+  "case": "handoff_refuses_alive_predecessor",
+  "pass": true
+ },
+ {
+  "case": "handoff_refuses_error",
+  "pass": true
+ },
+ {
+  "case": "handoff_refuses_incomplete",
+  "pass": true
+ },
+ {
+  "case": "handoff_refuses_mismatch",
+  "pass": true
+ },
+ {
+  "case": "handoff_refuses_unresolved",
+  "pass": true
+ },
+ {
+  "case": "handoff_refuses_foreign_rows",
+  "pass": true
+ },
+ {
+  "case": "handoff_refuses_running_real",
+  "pass": true
+ },
+ {
+  "case": "handoff_refuses_other_cap",
+  "pass": true
+ },
+ {
+  "case": "dynamic_repeated_buys_allowed_with_headroom",
+  "pass": true
+ },
+ {
+  "case": "dynamic_global_headroom_stop",
+  "pass": true
+ },
+ {
+  "case": "dynamic_session_budget_stop",
+  "pass": true
+ },
+ {
+  "case": "dynamic_unresolved_counts_against_budget",
+  "pass": true
+ },
+ {
+  "case": "dynamic_excluded_coin_violation",
+  "pass": true
+ },
+ {
+  "case": "dynamic_cost_above_reserve_violation",
+  "pass": true
+ },
+ {
+  "case": "dynamic_request_above_max_violation",
+  "pass": true
+ },
+ {
+  "case": "dynamic_unknown_order_stops",
+  "pass": true
+ },
+ {
+  "case": "dynamic_unknown_sell_stops",
+  "pass": true
+ },
+ {
+  "case": "dynamic_buy_terminal_unproven_stops",
+  "pass": true
+ },
+ {
+  "case": "dynamic_foreign_running_stops",
+  "pass": true
+ },
+ {
+  "case": "dynamic_foreign_spending_stops",
+  "pass": true
+ },
+ {
+  "case": "dynamic_cap_breach",
+  "pass": true
+ },
+ {
+  "case": "dynamic_created_waits_then_rejects",
+  "pass": true
+ },
+ {
+  "case": "dynamic_paused_is_not_running",
+  "pass": true
+ },
+ {
+  "case": "dynamic_deadline",
+  "pass": true
+ },
+ {
+  "case": "dynamic_no_decision_finite",
+  "pass": true
+ },
+ {
+  "case": "dynamic_already_stopped",
+  "pass": true
+ },
+ {
+  "case": "dynamic_contract_mismatch",
+  "pass": true
+ },
+ {
+  "case": "dynamic_bad_cost_raises_not_ignored",
+  "pass": true
+ },
+ {
+  "case": "live_two_buys_violation",
+  "pass": true
+ },
+ {
+  "case": "live_natural_exit_settled",
+  "pass": true
+ },
+ {
+  "case": "live_holding_continues",
+  "pass": true
+ },
+ {
+  "case": "live_headroom_only_before_buy",
+  "pass": true
+ },
+ {
+  "case": "live_wrong_coin_violation",
+  "pass": true
+ },
+ {
+  "case": "dynamic_finish_complete_multi_coin",
+  "pass": true
+ },
+ {
+  "case": "dynamic_cash_matches_order_source",
+  "pass": true
+ },
+ {
+  "case": "dynamic_exit_classes",
+  "pass": true
+ },
+ {
+  "case": "dynamic_stop_sent_once_no_emergency",
+  "pass": true
+ },
+ {
+  "case": "dynamic_every_traded_coin_residual_read",
+  "pass": true
+ },
+ {
+  "case": "complete_leaves_no_block",
+  "pass": true
+ },
+ {
+  "case": "stop_failure_escalates_emergency_once",
+  "pass": true
+ },
+ {
+  "case": "emergency_stop_result_needs_review",
+  "pass": true
+ },
+ {
+  "case": "stop_and_emergency_failure_raises_unconfirmed",
+  "pass": true
+ },
+ {
+  "case": "escalation_disabled_no_emergency",
+  "pass": true
+ },
+ {
+  "case": "sent_stop_marker_prevents_resend",
+  "pass": true
+ },
+ {
+  "case": "residual_coin_needs_review_and_blocks",
+  "pass": true
+ },
+ {
+  "case": "cash_mismatch_needs_review",
+  "pass": true
+ },
+ {
+  "case": "baseline_holding_change_needs_review",
+  "pass": true
+ },
+ {
+  "case": "holding_scale_difference_is_same_quantity",
+  "pass": true
+ },
+ {
+  "case": "violation_reason_never_complete",
+  "pass": true
+ },
+ {
+  "case": "unsettled_sell_never_counted_as_pnl",
+  "pass": true
+ },
+ {
+  "case": "gate_fail_needs_review",
+  "pass": true
+ },
+ {
+  "case": "read_failure_after_arm_stops_once_and_blocks",
+  "pass": true
+ },
+ {
+  "case": "watchdog_fires_on_stale_heartbeat",
+  "pass": true
+ },
+ {
+  "case": "watchdog_silent_after_final",
+  "pass": true
+ },
+ {
+  "case": "api_allows_registered_start_stop",
+  "pass": true
+ },
+ {
+  "case": "api_rejects_create_and_other_ids",
+  "pass": true
+ },
+ {
+  "case": "api_rejects_direct_order_and_injection",
+  "pass": true
+ },
+ {
+  "case": "api_allows_any_coin_residual_read",
+  "pass": true
+ },
+ {
+  "case": "api_summary_error_in_success_envelope_rejected",
+  "pass": true
+ },
+ {
+  "case": "api_application_error_rejected",
+  "pass": true
+ },
+ {
+  "case": "dyn_gate_pass",
+  "pass": true
+ },
+ {
+  "case": "dyn_gate_many_buys_still_pass",
+  "pass": true
+ },
+ {
+  "case": "dyn_gate_emergency_hold",
+  "pass": true
+ },
+ {
+  "case": "dyn_gate_unproven_hold",
+  "pass": true
+ },
+ {
+  "case": "dyn_gate_excluded_buy_fail",
+  "pass": true
+ },
+ {
+  "case": "dyn_gate_open_position_fail",
+  "pass": true
+ },
+ {
+  "case": "dyn_gate_changed_params_fail",
+  "pass": true
+ },
+ {
+  "case": "dyn_gate_running_fail",
+  "pass": true
+ },
+ {
+  "case": "dyn_gate_partial_output_fail",
+  "pass": true
+ },
+ {
+  "case": "live_gate_v4_unchanged_accepts_btc_registration",
+  "pass": true
+ },
+ {
+  "case": "live_gate_rejects_eth_for_215",
+  "pass": true
+ },
+ {
+  "case": "results_no_trade_distinct_from_no_data",
+  "pass": true
+ },
+ {
+  "case": "results_review_pnl_unconfirmed",
+  "pass": true
+ },
+ {
+  "case": "results_external_row_separate",
+  "pass": true
+ },
+ {
+  "case": "config_good_accepted",
+  "pass": true
+ },
+ {
+  "case": "config_rejects_other_sid",
+  "pass": true
+ },
+ {
+  "case": "config_rejects_duplicate_kind",
+  "pass": true
+ },
+ {
+  "case": "config_rejects_live_budget_not_one_reserve",
+  "pass": true
+ },
+ {
+  "case": "config_rejects_dynamic_budget_above_cap",
+  "pass": true
+ },
+ {
+  "case": "config_rejects_long_observation",
+  "pass": true
+ },
+ {
+  "case": "config_rejects_stale_not_after",
+  "pass": true
+ },
+ {
+  "case": "config_rejects_missing_escalation_flag",
+  "pass": true
+ }
+]

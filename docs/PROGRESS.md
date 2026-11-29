@@ -4,6 +4,8 @@
 
 ## 최신 제출과 수용을 구분한다
 
+**11-29 #215·#94 감시·종료 실행안(제출, 운영0):** 단일 DB 재계산 비용 집계·ETH 인계 검사·DYNAMIC 반복 매수/정지/비상 1회/보조 감시·다중코인 잔량/현금 대조·LIVE#215 v4 연결·결과표. 합성100/100·격리PG25/25. 외부 정지 한계와 최소 제품 변경 제안 포함, 수용 전. [근거](evidence/live-dynamic-monitor-20261129/README.md)
+
 **11-29 14:48 추가 세션:** LIVE#215·DYNAMIC#94 각1만원 REAL/CREATED·주문/포지션0·생성 설정 DB 대조, 시작 미실행. 첫 사전검사 오류/POST0 보존 후 제품 부재=활성 규칙으로 수정한 r2에서 완료. [근거](evidence/extra-live-dynamic-20261129/README.md)
 
 **11-29 ETH 실제 진행:** 입력0/격리 로더 실패 시도는 신규 생성0으로 보존. 별도 정상 수집기 초기 시작17경계 확인 뒤 LIVE#214 실제 시작·14:35 RUNNING/HOLD/BUY0. 누적9,954.18210375원/5만원. 정기 보고2회 회수·10:00 미분류 시세 통신2건,14:32 현재 ETH WS/REST 정상·정확한 복구 시각 미확인. [진행](evidence/eth-strategy-coldstart-20261129/STARTED.md) · [통신](evidence/connectivity-recovery-20261129/README.md)

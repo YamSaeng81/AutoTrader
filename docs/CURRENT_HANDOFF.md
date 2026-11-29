@@ -1,5 +1,7 @@
 # 현재 인계
 
+**11-29 Codex 인계(감시·종료 실행안):** `evidence/live-dynamic-monitor-20261129`의 원문·SHA256SUMS를 대조한 뒤 [RUNBOOK](evidence/live-dynamic-monitor-20261129/RUNBOOK.md) 순서로 진행한다. 선행 조건은 ETH 순차 시험 final COMPLETE다. 그 뒤 run-config 작성 → dry-run → `launch.py --send` 1회. 세션 재생성·재전송 금지. BLOCKED 표지가 있으면 새 회차를 시작하지 않는다. Claude 쪽 운영 호출은 0회다.
+
 **운영 단계 결정(11-29):** 사용자 요청으로 지금부터 소액 실전매매 검증으로 관리. 날짜 대기 없이 가능한 작업 진행, 기존5만원 누적 매수원가 한도 유지.14:49 ETH#214 RUNNING/BUY0, 추가#215/#94 CREATED. 신규 동적 실행 전 단일 비용·유한 감시/정지/잔량 계약 연결. [정책/순서](evidence/extra-live-dynamic-20261129/OPERATING_POLICY.md)
 
 **11-29 14:48 추가 생성:** 사용자 요청으로 LIVE#215(BTC/H1)·DYNAMIC#94(다수코인/BTC·ETH 제외), 각REAL/CREATED10,000원·주문/보유0·요청/저장 대조 완료. 시작 미실행, 기존 ETH#214 시험과 별개. 동적 누적 한도 관측/종료 연결 전 자동 시작 금지. [생성 근거](evidence/extra-live-dynamic-20261129/README.md)

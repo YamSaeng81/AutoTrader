@@ -1,0 +1,330 @@
+[
+ {
+  "case": "snapshot_parses_LIVE",
+  "pass": true,
+  "detail": null
+ },
+ {
+  "case": "contract_ok_for_created_LIVE",
+  "pass": true,
+  "detail": true
+ },
+ {
+  "case": "decision_summary_parses_LIVE",
+  "pass": true,
+  "detail": null
+ },
+ {
+  "case": "snapshot_parses_DYNAMIC",
+  "pass": true,
+  "detail": null
+ },
+ {
+  "case": "contract_ok_for_created_DYNAMIC",
+  "pass": true,
+  "detail": true
+ },
+ {
+  "case": "decision_summary_parses_DYNAMIC",
+  "pass": true,
+  "detail": null
+ },
+ {
+  "case": "ledger_counts_real_since_epoch_only",
+  "pass": true,
+  "detail": [
+   214
+  ]
+ },
+ {
+  "case": "ledger_paper_and_preepoch_not_foreign",
+  "pass": true,
+  "detail": null
+ },
+ {
+  "case": "preflight_sql_parses",
+  "pass": true,
+  "detail": {
+   "real_live": [
+    {
+     "id": 203,
+     "status": "CREATED",
+     "capital": "20200.00"
+    },
+    {
+     "id": 215,
+     "status": "CREATED",
+     "capital": "10000.00"
+    }
+   ],
+   "real_dynamic": [
+    {
+     "id": 94,
+     "status": "CREATED",
+     "capital": "10000.00"
+    }
+   ],
+   "sid203_ok": true,
+   "active_real_orders": 0,
+   "open_real_positions": 0,
+   "cleanup_pending": 0,
+   "btc_h1_ready": false,
+   "btc_h1_count": 0,
+   "btc_h1_missing": 999999,
+   "official_window_registered": false,
+   "btc_h1_covered_missing": 0
+  }
+ },
+ {
+  "case": "contract_detects_changed_exclude",
+  "pass": true,
+  "detail": null
+ },
+ {
+  "case": "running_snapshot_counts",
+  "pass": true,
+  "detail": {
+   "id": 94,
+   "status": "RUNNING",
+   "contract_ok": true,
+   "available_krw": "10000.00",
+   "started_epoch": "1795932816.084078",
+   "scan_state": "SCANNING",
+   "current_coin": null,
+   "decision_count": 3,
+   "decisions": [
+    {
+     "created_at": "2026-11-29T06:13:36.096938+00:00",
+     "coin_pair": "KRW-ADA",
+     "signal": "HOLD",
+     "reason": "r",
+     "was_executed": false,
+     "blocked_reason": null,
+     "ruleset_hash": "abc"
+    },
+    {
+     "created_at": "2026-11-29T06:13:36.096938+00:00",
+     "coin_pair": "KRW-ADA",
+     "signal": "BUY",
+     "reason": "r",
+     "was_executed": false,
+     "blocked_reason": "BTC_MARKET_GUARD 발동",
+     "ruleset_hash": "abc"
+    },
+    {
+     "created_at": "2026-11-29T06:13:36.096938+00:00",
+     "coin_pair": "KRW-XRP",
+     "signal": "BUY",
+     "reason": "r",
+     "was_executed": true,
+     "blocked_reason": null,
+     "ruleset_hash": "abc"
+    }
+   ],
+   "orders": [
+    {
+     "id": 4,
+     "side": "BUY",
+     "coin": "KRW-XRP",
+     "state": "FILLED",
+     "requested": "5500.00000000",
+     "funds": "5500.00000000",
+     "fee": "2.75000000",
+     "pending": false,
+     "failure_code": null,
+     "volume": "5000.00000000",
+     "cancel_confirmed": false,
+     "sell_applied": false,
+     "created_at": "2026-11-29T06:13:36.093896+00:00"
+    },
+    {
+     "id": 5,
+     "side": "SELL",
+     "coin": "KRW-XRP",
+     "state": "FILLED",
+     "requested": "5000.00000000",
+     "funds": "5600.00000000",
+     "fee": "2.80000000",
+     "pending": false,
+     "failure_code": null,
+     "volume": "5000.00000000",
+     "cancel_confirmed": false,
+     "sell_applied": true,
+     "created_at": "2026-11-29T06:13:36.093896+00:00"
+    },
+    {
+     "id": 6,
+     "side": "BUY",
+     "coin": "KRW-SOL",
+     "state": "PARTIAL_FILLED",
+     "requested": "5500.00000000",
+     "funds": "3000.00000000",
+     "fee": "1.50000000",
+     "pending": false,
+     "failure_code": null,
+     "volume": "1.00000000",
+     "cancel_confirmed": false,
+     "sell_applied": false,
+     "created_at": "2026-11-29T06:13:36.093896+00:00"
+    }
+   ],
+   "positions": [
+    {
+     "id": 900,
+     "coin": "KRW-XRP",
+     "status": "CLOSED",
+     "exit_reason": "TAKE_PROFIT",
+     "invested_krw": "5500.00000000",
+     "realized_pnl": "90.00000000",
+     "position_fee": "5.55",
+     "size": "5000.00000000",
+     "opened_at": "2026-11-29T06:13:36.091398+00:00",
+     "closed_at": null,
+     "ruleset_hash": null
+    },
+    {
+     "id": 901,
+     "coin": "KRW-SOL",
+     "status": "OPEN",
+     "exit_reason": null,
+     "invested_krw": "5500.00000000",
+     "realized_pnl": "0E-8",
+     "position_fee": "0.00",
+     "size": "1.00000000",
+     "opened_at": "2026-11-29T06:13:36.091398+00:00",
+     "closed_at": null,
+     "ruleset_hash": null
+    }
+   ],
+   "active_orders": 1,
+   "open_positions": 1,
+   "cleanup_pending": 0,
+   "fill_pending": 0,
+   "sell_unapplied": 0
+  }
+ },
+ {
+  "case": "partial_fill_in_progress_reserved_in_db_ledger",
+  "pass": true,
+  "detail": "26559.68210375"
+ },
+ {
+  "case": "running_dynamic_is_listed_real_running",
+  "pass": true,
+  "detail": null
+ },
+ {
+  "case": "decide_continues_on_real_snapshot",
+  "pass": true,
+  "detail": null
+ },
+ {
+  "case": "decision_summary_values",
+  "pass": true,
+  "detail": {
+   "total": 3,
+   "by_signal": {
+    "BUY": 2,
+    "HOLD": 1
+   },
+   "executed": 1,
+   "blocked_top": [
+    {
+     "reason": "BTC_MARKET_GUARD 발동",
+     "n": 1
+    }
+   ],
+   "coins_evaluated": 2,
+   "ruleset_hashes": [
+    "abc"
+   ],
+   "first_at": "2026-11-29T06:13:36.096938+00:00",
+   "last_at": "2026-11-29T06:13:36.096938+00:00"
+  }
+ },
+ {
+  "case": "orphan_buy_row_counts_foreign",
+  "pass": true,
+  "detail": null
+ },
+ {
+  "case": "dynamic_gate_pass_after_clean_stop",
+  "pass": true,
+  "detail": [
+   "PASS",
+   [
+    "STOPPED·차단 0·보류 0. 참고: buy=2 sell=2 cleanup_done=1 settlement_recheck=0",
+    "거래소 잔량은 이 판정 밖(monitor.py 계좌 대조)"
+   ]
+  ]
+ },
+ {
+  "case": "db_order_totals_partial_fill",
+  "pass": true,
+  "detail": {
+   "buy_gross": "8504.25000000",
+   "buy_funds": "8500.00000000",
+   "buy_fee": "4.25000000",
+   "sell_funds": "8590.00000000",
+   "sell_fee": "4.29500000",
+   "sell_net": "8585.70500000",
+   "order_net_pnl": "81.45500000"
+  }
+ },
+ {
+  "case": "settled_true_after_clean_stop",
+  "pass": true,
+  "detail": null
+ },
+ {
+  "case": "exit_classes_from_db",
+  "pass": true,
+  "detail": null
+ },
+ {
+  "case": "dynamic_gate_fails_excluded_coin_buy",
+  "pass": true,
+  "detail": [
+   "FAIL",
+   [
+    "excluded_coin_buys = 1"
+   ]
+  ]
+ },
+ {
+  "case": "dynamic_gate_fails_closing_position",
+  "pass": true,
+  "detail": [
+   "FAIL",
+   [
+    "open_or_residual_positions = 1"
+   ]
+  ]
+ },
+ {
+  "case": "dynamic_gate_holds_open_discrepancy",
+  "pass": true,
+  "detail": [
+   "HOLD",
+   [
+    "discrepancy_open = 1 — 해당 주문을 따로 읽고 사람 확인"
+   ]
+  ]
+ },
+ {
+  "case": "live_gate_v4_pass_for_215_btc",
+  "pass": true,
+  "detail": [
+   "PASS",
+   [
+    "STOPPED·차단 0·보류 0. 참고: buy=0 sell=0 cleanup_done=0 settlement_recheck=0",
+    "거래소 잔량은 이 판정 밖(A3·장부 대조)"
+   ]
+  ]
+ },
+ {
+  "case": "live_contract_still_ok_after_stop",
+  "pass": true,
+  "detail": null
+ }
+]

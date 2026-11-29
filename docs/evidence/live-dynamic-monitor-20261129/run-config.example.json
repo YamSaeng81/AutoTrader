@@ -1,0 +1,10 @@
+{
+ "batch_name": "live-dynamic-20261129-r1",
+ "cases": [
+  {"kind": "LIVE", "sid": 215, "observe_seconds": 14400, "no_decision_grace_seconds": 480, "session_budget": "5600"},
+  {"kind": "DYNAMIC", "sid": 94, "observe_seconds": 21600, "no_decision_grace_seconds": 4200, "session_budget": "<= 50000 - 인계합계 - 5600, 5600의 배수 권장>"}
+ ],
+ "not_after_epoch": "<전송 시각 기준 12시간 이내 UTC epoch 숫자>",
+ "backend_started_at": "<docker inspect autotrader-backend-1 .State.StartedAt 실제 값, 현재 기록 2026-11-28T03:10:38.948790758Z>",
+ "allow_emergency_escalation": true
+}
