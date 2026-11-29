@@ -278,7 +278,7 @@ class BtcGateUnknownEntryTest extends IntegrationTestBase {
         assertThat(buys("DYNAMIC", d.getId())).isEmpty();
 
         // 대조 — 같은 절차에서 BTC 캔들이 남아 있으면 둘 다 승인된다. 처리된 회차는 늦은 접수를 받지 않으므로 다른 회차(마지막 봉 5초 앞)로.
-        Instant lastOpen2 = lastOpen.minusSeconds(5);
+        Instant lastOpen2 = com.cryptoautotrader.api.support.TestRoundKeys.claim(lastOpen.minusSeconds(5));
         List<Candle> cs2 = candles(lastOpen2);
         for (String c : coins) jdbc.update("DELETE FROM market_data_cache WHERE coin_pair = ? AND timeframe = 'H1'", c);
         insertCache("KRW-CRO", cs2);
