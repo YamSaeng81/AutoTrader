@@ -1,5 +1,7 @@
 # 현재 인계
 
+**11-30 아침 총괄 확인:** DYNAMIC94 전날23:25 무매수COMPLETE/gatePASS/현금·잔량일치.07:55 collector정상완료·08:08 누적9,954.18210375원/미확정0/실행REAL0.22시N03은계획재기동전로그미확보로⚪판정불가 유지.12af16c0 개발수용·LF사본전체회귀1회진행/성공때jar1회.다음Claude는12af위FE3커밋+DTO/동적주문/한도표시연결·backend재시험중복금지. [실제결과·후속 지시](evidence/review-read-api-12af16c0-20261130/README.md)
+
 **11-29 Claude 읽기 API 1단계(완료·검토 대기):** 가지 `candidate/read-api-stage1-7afb5df5`(원격 보존) 코드 `12af16c0`+근거 `67f4965b`. 주문DTO/DYNAMIC 주문페이지/시험한도GET만, 운영·배포0. 다음 결정은 총괄: 후보 검토·통합 범위, 프런트 후속(LiveOrder 타입·DYNAMIC 주문 탭)은 별도 후보. [근거](evidence/read-api-stage1-20261129/README.md)
 
 **11-29 20:50 FE 총괄 수용/후속:** 48539956·913f5ebf 개발 검토 수용(화면/코드/근거40항목 일치),운영반영0. a:LIVE/DYN 허용DTO, b:SL메모리소실UNKNOWN, c:손익원천공유·가드직접호출/복제금지. 다음 Claude 독립7afb후보는 주문DTO/DYNAMIC페이지+시험한도GET만. monitoring/PnL구현은뒤로분리.20:48 야간collector heartbeat정상·미도래결과대기. [검토·구현 지시](evidence/review-frontend-913f5ebf-20261129/README.md)

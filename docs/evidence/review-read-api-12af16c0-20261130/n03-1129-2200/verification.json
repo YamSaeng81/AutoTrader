@@ -1,0 +1,12 @@
+{
+  "capture_at": "2026-11-29T13:14:08.227819+00:00",
+  "files": {
+    "20261129-2200.txt": "ae394ae3b03de28c0ea9ff1b61446a4378b32fd5c66fcfb1474019984997c5cb",
+    "20261129-2200.txt.msg": "d73365fd1a35cf7767613b5977fa639fbca6be251c01b10d34fc10a01ffee0b1",
+    "20261129-2200.txt.raw": "4b34e822f6ab184137d230edb641e83947386421f07dd1598cd93c6ebf221ada",
+    "last_send": "edbecf465b923c9d82cbdf1dedbbb0eda89d578aa723b19e064ec0b3f2db2924"
+  },
+  "token_patterns": 0,
+  "regenerated": false,
+  "resent": false
+}

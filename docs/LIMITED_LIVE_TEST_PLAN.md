@@ -1,5 +1,7 @@
 # 12월 제한 실거래 시험 — 현재 계획
 
+**11-30 아침:** DYNAMIC94는11-29 23:25 기한에BUY0/SELL0·COMPLETE/gatePASS/현금잔량일치로종료.07:55회수배치완료·08:08원가9,954.18210375원/5만원·미확정0·REAL실행0.전날22시N03은계획재기동전로그미확보로⚪(정상아님).읽기API12af16c0 개발검토수용·LF전체회귀진행/성공때jar1회,frontend913f와DTO/주문/한도연결은후속후보.운영반영/새매매0.12월203시작전비회원REJECT/epoch정합필요. [현재 결과와 다음 작업](evidence/review-read-api-12af16c0-20261130/README.md)
+
 **11-29 19:26 실제 반영/가동:** 누적한도제품7afb5df5·이미지0368f867로19:12:26 backend만재기동·V96/frontend유지·7환경/활성로그확인. 회귀1,896=성공1,784/실패0/skip112·LFjar1회/JARN905. LIVE215무거래정상종료후 DYNAMIC94를19:23시작·19:26 RUNNING/실제다수코인판단/BUY0·누적9,954.18210375원/5만원. 최대약23:25유한서버감시. WS는OPEN보유전용/무보유구독0유휴정상. 12월203시작전현재비회원REJECT설정정합화필요. [반영결과](evidence/review-trialcap-20261129/RESULT.md) · [동적실행/회수](evidence/dynamic-guarded-20261129/STARTED.md)
 
 **11-29 19:00 검토 진행:** trialcap7afb5df5 구조 수용·근거14/14·표준Spring환경 연결3/3. 후보 전체회귀1회 실행 중(18:48시작), 동일SHA LF 전용 사본 준비·회귀성공 때 jar1회. LIVE#215 19:00 RUNNING/BUY0·누적9,954.18210375원, DYNAMIC#94 CREATED. 반영은 이미지/원가검증·LIVE정상종료 뒤 backend만. 시험비회원REJECT는SID203도막으므로12월시작전별도정합화필요. [검토/진행](evidence/review-trialcap-20261129/README.md)

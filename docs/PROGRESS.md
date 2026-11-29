@@ -1,5 +1,7 @@
 # 최근 작업 이력
 
+**11-30 총괄 검토·아침 회수:** 읽기API12af16c0 소스/근거13항목 일치·개발범위수용,격리LF 전체회귀진행·운영반영0.야간DYNAMIC94 무매수완료/gatePASS/현금일치·아침비용9,954.18210375원,REAL실행0.22시N03은⚪구간로그미확보 유지. [근거·프런트통합 지시](evidence/review-read-api-12af16c0-20261130/README.md)
+
 **11-29 읽기 API 1단계 구현 제출(운영0):** 후보 `12af16c0`(7afb기점, backend만). LIVE 세션주문 허용DTO(Page모양 유지·responseJson/clientOrderId/intentOwner/failedReason/거래소번호전체 제거)·DYNAMIC 주문페이지·시험한도GET(check와 같은 집계 공유, REPEATABLE READ 스냅숏, 실패503). H2 33/33·격리PG 15/15(기존 한도 승인/동시 7/7 불변), 기점 같은시험 13/14 실패. 수용 전. [근거](evidence/read-api-stage1-20261129/README.md)
 
 **11-29 FE 후속 검토:** 48539956·913f5ebf 개발범위수용·실제화면/공통판정확인·근거40/40. backend/API설계의a~c결정과 독립 주문DTO/동적주문/한도GET 구현범위 고정.운영반영/브라우저재시험0·야간collector생존확인. [검토·다음 지시](evidence/review-frontend-913f5ebf-20261129/README.md)
