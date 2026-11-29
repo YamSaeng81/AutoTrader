@@ -1,0 +1,8 @@
+{
+  "file": "docs/evidence/review-trialcap-20261129/ready-101933469252.json",
+  "sha256": "676c121344854deac2da863e983db3789b3c3866a57971a65997cd0e62e61a42",
+  "deployment_image": "sha256:0368f867d748699123db363932154c4c3ebdeec58db29f9f36eff190d5a99abb",
+  "global_gross_cap": "50000",
+  "internal_session_spend_stop_threshold": "16800",
+  "initial_session_capital": "10000"
+}

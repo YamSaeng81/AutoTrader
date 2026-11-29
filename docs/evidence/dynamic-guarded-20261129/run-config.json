@@ -1,0 +1,15 @@
+{
+  "batch_name": "live-dynamic-20261129-r2",
+  "cases": [
+    {
+      "kind": "DYNAMIC",
+      "sid": 94,
+      "observe_seconds": 14400,
+      "no_decision_grace_seconds": 4200,
+      "session_budget": "16800"
+    }
+  ],
+  "backend_started_at": "2026-11-29T10:12:26.294023086Z",
+  "not_after_epoch": 1795954884.250817,
+  "allow_emergency_escalation": true
+}

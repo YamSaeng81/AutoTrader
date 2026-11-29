@@ -1,0 +1,55 @@
+{
+  "passed": 12,
+  "results": [
+    {
+      "name": "actual_guard_settings_and_activation_pass",
+      "pass": true
+    },
+    {
+      "name": "guard_disabled_env_rejected",
+      "pass": true
+    },
+    {
+      "name": "wrong_global_cap_rejected",
+      "pass": true
+    },
+    {
+      "name": "wrong_members_rejected",
+      "pass": true
+    },
+    {
+      "name": "allow_nonmembers_rejected",
+      "pass": true
+    },
+    {
+      "name": "activation_log_missing_rejected",
+      "pass": true
+    },
+    {
+      "name": "actual_fee_above_guard_bound_rejected",
+      "pass": true
+    },
+    {
+      "name": "completed_live_handoff",
+      "pass": true
+    },
+    {
+      "name": "wrong_live_handoff_rejected",
+      "pass": true
+    },
+    {
+      "name": "live_process_alive_handoff_rejected",
+      "pass": true
+    },
+    {
+      "name": "cost_owner_transfer_preserves_previous_record",
+      "pass": true
+    },
+    {
+      "name": "actual_runner_command_marker_blocks_live_predecessor",
+      "pass": true
+    }
+  ],
+  "network_calls": 0,
+  "production_writes": 0
+}
