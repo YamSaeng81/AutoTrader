@@ -1,0 +1,1752 @@
+diff --git a/web-api/src/main/java/com/cryptoautotrader/api/controller/DynamicSessionController.java b/web-api/src/main/java/com/cryptoautotrader/api/controller/DynamicSessionController.java
+index d74f03439..2898aebab 100644
+--- a/web-api/src/main/java/com/cryptoautotrader/api/controller/DynamicSessionController.java
++++ b/web-api/src/main/java/com/cryptoautotrader/api/controller/DynamicSessionController.java
+@@ -2,12 +2,15 @@ package com.cryptoautotrader.api.controller;
+ 
+ import com.cryptoautotrader.api.dto.ApiResponse;
+ import com.cryptoautotrader.api.dto.DynamicSessionRequest;
++import com.cryptoautotrader.api.dto.OrderView;
++import com.cryptoautotrader.api.dto.SessionOrderPageView;
+ import com.cryptoautotrader.api.entity.DynamicSessionEntity;
+ import com.cryptoautotrader.api.entity.OrderEntity;
+ import com.cryptoautotrader.api.entity.PositionEntity;
+ import com.cryptoautotrader.api.repository.OrderRepository;
+ import com.cryptoautotrader.api.repository.PositionRepository;
+ import com.cryptoautotrader.api.service.DynamicTradingService;
++import com.cryptoautotrader.api.service.SessionOrderPages;
+ import jakarta.validation.Valid;
+ import lombok.RequiredArgsConstructor;
+ import org.springframework.web.bind.annotation.*;
+@@ -34,6 +37,7 @@ import java.util.stream.Collectors;
+  * GET    /api/v1/dynamic-sessions           세션 목록 (DELETED 제외)
+  * GET    /api/v1/dynamic-sessions/{id}      세션 상세 (현재 포지션 + 손익 분해)
+  * GET    /api/v1/dynamic-sessions/{id}/positions 보유 코인 이력 (매수/매도 사유·손익)
++ * GET    /api/v1/dynamic-sessions/{id}/orders    주문 페이지 (허용 필드 OrderView, 2026-11-29)
+  * </pre>
+  */
+ @RestController
+@@ -47,6 +51,7 @@ public class DynamicSessionController {
+     private final DynamicTradingService dynamicTradingService;
+     private final PositionRepository positionRepository;
+     private final OrderRepository orderRepository;
++    private final SessionOrderPages sessionOrderPages;
+ 
+     /** 세션 생성 */
+     @PostMapping
+@@ -178,6 +183,38 @@ public class DynamicSessionController {
+         return ApiResponse.ok(result);
+     }
+ 
++    /**
++     * 세션 주문 페이지 — 허용 필드 {@link OrderView} (읽기 API 1단계, 2026-11-29).
++     *
++     * <p>조회 범위는 세션 행의 모드에서 정한 {@code (session_kind, id)} 쌍뿐이다 — REAL 은 {@code DYNAMIC}, PAPER 는 {@code DYN_PAPER}.
++     * 같은 숫자 ID 의 LIVE 주문이나 다른 모드 주문은 들어오지 않는다. 기본 순서는 createdAt 최신순 + id 보조 정렬.</p>
++     *
++     * <p>이 컨트롤러의 기존 규약대로 오류는 {@code success=false} 봉투로 돌려준다: 입력 위반 {@code INVALID_REQUEST}
++     * (page 음수·size 1~100 밖·허용 밖 정렬), 세션 없음 {@code NOT_FOUND} — 빈 목록이 아니다.</p>
++     */
++    @GetMapping("/{id}/orders")
++    public ApiResponse<SessionOrderPageView> orders(@PathVariable Long id,
++                                                    @RequestParam(defaultValue = "0") int page,
++                                                    @RequestParam(defaultValue = "20") int size,
++                                                    @RequestParam(required = false) String sort) {
++        try {
++            SessionOrderPages.request(page, size, sort);
++        } catch (IllegalArgumentException e) {
++            return ApiResponse.error("INVALID_REQUEST", e.getMessage());
++        }
++        DynamicSessionEntity session;
++        try {
++            session = dynamicTradingService.getSession(id);
++        } catch (IllegalArgumentException e) {
++            return ApiResponse.error("NOT_FOUND", e.getMessage());
++        }
++        String kind = DynamicTradingService.sessionKind(session);
++        Instant asOf = Instant.now();
++        String appliedSort = sort == null || sort.isBlank() ? SessionOrderPages.DEFAULT_SORT : sort.strip();
++        return ApiResponse.ok(SessionOrderPageView.of(kind, id, session.getTradingMode(), asOf, appliedSort,
++                sessionOrderPages.page(kind, id, page, size, sort)));
++    }
++
+     /**
+      * 이 세션의 포지션이 저장된 {@code session_kind}.
+      *
+diff --git a/web-api/src/main/java/com/cryptoautotrader/api/controller/TradingController.java b/web-api/src/main/java/com/cryptoautotrader/api/controller/TradingController.java
+index 39f650db9..bf39dd7bc 100644
+--- a/web-api/src/main/java/com/cryptoautotrader/api/controller/TradingController.java
++++ b/web-api/src/main/java/com/cryptoautotrader/api/controller/TradingController.java
+@@ -55,6 +55,7 @@ public class TradingController {
+     private final BenchmarkAlphaService benchmarkAlphaService;
+     private final com.cryptoautotrader.api.service.UnknownOrderAdjustmentService unknownOrderAdjustmentService;
+     private final com.cryptoautotrader.api.service.SellQuarantineReleaseService sellQuarantineReleaseService;
++    private final SessionOrderPages sessionOrderPages;
+ 
+     @Autowired(required = false)
+     private UpbitOrderClient upbitOrderClient;
+@@ -188,13 +189,22 @@ public class TradingController {
+         return ApiResponse.ok(Map.of("candles", candleData, "orders", allOrders));
+     }
+ 
+-    /** 세션의 주문 내역 */
++    /**
++     * 세션의 주문 내역 — 허용 필드 {@link OrderView} 페이지(읽기 API 1단계, 2026-11-29).
++     *
++     * <p>응답 모양 {@code ApiResponse<Page<…>>}·기본 순서(createdAt 최신순)·page/size 의미는 그대로다. 엔티티 직렬화를 끊어
++     * {@code responseJson}·{@code clientOrderId}·{@code intentOwner}·{@code failedReason} 원문·거래소 주문번호 전체값이 나가지 않는다.
++     * 세션 없음은 404, page 음수·size 1~100 밖·허용 밖 정렬은 400.</p>
++     */
+     @GetMapping("/sessions/{id}/orders")
+-    public ApiResponse<Page<OrderEntity>> getSessionOrders(
++    public ApiResponse<Page<OrderView>> getSessionOrders(
+             @PathVariable Long id,
+             @RequestParam(defaultValue = "0") int page,
+-            @RequestParam(defaultValue = "20") int size) {
+-        return ApiResponse.ok(liveTradingService.getSessionOrders(id, PageRequest.of(page, size)));
++            @RequestParam(defaultValue = "20") int size,
++            @RequestParam(required = false) String sort) {
++        PageRequest request = SessionOrderPages.request(page, size, sort); // 검증 먼저 — 잘못된 입력은 세션 조회 전에 400
++        liveTradingService.getSession(id); // 존재 확인 — 없으면 SessionNotFoundException(404)
++        return ApiResponse.ok(sessionOrderPages.page("LIVE", id, request.getPageNumber(), request.getPageSize(), sort));
+     }
+ 
+     // -- 전체 매매 상태 -------------------------------------------
+diff --git a/web-api/src/main/java/com/cryptoautotrader/api/controller/TrialCostCapController.java b/web-api/src/main/java/com/cryptoautotrader/api/controller/TrialCostCapController.java
+new file mode 100644
+index 000000000..f66808a1e
+--- /dev/null
++++ b/web-api/src/main/java/com/cryptoautotrader/api/controller/TrialCostCapController.java
+@@ -0,0 +1,40 @@
++package com.cryptoautotrader.api.controller;
++
++import com.cryptoautotrader.api.dto.ApiResponse;
++import com.cryptoautotrader.api.dto.TrialCostCapView;
++import com.cryptoautotrader.api.service.TrialCostCapReadService;
++import lombok.RequiredArgsConstructor;
++import lombok.extern.slf4j.Slf4j;
++import org.springframework.http.HttpStatus;
++import org.springframework.http.ResponseEntity;
++import org.springframework.web.bind.annotation.GetMapping;
++import org.springframework.web.bind.annotation.RequestMapping;
++import org.springframework.web.bind.annotation.RestController;
++
++/**
++ * 등록 시험 누적 매수 원가 한도 조회 — {@code GET /api/v1/trading/trial-cost-cap} (읽기 API 1단계, 2026-11-29).
++ *
++ * <p>인증은 기존 정책 그대로({@code SecurityConfig}: 공개 경로 목록 밖 → Bearer 토큰 필요). 응답 정의는 {@link TrialCostCapView}.
++ * 조회 실패는 HTTP 503 + {@code TRIAL_COST_CAP_READ_FAILED} — 0·PASS 로 채운 값을 내지 않는다(오류 원문도 싣지 않는다).</p>
++ */
++@RestController
++@RequestMapping("/api/v1/trading")
++@RequiredArgsConstructor
++@Slf4j
++public class TrialCostCapController {
++
++    public static final String READ_FAILED = "TRIAL_COST_CAP_READ_FAILED";
++
++    private final TrialCostCapReadService readService;
++
++    @GetMapping("/trial-cost-cap")
++    public ResponseEntity<ApiResponse<TrialCostCapView>> get() {
++        try {
++            return ResponseEntity.ok(ApiResponse.ok(readService.read()));
++        } catch (RuntimeException e) {
++            log.error("🔴 시험 누적 한도 조회 실패 — 값 없이 오류로 응답: {}", e.toString(), e);
++            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
++                    .body(ApiResponse.error(READ_FAILED, "시험 누적 한도 조회 실패 — 값 없음(0 아님)"));
++        }
++    }
++}
+diff --git a/web-api/src/main/java/com/cryptoautotrader/api/dto/OrderView.java b/web-api/src/main/java/com/cryptoautotrader/api/dto/OrderView.java
+new file mode 100644
+index 000000000..f12559f6b
+--- /dev/null
++++ b/web-api/src/main/java/com/cryptoautotrader/api/dto/OrderView.java
+@@ -0,0 +1,120 @@
++package com.cryptoautotrader.api.dto;
++
++import com.cryptoautotrader.api.entity.OrderEntity;
++import com.fasterxml.jackson.annotation.JsonInclude;
++
++import java.math.BigDecimal;
++import java.time.Instant;
++
++/**
++ * 세션 주문 1행의 <b>허용 필드 응답</b> — LIVE {@code GET /trading/sessions/{id}/orders}·DYNAMIC {@code GET /dynamic-sessions/{id}/orders} 공용
++ * (읽기 API 1단계, 2026-11-29).
++ *
++ * <p>엔티티를 그대로 직렬화하지 않는다. 아래 필드만 나간다. 새 필드는 여기에 명시적으로 더해야만 나간다.</p>
++ *
++ * <ul>
++ *   <li>🔴 <b>나가지 않는 것</b>: {@code responseJson}(거래소 응답 원문), {@code clientOrderId}·{@code intentOwner}(내부 식별·소유 토큰),
++ *       {@code failedReason}(거래소 오류 원문 — 대신 {@link #failureCode()} 와 원문 존재 여부 {@link #hasFailedReason()}),
++ *       {@code exchangeOrderId} 전체값(대신 존재 여부 {@link #hasExchangeOrderId()}와 끝 6자리 {@link #exchangeOrderIdTail()}), 정산 재시도 내부 상태.</li>
++ *   <li>🔴 값은 DB 원문 그대로다. NULL 은 NULL 로 나간다(0·종결로 바꾸지 않는다 — {@link JsonInclude.Include#ALWAYS}).
++ *       {@code settlementFinal=false} 는 "확정 표시 없음"이지 미정산 확정이 아니다(정산 서비스가 이 표시를 세우지 않는 경로가 있다).</li>
++ *   <li>{@code filledAt} 은 앱이 체결을 확인한 시각이다(거래소 체결 시각 아님). {@code reportedObservedAt} 은 거래소 보고를 관측한 시각.</li>
++ *   <li>{@code positionId} 는 행의 원값이다. 이 세션의 포지션인지 다시 검증하거나 바로잡지 않는다.</li>
++ * </ul>
++ */
++@JsonInclude(JsonInclude.Include.ALWAYS)
++public record OrderView(
++        Long id,
++        String sessionKind,
++        Long sessionId,
++        Long positionId,
++        String coinPair,
++        String side,
++        String orderType,
++        String state,
++        BigDecimal price,
++        BigDecimal quantity,
++        BigDecimal filledQuantity,
++        BigDecimal reservedKrw,
++        BigDecimal executedFunds,
++        BigDecimal appliedExecutedFunds,
++        BigDecimal appliedPaidFee,
++        BigDecimal reportedExecutedFunds,
++        BigDecimal reportedPaidFee,
++        BigDecimal reportedExecutedVolume,
++        String reportedState,
++        String feeSource,
++        String fillPriceSource,
++        Boolean fillAccountingPending,
++        Boolean settlementFinal,
++        String failureCode,
++        boolean hasFailedReason,
++        String unknownReason,
++        String signalReason,
++        boolean hasExchangeOrderId,
++        String exchangeOrderIdTail,
++        Instant createdAt,
++        Instant intentCommittedAt,
++        Instant claimedAt,
++        Instant submittedAt,
++        Instant filledAt,
++        Instant cancelledAt,
++        Instant cancelRequestedAt,
++        Instant cancelConfirmedAt,
++        Instant sellAppliedAt,
++        Instant reportedObservedAt) {
++
++    /** 거래소 주문번호는 끝 이 자리수만 보인다. 이보다 짧으면 아예 보이지 않는다. */
++    public static final int EXCHANGE_ID_TAIL = 6;
++
++    public static OrderView from(OrderEntity o) {
++        return new OrderView(
++                o.getId(),
++                o.getSessionKind(),
++                o.getSessionId(),
++                o.getPositionId(),
++                o.getCoinPair(),
++                o.getSide(),
++                o.getOrderType(),
++                o.getState(),
++                o.getPrice(),
++                o.getQuantity(),
++                o.getFilledQuantity(),
++                o.getReservedKrw(),
++                o.getExecutedFunds(),
++                o.getAppliedExecutedFunds(),
++                o.getAppliedPaidFee(),
++                o.getReportedExecutedFunds(),
++                o.getReportedPaidFee(),
++                o.getReportedExecutedVolume(),
++                o.getReportedState(),
++                o.getFeeSource(),
++                o.getFillPriceSource(),
++                o.getFillAccountingPending(),
++                o.getSettlementFinal(),
++                o.getFailureCode(),
++                o.getFailedReason() != null && !o.getFailedReason().isBlank(),
++                o.getUnknownReason(),
++                o.getSignalReason(),
++                o.getExchangeOrderId() != null && !o.getExchangeOrderId().isBlank(),
++                tail(o.getExchangeOrderId()),
++                o.getCreatedAt(),
++                o.getIntentCommittedAt(),
++                o.getClaimedAt(),
++                o.getSubmittedAt(),
++                o.getFilledAt(),
++                o.getCancelledAt(),
++                o.getCancelRequestedAt(),
++                o.getCancelConfirmedAt(),
++                o.getSellAppliedAt(),
++                o.getReportedObservedAt());
++    }
++
++    /** 끝 {@value #EXCHANGE_ID_TAIL}자리 앞에 "…" — 원문 전체를 다시 노출하지 않는다. NULL·빈 값·짧은 값은 NULL. */
++    static String tail(String exchangeOrderId) {
++        if (exchangeOrderId == null) return null;
++        String v = exchangeOrderId.strip();
++        if (v.length() <= EXCHANGE_ID_TAIL) return null;
++        return "…" + v.substring(v.length() - EXCHANGE_ID_TAIL);
++    }
++}
+diff --git a/web-api/src/main/java/com/cryptoautotrader/api/dto/SessionOrderPageView.java b/web-api/src/main/java/com/cryptoautotrader/api/dto/SessionOrderPageView.java
+new file mode 100644
+index 000000000..6d9631e96
+--- /dev/null
++++ b/web-api/src/main/java/com/cryptoautotrader/api/dto/SessionOrderPageView.java
+@@ -0,0 +1,32 @@
++package com.cryptoautotrader.api.dto;
++
++import com.fasterxml.jackson.annotation.JsonInclude;
++import org.springframework.data.domain.Page;
++
++import java.time.Instant;
++import java.util.List;
++
++/**
++ * DYNAMIC 세션 주문 페이지 응답 — {@code GET /api/v1/dynamic-sessions/{id}/orders} (읽기 API 1단계, 2026-11-29).
++ *
++ * <pre>
++ * { sessionKind: "DYNAMIC"|"DYN_PAPER", sessionId, tradingMode: "REAL"|"PAPER", asOf, sort,
++ *   page: { number, size, totalElements, totalPages }, content: [OrderView] }
++ * </pre>
++ *
++ * <p>{@code sessionKind} 는 세션 행의 모드에서 정한 조회 범위다(경로 ID 와 함께 이 쌍의 주문만 들어 있다).
++ * {@code asOf} 는 서버가 이 응답을 만든 시각이며 각 주문 값의 원천 시각이 아니다.</p>
++ */
++@JsonInclude(JsonInclude.Include.ALWAYS)
++public record SessionOrderPageView(String sessionKind, Long sessionId, String tradingMode, Instant asOf, String sort,
++                                   PageInfo page, List<OrderView> content) {
++
++    public record PageInfo(int number, int size, long totalElements, int totalPages) {
++    }
++
++    public static SessionOrderPageView of(String sessionKind, Long sessionId, String tradingMode, Instant asOf, String sort,
++                                          Page<OrderView> p) {
++        return new SessionOrderPageView(sessionKind, sessionId, tradingMode, asOf, sort,
++                new PageInfo(p.getNumber(), p.getSize(), p.getTotalElements(), p.getTotalPages()), p.getContent());
++    }
++}
+diff --git a/web-api/src/main/java/com/cryptoautotrader/api/dto/TrialCostCapView.java b/web-api/src/main/java/com/cryptoautotrader/api/dto/TrialCostCapView.java
+new file mode 100644
+index 000000000..defa6a69f
+--- /dev/null
++++ b/web-api/src/main/java/com/cryptoautotrader/api/dto/TrialCostCapView.java
+@@ -0,0 +1,61 @@
++package com.cryptoautotrader.api.dto;
++
++import com.fasterxml.jackson.annotation.JsonInclude;
++
++import java.math.BigDecimal;
++import java.time.Instant;
++import java.util.List;
++
++/**
++ * 등록 시험 누적 매수 원가 한도 조회 응답 — {@code GET /api/v1/trading/trial-cost-cap} (읽기 API 1단계, 2026-11-29).
++ *
++ * <h3>필드 정의 (고정)</h3>
++ * <ul>
++ *   <li>{@code enabled=false} — 설정 전부 비어 있음(기존 동작). 나머지 값은 모두 {@code null}.</li>
++ *   <li>{@code configProblem} — 설정 무효({@code TRIAL_COST_CAP_INVALID}). 이때 회원·사용량은 {@code null} 이며 모든 실자금 매수가 거절된다.</li>
++ *   <li>{@code blockingProblem} — 지금 상태로 <b>회원 매수 승인 전에</b> 거절되는 사유 코드({@code check} 의 판정 순서: 설정 무효 → 회원 무효 →
++ *       행 판정 불가). 없으면 {@code null}. {@code null} 이 "다음 매수 통과"를 뜻하지는 않는다 — 금액 판정({@code REACHED})은 새 매수액에 달렸다.</li>
++ *   <li>{@code usage.boundKrw} = 선행 원가 + Σ 회원 BUY 행 상한, {@code usage.confirmedKrw} = 선행 원가 + 확정 원가가 있는 행의 합.
++ *       <b>둘 다 {@code priorKrw} 를 포함한다</b>({@code includesPriorKrw=true}). {@code memberRowsBoundKrw} = 앱 DB 회원 행 상한만.</li>
++ *   <li>{@code usage.remainingBoundKrw} = {@code capKrw − boundKrw}. 음수면 그대로(잘라내지 않음), {@code exceeded=true}.
++ *       새 매수는 {@code 매수액 × (1 + feeRate) ≤ remainingBoundKrw} 일 때만 승인된다. 매도대금은 더하지 않는다.</li>
++ *   <li>판정 불가 행이 있으면 {@code usage=null}, {@code rowProblem=TRIAL_COST_CAP_ROW_INVALID}(행 ID·금액은 싣지 않는다 — 서버 로그 참조).</li>
++ *   <li>{@code lastDecision} — 승인 판정 기록 원천이 서버 로그뿐이라 이 API 는 수집하지 않는다: 항상 {@code null},
++ *       {@code lastDecisionSource=NOT_COLLECTED}.</li>
++ *   <li>{@code asOf} 는 서버 조회 시각. 회원 판정과 행 합계는 한 읽기 스냅숏(REPEATABLE READ)에서 계산한다({@code snapshot}).</li>
++ * </ul>
++ *
++ * <p>싣지 않는 것: 행 원문·주문 ID·회원별 금액·계좌 잔고·다른 세션 원문·인증값·환경 비밀.</p>
++ */
++@JsonInclude(JsonInclude.Include.ALWAYS)
++public record TrialCostCapView(
++        Instant asOf,
++        boolean enabled,
++        String configProblem,
++        String configProblemDetail,
++        String trialId,
++        BigDecimal capKrw,
++        BigDecimal priorKrw,
++        Instant epoch,
++        BigDecimal feeRate,
++        String nonMembers,
++        List<Member> members,
++        String blockingProblem,
++        Usage usage,
++        String rowProblem,
++        Object lastDecision,
++        String lastDecisionSource,
++        String snapshot) {
++
++    public static final String NOT_COLLECTED = "NOT_COLLECTED";
++    public static final String SNAPSHOT = "REPEATABLE_READ";
++
++    public record Member(String kind, Long id, boolean memberValid, List<String> problems) {
++    }
++
++    @JsonInclude(JsonInclude.Include.ALWAYS)
++    public record Usage(boolean includesPriorKrw, BigDecimal boundKrw, BigDecimal confirmedKrw, BigDecimal memberRowsBoundKrw,
++                        int rows, int confirmedRows, int unconfirmedRows, int provenZeroRows,
++                        BigDecimal remainingBoundKrw, boolean exceeded) {
++    }
++}
+diff --git a/web-api/src/main/java/com/cryptoautotrader/api/repository/OrderRepository.java b/web-api/src/main/java/com/cryptoautotrader/api/repository/OrderRepository.java
+index fa72be4ff..d269e5147 100644
+--- a/web-api/src/main/java/com/cryptoautotrader/api/repository/OrderRepository.java
++++ b/web-api/src/main/java/com/cryptoautotrader/api/repository/OrderRepository.java
+@@ -81,6 +81,9 @@ public interface OrderRepository extends JpaRepository<OrderEntity, Long> {
+     Page<OrderEntity> findBySessionKindAndSessionIdOrderByCreatedAtDesc(
+             String sessionKind, Long sessionId, Pageable pageable);
+ 
++    /** 세션 종류 + ID의 주문 페이지 — 정렬은 {@link Pageable} 이 정한다({@code SessionOrderPages}: 허용 키 + id 보조 정렬). */
++    Page<OrderEntity> findBySessionKindAndSessionId(String sessionKind, Long sessionId, Pageable pageable);
++
+     /** 세션 종류 + ID의 전체 주문 내역 (최신순) — D-2 sessionId 충돌 방지 */
+     List<OrderEntity> findBySessionKindAndSessionIdOrderByCreatedAtDesc(String sessionKind, Long sessionId);
+ 
+diff --git a/web-api/src/main/java/com/cryptoautotrader/api/service/SessionOrderPages.java b/web-api/src/main/java/com/cryptoautotrader/api/service/SessionOrderPages.java
+new file mode 100644
+index 000000000..28c01dfbe
+--- /dev/null
++++ b/web-api/src/main/java/com/cryptoautotrader/api/service/SessionOrderPages.java
+@@ -0,0 +1,75 @@
++package com.cryptoautotrader.api.service;
++
++import com.cryptoautotrader.api.dto.OrderView;
++import com.cryptoautotrader.api.repository.OrderRepository;
++import lombok.RequiredArgsConstructor;
++import org.springframework.data.domain.Page;
++import org.springframework.data.domain.PageRequest;
++import org.springframework.data.domain.Sort;
++import org.springframework.stereotype.Service;
++import org.springframework.transaction.annotation.Transactional;
++
++import java.util.Locale;
++import java.util.Set;
++
++/**
++ * 세션 주문 페이지 조회 — LIVE·DYNAMIC 공용 (읽기 API 1단계, 2026-11-29).
++ *
++ * <ul>
++ *   <li>🔴 <b>{@code (session_kind, session_id)} 쌍으로만</b> 조회한다. 두 세션 표의 숫자 ID 는 겹칠 수 있다. 종류는 호출자가 세션 행에서 정한다
++ *       (LIVE 는 {@code LIVE}, DYNAMIC 은 {@link DynamicTradingService#sessionKind}).</li>
++ *   <li>입력 검증: {@code page ≥ 0}, {@code 1 ≤ size ≤ }{@value #MAX_SIZE}, 정렬 키는 {@code createdAt}·{@code id}, 방향은 {@code asc}·{@code desc}.
++ *       위반은 {@link IllegalArgumentException} — 빈 목록으로 바꾸지 않는다.</li>
++ *   <li>동률은 같은 방향의 {@code id} 로 끊는다(결정적 순서). 기본은 {@code createdAt,desc} — 기존 LIVE 응답 순서와 같다.</li>
++ *   <li>엔티티는 이 경계를 넘지 않는다 — 결과는 {@link OrderView} 페이지.</li>
++ * </ul>
++ */
++@Service
++@RequiredArgsConstructor
++public class SessionOrderPages {
++
++    public static final int MAX_SIZE = 100;
++    public static final String DEFAULT_SORT = "createdAt,desc";
++    static final Set<String> SORT_KEYS = Set.of("createdAt", "id");
++
++    private final OrderRepository orderRepository;
++
++    @Transactional(readOnly = true)
++    public Page<OrderView> page(String sessionKind, Long sessionId, int page, int size, String sort) {
++        if (sessionKind == null || sessionKind.isBlank() || sessionId == null) {
++            throw new IllegalArgumentException("세션 종류와 ID 가 필요하다");
++        }
++        PageRequest request = request(page, size, sort);
++        return orderRepository.findBySessionKindAndSessionId(sessionKind, sessionId, request).map(OrderView::from);
++    }
++
++    /** 입력 검증 + 결정적 정렬. 위반은 {@link IllegalArgumentException}. */
++    public static PageRequest request(int page, int size, String sort) {
++        if (page < 0) {
++            throw new IllegalArgumentException("page 는 0 이상이어야 한다: " + page);
++        }
++        if (size < 1 || size > MAX_SIZE) {
++            throw new IllegalArgumentException("size 는 1~" + MAX_SIZE + " 이어야 한다: " + size);
++        }
++        String raw = sort == null || sort.isBlank() ? DEFAULT_SORT : sort.strip();
++        String[] parts = raw.split(",", -1);
++        if (parts.length > 2) {
++            throw new IllegalArgumentException("sort 형식은 <키>[,asc|desc]: " + raw);
++        }
++        String key = parts[0].strip();
++        if (!SORT_KEYS.contains(key)) {
++            throw new IllegalArgumentException("허용 정렬 키는 " + SORT_KEYS + " 이다: " + key);
++        }
++        Sort.Direction dir;
++        String d = parts.length == 2 ? parts[1].strip().toLowerCase(Locale.ROOT) : "desc";
++        if ("asc".equals(d)) {
++            dir = Sort.Direction.ASC;
++        } else if ("desc".equals(d)) {
++            dir = Sort.Direction.DESC;
++        } else {
++            throw new IllegalArgumentException("정렬 방향은 asc 또는 desc 이다: " + parts[1]);
++        }
++        Sort s = "id".equals(key) ? Sort.by(dir, "id") : Sort.by(dir, key).and(Sort.by(dir, "id"));
++        return PageRequest.of(page, size, s);
++    }
++}
+diff --git a/web-api/src/main/java/com/cryptoautotrader/api/service/TrialCostCap.java b/web-api/src/main/java/com/cryptoautotrader/api/service/TrialCostCap.java
+index 36fca348b..896163b19 100644
+--- a/web-api/src/main/java/com/cryptoautotrader/api/service/TrialCostCap.java
++++ b/web-api/src/main/java/com/cryptoautotrader/api/service/TrialCostCap.java
+@@ -13,8 +13,10 @@ import java.time.Instant;
+ import java.time.OffsetDateTime;
+ import java.util.ArrayList;
+ import java.util.Collections;
++import java.util.LinkedHashMap;
+ import java.util.LinkedHashSet;
+ import java.util.List;
++import java.util.Map;
+ import java.util.Set;
+ import java.util.regex.Matcher;
+ import java.util.regex.Pattern;
+@@ -243,30 +245,16 @@ public class TrialCostCap {
+             return CapitalReservationService.Decision.reject(MEMBER_INVALID,
+                     "시험 " + c.trialId() + " 회원 등록 불일치: " + memberProblem + " — 새 예약·매수 의도 없음");
+         }
+-        BigDecimal bound = c.priorKrw();
+-        BigDecimal confirmed = c.priorKrw();
+-        int rows = 0;
+-        int unconfirmed = 0;
+-        for (TrialCostLedger.Row r : buyRows(c)) {
+-            TrialCostLedger.Cost cost;
+-            try {
+-                cost = TrialCostLedger.cost(r, c.feeRate());
+-            } catch (IllegalArgumentException bad) {
+-                return CapitalReservationService.Decision.reject(ROW_INVALID,
+-                        "시험 " + c.trialId() + " 매수 행 원가 판단 불가: " + bad.getMessage() + " — 새 예약·매수 의도 없음");
+-            }
+-            rows++;
+-            bound = bound.add(cost.bound());
+-            if (cost.confirmed() != null) {
+-                confirmed = confirmed.add(cost.confirmed());
+-            } else if (!cost.provenZero()) {
+-                unconfirmed++;
+-            }
++        Usage u = usage(c);
++        if (u.rowProblem() != null) {
++            return CapitalReservationService.Decision.reject(ROW_INVALID,
++                    "시험 " + c.trialId() + " 매수 행 원가 판단 불가: " + u.rowProblem() + " — 새 예약·매수 의도 없음");
+         }
++        BigDecimal bound = u.bound();
+         BigDecimal next = amount.multiply(BigDecimal.ONE.add(c.feeRate()));
+         String detail = String.format("시험 %s: 선행 %s + 회원 매수 %d행 상한 = %s (확정 %s, 미확정 %d행) + 신규 상한 %s ≤ %s",
+-                c.trialId(), c.priorKrw().toPlainString(), rows, bound.toPlainString(), confirmed.toPlainString(),
+-                unconfirmed, next.toPlainString(), c.capKrw().toPlainString());
++                c.trialId(), c.priorKrw().toPlainString(), u.rows(), bound.toPlainString(), u.confirmed().toPlainString(),
++                u.unconfirmed(), next.toPlainString(), c.capKrw().toPlainString());
+         if (bound.add(next).compareTo(c.capKrw()) > 0) {
+             return CapitalReservationService.Decision.reject(REACHED, detail.replace(" ≤ ", " > ") + " — 새 예약·매수 의도 없음");
+         }
+@@ -276,15 +264,29 @@ public class TrialCostCap {
+ 
+     private String memberProblem(Config c) {
+         List<String> problems = new ArrayList<>();
+-        checkMembers(problems, "LIVE", c.liveIds(), c.epoch(),
++        memberStatuses(c, problems);
++        return problems.isEmpty() ? null : String.join("; ", problems);
++    }
++
++    /**
++     * 회원 세션 유효성 — 판정 문구({@code problems}, {@link #check} 가 쓴다)와 회원별 사유 코드(조회 API 가 쓴다)를 <b>같은 질의</b>로 만든다.
++     * 질의·문구·순서는 종전과 같다. 결과 목록은 설정의 회원 순서(LIVE 다음 DYNAMIC).
++     */
++    List<MemberStatus> memberStatuses(Config c, List<String> problems) {
++        Map<String, List<String>> codes = new LinkedHashMap<>();
++        checkMembers(problems, codes, "LIVE", c.liveIds(), c.epoch(),
+                 "SELECT id, session_type, created_at FROM live_trading_session WHERE id IN (:ids)");
+-        checkMembers(problems, "DYNAMIC", c.dynamicIds(), c.epoch(),
++        checkMembers(problems, codes, "DYNAMIC", c.dynamicIds(), c.epoch(),
+                 "SELECT id, trading_mode, created_at FROM dynamic_session WHERE id IN (:ids)");
+-        return problems.isEmpty() ? null : String.join("; ", problems);
++        List<MemberStatus> out = new ArrayList<>();
++        for (Long id : c.liveIds()) out.add(MemberStatus.of("LIVE", id, codes.get("LIVE:" + id)));
++        for (Long id : c.dynamicIds()) out.add(MemberStatus.of("DYNAMIC", id, codes.get("DYNAMIC:" + id)));
++        return out;
+     }
+ 
+     @SuppressWarnings("unchecked")
+-    private void checkMembers(List<String> problems, String kind, List<Long> ids, Instant epochAt, String sql) {
++    private void checkMembers(List<String> problems, Map<String, List<String>> codes, String kind, List<Long> ids,
++                              Instant epochAt, String sql) {
+         if (ids.isEmpty()) {
+             return;
+         }
+@@ -295,15 +297,99 @@ public class TrialCostCap {
+             seen.add(id);
+             if (!"REAL".equals(row[1])) {
+                 problems.add(kind + "#" + id + " 실자금 아님(" + row[1] + ")");
++                codes.computeIfAbsent(kind + ":" + id, k -> new ArrayList<>()).add(MemberStatus.NOT_REAL);
+             }
+             Instant created = instant(row[2]);
+             if (created == null || created.isBefore(epochAt)) {
+                 problems.add(kind + "#" + id + " 기준 시각 전 생성(" + created + ")");
++                codes.computeIfAbsent(kind + ":" + id, k -> new ArrayList<>()).add(MemberStatus.BEFORE_EPOCH);
+             }
+         }
+         for (Long id : ids) {
+-            if (!seen.contains(id)) problems.add(kind + "#" + id + " 없음");
++            if (!seen.contains(id)) {
++                problems.add(kind + "#" + id + " 없음");
++                codes.computeIfAbsent(kind + ":" + id, k -> new ArrayList<>()).add(MemberStatus.NOT_FOUND);
++            }
++        }
++    }
++
++    /** 회원 1개의 유효성 — 사유 코드만 담는다(세션 원문·생성 시각 미포함). */
++    record MemberStatus(String kind, Long id, boolean valid, List<String> problems) {
++        static final String NOT_FOUND = "NOT_FOUND";
++        static final String NOT_REAL = "NOT_REAL";
++        static final String BEFORE_EPOCH = "BEFORE_EPOCH";
++
++        static MemberStatus of(String kind, Long id, List<String> codes) {
++            List<String> p = codes == null ? List.of() : List.copyOf(codes);
++            return new MemberStatus(kind, id, p.isEmpty(), p);
++        }
++    }
++
++    /**
++     * 회원 BUY 행 누적 — {@link #check} 와 조회 API 의 <b>단일 정의</b> (종전 {@code check} 안의 반복문을 그대로 옮겼다).
++     *
++     * <ul>
++     *   <li>{@code bound}·{@code confirmed} 는 <b>선행 원가(prior-krw)를 포함</b>한다. {@code confirmed} = 선행 + 확정 원가가 있는 행의 합
++     *       (미확정 행은 더하지 않는다 — 실제 지출의 하한이 아니라 "확정된 것만의 합"이다).</li>
++     *   <li>{@code rows} = 판정한 BUY 행 수, {@code unconfirmed} = 확정도 무체결 입증도 아닌 행(상한으로 셈),
++     *       {@code provenZero} = 무체결 입증 행(0원), {@code confirmedRows} = 확정 원가가 있는 행(입증 0 제외).</li>
++     *   <li>판정 불가 행이 있으면 첫 사유가 {@code rowProblem} 에 있고 금액은 {@code null} 이다(호출자는 승인·표시하지 않는다).</li>
++     * </ul>
++     */
++    record Usage(BigDecimal bound, BigDecimal confirmed, int rows, int confirmedRows, int unconfirmed, int provenZero,
++                 String rowProblem) {
++    }
++
++    Usage usage(Config c) {
++        BigDecimal bound = c.priorKrw();
++        BigDecimal confirmed = c.priorKrw();
++        int rows = 0;
++        int confirmedRows = 0;
++        int unconfirmed = 0;
++        int provenZero = 0;
++        for (TrialCostLedger.Row r : buyRows(c)) {
++            TrialCostLedger.Cost cost;
++            try {
++                cost = TrialCostLedger.cost(r, c.feeRate());
++            } catch (IllegalArgumentException bad) {
++                return new Usage(null, null, rows, confirmedRows, unconfirmed, provenZero, bad.getMessage());
++            }
++            rows++;
++            bound = bound.add(cost.bound());
++            if (cost.provenZero()) {
++                provenZero++;
++            }
++            if (cost.confirmed() != null) {
++                confirmed = confirmed.add(cost.confirmed());
++                if (!cost.provenZero()) confirmedRows++;
++            } else if (!cost.provenZero()) {
++                unconfirmed++;
++            }
++        }
++        return new Usage(bound, confirmed, rows, confirmedRows, unconfirmed, provenZero, null);
++    }
++
++    // ── 읽기 전용 스냅숏 (조회 API) ──────────────────────────────────────────────
++
++    /**
++     * 조회 API 용 상태 — {@link #check} 를 부르지 않고 같은 설정·회원 판정·BUY 행 질의·{@link TrialCostLedger#cost} 로 만든다.
++     * 승인 로그를 남기지 않고 메모리 상태를 바꾸지 않는다.
++     *
++     * <p>🔴 호출자가 <b>한 읽기 스냅숏 트랜잭션</b>(PG REPEATABLE READ) 안에서 불러야 회원 판정과 행 합계가 같은 시점 값이다
++     * ({@link TrialCostCapReadService}). 조회 실패는 예외 그대로 올린다 — 0 으로 바꾸지 않는다.</p>
++     */
++    Snapshot snapshot() {
++        Config c = config();
++        if (!c.enabled() || c.problem() != null) {
++            return new Snapshot(c, null, null);
+         }
++        List<MemberStatus> statuses = memberStatuses(c, new ArrayList<>());
++        Usage u = usage(c);
++        return new Snapshot(c, statuses, u);
++    }
++
++    /** {@link #snapshot} 결과 — 비활성·설정 무효면 {@code members}·{@code usage} 가 {@code null}. */
++    record Snapshot(Config config, List<MemberStatus> members, Usage usage) {
+     }
+ 
+     @SuppressWarnings("unchecked")
+diff --git a/web-api/src/main/java/com/cryptoautotrader/api/service/TrialCostCapReadService.java b/web-api/src/main/java/com/cryptoautotrader/api/service/TrialCostCapReadService.java
+new file mode 100644
+index 000000000..74032df60
+--- /dev/null
++++ b/web-api/src/main/java/com/cryptoautotrader/api/service/TrialCostCapReadService.java
+@@ -0,0 +1,65 @@
++package com.cryptoautotrader.api.service;
++
++import com.cryptoautotrader.api.dto.TrialCostCapView;
++import lombok.RequiredArgsConstructor;
++import org.springframework.stereotype.Service;
++import org.springframework.transaction.annotation.Isolation;
++import org.springframework.transaction.annotation.Propagation;
++import org.springframework.transaction.annotation.Transactional;
++
++import java.time.Instant;
++import java.util.List;
++
++/**
++ * 등록 시험 누적 한도 <b>읽기 전용</b> 조회 (읽기 API 1단계, 2026-11-29).
++ *
++ * <ul>
++ *   <li>🔴 승인 판정 {@code TrialCostCap.check} 를 부르지 않는다 — 같은 설정·회원 판정·BUY 행 질의·{@link TrialCostLedger#cost}
++ *       ({@code TrialCostCap.snapshot}) 를 쓴다. 계좌 잠금을 잡지 않으며 예약 경로의 잠금 안 검사 위치·순서는 그대로다.</li>
++ *   <li>🔴 <b>한 읽기 스냅숏</b>: 새 트랜잭션(REQUIRES_NEW)·REPEATABLE READ·읽기 전용. PG 에서 첫 문장의 스냅숏을 끝까지 쓰므로
++ *       회원 판정과 행 합계가 다른 시점 값으로 섞이지 않는다. 호출자의 트랜잭션에 합류하지 않는다(합류하면 격리 수준이 무시된다).</li>
++ *   <li>🔴 조회 실패는 예외 그대로 — 컨트롤러가 오류 응답으로 바꾼다. 0·PASS 로 바꾸지 않는다.</li>
++ *   <li>상태 없는 조회다. 마지막 승인 판정을 메모리에 새로 추적하지 않는다({@code lastDecision=null}).</li>
++ * </ul>
++ */
++@Service
++@RequiredArgsConstructor
++public class TrialCostCapReadService {
++
++    private final TrialCostCap trialCostCap;
++
++    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ, propagation = Propagation.REQUIRES_NEW)
++    public TrialCostCapView read() {
++        Instant asOf = Instant.now();
++        TrialCostCap.Snapshot s = trialCostCap.snapshot();
++        return toView(asOf, s);
++    }
++
++    static TrialCostCapView toView(Instant asOf, TrialCostCap.Snapshot s) {
++        TrialCostCap.Config c = s.config();
++        if (!c.enabled()) {
++            return new TrialCostCapView(asOf, false, null, null, null, null, null, null, null, null, null, null, null, null,
++                    null, TrialCostCapView.NOT_COLLECTED, TrialCostCapView.SNAPSHOT);
++        }
++        if (c.problem() != null) {
++            return new TrialCostCapView(asOf, true, TrialCostCap.INVALID, c.problem(), null, null, null, null, null, null, null,
++                    TrialCostCap.INVALID, null, null, null, TrialCostCapView.NOT_COLLECTED, TrialCostCapView.SNAPSHOT);
++        }
++        List<TrialCostCapView.Member> members = s.members().stream()
++                .map(m -> new TrialCostCapView.Member(m.kind(), m.id(), m.valid(), m.problems()))
++                .toList();
++        boolean memberInvalid = members.stream().anyMatch(m -> !m.memberValid());
++        TrialCostCap.Usage u = s.usage();
++        String rowProblem = u.rowProblem() != null ? TrialCostCap.ROW_INVALID : null;
++        TrialCostCapView.Usage usage = null;
++        if (rowProblem == null) {
++            usage = new TrialCostCapView.Usage(true, u.bound(), u.confirmed(), u.bound().subtract(c.priorKrw()),
++                    u.rows(), u.confirmedRows(), u.unconfirmed(), u.provenZero(),
++                    c.capKrw().subtract(u.bound()), u.bound().compareTo(c.capKrw()) > 0);
++        }
++        String blocking = memberInvalid ? TrialCostCap.MEMBER_INVALID : rowProblem;
++        return new TrialCostCapView(asOf, true, null, null, c.trialId(), c.capKrw(), c.priorKrw(), c.epoch(), c.feeRate(),
++                c.rejectNonMembers() ? "REJECT" : "ALLOW", members, blocking, usage, rowProblem,
++                null, TrialCostCapView.NOT_COLLECTED, TrialCostCapView.SNAPSHOT);
++    }
++}
+diff --git a/web-api/src/test/java/com/cryptoautotrader/api/controller/SessionOrderReadApiTest.java b/web-api/src/test/java/com/cryptoautotrader/api/controller/SessionOrderReadApiTest.java
+new file mode 100644
+index 000000000..13f8d5149
+--- /dev/null
++++ b/web-api/src/test/java/com/cryptoautotrader/api/controller/SessionOrderReadApiTest.java
+@@ -0,0 +1,416 @@
++package com.cryptoautotrader.api.controller;
++
++import com.cryptoautotrader.api.entity.DynamicSessionEntity;
++import com.cryptoautotrader.api.entity.LiveTradingSessionEntity;
++import com.cryptoautotrader.api.entity.OrderEntity;
++import com.cryptoautotrader.api.repository.DynamicSessionRepository;
++import com.cryptoautotrader.api.repository.LiveTradingSessionRepository;
++import com.cryptoautotrader.api.repository.OrderRepository;
++import com.cryptoautotrader.api.support.IntegrationTestBase;
++import com.fasterxml.jackson.databind.JsonNode;
++import org.junit.jupiter.api.AfterEach;
++import org.junit.jupiter.api.BeforeEach;
++import org.junit.jupiter.api.DisplayName;
++import org.junit.jupiter.api.Test;
++import org.springframework.beans.factory.annotation.Autowired;
++import org.springframework.jdbc.core.JdbcTemplate;
++import org.springframework.test.web.servlet.MockMvc;
++import org.springframework.test.web.servlet.MvcResult;
++
++import java.math.BigDecimal;
++import java.time.Instant;
++import java.time.temporal.ChronoUnit;
++import java.util.ArrayList;
++import java.util.Iterator;
++import java.util.List;
++import java.util.Set;
++import java.util.TreeSet;
++
++import static org.assertj.core.api.Assertions.assertThat;
++import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
++
++/**
++ * 읽기 API 1단계 — 세션 주문 응답의 허용 필드 DTO, LIVE/DYNAMIC 종류 격리, 페이지 경계, 원값 전달 (H2, 직접 경계 시험).
++ *
++ * <ul>
++ *   <li>금지 필드는 <b>키 이름과 내용</b>을 모두 본다. 원문에는 토큰 비슷한 가짜 값(실제 인증값·실제 거래소 원문 아님)을 넣는다.</li>
++ *   <li>같은 숫자 ID 의 LIVE 세션과 DYNAMIC 세션을 실제로 만든다(DYNAMIC 행 ID 를 LIVE ID 로 바꾼다).</li>
++ *   <li>LIVE 는 기존 {@code ApiResponse<Page<…>>} 모양을 유지한다 — {@code data} 의 키 집합을 Spring PageImpl 의 것과 대조한다.</li>
++ * </ul>
++ */
++@DisplayName("읽기 API 1단계 — 주문 DTO 누출 0·종류 격리·페이지 경계·세션 없음·NULL/UNKNOWN/정정 원값·결정적 정렬·인증")
++class SessionOrderReadApiTest extends IntegrationTestBase {
++
++    /** 가짜 원문 — 응답 어디에도 나오면 안 된다. */
++    private static final String FAKE_RESPONSE_JSON =
++            "{\"uuid\":\"FIXTURE-RESP-UUID-7f3a\",\"access_key\":\"FAKE-ACCESS-KEY-FIXTURE\","
++                    + "\"token\":\"eyJhbGciOiJIUzI1NiJ9.FIXTUREPAYLOAD.FIXTURESIG\"}";
++    private static final String FAKE_CLIENT_ID = "cli-FIXTURE-SECRET-0001";
++    private static final String FAKE_OWNER = "owner-FIXTURE-SECRET-host-4242";
++    private static final String FAKE_FAILED = "upbit 400 {\"error\":{\"name\":\"FIXTURE_RAW_ERROR\",\"message\":\"raw-exchange-text\"}}";
++    private static final String FAKE_EXCHANGE_ID = "FIXTURE-EXCH-0000-9b1c2d3e4f5a";
++    private static final List<String> SECRET_CONTENTS = List.of(
++            "FIXTURE-RESP-UUID", "FAKE-ACCESS-KEY", "eyJhbGciOiJIUzI1NiJ9", "FIXTUREPAYLOAD", "FIXTURESIG",
++            FAKE_CLIENT_ID, FAKE_OWNER, "FIXTURE_RAW_ERROR", "raw-exchange-text", "FIXTURE-EXCH-0000-9b1c2d");
++
++    /** 허용 필드 — 이 집합과 정확히 같아야 한다(추가·누락 모두 실패). */
++    private static final Set<String> ALLOWED = new TreeSet<>(List.of(
++            "id", "sessionKind", "sessionId", "positionId", "coinPair", "side", "orderType", "state",
++            "price", "quantity", "filledQuantity", "reservedKrw", "executedFunds",
++            "appliedExecutedFunds", "appliedPaidFee", "reportedExecutedFunds", "reportedPaidFee",
++            "reportedExecutedVolume", "reportedState", "feeSource", "fillPriceSource",
++            "fillAccountingPending", "settlementFinal", "failureCode", "hasFailedReason", "unknownReason",
++            "signalReason", "hasExchangeOrderId", "exchangeOrderIdTail",
++            "createdAt", "intentCommittedAt", "claimedAt", "submittedAt", "filledAt", "cancelledAt",
++            "cancelRequestedAt", "cancelConfirmedAt", "sellAppliedAt", "reportedObservedAt"));
++    private static final Set<String> FORBIDDEN_KEYS = Set.of(
++            "responseJson", "clientOrderId", "intentOwner", "failedReason", "exchangeOrderId",
++            "settlementNextCheckAt", "settlementAttempts", "settlementVersion", "unknownProbeCount", "unknownProbedAt",
++            "cancelCheckedAt", "signalPrice");
++    /** Spring Data PageImpl 직렬화 키 — 기존 LIVE 응답 모양. */
++    private static final Set<String> PAGE_KEYS = new TreeSet<>(List.of(
++            "content", "pageable", "last", "totalPages", "totalElements", "first", "size", "number", "sort",
++            "numberOfElements", "empty"));
++
++    @Autowired private LiveTradingSessionRepository liveRepo;
++    @Autowired private DynamicSessionRepository dynamicRepo;
++    @Autowired private OrderRepository orderRepository;
++    @Autowired private JdbcTemplate jdbc;
++    /** 보안 필터가 걸린 MockMvc — 인증 확인용(부모의 mockMvc 는 토큰 헤더를 자동으로 붙이고 필터 없이 만든다). */
++    @Autowired private MockMvc securedMvc;
++
++    private final List<Long> liveIds = new ArrayList<>();
++    private final List<Long> dynIds = new ArrayList<>();
++    private final List<Long> orderIds = new ArrayList<>();
++    private final Instant t0 = Instant.now().minus(2, ChronoUnit.HOURS).truncatedTo(ChronoUnit.SECONDS);
++
++    @BeforeEach
++    @AfterEach
++    void cleanup() {
++        for (Long id : orderIds) jdbc.update("DELETE FROM \"order\" WHERE id = ?", id);
++        for (Long id : liveIds) jdbc.update("DELETE FROM live_trading_session WHERE id = ?", id);
++        for (Long id : dynIds) jdbc.update("DELETE FROM dynamic_session WHERE id = ?", id);
++        orderIds.clear();
++        liveIds.clear();
++        dynIds.clear();
++    }
++
++    // ── 도우미 ────────────────────────────────────────────────────────────────
++
++    private Long live() {
++        LiveTradingSessionEntity s = liveRepo.saveAndFlush(LiveTradingSessionEntity.builder()
++                .sessionType("REAL").strategyType("DAILY_SMA20").coinPair("KRW-BTC").timeframe("H1")
++                .initialCapital(new BigDecimal("100000")).availableKrw(new BigDecimal("100000"))
++                .totalAssetKrw(new BigDecimal("100000")).investRatio(new BigDecimal("0.1000")).status("RUNNING")
++                .stopLossPct(new BigDecimal("3.0")).maxHoldHours(LiveTradingSessionEntity.DEFAULT_MAX_HOLD_HOURS).build());
++        liveIds.add(s.getId());
++        return s.getId();
++    }
++
++    private Long dynamic(String mode) {
++        Long id = dynamicRepo.saveAndFlush(DynamicSessionEntity.builder()
++                .strategyType("COMPOSITE_MTF_BTC").timeframe("H1")
++                .initialCapital(new BigDecimal("100000.00")).availableKrw(new BigDecimal("100000.00"))
++                .totalAssetKrw(new BigDecimal("100000.00")).investRatio(new BigDecimal("0.8000"))
++                .stopLossPct(new BigDecimal("5.00")).status("RUNNING").scanState("SCANNING").tradingMode(mode)
++                .maxCandidateSize(30).targetWatchSize(10).minAtrPct(new BigDecimal("0.5000"))
++                .maxSpreadPct(new BigDecimal("0.1000")).watchlistRefreshMin(60).build()).getId();
++        dynIds.add(id);
++        return id;
++    }
++
++    /** 같은 숫자 ID 의 LIVE·DYNAMIC 세션을 실제로 만든다 — 두 행을 양쪽 표 모두에 없는 같은 ID 로 옮긴다. */
++    private Long collidingPair(String dynamicMode) {
++        Long l = live();
++        Long d = dynamic(dynamicMode);
++        Long maxLive = jdbc.queryForObject("SELECT COALESCE(MAX(id), 0) FROM live_trading_session", Long.class);
++        Long maxDyn = jdbc.queryForObject("SELECT COALESCE(MAX(id), 0) FROM dynamic_session", Long.class);
++        Long same = Math.max(maxLive, maxDyn) + 1000;
++        jdbc.update("UPDATE live_trading_session SET id = ? WHERE id = ?", same, l);
++        jdbc.update("UPDATE dynamic_session SET id = ? WHERE id = ?", same, d);
++        liveIds.remove(l);
++        liveIds.add(same);
++        dynIds.remove(d);
++        dynIds.add(same);
++        return same;
++    }
++
++    private OrderEntity.OrderEntityBuilder base(String kind, Long sid, String side, String state) {
++        return OrderEntity.builder().sessionKind(kind).sessionId(sid).coinPair("KRW-BTC").side(side).orderType("MARKET")
++                .quantity(new BigDecimal("10000")).state(state).createdAt(t0).signalReason("시험 사유 " + kind);
++    }
++
++    private Long save(OrderEntity.OrderEntityBuilder b) {
++        Long id = orderRepository.saveAndFlush(b.build()).getId();
++        orderIds.add(id);
++        return id;
++    }
++
++    /** 가짜 원문을 모두 채운 행 — 누출 검사용. */
++    private Long secretRow(String kind, Long sid) {
++        return save(base(kind, sid, "BUY", "FAILED").responseJson(FAKE_RESPONSE_JSON).clientOrderId(FAKE_CLIENT_ID + kind + sid)
++                .intentOwner(FAKE_OWNER).failedReason(FAKE_FAILED).exchangeOrderId(FAKE_EXCHANGE_ID).failureCode("EXCHANGE_REJECTED"));
++    }
++
++    private JsonNode getJson(String url, int expectStatus) throws Exception {
++        MvcResult r = mockMvc.perform(get(url)).andReturn();
++        assertThat(r.getResponse().getStatus()).as(url).isEqualTo(expectStatus);
++        String body = r.getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
++        return objectMapper.readTree(body);
++    }
++
++    private String body(String url) throws Exception {
++        return mockMvc.perform(get(url)).andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
++    }
++
++    private static Set<String> keys(JsonNode n) {
++        Set<String> out = new TreeSet<>();
++        for (Iterator<String> it = n.fieldNames(); it.hasNext(); ) out.add(it.next());
++        return out;
++    }
++
++    private static List<Long> ids(JsonNode content) {
++        List<Long> out = new ArrayList<>();
++        content.forEach(n -> out.add(n.get("id").asLong()));
++        return out;
++    }
++
++    private static void assertNoSecrets(String body) {
++        for (String s : SECRET_CONTENTS) assertThat(body).as("응답에 원문 조각 '%s'", s).doesNotContain(s);
++    }
++
++    private static void assertRowKeys(JsonNode content) {
++        assertThat(content.size()).isPositive();
++        for (JsonNode row : content) {
++            Set<String> k = keys(row);
++            assertThat(k).as("허용 필드 정확히 일치").isEqualTo(ALLOWED);
++            assertThat(k).doesNotContainAnyElementsOf(FORBIDDEN_KEYS);
++        }
++    }
++
++    // ── ① DTO 누출 ────────────────────────────────────────────────────────────
++
++    @Test
++    @DisplayName("① LIVE·DYNAMIC 응답에 금지 키 0·가짜 원문 내용 0, 거래소 주문번호는 끝 6자리만, 실패 원문은 존재 여부만")
++    void noLeak() throws Exception {
++        Long l = live();
++        Long d = dynamic("REAL");
++        secretRow("LIVE", l);
++        secretRow("DYNAMIC", d);
++
++        for (String url : List.of("/api/v1/trading/sessions/" + l + "/orders", "/api/v1/dynamic-sessions/" + d + "/orders")) {
++            String body = body(url);
++            assertNoSecrets(body);
++            JsonNode root = objectMapper.readTree(body);
++            assertThat(root.get("success").asBoolean()).isTrue();
++            JsonNode content = root.get("data").get("content");
++            assertRowKeys(content);
++            JsonNode row = content.get(0);
++            assertThat(row.get("exchangeOrderIdTail").asText()).isEqualTo("…3e4f5a");
++            assertThat(row.get("hasExchangeOrderId").asBoolean()).isTrue();
++            assertThat(row.get("hasFailedReason").asBoolean()).isTrue();
++            assertThat(row.get("failureCode").asText()).isEqualTo("EXCHANGE_REJECTED");
++        }
++    }
++
++    // ── ② LIVE 모양 보존 ──────────────────────────────────────────────────────
++
++    @Test
++    @DisplayName("② LIVE 는 ApiResponse<Page> 모양 그대로(data 키 = PageImpl 키), 기본 size 20·page 0, totalElements 원값")
++    void liveShapePreserved() throws Exception {
++        Long l = live();
++        for (int i = 0; i < 3; i++) save(base("LIVE", l, "BUY", "FILLED"));
++        JsonNode root = getJson("/api/v1/trading/sessions/" + l + "/orders", 200);
++        assertThat(keys(root)).containsExactlyInAnyOrder("success", "data");
++        JsonNode data = root.get("data");
++        assertThat(keys(data)).isEqualTo(PAGE_KEYS);
++        assertThat(data.get("totalElements").asLong()).isEqualTo(3);
++        assertThat(data.get("size").asInt()).isEqualTo(20);
++        assertThat(data.get("number").asInt()).isZero();
++        assertRowKeys(data.get("content"));
++    }
++
++    // ── ③ 같은 숫자 ID 의 종류 격리 ────────────────────────────────────────────
++
++    @Test
++    @DisplayName("③ 같은 숫자 ID 의 LIVE·DYNAMIC 세션: 각 GET 은 자기 종류 행만, PAPER 세션은 DYN_PAPER 만")
++    void kindIsolation() throws Exception {
++        Long l = collidingPair("REAL");                // LIVE#l 과 DYNAMIC#l 이 둘 다 존재
++        Long d = l;
++        assertThat(liveRepo.existsById(l)).isTrue();
++        assertThat(dynamicRepo.existsById(d)).isTrue();
++        Long p = dynamic("PAPER");
++        Long liveA = save(base("LIVE", l, "BUY", "FILLED"));
++        Long liveB = save(base("LIVE", l, "SELL", "FILLED"));
++        Long dynA = save(base("DYNAMIC", d, "BUY", "FILLED"));
++        Long dynPaperOnL = save(base("DYN_PAPER", l, "BUY", "FILLED"));   // 같은 숫자, 다른 모드 — 어디에도 섞이면 안 됨
++        Long paperA = save(base("DYN_PAPER", p, "BUY", "FILLED"));
++        Long dynOnP = save(base("DYNAMIC", p, "BUY", "FILLED"));          // PAPER 세션 ID 의 DYNAMIC 행 — PAPER 조회에 섞이면 안 됨
++
++        JsonNode liveData = getJson("/api/v1/trading/sessions/" + l + "/orders", 200).get("data");
++        assertThat(ids(liveData.get("content"))).containsExactlyInAnyOrder(liveA, liveB);
++        liveData.get("content").forEach(n -> assertThat(n.get("sessionKind").asText()).isEqualTo("LIVE"));
++
++        JsonNode dyn = getJson("/api/v1/dynamic-sessions/" + d + "/orders", 200).get("data");
++        assertThat(dyn.get("sessionKind").asText()).isEqualTo("DYNAMIC");
++        assertThat(dyn.get("sessionId").asLong()).isEqualTo(l);
++        assertThat(dyn.get("tradingMode").asText()).isEqualTo("REAL");
++        assertThat(ids(dyn.get("content"))).containsExactly(dynA);
++        assertThat(dyn.get("page").get("totalElements").asLong()).isEqualTo(1);
++
++        JsonNode paper = getJson("/api/v1/dynamic-sessions/" + p + "/orders", 200).get("data");
++        assertThat(paper.get("sessionKind").asText()).isEqualTo("DYN_PAPER");
++        assertThat(paper.get("tradingMode").asText()).isEqualTo("PAPER");
++        assertThat(ids(paper.get("content"))).containsExactly(paperA);
++        assertThat(ids(paper.get("content"))).doesNotContain(dynOnP, dynPaperOnL);
++    }
++
++    // ── ④ 페이지 경계·세션 없음 ────────────────────────────────────────────────
++
++    @Test
++    @DisplayName("④ page 음수·size 0/101·허용 밖 정렬은 거절(LIVE 400, DYNAMIC INVALID_REQUEST), 범위 밖 page 는 빈 내용+원래 총계, 세션 없음은 NOT_FOUND")
++    void pageBoundsAndMissing() throws Exception {
++        Long l = live();
++        Long d = dynamic("REAL");
++        for (int i = 0; i < 3; i++) {
++            save(base("LIVE", l, "BUY", "FILLED"));
++            save(base("DYNAMIC", d, "BUY", "FILLED"));
++        }
++        String lu = "/api/v1/trading/sessions/" + l + "/orders";
++        String du = "/api/v1/dynamic-sessions/" + d + "/orders";
++        for (String q : List.of("?page=-1", "?size=0", "?size=101", "?sort=price,desc", "?sort=createdAt,up", "?sort=id,asc,x")) {
++            JsonNode le = getJson(lu + q, 400);
++            assertThat(le.get("success").asBoolean()).as(q).isFalse();
++            assertThat(le.has("data")).as(q).isFalse();
++            JsonNode de = getJson(du + q, 200);
++            assertThat(de.get("success").asBoolean()).as(q).isFalse();
++            assertThat(de.get("error").get("code").asText()).as(q).isEqualTo("INVALID_REQUEST");
++            assertThat(de.has("data")).as(q).isFalse();
++        }
++        // 경계 안: size 100 허용, size 1 은 1건 + 총계 3
++        assertThat(getJson(lu + "?size=100", 200).get("data").get("content").size()).isEqualTo(3);
++        JsonNode one = getJson(du + "?size=1", 200).get("data");
++        assertThat(one.get("content").size()).isEqualTo(1);
++        assertThat(one.get("page").get("totalElements").asLong()).isEqualTo(3);
++        assertThat(one.get("page").get("totalPages").asInt()).isEqualTo(3);
++        // 범위 밖 page — 오류가 아니라 빈 내용, 총계는 원값
++        JsonNode far = getJson(lu + "?page=50", 200).get("data");
++        assertThat(far.get("content").size()).isZero();
++        assertThat(far.get("totalElements").asLong()).isEqualTo(3);
++        JsonNode farD = getJson(du + "?page=50", 200).get("data");
++        assertThat(farD.get("content").size()).isZero();
++        assertThat(farD.get("page").get("totalElements").asLong()).isEqualTo(3);
++
++        // 세션 없음 — 빈 목록이 아니다
++        long missingLive = l + 100000;
++        long missingDyn = d + 100000;
++        JsonNode nl = getJson("/api/v1/trading/sessions/" + missingLive + "/orders", 404);
++        assertThat(nl.get("success").asBoolean()).isFalse();
++        assertThat(nl.has("data")).isFalse();
++        JsonNode nd = getJson("/api/v1/dynamic-sessions/" + missingDyn + "/orders", 200);
++        assertThat(nd.get("success").asBoolean()).isFalse();
++        assertThat(nd.get("error").get("code").asText()).isEqualTo("NOT_FOUND");
++        assertThat(nd.has("data")).isFalse();
++    }
++
++    // ── ⑤ NULL·UNKNOWN·부분 체결·반영 대기·정정 원값 ───────────────────────────
++
++    @Test
++    @DisplayName("⑤ NULL 은 키가 있고 null, UNKNOWN·반영 대기·부분 체결 취소·보고≠반영·settlementFinal=false 가 원값 그대로")
++    void rawStates() throws Exception {
++        Long d = dynamic("REAL");
++        Long unknown = save(base("DYNAMIC", d, "BUY", "UNKNOWN").intentCommittedAt(t0).claimedAt(t0)
++                .unknownReason("식별자 조회 3회 실패(시험)"));
++        Long pending = save(base("DYNAMIC", d, "BUY", "FILLED").fillAccountingPending(true)
++                .reportedExecutedFunds(new BigDecimal("5000")).reportedPaidFee(new BigDecimal("2.5")));
++        Long partialCancel = save(base("DYNAMIC", d, "BUY", "CANCELLED").filledQuantity(new BigDecimal("0.00005"))
++                .cancelRequestedAt(t0.plusSeconds(5)).cancelConfirmedAt(t0.plusSeconds(9))
++                .reportedExecutedVolume(new BigDecimal("0.00005")));
++        Long corrected = save(base("DYNAMIC", d, "BUY", "FILLED")
++                .appliedExecutedFunds(new BigDecimal("10000")).appliedPaidFee(new BigDecimal("5"))
++                .reportedExecutedFunds(new BigDecimal("10010")).reportedPaidFee(new BigDecimal("5.005")).feeSource("REPORTED"));
++        Long nulls = save(base("DYNAMIC", d, "BUY", "SUBMITTED").price(null));
++        jdbc.update("UPDATE \"order\" SET filled_quantity = NULL WHERE id = ?", nulls);   // @PrePersist 가 0 으로 채우는 값을 NULL 로
++
++        JsonNode content = getJson("/api/v1/dynamic-sessions/" + d + "/orders?sort=id,asc", 200).get("data").get("content");
++        assertThat(ids(content)).containsExactly(unknown, pending, partialCancel, corrected, nulls);
++
++        JsonNode u = content.get(0);
++        assertThat(u.get("state").asText()).isEqualTo("UNKNOWN");
++        assertThat(u.get("unknownReason").asText()).isEqualTo("식별자 조회 3회 실패(시험)");
++        assertThat(u.get("submittedAt").isNull()).isTrue();
++        assertThat(u.get("intentCommittedAt").isNull()).isFalse();
++
++        JsonNode pd = content.get(1);
++        assertThat(pd.get("fillAccountingPending").asBoolean()).isTrue();
++        assertThat(pd.get("appliedExecutedFunds").isNull()).as("반영 대기 — 반영값 NULL 을 0 으로 채우지 않음").isTrue();
++        assertThat(pd.get("reportedExecutedFunds").decimalValue()).isEqualByComparingTo("5000");
++
++        JsonNode pc = content.get(2);
++        assertThat(pc.get("state").asText()).isEqualTo("CANCELLED");
++        assertThat(pc.get("filledQuantity").decimalValue()).isEqualByComparingTo("0.00005");
++        assertThat(pc.get("cancelConfirmedAt").isNull()).isFalse();
++
++        JsonNode cr = content.get(3);
++        assertThat(cr.get("appliedExecutedFunds").decimalValue()).isEqualByComparingTo("10000");
++        assertThat(cr.get("reportedExecutedFunds").decimalValue()).isEqualByComparingTo("10010");
++        assertThat(cr.get("settlementFinal").isBoolean()).isTrue();
++        assertThat(cr.get("settlementFinal").asBoolean()).as("확정 표시 없음 — 원값 false").isFalse();
++
++        JsonNode n = content.get(4);
++        assertThat(n.has("price")).isTrue();
++        assertThat(n.get("price").isNull()).isTrue();
++        assertThat(n.has("filledQuantity")).isTrue();
++        assertThat(n.get("filledQuantity").isNull()).as("NULL 체결 수량을 0 으로 바꾸지 않음").isTrue();
++        assertThat(n.get("exchangeOrderIdTail").isNull()).isTrue();
++        assertThat(n.get("hasExchangeOrderId").asBoolean()).isFalse();
++        assertThat(n.get("hasFailedReason").asBoolean()).isFalse();
++    }
++
++    // ── ⑥ 결정적 정렬 ─────────────────────────────────────────────────────────
++
++    @Test
++    @DisplayName("⑥ 같은 createdAt 은 id 로 끊는다 — 기본 desc, asc, id 키, 페이지를 넘겨도 중복·누락 없음")
++    void deterministicOrder() throws Exception {
++        Long l = live();
++        List<Long> made = new ArrayList<>();
++        for (int i = 0; i < 5; i++) made.add(save(base("LIVE", l, "BUY", "FILLED")));   // 모두 같은 createdAt
++        Long newer = save(base("LIVE", l, "BUY", "FILLED").createdAt(t0.plusSeconds(60)));
++        List<Long> sameAsc = new ArrayList<>(made);
++        List<Long> sameDesc = new ArrayList<>(made);
++        java.util.Collections.reverse(sameDesc);
++
++        List<Long> expectDesc = new ArrayList<>(List.of(newer));
++        expectDesc.addAll(sameDesc);
++        String lu = "/api/v1/trading/sessions/" + l + "/orders";
++        assertThat(ids(getJson(lu, 200).get("data").get("content"))).containsExactlyElementsOf(expectDesc);
++
++        List<Long> expectAsc = new ArrayList<>(sameAsc);
++        expectAsc.add(newer);
++        assertThat(ids(getJson(lu + "?sort=createdAt,asc", 200).get("data").get("content"))).containsExactlyElementsOf(expectAsc);
++        assertThat(ids(getJson(lu + "?sort=id,desc", 200).get("data").get("content")))
++                .containsExactlyElementsOf(List.of(newer, sameDesc.get(0), sameDesc.get(1), sameDesc.get(2), sameDesc.get(3), sameDesc.get(4)));
++
++        List<Long> paged = new ArrayList<>();
++        for (int pg = 0; pg < 3; pg++) paged.addAll(ids(getJson(lu + "?size=2&page=" + pg, 200).get("data").get("content")));
++        assertThat(paged).containsExactlyElementsOf(expectDesc);
++    }
++
++    // ── ⑦ 인증 ────────────────────────────────────────────────────────────────
++
++    @Test
++    @DisplayName("⑦ 토큰 없으면 두 주문 GET 과 한도 GET 모두 거절(기존 인증 정책), 토큰 있으면 200")
++    void authRequired() throws Exception {
++        Long l = live();
++        Long d = dynamic("REAL");
++        secretRow("LIVE", l);
++        for (String url : List.of("/api/v1/trading/sessions/" + l + "/orders", "/api/v1/dynamic-sessions/" + d + "/orders",
++                "/api/v1/trading/trial-cost-cap")) {
++            MvcResult no = securedMvc.perform(get(url)).andReturn();
++            assertThat(no.getResponse().getStatus()).as(url).isIn(401, 403);
++            assertNoSecrets(no.getResponse().getContentAsString());
++            MvcResult ok = securedMvc.perform(get(url).header("Authorization", "Bearer " + TEST_TOKEN)).andReturn();
++            assertThat(ok.getResponse().getStatus()).as(url).isEqualTo(200);
++        }
++    }
++}
+diff --git a/web-api/src/test/java/com/cryptoautotrader/api/service/TrialCostCapReadApiTest.java b/web-api/src/test/java/com/cryptoautotrader/api/service/TrialCostCapReadApiTest.java
+new file mode 100644
+index 000000000..6ae8e1d4e
+--- /dev/null
++++ b/web-api/src/test/java/com/cryptoautotrader/api/service/TrialCostCapReadApiTest.java
+@@ -0,0 +1,302 @@
++package com.cryptoautotrader.api.service;
++
++import com.cryptoautotrader.api.entity.DynamicSessionEntity;
++import com.cryptoautotrader.api.entity.LiveTradingSessionEntity;
++import com.cryptoautotrader.api.entity.OrderEntity;
++import com.cryptoautotrader.api.repository.DynamicSessionRepository;
++import com.cryptoautotrader.api.repository.LiveTradingSessionRepository;
++import com.cryptoautotrader.api.repository.OrderRepository;
++import com.cryptoautotrader.api.support.IntegrationTestBase;
++import com.fasterxml.jackson.databind.JsonNode;
++import org.junit.jupiter.api.AfterEach;
++import org.junit.jupiter.api.BeforeEach;
++import org.junit.jupiter.api.DisplayName;
++import org.junit.jupiter.api.Test;
++import org.springframework.beans.factory.annotation.Autowired;
++import org.springframework.jdbc.core.JdbcTemplate;
++import org.springframework.test.web.servlet.MvcResult;
++
++import java.math.BigDecimal;
++import java.nio.charset.StandardCharsets;
++import java.sql.Timestamp;
++import java.time.Instant;
++import java.time.temporal.ChronoUnit;
++import java.util.ArrayList;
++import java.util.Iterator;
++import java.util.List;
++import java.util.Set;
++import java.util.TreeSet;
++
++import static org.assertj.core.api.Assertions.assertThat;
++import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
++
++/**
++ * 읽기 API 1단계 — 등록 시험 누적 한도 GET 직접 경계 시험 (H2). 스냅숏 일관성·조회 실패·동시성은 {@code TrialCostCapReadPgTest}(격리 PG).
++ *
++ * <p>모든 값은 합성 데이터다. 같은 상태에서 승인 판정 {@code check} 를 직접 불러 GET 값과 판정이 같은 정의인지 대조한다
++ * (GET 은 {@code check} 를 부르지 않는다).</p>
++ */
++@DisplayName("시험 누적 한도 GET — 비활성·부분 설정·회원 무효·무체결0·부분체결·미확정·정정 초과 음수·매도 비복원·행 판정 불가·check 일치·키 고정")
++class TrialCostCapReadApiTest extends IntegrationTestBase {
++
++    private static final String URL = "/api/v1/trading/trial-cost-cap";
++    private static final String CAP = "30000";
++    private static final String PRIOR = "1000";
++    private static final String FEE = "0.0025";
++
++    private static final Set<String> VIEW_KEYS = new TreeSet<>(List.of(
++            "asOf", "enabled", "configProblem", "configProblemDetail", "trialId", "capKrw", "priorKrw", "epoch", "feeRate",
++            "nonMembers", "members", "blockingProblem", "usage", "rowProblem", "lastDecision", "lastDecisionSource", "snapshot"));
++    private static final Set<String> USAGE_KEYS = new TreeSet<>(List.of(
++            "includesPriorKrw", "boundKrw", "confirmedKrw", "memberRowsBoundKrw", "rows", "confirmedRows", "unconfirmedRows",
++            "provenZeroRows", "remainingBoundKrw", "exceeded"));
++
++    @Autowired private TrialCostCap cap;
++    @Autowired private LiveTradingSessionRepository liveRepo;
++    @Autowired private DynamicSessionRepository dynamicRepo;
++    @Autowired private OrderRepository orderRepository;
++    @Autowired private JdbcTemplate jdbc;
++
++    private final List<Long> liveIds = new ArrayList<>();
++    private final List<Long> dynIds = new ArrayList<>();
++    private final Instant epoch = Instant.now().minus(1, ChronoUnit.DAYS).truncatedTo(ChronoUnit.SECONDS);
++
++    @BeforeEach
++    void start() {
++        cap.configure(null, null, null, null, null, null, null);
++    }
++
++    @AfterEach
++    void cleanup() {
++        cap.configure(null, null, null, null, null, null, null);
++        for (Long id : liveIds) {
++            jdbc.update("DELETE FROM \"order\" WHERE session_kind = 'LIVE' AND session_id = ?", id);
++            jdbc.update("DELETE FROM live_trading_session WHERE id = ?", id);
++        }
++        for (Long id : dynIds) {
++            jdbc.update("DELETE FROM \"order\" WHERE session_kind IN ('DYNAMIC','DYN_PAPER') AND session_id = ?", id);
++            jdbc.update("DELETE FROM dynamic_session WHERE id = ?", id);
++        }
++    }
++
++    // ── 도우미 ────────────────────────────────────────────────────────────────
++
++    private Long live() {
++        LiveTradingSessionEntity s = liveRepo.saveAndFlush(LiveTradingSessionEntity.builder()
++                .sessionType("REAL").strategyType("DAILY_SMA20").coinPair("KRW-BTC").timeframe("H1")
++                .initialCapital(new BigDecimal("100000")).availableKrw(new BigDecimal("100000"))
++                .totalAssetKrw(new BigDecimal("100000")).investRatio(new BigDecimal("0.1000")).status("RUNNING")
++                .stopLossPct(new BigDecimal("3.0")).maxHoldHours(LiveTradingSessionEntity.DEFAULT_MAX_HOLD_HOURS).build());
++        liveIds.add(s.getId());
++        created("live_trading_session", s.getId(), Instant.now());
++        return s.getId();
++    }
++
++    private Long dynamic(String mode) {
++        Long id = dynamicRepo.saveAndFlush(DynamicSessionEntity.builder()
++                .strategyType("COMPOSITE_MTF_BTC").timeframe("H1")
++                .initialCapital(new BigDecimal("100000.00")).availableKrw(new BigDecimal("100000.00"))
++                .totalAssetKrw(new BigDecimal("100000.00")).investRatio(new BigDecimal("0.8000"))
++                .stopLossPct(new BigDecimal("5.00")).status("RUNNING").scanState("SCANNING").tradingMode(mode)
++                .maxCandidateSize(30).targetWatchSize(10).minAtrPct(new BigDecimal("0.5000"))
++                .maxSpreadPct(new BigDecimal("0.1000")).watchlistRefreshMin(60).build()).getId();
++        dynIds.add(id);
++        created("dynamic_session", id, Instant.now());
++        return id;
++    }
++
++    private void created(String table, Long id, Instant at) {
++        jdbc.update("UPDATE " + table + " SET created_at = ? WHERE id = ?", Timestamp.from(at), id);
++    }
++
++    private void enable(String members) {
++        cap.configure("tc-read", CAP, PRIOR, epoch.toString().replace("Z", "+00:00"), FEE, members, "REJECT");
++    }
++
++    private Long buy(String kind, Long sid, String state, String qty) {
++        return orderRepository.saveAndFlush(OrderEntity.builder().sessionKind(kind).sessionId(sid).coinPair("KRW-BTC")
++                .side("BUY").orderType("MARKET").quantity(new BigDecimal(qty)).state(state).build()).getId();
++    }
++
++    private void set(Long orderId, String assignments, Object... args) {
++        Object[] all = new Object[args.length + 1];
++        System.arraycopy(args, 0, all, 0, args.length);
++        all[args.length] = orderId;
++        jdbc.update("UPDATE \"order\" SET " + assignments + " WHERE id = ?", all);
++    }
++
++    private JsonNode read() throws Exception {
++        MvcResult r = mockMvc.perform(get(URL)).andReturn();
++        assertThat(r.getResponse().getStatus()).isEqualTo(200);
++        JsonNode root = objectMapper.readTree(r.getResponse().getContentAsString(StandardCharsets.UTF_8));
++        assertThat(root.get("success").asBoolean()).isTrue();
++        JsonNode data = root.get("data");
++        assertThat(keys(data)).as("응답 키 고정").isEqualTo(VIEW_KEYS);
++        assertThat(data.get("lastDecision").isNull()).isTrue();
++        assertThat(data.get("lastDecisionSource").asText()).isEqualTo("NOT_COLLECTED");
++        return data;
++    }
++
++    private String rawBody() throws Exception {
++        return mockMvc.perform(get(URL)).andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
++    }
++
++    private static Set<String> keys(JsonNode n) {
++        Set<String> out = new TreeSet<>();
++        for (Iterator<String> it = n.fieldNames(); it.hasNext(); ) out.add(it.next());
++        return out;
++    }
++
++    private static BigDecimal dec(JsonNode n, String f) {
++        return n.get(f).decimalValue();
++    }
++
++    // ── 시험 ──────────────────────────────────────────────────────────────────
++
++    @Test
++    @DisplayName("① 비활성 — enabled=false, 나머지 값은 모두 null(0 아님)")
++    void disabled() throws Exception {
++        JsonNode d = read();
++        assertThat(d.get("enabled").asBoolean()).isFalse();
++        for (String k : List.of("configProblem", "trialId", "capKrw", "priorKrw", "epoch", "feeRate", "nonMembers", "members",
++                "blockingProblem", "usage", "rowProblem")) {
++            assertThat(d.get(k).isNull()).as(k).isTrue();
++        }
++    }
++
++    @Test
++    @DisplayName("② 부분 설정 — configProblem=INVALID, 회원·사용량 null, blockingProblem=INVALID, check 도 INVALID")
++    void partialConfig() throws Exception {
++        cap.configure(null, CAP, null, null, null, null, null);
++        JsonNode d = read();
++        assertThat(d.get("enabled").asBoolean()).isTrue();
++        assertThat(d.get("configProblem").asText()).isEqualTo(TrialCostCap.INVALID);
++        assertThat(d.get("configProblemDetail").asText()).contains("설정 누락");
++        assertThat(d.get("blockingProblem").asText()).isEqualTo(TrialCostCap.INVALID);
++        assertThat(d.get("usage").isNull()).isTrue();
++        assertThat(d.get("members").isNull()).isTrue();
++        assertThat(d.get("capKrw").isNull()).as("무효 설정의 값은 내지 않는다").isTrue();
++        assertThat(cap.check("LIVE", 1L, BigDecimal.ONE).code()).isEqualTo(TrialCostCap.INVALID);
++    }
++
++    @Test
++    @DisplayName("③ 회원 무효 — 기준 시각 전 생성·PAPER·없음 → 회원별 코드, blockingProblem=MEMBER_INVALID, 사용량은 그대로 계산, check 도 MEMBER_INVALID")
++    void memberInvalid() throws Exception {
++        Long l = live();
++        Long old = dynamic("REAL");
++        created("dynamic_session", old, Instant.parse("2000-01-01T00:00:00Z"));
++        Long paper = dynamic("PAPER");
++        long missing = l + 900000;
++        enable("LIVE:" + l + ",DYNAMIC:" + old + ",DYNAMIC:" + paper + ",LIVE:" + missing);
++        buy("LIVE", l, "UNKNOWN", "10000");
++
++        JsonNode d = read();
++        JsonNode m = d.get("members");
++        assertThat(m.size()).isEqualTo(4);
++        assertThat(m.get(0).get("kind").asText()).isEqualTo("LIVE");
++        assertThat(m.get(0).get("id").asLong()).isEqualTo(l);
++        assertThat(m.get(0).get("memberValid").asBoolean()).isTrue();
++        assertThat(m.get(1).get("id").asLong()).isEqualTo(missing);
++        assertThat(m.get(1).get("problems").get(0).asText()).isEqualTo("NOT_FOUND");
++        assertThat(m.get(2).get("id").asLong()).isEqualTo(old);
++        assertThat(m.get(2).get("problems").get(0).asText()).isEqualTo("BEFORE_EPOCH");
++        assertThat(m.get(3).get("id").asLong()).isEqualTo(paper);
++        assertThat(m.get(3).get("problems").get(0).asText()).isEqualTo("NOT_REAL");
++        assertThat(d.get("blockingProblem").asText()).isEqualTo(TrialCostCap.MEMBER_INVALID);
++        assertThat(dec(d.get("usage"), "boundKrw")).isEqualByComparingTo("11025");
++        assertThat(cap.check("LIVE", l, BigDecimal.ONE).code()).isEqualTo(TrialCostCap.MEMBER_INVALID);
++    }
++
++    @Test
++    @DisplayName("④ 사용량 — UNKNOWN·반영 대기·부분 체결 취소는 상한, 무체결 입증 0, FILLED 는 확정, 매도·비회원 미포함, 남은 한도와 check 경계 일치")
++    void usageAndCheckAgree() throws Exception {
++        Long l = live();
++        Long d = dynamic("REAL");
++        Long other = live();   // 비회원
++        enable("LIVE:" + l + ",DYNAMIC:" + d);
++
++        buy("LIVE", l, "UNKNOWN", "10000");                                   // 상한 10025, 미확정
++        Long proven = buy("LIVE", l, "FAILED", "10000");                      // 무체결 입증 0
++        set(proven, "failure_code = ?", OrderExecutionEngine.EXCHANGE_REJECTED);
++        Long filled = buy("LIVE", l, "FILLED", "10000");                      // 상한 10025, 확정 9994.995
++        set(filled, "applied_executed_funds = 9990, applied_paid_fee = 4.995, fill_accounting_pending = FALSE");
++        Long partial = buy("LIVE", l, "CANCELLED", "4000");                   // 부분 체결 취소 — 상한 4010
++        set(partial, "applied_executed_funds = 1500, applied_paid_fee = 0.75, cancel_confirmed_at = CURRENT_TIMESTAMP, "
++                + "reported_executed_volume = 0.00002");
++        Long pending = buy("DYNAMIC", d, "FILLED", "2000");                   // 반영 대기 — 상한 2005, 미확정
++        set(pending, "fill_accounting_pending = TRUE");
++        Long sell = orderRepository.saveAndFlush(OrderEntity.builder().sessionKind("LIVE").sessionId(l).coinPair("KRW-BTC")
++                .side("SELL").orderType("MARKET").quantity(new BigDecimal("1")).state("FILLED").build()).getId();
++        set(sell, "applied_executed_funds = 99999, applied_paid_fee = 50");   // 매도대금 — 한도 복원 없음
++        buy("LIVE", other, "FILLED", "10000");                                // 비회원 행 — 미포함
++
++        JsonNode v = read();
++        assertThat(v.get("blockingProblem").isNull()).isTrue();
++        assertThat(v.get("rowProblem").isNull()).isTrue();
++        assertThat(v.get("nonMembers").asText()).isEqualTo("REJECT");
++        JsonNode u = v.get("usage");
++        assertThat(keys(u)).isEqualTo(USAGE_KEYS);
++        assertThat(u.get("includesPriorKrw").asBoolean()).isTrue();
++        assertThat(dec(u, "boundKrw")).isEqualByComparingTo("27065");          // 1000 + 10025 + 0 + 10025 + 4010 + 2005
++        assertThat(dec(u, "memberRowsBoundKrw")).isEqualByComparingTo("26065");
++        assertThat(dec(u, "confirmedKrw")).isEqualByComparingTo("10994.995");  // 1000 + 9994.995
++        assertThat(u.get("rows").asInt()).isEqualTo(5);
++        assertThat(u.get("confirmedRows").asInt()).isEqualTo(1);
++        assertThat(u.get("unconfirmedRows").asInt()).isEqualTo(3);
++        assertThat(u.get("provenZeroRows").asInt()).isEqualTo(1);
++        assertThat(dec(u, "remainingBoundKrw")).isEqualByComparingTo("2935");
++        assertThat(u.get("exceeded").asBoolean()).isFalse();
++
++        // 같은 정의: 남은 한도 2935 — 2927.68 × 1.0025 = 2934.999… 통과, 2928 × 1.0025 = 2935.32 거절
++        assertThat(cap.check("LIVE", l, new BigDecimal("2927.68"))).isNull();
++        assertThat(cap.check("LIVE", l, new BigDecimal("2928")).code()).isEqualTo(TrialCostCap.REACHED);
++        // GET 은 판정을 바꾸지 않는다 — 다시 읽어도 같은 값, 같은 판정
++        assertThat(dec(read().get("usage"), "boundKrw")).isEqualByComparingTo("27065");
++        assertThat(cap.check("LIVE", l, new BigDecimal("2927.68"))).isNull();
++    }
++
++    @Test
++    @DisplayName("⑤ 수수료 정정으로 반영값이 상한을 넘으면 큰 쪽 — 남은 한도 음수 그대로·exceeded=true, check 는 REACHED")
++    void correctionExceeds() throws Exception {
++        Long l = live();
++        enable("LIVE:" + l);
++        Long filled = buy("LIVE", l, "FILLED", "10000");
++        set(filled, "applied_executed_funds = 28990, applied_paid_fee = 20, fill_accounting_pending = FALSE");
++        JsonNode u = read().get("usage");
++        assertThat(dec(u, "boundKrw")).isEqualByComparingTo("30010");          // 1000 + max(10025, 29010)
++        assertThat(dec(u, "remainingBoundKrw")).isEqualByComparingTo("-10");
++        assertThat(u.get("exceeded").asBoolean()).isTrue();
++        assertThat(cap.check("LIVE", l, BigDecimal.ONE).code()).isEqualTo(TrialCostCap.REACHED);
++    }
++
++    @Test
++    @DisplayName("⑥ 판정 불가 행 — usage=null·rowProblem=ROW_INVALID, 주문 ID·사유 원문 미포함, check 도 ROW_INVALID")
++    void rowInvalid() throws Exception {
++        Long l = live();
++        enable("LIVE:" + l);
++        buy("LIVE", l, "UNKNOWN", "10000");
++        Long bad = buy("LIVE", l, "SUBMITTED", "3");
++        set(bad, "order_type = 'LIMIT', price = NULL");
++        JsonNode v = read();
++        assertThat(v.get("usage").isNull()).as("판정 불가를 0 이나 부분 합으로 내지 않는다").isTrue();
++        assertThat(v.get("rowProblem").asText()).isEqualTo(TrialCostCap.ROW_INVALID);
++        assertThat(v.get("blockingProblem").asText()).isEqualTo(TrialCostCap.ROW_INVALID);
++        String body = rawBody();
++        assertThat(body).doesNotContain("orderId").doesNotContain("지정가");
++        assertThat(cap.check("LIVE", l, BigDecimal.ONE).code()).isEqualTo(TrialCostCap.ROW_INVALID);
++    }
++
++    @Test
++    @DisplayName("⑦ 응답에 계좌·세션 금액·주문 원문 키 없음")
++    void noAccountOrRowLeak() throws Exception {
++        Long l = live();
++        enable("LIVE:" + l);
++        Long o = buy("LIVE", l, "FILLED", "10000");
++        set(o, "response_json = '{\"token\":\"FAKE-TOKEN-FIXTURE\"}', client_order_id = 'cli-FIXTURE-TC', intent_owner = 'owner-FIXTURE-TC'");
++        String body = rawBody();
++        for (String s : List.of("availableKrw", "totalAssetKrw", "initialCapital", "balance", "responseJson", "FAKE-TOKEN-FIXTURE",
++                "cli-FIXTURE-TC", "owner-FIXTURE-TC", "test-api-token")) {
++            assertThat(body).as(s).doesNotContain(s);
++        }
++    }
++}
+diff --git a/web-api/src/test/java/com/cryptoautotrader/api/service/TrialCostCapReadPgTest.java b/web-api/src/test/java/com/cryptoautotrader/api/service/TrialCostCapReadPgTest.java
+new file mode 100644
+index 000000000..38ceb852c
+--- /dev/null
++++ b/web-api/src/test/java/com/cryptoautotrader/api/service/TrialCostCapReadPgTest.java
+@@ -0,0 +1,271 @@
++package com.cryptoautotrader.api.service;
++
++import com.cryptoautotrader.api.controller.TrialCostCapController;
++import com.cryptoautotrader.api.dto.ApiResponse;
++import com.cryptoautotrader.api.dto.TrialCostCapView;
++import com.cryptoautotrader.api.entity.LiveTradingSessionEntity;
++import com.cryptoautotrader.api.repository.LiveTradingSessionRepository;
++import com.cryptoautotrader.api.support.TestRedisConfig;
++import com.cryptoautotrader.exchange.upbit.UpbitRestClient;
++import org.junit.jupiter.api.AfterEach;
++import org.junit.jupiter.api.BeforeEach;
++import org.junit.jupiter.api.DisplayName;
++import org.junit.jupiter.api.Test;
++import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
++import org.springframework.beans.factory.annotation.Autowired;
++import org.springframework.boot.test.context.SpringBootTest;
++import org.springframework.boot.test.mock.mockito.MockBean;
++import org.springframework.context.annotation.Import;
++import org.springframework.http.ResponseEntity;
++import org.springframework.jdbc.core.JdbcTemplate;
++import org.springframework.test.context.ActiveProfiles;
++import org.springframework.transaction.PlatformTransactionManager;
++import org.springframework.transaction.TransactionDefinition;
++import org.springframework.transaction.support.TransactionTemplate;
++
++import java.math.BigDecimal;
++import java.sql.Timestamp;
++import java.time.Instant;
++import java.time.temporal.ChronoUnit;
++import java.util.ArrayList;
++import java.util.HashMap;
++import java.util.List;
++import java.util.Map;
++import java.util.concurrent.Callable;
++import java.util.concurrent.CountDownLatch;
++import java.util.concurrent.ExecutorService;
++import java.util.concurrent.Executors;
++import java.util.concurrent.Future;
++import java.util.concurrent.TimeUnit;
++
++import static org.assertj.core.api.Assertions.assertThat;
++import static org.assertj.core.api.Assertions.assertThatThrownBy;
++
++/**
++ * 시험 누적 한도 GET — <b>격리 PostgreSQL</b> 직접 사례 1묶음 (읽기 API 1단계, 2026-11-29). 합성 데이터만 쓴다.
++ *
++ * <ol>
++ *   <li>동시 수정 중 GET 이 섞인 값을 내지 않는다: 다른 트랜잭션이 회원 행(기준 시각 전으로)과 BUY 행(추가)을 함께 바꾸고, GET 이 회원 질의를 끝낸 뒤
++ *       {@code "order"} 질의에서 잠금 대기하는 동안 커밋한다. 제품 경로(REPEATABLE READ)는 앞 상태 하나만, 대조군(READ COMMITTED 로 같은 계산)은
++ *       "회원 유효 + 새 행 포함"의 섞인 값을 낸다 — 시험이 섞임을 잡는다는 직접 근거.</li>
++ *   <li>조회 실패(잠금 시간 초과) → 읽기 서비스는 예외, 컨트롤러는 503 {@code TRIAL_COST_CAP_READ_FAILED} 이고 값이 없다.</li>
++ *   <li>GET 은 계좌 잠금({@code account_capital_lock})을 잡지 않는다 — 다른 트랜잭션이 잠금을 쥐고 있어도 즉시 끝나고, 같은 값을 낸다.</li>
++ * </ol>
++ *
++ * <p>환경 변수 {@code TC_PG_URL} 이 있을 때만 돈다. 대상은 격리 DB 여야 한다.</p>
++ */
++@EnabledIfEnvironmentVariable(named = "TC_PG_URL", matches = ".+")
++@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE, properties = {
++        "spring.datasource.url=${TC_PG_URL}",
++        "spring.datasource.driver-class-name=org.postgresql.Driver",
++        "spring.datasource.username=${TC_PG_USER:trader}",
++        "spring.datasource.password=${TC_PG_PASSWORD:}",
++        "spring.datasource.hikari.connection-init-sql=SET lock_timeout = '4s'",
++        "spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.PostgreSQLDialect",
++        "spring.sql.init.mode=never",
++        "spring.flyway.enabled=true",
++})
++@ActiveProfiles("test")
++@Import(TestRedisConfig.class)
++@DisplayName("시험 누적 한도 GET (PG) — 동시 수정 중 스냅숏 비혼합(대조군 혼합)·조회 실패 503·계좌 잠금 비간섭")
++class TrialCostCapReadPgTest {
++
++    private static final BigDecimal SESSION_KRW = new BigDecimal("100000");
++
++    @Autowired private TrialCostCap cap;
++    @Autowired private TrialCostCapReadService readService;
++    @Autowired private TrialCostCapController controller;
++    @Autowired private LiveTradingSessionRepository liveRepo;
++    @Autowired private com.cryptoautotrader.api.repository.OrderRepository orderRepository;
++    @Autowired private PlatformTransactionManager txManager;
++    @Autowired private JdbcTemplate jdbc;
++
++    @MockBean private MarketDataSyncService marketDataSyncService;
++    @MockBean private UpbitRestClient upbitRestClient;
++    @MockBean private com.cryptoautotrader.exchange.upbit.UpbitOrderClient upbitOrderClient;
++    @MockBean private TelegramNotificationService telegramService;
++    @MockBean private PortfolioSyncService portfolioSyncService;
++    @MockBean private com.cryptoautotrader.exchange.upbit.UpbitWebSocketClient upbitWebSocketClient;
++
++    private final List<Long> liveIds = new ArrayList<>();
++    private final ExecutorService pool = Executors.newFixedThreadPool(3);
++    private Instant epoch;
++
++    @BeforeEach
++    void setUp() {
++        assertThat(jdbc.queryForObject("SELECT version()", String.class)).as("실제 PostgreSQL").startsWith("PostgreSQL");
++        epoch = Instant.now().minus(1, ChronoUnit.HOURS).truncatedTo(ChronoUnit.SECONDS);
++        cap.configure(null, null, null, null, null, null, null);
++    }
++
++    @AfterEach
++    void tearDown() {
++        pool.shutdownNow();
++        cap.configure(null, null, null, null, null, null, null);
++        for (Long id : liveIds) {
++            jdbc.update("DELETE FROM \"order\" WHERE session_kind = 'LIVE' AND session_id = ?", id);
++            jdbc.update("DELETE FROM live_trading_session WHERE id = ?", id);
++        }
++    }
++
++    // ── 도우미 ────────────────────────────────────────────────────────────────
++
++    private Long live() {
++        LiveTradingSessionEntity s = liveRepo.save(LiveTradingSessionEntity.builder()
++                .sessionType("REAL").strategyType("DAILY_SMA20").coinPair("KRW-BTC").timeframe("H1")
++                .initialCapital(SESSION_KRW).availableKrw(SESSION_KRW).totalAssetKrw(SESSION_KRW)
++                .investRatio(new BigDecimal("0.1000")).status("RUNNING")
++                .strategyParams(new HashMap<>(Map.of("timeframe", "H1"))).stopLossPct(new BigDecimal("3.0"))
++                .maxHoldHours(LiveTradingSessionEntity.DEFAULT_MAX_HOLD_HOURS).build());
++        liveIds.add(s.getId());
++        return s.getId();
++    }
++
++    private void enable(Long liveId) {
++        cap.configure("tc-read-pg", "50000", "1000", epoch.toString().replace("Z", "+00:00"), "0.0025", "LIVE:" + liveId, "REJECT");
++    }
++
++    /** UNKNOWN 시장가 BUY 1행 — 같은 스레드의 트랜잭션이 있으면 그 안에서 저장된다. */
++    private void insertBuy(Long sid, String qty) {
++        orderRepository.saveAndFlush(com.cryptoautotrader.api.entity.OrderEntity.builder().sessionKind("LIVE").sessionId(sid)
++                .coinPair("KRW-BTC").side("BUY").orderType("MARKET").quantity(new BigDecimal(qty)).state("UNKNOWN").build());
++    }
++
++    /** {@code "order"} 를 읽으려다 잠금을 기다리는 다른 백엔드가 생길 때까지 — 최대 3초. */
++    private boolean waitForOrderLockWaiter() throws InterruptedException {
++        for (int i = 0; i < 150; i++) {
++            Integer n = jdbc.queryForObject("SELECT COUNT(*) FROM pg_stat_activity WHERE wait_event_type = 'Lock' "
++                    + "AND pid <> pg_backend_pid() AND query LIKE '%FROM \"order\" WHERE upper(side)%'", Integer.class);
++            if (n != null && n > 0) return true;
++            Thread.sleep(20);
++        }
++        return false;
++    }
++
++    /**
++     * 다른 트랜잭션: 회원 세션을 기준 시각 전으로 바꾸고 BUY 행 1개를 넣은 뒤 {@code "order"} 를 배타 잠금하고 기다린다.
++     * {@code reader} 가 회원 질의를 끝내고 {@code "order"} 질의에서 대기하면 커밋한다.
++     */
++    private <T> T interleave(Long sid, Callable<T> reader) throws Exception {
++        CountDownLatch locked = new CountDownLatch(1);
++        CountDownLatch release = new CountDownLatch(1);
++        Future<?> writer = pool.submit(() -> new TransactionTemplate(txManager).executeWithoutResult(st -> {
++            jdbc.update("UPDATE live_trading_session SET created_at = ? WHERE id = ?",
++                    Timestamp.from(Instant.parse("2000-01-01T00:00:00Z")), sid);
++            insertBuy(sid, "5000");
++            jdbc.execute("LOCK TABLE \"order\" IN ACCESS EXCLUSIVE MODE");
++            locked.countDown();
++            try {
++                release.await(10, TimeUnit.SECONDS);
++            } catch (InterruptedException e) {
++                Thread.currentThread().interrupt();
++            }
++        }));
++        assertThat(locked.await(5, TimeUnit.SECONDS)).isTrue();
++        Future<T> r = pool.submit(reader);
++        boolean waited = waitForOrderLockWaiter();
++        release.countDown();
++        writer.get(10, TimeUnit.SECONDS);
++        T out = r.get(10, TimeUnit.SECONDS);
++        assertThat(waited).as("읽기가 회원 질의를 끝내고 \"order\" 질의에서 대기한 상태에서 커밋됨").isTrue();
++        return out;
++    }
++
++    // ── 시험 ──────────────────────────────────────────────────────────────────
++
++    @Test
++    @DisplayName("① 동시 수정 중 GET — 제품(REPEATABLE READ)은 앞 상태 하나만, 대조군(READ COMMITTED)은 섞인 값")
++    void snapshotNotMixed() throws Exception {
++        // 제품 경로
++        Long a = live();
++        insertBuy(a, "10000");   // 상한 10025
++        enable(a);
++        TrialCostCapView v = interleave(a, () -> readService.read());
++        assertThat(v.members().get(0).memberValid()).as("앞 상태 — 회원 유효").isTrue();
++        assertThat(v.usage().boundKrw()).as("앞 상태 — 새 행 미포함").isEqualByComparingTo("11025");
++        assertThat(v.usage().rows()).isEqualTo(1);
++        assertThat(v.blockingProblem()).isNull();
++        // 커밋 뒤 새 읽기 — 뒤 상태 하나만
++        TrialCostCapView after = readService.read();
++        assertThat(after.members().get(0).memberValid()).isFalse();
++        assertThat(after.members().get(0).problems()).containsExactly("BEFORE_EPOCH");
++        assertThat(after.usage().boundKrw()).isEqualByComparingTo("16037.5");
++        assertThat(after.blockingProblem()).isEqualTo(TrialCostCap.MEMBER_INVALID);
++
++        // 대조군 — 같은 계산을 READ COMMITTED 로: 시험이 섞임을 잡는지
++        Long b = live();
++        insertBuy(b, "10000");
++        enable(b);
++        TransactionTemplate rc = new TransactionTemplate(txManager);
++        rc.setIsolationLevel(TransactionDefinition.ISOLATION_READ_COMMITTED);
++        rc.setReadOnly(true);
++        TrialCostCap.Snapshot mixed = interleave(b, () -> rc.execute(st -> cap.snapshot()));
++        assertThat(mixed.members().get(0).valid()).as("대조군 — 회원은 앞 상태").isTrue();
++        assertThat(mixed.usage().bound()).as("대조군 — 행은 뒤 상태(섞임)").isEqualByComparingTo("16037.5");
++    }
++
++    @Test
++    @DisplayName("② 조회 실패(잠금 시간 초과) — 서비스 예외, 컨트롤러 503·READ_FAILED·data 없음(0 아님)")
++    void readFailure() throws Exception {
++        Long a = live();
++        insertBuy(a, "10000");
++        enable(a);
++        CountDownLatch locked = new CountDownLatch(1);
++        CountDownLatch release = new CountDownLatch(1);
++        Future<?> holder = pool.submit(() -> new TransactionTemplate(txManager).executeWithoutResult(st -> {
++            jdbc.execute("LOCK TABLE \"order\" IN ACCESS EXCLUSIVE MODE");
++            locked.countDown();
++            try {
++                release.await(30, TimeUnit.SECONDS);
++            } catch (InterruptedException e) {
++                Thread.currentThread().interrupt();
++            }
++        }));
++        try {
++            assertThat(locked.await(5, TimeUnit.SECONDS)).isTrue();
++            assertThatThrownBy(() -> readService.read()).isInstanceOf(RuntimeException.class);
++            ResponseEntity<ApiResponse<TrialCostCapView>> resp = controller.get();
++            assertThat(resp.getStatusCode().value()).isEqualTo(503);
++            assertThat(resp.getBody()).isNotNull();
++            assertThat(resp.getBody().isSuccess()).isFalse();
++            assertThat(resp.getBody().getData()).isNull();
++            assertThat(resp.getBody().getError().getCode()).isEqualTo(TrialCostCapController.READ_FAILED);
++        } finally {
++            release.countDown();
++            holder.get(10, TimeUnit.SECONDS);
++        }
++        // 잠금이 풀리면 정상 값
++        assertThat(readService.read().usage().boundKrw()).isEqualByComparingTo("11025");
++    }
++
++    @Test
++    @DisplayName("③ 다른 트랜잭션이 계좌 잠금을 쥐고 있어도 GET 은 기다리지 않고 같은 값")
++    void doesNotTakeAccountLock() throws Exception {
++        Long a = live();
++        insertBuy(a, "10000");
++        enable(a);
++        TrialCostCapView before = readService.read();
++        CountDownLatch locked = new CountDownLatch(1);
++        CountDownLatch release = new CountDownLatch(1);
++        Future<?> holder = pool.submit(() -> new TransactionTemplate(txManager).executeWithoutResult(st -> {
++            jdbc.queryForList("SELECT id FROM account_capital_lock WHERE id = 1 FOR UPDATE");
++            locked.countDown();
++            try {
++                release.await(30, TimeUnit.SECONDS);
++            } catch (InterruptedException e) {
++                Thread.currentThread().interrupt();
++            }
++        }));
++        try {
++            assertThat(locked.await(5, TimeUnit.SECONDS)).isTrue();
++            long t = System.nanoTime();
++            TrialCostCapView during = pool.submit(() -> readService.read()).get(3, TimeUnit.SECONDS);
++            assertThat(TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - t)).isLessThan(3000);
++            assertThat(during.usage()).isEqualTo(before.usage());
++            assertThat(during.members()).isEqualTo(before.members());
++        } finally {
++            release.countDown();
++            holder.get(10, TimeUnit.SECONDS);
++        }
++    }
++}

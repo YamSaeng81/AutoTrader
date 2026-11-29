@@ -1,0 +1,13 @@
+705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da *./.gitattributes
+572bfaf9516267ce20d741eb3ec553007b164ccf36d216da04914eb8bb6c9f4e *./README.md
+8f44ce6bf4fa0eb5db6ae38a9ef94e65c40e878bb9b6264fd1b97d139d641002 *./candidate-7afb5df5..12af16c0.patch
+6d24a78a64a1d8edcf6435dbea6cafef649acc3a0e264a0e556ec2c3871cb799 *./runs/base-h2/TEST-com.cryptoautotrader.api.controller.SessionOrderReadApiTest.xml
+5a64a3067a4b4ecd0529207fac24d7be36b376be1a43853bddc0a3467e248a6e *./runs/base-h2/TEST-com.cryptoautotrader.api.service.TrialCostCapReadApiTest.xml
+1b9dad60f23cb359bf6cda47e97d2989be0c4341b106349c6a29d8ba7d5ce66d *./runs/cand-h2/TEST-com.cryptoautotrader.api.controller.DynamicSessionPaperVisibilityTest.xml
+61058a20489fd6c5824b02fb851ea5ff15089c83060df3e1a068014891e60455 *./runs/cand-h2/TEST-com.cryptoautotrader.api.controller.SessionOrderReadApiTest.xml
+d3fdaeb78d0bb040302ca703dc369079ee41968251e8a44424340b8b55931c86 *./runs/cand-h2/TEST-com.cryptoautotrader.api.service.CapitalPoolLimitTest.xml
+d1fc11318e39ce48a8129f5570721be3b1bdb42eed40488d6280fae377ed2366 *./runs/cand-h2/TEST-com.cryptoautotrader.api.service.ConcurrentEntryCapTest.xml
+e01d3de99d3f303839e0b038fcf7dc1f1a1acfe3858e45ff2aebd3461e13837e *./runs/cand-h2/TEST-com.cryptoautotrader.api.service.TrialCostCapReadApiTest.xml
+e054ffa8121a4843528e376a72f4918d7a338bf9c2259c370e181a67d5ac6508 *./runs/cand-pg/TEST-com.cryptoautotrader.api.service.TrialCostCapPgTest.xml
+c741c2ead2a9981682d90e40969a455a5962ed25dc542b7fd478145f4e45c4b3 *./runs/cand-pg/TEST-com.cryptoautotrader.api.service.TrialCostCapReadPgTest.xml
+825d65b39b90d934e6d1cfe5b200cdb0833f4707b0b6632812f001971ca6e913 *./runs/cand-pg/TEST-com.cryptoautotrader.api.service.TrialCostLedgerTest.xml
