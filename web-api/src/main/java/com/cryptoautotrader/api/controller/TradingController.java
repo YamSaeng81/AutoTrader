@@ -55,6 +55,7 @@ public class TradingController {
     private final BenchmarkAlphaService benchmarkAlphaService;
     private final com.cryptoautotrader.api.service.UnknownOrderAdjustmentService unknownOrderAdjustmentService;
     private final com.cryptoautotrader.api.service.SellQuarantineReleaseService sellQuarantineReleaseService;
+    private final SessionOrderPages sessionOrderPages;
 
     @Autowired(required = false)
     private UpbitOrderClient upbitOrderClient;
@@ -188,13 +189,22 @@ public class TradingController {
         return ApiResponse.ok(Map.of("candles", candleData, "orders", allOrders));
     }
 
-    /** 세션의 주문 내역 */
+    /**
+     * 세션의 주문 내역 — 허용 필드 {@link OrderView} 페이지(읽기 API 1단계, 2026-11-29).
+     *
+     * <p>응답 모양 {@code ApiResponse<Page<…>>}·기본 순서(createdAt 최신순)·page/size 의미는 그대로다. 엔티티 직렬화를 끊어
+     * {@code responseJson}·{@code clientOrderId}·{@code intentOwner}·{@code failedReason} 원문·거래소 주문번호 전체값이 나가지 않는다.
+     * 세션 없음은 404, page 음수·size 1~100 밖·허용 밖 정렬은 400.</p>
+     */
     @GetMapping("/sessions/{id}/orders")
-    public ApiResponse<Page<OrderEntity>> getSessionOrders(
+    public ApiResponse<Page<OrderView>> getSessionOrders(
             @PathVariable Long id,
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size) {
-        return ApiResponse.ok(liveTradingService.getSessionOrders(id, PageRequest.of(page, size)));
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(required = false) String sort) {
+        PageRequest request = SessionOrderPages.request(page, size, sort); // 검증 먼저 — 잘못된 입력은 세션 조회 전에 400
+        liveTradingService.getSession(id); // 존재 확인 — 없으면 SessionNotFoundException(404)
+        return ApiResponse.ok(sessionOrderPages.page("LIVE", id, request.getPageNumber(), request.getPageSize(), sort));
     }
 
     // -- 전체 매매 상태 -------------------------------------------

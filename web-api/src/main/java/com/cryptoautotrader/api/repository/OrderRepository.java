@@ -81,6 +81,9 @@ public interface OrderRepository extends JpaRepository<OrderEntity, Long> {
     Page<OrderEntity> findBySessionKindAndSessionIdOrderByCreatedAtDesc(
             String sessionKind, Long sessionId, Pageable pageable);
 
+    /** 세션 종류 + ID의 주문 페이지 — 정렬은 {@link Pageable} 이 정한다({@code SessionOrderPages}: 허용 키 + id 보조 정렬). */
+    Page<OrderEntity> findBySessionKindAndSessionId(String sessionKind, Long sessionId, Pageable pageable);
+
     /** 세션 종류 + ID의 전체 주문 내역 (최신순) — D-2 sessionId 충돌 방지 */
     List<OrderEntity> findBySessionKindAndSessionIdOrderByCreatedAtDesc(String sessionKind, Long sessionId);
 

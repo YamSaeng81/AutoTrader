@@ -13,8 +13,10 @@ import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -243,30 +245,16 @@ public class TrialCostCap {
             return CapitalReservationService.Decision.reject(MEMBER_INVALID,
                     "시험 " + c.trialId() + " 회원 등록 불일치: " + memberProblem + " — 새 예약·매수 의도 없음");
         }
-        BigDecimal bound = c.priorKrw();
-        BigDecimal confirmed = c.priorKrw();
-        int rows = 0;
-        int unconfirmed = 0;
-        for (TrialCostLedger.Row r : buyRows(c)) {
-            TrialCostLedger.Cost cost;
-            try {
-                cost = TrialCostLedger.cost(r, c.feeRate());
-            } catch (IllegalArgumentException bad) {
-                return CapitalReservationService.Decision.reject(ROW_INVALID,
-                        "시험 " + c.trialId() + " 매수 행 원가 판단 불가: " + bad.getMessage() + " — 새 예약·매수 의도 없음");
-            }
-            rows++;
-            bound = bound.add(cost.bound());
-            if (cost.confirmed() != null) {
-                confirmed = confirmed.add(cost.confirmed());
-            } else if (!cost.provenZero()) {
-                unconfirmed++;
-            }
+        Usage u = usage(c);
+        if (u.rowProblem() != null) {
+            return CapitalReservationService.Decision.reject(ROW_INVALID,
+                    "시험 " + c.trialId() + " 매수 행 원가 판단 불가: " + u.rowProblem() + " — 새 예약·매수 의도 없음");
         }
+        BigDecimal bound = u.bound();
         BigDecimal next = amount.multiply(BigDecimal.ONE.add(c.feeRate()));
         String detail = String.format("시험 %s: 선행 %s + 회원 매수 %d행 상한 = %s (확정 %s, 미확정 %d행) + 신규 상한 %s ≤ %s",
-                c.trialId(), c.priorKrw().toPlainString(), rows, bound.toPlainString(), confirmed.toPlainString(),
-                unconfirmed, next.toPlainString(), c.capKrw().toPlainString());
+                c.trialId(), c.priorKrw().toPlainString(), u.rows(), bound.toPlainString(), u.confirmed().toPlainString(),
+                u.unconfirmed(), next.toPlainString(), c.capKrw().toPlainString());
         if (bound.add(next).compareTo(c.capKrw()) > 0) {
             return CapitalReservationService.Decision.reject(REACHED, detail.replace(" ≤ ", " > ") + " — 새 예약·매수 의도 없음");
         }
@@ -276,15 +264,29 @@ public class TrialCostCap {
 
     private String memberProblem(Config c) {
         List<String> problems = new ArrayList<>();
-        checkMembers(problems, "LIVE", c.liveIds(), c.epoch(),
-                "SELECT id, session_type, created_at FROM live_trading_session WHERE id IN (:ids)");
-        checkMembers(problems, "DYNAMIC", c.dynamicIds(), c.epoch(),
-                "SELECT id, trading_mode, created_at FROM dynamic_session WHERE id IN (:ids)");
+        memberStatuses(c, problems);
         return problems.isEmpty() ? null : String.join("; ", problems);
     }
 
+    /**
+     * 회원 세션 유효성 — 판정 문구({@code problems}, {@link #check} 가 쓴다)와 회원별 사유 코드(조회 API 가 쓴다)를 <b>같은 질의</b>로 만든다.
+     * 질의·문구·순서는 종전과 같다. 결과 목록은 설정의 회원 순서(LIVE 다음 DYNAMIC).
+     */
+    List<MemberStatus> memberStatuses(Config c, List<String> problems) {
+        Map<String, List<String>> codes = new LinkedHashMap<>();
+        checkMembers(problems, codes, "LIVE", c.liveIds(), c.epoch(),
+                "SELECT id, session_type, created_at FROM live_trading_session WHERE id IN (:ids)");
+        checkMembers(problems, codes, "DYNAMIC", c.dynamicIds(), c.epoch(),
+                "SELECT id, trading_mode, created_at FROM dynamic_session WHERE id IN (:ids)");
+        List<MemberStatus> out = new ArrayList<>();
+        for (Long id : c.liveIds()) out.add(MemberStatus.of("LIVE", id, codes.get("LIVE:" + id)));
+        for (Long id : c.dynamicIds()) out.add(MemberStatus.of("DYNAMIC", id, codes.get("DYNAMIC:" + id)));
+        return out;
+    }
+
     @SuppressWarnings("unchecked")
-    private void checkMembers(List<String> problems, String kind, List<Long> ids, Instant epochAt, String sql) {
+    private void checkMembers(List<String> problems, Map<String, List<String>> codes, String kind, List<Long> ids,
+                              Instant epochAt, String sql) {
         if (ids.isEmpty()) {
             return;
         }
@@ -295,15 +297,99 @@ public class TrialCostCap {
             seen.add(id);
             if (!"REAL".equals(row[1])) {
                 problems.add(kind + "#" + id + " 실자금 아님(" + row[1] + ")");
+                codes.computeIfAbsent(kind + ":" + id, k -> new ArrayList<>()).add(MemberStatus.NOT_REAL);
             }
             Instant created = instant(row[2]);
             if (created == null || created.isBefore(epochAt)) {
                 problems.add(kind + "#" + id + " 기준 시각 전 생성(" + created + ")");
+                codes.computeIfAbsent(kind + ":" + id, k -> new ArrayList<>()).add(MemberStatus.BEFORE_EPOCH);
             }
         }
         for (Long id : ids) {
-            if (!seen.contains(id)) problems.add(kind + "#" + id + " 없음");
+            if (!seen.contains(id)) {
+                problems.add(kind + "#" + id + " 없음");
+                codes.computeIfAbsent(kind + ":" + id, k -> new ArrayList<>()).add(MemberStatus.NOT_FOUND);
+            }
         }
+    }
+
+    /** 회원 1개의 유효성 — 사유 코드만 담는다(세션 원문·생성 시각 미포함). */
+    record MemberStatus(String kind, Long id, boolean valid, List<String> problems) {
+        static final String NOT_FOUND = "NOT_FOUND";
+        static final String NOT_REAL = "NOT_REAL";
+        static final String BEFORE_EPOCH = "BEFORE_EPOCH";
+
+        static MemberStatus of(String kind, Long id, List<String> codes) {
+            List<String> p = codes == null ? List.of() : List.copyOf(codes);
+            return new MemberStatus(kind, id, p.isEmpty(), p);
+        }
+    }
+
+    /**
+     * 회원 BUY 행 누적 — {@link #check} 와 조회 API 의 <b>단일 정의</b> (종전 {@code check} 안의 반복문을 그대로 옮겼다).
+     *
+     * <ul>
+     *   <li>{@code bound}·{@code confirmed} 는 <b>선행 원가(prior-krw)를 포함</b>한다. {@code confirmed} = 선행 + 확정 원가가 있는 행의 합
+     *       (미확정 행은 더하지 않는다 — 실제 지출의 하한이 아니라 "확정된 것만의 합"이다).</li>
+     *   <li>{@code rows} = 판정한 BUY 행 수, {@code unconfirmed} = 확정도 무체결 입증도 아닌 행(상한으로 셈),
+     *       {@code provenZero} = 무체결 입증 행(0원), {@code confirmedRows} = 확정 원가가 있는 행(입증 0 제외).</li>
+     *   <li>판정 불가 행이 있으면 첫 사유가 {@code rowProblem} 에 있고 금액은 {@code null} 이다(호출자는 승인·표시하지 않는다).</li>
+     * </ul>
+     */
+    record Usage(BigDecimal bound, BigDecimal confirmed, int rows, int confirmedRows, int unconfirmed, int provenZero,
+                 String rowProblem) {
+    }
+
+    Usage usage(Config c) {
+        BigDecimal bound = c.priorKrw();
+        BigDecimal confirmed = c.priorKrw();
+        int rows = 0;
+        int confirmedRows = 0;
+        int unconfirmed = 0;
+        int provenZero = 0;
+        for (TrialCostLedger.Row r : buyRows(c)) {
+            TrialCostLedger.Cost cost;
+            try {
+                cost = TrialCostLedger.cost(r, c.feeRate());
+            } catch (IllegalArgumentException bad) {
+                return new Usage(null, null, rows, confirmedRows, unconfirmed, provenZero, bad.getMessage());
+            }
+            rows++;
+            bound = bound.add(cost.bound());
+            if (cost.provenZero()) {
+                provenZero++;
+            }
+            if (cost.confirmed() != null) {
+                confirmed = confirmed.add(cost.confirmed());
+                if (!cost.provenZero()) confirmedRows++;
+            } else if (!cost.provenZero()) {
+                unconfirmed++;
+            }
+        }
+        return new Usage(bound, confirmed, rows, confirmedRows, unconfirmed, provenZero, null);
+    }
+
+    // ── 읽기 전용 스냅숏 (조회 API) ──────────────────────────────────────────────
+
+    /**
+     * 조회 API 용 상태 — {@link #check} 를 부르지 않고 같은 설정·회원 판정·BUY 행 질의·{@link TrialCostLedger#cost} 로 만든다.
+     * 승인 로그를 남기지 않고 메모리 상태를 바꾸지 않는다.
+     *
+     * <p>🔴 호출자가 <b>한 읽기 스냅숏 트랜잭션</b>(PG REPEATABLE READ) 안에서 불러야 회원 판정과 행 합계가 같은 시점 값이다
+     * ({@link TrialCostCapReadService}). 조회 실패는 예외 그대로 올린다 — 0 으로 바꾸지 않는다.</p>
+     */
+    Snapshot snapshot() {
+        Config c = config();
+        if (!c.enabled() || c.problem() != null) {
+            return new Snapshot(c, null, null);
+        }
+        List<MemberStatus> statuses = memberStatuses(c, new ArrayList<>());
+        Usage u = usage(c);
+        return new Snapshot(c, statuses, u);
+    }
+
+    /** {@link #snapshot} 결과 — 비활성·설정 무효면 {@code members}·{@code usage} 가 {@code null}. */
+    record Snapshot(Config config, List<MemberStatus> members, Usage usage) {
     }
 
     @SuppressWarnings("unchecked")
