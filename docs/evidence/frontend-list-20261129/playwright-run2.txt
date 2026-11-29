@@ -1,0 +1,6 @@
+
+Running 1 test using 1 worker
+
+  ok 1 e2e\session-list.spec.ts:44:7 › LIVE 목록 › 정상 — 기본 운영 중, 필터·검색·정렬, 상세 갔다 와도 상태 유지, 쓰기 0 (2.2s)
+
+  1 passed (6.4s)

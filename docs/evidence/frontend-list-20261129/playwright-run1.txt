@@ -1,0 +1,41 @@
+
+Running 12 tests using 1 worker
+
+  x   1 e2e\session-list.spec.ts:44:7 › LIVE 목록 › 정상 — 기본 운영 중, 필터·검색·정렬, 상세 갔다 와도 상태 유지, 쓰기 0 (1.1s)
+  ok  2 e2e\session-list.spec.ts:86:7 › LIVE 목록 › 정상 — 밝은 테마·모바일 390 카드 (1.2s)
+  ok  3 e2e\session-list.spec.ts:100:7 › LIVE 목록 › 빈 목록 — 정상 응답 0개 (719ms)
+  ok  4 e2e\session-list.spec.ts:107:7 › LIVE 목록 › 누락·불명 — 모드 미확인을 REAL 로, 불명 상태를 정지로 접지 않음 (748ms)
+  ok  5 e2e\session-list.spec.ts:127:7 › LIVE 목록 › 조회 실패 — success=false 를 0개로 바꾸지 않고 원문 미노출 (2.0s)
+  ok  6 e2e\session-list.spec.ts:139:7 › LIVE 목록 › 오래된 자료 — 첫 성공 뒤 503 이면 마지막 자료와 경고 (6.7s)
+  ok  7 e2e\session-list.spec.ts:151:7 › DYNAMIC 목록 › 정상 — 기본 운영·대기, 단계·모드 배지, 검색, 상세 복귀 유지, 쓰기 0 (2.0s)
+  ok  8 e2e\session-list.spec.ts:178:7 › DYNAMIC 목록 › 정상 — 밝은 테마·모바일 390 카드 (1.1s)
+  ok  9 e2e\session-list.spec.ts:191:7 › DYNAMIC 목록 › 누락·불명 — 모드 미확인·상태/단계 불명·감시목록 형식 오류 (745ms)
+  ok 10 e2e\session-list.spec.ts:208:7 › DYNAMIC 목록 › 조회 실패·빈 목록 (1.9s)
+  ok 11 e2e\session-list.spec.ts:218:7 › DYNAMIC 목록 › 빈 목록 — 정상 응답 0개 (673ms)
+  ok 12 e2e\session-list.spec.ts:224:7 › DYNAMIC 목록 › 오래된 자료 (7.1s)
+
+
+  1) e2e\session-list.spec.ts:44:7 › LIVE 목록 › 정상 — 기본 운영 중, 필터·검색·정렬, 상세 갔다 와도 상태 유지, 쓰기 0 ────────
+
+    Error: locator.click: Error: strict mode violation: getByRole('group', { name: 'LIVE #9202 제어' }).getByRole('button', { name: '정지' }) resolved to 2 elements:
+        1) <button type="button" class="rounded border px-3 py-1.5 text-sm font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-sky-500 disabled:opacity-50 border-slate-300 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">정지</button> aka getByRole('button', { name: '정지' }).nth(1)
+        2) <button type="button" class="rounded border px-3 py-1.5 text-sm font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-sky-500 disabled:opacity-50 border-rose-400 text-rose-700 hover:bg-rose-50 dark:border-rose-700 dark:text-rose-300 dark:hover:bg-rose-950">비상정지</button> aka getByRole('button', { name: '비상정지' }).first()
+
+    Call log:
+      - waiting for getByRole('group', { name: 'LIVE #9202 제어' }).getByRole('button', { name: '정지' })
+
+
+      66 |     // 정지 버튼 → 확인창(대상 유형#ID) 취소 → 쓰기 0
+      67 |     page.once('dialog', d => { expect(d.message()).toContain('LIVE #9202'); expect(d.message()).toContain('시장가 청산'); d.dismiss(); });
+    > 68 |     await page.getByRole('group', { name: 'LIVE #9202 제어' }).getByRole('button', { name: '정지' }).click();
+         |                                                                                                  ^
+      69 |
+      70 |     // 상세 이동 → 목록 링크로 복귀 → 필터·검색·정렬 유지
+      71 |     await page.getByRole('table').getByRole('link', { name: 'LIVE #9202' }).click();
+        at D:\tmp\fe-stage1-7afb5df5\crypto-trader-frontend\e2e\session-list.spec.ts:68:98
+
+    Error Context: test-results\session-list-LIVE-목록-정상-—--5ca01-터·검색·정렬-상세-갔다-와도-상태-유지-쓰기-0\error-context.md
+
+  1 failed
+    e2e\session-list.spec.ts:44:7 › LIVE 목록 › 정상 — 기본 운영 중, 필터·검색·정렬, 상세 갔다 와도 상태 유지, 쓰기 0 ─────────
+  11 passed (30.6s)
