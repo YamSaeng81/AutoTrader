@@ -1,0 +1,6 @@
+
+Running 1 test using 1 worker
+
+  ok 1 e2e\session-detail.spec.ts:49:7 › LIVE 상세 › RUNNING/HOLD — 요약·탭·차트, 작은 비영값, 쓰기 요청 없음 (1.7s)
+
+  1 passed (6.0s)

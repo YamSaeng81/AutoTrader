@@ -1,0 +1,6 @@
+
+Running 1 test using 1 worker
+
+  ok 1 e2e\session-detail.spec.ts:422:7 › 2차 보완 경계 › F3 DYNAMIC — CLOSED·수량 0: 주문2·실현값 / 원천 누락 / 예약 거절·주문0 을 나눠 표시 (1.8s)
+
+  1 passed (5.9s)

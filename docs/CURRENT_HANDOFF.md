@@ -1,5 +1,7 @@
 # 현재 인계
 
+**11-29 야간 Claude FE:** F1~F3 보완 후보 `48539956`(가지 candidate/frontend-session-stage1-7afb5df5) 제출 — 총괄 검토 대기, 운영 반영 Codex 단독. 다음: 목록 화면(지시 §2) → 읽기 API 계약 설계(§3). [근거](evidence/frontend-stage1-fix-20261129/README.md)
+
 **11-29 야간 추가 지시:** DYNAMIC94 기존 유한 실전 관측 유지(20:21 BUY0·누적9,954.18210375원). 별도 읽기 회수 배치 준비: 22시 보고/시험 종료 즉시 보존/11-30 07:55 비용 스냅숏. 등록 성공 여부는 launch-result로 확인. Claude는 F1~F3→목록 개선→읽기API설계 순서로 로컬 후보. [야간 실행·전달 문서](evidence/overnight-20261129/README.md)
 
 **20:26 서버 등록 확인:** overnight-evidence-20261129-r1 PID1477256·state/첫 스냅숏 확인·SSH rc0/stderr0. DYNAMIC94 계속 RUNNING·누적불변. 추가 배치는 읽기/보존 전용,07:55 스냅숏 후 종료·재부팅복원없음. 다음 접속에 같은 폴더 read_result.py로 즉시 회수한다. Claude 지시는 CLAUDE_ORDER.md 전달 필요.
