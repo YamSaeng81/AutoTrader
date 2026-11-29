@@ -11,10 +11,10 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { tradingApi, logApi, accountApi } from '@/lib/api';
 import type { StrategyLogEntry, SessionChartResponse, PageResponse, AccountSummary } from '@/lib/types';
 import { fmtOrderQuantity } from '@/lib/utils';
-import { num, numOrNull, str, coinLabel, fmtPctValue } from '@/lib/sessionDetail/format';
-import { strict, isArr, isObj, isPage, hasIdStatus, useDetailQuery, useNow, dataOf } from '@/lib/sessionDetail/query';
+import { num, str, coinLabel, fmtPctValue } from '@/lib/sessionDetail/format';
+import { strict, isArr, isObj, isPage, hasIdStatus, useDetailQuery, useNow, dataOf, isFresh } from '@/lib/sessionDetail/query';
 import {
-  sessionStatusView, fundModeView, positionGroup, positionStatusView, orderStateView, sumNums, ratioToPct,
+  sessionStatusView, fundModeView, positionGroup, positionStatusView, closedTradeKind, orderStateView, sumNums, ratioToPct,
 } from '@/lib/sessionDetail/model';
 import {
   Badge, Val, Time, Unknown, Panel, Metric, MetricRow, KV, Notice, QueryState, WithData, Tabs, TabPanel,
@@ -87,6 +87,12 @@ export default function LiveSessionDetailPage({ params }: { params: Promise<{ se
   // 실현은 상태가 알려진 포지션(현재 보유의 부분 매도 + 청산)만 합한다 — 상태 불명은 어느 합계에도 넣지 않는다.
   const realized = posList ? sumNums([...current, ...closed].map(p => p.realizedPnl)) : null;
   const unrealized = sumNums(current.map(p => p.unrealizedPnl));
+  // 현재 보유 0 확정(F2) — 세션·포지션 모두 신선한 정상 응답이고 상태 불명 0건일 때만. 오래된 빈 목록은 '마지막 확인 시 0건'.
+  const zeroConfirmed = isFresh(positions) && isFresh(session) && current.length === 0 && unknownPos.length === 0;
+  const zeroReason = positions.state !== 'ok' || current.length > 0 ? null
+    : !isFresh(positions) ? '마지막 확인 시 0건 / 현재 미확인(포지션 갱신 실패)'
+    : !isFresh(session) ? '마지막 확인 시 0건 / 현재 미확인(세션 갱신 실패)'
+    : unknownPos.length > 0 ? `상태 불명 ${unknownPos.length}건 — 현재 보유 판단 불가` : null;
   const initial = num(s.initialCapital);
   const total = num(s.totalAssetKrw);
   const bookReturn = initial.ok && total.ok && initial.v > 0 ? ((total.v - initial.v) / initial.v) * 100 : null;
@@ -137,18 +143,20 @@ export default function LiveSessionDetailPage({ params }: { params: Promise<{ se
       <MetricRow>
         <Metric label="세션 장부 자산" value={<Val raw={s.totalAssetKrw} />}
           sub={<>초기 <Val raw={s.initialCapital} /> · 장부 기준 {bookReturn === null ? <Unknown /> : <span className="whitespace-nowrap tabular-nums">{fmtPctValue(bookReturn)}</span>}</>}
-          note="total_asset_krw — 앱 내부 장부값. 거래소 잔고 스냅숏 아님." />
-        <Metric label="세션 가용 KRW" value={<Val raw={s.availableKrw} />} note="available_krw — 이 세션 장부의 주문 가능 잔액. 계좌 전체 아님." />
-        <Metric label="실현 손익(저장값 합)"
+          note="앱 내부 장부값. 거래소 잔고 스냅숏 아님. (원천: totalAssetKrw)" />
+        <Metric label="세션 가용 KRW" value={<Val raw={s.availableKrw} />} note="이 세션 장부의 주문 가능 잔액. 계좌 전체 아님. (원천: availableKrw)" />
+        <Metric label="저장 실현손익(합)"
           value={realized === null ? <Unknown label={positions.state === 'error' ? '조회 실패' : '불러오는 중'} />
             : realized.okCount === 0 && realized.badCount > 0 ? <Unknown /> : <Val raw={realized.sum} pnl />}
-          sub={realized && <>{realized.okCount + realized.badCount === 0 ? '포지션 0건 — 확정 0' : `포지션 ${realized.okCount}건 합`}{realized.badCount > 0 && ` · 미확인 ${realized.badCount}건 제외`}{unknownPos.length > 0 && ` · 상태 불명 ${unknownPos.length}건 제외`}</>}
-          note="position.realized_pnl 합. 매도 수수료는 차감됨 — 화면에서 추가 차감하지 않음." />
+          sub={realized && <>{realized.okCount + realized.badCount === 0 ? (isFresh(positions) ? '포지션 0건' : '마지막 확인 시 포지션 0건') : `포지션 ${realized.okCount}건 합`}{!isFresh(positions) && realized.okCount + realized.badCount > 0 && ' · 마지막 확인 기준'}{realized.badCount > 0 && ` · 미확인 ${realized.badCount}건 제외`}{unknownPos.length > 0 && ` · 상태 불명 ${unknownPos.length}건 제외`}</>}
+          note="포지션 저장 실현값의 단순 합. 수수료 반영 범위는 평균가 산정 경로마다 달라 순손익으로 단정하지 않으며, 화면에서 수수료를 다시 빼거나 더하지 않음. (원천: positions[].realizedPnl)" />
         <Metric label="현재 보유(OPEN/CLOSING)"
           value={positions.state !== 'ok' ? <Unknown label={positions.state === 'error' ? '조회 실패' : '불러오는 중'} />
-            : current.length === 0 ? '보유 없음' : `${current.length}건`}
-          sub={positions.state === 'ok' && current.length > 0 && <>저장 미실현 {unrealized.okCount === 0 ? <Unknown /> : <Val raw={unrealized.sum} pnl />}{unrealized.badCount > 0 && ` · 미확인 ${unrealized.badCount}건 제외`}</>}
-          note="CLOSED 포지션 수량은 합산하지 않음. 미실현은 저장값(평가 시각 원천 없음)." />
+            : current.length > 0 ? `${current.length}건` : zeroConfirmed ? '보유 없음' : <Unknown label="현재 미확인" />}
+          sub={positions.state === 'ok' && (current.length > 0
+            ? <>저장 미실현 {unrealized.okCount === 0 ? <Unknown /> : <Val raw={unrealized.sum} pnl />}{unrealized.badCount > 0 && ` · 미확인 ${unrealized.badCount}건 제외`}{!isFresh(positions) && ' · 마지막 확인 기준'}</>
+            : zeroReason)}
+          note="CLOSED 포지션 수량은 합산하지 않음. 미실현은 저장값(평가 시각 원천 없음). 보유 0은 신선한 정상 응답이고 상태 불명이 없을 때만 확정." />
       </MetricRow>
       <QueryState d={positions} what="포지션" now={now} />
 
@@ -177,7 +185,7 @@ export default function LiveSessionDetailPage({ params }: { params: Promise<{ se
 
       <TabPanel k="positions" active={tab}>
         <Panel title="현재 보유" aside="OPEN · CLOSING">
-          <WithData d={positions} what="포지션" now={now}>{() => <PositionTable rows={current} kind="current" />}</WithData>
+          <WithData d={positions} what="포지션" now={now}>{() => <PositionTable rows={current} kind="current" empty={zeroConfirmed ? undefined : `OPEN/CLOSING 행 없음 — ${zeroReason ?? '현재 미확인'}.`} />}</WithData>
         </Panel>
         {unknownPos.length > 0 && (
           <Panel title="상태 불명 포지션" aside="합산 제외"><PositionTable rows={unknownPos} kind="current" /></Panel>
@@ -185,7 +193,7 @@ export default function LiveSessionDetailPage({ params }: { params: Promise<{ se
         <Panel title="주문" aside={orders.state === 'ok' ? `최근 ${orders.data.content.length}건 / 전체 ${num(orders.data.totalElements).ok ? String(orders.data.totalElements) : '미확인'}건` : undefined}>
           <WithData d={orders} what="주문" now={now}>{o => <OrderTable rows={o.content} />}</WithData>
         </Panel>
-        <Panel title="청산 이력" aside="CLOSED · 수량은 청산 전 과거 수량">
+        <Panel title="청산 이력" aside="CLOSED · 수량은 기록 수량(0 이어도 무거래로 단정하지 않음)">
           <WithData d={positions} what="포지션" now={now}>{() => <ClosedTable rows={closed} />}</WithData>
         </Panel>
       </TabPanel>
@@ -249,10 +257,10 @@ function Shell({ children }: { children: React.ReactNode }) {
 
 // ── 표 ────────────────────────────────────────────────────────────────────────
 
-function PositionTable({ rows, kind }: { rows: Row[]; kind: 'current' }) {
+function PositionTable({ rows, kind, empty = '정상 응답 — 현재 보유 0건.' }: { rows: Row[]; kind: 'current'; empty?: string }) {
   const cols: Col<Row>[] = [
     { key: 'c', head: '코인', cell: p => <b>{coinLabel(p.coinPair) ?? '—'}</b> },
-    { key: 's', head: '상태', cell: p => { const v = positionStatusView(p.status, num(p.size)); return <Badge tone={v.tone}>{v.label}</Badge>; } },
+    { key: 's', head: '상태', cell: p => { const v = positionStatusView(p.status, p); return <Badge tone={v.tone}>{v.label}</Badge>; } },
     { key: 'q', head: '수량', align: 'right', cell: p => <Val raw={p.size} kind="qty" /> },
     { key: 'a', head: '평균 단가', align: 'right', cell: p => <Val raw={p.avgPrice} /> },
     { key: 'i', head: '투입 KRW', align: 'right', cell: p => <Val raw={p.investedKrw} /> },
@@ -261,18 +269,20 @@ function PositionTable({ rows, kind }: { rows: Row[]; kind: 'current' }) {
     { key: 'o', head: '진입', cell: p => <Time raw={p.openedAt} meaning="포지션 opened_at" /> },
     { key: 'x', head: '청산 시작', mobileHide: true, cell: p => (p.closingAt ? <Time raw={p.closingAt} meaning="CLOSING 진입 시각" /> : '—') },
   ];
-  return <DataTable rows={rows} cols={cols} rowKey={p => String(p.id)} caption={kind === 'current' ? '현재 보유 포지션' : '포지션'} empty="정상 응답 — 현재 보유 0건." />;
+  return <DataTable rows={rows} cols={cols} rowKey={p => String(p.id)} caption={kind === 'current' ? '현재 보유 포지션' : '포지션'} empty={empty} />;
 }
 
 function ClosedTable({ rows }: { rows: Row[] }) {
-  const wins = rows.filter(p => { const n = num(p.realizedPnl); return n.ok && n.v > 0 && (numOrNull(p.size) ?? 0) > 0; }).length;
-  const valid = rows.filter(p => num(p.realizedPnl).ok && (numOrNull(p.size) ?? 0) > 0).length;
+  // 화면 계산 — 저장 실현값이 있는 CLOSED 중 이익 건수. 수량 0 만으로 빼지 않고, 무거래 확정(closedTradeKind=no-trade)만 뺀다.
+  const counted = rows.filter(p => closedTradeKind(p) !== 'no-trade' && num(p.realizedPnl).ok);
+  const wins = counted.filter(p => { const n = num(p.realizedPnl); return n.ok && n.v > 0; }).length;
+  const valid = counted.length;
   const cols: Col<Row>[] = [
     { key: 'c', head: '코인', cell: p => <b>{coinLabel(p.coinPair) ?? '—'}</b> },
-    { key: 's', head: '결과', cell: p => { const v = positionStatusView(p.status, num(p.size)); return <Badge tone={v.tone}>{v.label}</Badge>; } },
-    { key: 'q', head: '과거 수량', align: 'right', cell: p => <Val raw={p.size} kind="qty" /> },
+    { key: 's', head: '결과', cell: p => { const v = positionStatusView(p.status, p); return <Badge tone={v.tone}>{v.label}</Badge>; } },
+    { key: 'q', head: '기록 수량', align: 'right', cell: p => <Val raw={p.size} kind="qty" /> },
     { key: 'a', head: '평균 단가', align: 'right', mobileHide: true, cell: p => <Val raw={p.avgPrice} /> },
-    { key: 'r', head: '실현 손익', align: 'right', cell: p => <Val raw={p.realizedPnl} pnl /> },
+    { key: 'r', head: '저장 실현', align: 'right', cell: p => <Val raw={p.realizedPnl} pnl /> },
     {
       key: 'p', head: '투입 대비', align: 'right', cell: p => {
         const r = num(p.realizedPnl), i = num(p.investedKrw);
@@ -285,7 +295,7 @@ function ClosedTable({ rows }: { rows: Row[] }) {
   ];
   return (
     <>
-      {rows.length > 0 && <p className="mb-1 text-xs text-slate-500">유효 청산 {valid}건 중 이익 {wins}건 (수량 0 정리·손익 누락 제외)</p>}
+      {rows.length > 0 && <p className="mb-1 text-xs text-slate-500">저장 실현값이 있는 청산 {valid}건 중 이익 {wins}건 (실현값 누락·무거래 확정 제외 · 화면 계산)</p>}
       <DataTable rows={rows} cols={cols} rowKey={p => String(p.id)} caption="청산 이력" empty="정상 응답 — 청산 이력 0건." />
     </>
   );

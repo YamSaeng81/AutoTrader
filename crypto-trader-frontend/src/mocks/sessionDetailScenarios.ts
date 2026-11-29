@@ -58,6 +58,8 @@ type LiveScenario = {
 
 let staleCount = 0;
 let staleDynCount = 0;
+let livePos9212 = 0;   // F2① 첫 포지션 조회만 성공
+let dynHist9309 = 0;   // F2① 첫 보유 이력 조회만 성공
 
 const LIVE: Record<number, LiveScenario> = {
   // CREATED — 아직 시작 전, 모든 목록이 정상 응답의 0건
@@ -134,6 +136,35 @@ const LIVE: Record<number, LiveScenario> = {
   9209: {
     session: () => ok(liveBase(9209)),
     positions: () => ok([]), orders: () => ok(page([])), logs: () => ok(page([])), chart: () => ok({ candles: candles(3), orders: [] }),
+  },
+  // ── 2차 보완 경계(F1~F3) ──
+  // F1 — 매수대금 7,500·매수수수료 3.75·순매도 7,501·저장 실현 +1. +1 을 경제적 순이익으로, −2.75 를 화면 재계산으로 확정하지 않는다.
+  9210: {
+    session: () => ok(liveBase(9210, { status: 'STOPPED', stoppedAt: iso(30), initialCapital: 7503.75, availableKrw: 7504.75, totalAssetKrw: 7504.75 })),
+    positions: () => ok([pos(101, { status: 'CLOSED', size: 0.0001, entryPrice: 75000000, avgPrice: 75000000, investedKrw: 7500, positionFee: 3.75, realizedPnl: 1, closedAt: iso(31), exitReason: 'STRATEGY_SIGNAL' })]),
+    orders: () => ok(page([])), logs: () => ok(page([])), chart: () => ok({ candles: [], orders: [] }),
+  },
+  // F3 — CLOSED·수량 0 세 갈래: 실현값 있음 / 원천 누락 / ENTRY_REJECTED(LIVE 응답엔 주문 수가 없어 무거래 확정 불가)
+  9211: {
+    session: () => ok(liveBase(9211, { status: 'STOPPED', stoppedAt: iso(30) })),
+    positions: () => ok([
+      pos(113, { status: 'CLOSED', size: 0, realizedPnl: 3, closedAt: iso(40), exitReason: 'STRATEGY_SIGNAL' }),
+      pos(112, { status: 'CLOSED', size: 0, realizedPnl: null, closedAt: iso(50), exitReason: null }),
+      pos(111, { status: 'CLOSED', size: 0, realizedPnl: null, closedAt: iso(60), exitReason: 'ENTRY_REJECTED' }),
+    ]),
+    orders: () => ok(page([])), logs: () => ok(page([])), chart: () => ok({ candles: [], orders: [] }),
+  },
+  // F2① — 정상 빈 목록 → 갱신 500(세션은 계속 정상)
+  9212: {
+    session: () => ok(liveBase(9212)),
+    positions: () => (livePos9212++ === 0 ? ok([]) : fail('INTERNAL_ERROR', 500)),
+    orders: () => ok(page([])), logs: () => ok(page([])), chart: () => ok({ candles: [], orders: [] }),
+  },
+  // F2② — 상태 불명 포지션만 존재(current 배열은 빈다)
+  9213: {
+    session: () => ok(liveBase(9213)),
+    positions: () => ok([pos(131, { status: 'HALTED' })]),
+    orders: () => ok(page([])), logs: () => ok(page([])), chart: () => ok({ candles: [], orders: [] }),
   },
 };
 
@@ -230,6 +261,47 @@ const DYN: Record<number, { session?: () => Response; positions?: () => Response
   9308: {
     session: () => ok(dynBase(9308, { tradingMode: 'PAPER', status: 'CREATED', scanState: null, startedAt: null, watchlistJson: null, watchlistRefreshedAt: null })),
     positions: () => ok([]), logs: () => ok(page([])),
+  },
+  // ── 2차 보완 경계(F1~F3) ──
+  // F2① — SCANNING, 정상 빈 이력 → 갱신 500(세션은 계속 정상)
+  9309: {
+    session: () => ok(dynBase(9309)),
+    positions: () => (dynHist9309++ === 0 ? ok([]) : fail('INTERNAL_ERROR', 500)),
+    logs: () => ok(page([])),
+  },
+  // F2② — 상태 불명 포지션만 존재
+  9310: {
+    session: () => ok(dynBase(9310)),
+    positions: () => ok([hist(140, { status: 'WEIRD', exitPrice: null, realizedPnl: null, closedAt: null })]),
+    logs: () => ok(page([])),
+  },
+  // F2③ — 세션 응답엔 currentPosition 이 있는데 이력은 빈 목록
+  9311: {
+    session: () => ok(dynBase(9311, { scanState: 'POSITION_MONITORING', currentCoinPair: 'KRW-SOL', currentPositionId: 72, currentPosition: curPos })),
+    positions: () => ok([]),
+    logs: () => ok(page([])),
+  },
+  // F1 — 매수대금 7,500·매수수수료 3.75·순매도 7,501·저장 실현 +1. 서버 환산 수수료·가정 손익으로 화면이 순손익을 재구성하지 않는다.
+  9312: {
+    session: () => ok(dynBase(9312, { status: 'STOPPED', scanState: null, stoppedAt: iso(30), initialCapital: 7503.75, availableKrw: 7504.75, totalAssetKrw: 7504.75,
+      realizedPnl: 1, totalPnl: 1, totalFee: 7.5, grossPnl: 8.5, closedTradeCount: 1, winCount: 1, winRatePct: 100, avgPnl: 1, avgHoldMinutes: 60,
+      bestPnl: 1, bestCoin: 'KRW-XRP', worstPnl: 1, worstCoin: 'KRW-XRP', exitReasonCounts: { STRATEGY_SIGNAL: 1 } })),
+    positions: () => ok([hist(150, { size: 10, entryPrice: 750, avgPrice: 750, investedKrw: 7500, exitPrice: 750.1, realizedPnl: 1,
+      entryFee: 3.75, exitFee: 3.75, totalFee: 7.5, positionFee: 7.5, grossPnl: 8.5, exitReason: 'STRATEGY_SIGNAL', returnPct: 0.01, holdMinutes: 60, orderCount: 2 })]),
+    logs: () => ok(page([])),
+  },
+  // F3 — CLOSED·수량 0 세 갈래: 주문2·실현값 있음 / 원천 누락 / ENTRY_REJECTED·주문0(무거래 확정)
+  9313: {
+    session: () => ok(dynBase(9313, { status: 'STOPPED', scanState: null, stoppedAt: iso(30), realizedPnl: 12.5, totalPnl: 12.5, closedTradeCount: 0,
+      exitReasonCounts: { STRATEGY_SIGNAL: 1, UNKNOWN: 1, ENTRY_REJECTED: 1 } })),
+    positions: () => ok([
+      hist(163, { coinPair: 'KRW-ETH', size: 0, orderCount: 2, realizedPnl: 12.5, exitPrice: 905, exitReason: 'STRATEGY_SIGNAL', returnPct: 0.09 }),
+      hist(162, { coinPair: 'KRW-SOL', size: 0, orderCount: undefined, realizedPnl: null, exitPrice: null, exitReason: null, countsTowardPerformance: false,
+        returnPct: null, totalFee: null, buyReason: null, sellReason: null, buyAt: null, sellAt: null }),
+      hist(161, { coinPair: 'KRW-DOGE', size: 0, orderCount: 0, realizedPnl: null, exitPrice: null, exitReason: 'ENTRY_REJECTED', countsTowardPerformance: false,
+        returnPct: null, totalFee: 0, buyReason: null, sellReason: null, buyAt: null, sellAt: null }),
+    ]),
+    logs: () => ok(page([])),
   },
 };
 

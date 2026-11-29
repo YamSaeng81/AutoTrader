@@ -31,14 +31,36 @@ export function positionGroup(status: unknown): PosGroup {
   return 'unknown';
 }
 
-export function positionStatusView(status: unknown, size: Num): { label: string; tone: BadgeTone } {
+export function positionStatusView(status: unknown, row?: Record<string, unknown>): { label: string; tone: BadgeTone } {
   if (status === 'OPEN') return { label: '보유 중', tone: 'info' };
   if (status === 'CLOSING') return { label: '청산 진행 중', tone: 'warn' };
   if (status === 'CLOSED') {
-    if (size.ok && size.v === 0) return { label: '미체결 정리', tone: 'neutral' };
-    return { label: '청산됨', tone: 'neutral' };
+    switch (row ? closedTradeKind(row) : 'traded') {
+      case 'no-trade': return { label: '무거래(예약 거절·주문 0)', tone: 'neutral' };
+      case 'zero-with-source': return { label: '청산됨 · 기록 수량 0', tone: 'neutral' };
+      case 'unverified': return { label: '거래 여부 미확인 · 기록 수량 0', tone: 'warn' };
+      default: return { label: '청산됨', tone: 'neutral' };
+    }
   }
   return { label: `불명${str(status) ? `: ${status}` : ''}`, tone: 'warn' };
+}
+
+/**
+ * CLOSED 행의 거래 원천 분류.
+ * 🔴 수량 0 은 '기록 수량 0' 일 뿐 무거래의 증거가 아니다(실제 매도 경로는 CLOSED 에도 과거 수량을 남기기도, 0 으로 두기도 한다).
+ *   - no-trade: backend 무거래 확정 규칙(OrderRepository.CONFIRMED_NO_TRADE)과 같은 근거 — exitReason=ENTRY_REJECTED · 수량 0 · 주문 0건(orderCount=0).
+ *   - zero-with-source: 수량은 0/누락이지만 주문·체결·실현값 원천이 응답에 있음 → 값을 숨기지 않는다.
+ *   - unverified: 근거 부족 → '거래 여부 미확인'. 값은 있는 그대로(누락이면 미확인) 보인다.
+ *   - traded: 양수 기록 수량.
+ */
+export type ClosedKind = 'traded' | 'zero-with-source' | 'no-trade' | 'unverified';
+export function closedTradeKind(p: Record<string, unknown>): ClosedKind {
+  const size = num(p.size);
+  if (size.ok && size.v > 0) return 'traded';
+  const orders = num(p.orderCount);
+  if (size.ok && size.v === 0 && p.exitReason === 'ENTRY_REJECTED' && orders.ok && orders.v === 0) return 'no-trade';
+  const hasSource = (orders.ok && orders.v > 0) || p.exitPrice != null || p.realizedPnl != null || p.sellAt != null || p.buyAt != null;
+  return hasSource ? 'zero-with-source' : 'unverified';
 }
 
 const ORDER_STATE: Record<string, { label: string; tone: BadgeTone; open: boolean }> = {

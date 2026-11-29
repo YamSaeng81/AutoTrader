@@ -15,8 +15,8 @@ import { dynamicSessionApi, logApi } from '@/lib/api';
 import type { StrategyLogEntry, PageResponse } from '@/lib/types';
 import { useStartDynamicSession, useStopDynamicSession, useEmergencyStopDynamicSession } from '@/hooks';
 import { num, numOrNull, str, coinLabel, fmtPctValue, fmtMinutes, toDate } from '@/lib/sessionDetail/format';
-import { strict, isArr, isPage, hasIdStatus, useDetailQuery, useNow, dataOf } from '@/lib/sessionDetail/query';
-import { sessionStatusView, fundModeView, positionGroup, positionStatusView, ratioToPct, type BadgeTone } from '@/lib/sessionDetail/model';
+import { strict, isArr, isPage, hasIdStatus, useDetailQuery, useNow, dataOf, isFresh } from '@/lib/sessionDetail/query';
+import { sessionStatusView, fundModeView, positionGroup, positionStatusView, closedTradeKind, ratioToPct, type BadgeTone } from '@/lib/sessionDetail/model';
 import {
   Badge, Val, Time, Unknown, Panel, Metric, MetricRow, KV, Notice, QueryState, WithData, Tabs, TabPanel,
   DataTable, HeaderFacts, RefreshState, ControlButton, type Col,
@@ -29,7 +29,7 @@ const KEY = (id: number, ...rest: unknown[]) => ['session-detail', 'DYNAMIC', id
 
 const EXIT_REASON: Record<string, string> = {
   STOP_LOSS: '손절', TAKE_PROFIT: '익절', TRAILING_STOP: '트레일링', TIME_STOP: '시간초과',
-  STRATEGY_SIGNAL: '전략신호', BLACK_SWAN: '급락가드', FORCED_STOP: '강제정지', UNKNOWN: '미분류',
+  STRATEGY_SIGNAL: '전략신호', BLACK_SWAN: '급락가드', FORCED_STOP: '강제정지', ENTRY_REJECTED: '예약 거절', UNKNOWN: '미분류',
 };
 const exitLabel = (r: unknown) => (typeof r === 'string' ? EXIT_REASON[r] ?? r : null);
 
@@ -98,6 +98,22 @@ export default function DynamicSessionDetailPage({ params }: { params: Promise<{
   const logList = dataOf(logs)?.content ?? [];
   const latest = logs.state === 'ok' ? latestDecisionLine(logList, running) : null;
 
+  // ── 현재 보유 0 확정 조건(F2) — 아래가 모두 참일 때만 '보유 없음' 이다. 하나라도 어긋나면 '현재 미확인'.
+  //   ① 세션·보유 이력 모두 신선한 정상 응답(마지막 성공 뒤 갱신 실패/지연 아님) ② 상태 불명 포지션 0건
+  //   ③ 세션 포인터(currentPosition/currentPositionId)·단계와 모순 없음(운영 중이면 SCANNING)
+  const pointerHeld = !!cur || s.currentPositionId != null;
+  const pointerMismatch = history.state === 'ok' && current.length === 0 && pointerHeld;
+  const zeroConfirmed = isFresh(history) && isFresh(session) && current.length === 0 && unknownPos.length === 0
+    && !pointerHeld && (!running || s.scanState === 'SCANNING');
+  const zeroReason = history.state !== 'ok' ? null
+    : current.length > 0 ? null
+    : !isFresh(history) ? '마지막 확인 시 0건 / 현재 미확인(보유 이력 갱신 실패)'
+    : !isFresh(session) ? '마지막 확인 시 0건 / 현재 미확인(세션 갱신 실패)'
+    : unknownPos.length > 0 ? `상태 불명 ${unknownPos.length}건 — 현재 보유 판단 불가`
+    : pointerHeld ? '세션 응답에 현재 포지션이 있으나 이력에 없음 — 현재 미확인'
+    : !zeroConfirmed ? '세션 단계와 맞지 않음 — 현재 미확인' : null;
+  const openNow = current.filter(p => p.status === 'OPEN');
+
   const initial = num(s.initialCapital), total = num(s.totalAssetKrw);
   const bookReturn = initial.ok && total.ok && initial.v > 0 ? ((total.v - initial.v) / initial.v) * 100 : null;
 
@@ -107,6 +123,8 @@ export default function DynamicSessionDetailPage({ params }: { params: Promise<{
     cautions.push({ tone: 'warn', text: `세션 단계는 '스캔'이지만 OPEN/CLOSING 포지션 ${current.length}건이 있습니다 — 세션 필드와 실제 보유 불일치.` });
   if (running && s.scanState === 'POSITION_MONITORING' && !cur && history.state === 'ok' && current.length === 0)
     cautions.push({ tone: 'warn', text: "세션 단계는 '보유 감시'지만 현재 포지션이 응답에 없습니다." });
+  if (pointerMismatch)
+    cautions.push({ tone: 'warn', text: `세션 응답에는 현재 포지션${s.currentPositionId != null ? ` #${String(s.currentPositionId)}` : ''}이 있으나 보유 이력에 OPEN/CLOSING 이 없습니다 — 현재 보유 0으로 확정하지 않습니다.` });
   if (stopped && history.state === 'ok' && current.length > 0)
     cautions.push({ tone: 'warn', text: `정지 상태지만 OPEN/CLOSING 포지션 ${current.length}건이 남아 있습니다 — 정상 종료로 확인되지 않음.` });
   if (stopped && history.state === 'error') cautions.push({ tone: 'warn', text: '정지 상태 — 보유 이력 조회 실패로 잔량·정산 여부를 확인할 수 없습니다.' });
@@ -157,16 +175,19 @@ export default function DynamicSessionDetailPage({ params }: { params: Promise<{
       <MetricRow>
         <Metric label="세션 장부 자산" value={<Val raw={s.totalAssetKrw} />}
           sub={<>초기 <Val raw={s.initialCapital} /> · 장부 기준 {bookReturn === null ? <Unknown /> : <span className="whitespace-nowrap tabular-nums">{fmtPctValue(bookReturn)}</span>}</>}
-          note="total_asset_krw — 매수 시 취득원가로 갱신되는 장부값. 보유 중 시세 변동 미반영." />
-        <Metric label="세션 가용 KRW" value={<Val raw={s.availableKrw} />} note="available_krw — 이 세션 장부의 주문 가능 잔액. 계좌 전체 아님." />
-        <Metric label="실현 손익(순)" value={<Val raw={s.realizedPnl} pnl />}
-          sub={<>미실현 <Val raw={s.unrealizedPnl} pnl /> · 합 <Val raw={s.totalPnl} pnl /></>}
-          note="이 세션 포지션 집계. 실현은 매수·매도 수수료를 이미 뺀 순손익 — 추가 차감 없음." />
+          note="매수 시 취득원가로 갱신되는 앱 장부값. 보유 중 시세 변동 미반영. (원천: totalAssetKrw)" />
+        <Metric label="세션 가용 KRW" value={<Val raw={s.availableKrw} />} note="이 세션 장부의 주문 가능 잔액. 계좌 전체 아님. (원천: availableKrw)" />
+        <Metric label="저장 실현손익" value={<Val raw={s.realizedPnl} pnl />}
+          sub={<>미실현(저장) <Val raw={s.unrealizedPnl} pnl /> · 합 <Val raw={s.totalPnl} pnl /></>}
+          note="포지션 저장값 집계. 수수료 반영 범위는 원천에서 보장되지 않아 순손익으로 단정하지 않으며, 화면에서 수수료를 다시 빼거나 더하지 않음. (원천: realizedPnl)" />
         <Metric label="현재 보유(OPEN/CLOSING)"
           value={history.state !== 'ok' ? <Unknown label={history.state === 'error' ? '조회 실패' : '불러오는 중'} />
-            : current.length === 0 ? '보유 없음' : current.map(p => coinLabel(p.coinPair) ?? '?').join(', ')}
-          sub={history.state === 'ok' && (current.length === 0 ? '확정 0건 — 스캔 단계 유휴' : `${current.length}건`)}
-          note="CLOSED 이력의 수량은 현재 보유로 합산하지 않음." />
+            : current.length > 0 ? current.map(p => coinLabel(p.coinPair) ?? '?').join(', ')
+            : zeroConfirmed ? '보유 없음' : <Unknown label="현재 미확인" />}
+          sub={history.state === 'ok' && (current.length > 0
+            ? `${current.length}건${isFresh(history) ? '' : ' · 마지막 확인 기준'}`
+            : zeroConfirmed ? '현재 0건 — 신선한 정상 응답·상태 불명 0·세션 필드 일치' : zeroReason)}
+          note="CLOSED 이력의 수량은 현재 보유로 합산하지 않음. 보유 0은 신선한 정상 응답이고 상태 불명·세션 포인터 모순이 없을 때만 확정." />
       </MetricRow>
       <QueryState d={history} what="보유 이력" now={now} />
 
@@ -191,13 +212,15 @@ export default function DynamicSessionDetailPage({ params }: { params: Promise<{
               </p>
             )}
             <div className="mt-3 border-t border-slate-100 pt-2 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
-              <b className="font-medium text-slate-600 dark:text-slate-300">실시간 시세 구독</b>: 감시목록 전체가 아니라 OPEN 보유 코인 기준입니다.{' '}
-              {history.state === 'ok'
-                ? (current.filter(p => p.status === 'OPEN').length === 0
-                  ? '현재 OPEN 보유 0건 — 이 세션 몫 구독 0은 정상 유휴이며 연결 장애가 아닙니다.'
-                  : `OPEN 보유 ${current.filter(p => p.status === 'OPEN').map(p => coinLabel(p.coinPair)).join(', ')} 이 구독 대상입니다.`)
-                : '보유 이력 조회가 성공하지 않아 유휴 여부를 판단하지 않습니다.'}
-              {' '}세션별 구독·연결 상태는 이 화면의 원천에 없습니다.
+              <b className="font-medium text-slate-600 dark:text-slate-300">실시간 시세 구독</b>:{' '}
+              {history.state !== 'ok' ? '보유 이력 조회가 성공하지 않아 판단하지 않습니다.'
+                : openNow.length > 0 ? `OPEN 보유 ${openNow.map(p => coinLabel(p.coinPair)).join(', ')} 이 구독 대상입니다${isFresh(history) ? '' : '(마지막 확인 기준)'}.`
+                : zeroConfirmed ? '현재 OPEN 보유 0건 — 무보유라면 이 세션 몫 구독 0이 정상일 수 있습니다. 실제 연결 상태는 미확인.'
+                : '현재 보유를 확정하지 못해 구독 0이 정상인지 판단하지 않습니다.'}
+              <details className="mt-1">
+                <summary className="cursor-pointer select-none">구독 기준 보기</summary>
+                <p className="mt-1">구독은 감시목록 전체가 아니라 RUNNING 세션의 OPEN 보유 코인 기준입니다. 세션별 구독·연결 상태 API 가 없어 이 화면은 연결 정상 여부를 판정하지 않습니다.</p>
+              </details>
             </div>
           </Panel>
 
@@ -237,10 +260,10 @@ export default function DynamicSessionDetailPage({ params }: { params: Promise<{
 
       <TabPanel k="positions" active={tab}>
         <Panel title="현재 보유" aside="OPEN · CLOSING">
-          <WithData d={history} what="보유 이력" now={now}>{() => <HoldTable rows={current} />}</WithData>
+          <WithData d={history} what="보유 이력" now={now}>{() => <HoldTable rows={current} empty={zeroConfirmed ? '정상 응답 — 현재 보유 0건.' : `OPEN/CLOSING 행 없음 — ${zeroReason ?? '현재 미확인'}.`} />}</WithData>
         </Panel>
         {unknownPos.length > 0 && <Panel title="상태 불명 포지션" aside="합산 제외"><HoldTable rows={unknownPos} /></Panel>}
-        <Panel title="청산 이력" aside="CLOSED · 최신순 · 수량은 과거 수량">
+        <Panel title="청산 이력" aside="CLOSED · 최신순 · 수량은 기록 수량">
           <WithData d={history} what="보유 이력" now={now}>{() => <ClosedTable rows={closed} />}</WithData>
         </Panel>
         <Panel title="청산 통계" aside="세션 응답의 집계값">
@@ -310,21 +333,21 @@ function CurrentPosition({ pos, now }: { pos: Row; now: number }) {
   return (
     <KV rows={[
       { k: '코인', v: <b>{coinLabel(pos.coinPair) ?? <Unknown />}</b> },
-      { k: '상태', v: (() => { const v = positionStatusView(pos.status, num(pos.size)); return <Badge tone={v.tone}>{v.label}</Badge>; })() },
+      { k: '상태', v: (() => { const v = positionStatusView(pos.status, pos); return <Badge tone={v.tone}>{v.label}</Badge>; })() },
       { k: '진입가', v: <Val raw={pos.entryPrice} /> },
       { k: '손절가', v: <><Val raw={pos.stopLossPrice} />{pct(sl) && <span className="ml-1 text-xs text-slate-500">({pct(sl)})</span>}</> },
       { k: '익절가', v: <><Val raw={pos.takeProfitPrice} />{pct(tp) && <span className="ml-1 text-xs text-slate-500">({pct(tp)})</span>}</> },
-      { k: '투입 KRW', v: <Val raw={pos.investedKrw} />, hint: '체결금액 + 매수 수수료' },
+      { k: '투입 KRW', v: <Val raw={pos.investedKrw} />, hint: '저장 투입액 — 매수 수수료 포함 여부는 정산 경로마다 다름' },
       { k: '미실현(저장)', v: <Val raw={pos.unrealizedPnl} pnl /> },
       { k: '진입', v: <><Time raw={pos.openedAt} />{opened && <span className="ml-1 text-xs text-slate-500">· {fmtMinutes((now - opened.getTime()) / 60000)} 보유</span>}</> },
     ]} />
   );
 }
 
-function HoldTable({ rows }: { rows: Row[] }) {
+function HoldTable({ rows, empty = '정상 응답 — 현재 보유 0건.' }: { rows: Row[]; empty?: string }) {
   const cols: Col<Row>[] = [
     { key: 'c', head: '코인', cell: p => <b>{coinLabel(p.coinPair) ?? '—'}</b> },
-    { key: 's', head: '상태', cell: p => { const v = positionStatusView(p.status, num(p.size)); return <Badge tone={v.tone}>{v.label}</Badge>; } },
+    { key: 's', head: '상태', cell: p => { const v = positionStatusView(p.status, p); return <Badge tone={v.tone}>{v.label}</Badge>; } },
     { key: 'q', head: '수량', align: 'right', cell: p => <Val raw={p.size} kind="qty" /> },
     { key: 'a', head: '평균 단가', align: 'right', cell: p => <Val raw={p.avgPrice} /> },
     { key: 'i', head: '투입 KRW', align: 'right', cell: p => <Val raw={p.investedKrw} /> },
@@ -334,28 +357,32 @@ function HoldTable({ rows }: { rows: Row[] }) {
     { key: 'o', head: '진입', cell: p => <Time raw={p.openedAt} /> },
     { key: 'r', head: '매수 사유', mobileHide: true, className: 'max-w-xs', cell: p => <span className="text-slate-600 dark:text-slate-300">{str(p.buyReason) ?? '사유 기록 없음'}</span> },
   ];
-  return <DataTable rows={rows} cols={cols} rowKey={p => String(p.id)} caption="현재 보유" empty="정상 응답 — 현재 보유 0건." />;
+  return <DataTable rows={rows} cols={cols} rowKey={p => String(p.id)} caption="현재 보유" empty={empty} />;
 }
 
-/** CLOSED + size 0 = 체결 없이 정리된 포지션. 손익 '미확인'이 아니라 해당 없음이다(backend 도 승률 통계에서 제외). */
-const isOrphan = (p: Row) => p.status === 'CLOSED' && numOrNull(p.size) === 0;
-const NA = <span className="text-slate-500">해당 없음</span>;
+/**
+ * 무거래 확정 행만 청산가·실현·수익률을 '해당 없음' 으로 둔다(closedTradeKind 의 no-trade: ENTRY_REJECTED·수량 0·주문 0).
+ * 🔴 CLOSED·수량 0 만으로는 숨기지 않는다 — 응답에 주문·체결·실현값이 있으면 그대로 보이고, 누락이면 '미확인'.
+ */
+const isNoTrade = (p: Row) => p.status === 'CLOSED' && closedTradeKind(p) === 'no-trade';
+const NA = <span className="text-slate-500">해당 없음(무거래)</span>;
 
 function ClosedTable({ rows }: { rows: Row[] }) {
   const cols: Col<Row>[] = [
     { key: 'c', head: '코인', cell: p => <b>{coinLabel(p.coinPair) ?? '—'}</b> },
     {
       key: 's', head: '결과', cell: p => {
-        const v = positionStatusView(p.status, num(p.size));
+        const v = positionStatusView(p.status, p);
         return <span className="flex flex-wrap gap-1"><Badge tone={v.tone}>{v.label}</Badge>{exitLabel(p.exitReason) && <Badge>{exitLabel(p.exitReason)}</Badge>}{p.countsTowardPerformance === false && <Badge tone="warn">성과 제외</Badge>}</span>;
       },
     },
-    { key: 'q', head: '과거 수량', align: 'right', mobileHide: true, cell: p => <Val raw={p.size} kind="qty" /> },
+    { key: 'q', head: '기록 수량', align: 'right', mobileHide: true, cell: p => <Val raw={p.size} kind="qty" /> },
     { key: 'e', head: '진입가', align: 'right', mobileHide: true, cell: p => <Val raw={p.avgPrice ?? p.entryPrice} /> },
-    { key: 'x', head: '청산가', align: 'right', cell: p => (isOrphan(p) ? NA : p.exitPrice == null ? <Unknown label="기록 없음" /> : <Val raw={p.exitPrice} />) },
-    { key: 'r', head: '실현(순)', align: 'right', cell: p => (isOrphan(p) ? NA : <Val raw={p.realizedPnl} pnl />) },
-    { key: 'p', head: '수익률', align: 'right', cell: p => (isOrphan(p) ? NA : <Val raw={p.returnPct} kind="pct" pnl unit="" />) },
-    { key: 'f', head: '수수료(반영됨)', align: 'right', mobileHide: true, cell: p => <Val raw={p.totalFee} /> },
+    { key: 'x', head: '청산가', align: 'right', cell: p => (isNoTrade(p) ? NA : p.exitPrice == null ? <Unknown label="기록 없음" /> : <Val raw={p.exitPrice} />) },
+    { key: 'r', head: '저장 실현', align: 'right', cell: p => (isNoTrade(p) ? NA : <Val raw={p.realizedPnl} pnl />) },
+    { key: 'p', head: '수익률(저장)', align: 'right', cell: p => (isNoTrade(p) ? NA : <Val raw={p.returnPct} kind="pct" pnl unit="" />) },
+    { key: 'n', head: '주문 수', align: 'right', mobileHide: true, cell: p => (num(p.orderCount).ok ? String(p.orderCount) : <Unknown />) },
+    { key: 'f', head: '수수료 환산(참고)', align: 'right', mobileHide: true, cell: p => <Val raw={p.totalFee} /> },
     { key: 'h', head: '보유', mobileHide: true, cell: p => fmtMinutes(p.holdMinutes) ?? <Unknown /> },
     { key: 't', head: '매도 확인', cell: p => (p.sellAt ? <Time raw={p.sellAt} meaning="매도 주문 filled_at — 앱 체결 확인 시각" /> : <Time raw={p.closedAt} meaning="포지션 closed_at" />) },
     { key: 'why', head: '매수/매도 사유', mobileHide: true, className: 'max-w-sm', cell: p => <span className="text-xs text-slate-600 dark:text-slate-300">매수: {str(p.buyReason) ?? '기록 없음'}<br />매도: {str(p.sellReason) ?? '기록 없음'}</span> },
@@ -369,13 +396,12 @@ function ClosedStats({ s }: { s: Row }) {
   return (
     <>
       <KV rows={[
-        { k: '유효 청산', v: closedN.ok ? `${closedN.v}건` : <Unknown n={closedN} />, hint: '수량 0 정리·손익 누락 제외' },
+        { k: '유효 청산', v: closedN.ok ? `${closedN.v}건` : <Unknown n={closedN} />, hint: '서버 집계 기준: 기록 수량>0 이고 저장 실현값이 있는 CLOSED 만' },
         { k: '승률', v: s.winRatePct == null ? (closedN.ok && closedN.v === 0 ? '표본 없음' : <Unknown />) : <>{String(s.winRatePct)}% <span className="text-xs text-slate-500">({String(s.winCount ?? '?')}승)</span></> },
-        { k: '건당 평균(순)', v: s.avgPnl == null ? '—' : <Val raw={s.avgPnl} pnl /> },
+        { k: '건당 평균(저장 실현)', v: s.avgPnl == null ? '—' : <Val raw={s.avgPnl} pnl /> },
         { k: '평균 보유', v: s.avgHoldMinutes == null ? '—' : fmtMinutes(s.avgHoldMinutes) ?? <Unknown /> },
         { k: '최고 / 최저', v: <>{coinLabel(s.bestCoin) ?? '—'} <Val raw={s.bestPnl ?? null} pnl /> / {coinLabel(s.worstCoin) ?? '—'} <Val raw={s.worstPnl ?? null} pnl /></> },
-        { k: '누적 수수료', v: <Val raw={s.totalFee} />, hint: '실현 손익에 이미 반영된 금액(참고)' },
-        { k: '수수료 전 가정 손익', v: <Val raw={s.grossPnl} pnl />, hint: '실제 손익 아님 — 마찰비용 크기 확인용' },
+        { k: '수수료 환산(참고)', v: <Val raw={s.totalFee} />, hint: '서버가 투입액·청산가에 수수료율을 곱해 다시 계산한 값 — 저장 실현손익 반영 여부는 원천에서 보장되지 않아 화면에서 빼거나 더하지 않음' },
       ]} />
       {counts && Object.keys(counts).length > 0 && (
         <p className="mt-2 text-xs text-slate-600 dark:text-slate-300">

@@ -64,7 +64,7 @@ test.describe('LIVE 상세', () => {
     await page.keyboard.press('ArrowRight');
     await expect(page.getByRole('tab', { name: /포지션·주문/ })).toHaveAttribute('aria-selected', 'true');
     await expect(page.getByRole('heading', { name: '청산 이력' })).toBeVisible();
-    await expect(page.getByText('과거 수량').first()).toBeVisible();
+    await expect(page.getByText('기록 수량').first()).toBeVisible();
     await shot(page, 'live-9202-positions-desktop-dark');
     await page.keyboard.press('ArrowRight');
     await expect(page.getByText(/차단: TRIAL_COST_CAP/).first()).toBeVisible();
@@ -101,9 +101,9 @@ test.describe('LIVE 상세', () => {
     await page.setViewportSize({ width: 390, height: 844 });
     const s = await open(page, '/trading/9202');
     await expect(page.getByRole('heading', { name: 'LIVE #9202' })).toBeVisible();
-    await expect(page.getByText(/total_asset_krw — 앱 내부 장부값/)).toBeHidden();
+    await expect(page.getByText(/앱 내부 장부값/)).toBeHidden();
     await page.getByRole('button', { name: '값 정의 보기' }).click();
-    await expect(page.getByText(/total_asset_krw — 앱 내부 장부값/)).toBeVisible();
+    await expect(page.getByText(/앱 내부 장부값/)).toBeVisible();
     await shot(page, 'live-9202-summary-mobile-dark');
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
     await s.verify('live-9202-mobile-dark');
@@ -201,7 +201,11 @@ test.describe('DYNAMIC 상세', () => {
     const s = await open(page, '/trading/dynamic/9301');
     await expect(page.getByRole('heading', { name: 'DYNAMIC #9301' })).toBeVisible();
     await expect(page.getByText('스캔 단계', { exact: true }).first()).toBeVisible();
-    await expect(page.getByText(/정상 유휴이며 연결 장애가 아닙니다/)).toBeVisible();
+    // ④ 신선한 정상 SCANNING·빈 목록 — 현재 보유 0 확정은 유지, 연결 정상은 단정하지 않음
+    await expect(page.getByText('보유 없음')).toBeVisible();
+    await expect(page.getByText(/현재 0건 — 신선한 정상 응답/)).toBeVisible();
+    await expect(page.getByText(/구독 0이 정상일 수 있습니다\. 실제 연결 상태는 미확인/)).toBeVisible();
+    expect(await page.content()).not.toContain('연결 장애가 아닙니다');
     await expect(page.getByRole('list', { name: '감시 코인' }).getByRole('listitem')).toHaveCount(5);
     await expect(page.getByText(/공유 유니버스 사용 시/).first()).toBeVisible();
     await shot(page, 'dyn-9301-scanning-desktop-dark');
@@ -215,7 +219,9 @@ test.describe('DYNAMIC 상세', () => {
     await expect(page.getByText('SOL', { exact: true }).first()).toBeVisible();
     await shot(page, 'dyn-9302-summary-desktop-dark');
     await page.getByRole('tab', { name: /포지션·이력/ }).click();
-    await expect(page.getByText('미체결 정리').first()).toBeVisible();
+    // FORCED_STOP·수량 0·주문 2건 — 원천이 있으므로 무거래/미체결로 단정하지 않는다
+    await expect(page.getByText('청산됨 · 기록 수량 0').first()).toBeVisible();
+    expect(await page.content()).not.toContain('미체결 정리');
     await expect(page.getByText('성과 제외').first()).toBeVisible();
     await shot(page, 'dyn-9302-positions-desktop-dark');
     await page.getByRole('tab', { name: '판단 기록' }).click();
@@ -294,6 +300,9 @@ test.describe('DYNAMIC 상세', () => {
     const s = await open(page, '/trading/dynamic/9307');
     await expect(page.getByRole('heading', { name: 'DYNAMIC #9307' })).toBeVisible();
     await expect(page.getByText(/갱신 실패 · .*자료/)).toBeVisible({ timeout: 20_000 });
+    // 세션 자료가 오래되면 이력이 빈 목록이어도 현재 보유 0을 확정하지 않는다
+    await expect(page.getByText('현재 미확인').first()).toBeVisible();
+    await expect(page.getByText(/마지막 확인 시 0건 \/ 현재 미확인\(세션 갱신 실패\)/)).toBeVisible();
     await shot(page, 'dyn-9307-stale');
     await s.verify('dyn-9307');
   });
@@ -305,5 +314,147 @@ test.describe('DYNAMIC 상세', () => {
     await expect(page.getByRole('button', { name: '시작' })).toBeVisible();
     await shot(page, 'dyn-9308-paper-created');
     await s.verify('dyn-9308');
+  });
+});
+
+/**
+ * 2차 보완(F1~F3) 직접 경계 — 총괄 검토 review-frontend-eaec4494-20261129.
+ * F1 저장 실현손익을 순손익으로 단정·재구성하지 않음 / F2 오래된 빈 목록·상태 불명·포인터 모순에서 현재 0 확정 금지 /
+ * F3 CLOSED·수량 0 만으로 거래 원천을 지우지 않음.
+ */
+test.describe('2차 보완 경계', () => {
+  test('F1 LIVE — 저장 실현 +1 을 순이익으로 단정하지 않고 −2.75 를 재계산하지 않음', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    const s = await open(page, '/trading/9210');
+    await expect(page.getByText('저장 실현손익(합)')).toBeVisible();
+    await expect(page.locator('[title="원값: 1"]').first()).toHaveText(/\+1/);
+    // 요약 값 정의는 데스크톱에서도 접혀 있다가 펼쳐진다
+    await expect(page.getByText(/순손익으로 단정하지 않으며/)).toBeHidden();
+    await page.getByRole('button', { name: '값 정의 보기' }).click();
+    await expect(page.getByText(/순손익으로 단정하지 않으며/)).toBeVisible();
+    await shot(page, 'fix-live-9210-f1-notes-open');
+    await page.getByRole('tab', { name: /포지션·주문/ }).click();
+    await expect(page.getByRole('table').filter({ hasText: '저장 실현' }).first()).toBeVisible();
+    const html = await page.content();
+    expect(html).not.toMatch(/[-−]2\.75/);
+    expect(html).not.toContain('매도 수수료는 차감됨');
+    expect(html).not.toContain('수수료가 없었다면');
+    await shot(page, 'fix-live-9210-f1');
+    await s.verify('fix-live-9210');
+  });
+
+  test('F1 DYNAMIC — 순손익 표기·가정 손익 철회, 서버 환산 수수료는 참고로만', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    const s = await open(page, '/trading/dynamic/9312');
+    await expect(page.getByText('저장 실현손익', { exact: true })).toBeVisible();
+    await expect(page.locator('[title="원값: 1"]').first()).toHaveText(/\+1/);
+    await page.getByRole('tab', { name: /포지션·이력/ }).click();
+    await expect(page.getByText('수수료 환산(참고)').first()).toBeVisible();
+    const html = await page.content();
+    expect(html).not.toContain('실현 손익(순)');
+    expect(html).not.toContain('실현(순)');
+    expect(html).not.toContain('수수료 전 가정');
+    expect(html).not.toContain('수수료(반영됨)');
+    expect(html).not.toContain('원값: 8.5'); // grossPnl(수수료 되더한 가정값) 미표시
+    expect(html).not.toMatch(/[-−]2\.75/);
+    await shot(page, 'fix-dyn-9312-f1-desktop');
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.waitForTimeout(300);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+    await shot(page, 'fix-dyn-9312-f1-mobile');
+    await s.verify('fix-dyn-9312');
+  });
+
+  test('F2① LIVE — 정상 빈 목록 뒤 갱신 500 이면 현재 0 확정 안 함', async ({ page }) => {
+    const s = await open(page, '/trading/9212');
+    await expect(page.getByText('보유 없음')).toBeVisible(); // 첫 신선한 정상 응답
+    await expect(page.getByText(/포지션: 오래된 자료/).first()).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByText('보유 없음')).toHaveCount(0);
+    await expect(page.getByText('현재 미확인').first()).toBeVisible();
+    await expect(page.getByText(/마지막 확인 시 0건 \/ 현재 미확인\(포지션 갱신 실패\)/).first()).toBeVisible();
+    await shot(page, 'fix-live-9212-f2-stale-empty');
+    await s.verify('fix-live-9212');
+  });
+
+  test('F2② LIVE — 상태 불명 포지션만 있으면 현재 0 확정 안 함', async ({ page }) => {
+    const s = await open(page, '/trading/9213');
+    await expect(page.getByText(/상태 불명 1건 — 현재 보유 판단 불가/).first()).toBeVisible();
+    await expect(page.getByText('보유 없음')).toHaveCount(0);
+    await s.verify('fix-live-9213');
+  });
+
+  test('F2① DYNAMIC — 정상 빈 이력 뒤 갱신 500 이면 현재 0·구독 정상 단정 안 함', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    const s = await open(page, '/trading/dynamic/9309');
+    await expect(page.getByText('보유 없음')).toBeVisible();
+    await expect(page.getByText(/보유 이력: 오래된 자료/).first()).toBeVisible({ timeout: 25_000 });
+    await expect(page.getByText('보유 없음')).toHaveCount(0);
+    await expect(page.getByText(/마지막 확인 시 0건 \/ 현재 미확인\(보유 이력 갱신 실패\)/).first()).toBeVisible();
+    await expect(page.getByText(/현재 보유를 확정하지 못해 구독 0이 정상인지 판단하지 않습니다/)).toBeVisible();
+    const html = await page.content();
+    expect(html).not.toContain('현재 0건 — 신선한 정상 응답');
+    expect(html).not.toContain('연결 장애가 아닙니다');
+    await shot(page, 'fix-dyn-9309-f2-stale-empty-desktop');
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.waitForTimeout(300);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+    await shot(page, 'fix-dyn-9309-f2-stale-empty-mobile');
+    await s.verify('fix-dyn-9309');
+  });
+
+  test('F2② DYNAMIC — 상태 불명 포지션만 있으면 현재 0 확정 안 함', async ({ page }) => {
+    const s = await open(page, '/trading/dynamic/9310');
+    await expect(page.getByText(/상태 불명 1건 — 현재 보유 판단 불가/).first()).toBeVisible();
+    await expect(page.getByText('보유 없음')).toHaveCount(0);
+    expect(await page.content()).not.toContain('구독 0이 정상일 수 있습니다');
+    await s.verify('fix-dyn-9310');
+  });
+
+  test('F2③ DYNAMIC — currentPosition 이 있는데 이력이 빈 목록이면 불일치·현재 미확인', async ({ page }) => {
+    const s = await open(page, '/trading/dynamic/9311');
+    await expect(page.getByText(/현재 포지션 #72이 있으나 보유 이력에 OPEN\/CLOSING 이 없습니다/)).toBeVisible();
+    await expect(page.getByText('보유 없음')).toHaveCount(0);
+    await expect(page.getByText(/세션 응답에 현재 포지션이 있으나 이력에 없음/).first()).toBeVisible();
+    await shot(page, 'fix-dyn-9311-f2-pointer');
+    await s.verify('fix-dyn-9311');
+  });
+
+  test('F3 DYNAMIC — CLOSED·수량 0: 주문2·실현값 / 원천 누락 / 예약 거절·주문0 을 나눠 표시', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    const s = await open(page, '/trading/dynamic/9313');
+    await page.getByRole('tab', { name: /포지션·이력/ }).click();
+    const table = page.getByRole('table').filter({ hasText: '기록 수량' });
+    const traded = table.locator('tr', { hasText: 'ETH' });
+    await expect(traded.getByText('청산됨 · 기록 수량 0')).toBeVisible();
+    await expect(traded.locator('[title="원값: 12.5"]')).toBeVisible(); // 실현값을 숨기지 않음
+    await expect(traded.locator('[title="원값: 905"]')).toBeVisible(); // 청산가를 숨기지 않음
+    await expect(traded.getByText(/해당 없음/)).toHaveCount(0);
+    const missing = table.locator('tr', { hasText: 'SOL' });
+    await expect(missing.getByText('거래 여부 미확인 · 기록 수량 0')).toBeVisible();
+    await expect(missing.getByText(/해당 없음/)).toHaveCount(0);
+    const rejected = table.locator('tr', { hasText: 'DOGE' });
+    await expect(rejected.getByText('무거래(예약 거절·주문 0)')).toBeVisible();
+    await expect(rejected.getByText('해당 없음(무거래)')).toHaveCount(3);
+    await shot(page, 'fix-dyn-9313-f3-desktop');
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.waitForTimeout(300);
+    await expect(page.getByRole('list', { name: '청산 이력' })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+    await shot(page, 'fix-dyn-9313-f3-mobile');
+    await s.verify('fix-dyn-9313');
+  });
+
+  test('F3 LIVE — 수량 0 이어도 실현값을 숨기지 않고, 주문 수가 없으면 무거래로 확정하지 않음', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    const s = await open(page, '/trading/9211');
+    await page.getByRole('tab', { name: /포지션·주문/ }).click();
+    const table = page.getByRole('table').filter({ hasText: '기록 수량' });
+    await expect(table.locator('[title="원값: 3"]')).toBeVisible();
+    await expect(table.getByText('청산됨 · 기록 수량 0')).toHaveCount(1);
+    await expect(table.getByText('거래 여부 미확인 · 기록 수량 0')).toHaveCount(2); // 원천 누락 + ENTRY_REJECTED(주문 수 원천 없음)
+    await expect(page.getByText(/저장 실현값이 있는 청산 1건 중 이익 1건/)).toBeVisible();
+    expect(await page.content()).not.toContain('미체결 정리');
+    await shot(page, 'fix-live-9211-f3');
+    await s.verify('fix-live-9211');
   });
 });
