@@ -11,7 +11,7 @@
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 
-export type FailureKind = 'http' | 'envelope' | 'shape' | 'network';
+export type FailureKind = 'http' | 'envelope' | 'shape' | 'network' | 'scope';
 
 export class ApiFailure extends Error {
   constructor(public readonly kind: FailureKind, public readonly code: string, public readonly httpStatus?: number) {
@@ -30,6 +30,7 @@ export function describeFailure(f: ApiFailure): string {
     case 'http': return `HTTP ${f.httpStatus ?? '?'}${f.code !== 'ERROR' ? ` · ${f.code}` : ''}`;
     case 'envelope': return `응답 실패 · ${f.code}`;
     case 'shape': return '응답 형식 불일치 또는 필수 값 누락';
+    case 'scope': return `응답 범위가 선택한 세션·요청과 맞지 않음 · ${f.code}`;
   }
 }
 

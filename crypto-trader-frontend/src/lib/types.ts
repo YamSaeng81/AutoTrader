@@ -795,3 +795,98 @@ export interface LlmCallLogPage {
   items?: LlmCallLogItem[];
   totalPages?: number;
 }
+
+// ── 읽기 API 1단계(backend 12af16c0) — 세션 주문 허용 필드·DYNAMIC 주문 페이지·시험 누적 한도 ─────────────
+// 🔴 숫자(BigDecimal)는 직렬화 설정에 따라 숫자 또는 문자열로 올 수 있어 화면은 num()/Val 로만 해석한다. NULL 은 '모름' 이다.
+
+type Dec = number | string | null;
+
+/** 세션 주문 1행 — OrderView. responseJson·clientOrderId·intentOwner·failedReason 원문·거래소 주문번호 전체값은 오지 않는다. */
+export interface SessionOrderView {
+  id: number;
+  sessionKind: string | null;
+  sessionId: number | null;
+  positionId: number | null;
+  coinPair: string | null;
+  side: string | null;
+  orderType: string | null;
+  state: string | null;
+  price: Dec;
+  quantity: Dec;
+  filledQuantity: Dec;
+  reservedKrw: Dec;
+  executedFunds: Dec;
+  appliedExecutedFunds: Dec;
+  appliedPaidFee: Dec;
+  reportedExecutedFunds: Dec;
+  reportedPaidFee: Dec;
+  reportedExecutedVolume: Dec;
+  reportedState: string | null;
+  feeSource: string | null;
+  fillPriceSource: string | null;
+  fillAccountingPending: boolean | null;
+  /** false 는 '확정 표시 없음' — 미정산 확정이 아니다. */
+  settlementFinal: boolean | null;
+  failureCode: string | null;
+  /** 실패 원문이 있었는지 — 원문 자체는 비공개. */
+  hasFailedReason: boolean;
+  unknownReason: string | null;
+  signalReason: string | null;
+  hasExchangeOrderId: boolean;
+  /** 끝 6자리 앞에 '…'. 짧거나 없으면 null. */
+  exchangeOrderIdTail: string | null;
+  createdAt: string | null;
+  intentCommittedAt: string | null;
+  claimedAt: string | null;
+  submittedAt: string | null;
+  /** 앱이 체결을 확인한 시각(거래소 체결 시각 아님). */
+  filledAt: string | null;
+  cancelledAt: string | null;
+  cancelRequestedAt: string | null;
+  cancelConfirmedAt: string | null;
+  sellAppliedAt: string | null;
+  reportedObservedAt: string | null;
+}
+
+/** GET /dynamic-sessions/{id}/orders — 세션 종류·ID·모드를 함께 돌려준다. */
+export interface DynamicOrderPage {
+  sessionKind: string;
+  sessionId: number;
+  tradingMode: string | null;
+  asOf: string;
+  sort: string;
+  page: { number: number; size: number; totalElements: number; totalPages: number };
+  content: SessionOrderView[];
+}
+
+/** GET /trading/trial-cost-cap — 등록 시험 전체의 누적 매수 원가 한도(계좌 잔고·월 손실 한도 아님). */
+export interface TrialCostCapView {
+  asOf: string;
+  enabled: boolean;
+  configProblem: string | null;
+  configProblemDetail: string | null;
+  trialId: string | null;
+  capKrw: Dec;
+  priorKrw: Dec;
+  epoch: string | null;
+  feeRate: Dec;
+  nonMembers: 'ALLOW' | 'REJECT' | string | null;
+  members: { kind: string; id: number; memberValid: boolean; problems: string[] | null }[] | null;
+  blockingProblem: string | null;
+  usage: {
+    includesPriorKrw: boolean;
+    boundKrw: Dec;
+    confirmedKrw: Dec;
+    memberRowsBoundKrw: Dec;
+    rows: number;
+    confirmedRows: number;
+    unconfirmedRows: number;
+    provenZeroRows: number;
+    remainingBoundKrw: Dec;
+    exceeded: boolean;
+  } | null;
+  rowProblem: string | null;
+  lastDecision: unknown;
+  lastDecisionSource: string | null;
+  snapshot: string | null;
+}

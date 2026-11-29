@@ -2,7 +2,8 @@
 
 /**
  * DYNAMIC(다수 코인) 세션 상세 — FE03 1차.
- * 원천: GET /api/v1/dynamic-sessions/{id}(세션 + currentPosition + 손익 분해) · /{id}/positions(보유 이력), /logs/strategy(DYNAMIC|DYN_PAPER).
+ * 원천: GET /api/v1/dynamic-sessions/{id}(세션 + currentPosition + 손익 분해) · /{id}/positions(보유 이력) · /{id}/orders(주문 페이지),
+ *       /logs/strategy(DYNAMIC|DYN_PAPER), /trading/trial-cost-cap(설정 탭).
  *
  * 🔴 이전 화면의 n()/fmt()/fmtPct() 는 null 을 0 으로 바꿨다. 여기서는 누락을 '미확인', 조회 실패를 '조회 실패' 로 남긴다.
  * 🔴 실시간 시세 구독은 감시목록 전체가 아니라 RUNNING 세션의 OPEN 보유 코인 기준이다(DynamicTradingService.refreshWsSubscription).
@@ -11,17 +12,20 @@
 import { use, useState } from 'react';
 import Link from 'next/link';
 import { useQueryClient } from '@tanstack/react-query';
-import { dynamicSessionApi, logApi } from '@/lib/api';
-import type { StrategyLogEntry, PageResponse } from '@/lib/types';
+import { dynamicSessionApi, logApi, tradingApi } from '@/lib/api';
+import type { StrategyLogEntry, PageResponse, DynamicOrderPage, TrialCostCapView } from '@/lib/types';
 import { useStartDynamicSession, useStopDynamicSession, useEmergencyStopDynamicSession } from '@/hooks';
 import { num, numOrNull, str, coinLabel, fmtPctValue, fmtMinutes, toDate } from '@/lib/sessionDetail/format';
-import { strict, isArr, isPage, hasIdStatus, useDetailQuery, useNow, dataOf, isFresh } from '@/lib/sessionDetail/query';
+import { strict, isArr, isObj, isPage, hasIdStatus, useDetailQuery, useNow, dataOf, isFresh } from '@/lib/sessionDetail/query';
+import { checkDynamicPage, dynamicOrderKind, ORDER_PAGE_SIZE, type OrderSort } from '@/lib/sessionDetail/orders';
 import { sessionStatusView, fundModeView, positionGroup, positionStatusView, closedTradeKind, ratioToPct, scanStateView, parseWatchlist } from '@/lib/sessionDetail/model';
 import {
   Badge, Val, Time, Unknown, Panel, Metric, MetricRow, KV, Notice, QueryState, WithData, Tabs, TabPanel,
   DataTable, HeaderFacts, RefreshState, ControlButton, type Col,
 } from '@/components/session-detail/ui';
 import { DecisionTable, latestDecisionLine } from '@/components/session-detail/DecisionLog';
+import { OrderTable, OrderPager } from '@/components/session-detail/SessionOrders';
+import { TrialCostCapPanel } from '@/components/session-detail/TrialCostCapPanel';
 
 type Row = Record<string, unknown>;
 type TabKey = 'summary' | 'positions' | 'decisions' | 'settings';
@@ -38,6 +42,8 @@ export default function DynamicSessionDetailPage({ params }: { params: Promise<{
   const sid = Number(id);
   const validId = Number.isInteger(sid) && sid > 0;
   const [tab, setTab] = useState<TabKey>('summary');
+  const [orderPage, setOrderPage] = useState(0);
+  const [orderSort, setOrderSort] = useState<OrderSort>('createdAt,desc');
   const now = useNow();
   const qc = useQueryClient();
 
@@ -57,6 +63,18 @@ export default function DynamicSessionDetailPage({ params }: { params: Promise<{
     key: KEY(sid, 'logs', logKind), now, intervalMs: 10000,
     enabled: validId && !!logKind && (tab === 'summary' || tab === 'decisions'),
     fetch: () => strict(logApi.strategyLogs(0, 20, logKind ?? 'NONE', sid), isPage),
+  });
+  // 주문 범위도 자금 모드로 정해진다 — 모드를 모르면 조회하지 않는다. 응답의 sessionKind/sessionId/tradingMode/page/sort 를 검사한다.
+  const orderKind = dynamicOrderKind(mode.mode);
+  const orders = useDetailQuery<DynamicOrderPage>({
+    key: KEY(sid, 'orders', orderKind, orderPage, ORDER_PAGE_SIZE, orderSort), now, intervalMs: 10000,
+    enabled: validId && !!orderKind && tab === 'positions',
+    fetch: () => strict<unknown>(dynamicSessionApi.orders(sid, orderPage, ORDER_PAGE_SIZE, orderSort), isObj)
+      .then(d => checkDynamicPage(d, { sid, kind: orderKind ?? '', mode: mode.mode ?? '', page: orderPage, sort: orderSort })),
+  });
+  const cap = useDetailQuery<TrialCostCapView>({
+    key: ['session-detail', 'trial-cost-cap'], now, intervalMs: 30000, enabled: validId && tab === 'settings',
+    fetch: () => strict(tradingApi.getTrialCostCap(), d => isObj(d) && typeof d.enabled === 'boolean'),
   });
 
   const startM = useStartDynamicSession();
@@ -252,7 +270,22 @@ export default function DynamicSessionDetailPage({ params }: { params: Promise<{
         <Panel title="청산 통계" aside="세션 응답의 집계값">
           <ClosedStats s={s} />
         </Panel>
-        <p className="text-xs text-slate-500">DYNAMIC 세션 주문 목록 API 는 없습니다 — 매수/매도 주문은 이력 행의 사유·체결 확인 시각·주문 수로만 보입니다.</p>
+        <Panel title="주문" aside={orders.state === 'ok'
+          ? `${orders.data.sessionKind} #${orders.data.sessionId} · 이 쪽 ${orders.data.content.length}건 / 전체 주문 행 ${num(orders.data.page.totalElements).ok ? String(orders.data.page.totalElements) : '미확인'}건 · 행 ≠ 체결`
+          : orderKind ? `${orderKind} 범위 · 허용 필드` : undefined}>
+          {!orderKind ? <p className="text-sm text-slate-500">자금 모드 미확인 — 주문 범위(DYNAMIC/DYN_PAPER)를 정할 수 없어 조회하지 않음.</p> : (
+            <>
+              <OrderPager label="DYNAMIC 주문" page={orderPage} sort={orderSort} totalPages={dataOf(orders)?.page.totalPages}
+                onPage={setOrderPage} onSort={v => { setOrderSort(v); setOrderPage(0); }} />
+              <WithData d={orders} what="주문" now={now}>{o => (
+                <>
+                  <OrderTable rows={o.content} empty={orderPage > 0 ? '정상 응답 — 이 쪽 주문 0건.' : undefined} />
+                  <p className="mt-2 text-xs text-slate-500">서버 응답 시각 <Time raw={o.asOf} meaning="서버가 이 응답을 만든 시각 — 각 주문 값의 원천 시각 아님" /> · 정렬 {o.sort}</p>
+                </>
+              )}</WithData>
+            </>
+          )}
+        </Panel>
       </TabPanel>
 
       <TabPanel k="decisions" active={tab}>
@@ -295,6 +328,7 @@ export default function DynamicSessionDetailPage({ params }: { params: Promise<{
             ]} />
           </Panel>
         </div>
+        <TrialCostCapPanel d={cap} now={now} who={{ kind: 'DYNAMIC', id: sid, mode: mode.mode }} />
       </TabPanel>
     </Shell>
   );

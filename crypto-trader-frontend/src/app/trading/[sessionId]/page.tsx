@@ -2,26 +2,29 @@
 
 /**
  * LIVE(고정 코인) 세션 상세 — FE03 1차.
- * 원천: GET /api/v1/trading/sessions/{id} · /positions · /orders · /chart, /logs/strategy(LIVE), /account/summary(설정 탭).
+ * 원천: GET /api/v1/trading/sessions/{id} · /positions · /orders(허용 필드 OrderView 페이지) · /chart, /logs/strategy(LIVE),
+ *       /account/summary·/trading/trial-cost-cap(설정 탭).
  * 화면 이동·탭 변경·새로고침은 GET 만 보낸다. 정지/비상정지는 기존 API 그대로, 확인창을 거친다(정지에 포지션 청산 포함 — 기존 계약).
  */
 import { use, useState } from 'react';
 import Link from 'next/link';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { tradingApi, logApi, accountApi } from '@/lib/api';
-import type { StrategyLogEntry, SessionChartResponse, PageResponse, AccountSummary } from '@/lib/types';
-import { fmtOrderQuantity } from '@/lib/utils';
+import type { StrategyLogEntry, SessionChartResponse, PageResponse, AccountSummary, SessionOrderView, TrialCostCapView } from '@/lib/types';
 import { num, str, coinLabel, fmtPctValue } from '@/lib/sessionDetail/format';
 import { strict, isArr, isObj, isPage, hasIdStatus, useDetailQuery, useNow, dataOf, isFresh } from '@/lib/sessionDetail/query';
 import {
   sessionStatusView, fundModeView, positionGroup, positionStatusView, closedTradeKind, orderStateView, sumNums, ratioToPct,
 } from '@/lib/sessionDetail/model';
+import { checkLivePage, ORDER_PAGE_SIZE, type OrderSort } from '@/lib/sessionDetail/orders';
 import {
   Badge, Val, Time, Unknown, Panel, Metric, MetricRow, KV, Notice, QueryState, WithData, Tabs, TabPanel,
   DataTable, HeaderFacts, RefreshState, ControlButton, RawJson, type Col,
 } from '@/components/session-detail/ui';
 import { SessionPriceChart } from '@/components/session-detail/SessionPriceChart';
 import { DecisionTable, latestDecisionLine } from '@/components/session-detail/DecisionLog';
+import { OrderTable, OrderPager } from '@/components/session-detail/SessionOrders';
+import { TrialCostCapPanel } from '@/components/session-detail/TrialCostCapPanel';
 
 type Row = Record<string, unknown>;
 type TabKey = 'summary' | 'positions' | 'decisions' | 'settings';
@@ -33,6 +36,8 @@ export default function LiveSessionDetailPage({ params }: { params: Promise<{ se
   const sid = Number(sessionId);
   const validId = Number.isInteger(sid) && sid > 0;
   const [tab, setTab] = useState<TabKey>('summary');
+  const [orderPage, setOrderPage] = useState(0);
+  const [orderSort, setOrderSort] = useState<OrderSort>('createdAt,desc');
   const now = useNow();
   const qc = useQueryClient();
 
@@ -44,9 +49,14 @@ export default function LiveSessionDetailPage({ params }: { params: Promise<{ se
     key: KEY(sid, 'positions'), now, intervalMs: 5000, enabled: validId,
     fetch: () => strict(tradingApi.getSessionPositions(sid), isArr),
   });
-  const orders = useDetailQuery<PageResponse<Row>>({
-    key: KEY(sid, 'orders'), now, intervalMs: 10000, enabled: validId && (tab === 'summary' || tab === 'positions'),
-    fetch: () => strict(tradingApi.getSessionOrders(sid, 0, 50), isPage),
+  // 요약의 '최근 주문'은 항상 첫 페이지·최신순, 포지션·주문 탭은 선택한 페이지·정렬 — 조회 키가 달라 서로의 자료를 재사용하지 않는다.
+  const recentOrders = useDetailQuery<PageResponse<SessionOrderView>>({
+    key: KEY(sid, 'orders', 0, ORDER_PAGE_SIZE, 'createdAt,desc'), now, intervalMs: 10000, enabled: validId && tab === 'summary',
+    fetch: () => strict<unknown>(tradingApi.getSessionOrders(sid, 0, ORDER_PAGE_SIZE, 'createdAt,desc'), isPage).then(d => checkLivePage(d, sid, 0)),
+  });
+  const orders = useDetailQuery<PageResponse<SessionOrderView>>({
+    key: KEY(sid, 'orders', orderPage, ORDER_PAGE_SIZE, orderSort), now, intervalMs: 10000, enabled: validId && tab === 'positions',
+    fetch: () => strict<unknown>(tradingApi.getSessionOrders(sid, orderPage, ORDER_PAGE_SIZE, orderSort), isPage).then(d => checkLivePage(d, sid, orderPage)),
   });
   const logs = useDetailQuery<PageResponse<StrategyLogEntry>>({
     key: KEY(sid, 'logs'), now, intervalMs: 10000, enabled: validId && (tab === 'summary' || tab === 'decisions'),
@@ -59,6 +69,10 @@ export default function LiveSessionDetailPage({ params }: { params: Promise<{ se
   const account = useDetailQuery<AccountSummary>({
     key: ['session-detail', 'account-summary'], now, intervalMs: 30000, enabled: validId && tab === 'settings',
     fetch: () => strict(accountApi.summary(), isObj),
+  });
+  const cap = useDetailQuery<TrialCostCapView>({
+    key: ['session-detail', 'trial-cost-cap'], now, intervalMs: 30000, enabled: validId && tab === 'settings',
+    fetch: () => strict(tradingApi.getTrialCostCap(), d => isObj(d) && typeof d.enabled === 'boolean'),
   });
 
   const after = () => { qc.invalidateQueries({ queryKey: ['session-detail'] }); qc.invalidateQueries({ queryKey: ['trading'] }); };
@@ -80,8 +94,9 @@ export default function LiveSessionDetailPage({ params }: { params: Promise<{ se
   const current = posList?.filter(p => positionGroup(p.status) === 'current') ?? [];
   const closed = posList?.filter(p => positionGroup(p.status) === 'closed') ?? [];
   const unknownPos = posList?.filter(p => positionGroup(p.status) === 'unknown') ?? [];
-  const orderList = dataOf(orders)?.content ?? [];
-  const openOrders = orderList.filter(o => orderStateView(o.state).open);
+  // 미결 주문 경고는 최신 첫 페이지 기준(요약) — 전체 건수가 아니다.
+  const recentList = dataOf(recentOrders)?.content ?? [];
+  const openOrders = recentList.filter(o => orderStateView(o.state).open);
   const logList = dataOf(logs)?.content ?? [];
 
   // 실현은 상태가 알려진 포지션(현재 보유의 부분 매도 + 청산)만 합한다 — 상태 불명은 어느 합계에도 넣지 않는다.
@@ -104,7 +119,7 @@ export default function LiveSessionDetailPage({ params }: { params: Promise<{ se
   if (stopped && positions.state === 'ok' && current.length > 0) cautions.push({ tone: 'warn', text: `정지 상태지만 OPEN/CLOSING 포지션 ${current.length}건이 남아 있습니다 — 정상 종료로 확인되지 않음.` });
   if (stopped && positions.state === 'error') cautions.push({ tone: 'warn', text: '정지 상태 — 포지션 조회 실패로 잔량·정산 여부를 확인할 수 없습니다.' });
   if (unknownPos.length > 0) cautions.push({ tone: 'warn', text: `상태를 알 수 없는 포지션 ${unknownPos.length}건 — 보유/청산 어느 쪽에도 합산하지 않았습니다.` });
-  if (openOrders.length > 0) cautions.push({ tone: 'warn', text: `미결 주문 ${openOrders.length}건(접수·제출·부분 체결·미확정) — 체결/정산 대기 중.` });
+  if (openOrders.length > 0) cautions.push({ tone: 'warn', text: `미결 주문 ${openOrders.length}건(최근 ${ORDER_PAGE_SIZE}건 기준 · 접수·제출·부분 체결·미확정·불명) — 체결/정산 대기 중.` });
   if (realized && realized.badCount > 0) cautions.push({ tone: 'warn', text: `실현 손익 값이 없는 포지션 ${realized.badCount}건 — 합계에서 제외(0 으로 보지 않음).` });
 
   const latest = logs.state === 'ok' ? latestDecisionLine(logList, running) : null;
@@ -178,8 +193,8 @@ export default function LiveSessionDetailPage({ params }: { params: Promise<{ se
         <Panel title="가격 차트" aside="GET /chart · 60초 갱신">
           <WithData d={chart} what="차트" now={now}>{c => <SessionPriceChart chart={c} />}</WithData>
         </Panel>
-        <Panel title="최근 주문" aside={orders.state === 'ok' ? `최근 5건 / 전체 ${num(orders.data.totalElements).ok ? String(orders.data.totalElements) : '미확인'}건` : undefined}>
-          <WithData d={orders} what="주문" now={now}>{o => <OrderTable rows={o.content.slice(0, 5)} compact />}</WithData>
+        <Panel title="최근 주문" aside={recentOrders.state === 'ok' ? `최근 5건 / 전체 주문 행 ${num(recentOrders.data.totalElements).ok ? String(recentOrders.data.totalElements) : '미확인'}건 · 행 ≠ 체결` : undefined}>
+          <WithData d={recentOrders} what="주문" now={now}>{o => <OrderTable rows={o.content.slice(0, 5)} compact />}</WithData>
         </Panel>
       </TabPanel>
 
@@ -190,8 +205,10 @@ export default function LiveSessionDetailPage({ params }: { params: Promise<{ se
         {unknownPos.length > 0 && (
           <Panel title="상태 불명 포지션" aside="합산 제외"><PositionTable rows={unknownPos} kind="current" /></Panel>
         )}
-        <Panel title="주문" aside={orders.state === 'ok' ? `최근 ${orders.data.content.length}건 / 전체 ${num(orders.data.totalElements).ok ? String(orders.data.totalElements) : '미확인'}건` : undefined}>
-          <WithData d={orders} what="주문" now={now}>{o => <OrderTable rows={o.content} />}</WithData>
+        <Panel title="주문" aside={orders.state === 'ok' ? `이 쪽 ${orders.data.content.length}건 / 전체 주문 행 ${num(orders.data.totalElements).ok ? String(orders.data.totalElements) : '미확인'}건 · 행 ≠ 체결` : 'LIVE 범위 · 허용 필드'}>
+          <OrderPager label="LIVE 주문" page={orderPage} sort={orderSort} totalPages={dataOf(orders)?.totalPages}
+            onPage={setOrderPage} onSort={v => { setOrderSort(v); setOrderPage(0); }} />
+          <WithData d={orders} what="주문" now={now}>{o => <OrderTable rows={o.content} empty={orderPage > 0 ? '정상 응답 — 이 쪽 주문 0건.' : undefined} />}</WithData>
         </Panel>
         <Panel title="청산 이력" aside="CLOSED · 수량은 기록 수량(0 이어도 무거래로 단정하지 않음)">
           <WithData d={positions} what="포지션" now={now}>{() => <ClosedTable rows={closed} />}</WithData>
@@ -241,6 +258,7 @@ export default function LiveSessionDetailPage({ params }: { params: Promise<{ se
             ) : <p className="text-sm text-slate-500">API 키 미설정 — 계좌 값 없음.</p>
           )}</WithData>
         </Panel>
+        <TrialCostCapPanel d={cap} now={now} who={{ kind: 'LIVE', id: sid, mode: mode.mode }} />
       </TabPanel>
     </Shell>
   );
@@ -300,21 +318,3 @@ function ClosedTable({ rows }: { rows: Row[] }) {
     </>
   );
 }
-
-function OrderTable({ rows, compact }: { rows: Row[]; compact?: boolean }) {
-  const cols: Col<Row>[] = [
-    { key: 't', head: '주문 생성', cell: o => <Time raw={o.createdAt} meaning="주문 행 created_at" /> },
-    { key: 'd', head: '방향', cell: o => <Badge tone={o.side === 'BUY' ? 'ok' : o.side === 'SELL' ? 'danger' : 'warn'}>{o.side === 'BUY' ? '매수' : o.side === 'SELL' ? '매도' : `불명 ${String(o.side)}`}</Badge> },
-    { key: 's', head: '상태', cell: o => { const v = orderStateView(o.state); return <Badge tone={v.tone}>{v.label}</Badge>; } },
-    { key: 'p', head: '가격', align: 'right', cell: o => (o.price == null ? <span className="text-slate-500">시장가·미확정</span> : <Val raw={o.price} />) },
-    { key: 'q', head: '요청', align: 'right', mobileHide: compact, cell: o => (num(o.quantity).ok ? <span className="tabular-nums">{fmtOrderQuantity(o as Parameters<typeof fmtOrderQuantity>[0])}</span> : <Unknown n={num(o.quantity)} />) },
-    { key: 'f', head: '체결 수량', align: 'right', cell: o => <Val raw={o.filledQuantity} kind="qty" /> },
-    { key: 'a', head: '앱 체결 확인', cell: o => (o.filledAt ? <Time raw={o.filledAt} meaning="filled_at — 앱이 체결을 확인한 시각(거래소 체결 시각 아님)" /> : <span className="text-slate-500">—</span>) },
-    ...(compact ? [] : [
-      { key: 'r', head: '사유', className: 'max-w-xs', cell: (o: Row) => <span className="text-slate-600 dark:text-slate-300">{str(o.signalReason) ?? '—'}{str(o.failureCode) ? <span className="block text-rose-700 dark:text-rose-400">실패 코드 {String(o.failureCode)}</span> : str(o.failedReason) ? <span className="block text-rose-700 dark:text-rose-400">실패: {String(o.failedReason).slice(0, 120)}</span> : null}</span> },
-      { key: 'x', head: '정산', mobileHide: true, cell: (o: Row) => (o.fillAccountingPending === true ? <Badge tone="warn">정산 대기</Badge> : o.settlementFinal === true ? '정산 확정' : <span className="text-slate-500">확정 표시 없음</span>) },
-    ] as Col<Row>[]),
-  ];
-  return <DataTable rows={rows} cols={cols} rowKey={o => String(o.id)} caption="주문" empty="정상 응답 — 주문 0건." />;
-}
-
