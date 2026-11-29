@@ -1,5 +1,7 @@
 # 현재 인계
 
+**11-29 20:50 FE 총괄 수용/후속:** 48539956·913f5ebf 개발 검토 수용(화면/코드/근거40항목 일치),운영반영0. a:LIVE/DYN 허용DTO, b:SL메모리소실UNKNOWN, c:손익원천공유·가드직접호출/복제금지. 다음 Claude 독립7afb후보는 주문DTO/DYNAMIC페이지+시험한도GET만. monitoring/PnL구현은뒤로분리.20:48 야간collector heartbeat정상·미도래결과대기. [검토·구현 지시](evidence/review-frontend-913f5ebf-20261129/README.md)
+
 **11-29 야간 Claude FE(완료·검토 대기):** F1~F3 보완 `48539956` → 목록 정리 `913f5ebf`(가지 candidate/frontend-session-stage1-7afb5df5, 원격 보존) + 읽기 API 계약 설계(구현0). 운영 반영 Codex 단독. 막힌 것 없음; 다음 결정은 총괄: 후보 검토·API 구현 승인(설계 §5 a~c). 사용률은 관측 불가(미확인). [F1~F3](evidence/frontend-stage1-fix-20261129/README.md) · [목록](evidence/frontend-list-20261129/README.md) · [API 설계](evidence/read-api-contracts-20261130/README.md)
 
 **11-29 야간 추가 지시:** DYNAMIC94 기존 유한 실전 관측 유지(20:21 BUY0·누적9,954.18210375원). 별도 읽기 회수 배치 준비: 22시 보고/시험 종료 즉시 보존/11-30 07:55 비용 스냅숏. 등록 성공 여부는 launch-result로 확인. Claude는 F1~F3→목록 개선→읽기API설계 순서로 로컬 후보. [야간 실행·전달 문서](evidence/overnight-20261129/README.md)

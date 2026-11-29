@@ -1,5 +1,7 @@
 # 최근 작업 이력
 
+**11-29 FE 후속 검토:** 48539956·913f5ebf 개발범위수용·실제화면/공통판정확인·근거40/40. backend/API설계의a~c결정과 독립 주문DTO/동적주문/한도GET 구현범위 고정.운영반영/브라우저재시험0·야간collector생존확인. [검토·다음 지시](evidence/review-frontend-913f5ebf-20261129/README.md)
+
 **11-29 야간 읽기 API 계약 설계(구현0):** DYNAMIC 주문 페이지(허용 필드 DTO)·세션별 구독/감시 판정·저장/주문원천/평가 손익 분리·시험 누적 한도 조회의 원천·누락·최소 계약·검증 사례·우선순위. 기존 LIVE 주문 API 의 엔티티 직렬화(responseJson 포함)와 WS receivedAt=거래소 tms 를 알림. [설계](evidence/read-api-contracts-20261130/README.md)
 
 **11-29 야간 FE 목록 정리 제출:** 후보 `913f5ebf`(48539956 위, frontend만, 운영 반영0). LIVE·DYNAMIC 목록 같은 열·상태 필터(불명 포함)·ID/전략 검색·정렬·복귀 유지·390 카드, 실패≠0개·오래된 자료 표시, 모든 제어 확인창. 목록 11/12→선택자 수정 1/1, 최종 상세+목록 42/42, build 성공. [근거](evidence/frontend-list-20261129/README.md)

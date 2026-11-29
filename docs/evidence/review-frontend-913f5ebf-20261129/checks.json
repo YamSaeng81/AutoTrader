@@ -1,0 +1,17 @@
+[
+  {
+    "folder": "frontend-stage1-fix-20261129",
+    "checked": 19,
+    "mismatches": 0
+  },
+  {
+    "folder": "frontend-list-20261129",
+    "checked": 20,
+    "mismatches": 0
+  },
+  {
+    "folder": "read-api-contracts-20261130",
+    "checked": 1,
+    "mismatches": 0
+  }
+]
