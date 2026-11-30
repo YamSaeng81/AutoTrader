@@ -1,5 +1,7 @@
 # 현재 인계
 
+**11-30 Claude 12월 준비 보완(완료·검토 대기):** 원격 가지 `candidate/frontend-dockerignore-44ab73de`=abe18b64, `candidate/scheduler-isolation-44ab73de`=7f138a2b(fixture 2커밋+보완), `candidate/n03-cryptopanic-null-c669ccd`=225f2b75. F1 초안은 실행 승인 아님·final_S 미확정; 당일 Codex 확인 필요: 서버 final.json 해시·EGS/LIVE1/sc 현재값·16:36 뒤 재기동 여부. 서버/주문/cron 0. [F1](evidence/f1-source-44ab73de-20261130/README.md) · [Docker](evidence/fe-dockerignore-44ab73de-20261130/README.md) · [격리](evidence/sched-isolation-44ab73de-20261130/README.md) · [N03](evidence/n03-cryptopanic-class-20261130/README.md)
+
 **11-30 16:40 준비 후속:** 사용자 명시승인 뒤 SID203을 누적시험 회원에 추가·epoch2026-10-30T04:16:58Z로 정합화, 같은backend이미지16:36 재기동·회원3개유효. 5만원/prior/사용액불변·203CREATED/주문0. 읽기전용서버배치2211714 실제실행·내일08시까지유한관측. 오늘10시N03 원문🔴뉴스미분류1 유지. F1새출처/최종S·당일시작판정은미완료. [운영 준비·Claude 지시](evidence/dec-readiness-20261130/README.md)
 
 **11-30 16:27 실제 반영·인수:** 고정44ab73de(backend제품12af16c0), backend7b936521·frontend710131b5 반영·재시작0. 인증 GET 5경로200·실제 브라우저 LIVE215/DYNAMIC94 및390px 화면 확인. 누적9,954.18210375/50,000원·REAL실행0. 전체회귀의 외부 상태 점검 차단1실패는 유지하며 성공으로 세지 않음. [반영 근거](evidence/review-read-api-12af16c0-20261130/DEPLOY_RESULT.md)

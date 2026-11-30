@@ -1,5 +1,7 @@
 # 최근 작업 이력
 
+**11-30 Claude 12월 준비 보완(완료·검토 대기, 운영0):** §0 F1 새 출처 초안(44ab73de·backend7b936521/StartedAt07:36:42Z·frontend710131b5·V96 핀+누적한도 GET 관문, 대역경계38/38, 기존 tee비교 기록공백 재현·미수정 보고) [근거](evidence/f1-source-44ab73de-20261130/README.md) · §2 `.dockerignore` 후보`abe18b64`(실제 context97→96·로컬빌드rc0) [근거](evidence/fe-dockerignore-44ab73de-20261130/README.md) · §1 원인=`TelegramTestIsolationTest$SchedulerProfile` 캐시 컨텍스트의 실제 health 점검(2클래스 재현→`@DirtiesContext` 후보`7f138a2b` 차단0, 전체회귀/jar 미실행) [근거](evidence/sched-isolation-44ab73de-20261130/README.md) · §3 CryptoPanic null 정확형식 분류 후보`225f2b75`(파일입력13/13, 미설치·12-01 전 설치 시 F1 INSX 멈춤) [근거](evidence/n03-cryptopanic-class-20261130/README.md)
+
 **11-30 16:43 준비 후속:** 사용자 명시승인 뒤 SID203 회원/epoch2키 정합화·동일이미지16:36 재기동·5만원/사용액불변·시작0. 서버읽기배치2211714 실행, BTC20/20·기존위험/자본단계일치. 오늘10시N03 원문🔴뉴스미분류1 유지. [결과·Claude 지시](evidence/dec-readiness-20261130/README.md)
 
 **11-30 16:27 실제 반영·인수:** 고정44ab73de(backend제품12af16c0), backend7b936521·frontend710131b5 반영·재시작0. 인증 GET 5경로200·실제 브라우저 LIVE215/DYNAMIC94 및390px 화면 확인. 누적9,954.18210375/50,000원·REAL실행0. 전체회귀의 외부 상태 점검 차단1실패는 유지하며 성공으로 세지 않음. [반영 근거](evidence/review-read-api-12af16c0-20261130/DEPLOY_RESULT.md)
