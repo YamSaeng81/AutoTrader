@@ -84,6 +84,8 @@ class SchedulerProfileCleanupTest extends IntegrationTestBase {
 
     @MockBean private UpbitOrderClient upbitOrderClient;
     @MockBean private UpbitRestClient upbitRestClient;
+    // Keep the cleanup scheduler real; isolate its unrelated external health probe.
+    @MockBean private ExchangeHealthMonitor exchangeHealthMonitor;
 
     private final List<Long> liveSessions = new ArrayList<>();
 
