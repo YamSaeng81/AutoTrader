@@ -1,0 +1,33 @@
+{
+  "summary": {
+    "samples": 182,
+    "health_up": 182,
+    "spend_unchanged": 182,
+    "created_and_idle": 182,
+    "gaps_above_390_seconds": [],
+    "first_interval": [
+      "2026-11-30T07:43:34.300453+00:00",
+      "2026-11-30T07:43:34.613617+00:00"
+    ],
+    "last_interval": [
+      "2026-11-30T22:50:25.253049+00:00",
+      "2026-11-30T22:50:25.565385+00:00"
+    ]
+  },
+  "log_counts": {
+    "from_utc": "2026-11-30T13:00:00Z",
+    "read_at": "2026-11-30T23:07:45.751141+00:00",
+    "error_lines": 7,
+    "error_loggers": {
+      "c.c.e.upbit.UpbitCandleCollector": 2,
+      "c.c.a.service.MarketDataSyncService": 2,
+      "c.c.exchange.upbit.UpbitOrderClient": 1,
+      "c.c.a.s.TelegramNotificationService": 1,
+      "c.c.api.llm.provider.ClaudeProvider": 1
+    },
+    "db_acquire_timeout": 0,
+    "raw_log_sha256": "93498ce1a5367c9ee5ee4d50f0a39393772e35465bb0ed92a2b6079a5b2429b0",
+    "raw_exported": false,
+    "continuous_human_watch": false
+  }
+}

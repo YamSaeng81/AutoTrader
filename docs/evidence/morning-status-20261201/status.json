@@ -1,0 +1,294 @@
+{
+  "at": "2026-11-30T23:06:31.719990+00:00",
+  "overnight": {
+    "launch.json": {
+      "pid": 2211714,
+      "source_sha256": "2891822a028177e1f8cf56adfb2625a4f88ca90f62f486f4998292366735a29c",
+      "read_only": true
+    },
+    "state.json": {
+      "pid": 2211714,
+      "at": "2026-11-30T22:55:11.175357+00:00",
+      "samples": 182,
+      "report_captured": true,
+      "morning": true,
+      "end_utc": "2026-11-30T23:00:00+00:00",
+      "read_only": true,
+      "reboot_resume": false
+    },
+    "initial.json": {
+      "interval_server_utc": [
+        "2026-11-30T07:38:33.673996+00:00",
+        "2026-11-30T07:38:33.978548+00:00"
+      ],
+      "backend": {
+        "image": "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+        "started": "2026-11-30T07:36:42.351407794Z",
+        "restarts": 0
+      },
+      "frontend": {
+        "image": "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+        "started": "2026-11-30T07:22:43.951459282Z",
+        "restarts": 0
+      },
+      "health": {
+        "status": "UP",
+        "latencyMs": 23,
+        "lastCheckedAt": "2026-11-30T07:38:08.724024155Z"
+      },
+      "cap_usage": {
+        "includesPriorKrw": true,
+        "boundKrw": 9954.18210375,
+        "confirmedKrw": 9954.18210375,
+        "memberRowsBoundKrw": 0.0,
+        "rows": 0,
+        "confirmedRows": 0,
+        "unconfirmedRows": 0,
+        "provenZeroRows": 0,
+        "remainingBoundKrw": 40045.81789625,
+        "exceeded": false
+      },
+      "members": [
+        [
+          "LIVE",
+          203
+        ],
+        [
+          "LIVE",
+          215
+        ],
+        [
+          "DYNAMIC",
+          94
+        ]
+      ],
+      "db": {
+        "sid203_status": "CREATED",
+        "sid203_orders": 0,
+        "running": 0,
+        "active": 0,
+        "positions": 0,
+        "cleanup": 0
+      },
+      "health_up": true,
+      "observation_only": true
+    },
+    "morning.json": {
+      "interval_server_utc": [
+        "2026-11-30T22:55:10.867687+00:00",
+        "2026-11-30T22:55:11.169809+00:00"
+      ],
+      "backend": {
+        "image": "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+        "started": "2026-11-30T07:36:42.351407794Z",
+        "restarts": 0
+      },
+      "frontend": {
+        "image": "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+        "started": "2026-11-30T07:22:43.951459282Z",
+        "restarts": 0
+      },
+      "health": {
+        "status": "UP",
+        "latencyMs": 22,
+        "lastCheckedAt": "2026-11-30T22:55:08.768957545Z"
+      },
+      "cap_usage": {
+        "includesPriorKrw": true,
+        "boundKrw": 9954.18210375,
+        "confirmedKrw": 9954.18210375,
+        "memberRowsBoundKrw": 0.0,
+        "rows": 0,
+        "confirmedRows": 0,
+        "unconfirmedRows": 0,
+        "provenZeroRows": 0,
+        "remainingBoundKrw": 40045.81789625,
+        "exceeded": false
+      },
+      "members": [
+        [
+          "LIVE",
+          203
+        ],
+        [
+          "LIVE",
+          215
+        ],
+        [
+          "DYNAMIC",
+          94
+        ]
+      ],
+      "db": {
+        "sid203_status": "CREATED",
+        "sid203_orders": 0,
+        "running": 0,
+        "active": 0,
+        "positions": 0,
+        "cleanup": 0
+      },
+      "health_up": true,
+      "observation_only": true
+    },
+    "final.json": {
+      "status": "OBSERVATIONS_FINISHED",
+      "report": true,
+      "morning": true,
+      "samples": 182,
+      "at": "2026-11-30T22:55:11.175714+00:00",
+      "trading_actions": 0,
+      "report_verdict": "REQUIRES_REVIEW"
+    },
+    "report-20261130-2200.json": {
+      "files": {
+        "20261130-2200.txt": {
+          "sha256": "2642f8375de82a1b8abdcd763ca80405a6941917218436f56cff4163524bc325",
+          "bytes": 2112
+        },
+        "20261130-2200.txt.msg": {
+          "sha256": "f01ac3b7c4f204ac4bdee6cade8c3d9ddd3ef4391c2578d6e7d5a3403c7673c3",
+          "bytes": 1990
+        },
+        "20261130-2200.txt.raw": {
+          "sha256": "68e5fff1622f53c4d025b8769c844a737db05ea5b39b3ea35000754da0e4dcba",
+          "bytes": 1789
+        },
+        "last_send": {
+          "sha256": "2a08e730e61f90bc0c42c878bc8500e6c7bb7897e7b334c96bad7b4aadf88268",
+          "bytes": 121
+        }
+      },
+      "at": "2026-11-30T13:14:14.346639+00:00",
+      "verdict": "CAPTURED_NOT_ADJUDICATED",
+      "regenerated": false,
+      "resent": false
+    },
+    "latest_sample": {
+      "interval_server_utc": [
+        "2026-11-30T22:50:25.253049+00:00",
+        "2026-11-30T22:50:25.565385+00:00"
+      ],
+      "backend": {
+        "image": "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+        "started": "2026-11-30T07:36:42.351407794Z",
+        "restarts": 0
+      },
+      "frontend": {
+        "image": "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+        "started": "2026-11-30T07:22:43.951459282Z",
+        "restarts": 0
+      },
+      "health": {
+        "status": "UP",
+        "latencyMs": 21,
+        "lastCheckedAt": "2026-11-30T22:50:08.552021162Z"
+      },
+      "cap_usage": {
+        "includesPriorKrw": true,
+        "boundKrw": 9954.18210375,
+        "confirmedKrw": 9954.18210375,
+        "memberRowsBoundKrw": 0.0,
+        "rows": 0,
+        "confirmedRows": 0,
+        "unconfirmedRows": 0,
+        "provenZeroRows": 0,
+        "remainingBoundKrw": 40045.81789625,
+        "exceeded": false
+      },
+      "members": [
+        [
+          "LIVE",
+          203
+        ],
+        [
+          "LIVE",
+          215
+        ],
+        [
+          "DYNAMIC",
+          94
+        ]
+      ],
+      "db": {
+        "sid203_status": "CREATED",
+        "sid203_orders": 0,
+        "running": 0,
+        "active": 0,
+        "positions": 0,
+        "cleanup": 0
+      },
+      "health_up": true,
+      "observation_only": true
+    }
+  },
+  "process_alive": false,
+  "source_sha256": "2891822a028177e1f8cf56adfb2625a4f88ca90f62f486f4998292366735a29c",
+  "sample_files": 182,
+  "current": {
+    "snapshot": {
+      "interval_server_utc": [
+        "2026-11-30T23:06:31.434460+00:00",
+        "2026-11-30T23:06:31.719262+00:00"
+      ],
+      "backend": {
+        "image": "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+        "started": "2026-11-30T07:36:42.351407794Z",
+        "restarts": 0
+      },
+      "frontend": {
+        "image": "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+        "started": "2026-11-30T07:22:43.951459282Z",
+        "restarts": 0
+      },
+      "health": {
+        "status": "UP",
+        "latencyMs": 20,
+        "lastCheckedAt": "2026-11-30T23:06:09.248875590Z"
+      },
+      "cap_usage": {
+        "includesPriorKrw": true,
+        "boundKrw": 9954.18210375,
+        "confirmedKrw": 9954.18210375,
+        "memberRowsBoundKrw": 0.0,
+        "rows": 0,
+        "confirmedRows": 0,
+        "unconfirmedRows": 0,
+        "provenZeroRows": 0,
+        "remainingBoundKrw": 40045.81789625,
+        "exceeded": false
+      },
+      "members": [
+        [
+          "LIVE",
+          203
+        ],
+        [
+          "LIVE",
+          215
+        ],
+        [
+          "DYNAMIC",
+          94
+        ]
+      ],
+      "db": {
+        "sid203_status": "CREATED",
+        "sid203_orders": 0,
+        "running": 0,
+        "active": 0,
+        "positions": 0,
+        "cleanup": 0
+      },
+      "health_up": true,
+      "observation_only": true
+    },
+    "error": null
+  },
+  "staged_hashes": {
+    "F-variables-44ab.sh": "c30df7ab7a4b67d193cd6b9da12f2c164c80ca1e317f595746cd9841663a872b",
+    "F1-44ab.sh": "6c71e2a77591f1740f18389683f9599d0a141c7bdd581dc75e95f275d82f129c",
+    "F2-unchanged.sh": "6df86890ce9b438b90e578619c3d69c4dac9d1cea97e57d79d46a7c3a23b2ad2",
+    "pins.json": "15fbf975813657ebcad612a3f597dbede0f4a424f882df5fc1d7936e780183b7"
+  },
+  "mutations": 0
+}
