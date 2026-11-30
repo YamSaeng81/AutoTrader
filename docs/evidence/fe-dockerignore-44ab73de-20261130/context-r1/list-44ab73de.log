@@ -1,0 +1,42 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 230B 0.0s done
+#1 DONE 0.1s
+
+#2 [internal] load metadata for docker.io/library/node:20-alpine
+#2 DONE 1.6s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 178B done
+#3 DONE 0.0s
+
+#4 [1/3] FROM docker.io/library/node:20-alpine@sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f609372293
+#4 resolve docker.io/library/node:20-alpine@sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f609372293 0.0s done
+#4 CACHED
+
+#5 [internal] load build context
+#5 transferring context: 1.45MB 0.2s done
+#5 DONE 0.3s
+
+#6 [2/3] COPY . /ctx
+#6 DONE 0.1s
+
+#7 [3/3] RUN cd /ctx && find . -type f | sort > /tmp/l && wc -l < /tmp/l && echo CTXSTART && grep -E "playwright|^./e2e|\.env|node_modules|\.next/" /tmp/l; echo CTXEND
+#7 0.644 97
+#7 0.644 CTXSTART
+#7 0.647 ./playwright.session-detail.config.ts
+#7 0.647 CTXEND
+#7 DONE 0.7s
+
+#8 exporting to image
+#8 exporting layers
+#8 exporting layers 0.2s done
+#8 exporting manifest sha256:8c52c9af328ab726636536f96db255f5a0bc2a0e7270265fbddc9c45ec7ec208 0.0s done
+#8 exporting config sha256:b9c4e6340acf60233751ae663b14180d5c00c1b5d80370f7c0345a3e17f6d55b 0.0s done
+#8 exporting attestation manifest sha256:6f6f99c3505060d4f567446229fa93f74e38fce0f6a42723abc86be05782eb18 0.0s done
+#8 exporting manifest list sha256:6fb261bdaf1e0cfcb7a4333e1492131e099b3ea7084eddaf89944f74d78f566c 0.0s done
+#8 naming to moby-dangling@sha256:6fb261bdaf1e0cfcb7a4333e1492131e099b3ea7084eddaf89944f74d78f566c
+#8 naming to moby-dangling@sha256:6fb261bdaf1e0cfcb7a4333e1492131e099b3ea7084eddaf89944f74d78f566c done
+#8 unpacking to moby-dangling@sha256:6fb261bdaf1e0cfcb7a4333e1492131e099b3ea7084eddaf89944f74d78f566c 0.1s done
+#8 DONE 0.4s

@@ -1,0 +1,132 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 636B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/node:20-alpine
+#2 DONE 0.3s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 202B done
+#3 DONE 0.0s
+
+#4 [builder 1/6] FROM docker.io/library/node:20-alpine@sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f609372293
+#4 resolve docker.io/library/node:20-alpine@sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f609372293 0.0s done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 6.95kB done
+#5 DONE 0.0s
+
+#6 [builder 3/6] COPY package.json package-lock.json* ./
+#6 CACHED
+
+#7 [builder 2/6] WORKDIR /app
+#7 CACHED
+
+#8 [builder 4/6] RUN npm ci
+#8 CACHED
+
+#9 [builder 5/6] COPY . .
+#9 DONE 0.1s
+
+#10 [builder 6/6] RUN rm -f playwright.config.ts && npm run build
+#10 1.276 
+#10 1.276 > crypto-trader-frontend@0.1.0 build
+#10 1.276 > next build
+#10 1.276 
+#10 2.589 Attention: Next.js now collects completely anonymous telemetry regarding usage.
+#10 2.589 This information is used to shape Next.js' roadmap and prioritize features.
+#10 2.589 You can learn more, including how to opt-out if you'd not like to participate in this anonymous program, by visiting the following URL:
+#10 2.589 https://nextjs.org/telemetry
+#10 2.589 
+#10 2.605 ▲ Next.js 16.1.6 (Turbopack)
+#10 2.605 
+#10 2.678   Creating an optimized production build ...
+#10 7.709 ✓ Compiled successfully in 4.6s
+#10 7.717   Running TypeScript ...
+#10 13.25   Collecting page data using 15 workers ...
+#10 13.84   Generating static pages using 15 workers (0/35) ...
+#10 14.11   Generating static pages using 15 workers (8/35) 
+#10 14.17   Generating static pages using 15 workers (17/35) 
+#10 14.27   Generating static pages using 15 workers (26/35) 
+#10 14.30 ✓ Generating static pages using 15 workers (35/35) in 462.3ms
+#10 14.31   Finalizing page optimization ...
+#10 14.69 
+#10 14.69 Route (app)
+#10 14.69 ┌ ○ /
+#10 14.69 ├ ○ /_not-found
+#10 14.69 ├ ○ /account
+#10 14.69 ├ ○ /admin/discord
+#10 14.69 ├ ○ /admin/health-check
+#10 14.69 ├ ○ /admin/llm-config
+#10 14.69 ├ ○ /admin/news-sources
+#10 14.69 ├ ○ /admin/reports
+#10 14.69 ├ ƒ /api/auth/login
+#10 14.69 ├ ƒ /api/auth/logout
+#10 14.69 ├ ƒ /api/proxy/[...path]
+#10 14.69 ├ ○ /backtest
+#10 14.69 ├ ƒ /backtest/[id]
+#10 14.69 ├ ○ /backtest/compare
+#10 14.69 ├ ○ /backtest/new
+#10 14.69 ├ ○ /backtest/scheduler
+#10 14.69 ├ ○ /backtest/walk-forward
+#10 14.69 ├ ○ /data
+#10 14.69 ├ ○ /login
+#10 14.69 ├ ○ /logs
+#10 14.69 ├ ○ /logs/llm
+#10 14.69 ├ ○ /logs/signal-quality
+#10 14.69 ├ ○ /paper-trading
+#10 14.69 ├ ƒ /paper-trading/[sessionId]
+#10 14.69 ├ ○ /paper-trading/history
+#10 14.69 ├ ○ /performance
+#10 14.69 ├ ○ /settings/db-reset
+#10 14.69 ├ ○ /settings/server-logs
+#10 14.69 ├ ○ /settings/telegram
+#10 14.69 ├ ○ /settings/upbit-logs
+#10 14.69 ├ ○ /settings/upbit-status
+#10 14.69 ├ ○ /strategies
+#10 14.69 ├ ○ /trading
+#10 14.69 ├ ƒ /trading/[sessionId]
+#10 14.69 ├ ○ /trading/dynamic
+#10 14.69 ├ ƒ /trading/dynamic/[id]
+#10 14.69 ├ ○ /trading/history
+#10 14.69 └ ○ /trading/risk
+#10 14.69 
+#10 14.69 
+#10 14.69 ƒ Proxy (Middleware)
+#10 14.69 
+#10 14.69 ○  (Static)   prerendered as static content
+#10 14.69 ƒ  (Dynamic)  server-rendered on demand
+#10 14.69 
+#10 14.73 npm notice
+#10 14.73 npm notice New major version of npm available! 10.8.2 -> 12.2.3
+#10 14.73 npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+#10 14.73 npm notice To update run: npm install -g npm@12.2.3
+#10 14.73 npm notice
+#10 DONE 14.8s
+
+#7 [builder 2/6] WORKDIR /app
+#7 CACHED
+
+#11 [stage-1 3/5] COPY --from=builder /app/.next/standalone ./
+#11 DONE 0.5s
+
+#12 [stage-1 4/5] COPY --from=builder /app/.next/static ./.next/static
+#12 DONE 0.1s
+
+#13 [stage-1 5/5] COPY --from=builder /app/public ./public
+#13 DONE 0.1s
+
+#14 exporting to image
+#14 exporting layers
+#14 exporting layers 1.6s done
+#14 exporting manifest sha256:f5f368e1714ab863092cb53e3a860e3803ab1bfcaef0d37758472cc657359ba1 0.0s done
+#14 exporting config sha256:6b58d04fa8e3e08c51d17f959a7549a857120642d088834b6ac0b82ae9ffbab1 0.0s done
+#14 exporting attestation manifest sha256:b39fd08f58fb59dd3fdd0fdcd31e5885585ed00666c0880d021443bce865c115 0.0s done
+#14 exporting manifest list sha256:32ada8cc93a3df040937eaee4f4fcb9ce4543ec54c4214b076454e8115f024ca 0.0s done
+#14 naming to docker.io/library/autotrader-frontend:local-dockerignore-abe18b64 done
+#14 unpacking to docker.io/library/autotrader-frontend:local-dockerignore-abe18b64
+#14 unpacking to docker.io/library/autotrader-frontend:local-dockerignore-abe18b64 0.4s done
+#14 DONE 2.2s
