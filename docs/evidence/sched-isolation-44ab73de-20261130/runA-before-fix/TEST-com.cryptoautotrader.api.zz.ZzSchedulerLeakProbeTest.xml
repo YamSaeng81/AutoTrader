@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.cryptoautotrader.api.zz.ZzSchedulerLeakProbeTest" tests="2" skipped="0" failures="1" errors="0" timestamp="2026-11-30T08:27:08" hostname="DESKTOP-SF1KUQ5" time="15.009">
+  <properties/>
+  <testcase name="관측창_15초()" classname="com.cryptoautotrader.api.zz.ZzSchedulerLeakProbeTest" time="15.006"/>
+  <testcase name="executionError" classname="com.cryptoautotrader.api.zz.ZzSchedulerLeakProbeTest" time="0.001">
+    <failure message="java.lang.AssertionError: [NET-GUARD] 예상하지 않은 외부 연결 1건(차단됨, 귀속은 근사): [resolve api.upbit.com [scheduler-7] ExchangeHealthMonitor.checkHealth:99]" type="java.lang.AssertionError">java.lang.AssertionError: [NET-GUARD] 예상하지 않은 외부 연결 1건(차단됨, 귀속은 근사): [resolve api.upbit.com [scheduler-7] ExchangeHealthMonitor.checkHealth:99]
+	at com.cryptoautotrader.api.support.NetworkIsolationExtension.afterAll(NetworkIsolationExtension.java:50)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+</failure>
+  </testcase>
+  <system-out><![CDATA[17:27:13.919 [scheduler-7] WARN  c.c.a.service.ExchangeHealthMonitor - 거래소 연결 실패 (1/3회): [NET-GUARD] 시험 외부 연결 차단: resolve api.upbit.com (24ms)
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

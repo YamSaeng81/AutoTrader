@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.cryptoautotrader.api.zz.ZzSchedulerLeakProbeTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-30T08:28:28" hostname="DESKTOP-SF1KUQ5" time="15.011">
+  <properties/>
+  <testcase name="관측창_15초()" classname="com.cryptoautotrader.api.zz.ZzSchedulerLeakProbeTest" time="15.011"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
