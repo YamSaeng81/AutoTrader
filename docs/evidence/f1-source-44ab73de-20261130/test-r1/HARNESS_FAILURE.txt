@@ -1,0 +1,1 @@
+test_f1_44ab.py 출력 단계에서 cp949 UnicodeEncodeError(python -I 는 PYTHONIOENCODING 무시)로 중단. 사례 C11 까지 PASS 출력 뒤 C12 이름의 U+2212 문자. result.json 미생성. 시험기 결함이며 F1 판정과 무관.
