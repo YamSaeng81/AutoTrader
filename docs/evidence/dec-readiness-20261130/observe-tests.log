@@ -1,0 +1,8 @@
+test_capture_keeps_raw_and_does_not_adjudicate (__main__.CaptureBoundaries.test_capture_keeps_raw_and_does_not_adjudicate) ... ok
+test_duplicate_commit_is_not_overwritten (__main__.CaptureBoundaries.test_duplicate_commit_is_not_overwritten) ... ok
+test_missing_file_never_produces_capture_commit (__main__.CaptureBoundaries.test_missing_file_never_produces_capture_commit) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.079s
+
+OK
