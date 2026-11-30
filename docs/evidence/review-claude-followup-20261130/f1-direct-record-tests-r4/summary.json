@@ -1,0 +1,86 @@
+[
+  {
+    "mode": "old",
+    "file": null,
+    "rc": 0,
+    "pass": true,
+    "ssh": 0
+  },
+  {
+    "mode": "old",
+    "file": "eg-f1.txt",
+    "rc": 0,
+    "pass": true,
+    "ssh": 0
+  },
+  {
+    "mode": "old",
+    "file": "live1-f1.txt",
+    "rc": 0,
+    "pass": true,
+    "ssh": 0
+  },
+  {
+    "mode": "old",
+    "file": "keep-f1.txt",
+    "rc": 0,
+    "pass": true,
+    "ssh": 0
+  },
+  {
+    "mode": "old",
+    "file": "base-f1.txt",
+    "rc": 0,
+    "pass": true,
+    "ssh": 0
+  },
+  {
+    "mode": "old",
+    "file": "s-f1.txt",
+    "rc": 1,
+    "pass": true,
+    "ssh": 0
+  },
+  {
+    "mode": "fixed",
+    "file": null,
+    "rc": 0,
+    "pass": true,
+    "ssh": 0
+  },
+  {
+    "mode": "fixed",
+    "file": "eg-f1.txt",
+    "rc": 1,
+    "pass": true,
+    "ssh": 0
+  },
+  {
+    "mode": "fixed",
+    "file": "live1-f1.txt",
+    "rc": 1,
+    "pass": true,
+    "ssh": 0
+  },
+  {
+    "mode": "fixed",
+    "file": "keep-f1.txt",
+    "rc": 1,
+    "pass": true,
+    "ssh": 0
+  },
+  {
+    "mode": "fixed",
+    "file": "base-f1.txt",
+    "rc": 1,
+    "pass": true,
+    "ssh": 0
+  },
+  {
+    "mode": "fixed",
+    "file": "s-f1.txt",
+    "rc": 1,
+    "pass": true,
+    "ssh": 0
+  }
+]

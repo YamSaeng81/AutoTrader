@@ -1,0 +1,49 @@
+{
+  "version": "Codex record-safe source supplement",
+  "source_sha": "44ab73de7b6458dfcb7a0e50816f31e020286074",
+  "backend_product": "12af16c0ed2542515e6d2fa4404edebe4656aae4",
+  "backend_image": "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+  "backend_started_at": "2026-11-30T07:36:42.351407794Z",
+  "backend_restart_count": 0,
+  "frontend_image": "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+  "flyway_max_success": 96,
+  "flyway_failed": 0,
+  "deploy_record": "~/work-batches/readapi-deploy-20261130-r1/final.json",
+  "deploy_record_sha256": "363b708aa42ec55608c1ea7d5a8040e0e006d37fc79733bd1dc2406f8b086270",
+  "trial_cost_cap": {
+    "capKrw": "50000",
+    "priorKrw": "9954.18210375",
+    "feeRate": "0.0025",
+    "nonMembers": "REJECT",
+    "epoch": "2026-10-30T04:16:58Z",
+    "members": [
+      "LIVE:203",
+      "LIVE:215",
+      "DYNAMIC:94"
+    ],
+    "sid203_max_buy": "20050"
+  },
+  "record_dir": "~/start-sid203-44ab",
+  "source_runbook_commit": "b78ccadd",
+  "source_runbook_sha256": "61aa7c2e5a0ed4070f352d9ef6549d7a8f781dd2fc72f5512a64064faa3003e7",
+  "original_blocks_equal_d76d9ab2": true,
+  "F2_unchanged_sha256": "6df86890ce9b438b90e578619c3d69c4dac9d1cea97e57d79d46a7c3a23b2ad2",
+  "final_S": "pending_day_of_checks_and_alert_disposition",
+  "F1_executed": false,
+  "human_receipt": "unconfirmed",
+  "execution_approved": false,
+  "files": {
+    "F-variables-44ab.sh": "c30df7ab7a4b67d193cd6b9da12f2c164c80ca1e317f595746cd9841663a872b",
+    "F1-44ab.sh": "629e83ff7e7f6490fda73254be79f08cbc9c0b3f8c556e3602d400ff34005b66",
+    "F2-unchanged.sh": "8d4b95fcddd7628498c0ab2602ec344db003633fd09cbf0789d520c09898be33"
+  },
+  "F1_record_lines_fixed": [
+    "eg-f1.txt",
+    "live1-f1.txt",
+    "keep-f1.txt",
+    "base-f1.txt"
+  ],
+  "sc_record_already_fail_closed": true,
+  "conditional_source_accepted": true,
+  "F2_executed": false
+}

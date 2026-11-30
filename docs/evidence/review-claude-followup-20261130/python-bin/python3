@@ -1,0 +1,2 @@
+#!/bin/sh
+exec 'C:/Users/SangJoon_Lee/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe' -X utf8 "$@"
