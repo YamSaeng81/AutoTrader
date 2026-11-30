@@ -1,0 +1,8184 @@
+{
+ "job": "dec-observe-20261130-r1",
+ "read_at_utc": "2026-11-30T23:22:00+00:00",
+ "status": "INTEGRITY_FAILED",
+ "status_means": "해시 불일치·손상 — 회수본을 판정에 쓰지 않는다",
+ "not_a_trading_go": true,
+ "error": null,
+ "final": {
+  "status": "OBSERVATIONS_FINISHED",
+  "report": true,
+  "morning": true,
+  "samples": 182,
+  "at": "2026-11-30T22:55:11.175714+00:00",
+  "trading_actions": 0,
+  "report_verdict": "REQUIRES_REVIEW"
+ },
+ "integrity": [
+  "manifest 해시 불일치: state.json"
+ ],
+ "corrupt": [],
+ "incomplete": [],
+ "notes": [],
+ "unknown_files": [],
+ "manifest": {
+  "given": true,
+  "entries": 10,
+  "matched": 9,
+  "not_in_manifest": [
+   "final.json",
+   "morning.json",
+   "report-20261130-2200.json",
+   "report-20261130-2200/20261130-2200.txt",
+   "report-20261130-2200/20261130-2200.txt.msg",
+   "report-20261130-2200/20261130-2200.txt.raw",
+   "report-20261130-2200/last_send",
+   "sample-0001.json",
+   "sample-0002.json",
+   "sample-0003.json",
+   "sample-0004.json",
+   "sample-0005.json",
+   "sample-0006.json",
+   "sample-0007.json",
+   "sample-0008.json",
+   "sample-0009.json",
+   "sample-0010.json",
+   "sample-0011.json",
+   "sample-0012.json",
+   "sample-0013.json",
+   "sample-0014.json",
+   "sample-0015.json",
+   "sample-0016.json",
+   "sample-0017.json",
+   "sample-0018.json",
+   "sample-0019.json",
+   "sample-0020.json",
+   "sample-0021.json",
+   "sample-0022.json",
+   "sample-0023.json",
+   "sample-0024.json",
+   "sample-0025.json",
+   "sample-0026.json",
+   "sample-0027.json",
+   "sample-0028.json",
+   "sample-0029.json",
+   "sample-0030.json",
+   "sample-0031.json",
+   "sample-0032.json",
+   "sample-0033.json",
+   "sample-0034.json",
+   "sample-0035.json",
+   "sample-0036.json",
+   "sample-0037.json",
+   "sample-0038.json",
+   "sample-0039.json",
+   "sample-0040.json",
+   "sample-0041.json",
+   "sample-0042.json",
+   "sample-0043.json",
+   "sample-0044.json",
+   "sample-0045.json",
+   "sample-0046.json",
+   "sample-0047.json",
+   "sample-0048.json",
+   "sample-0049.json",
+   "sample-0050.json",
+   "sample-0051.json",
+   "sample-0052.json",
+   "sample-0053.json",
+   "sample-0054.json",
+   "sample-0055.json",
+   "sample-0056.json",
+   "sample-0057.json",
+   "sample-0058.json",
+   "sample-0059.json",
+   "sample-0060.json",
+   "sample-0061.json",
+   "sample-0062.json",
+   "sample-0063.json",
+   "sample-0064.json",
+   "sample-0065.json",
+   "sample-0066.json",
+   "sample-0067.json",
+   "sample-0068.json",
+   "sample-0069.json",
+   "sample-0070.json",
+   "sample-0071.json",
+   "sample-0072.json",
+   "sample-0073.json",
+   "sample-0074.json",
+   "sample-0075.json",
+   "sample-0076.json",
+   "sample-0077.json",
+   "sample-0078.json",
+   "sample-0079.json",
+   "sample-0080.json",
+   "sample-0081.json",
+   "sample-0082.json",
+   "sample-0083.json",
+   "sample-0084.json",
+   "sample-0085.json",
+   "sample-0086.json",
+   "sample-0087.json",
+   "sample-0088.json",
+   "sample-0089.json",
+   "sample-0090.json",
+   "sample-0091.json",
+   "sample-0092.json",
+   "sample-0093.json",
+   "sample-0094.json",
+   "sample-0095.json",
+   "sample-0096.json",
+   "sample-0097.json",
+   "sample-0098.json",
+   "sample-0099.json",
+   "sample-0100.json",
+   "sample-0101.json",
+   "sample-0102.json",
+   "sample-0103.json",
+   "sample-0104.json",
+   "sample-0105.json",
+   "sample-0106.json",
+   "sample-0107.json",
+   "sample-0108.json",
+   "sample-0109.json",
+   "sample-0110.json",
+   "sample-0111.json",
+   "sample-0112.json",
+   "sample-0113.json",
+   "sample-0114.json",
+   "sample-0115.json",
+   "sample-0116.json",
+   "sample-0117.json",
+   "sample-0118.json",
+   "sample-0119.json",
+   "sample-0120.json",
+   "sample-0121.json",
+   "sample-0122.json",
+   "sample-0123.json",
+   "sample-0124.json",
+   "sample-0125.json",
+   "sample-0126.json",
+   "sample-0127.json",
+   "sample-0128.json",
+   "sample-0129.json",
+   "sample-0130.json",
+   "sample-0131.json",
+   "sample-0132.json",
+   "sample-0133.json",
+   "sample-0134.json",
+   "sample-0135.json",
+   "sample-0136.json",
+   "sample-0137.json",
+   "sample-0138.json",
+   "sample-0139.json",
+   "sample-0140.json",
+   "sample-0141.json",
+   "sample-0142.json",
+   "sample-0143.json",
+   "sample-0144.json",
+   "sample-0145.json",
+   "sample-0146.json",
+   "sample-0147.json",
+   "sample-0148.json",
+   "sample-0149.json",
+   "sample-0150.json",
+   "sample-0151.json",
+   "sample-0152.json",
+   "sample-0153.json",
+   "sample-0154.json",
+   "sample-0155.json",
+   "sample-0156.json",
+   "sample-0157.json",
+   "sample-0158.json",
+   "sample-0159.json",
+   "sample-0160.json",
+   "sample-0161.json",
+   "sample-0162.json",
+   "sample-0163.json",
+   "sample-0164.json",
+   "sample-0165.json",
+   "sample-0166.json",
+   "sample-0167.json",
+   "sample-0168.json",
+   "sample-0169.json",
+   "sample-0170.json",
+   "sample-0171.json",
+   "sample-0172.json",
+   "sample-0173.json",
+   "sample-0174.json",
+   "sample-0175.json",
+   "sample-0176.json",
+   "sample-0177.json",
+   "sample-0178.json",
+   "sample-0179.json",
+   "sample-0180.json",
+   "sample-0181.json",
+   "sample-0182.json"
+  ]
+ },
+ "observed_range": {
+  "first_snapshot_utc": "2026-11-30T07:38:33.673996+00:00",
+  "last_snapshot_utc": "2026-11-30T22:55:10.867687+00:00",
+  "snapshots": 184,
+  "samples": 182,
+  "sample_numbers_missing": [],
+  "order_violations": [],
+  "gaps_over_450s": [],
+  "state_last_update_utc": "2026-11-30T22:55:11.175357+00:00",
+  "continuous": false
+ },
+ "observations": [
+  {
+   "file": "initial.json",
+   "read": true,
+   "server_utc": "2026-11-30T07:38:33.673996+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T07:38:08.724024155Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0001.json",
+   "read": true,
+   "server_utc": "2026-11-30T07:43:34.300453+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T07:43:08.932845696Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0002.json",
+   "read": true,
+   "server_utc": "2026-11-30T07:48:34.918855+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T07:48:09.131672509Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0003.json",
+   "read": true,
+   "server_utc": "2026-11-30T07:53:35.521047+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T07:53:09.336376938Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0004.json",
+   "read": true,
+   "server_utc": "2026-11-30T07:58:36.146095+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T07:58:09.537420040Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0005.json",
+   "read": true,
+   "server_utc": "2026-11-30T08:03:36.814528+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T08:03:09.734216864Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0006.json",
+   "read": true,
+   "server_utc": "2026-11-30T08:08:37.468932+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T08:08:09.929664800Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0007.json",
+   "read": true,
+   "server_utc": "2026-11-30T08:13:38.147723+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T08:13:10.117971489Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0008.json",
+   "read": true,
+   "server_utc": "2026-11-30T08:18:38.760609+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T08:18:10.321908149Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0009.json",
+   "read": true,
+   "server_utc": "2026-11-30T08:23:39.331414+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T08:23:10.519180329Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0010.json",
+   "read": true,
+   "server_utc": "2026-11-30T08:28:39.956233+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T08:28:10.705278095Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0011.json",
+   "read": true,
+   "server_utc": "2026-11-30T08:33:40.574137+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T08:33:10.895411925Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0012.json",
+   "read": true,
+   "server_utc": "2026-11-30T08:38:41.200816+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T08:38:41.133368931Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0013.json",
+   "read": true,
+   "server_utc": "2026-11-30T08:43:41.775939+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T08:43:41.325393617Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0014.json",
+   "read": true,
+   "server_utc": "2026-11-30T08:48:42.376254+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T08:48:41.522070143Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0015.json",
+   "read": true,
+   "server_utc": "2026-11-30T08:53:42.968318+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T08:53:41.713942427Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0016.json",
+   "read": true,
+   "server_utc": "2026-11-30T08:58:43.554620+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T08:58:41.919528082Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0017.json",
+   "read": true,
+   "server_utc": "2026-11-30T09:03:44.131657+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T09:03:42.112168630Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0018.json",
+   "read": true,
+   "server_utc": "2026-11-30T09:08:44.740794+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T09:08:42.304976638Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0019.json",
+   "read": true,
+   "server_utc": "2026-11-30T09:13:45.367001+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T09:13:42.540383691Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0020.json",
+   "read": true,
+   "server_utc": "2026-11-30T09:18:46.031552+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T09:18:42.732270098Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0021.json",
+   "read": true,
+   "server_utc": "2026-11-30T09:23:46.608086+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T09:23:42.928303122Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0022.json",
+   "read": true,
+   "server_utc": "2026-11-30T09:28:47.187924+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T09:28:43.115644950Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0023.json",
+   "read": true,
+   "server_utc": "2026-11-30T09:33:47.788678+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T09:33:43.331531767Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0024.json",
+   "read": true,
+   "server_utc": "2026-11-30T09:38:48.384757+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T09:38:43.563526144Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0025.json",
+   "read": true,
+   "server_utc": "2026-11-30T09:43:49.000816+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T09:43:43.768683821Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0026.json",
+   "read": true,
+   "server_utc": "2026-11-30T09:48:49.611810+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T09:48:43.962639306Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0027.json",
+   "read": true,
+   "server_utc": "2026-11-30T09:53:50.229890+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T09:53:44.148467484Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0028.json",
+   "read": true,
+   "server_utc": "2026-11-30T09:58:50.876546+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T09:58:44.343632131Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0029.json",
+   "read": true,
+   "server_utc": "2026-11-30T10:03:51.422929+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T10:03:44.532479473Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0030.json",
+   "read": true,
+   "server_utc": "2026-11-30T10:08:52.001061+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T10:08:44.716122636Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0031.json",
+   "read": true,
+   "server_utc": "2026-11-30T10:13:52.661580+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T10:13:44.904666193Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0032.json",
+   "read": true,
+   "server_utc": "2026-11-30T10:18:53.263953+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T10:18:45.090554415Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0033.json",
+   "read": true,
+   "server_utc": "2026-11-30T10:23:53.869923+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T10:23:45.285084160Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0034.json",
+   "read": true,
+   "server_utc": "2026-11-30T10:28:54.467431+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T10:28:45.472565401Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0035.json",
+   "read": true,
+   "server_utc": "2026-11-30T10:33:55.052202+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T10:33:45.658439887Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0036.json",
+   "read": true,
+   "server_utc": "2026-11-30T10:38:55.640836+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T10:38:45.854612214Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0037.json",
+   "read": true,
+   "server_utc": "2026-11-30T10:43:56.208596+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T10:43:46.095296226Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0038.json",
+   "read": true,
+   "server_utc": "2026-11-30T10:48:56.837435+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T10:48:46.330979325Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0039.json",
+   "read": true,
+   "server_utc": "2026-11-30T10:53:57.454275+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T10:53:46.698036969Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0040.json",
+   "read": true,
+   "server_utc": "2026-11-30T10:58:58.063807+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T10:58:46.923061749Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0041.json",
+   "read": true,
+   "server_utc": "2026-11-30T11:03:58.676345+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T11:03:47.137059923Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0042.json",
+   "read": true,
+   "server_utc": "2026-11-30T11:08:59.369591+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T11:08:47.350858467Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0043.json",
+   "read": true,
+   "server_utc": "2026-11-30T11:14:00.042295+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T11:13:47.566179754Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0044.json",
+   "read": true,
+   "server_utc": "2026-11-30T11:19:00.632771+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T11:18:47.787891259Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0045.json",
+   "read": true,
+   "server_utc": "2026-11-30T11:24:01.167540+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T11:23:48.013267275Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0046.json",
+   "read": true,
+   "server_utc": "2026-11-30T11:29:01.748096+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T11:28:48.248464588Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0047.json",
+   "read": true,
+   "server_utc": "2026-11-30T11:34:02.311110+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T11:33:48.488955602Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0048.json",
+   "read": true,
+   "server_utc": "2026-11-30T11:39:02.923906+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T11:38:48.702801949Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0049.json",
+   "read": true,
+   "server_utc": "2026-11-30T11:44:03.512618+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T11:43:48.926753509Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0050.json",
+   "read": true,
+   "server_utc": "2026-11-30T11:49:04.096825+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T11:48:49.145636125Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0051.json",
+   "read": true,
+   "server_utc": "2026-11-30T11:54:04.740282+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T11:53:49.361776520Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0052.json",
+   "read": true,
+   "server_utc": "2026-11-30T11:59:05.348806+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T11:58:49.591692932Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0053.json",
+   "read": true,
+   "server_utc": "2026-11-30T12:04:05.880614+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T12:03:49.819900330Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0054.json",
+   "read": true,
+   "server_utc": "2026-11-30T12:09:06.495754+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T12:08:50.069455107Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0055.json",
+   "read": true,
+   "server_utc": "2026-11-30T12:14:07.102532+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T12:13:50.283738552Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0056.json",
+   "read": true,
+   "server_utc": "2026-11-30T12:19:07.720381+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T12:18:50.509499995Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0057.json",
+   "read": true,
+   "server_utc": "2026-11-30T12:24:08.276888+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T12:23:50.737900382Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0058.json",
+   "read": true,
+   "server_utc": "2026-11-30T12:29:08.848245+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T12:28:50.957914929Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0059.json",
+   "read": true,
+   "server_utc": "2026-11-30T12:34:09.506677+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T12:33:51.183470844Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0060.json",
+   "read": true,
+   "server_utc": "2026-11-30T12:39:10.093130+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T12:38:51.454170165Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0061.json",
+   "read": true,
+   "server_utc": "2026-11-30T12:44:10.664833+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T12:43:51.691275219Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0062.json",
+   "read": true,
+   "server_utc": "2026-11-30T12:49:11.260573+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T12:48:51.928034950Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0063.json",
+   "read": true,
+   "server_utc": "2026-11-30T12:54:11.884865+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T12:53:52.163148672Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0064.json",
+   "read": true,
+   "server_utc": "2026-11-30T12:59:12.512063+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T12:58:52.385102769Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0065.json",
+   "read": true,
+   "server_utc": "2026-11-30T13:04:13.108889+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T13:03:52.606369741Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0066.json",
+   "read": true,
+   "server_utc": "2026-11-30T13:09:13.695193+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T13:08:52.908587690Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0067.json",
+   "read": true,
+   "server_utc": "2026-11-30T13:14:14.350766+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T13:13:53.127064324Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0068.json",
+   "read": true,
+   "server_utc": "2026-11-30T13:19:14.950517+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T13:18:53.349538849Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0069.json",
+   "read": true,
+   "server_utc": "2026-11-30T13:24:15.511704+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T13:23:53.561752197Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0070.json",
+   "read": true,
+   "server_utc": "2026-11-30T13:29:16.102271+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T13:28:53.795917690Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0071.json",
+   "read": true,
+   "server_utc": "2026-11-30T13:34:16.795373+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T13:33:54.029285132Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0072.json",
+   "read": true,
+   "server_utc": "2026-11-30T13:39:17.414954+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T13:38:54.265284532Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0073.json",
+   "read": true,
+   "server_utc": "2026-11-30T13:44:18.038057+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T13:43:54.525265974Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0074.json",
+   "read": true,
+   "server_utc": "2026-11-30T13:49:18.673368+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T13:48:54.749511350Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0075.json",
+   "read": true,
+   "server_utc": "2026-11-30T13:54:19.306676+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T13:53:54.967111116Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0076.json",
+   "read": true,
+   "server_utc": "2026-11-30T13:59:19.891498+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T13:58:55.188674602Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0077.json",
+   "read": true,
+   "server_utc": "2026-11-30T14:04:20.475889+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T14:03:55.422833515Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0078.json",
+   "read": true,
+   "server_utc": "2026-11-30T14:09:21.088765+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T14:08:55.647473154Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0079.json",
+   "read": true,
+   "server_utc": "2026-11-30T14:14:21.729921+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T14:13:55.896444044Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0080.json",
+   "read": true,
+   "server_utc": "2026-11-30T14:19:22.360399+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T14:18:56.113205648Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0081.json",
+   "read": true,
+   "server_utc": "2026-11-30T14:24:22.966353+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T14:23:56.347522607Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0082.json",
+   "read": true,
+   "server_utc": "2026-11-30T14:29:23.563817+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T14:28:56.559675353Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0083.json",
+   "read": true,
+   "server_utc": "2026-11-30T14:34:24.172514+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T14:33:56.786398957Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0084.json",
+   "read": true,
+   "server_utc": "2026-11-30T14:39:24.752469+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T14:38:57.004934205Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0085.json",
+   "read": true,
+   "server_utc": "2026-11-30T14:44:25.340582+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T14:43:57.237170488Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0086.json",
+   "read": true,
+   "server_utc": "2026-11-30T14:49:25.952699+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T14:48:57.478251768Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0087.json",
+   "read": true,
+   "server_utc": "2026-11-30T14:54:26.574475+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T14:53:57.721574551Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0088.json",
+   "read": true,
+   "server_utc": "2026-11-30T14:59:27.180402+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T14:58:57.937945036Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0089.json",
+   "read": true,
+   "server_utc": "2026-11-30T15:04:27.795564+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T15:04:18.129442992Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0090.json",
+   "read": true,
+   "server_utc": "2026-11-30T15:09:28.437438+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T15:09:18.426771385Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0091.json",
+   "read": true,
+   "server_utc": "2026-11-30T15:14:29.063687+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T15:14:18.652519235Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0092.json",
+   "read": true,
+   "server_utc": "2026-11-30T15:19:29.663283+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T15:19:18.901179263Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0093.json",
+   "read": true,
+   "server_utc": "2026-11-30T15:24:30.247946+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T15:24:19.158465853Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0094.json",
+   "read": true,
+   "server_utc": "2026-11-30T15:29:30.853253+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T15:29:19.392670691Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0095.json",
+   "read": true,
+   "server_utc": "2026-11-30T15:34:31.442454+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T15:34:19.622127504Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0096.json",
+   "read": true,
+   "server_utc": "2026-11-30T15:39:32.048681+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T15:39:19.839903918Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0097.json",
+   "read": true,
+   "server_utc": "2026-11-30T15:44:32.621743+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T15:44:20.073493619Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0098.json",
+   "read": true,
+   "server_utc": "2026-11-30T15:49:33.235535+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T15:49:20.293078761Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0099.json",
+   "read": true,
+   "server_utc": "2026-11-30T15:54:33.843157+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T15:54:20.519428664Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0100.json",
+   "read": true,
+   "server_utc": "2026-11-30T15:59:34.417888+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T15:59:20.739695187Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0101.json",
+   "read": true,
+   "server_utc": "2026-11-30T16:04:35.055394+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T16:04:20.945004681Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0102.json",
+   "read": true,
+   "server_utc": "2026-11-30T16:09:35.745125+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T16:09:21.188617317Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0103.json",
+   "read": true,
+   "server_utc": "2026-11-30T16:14:36.376380+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T16:14:21.418632890Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0104.json",
+   "read": true,
+   "server_utc": "2026-11-30T16:19:37.021893+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T16:19:21.635205762Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0105.json",
+   "read": true,
+   "server_utc": "2026-11-30T16:24:37.650091+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T16:24:21.860746049Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0106.json",
+   "read": true,
+   "server_utc": "2026-11-30T16:29:38.249963+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T16:29:22.083884903Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0107.json",
+   "read": true,
+   "server_utc": "2026-11-30T16:34:38.886314+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T16:34:22.303218243Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0108.json",
+   "read": true,
+   "server_utc": "2026-11-30T16:39:39.472760+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T16:39:22.529183951Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0109.json",
+   "read": true,
+   "server_utc": "2026-11-30T16:44:40.075259+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T16:44:22.752890751Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0110.json",
+   "read": true,
+   "server_utc": "2026-11-30T16:49:40.684192+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T16:49:22.974572104Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0111.json",
+   "read": true,
+   "server_utc": "2026-11-30T16:54:41.299499+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T16:54:23.193586912Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0112.json",
+   "read": true,
+   "server_utc": "2026-11-30T16:59:41.945460+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T16:59:23.408551180Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0113.json",
+   "read": true,
+   "server_utc": "2026-11-30T17:04:42.535878+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T17:04:23.624314538Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0114.json",
+   "read": true,
+   "server_utc": "2026-11-30T17:09:43.132252+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T17:09:23.834140621Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0115.json",
+   "read": true,
+   "server_utc": "2026-11-30T17:14:43.742457+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T17:14:24.047729664Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0116.json",
+   "read": true,
+   "server_utc": "2026-11-30T17:19:44.332754+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T17:19:24.275297636Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0117.json",
+   "read": true,
+   "server_utc": "2026-11-30T17:24:44.902991+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T17:24:24.493591035Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0118.json",
+   "read": true,
+   "server_utc": "2026-11-30T17:29:45.530426+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T17:29:24.754098503Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0119.json",
+   "read": true,
+   "server_utc": "2026-11-30T17:34:46.137708+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T17:34:25.036916195Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0120.json",
+   "read": true,
+   "server_utc": "2026-11-30T17:39:46.757349+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T17:39:25.250964508Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0121.json",
+   "read": true,
+   "server_utc": "2026-11-30T17:44:47.379678+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T17:44:25.485096196Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0122.json",
+   "read": true,
+   "server_utc": "2026-11-30T17:49:47.957213+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T17:49:25.708319663Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0123.json",
+   "read": true,
+   "server_utc": "2026-11-30T17:54:48.576022+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T17:54:25.934185883Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0124.json",
+   "read": true,
+   "server_utc": "2026-11-30T17:59:49.182165+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T17:59:26.137975160Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0125.json",
+   "read": true,
+   "server_utc": "2026-11-30T18:04:49.748590+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T18:04:26.371495771Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0126.json",
+   "read": true,
+   "server_utc": "2026-11-30T18:09:50.354896+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T18:09:26.580410658Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0127.json",
+   "read": true,
+   "server_utc": "2026-11-30T18:14:50.969834+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T18:14:26.799909211Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0128.json",
+   "read": true,
+   "server_utc": "2026-11-30T18:19:51.594053+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T18:19:27.013186612Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0129.json",
+   "read": true,
+   "server_utc": "2026-11-30T18:24:52.228412+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T18:24:27.218970200Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0130.json",
+   "read": true,
+   "server_utc": "2026-11-30T18:29:52.895634+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T18:29:27.460594776Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0131.json",
+   "read": true,
+   "server_utc": "2026-11-30T18:34:53.568798+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T18:34:27.687081853Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0132.json",
+   "read": true,
+   "server_utc": "2026-11-30T18:39:54.189714+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T18:39:27.897513809Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0133.json",
+   "read": true,
+   "server_utc": "2026-11-30T18:44:54.821730+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T18:44:28.116294470Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0134.json",
+   "read": true,
+   "server_utc": "2026-11-30T18:49:55.411922+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T18:49:28.335453174Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0135.json",
+   "read": true,
+   "server_utc": "2026-11-30T18:54:56.070237+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T18:54:28.544455662Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0136.json",
+   "read": true,
+   "server_utc": "2026-11-30T18:59:56.689834+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T18:59:28.784438617Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0137.json",
+   "read": true,
+   "server_utc": "2026-11-30T19:04:57.304267+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T19:04:29.005188903Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0138.json",
+   "read": true,
+   "server_utc": "2026-11-30T19:09:57.979896+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T19:09:29.228031291Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0139.json",
+   "read": true,
+   "server_utc": "2026-11-30T19:14:58.668703+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T19:14:29.435852460Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0140.json",
+   "read": true,
+   "server_utc": "2026-11-30T19:19:59.247857+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T19:19:29.658829801Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0141.json",
+   "read": true,
+   "server_utc": "2026-11-30T19:24:59.853123+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T19:24:59.888112636Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0142.json",
+   "read": true,
+   "server_utc": "2026-11-30T19:30:00.514860+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T19:30:00.095471123Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0143.json",
+   "read": true,
+   "server_utc": "2026-11-30T19:35:01.103573+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T19:35:00.305194760Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0144.json",
+   "read": true,
+   "server_utc": "2026-11-30T19:40:01.714076+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T19:40:00.522642832Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0145.json",
+   "read": true,
+   "server_utc": "2026-11-30T19:45:02.318919+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T19:45:00.739172124Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0146.json",
+   "read": true,
+   "server_utc": "2026-11-30T19:50:02.903636+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T19:50:00.936609769Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0147.json",
+   "read": true,
+   "server_utc": "2026-11-30T19:55:03.521648+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T19:55:01.166468315Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0148.json",
+   "read": true,
+   "server_utc": "2026-11-30T20:00:04.156622+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T20:00:01.376402866Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0149.json",
+   "read": true,
+   "server_utc": "2026-11-30T20:05:04.759605+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T20:05:01.581206220Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0150.json",
+   "read": true,
+   "server_utc": "2026-11-30T20:10:05.410936+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T20:10:01.801667586Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0151.json",
+   "read": true,
+   "server_utc": "2026-11-30T20:15:06.032550+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T20:15:02.018670668Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0152.json",
+   "read": true,
+   "server_utc": "2026-11-30T20:20:06.772804+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T20:20:02.229012588Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0153.json",
+   "read": true,
+   "server_utc": "2026-11-30T20:25:07.412336+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T20:25:02.440297509Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0154.json",
+   "read": true,
+   "server_utc": "2026-11-30T20:30:08.047366+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T20:30:02.645941812Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0155.json",
+   "read": true,
+   "server_utc": "2026-11-30T20:35:08.655716+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T20:35:02.834813697Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0156.json",
+   "read": true,
+   "server_utc": "2026-11-30T20:40:09.297074+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T20:40:03.037498944Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0157.json",
+   "read": true,
+   "server_utc": "2026-11-30T20:45:09.921978+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T20:45:03.245373222Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0158.json",
+   "read": true,
+   "server_utc": "2026-11-30T20:50:10.551553+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T20:50:03.446761453Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0159.json",
+   "read": true,
+   "server_utc": "2026-11-30T20:55:11.150606+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T20:55:03.649694715Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0160.json",
+   "read": true,
+   "server_utc": "2026-11-30T21:00:11.772047+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T21:00:03.870949177Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0161.json",
+   "read": true,
+   "server_utc": "2026-11-30T21:05:12.371214+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T21:05:04.082047440Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0162.json",
+   "read": true,
+   "server_utc": "2026-11-30T21:10:13.004039+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T21:10:04.286008423Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0163.json",
+   "read": true,
+   "server_utc": "2026-11-30T21:15:13.620073+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T21:15:04.481024743Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0164.json",
+   "read": true,
+   "server_utc": "2026-11-30T21:20:14.247765+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T21:20:04.690736498Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0165.json",
+   "read": true,
+   "server_utc": "2026-11-30T21:25:14.830444+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T21:25:04.896929114Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0166.json",
+   "read": true,
+   "server_utc": "2026-11-30T21:30:15.398833+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T21:30:05.119109448Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0167.json",
+   "read": true,
+   "server_utc": "2026-11-30T21:35:16.036839+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T21:35:05.330563633Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0168.json",
+   "read": true,
+   "server_utc": "2026-11-30T21:40:16.628510+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T21:40:05.548903998Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0169.json",
+   "read": true,
+   "server_utc": "2026-11-30T21:45:17.236318+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T21:45:05.751826494Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0170.json",
+   "read": true,
+   "server_utc": "2026-11-30T21:50:17.860846+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T21:50:05.947284078Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0171.json",
+   "read": true,
+   "server_utc": "2026-11-30T21:55:18.432558+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T21:55:06.151674033Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0172.json",
+   "read": true,
+   "server_utc": "2026-11-30T22:00:19.060755+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T22:00:06.360257980Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0173.json",
+   "read": true,
+   "server_utc": "2026-11-30T22:05:19.700134+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T22:05:06.583909103Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0174.json",
+   "read": true,
+   "server_utc": "2026-11-30T22:10:20.324249+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T22:10:06.800494901Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0175.json",
+   "read": true,
+   "server_utc": "2026-11-30T22:15:20.960042+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T22:15:07.017757845Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0176.json",
+   "read": true,
+   "server_utc": "2026-11-30T22:20:21.549573+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T22:20:07.254311178Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0177.json",
+   "read": true,
+   "server_utc": "2026-11-30T22:25:22.159882+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T22:25:07.454325138Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0178.json",
+   "read": true,
+   "server_utc": "2026-11-30T22:30:22.797337+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T22:30:07.679291178Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0179.json",
+   "read": true,
+   "server_utc": "2026-11-30T22:35:23.393947+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T22:35:07.909763751Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0180.json",
+   "read": true,
+   "server_utc": "2026-11-30T22:40:24.056605+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T22:40:08.122324430Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0181.json",
+   "read": true,
+   "server_utc": "2026-11-30T22:45:24.663112+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T22:45:08.347875626Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0182.json",
+   "read": true,
+   "server_utc": "2026-11-30T22:50:25.253049+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T22:50:08.552021162Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "morning.json",
+   "read": true,
+   "server_utc": "2026-11-30T22:55:10.867687+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T22:55:08.768957545Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  }
+ ],
+ "reports_original": {
+  "20261130-1000": {
+   "tag": "20261130-1000",
+   "meta": true,
+   "folder": true,
+   "capture_verdict": "CAPTURED_NOT_ADJUDICATED",
+   "original_header": "[정기 점검] 🔴 이상 1건",
+   "original_red_or_white_lines": [
+    "[정기 점검] 🔴 이상 1건",
+    "🔴 미분류 ERROR 1건",
+    "66세션: 🔴 적재 뒤처짐 12회",
+    "2026-11-30 10:00:03 KST 보고 전송 성공 · 🔴 이상 1건"
+   ],
+   "last_send": "2026-11-30 10:00:03 KST 보고 전송 성공 · 🔴 이상 1건"
+  },
+  "20261130-2200": {
+   "tag": "20261130-2200",
+   "meta": true,
+   "folder": true,
+   "capture_verdict": "CAPTURED_NOT_ADJUDICATED",
+   "original_header": "[정기 점검] ⚪ 판정 불가 — 수집 실패 1건 (정상으로 보지 않는다)",
+   "original_red_or_white_lines": [
+    "⚪ ERROR 로그 범위 미확보 — 구간 안에 backend 컨테이너가 새로 만들어졌다(생성 11-30 16:36:41). 구간 시작 11-30 10:00 ~ 생성 전 로그는 ERROR 집계 밖",
+    "🔴 점검 구간 안에 backend 기동(11-30 16:36) — 계획된 재기동인지 확인",
+    "66세션: 🔴 적재 뒤처짐 12회"
+   ],
+   "last_send": "2026-11-30 22:00:03 KST 보고 전송 성공 · ⚪ 판정 불가 — 수집 실패 1건 (정상으로 보지 않는다)"
+  }
+ },
+ "snapshots_differing": [],
+ "not_collected": [
+  "P0 시계",
+  "계좌 KRW/BTC",
+  "경보 네 갈래 판정",
+  "휴대폰 수신",
+  "N03 분류 판정"
+ ],
+ "pid_used_for_status": false,
+ "label": "실측 회수본 재구성(Codex d0b60ac1)"
+}
