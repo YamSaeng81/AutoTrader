@@ -357,7 +357,9 @@ else
   P_IO='(UpbitCandleCollector - 캔들 수집 실패|MarketDataSyncService - 시장 데이터 동기화 실패|UpbitOrderClient - 계좌 조회 실패|WatchlistFilterService - \[Watchlist\] 필터링 실패|TelegramNotificationService - \[Telegram\] 메시지 전송 중 오류\(응답 미수신\)|ClaudeProvider - \[ClaudeProvider\] 요청 실패)'
   # 원인 미확인 🟡(리뷰 2026-10-31 — 이날부터, 그 전 보고의 미분류 🔴 는 그대로 둔다). 보고된 원문 그대로만 — 로거·출처·마켓·메시지가
   # 하나라도 다르면(다른 sourceId·KRW-BLASTX·null 아닌 메시지) 미분류 🔴. 예외 메시지만 남기는 로그라 null 로 통신 실패를 확정하지 않는다.
-  P_NEWS='\.(RssNewsSource - \[RssNewsSource\] 수집 실패 — sourceId=(tokenpost_rss|coindesk_rss)|CoinGeckoTrendingSource - \[CoinGeckoTrendingSource\] 수집 실패): null$'
+  # 2026-11-30: 운영 보고 원문(11-30 10:00 KST) `CryptoPanicSource - [CryptoPanicSource] 수집 실패: null` 을 같은 기준으로 더한다(이 형식 하나만,
+  # 이날 뒤 보고부터 — 그 전 보고의 미분류 🔴 는 그대로). 같은 로거의 null 아닌 메시지·다른 문구·다른 로거는 여전히 미분류 🔴.
+  P_NEWS='\.(RssNewsSource - \[RssNewsSource\] 수집 실패 — sourceId=(tokenpost_rss|coindesk_rss)|CoinGeckoTrendingSource - \[CoinGeckoTrendingSource\] 수집 실패|CryptoPanicSource - \[CryptoPanicSource\] 수집 실패): null$'
   P_BLAST='\.DataCollectionService - 캔들 수집 실패: KRW-BLAST — 캔들 데이터 수집 실패$'
   n_pool=$(echo "$ERRS" | grep -cE "$P_POOL" || true)
   n_candle=$(echo "$ERRS" | grep -cE "$P_CANDLE" || true)
@@ -373,7 +375,7 @@ else
   [ "${n_candle:-0}" != "0" ] && note "캔들 판정 불가 ERROR ${n_candle}건"
   [ "${n_io:-0}" != "0" ] && note "외부 통신 실패 ERROR ${n_io}건"
   if [ "${n_news:-0}" != "0" ]; then
-    by_src=$(echo "$ERRS" | grep -E "$P_NEWS" | grep -oE 'sourceId=[a-z_]+|CoinGeckoTrendingSource - ' | sed 's/^sourceId=//; s/ - $//' | sort | uniq -c | awk '{printf "%s%s %s", (NR>1?", ":""), $2, $1}')
+    by_src=$(echo "$ERRS" | grep -E "$P_NEWS" | grep -oE 'sourceId=[a-z_]+|CoinGeckoTrendingSource - |CryptoPanicSource - ' | sed 's/^sourceId=//; s/ - $//' | sort | uniq -c | awk '{printf "%s%s %s", (NR>1?", ":""), $2, $1}')
     note "보조 뉴스 수집 실패 — 원인 미확인 ${n_news}건(출처별: ${by_src})"
   fi
   [ "${n_blast:-0}" != "0" ] && note "KRW-BLAST 보충 수집 실패 — 상세 원인 미확인 ${n_blast}건"

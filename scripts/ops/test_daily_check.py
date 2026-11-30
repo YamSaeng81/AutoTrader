@@ -628,6 +628,12 @@ check("원문 뉴스 3·BLAST 2 — 🟡 원인 미확인(출처별 건수), 미
       and "ERROR(원인 미확인 🟡): 보조 뉴스 수집 실패 3 · KRW-BLAST 보충 수집 실패 2" in rep
       and "🟡 보조 뉴스 수집 실패 — 원인 미확인 3건(출처별: CoinGeckoTrendingSource 1, coindesk_rss 1, tokenpost_rss 1)" in rep
       and "🟡 KRW-BLAST 보충 수집 실패 — 상세 원인 미확인 2건" in rep, raw + rep)
+# 2026-11-30: 운영 보고 원문(11-30 10:00 KST) 그대로의 CryptoPanicSource null 1줄 — 🟡 원인 미확인(출처별), 미분류 0
+RAW_CRYPTOPANIC = "backend-1  | 15:01:07.075 [scheduler-3] ERROR c.c.a.news.source.CryptoPanicSource - [CryptoPanicSource] 수집 실패: null"
+rc, rep, last, sent, raw = run("raw_cryptopanic", LOGS_FILE=logs_with("raw_cryptopanic.txt", [RAW_CRYPTOPANIC]))
+check("원문 CryptoPanic null 1 — 🟡 원인 미확인(출처별 CryptoPanicSource 1), 미분류 0·🔴 없음",
+      rc == 0 and "미분류 0" in rep and "🔴" not in rep
+      and "🟡 보조 뉴스 수집 실패 — 원인 미확인 1건(출처별: CryptoPanicSource 1)" in rep, raw + rep)
 rc, rep, last, sent, raw = run("raw_none")
 check("해당 줄 없음 — 원인 미확인 0 · 0, 🟡 줄 없음",
       "보조 뉴스 수집 실패 0 · KRW-BLAST 보충 수집 실패 0" in rep and "원인 미확인 0건" not in rep and "상세 원인 미확인 0건" not in rep, rep)
@@ -637,7 +643,11 @@ EDGE = [
     ("RSS 메시지 null 아님", RAW_NEWS[2].replace(": null", ": Read timed out")),
     ("RSS 메시지 null 뒤 덧붙임", RAW_NEWS[2] + " (retry)"),
     ("CoinGecko 메시지 null 아님", RAW_NEWS[1].replace(": null", ": 429 Too Many Requests")),
-    ("다른 뉴스 출처(CryptoPanic)", "backend-1  | 15:01:30.000 [scheduler-6] ERROR c.c.a.n.s.CryptoPanicSource - [CryptoPanicSource] 수집 실패: null"),
+    ("CryptoPanic 메시지 null 아님", RAW_CRYPTOPANIC.replace(": null", ": Connection reset")),
+    ("CryptoPanic 메시지 null 뒤 덧붙임", RAW_CRYPTOPANIC + " (retry)"),
+    ("다른 로거 이름이 같은 접미(XCryptoPanicSource)", RAW_CRYPTOPANIC.replace(".CryptoPanicSource - ", ".XCryptoPanicSource - ")),
+    ("다른 로거가 같은 CryptoPanic 문구", RAW_CRYPTOPANIC.replace("c.c.a.news.source.CryptoPanicSource", "c.c.a.service.LiveTradingService")),
+    ("CryptoPanic 다른 문구(sourceId 붙음)", RAW_CRYPTOPANIC.replace("수집 실패: null", "수집 실패 — sourceId=cryptopanic: null")),
     ("다른 뉴스 출처(UpbitNotice)", "backend-1  | 15:01:31.000 [scheduler-6] ERROR c.c.a.n.s.UpbitNoticeSource - [UpbitNoticeSource] 수집 실패: null"),
     ("다른 로거 이름이 같은 접미(XRssNewsSource)", RAW_NEWS[0].replace(".RssNewsSource - ", ".XRssNewsSource - ")),
     ("마켓 KRW-BLASTX", RAW_BLAST.replace("KRW-BLAST —", "KRW-BLASTX —")),
