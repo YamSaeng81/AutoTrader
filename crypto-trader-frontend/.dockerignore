@@ -8,3 +8,4 @@ e2e
 .env.local
 .env*.local
 playwright.paper-render.config.ts
+playwright.*.config.ts
