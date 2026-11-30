@@ -1,0 +1,24 @@
+{
+ "verdict": "MATCHES_ADOPTED_PACKAGE",
+ "reasons": [],
+ "facts": {
+  "F-variables-44ab.sh": {
+   "bytes": 4215,
+   "sha256": "c30df7ab7a4b67d193cd6b9da12f2c164c80ca1e317f595746cd9841663a872b"
+  },
+  "F1-44ab.sh": {
+   "bytes": 11923,
+   "sha256": "6c71e2a77591f1740f18389683f9599d0a141c7bdd581dc75e95f275d82f129c"
+  },
+  "F2-unchanged.sh": {
+   "bytes": 1752,
+   "sha256": "6df86890ce9b438b90e578619c3d69c4dac9d1cea97e57d79d46a7c3a23b2ad2"
+  },
+  "pins.json": {
+   "bytes": 1982,
+   "sha256": "15fbf975813657ebcad612a3f597dbede0f4a424f882df5fc1d7936e780183b7"
+  },
+  "stage_json": "absent"
+ },
+ "means": "파일이 채택 패키지 f1-record-safe-lf 와 같다는 뜻뿐이다. F1 통과·운영 상태·시작 승인이 아니다."
+}

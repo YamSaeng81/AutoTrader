@@ -1,5 +1,7 @@
 # 현재 인계
 
+**12-01 동적 준비:** 사용자선택은기존DYNAMIC94·1만원. 08:19실측STOPPED/가용1만원/주문·보유0·CMIV2 H1/상한5,500/BTC·ETH제외유지. 新3만원/BREAKOUT생성·설정변경없음. 203과병행할새감시후보가필요하며94아직재시작안함. 예정08:30F1전용작업2694329준비·F2비활성. [구성·Claude병행감시지시](evidence/dynamic-dec-prep-20261201/PLAN.md)
+
 **12-01 08:18 Claude 야간 W1~W3 제출(07:45 인계 기한 넘김, 운영·SSH·F1/F2 0, 시작 승인 아님):** W1 [아침 체크리스트·블록 출처](evidence/morning-prep-20261201/CHECKLIST.md) — F2-1 `SHA=62c673df`(OPS 3-1 `d158e836…`; 44ab에는 RUNBOOK·OPS 3-1 없어 0바이트), F1 패키지 검사기 30/30. W2 [파일 판독기](evidence/night-observe-reader-20261201/README.md) 합성 20/20, Codex 회수본 판독 `OBSERVATIONS_FINISHED`·184스냅샷 고정값 이탈0(GO 아님, 원문 10시🔴·22시⚪ 유지). W3 [12월 기록 서식](evidence/dec-record-form-20261201/FORM.md) — 보유평가가·순입출금·12-01 00시 기초평가·월귀속 미확정. 후보 가지 `candidate/overnight-prep-20261201`.
 
 **12-01 08:09 실제 확인:** 야간배치07:55정상종료·182/182관측UP/무거래/사용액불변. 현재운영44ab·양컨테이너기존이미지/재시작0·SID203CREATED/주문보유0. 누적9,954.18210375/5만원·계좌KRW55,843.27272433/BTC0. 22시원문⚪계획재생성로그공백유지·밤ERROR7은설치P_IO7/7/DB획득timeout0. 당일F1/F2미실행·휴대폰미확인. 새Claude야간제출미확인. [아침 근거](evidence/morning-status-20261201/README.md)

@@ -1,0 +1,1 @@
+{"pid": 2694329, "alive": true, "state": {"phase": "WAIT_F1_WINDOW", "at": "2026-12-01T08:27:02.434105+09:00", "F2_enabled": false}, "source_sha256": "685dd6a714689473c6a904b7de25e56f2bc4cffc0a41766ca75170b77fff4998", "F2_enabled": false, "at": "2026-11-30T23:27:03.394663+00:00"}

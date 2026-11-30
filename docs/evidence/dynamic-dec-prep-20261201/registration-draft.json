@@ -1,0 +1,70 @@
+{
+  "schema": "trial-pair-preparation-v1",
+  "formal_registry3": false,
+  "F3_GO": false,
+  "execution_enabled": false,
+  "user_selection": "existing DYNAMIC94 KRW10000 first",
+  "product_source": "44ab73de7b6458dfcb7a0e50816f31e020286074",
+  "read_targets": [
+    {
+      "kind": "LIVE",
+      "id": 203,
+      "role": "existing fixed session; read only for dynamic monitor",
+      "capital": "20200"
+    },
+    {
+      "kind": "DYNAMIC",
+      "id": 94,
+      "role": "dynamic execution target after monitoring acceptance",
+      "capital": "10000",
+      "configuration": {
+        "id": 94,
+        "strategy": "COMPOSITE_MOMENTUM_ICHIMOKU_V2",
+        "timeframe": "H1",
+        "mode": "REAL",
+        "status": "STOPPED",
+        "initial": 10000.0,
+        "available": 10000.0,
+        "ratio": 0.55,
+        "stop_loss_pct": 5.0,
+        "max_hold_hours": 0,
+        "params": {
+          "maxOrderKrw": 5500,
+          "excludeCoins": [
+            "KRW-BTC",
+            "KRW-ETH"
+          ]
+        },
+        "max_candidate_size": 30,
+        "target_watch_size": 10,
+        "min_atr_pct": 0.5,
+        "max_spread_pct": 0.1,
+        "watchlist_refresh_min": 60,
+        "created": "2026-11-29T05:48:11.927861+00:00",
+        "started": "2026-11-29T10:23:45.173954+00:00",
+        "orders": 0,
+        "open_positions": 0
+      }
+    }
+  ],
+  "cost_guard_members": [
+    "LIVE:203",
+    "LIVE:215",
+    "DYNAMIC:94"
+  ],
+  "keep_stopped": [
+    "LIVE:215"
+  ],
+  "cap_krw": "50000",
+  "prior_krw": "9954.18210375",
+  "non_members": "REJECT",
+  "new_allocation": "0",
+  "new_sessions": 0,
+  "required_before_dynamic_start": [
+    "fixed day-of F1 and start acceptance",
+    "paired monitoring candidate acceptance and armed evidence",
+    "fresh account/positions/orders/cost handoff",
+    "one-shot start marker and bounded run config"
+  ],
+  "session_start_requested": false
+}
