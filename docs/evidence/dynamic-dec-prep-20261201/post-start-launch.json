@@ -1,0 +1,1 @@
+{"pid": 2702711, "alive": true, "state": {"phase": "WAIT_F2", "at": "2026-11-30T23:41:15.738827+00:00"}, "parent_required": "confirmed LIVE203 RUNNING", "changes": "reviewed SID_OK_STATUS only after start; first-F3 read only", "dynamic_start_enabled": false}

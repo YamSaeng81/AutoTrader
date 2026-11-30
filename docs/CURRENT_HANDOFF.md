@@ -1,5 +1,7 @@
 # 현재 인계
 
+**12-01 08:44 확인:** F1 rc0·휴대폰 실제 수신/오늘 대응 가능 사용자 확인. 서버 F2 단일 작업2700798은08:50창 대기, 후속2702711은F2 성공 뒤 점검 기대값 전환·첫F3 읽기 대기. 현재 시작 완료 아님. DYNAMIC94 STOPPED 유지·병행 감시 준비 후 별도 인수. [실행 상태·중복 방지](evidence/dynamic-dec-prep-20261201/START_HANDOFF.md)
+
 **12-01 동적 준비:** 사용자선택은기존DYNAMIC94·1만원. 08:19실측STOPPED/가용1만원/주문·보유0·CMIV2 H1/상한5,500/BTC·ETH제외유지. 新3만원/BREAKOUT생성·설정변경없음. 203과병행할새감시후보가필요하며94아직재시작안함. 예정08:30F1전용작업2694329준비·F2비활성. [구성·Claude병행감시지시](evidence/dynamic-dec-prep-20261201/PLAN.md)
 
 **12-01 08:18 Claude 야간 W1~W3 제출(07:45 인계 기한 넘김, 운영·SSH·F1/F2 0, 시작 승인 아님):** W1 [아침 체크리스트·블록 출처](evidence/morning-prep-20261201/CHECKLIST.md) — F2-1 `SHA=62c673df`(OPS 3-1 `d158e836…`; 44ab에는 RUNBOOK·OPS 3-1 없어 0바이트), F1 패키지 검사기 30/30. W2 [파일 판독기](evidence/night-observe-reader-20261201/README.md) 합성 20/20, Codex 회수본 판독 `OBSERVATIONS_FINISHED`·184스냅샷 고정값 이탈0(GO 아님, 원문 10시🔴·22시⚪ 유지). W3 [12월 기록 서식](evidence/dec-record-form-20261201/FORM.md) — 보유평가가·순입출금·12-01 00시 기초평가·월귀속 미확정. 후보 가지 `candidate/overnight-prep-20261201`.
