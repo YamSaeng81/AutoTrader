@@ -1,0 +1,412 @@
+{
+ "total": 30,
+ "passed": 30,
+ "ssh_calls": 0,
+ "network": 0,
+ "cases": [
+  {
+   "case": "P1 채택본",
+   "rc": 0,
+   "expect_rc": 0,
+   "need": null,
+   "verdict": "MATCHES_ADOPTED_PACKAGE",
+   "reasons": [],
+   "stderr": "",
+   "pass": true
+  },
+  {
+   "case": "P2 채택본+서버 stage.json",
+   "rc": 0,
+   "expect_rc": 0,
+   "need": null,
+   "verdict": "MATCHES_ADOPTED_PACKAGE",
+   "reasons": [],
+   "stderr": "",
+   "pass": true
+  },
+  {
+   "case": "P3 채택 경로 선언",
+   "rc": 0,
+   "expect_rc": 0,
+   "need": null,
+   "verdict": "MATCHES_ADOPTED_PACKAGE",
+   "reasons": [],
+   "stderr": "",
+   "pass": true
+  },
+  {
+   "case": "P4 절대 채택 경로 선언",
+   "rc": 0,
+   "expect_rc": 0,
+   "need": null,
+   "verdict": "MATCHES_ADOPTED_PACKAGE",
+   "reasons": [],
+   "stderr": "",
+   "pass": true
+  },
+  {
+   "case": "R1 F1 없음",
+   "rc": 1,
+   "expect_rc": 1,
+   "need": "파일 없음: F1-44ab.sh",
+   "verdict": "REJECT",
+   "reasons": [
+    "파일 없음: F1-44ab.sh"
+   ],
+   "stderr": "",
+   "pass": true
+  },
+  {
+   "case": "R2 pins 없음",
+   "rc": 1,
+   "expect_rc": 1,
+   "need": "파일 없음: pins.json",
+   "verdict": "REJECT",
+   "reasons": [
+    "파일 없음: pins.json"
+   ],
+   "stderr": "",
+   "pass": true
+  },
+  {
+   "case": "R3 F2 빈 파일",
+   "rc": 1,
+   "expect_rc": 1,
+   "need": "빈 파일: F2-unchanged.sh",
+   "verdict": "REJECT",
+   "reasons": [
+    "빈 파일: F2-unchanged.sh",
+    "pins.json files.F2-unchanged.sh 가 실제 파일 해시와 다름"
+   ],
+   "stderr": "",
+   "pass": true
+  },
+  {
+   "case": "R4 F1 CRLF",
+   "rc": 1,
+   "expect_rc": 1,
+   "need": "CR(CRLF) 있음: F1-44ab.sh",
+   "verdict": "REJECT",
+   "reasons": [
+    "CR(CRLF) 있음: F1-44ab.sh",
+    "알려진 다른 F1: f1-record-safe(CRLF 실패본)",
+    "해시 불일치: F1-44ab.sh 629e83ff7e7f6490… ≠ 채택 6c71e2a77591f174…",
+    "pins.json files.F1-44ab.sh 가 실제 파일 해시와 다름"
+   ],
+   "stderr": "",
+   "pass": true
+  },
+  {
+   "case": "R5 f1-record-safe 실패본",
+   "rc": 1,
+   "expect_rc": 1,
+   "need": "알려진 다른 F1: f1-record-safe(CRLF 실패본)",
+   "verdict": "REJECT",
+   "reasons": [
+    "CR(CRLF) 있음: F1-44ab.sh",
+    "알려진 다른 F1: f1-record-safe(CRLF 실패본)",
+    "해시 불일치: F1-44ab.sh 629e83ff7e7f6490… ≠ 채택 6c71e2a77591f174…",
+    "CR(CRLF) 있음: F2-unchanged.sh",
+    "알려진 다른 F2: f1-record-safe F2(CRLF)",
+    "해시 불일치: F2-unchanged.sh 8d4b95fcddd76284… ≠ 채택 6df86890ce9b438b…",
+    "pins.json files.F1-44ab.sh 가 실제 파일 해시와 다름",
+    "pins.json files.F2-unchanged.sh 가 실제 파일 해시와 다름"
+   ],
+   "stderr": "",
+   "pass": true
+  },
+  {
+   "case": "R6 Claude 초안 F1",
+   "rc": 1,
+   "expect_rc": 1,
+   "need": "알려진 다른 F1: f1-source-44ab73de",
+   "verdict": "REJECT",
+   "reasons": [
+    "알려진 다른 F1: f1-source-44ab73de-20261130(Claude 초안, 기록 4줄 미보완)",
+    "해시 불일치: F1-44ab.sh 86727b5adaad0ac6… ≠ 채택 6c71e2a77591f174…",
+    "pins.json files.F1-44ab.sh 가 실제 파일 해시와 다름"
+   ],
+   "stderr": "",
+   "pass": true
+  },
+  {
+   "case": "R7 옛 d81b F1",
+   "rc": 1,
+   "expect_rc": 1,
+   "need": "옛 핀 남음",
+   "verdict": "REJECT",
+   "reasons": [
+    "알려진 다른 F1: postdeploy-next-20261128 F1-d81b(옛 운영 핀)",
+    "해시 불일치: F1-44ab.sh 57679ff73ea47df3… ≠ 채택 6c71e2a77591f174…",
+    "F1-44ab.sh 에 고정값 없음: IMGF1=sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "F1-44ab.sh 에 고정값 없음: BEF1='2026-11-30T07:36:42.351407794Z 0'",
+    "F1-44ab.sh 에 고정값 없음: FEF1=sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    "F1-44ab.sh 에 고정값 없음: DEPF1=363b708aa42ec55608c1ea7d5a8040e0e006d37fc79733bd1dc2406f8b086270",
+    "F1-44ab.sh 에 고정값 없음: D(\"50000\")",
+    "F1-44ab.sh 에 고정값 없음: D(\"9954.18210375\")",
+    "F1-44ab.sh 에 고정값 없음: D(\"0.0025\")",
+    "F1-44ab.sh 에 고정값 없음: \"2026-10-30T04:16:58Z\"",
+    "F1-44ab.sh 에 고정값 없음: [(\"LIVE\", 203), (\"LIVE\", 215), (\"DYNAMIC\", 94)]",
+    "F1-44ab.sh 에 옛 핀 남음: d81b",
+    "pins.json files.F1-44ab.sh 가 실제 파일 해시와 다름"
+   ],
+   "stderr": "",
+   "pass": true
+  },
+  {
+   "case": "R8 F1 1바이트 변조(한도 D(\"50000\")→D(\"50001\"))",
+   "rc": 1,
+   "expect_rc": 1,
+   "need": "F1-44ab.sh 에 고정값 없음: D(\"50000\")",
+   "verdict": "REJECT",
+   "reasons": [
+    "해시 불일치: F1-44ab.sh ba79b5c3864730aa… ≠ 채택 6c71e2a77591f174…",
+    "F1-44ab.sh 에 고정값 없음: D(\"50000\")",
+    "pins.json files.F1-44ab.sh 가 실제 파일 해시와 다름"
+   ],
+   "stderr": "",
+   "pass": true
+  },
+  {
+   "case": "R9 F1 BOM",
+   "rc": 1,
+   "expect_rc": 1,
+   "need": "BOM 있음: F1-44ab.sh",
+   "verdict": "REJECT",
+   "reasons": [
+    "BOM 있음: F1-44ab.sh",
+    "해시 불일치: F1-44ab.sh e9806322d5c7f51d… ≠ 채택 6c71e2a77591f174…",
+    "pins.json files.F1-44ab.sh 가 실제 파일 해시와 다름"
+   ],
+   "stderr": "",
+   "pass": true
+  },
+  {
+   "case": "R10 F1 절반 잘림",
+   "rc": 1,
+   "expect_rc": 1,
+   "need": "해시 불일치: F1-44ab.sh",
+   "verdict": "REJECT",
+   "reasons": [
+    "마지막 LF 없음(잘림 가능): F1-44ab.sh",
+    "해시 불일치: F1-44ab.sh e24198465c8cdd09… ≠ 채택 6c71e2a77591f174…",
+    "F1-44ab.sh 에 고정값 없음: D(\"50000\")",
+    "F1-44ab.sh 에 고정값 없음: D(\"9954.18210375\")",
+    "F1-44ab.sh 에 고정값 없음: D(\"0.0025\")",
+    "F1-44ab.sh 에 고정값 없음: \"2026-10-30T04:16:58Z\"",
+    "F1-44ab.sh 에 고정값 없음: [(\"LIVE\", 203), (\"LIVE\", 215), (\"DYNAMIC\", 94)]",
+    "pins.json files.F1-44ab.sh 가 실제 파일 해시와 다름"
+   ],
+   "stderr": "",
+   "pass": true
+  },
+  {
+   "case": "R11 F-variables 옛 기록 경로",
+   "rc": 1,
+   "expect_rc": 1,
+   "need": "F-variables-44ab.sh 에 고정값 없음: M=~/start-sid203-44ab;",
+   "verdict": "REJECT",
+   "reasons": [
+    "해시 불일치: F-variables-44ab.sh f6d347a9b9647dc4… ≠ 채택 c30df7ab7a4b67d1…",
+    "F-variables-44ab.sh 에 고정값 없음: M=~/start-sid203-44ab;",
+    "F-variables-44ab.sh 에 옛 핀 남음: ~/start-sid203;",
+    "pins.json files.F-variables-44ab.sh 가 실제 파일 해시와 다름"
+   ],
+   "stderr": "",
+   "pass": true
+  },
+  {
+   "case": "R12 pins record_dir 변경",
+   "rc": 1,
+   "expect_rc": 1,
+   "need": "pins.json record_dir = '~/start-sid203'",
+   "verdict": "REJECT",
+   "reasons": [
+    "해시 불일치: pins.json 0837450580a60708… ≠ 채택 15fbf975813657eb…",
+    "pins.json record_dir = '~/start-sid203' (기대 '~/start-sid203-44ab')"
+   ],
+   "stderr": "",
+   "pass": true
+  },
+  {
+   "case": "R13 pins 재시작 수 없음(0 으로 채우지 않음)",
+   "rc": 1,
+   "expect_rc": 1,
+   "need": "pins.json 에 backend_restart_count 없음",
+   "verdict": "REJECT",
+   "reasons": [
+    "해시 불일치: pins.json 2a1fdcd7d7d80b64… ≠ 채택 15fbf975813657eb…",
+    "pins.json 에 backend_restart_count 없음"
+   ],
+   "stderr": "",
+   "pass": true
+  },
+  {
+   "case": "R14 pins 재시작 수 문자열 \"0\"",
+   "rc": 1,
+   "expect_rc": 1,
+   "need": "pins.json backend_restart_count = '0'",
+   "verdict": "REJECT",
+   "reasons": [
+    "해시 불일치: pins.json afada7684e06a460… ≠ 채택 15fbf975813657eb…",
+    "pins.json backend_restart_count = '0' (기대 0)"
+   ],
+   "stderr": "",
+   "pass": true
+  },
+  {
+   "case": "R15 pins 회원 추가",
+   "rc": 1,
+   "expect_rc": 1,
+   "need": "trial_cost_cap.members",
+   "verdict": "REJECT",
+   "reasons": [
+    "해시 불일치: pins.json e89cd85c90de57ae… ≠ 채택 15fbf975813657eb…",
+    "pins.json trial_cost_cap.members = ['LIVE:203', 'LIVE:215', 'DYNAMIC:94', 'LIVE:216'] (기대 ['LIVE:203', 'LIVE:215', 'DYNAMIC:94'])"
+   ],
+   "stderr": "",
+   "pass": true
+  },
+  {
+   "case": "R16 pins files 해시 다름",
+   "rc": 1,
+   "expect_rc": 1,
+   "need": "pins.json files.F1-44ab.sh",
+   "verdict": "REJECT",
+   "reasons": [
+    "해시 불일치: pins.json 8ebe4b69a636b502… ≠ 채택 15fbf975813657eb…",
+    "pins.json files.F1-44ab.sh = '0000000000000000000000000000000000000000000000000000000000000000' (기대 6c71e2a77591f174…)",
+    "pins.json files.F1-44ab.sh 가 실제 파일 해시와 다름"
+   ],
+   "stderr": "",
+   "pass": true
+  },
+  {
+   "case": "R17 pins 실행 승인 true",
+   "rc": 1,
+   "expect_rc": 1,
+   "need": "pins.json execution_approved = True",
+   "verdict": "REJECT",
+   "reasons": [
+    "해시 불일치: pins.json 8e167ff62c1a2ccb… ≠ 채택 15fbf975813657eb…",
+    "pins.json execution_approved = True (기대 False)"
+   ],
+   "stderr": "",
+   "pass": true
+  },
+  {
+   "case": "R18 pins 깨진 JSON",
+   "rc": 1,
+   "expect_rc": 1,
+   "need": "pins.json 파싱 실패",
+   "verdict": "REJECT",
+   "reasons": [
+    "마지막 LF 없음(잘림 가능): pins.json",
+    "해시 불일치: pins.json dcfc605f66f2f808… ≠ 채택 15fbf975813657eb…",
+    "pins.json 파싱 실패: Unterminated string starting at: line 50 column 3 (char 1941)"
+   ],
+   "stderr": "",
+   "pass": true
+  },
+  {
+   "case": "R19 stage.json CRLF 실패 경로",
+   "rc": 1,
+   "expect_rc": 1,
+   "need": "stage.json path 가 채택 경로 아님",
+   "verdict": "REJECT",
+   "reasons": [
+    "stage.json path 가 채택 경로 아님: '/home/manicstr/work-batches/f1-203-44ab-recordsafe-20261130'"
+   ],
+   "stderr": "",
+   "pass": true
+  },
+  {
+   "case": "R20 stage.json 실행됨",
+   "rc": 1,
+   "expect_rc": 1,
+   "need": "stage.json bash_syntax/F1_executed",
+   "verdict": "REJECT",
+   "reasons": [
+    "stage.json bash_syntax/F1_executed/F2_executed 가 3/false/false 아님"
+   ],
+   "stderr": "",
+   "pass": true
+  },
+  {
+   "case": "R21 stage.json 상태 다름",
+   "rc": 1,
+   "expect_rc": 1,
+   "need": "stage.json status = 'FILES_STAGED'",
+   "verdict": "REJECT",
+   "reasons": [
+    "stage.json status = 'FILES_STAGED'"
+   ],
+   "stderr": "",
+   "pass": true
+  },
+  {
+   "case": "R22 선언 경로 CRLF 실패본",
+   "rc": 1,
+   "expect_rc": 1,
+   "need": "서버 경로가 채택 경로",
+   "verdict": "REJECT",
+   "reasons": [
+    "서버 경로가 채택 경로(~/work-batches/f1-203-44ab-recordsafe-20261130-lf1)가 아님: ~/work-batches/f1-203-44ab-recordsafe-20261130"
+   ],
+   "stderr": "",
+   "pass": true
+  },
+  {
+   "case": "R23 선언 경로 f1-record-safe",
+   "rc": 1,
+   "expect_rc": 1,
+   "need": "서버 경로가 채택 경로",
+   "verdict": "REJECT",
+   "reasons": [
+    "서버 경로가 채택 경로(~/work-batches/f1-203-44ab-recordsafe-20261130-lf1)가 아님: docs/evidence/review-claude-followup-20261130/f1-record-safe"
+   ],
+   "stderr": "",
+   "pass": true
+  },
+  {
+   "case": "R24 F2 UTF-8 아님",
+   "rc": 1,
+   "expect_rc": 1,
+   "need": "UTF-8 아님: F2-unchanged.sh",
+   "verdict": "REJECT",
+   "reasons": [
+    "UTF-8 아님: F2-unchanged.sh",
+    "해시 불일치: F2-unchanged.sh fa6a7e3601cf8cfa… ≠ 채택 6df86890ce9b438b…",
+    "pins.json files.F2-unchanged.sh 가 실제 파일 해시와 다름"
+   ],
+   "stderr": "",
+   "pass": true
+  },
+  {
+   "case": "R25 폴더 없음",
+   "rc": 1,
+   "expect_rc": 1,
+   "need": "패키지 폴더 없음",
+   "verdict": "REJECT",
+   "reasons": [
+    "패키지 폴더 없음: C:\\Users\\SANGJO~1\\AppData\\Local\\Temp\\f1pkg-50hwxvgz\\no-such-dir"
+   ],
+   "stderr": "",
+   "pass": true
+  },
+  {
+   "case": "R26 F2 마지막 LF 없음",
+   "rc": 1,
+   "expect_rc": 1,
+   "need": "마지막 LF 없음(잘림 가능): F2-unchanged.sh",
+   "verdict": "REJECT",
+   "reasons": [
+    "마지막 LF 없음(잘림 가능): F2-unchanged.sh",
+    "해시 불일치: F2-unchanged.sh df7628fa8dbcfe1b… ≠ 채택 6df86890ce9b438b…",
+    "pins.json files.F2-unchanged.sh 가 실제 파일 해시와 다름"
+   ],
+   "stderr": "",
+   "pass": true
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\morning-prep-20261201\test_check_f1_package.py", line 107, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\morning-prep-20261201\test_check_f1_package.py", line 84, in main
+    for tag, d, expect, need, declared in cases(work):
+                                          ~~~~~^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\morning-prep-20261201\test_check_f1_package.py", line 52, in cases
+    add('R8 F1 1바이트 변조(한도 D("50000")→D("50001"))', 1, 'F1-44ab.sh 에 고정값 없음: D("50000")',
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        prep=lambda d: wr(d, 'F1-44ab.sh', rd(d, 'F1-44ab.sh').replace(b'D("50000")', b'D("50001")', 1)))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\morning-prep-20261201\test_check_f1_package.py", line 35, in add
+    d = folder if folder is not None else mk(root, tag)
+                                          ~~^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\morning-prep-20261201\test_check_f1_package.py", line 15, in mk
+    d = os.path.join(root, tag); os.mkdir(d)
+                                 ~~~~~~~~^^^
+OSError: [WinError 123] 파일 이름, 디렉터리 이름 또는 볼륨 레이블 구문이 잘못되었습니다: 'C:\\Users\\SANGJO~1\\AppData\\Local\\Temp\\f1pkg-cwmbwu_y\\R8 F1 1바이트 변조(한도 D("50000")→D("50001"))'

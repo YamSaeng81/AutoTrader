@@ -1,0 +1,31 @@
+PASS P1 채택본
+PASS P2 채택본+서버 stage.json
+PASS P3 채택 경로 선언
+PASS P4 절대 채택 경로 선언
+PASS R1 F1 없음
+PASS R2 pins 없음
+PASS R3 F2 빈 파일
+PASS R4 F1 CRLF
+PASS R5 f1-record-safe 실패본
+PASS R6 Claude 초안 F1
+PASS R7 옛 d81b F1
+PASS R8 F1 1바이트 변조(한도 D("50000")→D("50001"))
+PASS R9 F1 BOM
+PASS R10 F1 절반 잘림
+PASS R11 F-variables 옛 기록 경로
+PASS R12 pins record_dir 변경
+PASS R13 pins 재시작 수 없음(0 으로 채우지 않음)
+PASS R14 pins 재시작 수 문자열 "0"
+PASS R15 pins 회원 추가
+PASS R16 pins files 해시 다름
+PASS R17 pins 실행 승인 true
+PASS R18 pins 깨진 JSON
+PASS R19 stage.json CRLF 실패 경로
+PASS R20 stage.json 실행됨
+PASS R21 stage.json 상태 다름
+PASS R22 선언 경로 CRLF 실패본
+PASS R23 선언 경로 f1-record-safe
+PASS R24 F2 UTF-8 아님
+PASS R25 폴더 없음
+PASS R26 F2 마지막 LF 없음
+30/30

@@ -1,0 +1,116 @@
+{
+ "commit": "62c673dfe7c50d49cd00f2268ce948fdfff0623a",
+ "runbook_blob": "aa0ddef0cf22a9f1b91775357168ea1087e45f90",
+ "runbook_sha256": "61aa7c2e5a0ed4070f352d9ef6549d7a8f781dd2fc72f5512a64064faa3003e7",
+ "ops_blob": "e8b37853bebf7dc05252b78905d2a423faab6c66",
+ "runbook_blocks": [
+  {
+   "i": 0,
+   "title": "**F 변수** — 🔴 12-01 새 셸마다 먼저 (#15 폴더 `MS` 는 읽기만)",
+   "sha256": "26d392695c47fecb2321e850b07418679c1326c2a7eec13c02002056f96f4c24",
+   "lines": 36
+  },
+  {
+   "i": 1,
+   "title": "**F1. 직전 점검 — 12-01 08:30 KST 부터 (읽기 전용 + 텔레그램 시험 1회)**",
+   "sha256": "8fc1290496ef233480d33d3b9f453a3a6abf1aaec8f968da609aba0f6bbaaad3",
+   "lines": 62
+  },
+  {
+   "i": 2,
+   "title": "- 운영자 확인 파일 — 경보 대조와 휴대폰 수신(이번 시험 메시지의 말풍선 시각)을 본 뒤에만, 빈칸을 직",
+   "sha256": "b105a4951ce71895b5c6f0c5c00d2943a8c6cb4b076897a494b5f8a464682b41",
+   "lines": 1
+  },
+  {
+   "i": 3,
+   "title": "**F2. 시작 1회 — 12-01 08:50 KST (F1 통과 · 확인 파일 작성 뒤)**",
+   "sha256": "6df86890ce9b438b90e578619c3d69c4dac9d1cea97e57d79d46a7c3a23b2ad2",
+   "lines": 18
+  },
+  {
+   "i": 4,
+   "title": "- 시작 확인(1분 뒤, 읽기 전용 — 기대와 다르면 몇 분 뒤 이 조회만 다시):",
+   "sha256": "2fc0a9cd0e4e0d7cbe5d826f89304169ac804f2a1b7477ef729444fb77afb5d3",
+   "lines": 5
+  },
+  {
+   "i": 5,
+   "title": "F2 시작 확인 출력이 `status` `RUNNING` · `203:RUNNING` 일 때만 한다. `CR",
+   "sha256": "8036c6ffce422e7926a6c81fced331fb8d92054e43a066bc713377842aafd39e",
+   "lines": 6
+  },
+  {
+   "i": 6,
+   "title": "**F3. 첫 일봉 판단 확인 — 12-01 09:15 KST (읽기 전용)**",
+   "sha256": "bb86fb397da00523f564a8f02a1960c98bb1ac03887629fe74372990929fa2bb",
+   "lines": 125
+  },
+  {
+   "i": 7,
+   "title": "- v1.42(보완 2): 장부 조회에 이어 같은 입력으로 **M1 정산 불일치 검사**(읽기 전용)를 돌린",
+   "sha256": "5d5b32ecd0383036852b7df20f3ec75822052956684207dc20bb1ae0ca387cf0",
+   "lines": 82
+  },
+  {
+   "i": 8,
+   "title": "**F5. 56일 종료 실행 (v1.28, 리뷰 2026-10-31 3번)** — 실제 종료 시각 확인 → ",
+   "sha256": "fa7469b973e8c1f5345d89a2259becf9ce86b51d88a64a9e1e2a026ef4c06a7d",
+   "lines": 2
+  },
+  {
+   "i": 9,
+   "title": "**F5-1. 실제 종료 시각 확인 — 종료 예정일 08:30 KST 무렵 (읽기 전용)**",
+   "sha256": "c9d8fbf367594facc71af4918db376c30f76cdf74761fff97345be9ae70f863e",
+   "lines": 3
+  },
+  {
+   "i": 10,
+   "title": "**F5-2. 정지 요청 1회 — `end_kst` 이후, 다음 09:00 KST 일봉 판단 전 (확인 파일",
+   "sha256": "d74e1f2f90e03af01b6f7774951bafbee312d85573137980ba8ab4a46e8e1e2a",
+   "lines": 11
+  },
+  {
+   "i": 11,
+   "title": "**F5-3. 청산·정산 완료 확인 — 정지 1~3분 뒤 (읽기 전용, 기대와 다르면 몇 분 뒤 이 조회만 ",
+   "sha256": "9de0f09db93740a0de2af331b8997ebb866e73e7ce95ffdf38722985712976c6",
+   "lines": 12
+  },
+  {
+   "i": 12,
+   "title": "분리(2026-11-12) 이후 커밋의 현재 계획에는 F3가 없어, 위 F5-3의 추출 줄은 0바이트를 만들",
+   "sha256": "6f76bf6b4c45b52d62f915f40533b618e024998e26af1c9b4300a2b0e4a2a635",
+   "lines": 24
+  },
+  {
+   "i": 13,
+   "title": "**F5-4. 최종 비용·순손익 보고 — F5-3 완료 확인 뒤 (읽기 전용)**",
+   "sha256": "3c72b27535791315f78ed2f66f82c70274043f37fa604d3dbf92902ae75ed430",
+   "lines": 2
+  },
+  {
+   "i": 14,
+   "title": "언제: F3-2 가 🔴 §6-2 중단 조건을 내거나, §6-2 의 다른 중단 조건(손실 한도·구현 불일치·해",
+   "sha256": "3c0ddddda6675ea556a3de5b111bd40b41d81dcd13c4a0c34d68ffdcb9c84c19",
+   "lines": 25
+  },
+  {
+   "i": 15,
+   "title": "  - ~~v1.42: 정지 뒤 늘 \"사람 판단 정지(§6-2)\"로 적었다 — 이미 정지돼 F6 요청이 없던",
+   "sha256": "5cba2c8fd093847f0992c0138e46fecd2f522629470e7b794ed997bb5124a25c",
+   "lines": 1
+  }
+ ],
+ "ops_3_1": {
+  "sha256": "d158e8361761616acd991e5c3dafa1d145a0b060a28bf36644d4ffeedf9e1607",
+  "lines": 19,
+  "first2": [
+   "(",
+   "set -euo pipefail"
+  ],
+  "last2": [
+   "SID_OK_STATUS=\"$TO\" REPO_DIR=~/crypto_trader/AutoTrader SQL_FILE=~/ops-scripts/daily_checks.sql DRY_RUN=1 ~/ops-scripts/daily_check.sh",
+   ")"
+  ]
+ }
+}
