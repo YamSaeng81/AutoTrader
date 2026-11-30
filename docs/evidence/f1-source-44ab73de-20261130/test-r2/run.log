@@ -1,0 +1,39 @@
+PASS P1 정상 대역 통과·한도 관문 출력
+PASS H1 HEAD 0e1d2a02 핀 불일치
+PASS H2 추적 파일 변경
+PASS I1 backend 옛 이미지 7afb(0368f867)
+PASS I2 배포 기록 final.json 바이트 변경
+PASS I3 배포 기록 없음
+PASS I4 backend 재기동(StartedAt 변경)
+PASS I5 backend 재시작 수 1
+PASS I6 frontend 옛 이미지
+PASS I7 Flyway 97
+PASS I8 Flyway 실패 행
+PASS C1 옛 회원(LIVE215·DYNAMIC94, 203 비회원)
+PASS C2 회원 무효
+PASS C3 추가 회원
+PASS C4 중복 회원
+PASS C5 비활성
+PASS C6 비회원 허용
+PASS C7 옛 epoch
+PASS C8 선행 원가 변경
+PASS C9 총한도 100000
+PASS C10 설정 문제
+PASS C11 미확정 행
+PASS C12 금액 모순(잔여≠한도−사용)
+PASS C13 금액 모순(사용≠선행+회원행)
+PASS C14 잔여 < 20050
+PASS C15 필드 없음(usage.unconfirmedRows)
+PASS C16 필드 없음(members)
+PASS C17 success false
+PASS C18 JSON 아님(HTML 오류)
+PASS C19 빈 응답(curl 실패)
+PASS C20 한도 초과 표시
+PASS C21 bool 대신 문자열
+PASS R1 기록 실패: cap-f1.json 이 폴더
+PASS R2 기록 실패: cap-f1.txt 가 폴더
+FAIL R3 기록 실패: flyway-f1.txt 가 폴더
+PASS D1 같은 날 실패 뒤 재시도 거절
+PASS S1 ssh 호출 0(정상 경로)
+static {'F1 원문에 ssh/scp 토큰 없음': True, 'F1 POST 는 텔레그램 시험 1건뿐': True, 'F1 에 시작 POST 없음': False}
+36/37
