@@ -1,0 +1,264 @@
+{
+ "total": 20,
+ "passed": 20,
+ "network": 0,
+ "ssh": 0,
+ "cases": [
+  {
+   "case": "O1 실측 회수본·기한 전",
+   "expect": "IN_PROGRESS",
+   "got": "IN_PROGRESS",
+   "rc": 0,
+   "checks": [
+    [
+     "manifest",
+     true
+    ]
+   ],
+   "input_unchanged": true,
+   "stderr": "",
+   "pass": true
+  },
+  {
+   "case": "O2 실측 회수본·기한 뒤",
+   "expect": "COMPLETION_UNCONFIRMED",
+   "got": "COMPLETION_UNCONFIRMED",
+   "rc": 0,
+   "checks": [
+    [
+     "22시 보고 미회수 표시",
+     true
+    ]
+   ],
+   "input_unchanged": true,
+   "stderr": "",
+   "pass": true
+  },
+  {
+   "case": "O3 합성 완료",
+   "expect": "OBSERVATIONS_FINISHED",
+   "got": "OBSERVATIONS_FINISHED",
+   "rc": 0,
+   "checks": [
+    [
+     "GO 아님",
+     true
+    ],
+    [
+     "원문 10시 🔴 유지",
+     true
+    ],
+    [
+     "원문 22시 ⚪ 유지",
+     true
+    ],
+    [
+     "연속 감시 아님",
+     true
+    ],
+    [
+     "PID 미사용",
+     true
+    ],
+    [
+     "스냅샷 5개",
+     true
+    ],
+    [
+     "다른 스냅샷 없음",
+     true
+    ]
+   ],
+   "input_unchanged": true,
+   "stderr": "",
+   "pass": true
+  },
+  {
+   "case": "O4 error 와 final 공존 → error 우선",
+   "expect": "STOPPED_WITH_ERROR",
+   "got": "STOPPED_WITH_ERROR",
+   "rc": 0,
+   "checks": [],
+   "input_unchanged": true,
+   "stderr": "",
+   "pass": true
+  },
+  {
+   "case": "O5 error 만(기한 전)",
+   "expect": "STOPPED_WITH_ERROR",
+   "got": "STOPPED_WITH_ERROR",
+   "rc": 0,
+   "checks": [],
+   "input_unchanged": true,
+   "stderr": "",
+   "pass": true
+  },
+  {
+   "case": "O6 .uncommitted + final → 미완료 우선",
+   "expect": "INCOMPLETE_FILES",
+   "got": "INCOMPLETE_FILES",
+   "rc": 0,
+   "checks": [],
+   "input_unchanged": true,
+   "stderr": "",
+   "pass": true
+  },
+  {
+   "case": "O7 manifest 해시 불일치(initial 변조)",
+   "expect": "INTEGRITY_FAILED",
+   "got": "INTEGRITY_FAILED",
+   "rc": 0,
+   "checks": [
+    [
+     "불일치 사유",
+     true
+    ]
+   ],
+   "input_unchanged": true,
+   "stderr": "",
+   "pass": true
+  },
+  {
+   "case": "O8 22시 보고 파일 변조",
+   "expect": "INTEGRITY_FAILED",
+   "got": "INTEGRITY_FAILED",
+   "rc": 0,
+   "checks": [],
+   "input_unchanged": true,
+   "stderr": "",
+   "pass": true
+  },
+  {
+   "case": "O9 출처 해시 다름",
+   "expect": "INTEGRITY_FAILED",
+   "got": "INTEGRITY_FAILED",
+   "rc": 0,
+   "checks": [],
+   "input_unchanged": true,
+   "stderr": "",
+   "pass": true
+  },
+  {
+   "case": "O10 샘플 손상",
+   "expect": "INTEGRITY_FAILED",
+   "got": "INTEGRITY_FAILED",
+   "rc": 0,
+   "checks": [
+    [
+     "손상 사유",
+     true
+    ]
+   ],
+   "input_unchanged": true,
+   "stderr": "",
+   "pass": true
+  },
+  {
+   "case": "O11 샘플 번호 누락·간격",
+   "expect": "OBSERVATIONS_FINISHED",
+   "got": "OBSERVATIONS_FINISHED",
+   "rc": 0,
+   "checks": [
+    [
+     "누락 2",
+     true
+    ],
+    [
+     "간격 1건(0001→0003, 900초)",
+     true
+    ]
+   ],
+   "input_unchanged": true,
+   "stderr": "",
+   "pass": true
+  },
+  {
+   "case": "O12 final INCOMPLETE",
+   "expect": "OBSERVATIONS_INCOMPLETE",
+   "got": "OBSERVATIONS_INCOMPLETE",
+   "rc": 0,
+   "checks": [],
+   "input_unchanged": true,
+   "stderr": "",
+   "pass": true
+  },
+  {
+   "case": "O13 final 없음·기한 전 → 진행 중",
+   "expect": "IN_PROGRESS",
+   "got": "IN_PROGRESS",
+   "rc": 0,
+   "checks": [],
+   "input_unchanged": true,
+   "stderr": "",
+   "pass": true
+  },
+  {
+   "case": "O14 final 없음·기한 뒤 → 완료 미확인",
+   "expect": "COMPLETION_UNCONFIRMED",
+   "got": "COMPLETION_UNCONFIRMED",
+   "rc": 0,
+   "checks": [],
+   "input_unchanged": true,
+   "stderr": "",
+   "pass": true
+  },
+  {
+   "case": "O15 관측 이상은 숨기지 않음",
+   "expect": "OBSERVATIONS_FINISHED",
+   "got": "OBSERVATIONS_FINISHED",
+   "rc": 0,
+   "checks": [
+    [
+     "다름 표시",
+     true
+    ],
+    [
+     "상단 집계",
+     true
+    ]
+   ],
+   "input_unchanged": true,
+   "stderr": "",
+   "pass": true
+  },
+  {
+   "case": "O16 final 완료인데 22시 보고 없음",
+   "expect": "INCOMPLETE_FILES",
+   "got": "INCOMPLETE_FILES",
+   "rc": 0,
+   "checks": [],
+   "input_unchanged": true,
+   "stderr": "",
+   "pass": true
+  },
+  {
+   "case": "O17 샘플 시각 역순 표시",
+   "expect": "OBSERVATIONS_FINISHED",
+   "got": "OBSERVATIONS_FINISHED",
+   "rc": 0,
+   "checks": [
+    [
+     "순서 위반",
+     true
+    ]
+   ],
+   "input_unchanged": true,
+   "stderr": "",
+   "pass": true
+  },
+  {
+   "case": "O18 결과 폴더 있음 → 멈춤",
+   "rc": 2,
+   "pass": true
+  },
+  {
+   "case": "O19 입력 폴더 없음",
+   "rc": 2,
+   "pass": true
+  },
+  {
+   "case": "O20 저장소의 실측 회수본 불변",
+   "pass": true
+  }
+ ]
+}

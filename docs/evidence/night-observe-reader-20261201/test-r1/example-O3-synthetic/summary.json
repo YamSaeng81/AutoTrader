@@ -1,0 +1,289 @@
+{
+ "job": "dec-observe-20261130-r1",
+ "read_at_utc": "2026-11-30T23:30:00+00:00",
+ "status": "OBSERVATIONS_FINISHED",
+ "status_means": "배치의 관측 단계가 끝났다는 뜻뿐이다. 거래 시작 GO·N03🟢가 아니다",
+ "not_a_trading_go": true,
+ "error": null,
+ "final": {
+  "status": "OBSERVATIONS_FINISHED",
+  "report": true,
+  "morning": true,
+  "samples": 3,
+  "at": "2026-11-30T22:55:06+00:00",
+  "trading_actions": 0,
+  "report_verdict": "REQUIRES_REVIEW"
+ },
+ "integrity": [],
+ "corrupt": [],
+ "incomplete": [],
+ "notes": [],
+ "unknown_files": [],
+ "manifest": {
+  "given": false
+ },
+ "observed_range": {
+  "first_snapshot_utc": "2026-11-30T07:38:33.673996+00:00",
+  "last_snapshot_utc": "2026-11-30T22:55:05+00:00",
+  "snapshots": 5,
+  "samples": 3,
+  "sample_numbers_missing": [],
+  "order_violations": [],
+  "gaps_over_450s": [],
+  "state_last_update_utc": "2026-11-30T22:55:06+00:00",
+  "continuous": false
+ },
+ "observations": [
+  {
+   "file": "initial.json",
+   "read": true,
+   "server_utc": "2026-11-30T07:38:33.673996+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T07:38:08.724024155Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0001.json",
+   "read": true,
+   "server_utc": "2026-11-30T07:43:40+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T07:38:08.724024155Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0002.json",
+   "read": true,
+   "server_utc": "2026-11-30T07:48:40+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T07:38:08.724024155Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "sample-0003.json",
+   "read": true,
+   "server_utc": "2026-11-30T07:53:40+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T07:38:08.724024155Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  },
+  {
+   "file": "morning.json",
+   "read": true,
+   "server_utc": "2026-11-30T22:55:05+00:00",
+   "backend": [
+    "sha256:7b936521a30cb23e379e904f29e9b331b5b09e3372dd187a0e76233c2ce8351d",
+    "2026-11-30T07:36:42.351407794Z",
+    0
+   ],
+   "frontend": [
+    "sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752",
+    0
+   ],
+   "health": "UP",
+   "health_checked": "2026-11-30T07:38:08.724024155Z",
+   "cap_bound": "9954.18210375",
+   "cap_remaining": "40045.81789625",
+   "cap_unconfirmed": 0,
+   "cap_exceeded": false,
+   "members": [
+    [
+     "LIVE",
+     203
+    ],
+    [
+     "LIVE",
+     215
+    ],
+    [
+     "DYNAMIC",
+     94
+    ]
+   ],
+   "db": {
+    "sid203_status": "CREATED",
+    "sid203_orders": 0,
+    "running": 0,
+    "active": 0,
+    "positions": 0,
+    "cleanup": 0
+   },
+   "differs_from_pins": []
+  }
+ ],
+ "reports_original": {
+  "20261130-1000": {
+   "tag": "20261130-1000",
+   "meta": true,
+   "folder": true,
+   "capture_verdict": "CAPTURED_NOT_ADJUDICATED",
+   "original_header": "[정기 점검] 🔴 이상 1건",
+   "original_red_or_white_lines": [
+    "[정기 점검] 🔴 이상 1건",
+    "🔴 미분류 ERROR 1건",
+    "66세션: 🔴 적재 뒤처짐 12회",
+    "2026-11-30 10:00:03 KST 보고 전송 성공 · 🔴 이상 1건"
+   ],
+   "last_send": "2026-11-30 10:00:03 KST 보고 전송 성공 · 🔴 이상 1건"
+  },
+  "20261130-2200": {
+   "tag": "20261130-2200",
+   "meta": true,
+   "folder": true,
+   "capture_verdict": "CAPTURED_NOT_ADJUDICATED",
+   "original_header": "[정기 점검] ⚪ 판정 불가 1건",
+   "original_red_or_white_lines": [
+    "⚪ 합성 원문 줄"
+   ],
+   "last_send": "2026-11-30 22:00:03 KST 보고 전송 성공 · ⚪"
+  }
+ },
+ "not_collected": [
+  "P0 시계",
+  "계좌 KRW/BTC",
+  "경보 네 갈래 판정",
+  "휴대폰 수신",
+  "N03 분류 판정"
+ ],
+ "pid_used_for_status": false,
+ "label": "합성"
+}
