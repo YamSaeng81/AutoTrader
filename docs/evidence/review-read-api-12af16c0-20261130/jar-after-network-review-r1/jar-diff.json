@@ -1,0 +1,26 @@
+{
+  "changed": [
+    "BOOT-INF/classes/com/cryptoautotrader/api/controller/DynamicSessionController.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/controller/TradingController$ManualAdjustmentRequest.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/controller/TradingController$QuarantineReleaseRequest.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/controller/TradingController.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/repository/OrderRepository.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/TrialCostCap$Config.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/TrialCostCap.class"
+  ],
+  "added": [
+    "BOOT-INF/classes/com/cryptoautotrader/api/controller/TrialCostCapController.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/dto/OrderView.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/dto/SessionOrderPageView$PageInfo.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/dto/SessionOrderPageView.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/dto/TrialCostCapView$Member.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/dto/TrialCostCapView$Usage.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/dto/TrialCostCapView.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/SessionOrderPages.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/TrialCostCap$MemberStatus.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/TrialCostCap$Snapshot.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/TrialCostCap$Usage.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/TrialCostCapReadService.class"
+  ],
+  "deleted": []
+}

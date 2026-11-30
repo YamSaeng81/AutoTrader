@@ -1,0 +1,7 @@
+{
+  "head": "1144e00f27b0ba3773dfa59460ebf9b181bcbc05",
+  "at": "2026-11-30T06:42:04.713327+00:00",
+  "regression_status": "ONE_BLOCKED_HEALTH_PROBE_FAILURE_RETAINED",
+  "production_public_api_http": 200,
+  "production_changes": 0
+}

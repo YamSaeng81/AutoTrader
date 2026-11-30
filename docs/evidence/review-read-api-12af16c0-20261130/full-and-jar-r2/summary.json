@@ -1,0 +1,39 @@
+{
+  "modules": {
+    "core-engine": {
+      "tests": 298,
+      "passed": 291,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 7
+    },
+    "exchange-adapter": {
+      "tests": 11,
+      "passed": 11,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "strategy-lib": {
+      "tests": 113,
+      "passed": 113,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "web-api": {
+      "tests": 1493,
+      "passed": 1384,
+      "failed": 1,
+      "errors": 0,
+      "skipped": 108
+    }
+  },
+  "failures": [
+    {
+      "class": "com.cryptoautotrader.api.support.sqltrace.SqlTraceSelfTest",
+      "test": "executionError",
+      "message": "java.lang.AssertionError: [NET-GUARD] \uc608\uc0c1\ud558\uc9c0 \uc54a\uc740 \uc678\ubd80 \uc5f0\uacb0 1\uac74(\ucc28\ub2e8\ub428, \uadc0\uc18d\uc740 \uadfc\uc0ac): [resolve api.upbit.com [scheduler-6] ExchangeHealthMonitor.checkHealth:99]"
+    }
+  ]
+}

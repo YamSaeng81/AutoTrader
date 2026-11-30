@@ -1,0 +1,22 @@
+[
+  {
+    "name": "scheduler \ud504\ub85c\ud544 \u2014 \uc815\ub9ac \uc791\uc5c5\uc774 \ub300\uae30 \ud589\uc744 \uac00\uc838\uac04\ub2e4",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-11-30T02:05:30",
+    "hostname": "DESKTOP-SF1KUQ5",
+    "time": "42.142"
+  },
+  {
+    "name": "com.cryptoautotrader.api.support.sqltrace.SqlTraceSelfTest",
+    "tests": "3",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-11-30T02:05:23",
+    "hostname": "DESKTOP-SF1KUQ5",
+    "time": "0.618"
+  }
+]

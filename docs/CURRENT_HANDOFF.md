@@ -1,5 +1,7 @@
 # 현재 인계
 
+**11-30 16:27 실제 반영·인수:** 고정44ab73de(backend제품12af16c0), backend7b936521·frontend710131b5 반영·재시작0. 인증 GET 5경로200·실제 브라우저 LIVE215/DYNAMIC94 및390px 화면 확인. 누적9,954.18210375/50,000원·REAL실행0. 전체회귀의 외부 상태 점검 차단1실패는 유지하며 성공으로 세지 않음. [반영 근거](evidence/review-read-api-12af16c0-20261130/DEPLOY_RESULT.md)
+
 **11-30 FE통합 검토/회귀 후속:** 44ab73de 개발수용·근거21/21·실제대표사진2장확인·운영반영0. backend첫전체회귀rc1(1,913건/실패1/skip115),BTC 양성대조의미등록둘째회차키충돌구조재현·시험전용532d321a로직접4/4.최초실패원문보존,제품변경0.532d 새full-and-jar-r2 진행·성공때jar1회. [판정·회수방법](evidence/review-frontend-44ab73de-20261130/README.md)
 
 **11-30 Claude FE 읽기 API 통합(완료·검토 대기):** 가지 `candidate/fe-readapi-12af16c0`(원격 보존, 사본 D:/tmp/fe-readapi-12af16c0) 코드 `44ab73de` = 12af16c0 + FE03 3커밋 + 주문 DTO 표시·DYNAMIC 주문 탭·누적 한도 표시. 운영·배포0, backend 재시험 안 함. 다음 결정은 총괄: Codex 전체 회귀/jar 결과와 함께 후보 검토, 실제 GET 계약(숫자 직렬화·실제 회원) 대조. [근거](evidence/frontend-readapi-12af16c0-20261130/README.md)

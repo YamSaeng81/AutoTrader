@@ -1,0 +1,78 @@
+[
+  {
+    "path": "readapi-deploy-20261130-r1/before.json",
+    "sha256": "d7f876d04859b02ccdc71a78902bf220c7938df3a12c660459b90c183347c230"
+  },
+  {
+    "path": "readapi-deploy-20261130-r1/final.json",
+    "sha256": "363b708aa42ec55608c1ea7d5a8040e0e006d37fc79733bd1dc2406f8b086270"
+  },
+  {
+    "path": "readapi-deploy-20261130-r1/cap.json",
+    "sha256": "2894e2e0eafb5a137c0e695d20e1c8b6f3682abe9f28d7c7b9f74e2c97aaea93"
+  },
+  {
+    "path": "readapi-deploy-20261130-r1/restart-intent.json",
+    "sha256": "30e3bd94de2fa26e57880370e69a5ed9ac3b8020ee3030bd9b049b04df5b4f28"
+  },
+  {
+    "path": "readapi-frontend-20261130-r1/before.json",
+    "sha256": "3225ed04cc7534864aa8b7df01fc841177d41946050ef3463ada317dc192515d"
+  },
+  {
+    "path": "readapi-frontend-20261130-r1/api-contract.json",
+    "sha256": "736e79b23ccff060db562ef82f15940d2e0d37dd7bedfc3779a794a1fad89541"
+  },
+  {
+    "path": "readapi-frontend-20261130-r1/build-exit.json",
+    "sha256": "d9fba501b9337ddcac68e906141820017d8ade74be1301e17ccda28a2bfcc987"
+  },
+  {
+    "path": "readapi-frontend-20261130-r1/error.json",
+    "sha256": "4e32a388e9054e9148ee60e9b3c0605b603cfb9ca736ed6b08649885e1ac0f6b"
+  },
+  {
+    "path": "readapi-frontend-20261130-r1/build.log",
+    "sha256": "ebb4dd472fba330f16d5e7854085515daf936e19742fbd82cb2a344fe5d10554"
+  },
+  {
+    "path": "readapi-frontend-20261130-r2/before.json",
+    "sha256": "3225ed04cc7534864aa8b7df01fc841177d41946050ef3463ada317dc192515d"
+  },
+  {
+    "path": "readapi-frontend-20261130-r2/api-contract.json",
+    "sha256": "736e79b23ccff060db562ef82f15940d2e0d37dd7bedfc3779a794a1fad89541"
+  },
+  {
+    "path": "readapi-frontend-20261130-r2/build-exit.json",
+    "sha256": "b3f00d6ad39227d47abde133365c241184c372f30d38befd801d353535c08de0"
+  },
+  {
+    "path": "readapi-frontend-20261130-r2/build-context-correction.json",
+    "sha256": "b27cde6050fbf32b738a8c587ca0d24bd414194078da9449d20a661bcfb76a10"
+  },
+  {
+    "path": "readapi-frontend-20261130-r2/final.json",
+    "sha256": "a0d80d6e03a22a67f62315a692f382f2d0a9b8d90629ce7c374123ecf422abf8"
+  },
+  {
+    "path": "readapi-frontend-20261130-r2/acceptance.json",
+    "sha256": "afa6810ceb5c25deb863d86440a13b7d8f8d750620be0234d3cc6161368347ec"
+  },
+  {
+    "path": "readapi-frontend-20261130-r2/cap-response.json",
+    "sha256": "87e934b64cd951cbce38163f0bd16b24e955466dda41fa7a14684df25f25e98e"
+  },
+  {
+    "path": "readapi-frontend-20261130-r2/dynamic-response.json",
+    "sha256": "d9a4326d3e8de273e0cb39530c3e40262214458db431f04580cc83156adf71e9"
+  },
+  {
+    "path": "readapi-frontend-20261130-r2/live-response.json",
+    "sha256": "1b2f07f96575222bced92911cc5e27b7e9cf9bd0624d14710dc8213e34296090"
+  },
+  {
+    "path": "readapi-frontend-20261130-r2/build.log",
+    "sha256": "c633703ab7acd5f90c5b4bbde3c552371569f20a89bc2316d7c69305bd31ee51"
+  }
+]

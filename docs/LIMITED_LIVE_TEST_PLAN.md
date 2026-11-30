@@ -1,5 +1,7 @@
 # 12월 제한 실거래 시험 — 현재 계획
 
+**11-30 16:27 실제 반영·인수:** 고정44ab73de(backend제품12af16c0), backend7b936521·frontend710131b5 반영·재시작0. 인증 GET 5경로200·실제 브라우저 LIVE215/DYNAMIC94 및390px 화면 확인. 누적9,954.18210375/50,000원·REAL실행0. 전체회귀의 외부 상태 점검 차단1실패는 유지하며 성공으로 세지 않음. [반영 근거](evidence/review-read-api-12af16c0-20261130/DEPLOY_RESULT.md)
+
 **11-30 통합 검토 후속:** frontend44ab73de 개발수용/근거21항목일치.읽기API12af 첫회귀1실패(BTC양성대조빈결과)로jar중단,제품불변의시험키보완532d321a+충돌재현4/4 후새전체r2 진행.운영반영/새실매매0.기존운영7afb/누적시험5만원유지. [검토·최종검증](evidence/review-frontend-44ab73de-20261130/README.md)
 
 **11-30 아침:** DYNAMIC94는11-29 23:25 기한에BUY0/SELL0·COMPLETE/gatePASS/현금잔량일치로종료.07:55회수배치완료·08:08원가9,954.18210375원/5만원·미확정0·REAL실행0.전날22시N03은계획재기동전로그미확보로⚪(정상아님).읽기API12af16c0 개발검토수용·LF전체회귀진행/성공때jar1회,frontend913f와DTO/주문/한도연결은후속후보.운영반영/새매매0.12월203시작전비회원REJECT/epoch정합필요. [현재 결과와 다음 작업](evidence/review-read-api-12af16c0-20261130/README.md)

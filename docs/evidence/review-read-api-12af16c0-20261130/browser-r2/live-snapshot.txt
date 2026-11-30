@@ -1,0 +1,115 @@
+### Page
+- Page URL: http://127.0.0.1:18300/trading/215
+- Console: 0 errors, 1 warnings
+### Snapshot
+```yaml
+- generic [active] [ref=f1e1]:
+  - generic [ref=f1e2]:
+    - generic [ref=f1e3]:
+      - generic [ref=f1e4]: Crypto Trader
+      - link "대시보드" [ref=f1e11] [cursor=pointer]:
+        - /url: /
+      - navigation "주 메뉴" [ref=f1e18]:
+        - button "백테스트 · 모의투자" [ref=f1e20]
+        - generic [ref=f1e26]:
+          - button "실전매매" [expanded] [ref=f1e27]
+          - generic [ref=f1e33]:
+            - link "실전 매매" [ref=f1e34] [cursor=pointer]:
+              - /url: /trading
+            - link "동적 멀티코인" [ref=f1e38] [cursor=pointer]:
+              - /url: /trading/dynamic
+            - link "실전매매 이력" [ref=f1e43] [cursor=pointer]:
+              - /url: /trading/history
+            - link "계좌 현황" [ref=f1e49] [cursor=pointer]:
+              - /url: /account
+            - link "리스크 설정" [ref=f1e54] [cursor=pointer]:
+              - /url: /trading/risk
+        - button "전략관리" [ref=f1e59]
+        - button "분석" [ref=f1e65]
+        - button "설정" [ref=f1e71]
+      - generic [ref=f1e78]:
+        - generic [ref=f1e79]: v0.3.0
+        - button "라이트 모드" [ref=f1e80]
+        - button "로그아웃" [ref=f1e87]
+        - button "사이드바 접기" [ref=f1e91]
+    - main [ref=f1e94]:
+      - generic [ref=f1e95]:
+        - link "← 실전 매매 목록" [ref=f1e96] [cursor=pointer]:
+          - /url: /trading
+        - generic [ref=f1e100]:
+          - generic [ref=f1e101]:
+            - 'heading "LIVE #215" [level=1] [ref=f1e102]'
+            - generic [ref=f1e103]: REAL 실자금
+            - generic [ref=f1e104]: 정지
+          - generic [ref=f1e105]:
+            - generic [ref=f1e106]:
+              - term [ref=f1e107]: 전략
+              - definition [ref=f1e108]: COMPOSITE_MOMENTUM_ICHIMOKU_V2
+            - generic [ref=f1e109]:
+              - term [ref=f1e110]: 코인
+              - definition [ref=f1e111]: BTC (고정)
+            - generic [ref=f1e112]:
+              - term [ref=f1e113]: 주기
+              - definition [ref=f1e114]: H1
+            - generic [ref=f1e115]:
+              - term [ref=f1e116]: 시작
+              - definition [ref=f1e117]:
+                - time [ref=f1e118]: 2026-11-29 18:21:24 KST
+            - generic [ref=f1e119]:
+              - term [ref=f1e120]: 갱신
+              - definition [ref=f1e121]:
+                - generic "화면이 마지막으로 성공 응답을 받은 시각(브라우저 기준)" [ref=f1e122]: 16:27:21 KST 수신
+        - generic [ref=f1e123]:
+          - generic [ref=f1e124]:
+            - generic [ref=f1e125]:
+              - generic [ref=f1e126]: 세션 장부 자산
+              - 'generic "원값: 10000" [ref=f1e128]': 10,000원
+              - generic [ref=f1e129]:
+                - text: 초기
+                - 'generic "원값: 10000" [ref=f1e130]': 10,000원
+                - text: · 장부 기준 0%
+            - generic [ref=f1e131]:
+              - generic [ref=f1e132]: 세션 가용 KRW
+              - 'generic "원값: 10000" [ref=f1e134]': 10,000원
+            - generic [ref=f1e135]:
+              - generic [ref=f1e136]: 저장 실현손익(합)
+              - 'generic "원값: 0" [ref=f1e138]': 0원
+              - generic [ref=f1e139]: 포지션 0건
+            - generic [ref=f1e140]:
+              - generic [ref=f1e141]: 현재 보유(OPEN/CLOSING)
+              - generic [ref=f1e142]: 보유 없음
+          - button "값 정의 보기" [ref=f1e143]
+        - tablist "세션 상세 구분" [ref=f1e144]:
+          - tab "요약" [selected] [ref=f1e145]
+          - tab "포지션·주문0" [ref=f1e146]
+          - tab "판단 기록" [ref=f1e147]
+          - tab "설정·위험" [ref=f1e148]
+        - tabpanel [ref=f1e149]:
+          - region "최근 판단" [ref=f1e150]:
+            - generic [ref=f1e151]:
+              - heading "최근 판단" [level=2] [ref=f1e152]
+              - generic [ref=f1e153]: 신호 ≠ 주문 승인 ≠ 체결
+            - paragraph [ref=f1e155]: "11-29 19:00 KST · SELL · 차단: 청산할 포지션 없음 · STRONG_SELL score=0.65 [MACD:SELL(100) SUPERTREND:SELL(50) GRID:HOLD(0)]"
+          - region "가격 차트" [ref=f1e156]:
+            - generic [ref=f1e157]:
+              - heading "가격 차트" [level=2] [ref=f1e158]
+              - generic [ref=f1e159]: GET /chart · 60초 갱신
+            - generic [ref=f1e161]:
+              - paragraph [ref=f1e162]: 종가 선 · ▲매수 ▼매도 체결(앱 체결 확인 시각 기준, 가장 가까운 캔들에 표시)
+              - application [ref=f1e166]:
+                - generic [ref=f1e176]:
+                  - generic [ref=f1e177]: 11-29 19:00
+                  - generic [ref=f1e180]:
+                    - generic [ref=f1e181]: 79,512,998
+                    - generic [ref=f1e183]: 79,512,999
+                    - generic [ref=f1e185]: 79,513,000
+                    - generic [ref=f1e187]: 79,513,001
+                    - generic [ref=f1e189]: 79,513,002
+          - region "최근 주문" [ref=f1e191]:
+            - generic [ref=f1e192]:
+              - heading "최근 주문" [level=2] [ref=f1e193]
+              - generic [ref=f1e194]: 최근 5건 / 전체 주문 행 0건 · 행 ≠ 체결
+            - paragraph [ref=f1e196]: 정상 응답 — 주문 0건.
+  - alert [ref=f1e98]
+  - generic [aria-hidden] [ref=f1e197]: 79,512,998
+```

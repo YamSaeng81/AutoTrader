@@ -1,0 +1,9 @@
+### Ran Playwright code
+```js
+await (async page => { await page.getByRole('heading', {name:'LIVE #215', exact:true}).waitFor({timeout:20000}); })(page);
+```
+### Page
+- Page URL: http://127.0.0.1:18300/trading/215
+- Console: 0 errors, 1 warnings
+### Events
+- New console entries: .playwright-cli\console-2026-11-30T07-27-21-508Z.log#L1-L4

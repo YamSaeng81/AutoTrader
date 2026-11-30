@@ -1,0 +1,13 @@
+{
+  "status": "BUILT_WITH_DOCUMENTED_TEST_ISOLATION_FAILURE",
+  "head": "1144e00f27b0ba3773dfa59460ebf9b181bcbc05",
+  "product_head": "12af16c0ed2542515e6d2fa4404edebe4656aae4",
+  "jar_path": "D:\\tmp\\readapi-lf-12af16c0\\web-api\\build\\libs\\web-api-0.1.0.jar",
+  "jar_sha256": "6abcadf16b1b231320ccdbfa28f0f797b67f9f7777e74267d4b0f24d4782d734",
+  "jarm": "23651fe663273ddb87cf5cca3f79bc1c60af312ffd3fcf93e00756a27b1e102a",
+  "jarn": 917,
+  "old_jarn": 905,
+  "changed": 7,
+  "added": 12,
+  "deleted": 0
+}

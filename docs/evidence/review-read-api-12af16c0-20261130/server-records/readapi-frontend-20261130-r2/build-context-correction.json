@@ -1,0 +1,1 @@
+{"source_unchanged": true, "dockerignore_added": "playwright.*.config.ts", "reason": "Exclude test configs consistently with excluded e2e imports"}
