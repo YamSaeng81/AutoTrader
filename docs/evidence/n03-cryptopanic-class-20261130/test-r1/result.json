@@ -1,0 +1,110 @@
+{
+ "passed": 13,
+ "total": 13,
+ "cases": [
+  {
+   "case": "원문 CryptoPanic null(로그 접두 포함)",
+   "pass": true,
+   "orig": "news=0 other=1 src=",
+   "cand": "news=1 other=0 src=CryptoPanicSource 1",
+   "expect_orig": "news=0 other=1",
+   "expect_cand": "news=1 other=0 src=CryptoPanicSource 1"
+  },
+  {
+   "case": "원문 CryptoPanic null(보고 원문 줄)",
+   "pass": true,
+   "orig": "news=0 other=1 src=",
+   "cand": "news=1 other=0 src=CryptoPanicSource 1",
+   "expect_orig": "news=0 other=1",
+   "expect_cand": "news=1 other=0 src=CryptoPanicSource 1"
+  },
+  {
+   "case": "기존 3종 + CryptoPanic",
+   "pass": true,
+   "orig": "news=3 other=1 src=CoinGeckoTrendingSource 1, coindesk_rss 1, tokenpost_rss 1",
+   "cand": "news=4 other=0 src=CoinGeckoTrendingSource 1, CryptoPanicSource 1, coindesk_rss 1, tokenpost_rss 1",
+   "expect_orig": "news=3 other=1",
+   "expect_cand": "news=4 other=0 src=CoinGeckoTrendingSource 1, CryptoPanicSource 1, coindesk_rss 1, tokenpost_rss 1"
+  },
+  {
+   "case": "기존 3종만(불변)",
+   "pass": true,
+   "orig": "news=3 other=0 src=CoinGeckoTrendingSource 1, coindesk_rss 1, tokenpost_rss 1",
+   "cand": "news=3 other=0 src=CoinGeckoTrendingSource 1, coindesk_rss 1, tokenpost_rss 1",
+   "expect_orig": "news=3 other=0",
+   "expect_cand": "news=3 other=0 src=CoinGeckoTrendingSource 1, coindesk_rss 1, tokenpost_rss 1"
+  },
+  {
+   "case": "CryptoPanic Connection reset",
+   "pass": true,
+   "orig": "news=0 other=1 src=",
+   "cand": "news=0 other=1 src=",
+   "expect_orig": "news=0 other=1",
+   "expect_cand": "news=0 other=1"
+  },
+  {
+   "case": "CryptoPanic null 뒤 덧붙임",
+   "pass": true,
+   "orig": "news=0 other=1 src=",
+   "cand": "news=0 other=1 src=",
+   "expect_orig": "news=0 other=1",
+   "expect_cand": "news=0 other=1"
+  },
+  {
+   "case": "XCryptoPanicSource 로거",
+   "pass": true,
+   "orig": "news=0 other=1 src=",
+   "cand": "news=0 other=1 src=",
+   "expect_orig": "news=0 other=1",
+   "expect_cand": "news=0 other=1"
+  },
+  {
+   "case": "매매 로거가 같은 문구",
+   "pass": true,
+   "orig": "news=0 other=1 src=",
+   "cand": "news=0 other=1 src=",
+   "expect_orig": "news=0 other=1",
+   "expect_cand": "news=0 other=1"
+  },
+  {
+   "case": "CryptoPanic 다른 문구(저장 실패)",
+   "pass": true,
+   "orig": "news=0 other=1 src=",
+   "cand": "news=0 other=1 src=",
+   "expect_orig": "news=0 other=1",
+   "expect_cand": "news=0 other=1"
+  },
+  {
+   "case": "CryptoPanic sourceId 붙은 형식",
+   "pass": true,
+   "orig": "news=0 other=1 src=",
+   "cand": "news=0 other=1 src=",
+   "expect_orig": "news=0 other=1",
+   "expect_cand": "news=0 other=1"
+  },
+  {
+   "case": "DB 오류 문구 안의 CryptoPanicSource",
+   "pass": true,
+   "orig": "news=0 other=1 src=",
+   "cand": "news=0 other=1 src=",
+   "expect_orig": "news=0 other=1",
+   "expect_cand": "news=0 other=1"
+  },
+  {
+   "case": "UNKNOWN 주문 오류",
+   "pass": true,
+   "orig": "news=0 other=1 src=",
+   "cand": "news=0 other=1 src=",
+   "expect_orig": "news=0 other=1",
+   "expect_cand": "news=0 other=1"
+  },
+  {
+   "case": "CryptoPanic WARN HTTP(ERROR 아님)",
+   "pass": true,
+   "orig": "news=0 other=0 src=",
+   "cand": "news=0 other=0 src=",
+   "expect_orig": "news=0 other=0",
+   "expect_cand": "news=0 other=0"
+  }
+ ]
+}

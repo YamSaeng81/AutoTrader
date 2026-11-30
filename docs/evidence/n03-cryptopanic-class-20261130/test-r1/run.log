@@ -1,0 +1,14 @@
+PASS 원문 CryptoPanic null(로그 접두 포함)
+PASS 원문 CryptoPanic null(보고 원문 줄)
+PASS 기존 3종 + CryptoPanic
+PASS 기존 3종만(불변)
+PASS CryptoPanic Connection reset
+PASS CryptoPanic null 뒤 덧붙임
+PASS XCryptoPanicSource 로거
+PASS 매매 로거가 같은 문구
+PASS CryptoPanic 다른 문구(저장 실패)
+PASS CryptoPanic sourceId 붙은 형식
+PASS DB 오류 문구 안의 CryptoPanicSource
+PASS UNKNOWN 주문 오류
+PASS CryptoPanic WARN HTTP(ERROR 아님)
+13/13
