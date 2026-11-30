@@ -5,6 +5,7 @@ import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.util.AopTestUtils;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -67,8 +68,15 @@ class TelegramTestIsolationTest {
         }
     }
 
+    /**
+     * 🔴 {@code @DirtiesContext} (2026-11-30, 시험만) — scheduler 프로필은 {@code @Scheduled} 를 켠다. 이 컨텍스트가 캐시에 남으면
+     * 클래스가 끝난 뒤에도 예약 작업이 돈다: 첫 {@code ExchangeHealthMonitor.checkHealth}(초기 10초)가 실제 api.upbit.com 을 찾다가
+     * 네트워크 감시에 막히고, 그때 돌던 다른 클래스(전체 회귀 r2/r3 의 SqlTraceSelfTest)에 귀속됐다. 이 클래스는 알림 설정만 보므로
+     * 끝나면 컨텍스트를 닫는다(SchedulerProfileCleanupTest 와 같은 정책). 감시·단언·운영 스케줄러는 그대로다.
+     */
     @Nested
     @ActiveProfiles("scheduler")
+    @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
     class SchedulerProfile extends IntegrationTestBase {
         @Autowired TelegramNotificationService telegram;
 
