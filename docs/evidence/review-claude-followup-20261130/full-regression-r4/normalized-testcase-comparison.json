@@ -1,0 +1,13 @@
+{
+  "removed": [
+    [
+      [
+        "com.cryptoautotrader.api.support.sqltrace.SqlTraceSelfTest",
+        "executionError"
+      ],
+      1
+    ]
+  ],
+  "added": [],
+  "normalization": "object identity hex only"
+}

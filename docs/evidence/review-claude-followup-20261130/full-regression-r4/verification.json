@@ -1,0 +1,13 @@
+{
+  "totals": {
+    "tests": 1914,
+    "passed": 1799,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 115
+  },
+  "raw_entries": 312,
+  "mismatches": 0,
+  "guard_installed": true,
+  "blocked_external": 0
+}

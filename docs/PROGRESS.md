@@ -1,5 +1,7 @@
 # 최근 작업 이력
 
+**11-30 17:56 최종 회귀 통과:** Telegram컨텍스트수명보완69290abe 전체1,914=성공1,799/skip115·실패/오류0·NET-GUARD설치/외부차단0,제품차이0·재빌드/재기동0. F1은기록안전LF보충원문서버준비완료·미실행. Docker제외수용/뉴스분류설치보류. [최종결과](evidence/review-claude-followup-20261130/RESULT.md)
+
 **11-30 17:45 Claude 후속 검토:** 제출61항목체크섬일치. F1기록실패4곳보완·직접12/12·운영가정5/5일치·LF원문서버구문3/3, F1/F2미실행. Docker제외/시험수명보완개발수용·N03분류설치보류. Telegram컨텍스트보완69290abe의최종회귀17:36진행중·jar/재기동없음. [판정·채택F1출처](evidence/review-claude-followup-20261130/REVIEW.md)
 
 **11-30 Claude 12월 준비 보완(완료·검토 대기, 운영0):** §0 F1 새 출처 초안(44ab73de·backend7b936521/StartedAt07:36:42Z·frontend710131b5·V96 핀+누적한도 GET 관문, 대역경계38/38, 기존 tee비교 기록공백 재현·미수정 보고) [근거](evidence/f1-source-44ab73de-20261130/README.md) · §2 `.dockerignore` 후보`abe18b64`(실제 context97→96·로컬빌드rc0) [근거](evidence/fe-dockerignore-44ab73de-20261130/README.md) · §1 원인=`TelegramTestIsolationTest$SchedulerProfile` 캐시 컨텍스트의 실제 health 점검(2클래스 재현→`@DirtiesContext` 후보`7f138a2b` 차단0, 전체회귀/jar 미실행) [근거](evidence/sched-isolation-44ab73de-20261130/README.md) · §3 CryptoPanic null 정확형식 분류 후보`225f2b75`(파일입력13/13, 미설치·12-01 전 설치 시 F1 INSX 멈춤) [근거](evidence/n03-cryptopanic-class-20261130/README.md)

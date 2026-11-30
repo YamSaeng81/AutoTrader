@@ -1,5 +1,7 @@
 # 현재 인계
 
+**11-30 17:56 최종 회귀 통과:** Telegram컨텍스트수명보완69290abe 전체1,914=성공1,799/skip115·실패/오류0·NET-GUARD설치/외부차단0,제품차이0·재빌드/재기동0. F1은기록안전LF보충원문서버준비완료·미실행. Docker제외수용/뉴스분류설치보류. [최종결과](evidence/review-claude-followup-20261130/RESULT.md)
+
 **11-30 17:45 Claude 후속 검토:** 제출61항목체크섬일치. F1기록실패4곳보완·직접12/12·운영가정5/5일치·LF원문서버구문3/3, F1/F2미실행. Docker제외/시험수명보완개발수용·N03분류설치보류. Telegram컨텍스트보완69290abe의최종회귀17:36진행중·jar/재기동없음. [판정·채택F1출처](evidence/review-claude-followup-20261130/REVIEW.md)
 
 **11-30 Claude 12월 준비 보완(완료·검토 대기):** 원격 가지 `candidate/frontend-dockerignore-44ab73de`=abe18b64, `candidate/scheduler-isolation-44ab73de`=7f138a2b(fixture 2커밋+보완), `candidate/n03-cryptopanic-null-c669ccd`=225f2b75. F1 초안은 실행 승인 아님·final_S 미확정; 당일 Codex 확인 필요: 서버 final.json 해시·EGS/LIVE1/sc 현재값·16:36 뒤 재기동 여부. 서버/주문/cron 0. [F1](evidence/f1-source-44ab73de-20261130/README.md) · [Docker](evidence/fe-dockerignore-44ab73de-20261130/README.md) · [격리](evidence/sched-isolation-44ab73de-20261130/README.md) · [N03](evidence/n03-cryptopanic-class-20261130/README.md)
