@@ -1,0 +1,1011 @@
+diff --git a/web-api/src/main/java/com/cryptoautotrader/api/controller/PaperTradingController.java b/web-api/src/main/java/com/cryptoautotrader/api/controller/PaperTradingController.java
+index ef6a38d7..fea1dd40 100644
+--- a/web-api/src/main/java/com/cryptoautotrader/api/controller/PaperTradingController.java
++++ b/web-api/src/main/java/com/cryptoautotrader/api/controller/PaperTradingController.java
+@@ -9,15 +9,16 @@ import com.cryptoautotrader.api.entity.MarketDataCacheEntity;
+ import com.cryptoautotrader.api.entity.paper.PaperOrderEntity;
+ import com.cryptoautotrader.api.entity.paper.PaperPositionEntity;
+ import com.cryptoautotrader.api.entity.paper.VirtualBalanceEntity;
++import com.cryptoautotrader.api.exception.SessionNotFoundException;
+ import com.cryptoautotrader.api.repository.paper.PaperPositionRepository;
+ import com.cryptoautotrader.api.service.PaperTradingService;
++import com.cryptoautotrader.api.service.SessionDeletionGuard;
+ import jakarta.validation.Valid;
+ import lombok.RequiredArgsConstructor;
+ import org.springframework.data.domain.Page;
+ import org.springframework.data.domain.PageRequest;
+ import org.springframework.http.HttpStatus;
+ import org.springframework.web.bind.annotation.*;
+-import org.springframework.web.server.ResponseStatusException;
+ 
+ import java.math.BigDecimal;
+ import java.math.RoundingMode;
+@@ -386,27 +387,45 @@ public class PaperTradingController {
+     /**
+      * 모의투자 세션 이력 단건 삭제
+      * DELETE /api/v1/paper-trading/history/{id}
+-     * - RUNNING 상태: 400 Bad Request
+-     * - 존재하지 않는 ID: 404 Not Found
++     * - 보존 범위(522~587)·STOPPED 아님·청산 대기·잔여 포지션/주문: 409 Conflict (전역 처리기, IllegalStateException)
++     * - 숫자가 아니거나 1 미만인 ID: 400 Bad Request (전역 처리기, IllegalArgumentException)
++     * - 존재하지 않는 ID: 404 Not Found (전역 처리기, SessionNotFoundException)
+      * - 성공: 204 No Content
++     *
++     * <p>삭제 보호 HTTP 계약(review-delete-guard-20261201 §1). 종전에는 서비스 예외를 ResponseStatusException 으로 감쌌는데
++     * 전역 처리기에 그 타입 처리가 없어 모든 거절이 500 으로 응답됐다. 이 경로만 전역 처리기의 기존 타입으로 보낸다.
++     * 경로 변수를 문자열로 받는 것은 형 변환 실패(MethodArgumentTypeMismatchException)가 500 이 되지 않게 하기 위해서다.</p>
+      */
+     @DeleteMapping("/history/{id}")
+     @ResponseStatus(HttpStatus.NO_CONTENT)
+-    public void deleteSession(@PathVariable Long id) {
++    public void deleteSession(@PathVariable("id") String rawId) {
++        long id = parseSessionId(rawId);
+         try {
+             paperTradingService.deleteSession(id);
+-        } catch (IllegalArgumentException e) {
+-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage());
+-        } catch (IllegalStateException e) {
+-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
++        } catch (SessionDeletionGuard.PaperSessionNotFoundException e) {
++            throw new SessionNotFoundException(id);
++        }
++    }
++
++    private static long parseSessionId(String rawId) {
++        long id;
++        try {
++            id = Long.parseLong(rawId);
++        } catch (NumberFormatException e) {
++            throw new IllegalArgumentException("세션 ID 는 1 이상의 정수여야 합니다.");
++        }
++        if (id < 1) {
++            throw new IllegalArgumentException("세션 ID 는 1 이상의 정수여야 합니다.");
+         }
++        return id;
+     }
+ 
+     /**
+      * 모의투자 세션 이력 다건 삭제
+      * DELETE /api/v1/paper-trading/history/bulk
+      * Body: { "ids": [1, 2, 3] }
+-     * - RUNNING 세션은 건너뜀
++     * - 전부 아니면 전무: 보존 범위·STOPPED 아님·청산 대기·잔여가 하나라도 있으면 전체 409, 한 건도 지우지 않음
++     * - NULL·빈 목록·원소 NULL·없는 ID: 400, 한 건도 지우지 않음. 중복 ID 는 한 번으로 본다
+      * - 성공: 204 No Content
+      */
+     @DeleteMapping("/history/bulk")
+diff --git a/web-api/src/main/java/com/cryptoautotrader/api/repository/LiveTradingSessionRepository.java b/web-api/src/main/java/com/cryptoautotrader/api/repository/LiveTradingSessionRepository.java
+index 40e10c4f..238dce02 100644
+--- a/web-api/src/main/java/com/cryptoautotrader/api/repository/LiveTradingSessionRepository.java
++++ b/web-api/src/main/java/com/cryptoautotrader/api/repository/LiveTradingSessionRepository.java
+@@ -71,4 +71,14 @@ public interface LiveTradingSessionRepository extends JpaRepository<LiveTradingS
+             nativeQuery = true)
+     Optional<String> lockAndReadStatus(
+             @org.springframework.data.repository.query.Param("id") Long id);
++
++    /**
++     * 잠금 없이 상태만 읽는다 (삭제 보호 2026-12-01) — 시작 전 DELETED 조기 거절용. 엔티티를 관리하지 않으므로
++     * 잠근 뒤 처음 엔티티를 읽는 시작 경로의 순서({@code startSession} 주석)를 바꾸지 않는다. 판정은 잠근 뒤 다시 한다.
++     */
++    @org.springframework.data.jpa.repository.Query(
++            value = "SELECT status FROM live_trading_session WHERE id = :id",
++            nativeQuery = true)
++    Optional<String> readStatus(
++            @org.springframework.data.repository.query.Param("id") Long id);
+ }
+diff --git a/web-api/src/main/java/com/cryptoautotrader/api/service/DbResetService.java b/web-api/src/main/java/com/cryptoautotrader/api/service/DbResetService.java
+index 6d9d4367..c210115c 100644
+--- a/web-api/src/main/java/com/cryptoautotrader/api/service/DbResetService.java
++++ b/web-api/src/main/java/com/cryptoautotrader/api/service/DbResetService.java
+@@ -103,7 +103,7 @@ public class DbResetService {
+     /** 비활성 초기화 범주 — 비밀번호·표 상태와 무관하게 DELETE 전에 거절한다 (삭제 보호 2026-12-01). */
+     public static final java.util.Set<String> DISABLED_TARGETS = java.util.Set.of("LIVE_TRADING", "PAPER_TRADING");
+ 
+-    /** 초기화 범주 비활성 거절. 상태 충돌(409)이 아니라 금지(403)로 응답한다. */
++    /** 초기화 범주 비활성 거절. IllegalStateException 이므로 전역 처리기가 상태 충돌(409 CONFLICT)로 응답한다. */
+     public static class ResetDisabledException extends IllegalStateException {
+         public ResetDisabledException(String message) {
+             super(message);
+@@ -113,9 +113,9 @@ public class DbResetService {
+     /**
+      * 모의투자 데이터 초기화 — <b>비활성</b> (삭제 보호 2026-12-01).
+      *
+-     * <p>보존 대상 모의 522~587 을 포함해 모의 기록 전부를 지우는 경로라 쓰지 않는다. 종전 문장 중
+-     * {@code paper_trading.trade_log}·{@code strategy_log} 는 고정 스키마에 없는 표였고, 그 문장만 고쳐 기능을 되살리지 않는다.
+-     * 개별 정리는 보호가 걸린 모의 이력 삭제를 쓴다.</p>
++     * <p>보존 대상 모의 522~587 을 포함해 모의 기록 전부를 지우는 경로라 쓰지 않는다. 종전 DELETE 문(고정 스키마에 없는
++     * {@code paper_trading.trade_log}·{@code strategy_log} 문장 포함)은 이 메서드에서 모두 제거됐고 과거 Git(44ab73de)에만 남아 있다.
++     * 없는 표 문장을 고쳐 기능을 되살리지 않는다. 개별 정리는 보호가 걸린 모의 이력 삭제를 쓴다.</p>
+      */
+     public Map<String, Integer> resetPaperTrading() {
+         throw new ResetDisabledException("모의투자 초기화는 비활성입니다 — 보존 대상(522~587 등) 모의 기록을 일괄 삭제하지 않습니다.");
+diff --git a/web-api/src/main/java/com/cryptoautotrader/api/service/DynamicTradingService.java b/web-api/src/main/java/com/cryptoautotrader/api/service/DynamicTradingService.java
+index 82a89334..c4b6703e 100644
+--- a/web-api/src/main/java/com/cryptoautotrader/api/service/DynamicTradingService.java
++++ b/web-api/src/main/java/com/cryptoautotrader/api/service/DynamicTradingService.java
+@@ -632,6 +632,7 @@ public class DynamicTradingService {
+         capitalReservationService.lockAccountBeforeSession("DYNAMIC 세션 시작 #" + sessionId);
+         dynamicSessionRepo.lockAndReadStatus(sessionId);
+         entityManager.refresh(session);
++        requireNotDeleted(session.getStatus(), sessionId);   // 삭제와 엇갈린 경우 — 잠근 뒤 다시 본 상태로 거절
+         if ("RUNNING".equals(session.getStatus())) {
+             throw new IllegalStateException("이미 실행 중입니다: id=" + sessionId);
+         }
+@@ -647,11 +648,19 @@ public class DynamicTradingService {
+     @Transactional
+     public DynamicSessionEntity startSession(Long sessionId) {
+         DynamicSessionEntity session = getOrThrow(sessionId);
++        // 🔴 삭제 보호(2026-12-01, review-delete-guard §2): DELETED(보존 이력)는 다시 시작하지 않는다 — 계좌 동기화·잠금·
++        //    배정 검사·상태 변경 전에 거절한다. 삭제와 엇갈린 경우는 세션 행 잠금 뒤 다시 본다(실자금은 requireAllocation 안,
++        //    모의는 아래). 삭제도 같은 행을 먼저 잠그므로 둘은 직렬화된다. 잠금 순서는 실자금 계좌 → 세션(종전), 모의 세션 행만.
++        requireNotDeleted(session.getStatus(), sessionId);
+         if ("RUNNING".equals(session.getStatus())) {
+             throw new IllegalStateException("이미 실행 중입니다: id=" + sessionId);
+         }
+         if (!session.isPaper()) {
+             requireAllocation(session);
++        } else {
++            dynamicSessionRepo.lockAndReadStatus(sessionId);
++            entityManager.refresh(session);
++            requireNotDeleted(session.getStatus(), sessionId);
+         }
+         session.setStatus("RUNNING");
+         session.setStartedAt(Instant.now());
+@@ -664,6 +673,13 @@ public class DynamicTradingService {
+         return session;
+     }
+ 
++    /** DELETED(삭제된 보존 이력) 세션 시작 거절. 상태를 바꾸지 않는다. */
++    private static void requireNotDeleted(String status, Long sessionId) {
++        if ("DELETED".equals(status)) {
++            throw new IllegalStateException("삭제된 세션(DELETED, 보존 이력)은 다시 시작할 수 없습니다: id=" + sessionId);
++        }
++    }
++
+     // ── 세션 정지 ──────────────────────────────────────────────────
+ 
+     @Transactional
+diff --git a/web-api/src/main/java/com/cryptoautotrader/api/service/LiveTradingService.java b/web-api/src/main/java/com/cryptoautotrader/api/service/LiveTradingService.java
+index 90b78fda..301d8f6b 100644
+--- a/web-api/src/main/java/com/cryptoautotrader/api/service/LiveTradingService.java
++++ b/web-api/src/main/java/com/cryptoautotrader/api/service/LiveTradingService.java
+@@ -510,11 +510,15 @@ public class LiveTradingService {
+         // 🔴 잠금 순서 계좌 → 세션 (2026-10-14). 스냅숏은 잠금 밖에서 갱신하고, 세션은 **잠근 뒤에** 처음 읽는다 —
+         //    잠그기 전에 읽은 엔티티를 저장하면 그 사이 늦은 체결 반영(주문 → 포지션 → 세션)이 바꾼 행과 버전이 엇갈려
+         //    시작이 낙관적 잠금 실패로 끝난다. 잠근 뒤 읽으면 커밋까지 아무도 그 행을 바꾸지 못한다.
++        // 🔴 삭제 보호(2026-12-01, review-delete-guard §2): DELETED(보존 이력)는 다시 시작하지 않는다. 거래소 동기화·계좌 잠금·
++        //    배정 검사·상태 변경 전에 잠금 없는 상태 읽기로 먼저 거절하고(엔티티는 아직 읽지 않는다), 삭제와 엇갈린 경우는
++        //    아래 세션 행 잠금 뒤 다시 본다. 삭제도 같은 행을 잠그므로 둘은 직렬화된다. 잠금 순서(계좌 → 세션)는 그대로다.
++        requireNotDeleted(sessionRepository.readStatus(sessionId).orElse(null), sessionId);
+         if (portfolioSyncService != null) {
+             portfolioSyncService.syncBalance();
+         }
+         capitalReservationService.lockAccountBeforeSession("LIVE 세션 시작 #" + sessionId);
+-        sessionRepository.lockAndReadStatus(sessionId);
++        requireNotDeleted(sessionRepository.lockAndReadStatus(sessionId).orElse(null), sessionId);
+         LiveTradingSessionEntity session = getSessionOrThrow(sessionId);
+ 
+         if ("RUNNING".equals(session.getStatus())) {
+@@ -532,6 +536,13 @@ public class LiveTradingService {
+         return startLocked(sessionId, session);
+     }
+ 
++    /** DELETED(삭제된 보존 이력) 세션 시작 거절 — 409. 상태를 바꾸지 않는다. NULL(행 없음)은 기존 404 경로가 처리한다. */
++    private static void requireNotDeleted(String status, Long sessionId) {
++        if ("DELETED".equals(status)) {
++            throw new SessionStateException("삭제된 세션(DELETED, 보존 이력)은 다시 시작할 수 없습니다: id=" + sessionId);
++        }
++    }
++
+     /**
+      * 거래소 복구 뒤 자동 재시작 (2026-10-19) — <b>거래소 DOWN 으로 비상 정지된 그대로인</b> 세션만 다시 켠다.
+      *
+diff --git a/web-api/src/main/java/com/cryptoautotrader/api/service/SessionDeletionGuard.java b/web-api/src/main/java/com/cryptoautotrader/api/service/SessionDeletionGuard.java
+index 843344dc..174ec6fd 100644
+--- a/web-api/src/main/java/com/cryptoautotrader/api/service/SessionDeletionGuard.java
++++ b/web-api/src/main/java/com/cryptoautotrader/api/service/SessionDeletionGuard.java
+@@ -82,6 +82,16 @@ public class SessionDeletionGuard {
+         }
+     }
+ 
++    /**
++     * 잠그려던 모의 세션 행이 없음. 다건 삭제에서는 입력 오류(400)로 응답하고(전역 IllegalArgumentException),
++     * 단건 삭제 컨트롤러는 이 타입만 404 로 바꾼다.
++     */
++    public static class PaperSessionNotFoundException extends IllegalArgumentException {
++        public PaperSessionNotFoundException(Long id) {
++            super("세션을 찾을 수 없습니다: id=" + id);
++        }
++    }
++
+     /** 모의 세션 번호가 보존 범위(522~587)인지. */
+     public static boolean isProtectedPaper(Long id) {
+         return id != null && id >= PROTECTED_PAPER_MIN && id <= PROTECTED_PAPER_MAX;
+@@ -97,13 +107,14 @@ public class SessionDeletionGuard {
+ 
+     /**
+      * 모의(paper_trading) 세션 행을 잠그고 삭제 가능 판정. 잠근 행의 상태를 돌려받아 판정하므로
+-     * 동시 시작·정산과 엇갈리지 않는다. 없는 ID 는 IllegalArgumentException.
++     * 동시 시작·정산과 엇갈리지 않는다. 없는 ID 는 {@link PaperSessionNotFoundException}(IllegalArgumentException).
++     * 잠금은 ID 오름차순으로 건다 — 서로 반대 순서로 같은 세션들을 지우는 두 요청이 교착하지 않게 한다.
+      */
+     public void lockAndRequireDeletablePaper(List<Long> ids) {
+-        for (Long id : ids) {
++        for (Long id : ids.stream().sorted().toList()) {
+             List<String> st = jdbc.queryForList("SELECT status FROM paper_trading.virtual_balance WHERE id = ? FOR UPDATE", String.class, id);
+             if (st.isEmpty()) {
+-                throw new IllegalArgumentException("세션을 찾을 수 없습니다: id=" + id);
++                throw new PaperSessionNotFoundException(id);
+             }
+             String status = st.get(0);
+             if (!"STOPPED".equals(status)) {
+diff --git a/web-api/src/test/java/com/cryptoautotrader/api/service/DeleteGuardFollowupTest.java b/web-api/src/test/java/com/cryptoautotrader/api/service/DeleteGuardFollowupTest.java
+new file mode 100644
+index 00000000..e574f600
+--- /dev/null
++++ b/web-api/src/test/java/com/cryptoautotrader/api/service/DeleteGuardFollowupTest.java
+@@ -0,0 +1,304 @@
++package com.cryptoautotrader.api.service;
++
++import com.cryptoautotrader.api.exception.SessionStateException;
++import com.cryptoautotrader.api.repository.DynamicSessionRepository;
++import com.cryptoautotrader.api.repository.LiveTradingSessionRepository;
++import com.cryptoautotrader.api.support.IntegrationTestBase;
++import com.cryptoautotrader.exchange.upbit.UpbitOrderClient;
++import com.cryptoautotrader.exchange.upbit.UpbitWebSocketClient;
++import org.junit.jupiter.api.AfterEach;
++import org.junit.jupiter.api.BeforeEach;
++import org.junit.jupiter.api.DisplayName;
++import org.junit.jupiter.api.Test;
++import org.junit.jupiter.params.ParameterizedTest;
++import org.junit.jupiter.params.provider.ValueSource;
++import org.springframework.beans.factory.annotation.Autowired;
++import org.springframework.boot.test.mock.mockito.MockBean;
++import org.springframework.boot.test.mock.mockito.SpyBean;
++import org.springframework.jdbc.core.JdbcTemplate;
++import org.springframework.test.web.servlet.MvcResult;
++import org.springframework.transaction.PlatformTransactionManager;
++import org.springframework.transaction.support.TransactionTemplate;
++
++import java.util.concurrent.CompletableFuture;
++import java.util.concurrent.CountDownLatch;
++import java.util.concurrent.TimeUnit;
++import java.util.function.Supplier;
++
++import static org.assertj.core.api.Assertions.assertThat;
++import static org.assertj.core.api.Assertions.assertThatThrownBy;
++import static org.mockito.ArgumentMatchers.any;
++import static org.mockito.ArgumentMatchers.anyString;
++import static org.mockito.Mockito.clearInvocations;
++import static org.mockito.Mockito.never;
++import static org.mockito.Mockito.verify;
++import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
++import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
++import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
++import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
++
++/**
++ * 삭제 보호 후속(review-delete-guard-20261201 "Claude 다음 작업" §1·§2) — 실제 서비스·컨트롤러 경로, H2.
++ *
++ * <ul>
++ *   <li>모의 단건 삭제 HTTP 계약: 보호·상태 충돌 409, 잘못된 입력 400, 없는 ID 404, 정상 204. 오류 원문·스택 비노출, 거절 전후 행 불변.</li>
++ *   <li>LIVE·DYNAMIC DELETED 세션 시작 거절 — 계좌 동기화·계좌 잠금·배정 검사·상태 변경 전. 직접 API 우회 포함.</li>
++ *   <li>시작·삭제 경합: 삭제가 세션 행을 잠근 채 DELETED 로 바꾸는 중이면 시작은 기다렸다가 거절한다.</li>
++ *   <li>기존 시작 동작 대조: STOPPED·CREATED 모의 LIVE(일반 전략)·DYNAMIC 은 그대로 시작된다(제한시험 DAILY_SMA20 최초 시작 규칙은 기존 시험).</li>
++ * </ul>
++ * 시험 행은 이 클래스가 넣고 지운다(LIVE·DYNAMIC 9200~9299, 모의 521~588·9600~9699).
++ */
++class DeleteGuardFollowupTest extends IntegrationTestBase {
++
++    @Autowired private JdbcTemplate jdbc;
++    @Autowired private LiveTradingService liveTradingService;
++    @Autowired private DynamicTradingService dynamicTradingService;
++    @Autowired private LiveTradingSessionRepository liveRepo;
++    @Autowired private DynamicSessionRepository dynRepo;
++    @Autowired private PlatformTransactionManager txManager;
++    @MockBean private UpbitOrderClient upbitOrderClient;
++    @MockBean private UpbitWebSocketClient upbitWebSocketClient;
++    @MockBean private PortfolioSyncService portfolioSyncService;
++    @SpyBean private CapitalReservationService capitalReservationService;
++
++    private static final String SESSIONS = "9200 AND 9299";
++    private static final String PAPER = "(id BETWEEN 521 AND 588 OR id BETWEEN 9600 AND 9699)";
++
++    @BeforeEach
++    @AfterEach
++    void wipe() {
++        jdbc.update("DELETE FROM \"order\" WHERE session_id BETWEEN " + SESSIONS);
++        jdbc.update("DELETE FROM position WHERE session_id BETWEEN " + SESSIONS);
++        jdbc.update("DELETE FROM live_trading_session WHERE id BETWEEN " + SESSIONS);
++        jdbc.update("DELETE FROM dynamic_session WHERE id BETWEEN " + SESSIONS);
++        jdbc.update("DELETE FROM paper_trading.\"order\" WHERE session_id IN (SELECT id FROM paper_trading.virtual_balance WHERE " + PAPER + ")");
++        jdbc.update("DELETE FROM paper_trading.position WHERE session_id IN (SELECT id FROM paper_trading.virtual_balance WHERE " + PAPER + ")");
++        jdbc.update("DELETE FROM paper_trading.virtual_balance WHERE " + PAPER);
++        clearInvocations(portfolioSyncService, capitalReservationService, upbitOrderClient);
++    }
++
++    private void live(long id, String type, String status) {
++        jdbc.update("INSERT INTO live_trading_session(id,strategy_type,coin_pair,timeframe,initial_capital,available_krw,total_asset_krw,status,session_type)"
++                + " VALUES (?,'COMPOSITE_BREAKOUT','KRW-DOGE','H1',20000,20000,20000,?,?)", id, status, type);
++    }
++
++    private void dyn(long id, String mode, String status) {
++        jdbc.update("INSERT INTO dynamic_session(id,strategy_type,timeframe,initial_capital,available_krw,total_asset_krw,status,trading_mode)"
++                + " VALUES (?,'COMPOSITE_MOMENTUM_ICHIMOKU_V2','H1',10000,10000,10000,?,?)", id, status, mode);
++    }
++
++    private void paper(long id, String status) {
++        jdbc.update("INSERT INTO paper_trading.virtual_balance(id,total_krw,available_krw,status) VALUES (?,10000,10000,?)", id, status);
++    }
++
++    private String snapshot() {
++        return String.join("\n",
++                jdbc.queryForList("SELECT id,status,session_type,started_at,stopped_at,version FROM live_trading_session ORDER BY id").toString(),
++                jdbc.queryForList("SELECT id,status,trading_mode,started_at,stopped_at,version FROM dynamic_session ORDER BY id").toString(),
++                jdbc.queryForList("SELECT id,state,session_kind,session_id FROM \"order\" ORDER BY id").toString(),
++                jdbc.queryForList("SELECT id,status,session_kind,session_id FROM position ORDER BY id").toString(),
++                jdbc.queryForList("SELECT * FROM paper_trading.virtual_balance ORDER BY id").toString(),
++                jdbc.queryForList("SELECT * FROM paper_trading.position ORDER BY id").toString(),
++                jdbc.queryForList("SELECT * FROM paper_trading.\"order\" ORDER BY id").toString());
++    }
++
++    /** 시작 거절이 계좌 동기화(거래소 읽기)·계좌 잠금·배정 검사 전에 일어났는지, 주문 호출이 없는지. */
++    private void noSyncLockAllocationOrTrade() {
++        verify(portfolioSyncService, never()).syncBalance();
++        verify(capitalReservationService, never()).lockAccountBeforeSession(anyString());
++        verify(capitalReservationService, never()).checkSessionAllocation(any(), any(), any(), any());
++        verify(upbitOrderClient, never()).createOrder(any(), any(), any(), any(), any());
++        verify(upbitOrderClient, never()).createOrder(any(), any(), any(), any(), any(), any());
++        verify(upbitOrderClient, never()).cancelOrder(any());
++    }
++
++    /** 오류 본문에 예외 이름·스택이 새로 드러나지 않는다. */
++    private void noInternals(MvcResult r) throws Exception {
++        String body = r.getResponse().getContentAsString();
++        assertThat(body).doesNotContain("Exception").doesNotContain("\tat ").doesNotContain("\"trace\"");
++    }
++
++    // ── 1. 모의 단건 삭제 HTTP 계약 ─────────────────────────────────
++
++    @Test
++    @DisplayName("모의 단건 HTTP — 보존 522·587, RUNNING, 청산 대기, OPEN 포지션, PENDING 주문은 409(CONFLICT) + 행 불변")
++    void paperSingleConflict409() throws Exception {
++        paper(522, "STOPPED");
++        paper(587, "STOPPED");
++        paper(9601, "RUNNING");
++        paper(9602, "STOPPED");
++        jdbc.update("INSERT INTO paper_trading.position(coin_pair,side,entry_price,avg_price,size,session_id,status) VALUES ('KRW-BTC','BUY',1,1,1,9602,'CLOSING')");
++        paper(9603, "STOPPED");
++        jdbc.update("INSERT INTO paper_trading.position(coin_pair,side,entry_price,avg_price,size,session_id,status) VALUES ('KRW-BTC','BUY',1,1,1,9603,'OPEN')");
++        paper(9604, "STOPPED");
++        jdbc.update("INSERT INTO paper_trading.\"order\"(coin_pair,side,order_type,quantity,state,session_id) VALUES ('KRW-BTC','BUY','MARKET',1,'PENDING',9604)");
++        String before = snapshot();
++        for (long id : new long[]{522, 587, 9601, 9602, 9603, 9604}) {
++            MvcResult r = mockMvc.perform(delete("/api/v1/paper-trading/history/" + id))
++                    .andExpect(status().isConflict())
++                    .andExpect(jsonPath("$.error.code").value("CONFLICT"))
++                    .andReturn();
++            noInternals(r);
++        }
++        assertThat(snapshot()).as("409 거절 전후 행 불변").isEqualTo(before);
++    }
++
++    @ParameterizedTest(name = "모의 단건 HTTP — 잘못된 ID \"{0}\" 는 400")
++    @ValueSource(strings = {"abc", "0", "-1", "1.5", "99999999999999999999"})
++    void paperSingleBadInput400(String raw) throws Exception {
++        paper(9605, "STOPPED");
++        String before = snapshot();
++        MvcResult r = mockMvc.perform(delete("/api/v1/paper-trading/history/" + raw))
++                .andExpect(status().isBadRequest())
++                .andExpect(jsonPath("$.error.code").value("BAD_REQUEST"))
++                .andReturn();
++        noInternals(r);
++        assertThat(snapshot()).isEqualTo(before);
++    }
++
++    @Test
++    @DisplayName("모의 단건 HTTP — 없는 ID 404(NOT_FOUND), 정상 STOPPED·잔여 없음 204 로 삭제")
++    void paperSingleNotFoundAndNoContent() throws Exception {
++        paper(9606, "STOPPED");
++        jdbc.update("INSERT INTO paper_trading.position(coin_pair,side,entry_price,avg_price,size,session_id,status) VALUES ('KRW-BTC','BUY',1,1,1,9606,'CLOSED')");
++        jdbc.update("INSERT INTO paper_trading.\"order\"(coin_pair,side,order_type,quantity,state,session_id) VALUES ('KRW-BTC','BUY','MARKET',1,'FILLED',9606)");
++        String before = snapshot();
++        MvcResult r = mockMvc.perform(delete("/api/v1/paper-trading/history/9699"))
++                .andExpect(status().isNotFound())
++                .andExpect(jsonPath("$.error.code").value("NOT_FOUND"))
++                .andReturn();
++        noInternals(r);
++        assertThat(snapshot()).isEqualTo(before);
++        mockMvc.perform(delete("/api/v1/paper-trading/history/9606")).andExpect(status().isNoContent());
++        assertThat(jdbc.queryForObject("SELECT count(*) FROM paper_trading.virtual_balance WHERE id=9606", Integer.class)).isZero();
++        assertThat(jdbc.queryForObject("SELECT count(*) FROM paper_trading.position WHERE session_id=9606", Integer.class)).isZero();
++        // 다건의 없는 ID 는 종전대로 400 (단건만 404 로 구분)
++        paper(9607, "STOPPED");
++        mockMvc.perform(delete("/api/v1/paper-trading/history/bulk").contentType("application/json").content("{\"ids\":[9607,9698]}"))
++                .andExpect(status().isBadRequest());
++        assertThat(jdbc.queryForObject("SELECT count(*) FROM paper_trading.virtual_balance WHERE id=9607", Integer.class)).isEqualTo(1);
++    }
++
++    // ── 2. DELETED 시작 거절 ────────────────────────────────────────
++
++    @ParameterizedTest(name = "LIVE {0} DELETED 시작 — 서비스·직접 API 409, 동기화·잠금·배정·상태 변경 없음")
++    @ValueSource(strings = {"REAL", "PAPER"})
++    void liveDeletedStartRejected(String type) throws Exception {
++        live(9201, type, "DELETED");
++        String before = snapshot();
++        assertThatThrownBy(() -> liveTradingService.startSession(9201L))
++                .isInstanceOf(SessionStateException.class).hasMessageContaining("삭제된 세션");
++        MvcResult r = mockMvc.perform(post("/api/v1/trading/sessions/9201/start"))
++                .andExpect(status().isConflict())
++                .andExpect(jsonPath("$.error.code").value("CONFLICT"))
++                .andReturn();
++        noInternals(r);
++        assertThat(snapshot()).isEqualTo(before);
++        noSyncLockAllocationOrTrade();
++    }
++
++    @ParameterizedTest(name = "DYNAMIC {0} DELETED 시작 — 서비스 거절·직접 API INVALID_REQUEST, 동기화·잠금·배정·상태 변경 없음")
++    @ValueSource(strings = {"REAL", "PAPER"})
++    void dynamicDeletedStartRejected(String mode) throws Exception {
++        dyn(9202, mode, "DELETED");
++        String before = snapshot();
++        assertThatThrownBy(() -> dynamicTradingService.startSession(9202L))
++                .isInstanceOf(IllegalStateException.class).hasMessageContaining("삭제된 세션");
++        mockMvc.perform(post("/api/v1/dynamic-sessions/9202/start"))
++                .andExpect(jsonPath("$.success").value(false))
++                .andExpect(jsonPath("$.error.message").value(org.hamcrest.Matchers.containsString("삭제된 세션")));
++        assertThat(snapshot()).isEqualTo(before);
++        noSyncLockAllocationOrTrade();
++    }
++
++    @ParameterizedTest(name = "대조 — DYNAMIC PAPER {0} 시작은 그대로 RUNNING")
++    @ValueSource(strings = {"STOPPED", "CREATED"})
++    void dynamicPaperStartUnchanged(String st) {
++        dyn(9203, "PAPER", st);
++        assertThat(dynamicTradingService.startSession(9203L).getStatus()).isEqualTo("RUNNING");
++        assertThat(jdbc.queryForObject("SELECT status FROM dynamic_session WHERE id=9203", String.class)).isEqualTo("RUNNING");
++        dynamicTradingService.stopSession(9203L);
++    }
++
++    @ParameterizedTest(name = "대조 — LIVE PAPER 일반 전략 {0} 시작은 그대로 RUNNING")
++    @ValueSource(strings = {"STOPPED", "CREATED"})
++    void livePaperStartUnchanged(String st) {
++        live(9206, "PAPER", st);
++        assertThat(liveTradingService.startSession(9206L).getStatus()).isEqualTo("RUNNING");
++        assertThat(jdbc.queryForObject("SELECT status FROM live_trading_session WHERE id=9206", String.class)).isEqualTo("RUNNING");
++        verify(capitalReservationService).lockAccountBeforeSession(anyString());
++        liveTradingService.stopSession(9206L);
++    }
++
++    // ── 3. 시작·삭제 경합 ──────────────────────────────────────────
++
++    /** 다른 트랜잭션이 세션 행을 잠근 채 DELETED 로 바꾸는 동안 시작을 부르면, 시작은 기다렸다가 최신 상태(DELETED)로 거절한다. */
++    private void startWaitsForDeleteAndRejects(String table, Runnable lockRow, Supplier<Object> start) throws Exception {
++        CountDownLatch locked = new CountDownLatch(1);
++        CountDownLatch release = new CountDownLatch(1);
++        TransactionTemplate tx = new TransactionTemplate(txManager);
++        CompletableFuture<Void> holder = CompletableFuture.runAsync(() -> tx.executeWithoutResult(s -> {
++            lockRow.run();
++            jdbc.update("UPDATE " + table + " SET status='DELETED', version=version+1 WHERE id=9204");
++            locked.countDown();
++            try {
++                release.await(5, TimeUnit.SECONDS);
++            } catch (InterruptedException e) {
++                Thread.currentThread().interrupt();
++            }
++        }));
++        assertThat(locked.await(5, TimeUnit.SECONDS)).isTrue();
++        CompletableFuture<String> st = CompletableFuture.supplyAsync(() -> {
++            try {
++                start.get();
++                return "시작됨";
++            } catch (IllegalStateException | SessionStateException e) {
++                return "거절: " + e.getMessage();
++            }
++        });
++        Thread.sleep(300);
++        assertThat(st).as("삭제 잠금 해제 전에는 끝나지 않음").isNotDone();
++        release.countDown();
++        holder.get(10, TimeUnit.SECONDS);
++        assertThat(st.get(10, TimeUnit.SECONDS)).startsWith("거절").contains("삭제된 세션");
++        assertThat(jdbc.queryForObject("SELECT status FROM " + table + " WHERE id=9204", String.class)).isEqualTo("DELETED");
++    }
++
++    @Test
++    @DisplayName("경합 — LIVE PAPER STOPPED 를 삭제가 잠근 채 DELETED 로 바꾸는 중 시작: 잠금 대기 뒤 DELETED 로 거절, 배정 검사 없음")
++    void liveStartDeleteRace() throws Exception {
++        live(9204, "PAPER", "STOPPED");
++        startWaitsForDeleteAndRejects("live_trading_session", () -> liveRepo.lockAndReadStatus(9204L),
++                () -> liveTradingService.startSession(9204L));
++        verify(capitalReservationService, never()).checkSessionAllocation(any(), any(), any(), any());
++    }
++
++    @Test
++    @DisplayName("경합 — DYNAMIC PAPER STOPPED 를 삭제가 잠근 채 DELETED 로 바꾸는 중 시작: 잠금 대기 뒤 DELETED 로 거절")
++    void dynamicPaperStartDeleteRace() throws Exception {
++        dyn(9204, "PAPER", "STOPPED");
++        startWaitsForDeleteAndRejects("dynamic_session", () -> dynRepo.lockAndReadStatus(9204L),
++                () -> dynamicTradingService.startSession(9204L));
++    }
++
++    @Test
++    @DisplayName("경합 — DYNAMIC REAL STOPPED 를 삭제가 잠근 채 DELETED 로 바꾸는 중 시작: 계좌 → 세션 잠금 뒤 DELETED 로 거절, 배정 검사 없음")
++    void dynamicRealStartDeleteRace() throws Exception {
++        dyn(9204, "REAL", "STOPPED");
++        startWaitsForDeleteAndRejects("dynamic_session", () -> dynRepo.lockAndReadStatus(9204L),
++                () -> dynamicTradingService.startSession(9204L));
++        verify(capitalReservationService, never()).checkSessionAllocation(any(), any(), any(), any());
++    }
++
++    @Test
++    @DisplayName("직접 API 묶음 — 같은 세션을 삭제한 뒤 시작 요청: LIVE PAPER 는 삭제 204 이후 시작 409")
++    void deleteThenStartViaApi() throws Exception {
++        live(9205, "PAPER", "STOPPED");
++        mockMvc.perform(delete("/api/v1/trading/sessions/9205")).andExpect(status().is2xxSuccessful());
++        assertThat(jdbc.queryForObject("SELECT status FROM live_trading_session WHERE id=9205", String.class)).isEqualTo("DELETED");
++        String before = snapshot();
++        mockMvc.perform(post("/api/v1/trading/sessions/9205/start")).andExpect(status().isConflict());
++        assertThat(snapshot()).isEqualTo(before);
++        verify(portfolioSyncService, never()).syncBalance();
++    }
++}
+diff --git a/web-api/src/test/java/com/cryptoautotrader/api/service/DeleteGuardPgTest.java b/web-api/src/test/java/com/cryptoautotrader/api/service/DeleteGuardPgTest.java
+new file mode 100644
+index 00000000..c5c392a2
+--- /dev/null
++++ b/web-api/src/test/java/com/cryptoautotrader/api/service/DeleteGuardPgTest.java
+@@ -0,0 +1,430 @@
++package com.cryptoautotrader.api.service;
++
++import com.cryptoautotrader.api.exception.SessionStateException;
++import com.cryptoautotrader.api.repository.DynamicSessionRepository;
++import com.cryptoautotrader.api.repository.LiveTradingSessionRepository;
++import com.cryptoautotrader.api.support.TestRedisConfig;
++import com.cryptoautotrader.exchange.upbit.UpbitOrderClient;
++import com.cryptoautotrader.exchange.upbit.UpbitWebSocketClient;
++import org.junit.jupiter.api.AfterEach;
++import org.junit.jupiter.api.BeforeEach;
++import org.junit.jupiter.api.DisplayName;
++import org.junit.jupiter.api.Test;
++import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
++import org.springframework.beans.factory.annotation.Autowired;
++import org.springframework.boot.test.context.SpringBootTest;
++import org.springframework.boot.test.mock.mockito.MockBean;
++import org.springframework.boot.test.mock.mockito.SpyBean;
++import org.springframework.context.annotation.Import;
++import org.springframework.jdbc.core.JdbcTemplate;
++import org.springframework.test.context.ActiveProfiles;
++import org.springframework.transaction.PlatformTransactionManager;
++import org.springframework.transaction.support.TransactionTemplate;
++
++import java.math.BigDecimal;
++import java.util.ArrayList;
++import java.util.List;
++import java.util.concurrent.CompletableFuture;
++import java.util.concurrent.CountDownLatch;
++import java.util.concurrent.TimeUnit;
++import java.util.function.Consumer;
++import java.util.function.Supplier;
++
++import static org.assertj.core.api.Assertions.assertThat;
++import static org.assertj.core.api.Assertions.assertThatThrownBy;
++import static org.mockito.ArgumentMatchers.any;
++import static org.mockito.Mockito.clearInvocations;
++import static org.mockito.Mockito.never;
++import static org.mockito.Mockito.verify;
++
++/**
++ * 삭제 보호 최종 후보 — <b>격리 로컬 PostgreSQL</b>(새 임시 DB, Flyway V1~V96)에서 실제 Java 서비스 경로로 잠금·다건 원자성 확인
++ * (review-delete-guard-20261201 "Claude 다음 작업" §3). 환경 변수 {@code DG_PG_URL}(localhost 만) 이 있을 때만 돈다.
++ *
++ * <ul>
++ *   <li>(a) 다른 트랜잭션이 세션 행을 잠근 채 RUNNING 으로 바꾸는 중 삭제 → PG 행 잠금 대기(pg_stat_activity Lock) 뒤 RUNNING 으로 거절.</li>
++ *   <li>(b) 다건의 뒤 대상이 거절되면 앞 대상도 불변, 거절 뒤 잠금이 남지 않음.</li>
++ *   <li>(c) 보호 522·587 혼합 다건·단건 거절, 경계 521·588 허용.</li>
++ *   <li>(d) 깨끗한 종료 PAPER 대조군 — 모의 물리 삭제, LIVE·DYNAMIC PAPER soft-delete.</li>
++ *   <li>(e) 다건 잠금 순서 정렬 — 역순 요청도 낮은 ID 부터 잠금(NOWAIT 탐침), 역순 동시 다건 반복에 교착 없음.</li>
++ *   <li>(f) 시작·삭제 경합 — 실제 삭제 서비스가 트랜잭션을 쥔 동안 시작은 잠금 대기 뒤 DELETED 로 거절(LIVE·DYNAMIC PAPER·DYNAMIC REAL).</li>
++ * </ul>
++ * 보호 범위 행은 이 클래스가 만든 합성 행뿐이다(운영 데이터 없음). 거래소 주문·계좌 동기화는 대역이다.
++ */
++@EnabledIfEnvironmentVariable(named = "DG_PG_URL", matches = "jdbc:postgresql://(localhost|127\\.0\\.0\\.1):\\d+/.+")
++@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE, properties = {
++        "spring.datasource.url=${DG_PG_URL}",
++        "spring.datasource.driver-class-name=org.postgresql.Driver",
++        "spring.datasource.username=${DG_PG_USER:trader}",
++        "spring.datasource.password=",
++        "spring.datasource.hikari.connection-init-sql=SET lock_timeout = '20s'",
++        "spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.PostgreSQLDialect",
++        "spring.sql.init.mode=never",
++        "spring.flyway.enabled=true",
++})
++@ActiveProfiles("test")
++@Import(TestRedisConfig.class)
++@DisplayName("삭제 보호 PG — 잠금 대기·다건 전체 거절·보호 혼합·대조군·잠금 순서·시작/삭제 경합")
++class DeleteGuardPgTest {
++
++    @Autowired private JdbcTemplate jdbc;
++    @Autowired private LiveTradingService liveTradingService;
++    @Autowired private DynamicTradingService dynamicTradingService;
++    @Autowired private PaperTradingService paperTradingService;
++    @Autowired private LiveTradingSessionRepository liveRepo;
++    @Autowired private DynamicSessionRepository dynRepo;
++    @Autowired private PlatformTransactionManager txManager;
++    @Autowired(required = false) private com.cryptoautotrader.core.portfolio.PortfolioManager portfolioManager;
++    @MockBean private UpbitOrderClient upbitOrderClient;
++    @MockBean private UpbitWebSocketClient upbitWebSocketClient;
++    @MockBean private PortfolioSyncService portfolioSyncService;
++    @SpyBean private CapitalReservationService capitalReservationService;
++
++    private static final String SESSIONS = "9300 AND 9399";
++    private static final String PAPER = "(id BETWEEN 521 AND 588 OR id BETWEEN 9700 AND 9799)";
++
++    @BeforeEach
++    @AfterEach
++    void wipe() {
++        jdbc.update("DELETE FROM \"order\" WHERE session_id BETWEEN " + SESSIONS);
++        jdbc.update("DELETE FROM position WHERE session_id BETWEEN " + SESSIONS);
++        jdbc.update("DELETE FROM live_trading_session WHERE id BETWEEN " + SESSIONS);
++        jdbc.update("DELETE FROM dynamic_session WHERE id BETWEEN " + SESSIONS);
++        jdbc.update("DELETE FROM paper_trading.\"order\" WHERE session_id IN (SELECT id FROM paper_trading.virtual_balance WHERE " + PAPER + ")");
++        jdbc.update("DELETE FROM paper_trading.position WHERE session_id IN (SELECT id FROM paper_trading.virtual_balance WHERE " + PAPER + ")");
++        jdbc.update("DELETE FROM paper_trading.virtual_balance WHERE " + PAPER);
++        clearInvocations(portfolioSyncService, capitalReservationService, upbitOrderClient);
++        if (portfolioManager != null) {
++            portfolioManager.syncTotalCapital(new BigDecimal("1000000000000"));
++        }
++    }
++
++    // ── 합성 행 ───────────────────────────────────────────────────
++
++    private void live(long id, String type, String status) {
++        jdbc.update("INSERT INTO live_trading_session(id,strategy_type,coin_pair,timeframe,initial_capital,available_krw,total_asset_krw,status,session_type)"
++                + " VALUES (?,'COMPOSITE_BREAKOUT','KRW-DOGE','H1',20000,20000,20000,?,?)", id, status, type);
++    }
++
++    private void dyn(long id, String mode, String status) {
++        jdbc.update("INSERT INTO dynamic_session(id,strategy_type,timeframe,initial_capital,available_krw,total_asset_krw,status,trading_mode)"
++                + " VALUES (?,'COMPOSITE_MOMENTUM_ICHIMOKU_V2','H1',10000,10000,10000,?,?)", id, status, mode);
++    }
++
++    private void paper(long id, String status) {
++        jdbc.update("INSERT INTO paper_trading.virtual_balance(id,total_krw,available_krw,status) VALUES (?,10000,10000,?)", id, status);
++    }
++
++    private void paperPos(long sid, String status) {
++        jdbc.update("INSERT INTO paper_trading.position(coin_pair,side,entry_price,avg_price,size,session_id,status) VALUES ('KRW-BTC','BUY',1,1,1,?,?)", sid, status);
++    }
++
++    private void paperOrder(long sid, String state) {
++        jdbc.update("INSERT INTO paper_trading.\"order\"(coin_pair,side,order_type,quantity,state,session_id) VALUES ('KRW-BTC','BUY','MARKET',1,?,?)", state, sid);
++    }
++
++    private String snapshot() {
++        return String.join("\n",
++                jdbc.queryForList("SELECT id,status,session_type,started_at,stopped_at,version FROM live_trading_session WHERE id BETWEEN " + SESSIONS + " ORDER BY id").toString(),
++                jdbc.queryForList("SELECT id,status,trading_mode,started_at,stopped_at,version FROM dynamic_session WHERE id BETWEEN " + SESSIONS + " ORDER BY id").toString(),
++                jdbc.queryForList("SELECT * FROM paper_trading.virtual_balance WHERE " + PAPER + " ORDER BY id").toString(),
++                jdbc.queryForList("SELECT * FROM paper_trading.position ORDER BY id").toString(),
++                jdbc.queryForList("SELECT * FROM paper_trading.\"order\" ORDER BY id").toString());
++    }
++
++    private int paperCount(String ids) {
++        return jdbc.queryForObject("SELECT count(*) FROM paper_trading.virtual_balance WHERE id IN (" + ids + ")", Integer.class);
++    }
++
++    /** 이 DB 에서 행 잠금을 기다리는 연결 수 — 대기를 시간이 아니라 PG 상태로 확인한다. */
++    private int lockWaiters() {
++        return jdbc.queryForObject("SELECT count(*) FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock'",
++                Integer.class);
++    }
++
++    private void awaitLockWaiters(int n) throws InterruptedException {
++        long until = System.currentTimeMillis() + 10_000;
++        while (lockWaiters() < n) {
++            if (System.currentTimeMillis() > until) {
++                throw new AssertionError("PG 잠금 대기 연결이 " + n + "개가 되지 않음 (현재 " + lockWaiters() + ")");
++            }
++            Thread.sleep(50);
++        }
++    }
++
++    /** 잠금을 쥔 트랜잭션 — {@code body} 를 실행하고 release 까지 커밋하지 않는다. */
++    private final class Holder {
++        final CountDownLatch ready = new CountDownLatch(1);
++        final CountDownLatch release = new CountDownLatch(1);
++        final CompletableFuture<Void> done;
++
++        Holder(Consumer<JdbcTemplate> body) throws InterruptedException {
++            TransactionTemplate tx = new TransactionTemplate(txManager);
++            done = CompletableFuture.runAsync(() -> tx.executeWithoutResult(s -> {
++                body.accept(jdbc);
++                ready.countDown();
++                try {
++                    release.await(20, TimeUnit.SECONDS);
++                } catch (InterruptedException e) {
++                    Thread.currentThread().interrupt();
++                }
++            }));
++            assertThat(ready.await(10, TimeUnit.SECONDS)).as("잠금 보유 트랜잭션 준비").isTrue();
++        }
++
++        void commit() throws Exception {
++            release.countDown();
++            done.get(20, TimeUnit.SECONDS);
++        }
++    }
++
++    private static CompletableFuture<String> async(Supplier<Object> call) {
++        return CompletableFuture.supplyAsync(() -> {
++            try {
++                call.get();
++                return "통과";
++            } catch (IllegalStateException | IllegalArgumentException | SessionStateException e) {
++                return "거절(" + e.getClass().getSimpleName() + "): " + e.getMessage();
++            }
++        });
++    }
++
++    // ── (a) RUNNING 전환 중 삭제 ──────────────────────────────────
++
++    @Test
++    @DisplayName("(a) 다른 트랜잭션이 행을 잠근 채 RUNNING 으로 전환 중 — LIVE·DYNAMIC·모의 단건 삭제는 PG 잠금 대기 뒤 RUNNING 으로 거절, 행 불변")
++    void a_deleteWaitsThenRejectsRunning() throws Exception {
++        live(9301, "PAPER", "STOPPED");
++        dyn(9301, "PAPER", "STOPPED");
++        paper(9701, "STOPPED");
++        List<String> results = new ArrayList<>();
++        for (String kind : List.of("LIVE", "DYNAMIC", "PAPER")) {
++            Holder h = new Holder(j -> {
++                switch (kind) {
++                    case "LIVE" -> {
++                        liveRepo.lockAndReadStatus(9301L);
++                        j.update("UPDATE live_trading_session SET status='RUNNING' WHERE id=9301");
++                    }
++                    case "DYNAMIC" -> {
++                        dynRepo.lockAndReadStatus(9301L);
++                        j.update("UPDATE dynamic_session SET status='RUNNING' WHERE id=9301");
++                    }
++                    default -> {
++                        j.queryForList("SELECT status FROM paper_trading.virtual_balance WHERE id=9701 FOR UPDATE");
++                        j.update("UPDATE paper_trading.virtual_balance SET status='RUNNING' WHERE id=9701");
++                    }
++                }
++            });
++            CompletableFuture<String> del = async(() -> {
++                switch (kind) {
++                    case "LIVE" -> liveTradingService.deleteSession(9301L);
++                    case "DYNAMIC" -> dynamicTradingService.deleteSession(9301L);
++                    default -> paperTradingService.deleteSession(9701L);
++                }
++                return null;
++            });
++            awaitLockWaiters(1);
++            assertThat(del).as(kind + " 삭제는 잠금 해제 전 끝나지 않음").isNotDone();
++            h.commit();
++            String r = del.get(20, TimeUnit.SECONDS);
++            results.add(kind + " → " + r);
++            assertThat(r).startsWith("거절").containsAnyOf("RUNNING", "실행 중인 세션");   // DYNAMIC 문구는 "실행 중인 세션"
++        }
++        assertThat(jdbc.queryForObject("SELECT status FROM live_trading_session WHERE id=9301", String.class)).isEqualTo("RUNNING");
++        assertThat(jdbc.queryForObject("SELECT status FROM dynamic_session WHERE id=9301", String.class)).isEqualTo("RUNNING");
++        assertThat(jdbc.queryForObject("SELECT status FROM paper_trading.virtual_balance WHERE id=9701", String.class)).isEqualTo("RUNNING");
++        System.out.println("[DG-PG a] " + results);
++    }
++
++    // ── (b) 다건 뒤 대상 거절 → 앞 대상 불변 ─────────────────────
++
++    @Test
++    @DisplayName("(b) 다건 — 뒤 대상이 RUNNING·OPEN·CLOSING·PENDING·없는 ID 면 앞의 깨끗한 대상도 지우지 않음, 거절 뒤 잠금 잔존 없음")
++    void b_bulkLaterRejectKeepsEarlier() throws Exception {
++        paper(9711, "STOPPED");
++        paperPos(9711, "CLOSED");
++        paperOrder(9711, "FILLED");
++        paper(9712, "STOPPED");
++        paper(9713, "RUNNING");
++        paper(9714, "STOPPED");
++        paperPos(9714, "OPEN");
++        paper(9715, "STOPPED");
++        paperPos(9715, "CLOSING");
++        paper(9716, "STOPPED");
++        paperOrder(9716, "PENDING");
++        String before = snapshot();
++        for (long bad : new long[]{9713, 9714, 9715, 9716}) {
++            assertThatThrownBy(() -> paperTradingService.bulkDeleteSessions(List.of(9711L, 9712L, bad)))
++                    .isInstanceOf(IllegalStateException.class);
++            assertThat(snapshot()).as("뒤 대상 " + bad + " 거절 — 전체 불변").isEqualTo(before);
++        }
++        assertThatThrownBy(() -> paperTradingService.bulkDeleteSessions(List.of(9711L, 9712L, 9799L)))
++                .isInstanceOf(IllegalArgumentException.class);
++        assertThat(snapshot()).as("없는 ID — 전체 불변").isEqualTo(before);
++        // 거절 트랜잭션이 롤백되며 앞 대상 행 잠금도 풀렸다 — 다른 트랜잭션이 NOWAIT 로 잠글 수 있다
++        new TransactionTemplate(txManager).executeWithoutResult(s ->
++                assertThat(jdbc.queryForList("SELECT id FROM paper_trading.virtual_balance WHERE id IN (9711,9712) ORDER BY id FOR UPDATE NOWAIT", Long.class))
++                        .containsExactly(9711L, 9712L));
++        assertThat(paperCount("9711,9712")).isEqualTo(2);
++    }
++
++    // ── (c) 보호 522·587 혼합 ────────────────────────────────────
++
++    @Test
++    @DisplayName("(c) 보호 522·587 — 단건·혼합 다건 거절·불변, 경계 521·588 은 삭제")
++    void c_protectedMixed() {
++        for (long id : new long[]{521, 522, 550, 587, 588, 9721}) paper(id, "STOPPED");
++        String before = snapshot();
++        assertThatThrownBy(() -> paperTradingService.deleteSession(522L)).isInstanceOf(IllegalStateException.class).hasMessageContaining("보존 대상");
++        assertThatThrownBy(() -> paperTradingService.deleteSession(587L)).isInstanceOf(IllegalStateException.class).hasMessageContaining("보존 대상");
++        assertThatThrownBy(() -> paperTradingService.bulkDeleteSessions(List.of(9721L, 522L))).isInstanceOf(IllegalStateException.class);
++        assertThatThrownBy(() -> paperTradingService.bulkDeleteSessions(List.of(587L, 9721L))).isInstanceOf(IllegalStateException.class);
++        assertThatThrownBy(() -> paperTradingService.bulkDeleteSessions(List.of(521L, 550L, 588L))).isInstanceOf(IllegalStateException.class);
++        assertThat(snapshot()).isEqualTo(before);
++        paperTradingService.bulkDeleteSessions(List.of(588L, 521L));
++        assertThat(paperCount("521,588")).isZero();
++        assertThat(paperCount("522,550,587,9721")).isEqualTo(4);
++    }
++
++    // ── (d) 깨끗한 종료 PAPER 대조군 ─────────────────────────────
++
++    @Test
++    @DisplayName("(d) 대조군 — 잔여 없는 종료 PAPER: 모의 단건·다건 물리 삭제, LIVE·DYNAMIC PAPER soft-delete(DELETED)")
++    void d_cleanControls() {
++        paper(9731, "STOPPED");
++        paperPos(9731, "CLOSED");
++        paperOrder(9731, "FILLED");
++        paper(9732, "STOPPED");
++        paper(9733, "STOPPED");
++        paperOrder(9733, "CANCELLED");
++        live(9331, "PAPER", "STOPPED");
++        dyn(9331, "PAPER", "EMERGENCY_STOPPED");
++        paperTradingService.deleteSession(9731L);
++        paperTradingService.bulkDeleteSessions(List.of(9733L, 9732L, 9733L));
++        liveTradingService.deleteSession(9331L);
++        dynamicTradingService.deleteSession(9331L);
++        assertThat(paperCount("9731,9732,9733")).isZero();
++        assertThat(jdbc.queryForObject("SELECT count(*) FROM paper_trading.position WHERE session_id IN (9731,9732,9733)", Integer.class)).isZero();
++        assertThat(jdbc.queryForObject("SELECT status FROM live_trading_session WHERE id=9331", String.class)).isEqualTo("DELETED");
++        assertThat(jdbc.queryForObject("SELECT status FROM dynamic_session WHERE id=9331", String.class)).isEqualTo("DELETED");
++        verify(upbitOrderClient, never()).cancelOrder(any());
++    }
++
++    // ── (e) 다건 잠금 순서 ──────────────────────────────────────
++
++    @Test
++    @DisplayName("(e) 다건 잠금 순서 — 역순 요청 [9742,9741] 도 9741 부터 잠가 대기 중 9742 는 비어 있음(NOWAIT), 역순 동시 다건 20회 교착 0")
++    void e_bulkLockOrderSorted() throws Exception {
++        paper(9741, "STOPPED");
++        paper(9742, "STOPPED");
++        Holder h = new Holder(j -> j.queryForList("SELECT id FROM paper_trading.virtual_balance WHERE id=9741 FOR UPDATE"));
++        CompletableFuture<String> bulk = async(() -> {
++            paperTradingService.bulkDeleteSessions(List.of(9742L, 9741L));
++            return null;
++        });
++        awaitLockWaiters(1);
++        new TransactionTemplate(txManager).executeWithoutResult(s ->
++                assertThat(jdbc.queryForList("SELECT id FROM paper_trading.virtual_balance WHERE id=9742 FOR UPDATE NOWAIT", Long.class))
++                        .as("다건이 9741 을 기다리는 동안 9742 는 아직 잠그지 않았다").containsExactly(9742L));
++        h.commit();
++        assertThat(bulk.get(20, TimeUnit.SECONDS)).isEqualTo("통과");
++        assertThat(paperCount("9741,9742")).isZero();
++
++        int deadlocks = 0;
++        List<String> outcomes = new ArrayList<>();
++        for (int i = 0; i < 20; i++) {
++            long x = 9750 + i * 2L;
++            long y = x + 1;
++            paper(x, "STOPPED");
++            paper(y, "STOPPED");
++            CountDownLatch go = new CountDownLatch(1);
++            CompletableFuture<String> p = CompletableFuture.supplyAsync(() -> race(go, List.of(x, y)));
++            CompletableFuture<String> q = CompletableFuture.supplyAsync(() -> race(go, List.of(y, x)));
++            go.countDown();
++            String rp = p.get(30, TimeUnit.SECONDS);
++            String rq = q.get(30, TimeUnit.SECONDS);
++            if (rp.contains("deadlock") || rq.contains("deadlock")) deadlocks++;
++            outcomes.add(rp.substring(0, Math.min(rp.length(), 12)) + "/" + rq.substring(0, Math.min(rq.length(), 12)));
++            assertThat(paperCount(x + "," + y)).isZero();
++        }
++        System.out.println("[DG-PG e] " + outcomes);
++        assertThat(deadlocks).as("역순 동시 다건 교착").isZero();
++    }
++
++    private String race(CountDownLatch go, List<Long> ids) {
++        try {
++            go.await();
++            paperTradingService.bulkDeleteSessions(ids);
++            return "통과";
++        } catch (IllegalArgumentException e) {
++            return "없음400:" + e.getMessage();
++        } catch (Exception e) {
++            Throwable t = e;
++            while (t.getCause() != null) t = t.getCause();
++            return "오류:" + (t.getMessage() == null ? t.toString() : t.getMessage());
++        }
++    }
++
++    // ── (f) 시작·삭제 경합 ──────────────────────────────────────
++
++    @Test
++    @DisplayName("(f) 시작·삭제 경합 — 실제 삭제 서비스가 트랜잭션을 쥔 동안 LIVE·DYNAMIC PAPER·DYNAMIC REAL 시작은 잠금 대기 뒤 DELETED 로 거절, 배정 검사 없음")
++    void f_startDeleteRace() throws Exception {
++        live(9341, "PAPER", "STOPPED");
++        dyn(9342, "PAPER", "STOPPED");
++        dyn(9343, "REAL", "STOPPED");
++        List<String> results = new ArrayList<>();
++        record Case(String name, Runnable delete, Supplier<Object> start, String table, long id) {}
++        for (Case c : List.of(
++                new Case("LIVE PAPER", () -> liveTradingService.deleteSession(9341L), () -> liveTradingService.startSession(9341L), "live_trading_session", 9341),
++                new Case("DYNAMIC PAPER", () -> dynamicTradingService.deleteSession(9342L), () -> dynamicTradingService.startSession(9342L), "dynamic_session", 9342))) {
++            clearInvocations(capitalReservationService);
++            Holder h = new Holder(j -> c.delete().run());
++            CompletableFuture<String> st = async(c.start());
++            awaitLockWaiters(1);
++            assertThat(st).as(c.name() + " 시작은 삭제 커밋 전 끝나지 않음").isNotDone();
++            h.commit();
++            String r = st.get(20, TimeUnit.SECONDS);
++            results.add(c.name() + " → " + r);
++            assertThat(r).startsWith("거절").contains("삭제된 세션");
++            assertThat(jdbc.queryForObject("SELECT status FROM " + c.table() + " WHERE id=?", String.class, c.id())).isEqualTo("DELETED");
++            verify(capitalReservationService, never()).checkSessionAllocation(any(), any(), any(), any());
++        }
++        // DYNAMIC REAL: 실자금 삭제는 서비스가 거절하므로, 같은 행 잠금 뒤 DELETED 로 바꾸는 트랜잭션으로 경합을 만든다(계좌 → 세션 잠금 경로).
++        clearInvocations(capitalReservationService);
++        Holder h = new Holder(j -> {
++            dynRepo.lockAndReadStatus(9343L);
++            j.update("UPDATE dynamic_session SET status='DELETED', version=version+1 WHERE id=9343");
++        });
++        CompletableFuture<String> st = async(() -> dynamicTradingService.startSession(9343L));
++        awaitLockWaiters(1);
++        assertThat(st).isNotDone();
++        h.commit();
++        String r = st.get(20, TimeUnit.SECONDS);
++        results.add("DYNAMIC REAL → " + r);
++        assertThat(r).startsWith("거절").contains("삭제된 세션");
++        verify(capitalReservationService).lockAccountBeforeSession(any());
++        verify(capitalReservationService, never()).checkSessionAllocation(any(), any(), any(), any());
++        System.out.println("[DG-PG f] " + results);
++    }
++
++    @Test
++    @DisplayName("(f2) 대조 — DELETED 아닌 LIVE·DYNAMIC PAPER STOPPED 시작은 PG 에서도 그대로 RUNNING")
++    void f2_startStillWorks() {
++        live(9351, "PAPER", "STOPPED");
++        dyn(9352, "PAPER", "CREATED");
++        assertThat(liveTradingService.startSession(9351L).getStatus()).isEqualTo("RUNNING");
++        assertThat(dynamicTradingService.startSession(9352L).getStatus()).isEqualTo("RUNNING");
++        liveTradingService.stopSession(9351L);
++        dynamicTradingService.stopSession(9352L);
++    }
++
++    @Test
++    @DisplayName("기록 — 대상 DB 의 Flyway 최종 버전(V96)과 서버 버전")
++    void schemaVersion() {
++        String v = jdbc.queryForObject("SELECT max(version::int)::text FROM flyway_schema_history WHERE success", String.class);
++        System.out.println("[DG-PG schema] flyway max=" + v + " server=" + jdbc.queryForObject("SHOW server_version", String.class)
++                + " db=" + jdbc.queryForObject("SELECT current_database()", String.class));
++        assertThat(v).isEqualTo("96");
++    }
++}
+diff --git a/web-api/src/test/java/com/cryptoautotrader/api/service/DeletionGuardTest.java b/web-api/src/test/java/com/cryptoautotrader/api/service/DeletionGuardTest.java
+index 122fb4ea..547d9e0d 100644
+--- a/web-api/src/test/java/com/cryptoautotrader/api/service/DeletionGuardTest.java
++++ b/web-api/src/test/java/com/cryptoautotrader/api/service/DeletionGuardTest.java
+@@ -339,7 +339,7 @@ class DeletionGuardTest extends IntegrationTestBase {
+     // ── 5. 컨트롤러 경로(화면 우회 직접 호출) ──────────────────────
+ 
+     @Test
+-    @DisplayName("직접 API — REAL LIVE 409, REAL DYNAMIC INVALID_STATE, 모의 587 단건 거절(기존 매핑 500)·다건 409, 초기화 LIVE·PAPER 는 비밀번호 확인 전에 409")
++    @DisplayName("직접 API — REAL LIVE 409, REAL DYNAMIC INVALID_STATE, 모의 587 단건·다건 409, 초기화 LIVE·PAPER 는 비밀번호 확인 전에 409")
+     void controllerPaths() throws Exception {
+         live(9109, "REAL", "STOPPED");
+         dyn(9109, "REAL", "STOPPED");
+@@ -348,8 +348,8 @@ class DeletionGuardTest extends IntegrationTestBase {
+         String before = snapshot();
+         mockMvc.perform(delete("/api/v1/trading/sessions/9109")).andExpect(status().isConflict());
+         mockMvc.perform(delete("/api/v1/dynamic-sessions/9109")).andExpect(jsonPath("$.error.code").value("INVALID_STATE"));
+-        // 단건 삭제 컨트롤러는 종전대로 ResponseStatusException(400) 을 던지지만 전역 처리기(Exception)가 500 으로 바꾼다 — 기존 결함, 이번 범위에서 바꾸지 않음.
+-        mockMvc.perform(delete("/api/v1/paper-trading/history/587")).andExpect(status().isInternalServerError());
++        // 단건 삭제 보호 거절은 409 (후속 review-delete-guard §1 — 종전 ResponseStatusException 재포장이 500 이 되던 결함 수정).
++        mockMvc.perform(delete("/api/v1/paper-trading/history/587")).andExpect(status().isConflict());
+         mockMvc.perform(delete("/api/v1/paper-trading/history/bulk").contentType(MediaType.APPLICATION_JSON).content("{\"ids\":[9506,587]}"))
+                 .andExpect(status().isConflict());
+         mockMvc.perform(post("/api/v1/settings/db/reset").contentType(MediaType.APPLICATION_JSON)
