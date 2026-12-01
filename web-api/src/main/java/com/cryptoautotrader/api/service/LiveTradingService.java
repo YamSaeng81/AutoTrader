@@ -189,7 +189,7 @@ public class LiveTradingService {
      * {@code started_at} 이 없는 최초 시작만 받는다({@link #startSession}).
      * 🔴 판별은 전략 이름이다(총괄 수용 2026-11-01) — 앞으로 만드는 LIVE {@code DAILY_SMA20} 세션도 모두 자동 복구되지 않고 정지 뒤 다시 시작할 수 없다.
      */
-    static final Set<String> LIMITED_TEST_STRATEGIES = Set.of("DAILY_SMA20");
+    public static final Set<String> LIMITED_TEST_STRATEGIES = Set.of("DAILY_SMA20");
 
     private static final DateTimeFormatter KST_FMT =
             DateTimeFormatter.ofPattern("HH:mm").withZone(ZoneId.of("Asia/Seoul"));

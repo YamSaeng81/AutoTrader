@@ -128,7 +128,8 @@ export interface PageResponse<T> {
 }
 
 // Phase 3 추가 타입
-export type StrategyStatus = 'AVAILABLE' | 'SKELETON';
+// LIMITED_TEST·TEST_TOOL 은 구현됐지만 일반 생성 목록에 두지 않는다(생성 화면은 'AVAILABLE' 만 고른다).
+export type StrategyStatus = 'AVAILABLE' | 'LIMITED_TEST' | 'TEST_TOOL' | 'SKELETON';
 
 export interface StrategyInfo {
   name: string;

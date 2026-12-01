@@ -124,7 +124,13 @@ public class StrategyLiveStatusRegistry {
         // ── DEPRECATED: 테스트 전용 ──────────────────────────────────────────────
         entry("TEST_TIMED",
                 LiveReadiness.DEPRECATED,
-                "실전매매 동작 검증용 테스트 전략. 실제 시장 신호 없음.")
+                "실전매매 동작 검증용 테스트 전략. 실제 시장 신호 없음."),
+        // 폐기 키 (2026-12-02, 전략 검토 M2) — 실자금 LIVE·DYNAMIC 신규 생성만 막는다. 기존 세션의 조회·정지·청산과
+        // PAPER·백테스트(준비도를 쓰지 않는 검증 도구)는 그대로다. 프리셋 등록(CompositePresets)은 과거 세션 조회를 위해 남긴다.
+        entry("COMPOSITE_MTF_BTC_STRICT",
+                LiveReadiness.DEPRECATED,
+                "strictHtf 가 구조적으로 무효라 COMPOSITE_MTF_BTC 와 같은 신호를 낸다(SupertrendStrictHtfNoOpTest). " +
+                "신규 실전 세션은 COMPOSITE_MTF_BTC 를 쓴다. 과거 세션 조회·정지·청산은 영향 없음.")
     );
 
     private static Map.Entry<String, StatusEntry> entry(String name, LiveReadiness r, String reason) {
