@@ -18,6 +18,8 @@ const paper = (id: number, status: 'RUNNING' | 'STOPPED') => ({
   id, strategyName: 'DAILY_SMA20', coinPair: 'KRW-BTC', timeframe: 'H1', status,
   totalAssetKrw: 10000, availableKrw: 10000, initialCapital: 10000, totalReturnPct: 0,
   realizedPnl: 0, totalFee: 0, startedAt: '2026-11-20T00:00:00Z', stoppedAt: status === 'STOPPED' ? '2026-11-21T00:00:00Z' : null,
+  // 목록 응답 계약상 항상 오는 필드(서버 원문). 없으면 화면은 청산 상태 미확인으로 보고 삭제를 요청하지 않는다(검토 F1).
+  pendingCloseCount: 0, valuationStatus: '평가 완료',
 });
 
 export const deleteGuardHandlers = [

@@ -65,7 +65,7 @@ async function commonValueRules(scope: Locator, row: (id: number) => Locator) {
   // 실행 중은 종료일 대신 '진행 중', 날짜 미기록은 '-'
   await expect(row(9701)).toContainText('진행 중');
   await expect(row(9701).getByText('실행 중', { exact: true })).toBeVisible();
-  await expect(row(588).getByText('종료', { exact: true })).toBeVisible();
+  await expect(row(588).getByText('정지', { exact: true })).toBeVisible();   // 검토 F2: STOPPED 는 '정지'
   // 삭제 비활성 + 이유, 과거 상세 접근 유지
   for (const [id, re] of [[522, /보존 대상\(522~587\)/], [587, /보존 대상\(522~587\)/], [9701, /실행 중인 세션/]] as const) {
     await expect(row(id).getByLabel(`세션 #${id} 선택`)).toBeDisabled();
@@ -101,9 +101,9 @@ for (const theme of ['light', 'dark'] as const) {
     // 날짜·시각은 한 줄씩(줄 안에서 줄바꿈 없음)
     const dateLine = row(588).locator('td').nth(5).locator('> div').first();
     expect(await dateLine.evaluate(e => e.getBoundingClientRect().height)).toBeLessThan(24);
-    // 전체 선택은 삭제 가능한 것만(9702·9703·9704·588·521 = 5)
+    // 전체 선택은 삭제 요청 대상만(9702·9704·588·521 = 4, 청산 대기 9703 제외 — 검토 F1)
     await t.locator('thead input[type="checkbox"]').check();
-    await expect(page.getByRole('button', { name: '선택 삭제 (5)' })).toBeVisible();
+    await expect(page.getByRole('button', { name: '선택 삭제 (4)' })).toBeVisible();
     await page.screenshot({ path: path.join(OUT, `paperhistory-1280-${theme}.png`), fullPage: true });
     await s.verify(`paperhistory-1280-${theme}`);
   });
@@ -117,8 +117,9 @@ for (const theme of ['light', 'dark'] as const) {
     await commonValueRules(c, row);
     const [sw, cw] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
     expect(sw, `페이지 가로 넘침 ${sw}>${cw}`).toBeLessThanOrEqual(cw);
-    await c.getByLabel('삭제 가능한 세션 전체 선택').check();
-    await expect(page.getByRole('button', { name: '선택 삭제 (5)' })).toBeVisible();
+    await c.getByLabel('삭제 요청 대상 전체 선택').check();
+    await expect(page.getByRole('button', { name: '선택 삭제 (4)' })).toBeVisible();
+    await expect(row(9703).getByLabel('세션 #9703 선택')).not.toBeChecked();
     await expect(row(522).getByLabel('세션 #522 선택')).not.toBeChecked();
     await page.screenshot({ path: path.join(OUT, `paperhistory-390-${theme}.png`), fullPage: true });
     for (const id of [9701, 9703, 522]) await row(id).screenshot({ path: path.join(OUT, `paperhistory-390-${theme}-card-${id}.png`) });
