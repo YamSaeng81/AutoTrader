@@ -17,3 +17,4 @@ a3fe35e61394b3a566cfad650c56209aa8f101ad2e5fc577e3633a0e33f0f215 *1-read-api-sta
 a4084289af6d00acff4e60d7c01deb70d8e6ba9988fc3d7c2b5bbbc329c11b4a *1-read-api-status/runs/related-after/TEST-com.cryptoautotrader.api.controller.SessionOrderReadApiTest.xml
 36ad79b5e8f4274aea66ad47daa636b52ddc905302d8e5835179fb3141132baf *1-read-api-status/runs/related-after/TEST-com.cryptoautotrader.api.service.DeleteGuardFollowupTest.xml
 9bdb0bc051736f552c37506646398566bfc45f9c98adc78c7ded5a2734abf379 *1-read-api-status/runs/related-after/TEST-com.cryptoautotrader.api.service.DeletionGuardTest.xml
+dc932311687af082232d458d5ddb85d4ad4f07e7dbcc2782b07e4b4c2de4ffbd *2-read-exposure-audit/README.md
