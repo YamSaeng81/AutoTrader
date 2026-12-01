@@ -88,6 +88,8 @@ public class CompositeStrategy implements Strategy {
         m.put("adxDynamicWindow",     Integer.toString(ADX_DYNAMIC_WINDOW));
         m.put("adxDynamicPercentile", Double.toString(ADX_DYNAMIC_PERCENTILE));
         m.put("adxDynamicMin",        Double.toString(ADX_DYNAMIC_MIN));
+        // 복합 투표 성분 GRID 의 레벨 dedup 기본값(R3) — 바뀌면 같은 프리셋의 진입 신호가 달라진다
+        m.put("gridComponentLevelDedup", Boolean.toString(CompositePresets.GRID_COMPONENT_LEVEL_DEDUP));
         m.put("adxDynamicMax",        Double.toString(ADX_DYNAMIC_MAX));
         return m;
     }

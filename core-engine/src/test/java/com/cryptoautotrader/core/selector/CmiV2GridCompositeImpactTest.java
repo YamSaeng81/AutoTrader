@@ -154,7 +154,7 @@ class CmiV2GridCompositeImpactTest {
     // ── 조사 보고(단언 없음) ─────────────────────────────────────────────
 
     @Test
-    @DisplayName("조사 보고 — 시드 1~200, 지속≠재기동 분기와 레벨을 잡은 투표 시점의 최종 신호 분류")
+    @DisplayName("후보 — 시드 1~200: 지속≠재기동 최종 신호·점수 분기 0 (46e78907 동작은 27건, 커밋 1de7de28 보고)")
     void probeReport() throws Exception {
         StringBuilder sb = new StringBuilder(
                 "seed\tbar\tcontinuous\tfresh\tnoHoldRef\tgridVote\tcontStrength\tfreshStrength\toccupyingVoteBar\toccupyingVoteFinal\n");
@@ -200,56 +200,96 @@ class CmiV2GridCompositeImpactTest {
         Path out = Path.of("build", "r3-probe.tsv");
         Files.createDirectories(out.getParent());
         Files.writeString(out, sb.toString(), StandardCharsets.UTF_8);
+        assertThat(actionDiv).isZero();
+        assertThat(strengthOnly).isZero();
     }
 
-    // ── 고정 사례(시드 17) ──────────────────────────────────────────────
+    // ── 고정 사례 — 46e78907 에서 분기하던 봉이 후보에서 같아진다 ───────────────────
 
     static Row row(List<Row> rows, int bar) {
         return rows.stream().filter(r -> r.bar() == bar).findFirst().orElseThrow();
     }
 
     @Test
-    @DisplayName("시드17 봉300 — GRID BUY 투표가 최종 HOLD(매수 시도 없음)인데도 레벨을 잡는다")
-    void voteWithoutFinalBuyOccupiesLevel() {
+    @DisplayName("시드17 봉300·307 — 최종 HOLD 였던 투표가 레벨을 잡지 않는다: 봉307 지속 = 재기동 = 정지·재시작 = 재생 = 보유0 기준 = BUY")
+    void seed17SameSignalRegardlessOfLifetime() {
         List<Row> rows = run(17);
-        Row r300 = row(rows, 300);
-        assertThat(r300.gridVote()).isEqualTo("BUY");
-        assertThat(r300.cont()).as("최종 복합 신호 — 매수 시도 자체가 없다").isEqualTo("HOLD");
-        assertThat(r300.fresh()).isEqualTo("HOLD");
-        assertThat(row(rows, 307).gridVote()).isEqualTo("HOLD(DEDUP)");
-    }
-
-    @Test
-    @DisplayName("시드17 봉307 — 같은 닫힌 봉 창: 지속 HOLD, 재기동 BUY(weak), 정지·재시작도 BUY, 같은 이력 재생은 지속과 같다")
-    void finalSignalDependsOnProcessLifetime() {
-        Row r = row(run(17), 307);
-        assertThat(r.cont()).isEqualTo("HOLD");
-        assertThat(r.contStrength()).isEqualTo(0.0);
+        assertThat(row(rows, 300).cont()).isEqualTo("HOLD");
+        Row r = row(rows, 307);
+        assertThat(r.cont()).isEqualTo("BUY");
         assertThat(r.fresh()).isEqualTo("BUY");
-        assertThat(r.freshStrength()).as("weak 임계 .20 바로 위 — GRID .2 기여가 최종 BUY 를 만든다").isBetween(20.0, 40.0);
-        assertThat(stopRestartAt(17, 303, 307).getAction()).as("봉300~307 사이 세션 정지·재시작").isEqualTo(StrategySignal.Action.BUY);
-        assertThat(replayAt(17, 307).getAction()).as("같은 이력 재생 = 지속").isEqualTo(StrategySignal.Action.HOLD);
-    }
-
-    @Test
-    @DisplayName("시드152 봉303→304 — 최종 BUY 가 외부 가드에 막혀 미체결이면, 다음 봉 지속 HOLD 는 보유 0 기준 BUY 와 다르다")
-    void guardRejectedBuyThenNextBar() {
-        List<Row> rows = run(152);
-        Row r303 = row(rows, 303), r304 = row(rows, 304);
-        assertThat(r303.gridVote()).isEqualTo("BUY");
-        assertThat(r303.cont()).as("최종 BUY — 가드(한도·BLACK_SWAN 등)가 막으면 보유 0 으로 남는다").isEqualTo("BUY");
-        assertThat(r304.gridVote()).isEqualTo("HOLD(DEDUP)");
-        assertThat(r304.cont()).isEqualTo("HOLD");
-        assertThat(r304.noHold()).as("보유 0 순서의 실보유 기준").isEqualTo("BUY");
-        assertThat(r304.fresh()).isEqualTo("BUY");
-        // 매수가 실제로 체결됐다면 엔진은 보유 중 같은 코인 신규 매수를 하지 않으므로 다음 봉 HOLD 는 결과상 무해하다 — 이 시험은 미체결 순서만 본다.
-    }
-
-    @Test
-    @DisplayName("시드17 봉307 — 실보유 기준(보유 0 순서) 참조는 BUY: 지속 인스턴스의 HOLD 는 실보유와 무관한 투표 상태에서 나온다")
-    void holdingConsistentReferenceDiffers() {
-        Row r = row(run(17), 307);
         assertThat(r.noHold()).isEqualTo("BUY");
-        assertThat(r.cont()).isNotEqualTo(r.noHold());
+        assertThat(r.contStrength()).isEqualTo(r.freshStrength());
+        assertThat(stopRestartAt(17, 303, 307).getAction()).isEqualTo(StrategySignal.Action.BUY);
+        assertThat(replayAt(17, 307).getAction()).isEqualTo(StrategySignal.Action.BUY);
+    }
+
+    @Test
+    @DisplayName("시드152 봉303→304 — 최종 BUY 가 가드에 막힌 뒤 다음 봉도 보유0 기준과 같은 BUY")
+    void seed152NextBarAfterGuardRejectionMatchesHoldingReference() {
+        List<Row> rows = run(152);
+        assertThat(row(rows, 303).cont()).isEqualTo("BUY");
+        Row r = row(rows, 304);
+        assertThat(r.cont()).isEqualTo(r.noHold()).isEqualTo("BUY");
+        assertThat(r.fresh()).isEqualTo("BUY");
+    }
+
+    @Test
+    @DisplayName("A/B 대조군 — 명시 levelDedupEnabled=true 면 옛 동작(시드17 봉307 지속 HOLD)을 재현한다")
+    void explicitDedupReproducesOldBehavior() {
+        List<Candle> all = series(17);
+        Map<String, Object> on = engineParams();
+        on.put("levelDedupEnabled", true);
+        Strategy s = preset();
+        StrategySignal last = null;
+        for (int j = FIRST_EVAL; j <= 307; j++) {
+            last = s.evaluate(window(all, j), on);
+        }
+        assertThat(last.getAction()).isEqualTo(StrategySignal.Action.HOLD);
+        assertThat(preset().evaluate(window(all, 307), on).getAction()).isEqualTo(StrategySignal.Action.BUY);
+    }
+
+    @Test
+    @DisplayName("다른 GRID 복합 프리셋 5종 — 시드 1~20 지속 = 재기동 (CMI_V1·MOMENTUM·MTF_MOMENTUM·MTF_MOMENTUM_CLOSED·REGIME_ROUTER)")
+    void otherGridCompositesRestartIndependent() {
+        for (String name : List.of("COMPOSITE_MOMENTUM", "COMPOSITE_MOMENTUM_ICHIMOKU", "COMPOSITE_MTF_MOMENTUM",
+                "COMPOSITE_MTF_MOMENTUM_CLOSED", "COMPOSITE_REGIME_ROUTER")) {
+            int div = 0;
+            for (long seed = 1; seed <= 20; seed++) {
+                List<Candle> all = series(seed);
+                Strategy c = CompositePresets.factories().get(name).get();
+                for (int i = FIRST_EVAL; i < BARS; i++) {
+                    List<Candle> w = window(all, i);
+                    StrategySignal a = c.evaluate(w, engineParams());
+                    StrategySignal b = CompositePresets.factories().get(name).get().evaluate(w, engineParams());
+                    if (a.getAction() != b.getAction() || strength(a) != strength(b)) div++;
+                }
+            }
+            assertThat(div).as(name).isZero();
+        }
+    }
+
+    @Test
+    @DisplayName("단독 GRID 는 그대로 — 기본 dedup ON, 투표 성분만 기본 OFF")
+    void standaloneGridUnchanged() {
+        List<Candle> all = series(17);
+        GridStrategy standalone = new GridStrategy();
+        GridStrategy component = GridStrategy.voteComponent();
+        StrategySignal s = null, c = null;
+        String s300 = null;
+        for (int j = FIRST_EVAL; j <= 307; j++) {
+            s = standalone.evaluate(window(all, j), engineParams());
+            c = component.evaluate(window(all, j), engineParams());
+            if (j == 300) s300 = s.getAction().name();
+        }
+        assertThat(s300).isEqualTo("BUY");
+        assertThat(s.getReason()).contains("중복 방지");
+        assertThat(c.getAction()).isEqualTo(StrategySignal.Action.BUY);
+    }
+
+    @Test
+    @DisplayName("규칙 지문 — composite.gridComponentLevelDedup=false 가 실린다(전후 표본 분리)")
+    void fingerprintCarriesComponentDedup() {
+        assertThat(CompositeStrategy.behaviorParams()).containsEntry("gridComponentLevelDedup", "false");
     }
 }
