@@ -1,0 +1,117 @@
+{
+ "pin": "44ab73de7b6458dfcb7a0e50816f31e020286074",
+ "db": "data_cleanup_check_20261201",
+ "passed": 16,
+ "total": 16,
+ "results": [
+  {
+   "case": "source_sql_found",
+   "pass": true,
+   "detail": {
+    "live_reset": [
+     "DELETE FROM strategy_log WHERE session_type = 'LIVE'",
+     "DELETE FROM trade_log WHERE order_id IN (SELECT id FROM \"order\" WHERE session_id IS NOT NULL AND session_kind = 'LIVE')",
+     "DELETE FROM \"order\" WHERE session_id IS NOT NULL AND session_kind = 'LIVE'",
+     "DELETE FROM position_limit_breach WHERE session_kind = 'LIVE'",
+     "DELETE FROM order_manual_adjustment WHERE session_kind = 'LIVE'",
+     "DELETE FROM sell_quarantine_release WHERE session_kind = 'LIVE'",
+     "DELETE FROM position WHERE session_id IS NOT NULL AND session_kind = 'LIVE'",
+     "DELETE FROM live_trading_session"
+    ],
+    "paper_reset": [
+     "DELETE FROM paper_trading.trade_log",
+     "DELETE FROM paper_trading.strategy_log",
+     "DELETE FROM paper_trading.\"order\"",
+     "DELETE FROM paper_trading.position",
+     "DELETE FROM paper_trading.virtual_balance"
+    ]
+   }
+  },
+  {
+   "case": "migrations_applied",
+   "pass": true,
+   "detail": 95
+  },
+  {
+   "case": "fk_graph",
+   "pass": true,
+   "detail": "backtest_metrics->backtest_run, backtest_trade->backtest_run, \"position\"->strategy_config, \"order\"->\"position\", trade_log->\"order\", strategy_signal->strategy_config, paper_trading.\"position\"->paper_trading.virtual_balance, paper_trading.\"order\"->paper_trading.virtual_balance, position_cleanup->\"position\""
+  },
+  {
+   "case": "paper_seed",
+   "pass": true,
+   "detail": "1,518,522,550,587,600"
+  },
+  {
+   "case": "cap_baseline",
+   "pass": true,
+   "detail": {
+    "live_members": "203:REAL:true,215:REAL:true",
+    "dyn_members": "94:REAL:true",
+    "cap_buy_rows": "LIVE#203:11,LIVE#215:12,DYNAMIC#94:15"
+   }
+  },
+  {
+   "case": "soft_delete_live_member_keeps_cap_rows",
+   "pass": true,
+   "detail": "2|LIVE#203:11,LIVE#215:12,DYNAMIC#94:15"
+  },
+  {
+   "case": "soft_deleted_member_still_valid_for_cap",
+   "pass": true,
+   "detail": "215:REAL:DELETED"
+  },
+  {
+   "case": "soft_delete_closes_open_position_without_sell",
+   "pass": true,
+   "detail": "CLOSED|0"
+  },
+  {
+   "case": "live_reset_blocked_by_position_cleanup_fk",
+   "pass": true,
+   "detail": "ERROR:  update or delete on table \"position\" violates foreign key constraint \"position_cleanup_position_id_fkey\" on table \"position_cleanup\"\nDETAIL:  Key (id)=(3) is still referenced from table \"position_cleanup\"."
+  },
+  {
+   "case": "live_reset_deletes_running_203_and_cap_member_rows",
+   "pass": true,
+   "detail": "0|DYNAMIC#94:15|1|2|0"
+  },
+  {
+   "case": "live_reset_targets_all_live_sessions_any_status",
+   "pass": true,
+   "detail": "DELETE FROM live_trading_session"
+  },
+  {
+   "case": "paper_reset_fails_on_missing_table_now",
+   "pass": true,
+   "detail": "ERROR:  relation \"paper_trading.trade_log\" does not exist\nLINE 1: DELETE FROM paper_trading.trade_log;\n                    ^"
+  },
+  {
+   "case": "paper_reset_if_repaired_deletes_522_587",
+   "pass": true,
+   "detail": "0"
+  },
+  {
+   "case": "paper_single_delete_has_no_range_guard",
+   "pass": true,
+   "detail": "0"
+  },
+  {
+   "case": "all_cases_rolled_back",
+   "pass": true,
+   "detail": [
+    {
+     "live_members": "203:REAL:true,215:REAL:true",
+     "dyn_members": "94:REAL:true",
+     "cap_buy_rows": "LIVE#203:11,LIVE#215:12,DYNAMIC#94:15"
+    },
+    "1,518,522,550,587,600"
+   ]
+  },
+  {
+   "case": "scratch_db_dropped",
+   "pass": true,
+   "detail": null
+  }
+ ]
+}

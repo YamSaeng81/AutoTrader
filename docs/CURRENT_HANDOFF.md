@@ -1,5 +1,7 @@
 # 현재 인계
 
+**12-01 Claude 데이터 정리 준비 제출(운영 접속·삭제·배포 0, 검토 대기):** 보존 필수/보관 가능/삭제 후보 분류, 삭제 경로 격리PG 16/16 — DB초기화 LIVE는 운용 중 203·한도 회원 세션·주문까지 물리 삭제, PAPER 초기화는 없는 표로 현재 실패, 모의 이력 삭제는 522~587 보호 없음, LIVE/DYNAMIC 삭제는 OPEN을 매도 없이 CLOSED. 프런트 후보 `8bba0079`(운용 중/시작 전/종료 이력, 과거 상세 유지) Playwright 45/45. [근거](evidence/data-cleanup-prep-20261201/README.md)
+
 **12-01 10:33 실제 병행 시작:** r2 SQL 수용·실제 사전 읽기 통과 후 실행사본 epoch타입1줄 보완10243317로 #94 시작1회. 10:33:37 #203/#94 RUNNING·추가BUY0·누적9,954.18210375/5만원·감시/보조감시 생존. 서버 pair94-20261201-r1, 최대약16:34 #94만 청산정지, #203 유지. 종료/수익성 완료 아님. [실행·회수](evidence/review-pair-monitor-r2-20261201/STARTED.md)
 
 **12-01 Claude #94 감시기 r2 제출(R1 보완, 운영·SSH·시작0, 검토 대기):** 소유 분류를 한 곳·NULL 안전(FOREIGN_REAL+UNKNOWN 집계)으로 바꿈, `pair_monitor.py`만 변경(`f08ce224`). 실제 수정 SQL→decide/arm 격리PG 25/25(같은 경계 r1은15/25), 합성38/38. r1 보존. [r2 근거](evidence/dynamic-pair-monitor-r2-20261201/README.md)
