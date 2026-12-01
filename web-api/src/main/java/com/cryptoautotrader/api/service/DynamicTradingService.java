@@ -632,6 +632,7 @@ public class DynamicTradingService {
         capitalReservationService.lockAccountBeforeSession("DYNAMIC 세션 시작 #" + sessionId);
         dynamicSessionRepo.lockAndReadStatus(sessionId);
         entityManager.refresh(session);
+        requireNotDeleted(session.getStatus(), sessionId);   // 삭제와 엇갈린 경우 — 잠근 뒤 다시 본 상태로 거절
         if ("RUNNING".equals(session.getStatus())) {
             throw new IllegalStateException("이미 실행 중입니다: id=" + sessionId);
         }
@@ -647,11 +648,19 @@ public class DynamicTradingService {
     @Transactional
     public DynamicSessionEntity startSession(Long sessionId) {
         DynamicSessionEntity session = getOrThrow(sessionId);
+        // 🔴 삭제 보호(2026-12-01, review-delete-guard §2): DELETED(보존 이력)는 다시 시작하지 않는다 — 계좌 동기화·잠금·
+        //    배정 검사·상태 변경 전에 거절한다. 삭제와 엇갈린 경우는 세션 행 잠금 뒤 다시 본다(실자금은 requireAllocation 안,
+        //    모의는 아래). 삭제도 같은 행을 먼저 잠그므로 둘은 직렬화된다. 잠금 순서는 실자금 계좌 → 세션(종전), 모의 세션 행만.
+        requireNotDeleted(session.getStatus(), sessionId);
         if ("RUNNING".equals(session.getStatus())) {
             throw new IllegalStateException("이미 실행 중입니다: id=" + sessionId);
         }
         if (!session.isPaper()) {
             requireAllocation(session);
+        } else {
+            dynamicSessionRepo.lockAndReadStatus(sessionId);
+            entityManager.refresh(session);
+            requireNotDeleted(session.getStatus(), sessionId);
         }
         session.setStatus("RUNNING");
         session.setStartedAt(Instant.now());
@@ -662,6 +671,13 @@ public class DynamicTradingService {
                 "멀티코인-동적", session.getTimeframe(), session.getInitialCapital().longValue());
         refreshWsSubscription();
         return session;
+    }
+
+    /** DELETED(삭제된 보존 이력) 세션 시작 거절. 상태를 바꾸지 않는다. */
+    private static void requireNotDeleted(String status, Long sessionId) {
+        if ("DELETED".equals(status)) {
+            throw new IllegalStateException("삭제된 세션(DELETED, 보존 이력)은 다시 시작할 수 없습니다: id=" + sessionId);
+        }
     }
 
     // ── 세션 정지 ──────────────────────────────────────────────────

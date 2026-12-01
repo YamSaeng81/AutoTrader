@@ -82,6 +82,16 @@ public class SessionDeletionGuard {
         }
     }
 
+    /**
+     * 잠그려던 모의 세션 행이 없음. 다건 삭제에서는 입력 오류(400)로 응답하고(전역 IllegalArgumentException),
+     * 단건 삭제 컨트롤러는 이 타입만 404 로 바꾼다.
+     */
+    public static class PaperSessionNotFoundException extends IllegalArgumentException {
+        public PaperSessionNotFoundException(Long id) {
+            super("세션을 찾을 수 없습니다: id=" + id);
+        }
+    }
+
     /** 모의 세션 번호가 보존 범위(522~587)인지. */
     public static boolean isProtectedPaper(Long id) {
         return id != null && id >= PROTECTED_PAPER_MIN && id <= PROTECTED_PAPER_MAX;
@@ -97,13 +107,14 @@ public class SessionDeletionGuard {
 
     /**
      * 모의(paper_trading) 세션 행을 잠그고 삭제 가능 판정. 잠근 행의 상태를 돌려받아 판정하므로
-     * 동시 시작·정산과 엇갈리지 않는다. 없는 ID 는 IllegalArgumentException.
+     * 동시 시작·정산과 엇갈리지 않는다. 없는 ID 는 {@link PaperSessionNotFoundException}(IllegalArgumentException).
+     * 잠금은 ID 오름차순으로 건다 — 서로 반대 순서로 같은 세션들을 지우는 두 요청이 교착하지 않게 한다.
      */
     public void lockAndRequireDeletablePaper(List<Long> ids) {
-        for (Long id : ids) {
+        for (Long id : ids.stream().sorted().toList()) {
             List<String> st = jdbc.queryForList("SELECT status FROM paper_trading.virtual_balance WHERE id = ? FOR UPDATE", String.class, id);
             if (st.isEmpty()) {
-                throw new IllegalArgumentException("세션을 찾을 수 없습니다: id=" + id);
+                throw new PaperSessionNotFoundException(id);
             }
             String status = st.get(0);
             if (!"STOPPED".equals(status)) {

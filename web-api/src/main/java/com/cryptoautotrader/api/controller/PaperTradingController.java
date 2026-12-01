@@ -9,15 +9,16 @@ import com.cryptoautotrader.api.entity.MarketDataCacheEntity;
 import com.cryptoautotrader.api.entity.paper.PaperOrderEntity;
 import com.cryptoautotrader.api.entity.paper.PaperPositionEntity;
 import com.cryptoautotrader.api.entity.paper.VirtualBalanceEntity;
+import com.cryptoautotrader.api.exception.SessionNotFoundException;
 import com.cryptoautotrader.api.repository.paper.PaperPositionRepository;
 import com.cryptoautotrader.api.service.PaperTradingService;
+import com.cryptoautotrader.api.service.SessionDeletionGuard;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -386,27 +387,45 @@ public class PaperTradingController {
     /**
      * 모의투자 세션 이력 단건 삭제
      * DELETE /api/v1/paper-trading/history/{id}
-     * - RUNNING 상태: 400 Bad Request
-     * - 존재하지 않는 ID: 404 Not Found
+     * - 보존 범위(522~587)·STOPPED 아님·청산 대기·잔여 포지션/주문: 409 Conflict (전역 처리기, IllegalStateException)
+     * - 숫자가 아니거나 1 미만인 ID: 400 Bad Request (전역 처리기, IllegalArgumentException)
+     * - 존재하지 않는 ID: 404 Not Found (전역 처리기, SessionNotFoundException)
      * - 성공: 204 No Content
+     *
+     * <p>삭제 보호 HTTP 계약(review-delete-guard-20261201 §1). 종전에는 서비스 예외를 ResponseStatusException 으로 감쌌는데
+     * 전역 처리기에 그 타입 처리가 없어 모든 거절이 500 으로 응답됐다. 이 경로만 전역 처리기의 기존 타입으로 보낸다.
+     * 경로 변수를 문자열로 받는 것은 형 변환 실패(MethodArgumentTypeMismatchException)가 500 이 되지 않게 하기 위해서다.</p>
      */
     @DeleteMapping("/history/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteSession(@PathVariable Long id) {
+    public void deleteSession(@PathVariable("id") String rawId) {
+        long id = parseSessionId(rawId);
         try {
             paperTradingService.deleteSession(id);
-        } catch (IllegalArgumentException e) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage());
-        } catch (IllegalStateException e) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
+        } catch (SessionDeletionGuard.PaperSessionNotFoundException e) {
+            throw new SessionNotFoundException(id);
         }
+    }
+
+    private static long parseSessionId(String rawId) {
+        long id;
+        try {
+            id = Long.parseLong(rawId);
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("세션 ID 는 1 이상의 정수여야 합니다.");
+        }
+        if (id < 1) {
+            throw new IllegalArgumentException("세션 ID 는 1 이상의 정수여야 합니다.");
+        }
+        return id;
     }
 
     /**
      * 모의투자 세션 이력 다건 삭제
      * DELETE /api/v1/paper-trading/history/bulk
      * Body: { "ids": [1, 2, 3] }
-     * - RUNNING 세션은 건너뜀
+     * - 전부 아니면 전무: 보존 범위·STOPPED 아님·청산 대기·잔여가 하나라도 있으면 전체 409, 한 건도 지우지 않음
+     * - NULL·빈 목록·원소 NULL·없는 ID: 400, 한 건도 지우지 않음. 중복 ID 는 한 번으로 본다
      * - 성공: 204 No Content
      */
     @DeleteMapping("/history/bulk")

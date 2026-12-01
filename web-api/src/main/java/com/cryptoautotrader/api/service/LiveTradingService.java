@@ -510,11 +510,15 @@ public class LiveTradingService {
         // 🔴 잠금 순서 계좌 → 세션 (2026-10-14). 스냅숏은 잠금 밖에서 갱신하고, 세션은 **잠근 뒤에** 처음 읽는다 —
         //    잠그기 전에 읽은 엔티티를 저장하면 그 사이 늦은 체결 반영(주문 → 포지션 → 세션)이 바꾼 행과 버전이 엇갈려
         //    시작이 낙관적 잠금 실패로 끝난다. 잠근 뒤 읽으면 커밋까지 아무도 그 행을 바꾸지 못한다.
+        // 🔴 삭제 보호(2026-12-01, review-delete-guard §2): DELETED(보존 이력)는 다시 시작하지 않는다. 거래소 동기화·계좌 잠금·
+        //    배정 검사·상태 변경 전에 잠금 없는 상태 읽기로 먼저 거절하고(엔티티는 아직 읽지 않는다), 삭제와 엇갈린 경우는
+        //    아래 세션 행 잠금 뒤 다시 본다. 삭제도 같은 행을 잠그므로 둘은 직렬화된다. 잠금 순서(계좌 → 세션)는 그대로다.
+        requireNotDeleted(sessionRepository.readStatus(sessionId).orElse(null), sessionId);
         if (portfolioSyncService != null) {
             portfolioSyncService.syncBalance();
         }
         capitalReservationService.lockAccountBeforeSession("LIVE 세션 시작 #" + sessionId);
-        sessionRepository.lockAndReadStatus(sessionId);
+        requireNotDeleted(sessionRepository.lockAndReadStatus(sessionId).orElse(null), sessionId);
         LiveTradingSessionEntity session = getSessionOrThrow(sessionId);
 
         if ("RUNNING".equals(session.getStatus())) {
@@ -530,6 +534,13 @@ public class LiveTradingService {
                     + sessionId + " 상태=" + session.getStatus());
         }
         return startLocked(sessionId, session);
+    }
+
+    /** DELETED(삭제된 보존 이력) 세션 시작 거절 — 409. 상태를 바꾸지 않는다. NULL(행 없음)은 기존 404 경로가 처리한다. */
+    private static void requireNotDeleted(String status, Long sessionId) {
+        if ("DELETED".equals(status)) {
+            throw new SessionStateException("삭제된 세션(DELETED, 보존 이력)은 다시 시작할 수 없습니다: id=" + sessionId);
+        }
     }
 
     /**

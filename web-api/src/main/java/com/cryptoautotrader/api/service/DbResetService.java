@@ -103,7 +103,7 @@ public class DbResetService {
     /** 비활성 초기화 범주 — 비밀번호·표 상태와 무관하게 DELETE 전에 거절한다 (삭제 보호 2026-12-01). */
     public static final java.util.Set<String> DISABLED_TARGETS = java.util.Set.of("LIVE_TRADING", "PAPER_TRADING");
 
-    /** 초기화 범주 비활성 거절. 상태 충돌(409)이 아니라 금지(403)로 응답한다. */
+    /** 초기화 범주 비활성 거절. IllegalStateException 이므로 전역 처리기가 상태 충돌(409 CONFLICT)로 응답한다. */
     public static class ResetDisabledException extends IllegalStateException {
         public ResetDisabledException(String message) {
             super(message);
@@ -113,9 +113,9 @@ public class DbResetService {
     /**
      * 모의투자 데이터 초기화 — <b>비활성</b> (삭제 보호 2026-12-01).
      *
-     * <p>보존 대상 모의 522~587 을 포함해 모의 기록 전부를 지우는 경로라 쓰지 않는다. 종전 문장 중
-     * {@code paper_trading.trade_log}·{@code strategy_log} 는 고정 스키마에 없는 표였고, 그 문장만 고쳐 기능을 되살리지 않는다.
-     * 개별 정리는 보호가 걸린 모의 이력 삭제를 쓴다.</p>
+     * <p>보존 대상 모의 522~587 을 포함해 모의 기록 전부를 지우는 경로라 쓰지 않는다. 종전 DELETE 문(고정 스키마에 없는
+     * {@code paper_trading.trade_log}·{@code strategy_log} 문장 포함)은 이 메서드에서 모두 제거됐고 과거 Git(44ab73de)에만 남아 있다.
+     * 없는 표 문장을 고쳐 기능을 되살리지 않는다. 개별 정리는 보호가 걸린 모의 이력 삭제를 쓴다.</p>
      */
     public Map<String, Integer> resetPaperTrading() {
         throw new ResetDisabledException("모의투자 초기화는 비활성입니다 — 보존 대상(522~587 등) 모의 기록을 일괄 삭제하지 않습니다.");
