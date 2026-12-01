@@ -1,0 +1,56 @@
+test_conservative_bound_not_used_as_cash (__main__.BothTrading.test_conservative_bound_not_used_as_cash) ... ok
+test_fee_correction_and_repeated_rows_counted_once (__main__.BothTrading.test_fee_correction_and_repeated_rows_counted_once) ... ok
+test_partial_fill_cancelled_counts_actual_only (__main__.BothTrading.test_partial_fill_cancelled_counts_actual_only) ... ok
+test_simultaneous_buys_share_cap_and_cash_reconciles (__main__.BothTrading.test_simultaneous_buys_share_cap_and_cash_reconciles) ... ok
+test_94_not_settled_raises_closing_unconfirmed (__main__.CapAndFailures.test_94_not_settled_raises_closing_unconfirmed) ... ok
+test_94_rule_violations (__main__.CapAndFailures.test_94_rule_violations) ... ok
+test_cap_exhausted_with_position_keeps_observing (__main__.CapAndFailures.test_cap_exhausted_with_position_keeps_observing) ... ok
+test_cap_exhausted_without_position_ends_normally (__main__.CapAndFailures.test_cap_exhausted_without_position_ends_normally) ... ok
+test_cap_read_failure_stops_after_stale_window (__main__.CapAndFailures.test_cap_read_failure_stops_after_stale_window) ... ok
+test_cap_read_single_blip_tolerated (__main__.CapAndFailures.test_cap_read_single_blip_tolerated) ... ok
+test_cap_view_problems (__main__.CapAndFailures.test_cap_view_problems) ... ok
+test_db_read_failure_falls_back_to_single_stop (__main__.CapAndFailures.test_db_read_failure_falls_back_to_single_stop) ... ok
+test_foreign_session_running_or_spending_stops (__main__.CapAndFailures.test_foreign_session_running_or_spending_stops) ... ok
+test_live203_first_buy_reserve_protected (__main__.CapAndFailures.test_live203_first_buy_reserve_protected) ... ok
+test_record_failure_triggers_fallback_stop (__main__.CapAndFailures.test_record_failure_triggers_fallback_stop) ... ok
+test_session_budget_exhausted_after_three_buys (__main__.CapAndFailures.test_session_budget_exhausted_after_three_buys) ... ok
+test_203_unsettled_at_end_defers_not_complete (__main__.Dyn94EndsLive203Continues.test_203_unsettled_at_end_defers_not_complete) ... ok
+test_94_external_stop_detected (__main__.Dyn94EndsLive203Continues.test_94_external_stop_detected) ... ok
+test_94_settles_while_203_running_and_holding (__main__.Dyn94EndsLive203Continues.test_94_settles_while_203_running_and_holding) ... ok
+test_203_buy_and_hold_is_not_foreign_or_94_residual (__main__.Live203Only.test_203_buy_and_hold_is_not_foreign_or_94_residual) ... ok
+test_arm_accepts_203_btc_equal_to_ledger_and_rejects_mismatch (__main__.Live203Only.test_arm_accepts_203_btc_equal_to_ledger_and_rejects_mismatch) ... ok
+test_arm_rejections (__main__.PrestartAndConfig.test_arm_rejections) ... C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\tempfile.py:941: ResourceWarning: Implicitly cleaning up <TemporaryDirectory 'C:\\Users\\SANGJO~1\\AppData\\Local\\Temp\\tmp2ai3n1ja'>
+  _warnings.warn(warn_message, ResourceWarning)
+ok
+test_arm_rejects_when_remaining_cannot_hold_203_reserve_plus_one (__main__.PrestartAndConfig.test_arm_rejects_when_remaining_cannot_hold_203_reserve_plus_one) ... ok
+test_history_requires_closed_predecessor (__main__.PrestartAndConfig.test_history_requires_closed_predecessor) ... ok
+test_launch_rejects_unfilled_config_before_any_ssh (__main__.PrestartAndConfig.test_launch_rejects_unfilled_config_before_any_ssh) ... ok
+test_preflight_pass_krw_short_and_203_not_quiescent (__main__.PrestartAndConfig.test_preflight_pass_krw_short_and_203_not_quiescent) ... ok
+test_product_row_bound_mirror (__main__.PrestartAndConfig.test_product_row_bound_mirror) ... ok
+test_safe_api_scope (__main__.PrestartAndConfig.test_safe_api_scope) ... ok
+test_validate_config (__main__.PrestartAndConfig.test_validate_config) ... ok
+test_blocked_marker_withholds_start (__main__.StartAndProcess.test_blocked_marker_withholds_start) ... ok
+test_observer_not_armed_no_start (__main__.StartAndProcess.test_observer_not_armed_no_start) ... ok
+test_runner_main_duplicate_and_lock (__main__.StartAndProcess.test_runner_main_duplicate_and_lock) ... ok
+test_sent_start_marker_prevents_second_post (__main__.StartAndProcess.test_sent_start_marker_prevents_second_post) ... ok
+test_start_response_unknown_but_actually_running_is_stopped_once (__main__.StartAndProcess.test_start_response_unknown_but_actually_running_is_stopped_once) ... ok
+test_start_response_unknown_no_resend_and_monitor_stops_running (__main__.StartAndProcess.test_start_response_unknown_no_resend_and_monitor_stops_running) ... ok
+test_watchdog_fires_once_on_stale_heartbeat (__main__.StartAndProcess.test_watchdog_fires_once_on_stale_heartbeat) ... ok
+test_watchdog_not_ready_no_start (__main__.StartAndProcess.test_watchdog_not_ready_no_start) ... ok
+test_watchdog_quiet_while_heartbeat_fresh (__main__.StartAndProcess.test_watchdog_quiet_while_heartbeat_fresh) ... ok
+
+----------------------------------------------------------------------
+Ran 38 tests in 1.214s
+
+OK
+{
+ "dry_run": true,
+ "files": {
+  "pair_ledger.py": "4822992b3dbcb02104fc62617e432833598e4433915bc8e70fe6c21b17982b00",
+  "pair_monitor.py": "5e9c01985ce010816d8db24c3ba6d6342eeda5a952eafd50994449a518e546c4",
+  "pair_runner.py": "54988f6f8a8ec9fac7a46b60c258e6a5f442d547c42bccdaa4b0538e8f30e129",
+  "safe_api.py": "da8d26492c6094676e5dbf941dd3f0817c948dc474c19be5ae1bc2d6cb1986bd",
+  "gate-dynamic.sql": "8b0c7f98ac3c5d0bae974d2bfe56d7fce45344a32cb4ce8d5f96cc04636d6785",
+  "dyn_gate_check.py": "6498fe8ef87cc1b39a1a87682ccf82894938bdf16c7a569534a97d30e8978d89"
+ }
+}

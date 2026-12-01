@@ -1,0 +1,165 @@
+{
+ "pin": "44ab73de7b6458dfcb7a0e50816f31e020286074",
+ "db": "pair94_schema_check_20261201",
+ "passed": 18,
+ "total": 18,
+ "results": [
+  {
+   "case": "migrations_applied",
+   "pass": true,
+   "detail": 95
+  },
+  {
+   "case": "snapshot_parses",
+   "pass": true,
+   "detail": [
+    "db_now",
+    "foreign_active",
+    "foreign_buys",
+    "foreign_cleanup",
+    "foreign_open_positions",
+    "live203",
+    "real_running",
+    "target"
+   ]
+  },
+  {
+   "case": "dyn94_contract_ok_stopped",
+   "pass": true,
+   "detail": "STOPPED"
+  },
+  {
+   "case": "dyn94_old_interval_decisions_excluded_only_after_new_start",
+   "pass": true,
+   "detail": 1
+  },
+  {
+   "case": "live203_orders_positions_read",
+   "pass": true,
+   "detail": [
+    {
+     "id": 700,
+     "coin": "KRW-BTC",
+     "status": "OPEN",
+     "size": "0.00015000"
+    }
+   ]
+  },
+  {
+   "case": "live203_running_not_foreign",
+   "pass": true,
+   "detail": [
+    {
+     "kind": "LIVE",
+     "id": 203,
+     "status": "RUNNING"
+    }
+   ]
+  },
+  {
+   "case": "quiescent_with_203_holding",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "case": "row_bound_from_db_shape",
+   "pass": true,
+   "detail": "20050.000000000000"
+  },
+  {
+   "case": "history_sql",
+   "pass": true,
+   "detail": {
+    "dyn94": {
+     "status": "STOPPED",
+     "mode": "REAL",
+     "started_epoch": "1795947825.173954",
+     "stopped_epoch": "1795962300.000000",
+     "orders": 0,
+     "open_positions": 0,
+     "cleanup_pending": 0
+    },
+    "live215": {
+     "status": "STOPPED",
+     "mode": "REAL"
+    },
+    "live203": {
+     "status": "RUNNING",
+     "mode": "REAL"
+    }
+   }
+  },
+  {
+   "case": "contract_detects_changed_exclude",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "case": "new_interval_decisions_only",
+   "pass": true,
+   "detail": 1
+  },
+  {
+   "case": "dyn94_active_counts",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "case": "both_running_allowed",
+   "pass": true,
+   "detail": [
+    {
+     "kind": "DYNAMIC",
+     "id": 94,
+     "status": "RUNNING"
+    },
+    {
+     "kind": "LIVE",
+     "id": 203,
+     "status": "RUNNING"
+    }
+   ]
+  },
+  {
+   "case": "foreign_real_and_unknown_owner_counted",
+   "pass": true,
+   "detail": [
+    2,
+    2
+   ]
+  },
+  {
+   "case": "decision_summary_new_interval",
+   "pass": true,
+   "detail": {
+    "total": 1,
+    "by_signal": {
+     "BUY": 1
+    },
+    "executed": 1,
+    "blocked_top": [],
+    "coins_evaluated": 1,
+    "ruleset_hashes": [
+     "h"
+    ],
+    "first_at": "2026-12-01T00:42:16.767736+00:00",
+    "last_at": "2026-12-01T00:42:16.767736+00:00"
+   }
+  },
+  {
+   "case": "gate_sql_runs_for_94",
+   "pass": true,
+   "detail": "found|target_sid|status|trading_mode|strategy_type|timeframe|initial_capital|invest_ratio|max_order_type|max_order_text|"
+  },
+  {
+   "case": "since_injection_rejected",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "case": "scratch_db_dropped",
+   "pass": true,
+   "detail": null
+  }
+ ]
+}

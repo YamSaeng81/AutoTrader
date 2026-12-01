@@ -1,5 +1,7 @@
 # 최근 작업 이력
 
+**12-01 Claude #94 병행 감시 후보 제출(운영·SSH·시작0, 검토 대기):** #203 읽기 전용·#94만 시작/정지, 제품 한도 GET 기준·203+94 실제 반영 현금/BTC 대조·미정산 보류, 단일 시작/응답불명 재요청0/배치 잠금/보조감시. 합성38/38·격리PG18/18. 기한 제안 6h·늦어도12-01 23:00 KST, 감시예산16,541.25·203몫20,050. [후보·해시·남은 조건](evidence/dynamic-pair-monitor-20261201/README.md)
+
 **12-01 동적 준비:** 사용자선택은기존DYNAMIC94·1만원. 08:19실측STOPPED/가용1만원/주문·보유0·CMIV2 H1/상한5,500/BTC·ETH제외유지. 新3만원/BREAKOUT생성·설정변경없음. 203과병행할새감시후보가필요하며94아직재시작안함. 예정08:30F1전용작업2694329준비·F2비활성. [구성·Claude병행감시지시](evidence/dynamic-dec-prep-20261201/PLAN.md)
 
 **12-01 08:18 Claude 야간 W1~W3 제출(07:45 인계 기한 넘김, 운영·SSH·F1/F2 0, 시작 승인 아님):** W1 [아침 체크리스트·블록 출처](evidence/morning-prep-20261201/CHECKLIST.md) — F2-1 `SHA=62c673df`(OPS 3-1 `d158e836…`; 44ab에는 RUNBOOK·OPS 3-1 없어 0바이트), F1 패키지 검사기 30/30. W2 [파일 판독기](evidence/night-observe-reader-20261201/README.md) 합성 20/20, Codex 회수본 판독 `OBSERVATIONS_FINISHED`·184스냅샷 고정값 이탈0(GO 아님, 원문 10시🔴·22시⚪ 유지). W3 [12월 기록 서식](evidence/dec-record-form-20261201/FORM.md) — 보유평가가·순입출금·12-01 00시 기초평가·월귀속 미확정. 후보 가지 `candidate/overnight-prep-20261201`.
