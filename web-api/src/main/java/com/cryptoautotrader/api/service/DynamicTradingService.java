@@ -661,6 +661,9 @@ public class DynamicTradingService {
             dynamicSessionRepo.lockAndReadStatus(sessionId);
             entityManager.refresh(session);
             requireNotDeleted(session.getStatus(), sessionId);
+            if ("RUNNING".equals(session.getStatus())) {
+                throw new IllegalStateException("이미 실행 중입니다: id=" + sessionId);
+            }
         }
         session.setStatus("RUNNING");
         session.setStartedAt(Instant.now());
