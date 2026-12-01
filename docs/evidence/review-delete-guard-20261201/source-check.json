@@ -1,0 +1,85 @@
+{
+  "checksum_rows": [
+    {
+      "file": "./README.md",
+      "match": true
+    },
+    {
+      "file": "./TEST-DeletionGuardTest-after.xml",
+      "match": true
+    },
+    {
+      "file": "./candidate-44ab73de-to-5ab4c7b6.diff",
+      "match": true
+    },
+    {
+      "file": "./guard-8bba0079-to-5ab4c7b6.diff",
+      "match": true
+    },
+    {
+      "file": "./junit-after-5ab4c7b6.txt",
+      "match": true
+    },
+    {
+      "file": "./junit-before-guard-849aa52b-on-44ab73de.txt",
+      "match": true
+    },
+    {
+      "file": "./playwright-run.txt",
+      "match": true
+    },
+    {
+      "file": "./requests.jsonl",
+      "match": true
+    },
+    {
+      "file": "./screens/deleteguard-db-reset.png",
+      "match": true
+    },
+    {
+      "file": "./screens/deleteguard-paper-history.png",
+      "match": true
+    },
+    {
+      "file": "./screens/lifecycle-dyn-ended.png",
+      "match": true
+    },
+    {
+      "file": "./screens/lifecycle-live-ended.png",
+      "match": true
+    },
+    {
+      "file": "./screens/list-live-missing-unknown.png",
+      "match": true
+    }
+  ],
+  "candidate_files": [
+    "crypto-trader-frontend/e2e/session-deleteguard.spec.ts",
+    "crypto-trader-frontend/e2e/session-list.spec.ts",
+    "crypto-trader-frontend/playwright.session-detail.config.ts",
+    "crypto-trader-frontend/src/app/paper-trading/history/page.tsx",
+    "crypto-trader-frontend/src/app/settings/db-reset/page.tsx",
+    "crypto-trader-frontend/src/app/trading/dynamic/page.tsx",
+    "crypto-trader-frontend/src/app/trading/history/page.tsx",
+    "crypto-trader-frontend/src/components/session-list/SessionListView.tsx",
+    "crypto-trader-frontend/src/lib/sessionDetail/model.ts",
+    "crypto-trader-frontend/src/lib/types.ts",
+    "crypto-trader-frontend/src/mocks/deleteGuardScenarios.ts",
+    "crypto-trader-frontend/src/mocks/handlers.ts",
+    "crypto-trader-frontend/src/mocks/sessionListScenarios.ts",
+    "web-api/src/main/java/com/cryptoautotrader/api/controller/PaperTradingController.java",
+    "web-api/src/main/java/com/cryptoautotrader/api/controller/SettingsController.java",
+    "web-api/src/main/java/com/cryptoautotrader/api/service/DbResetService.java",
+    "web-api/src/main/java/com/cryptoautotrader/api/service/DynamicTradingService.java",
+    "web-api/src/main/java/com/cryptoautotrader/api/service/LiveTradingService.java",
+    "web-api/src/main/java/com/cryptoautotrader/api/service/PaperTradingService.java",
+    "web-api/src/main/java/com/cryptoautotrader/api/service/SessionDeletionGuard.java",
+    "web-api/src/test/java/com/cryptoautotrader/api/service/AlignedV148FixesTest.java",
+    "web-api/src/test/java/com/cryptoautotrader/api/service/DeletionGuardTest.java",
+    "web-api/src/test/java/com/cryptoautotrader/api/service/SessionKindIsolationTest.java"
+  ],
+  "operation_source": "D:/Claude Code/projects/crypto-auto-trader/docs/evidence/review-pair-monitor-r2-20261201/status-024924010544.json",
+  "operation_sha256": "5997b3a6eda977be543e2f7c89742db969d56f552345105521ecd96742a2ae01",
+  "reviewer_test_reruns": 0,
+  "production_writes": 0
+}

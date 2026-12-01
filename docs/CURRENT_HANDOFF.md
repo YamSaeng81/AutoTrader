@@ -1,5 +1,7 @@
 # 현재 인계
 
+**12-01 삭제보호 검토:** 471b50e9 근거13/13·후보5ab4c7b6 범위23파일확인. REAL삭제/reset차단·장부강제종료제거 방향수용, 운영반영0. 모의단건HTTP계약·DELETED시작거절·실제PG잠금/bulk롤백을 통합전후속으로지정. 11:49 203/94 RUNNING·추가주문0·누적불변/감시생존. [검토·Claude지시](evidence/review-delete-guard-20261201/REVIEW.md)
+
 **12-01 Claude 삭제 보호 후보 제출(운영 접속·삭제·배포 0, 검토 대기):** `5ab4c7b6`(기점 8bba0079←44ab73de). REAL·모드 미확인 LIVE/DYNAMIC 삭제 거절·삭제 시 장부만 CLOSED 제거·PAPER는 종료 상태+잔여 없음만, DB 초기화 LIVE/PAPER DELETE 전 거절, 모의 522~587 단건·다건 거절(다건 전부 아니면 전무). 서비스 시험 보호 전 27/31 실패→후 영향 57/57, 화면 47/47(쓰기0). [근거](evidence/delete-guard-20261201/README.md)
 
 **12-01 정리 후보 검토:** b4c543c4 근거11/11·FE8bba0079 5파일범위확인. 분류/이력분리방향수용·삭제/배포0. REAL 삭제·LIVE/PAPER 초기화·보존PAPER삭제 서비스차단 후보를 우선 Claude 후속으로 지정, PAPER CLOSING 미보호 정정요청. 11:06 203/94 RUNNING·94판단14/추가주문0·감시생존/누적불변. [검토·후속지시](evidence/review-cleanup-prep-20261201/REVIEW.md)
