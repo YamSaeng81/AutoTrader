@@ -1,0 +1,31 @@
+{
+  "changed": [
+    "BOOT-INF/classes/com/cryptoautotrader/api/controller/PaperTradingController.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/controller/SettingsController.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/repository/LiveTradingSessionRepository.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/DbResetService.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/DynamicTradingService$1.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/DynamicTradingService$2.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/DynamicTradingService$3.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/DynamicTradingService$BlackSwanGateDecision.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/DynamicTradingService$BuyCandidate.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/DynamicTradingService$EmptyPositionOutcome.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/DynamicTradingService.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/LiveTradingService$1.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/LiveTradingService$EmptyPositionOutcome.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/LiveTradingService$PriceSnapshot.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/LiveTradingService.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/PaperTradingService$1.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/PaperTradingService$2.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/PaperTradingService$AlignedEntryExpired.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/PaperTradingService$RiskMetrics.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/PaperTradingService.class"
+  ],
+  "added": [
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/DbResetService$ResetDisabledException.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/SessionDeletionGuard$DeletionBlockedException.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/SessionDeletionGuard$PaperSessionNotFoundException.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/SessionDeletionGuard.class"
+  ],
+  "deleted": []
+}

@@ -1,0 +1,1 @@
+{"command": ["C:/Program Files/Git/bin/bash.exe", "./gradlew", "--offline", ":web-api:bootJar", "-x", "test"], "source": "4af5bf6c4b3cc1bd97f424ccd0160d1fd1f63855", "at": "2026-12-01T04:36:25.209118+00:00"}

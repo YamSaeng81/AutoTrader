@@ -1,0 +1,21 @@
+{
+  "status": "JAR_BUILT_NOT_DEPLOYED",
+  "source": "4af5bf6c4b3cc1bd97f424ccd0160d1fd1f63855",
+  "jar": "D:\\tmp\\deleteguard-final-lf-20261201\\web-api\\build\\libs\\web-api-0.1.0.jar",
+  "sha256": "b43770def07bf97853e517a1114161c9396034214a026bd1f3f501a91dd0b9f0",
+  "JARM": "b21cea1414e495f4505d7f9d75c8406078258d1844cc4ba761b0b50146aaf98d",
+  "old_JARN": 917,
+  "JARN": 921,
+  "delta_counts": {
+    "changed": 20,
+    "added": 4,
+    "deleted": 0
+  },
+  "non_class_delta": [],
+  "tool_hashes": {
+    "jarm_u1.py": "a9fbb48cfa363b5ba5bd77d04c0f0d1acce11c777ac989eb05b5f96bac8a7d61",
+    "jarcmp_v2_u1.py": "56f5d3bab560f064ccec049fb92563b3d2a3ddfde06908da4e31a51b33383046"
+  },
+  "at": "2026-12-01T04:36:29.288596+00:00",
+  "production_changes": 0
+}

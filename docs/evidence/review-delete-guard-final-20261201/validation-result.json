@@ -1,0 +1,51 @@
+{
+  "source": "4af5bf6c4b3cc1bd97f424ccd0160d1fd1f63855",
+  "tests": {
+    "tests": 1973,
+    "passed": 1850,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 123
+  },
+  "raw_files_in_zip": 315,
+  "zip_hash_mismatches": [],
+  "java_source_files": [
+    "web-api/src/main/java/com/cryptoautotrader/api/controller/PaperTradingController.java",
+    "web-api/src/main/java/com/cryptoautotrader/api/controller/SettingsController.java",
+    "web-api/src/main/java/com/cryptoautotrader/api/repository/LiveTradingSessionRepository.java",
+    "web-api/src/main/java/com/cryptoautotrader/api/service/DbResetService.java",
+    "web-api/src/main/java/com/cryptoautotrader/api/service/DynamicTradingService.java",
+    "web-api/src/main/java/com/cryptoautotrader/api/service/LiveTradingService.java",
+    "web-api/src/main/java/com/cryptoautotrader/api/service/PaperTradingService.java",
+    "web-api/src/main/java/com/cryptoautotrader/api/service/SessionDeletionGuard.java"
+  ],
+  "unexpected_jar_sources": [],
+  "jar": {
+    "status": "JAR_BUILT_NOT_DEPLOYED",
+    "source": "4af5bf6c4b3cc1bd97f424ccd0160d1fd1f63855",
+    "jar": "D:\\tmp\\deleteguard-final-lf-20261201\\web-api\\build\\libs\\web-api-0.1.0.jar",
+    "sha256": "b43770def07bf97853e517a1114161c9396034214a026bd1f3f501a91dd0b9f0",
+    "JARM": "b21cea1414e495f4505d7f9d75c8406078258d1844cc4ba761b0b50146aaf98d",
+    "old_JARN": 917,
+    "JARN": 921,
+    "delta_counts": {
+      "changed": 20,
+      "added": 4,
+      "deleted": 0
+    },
+    "non_class_delta": [],
+    "tool_hashes": {
+      "jarm_u1.py": "a9fbb48cfa363b5ba5bd77d04c0f0d1acce11c777ac989eb05b5f96bac8a7d61",
+      "jarcmp_v2_u1.py": "56f5d3bab560f064ccec049fb92563b3d2a3ddfde06908da4e31a51b33383046"
+    },
+    "at": "2026-12-01T04:36:29.288596+00:00",
+    "production_changes": 0
+  },
+  "frontend_build": {
+    "at": "2026-12-01T04:13:26.654082+00:00",
+    "rc": 0,
+    "dirty": ""
+  },
+  "operational_snapshot_source": "D:/Claude Code/projects/crypto-auto-trader/docs/evidence/review-pair-monitor-r2-20261201/status-043650304136.json",
+  "deployed": false
+}

@@ -1,5 +1,7 @@
 # 12월 제한 실거래 시험 — 현재 계획
 
+**12-01 13:36 최종 검증 완료:** 통합4af5bf6c 전체1,973=성공1,850/실패·오류0/skip123·NET-GUARD202클래스/외부차단0. FEbuild1회·LFjar1회성공, jar b43770de/JARMb21cea14/JARN921·운영대비20변경/4추가 모두8Java제품파일의클래스. 운영미반영,203/94 RUNNING·94 SOL1보유/누적확정15,456.93132836원. 기존94종료대조뒤반영준비,시각만으로진행안함. [최종결과·후속](evidence/review-delete-guard-final-20261201/RESULT.md)
+
 **12-01 13:08 실제 SOL 매수 확인:** #94의12:05 BUY1 FILLED·SOL0.05547150 OPEN/거래소수량일치·반영대기/정리0·WS구독정상. 확정누적15,456.93132836원/보수상한15,467.93210375원(5만원이내),#203 RUNNING/주문0. 삭제보호후보c346에총괄PAPER동시시작3줄보완·기존시험격리/Docker제외를연결한4af5bf6c로13:14전체회귀1회진행·FEbuild성공. 운영미반영/#94기존감시유지. [검토·체결·검증](evidence/review-delete-guard-final-20261201/REVIEW.md)
 
 **12-01 삭제보호 검토:** 471b50e9 근거13/13·후보5ab4c7b6 범위23파일확인. REAL삭제/reset차단·장부강제종료제거 방향수용, 운영반영0. 모의단건HTTP계약·DELETED시작거절·실제PG잠금/bulk롤백을 통합전후속으로지정. 11:49 203/94 RUNNING·추가주문0·누적불변/감시생존. [검토·Claude지시](evidence/review-delete-guard-20261201/REVIEW.md)
