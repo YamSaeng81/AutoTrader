@@ -1,0 +1,13 @@
+{"label":"deleteguard-paper-history","proxy":["GET /api/proxy/api/v1/paper-trading/sessions sw=true 200"],"external":[]}
+{"label":"F1-rows","proxy":["GET /api/proxy/api/v1/paper-trading/sessions sw=true 200"],"external":[],"dialogs":[{"type":"confirm","message":"이 모의투자 세션을 삭제하시겠습니까?\n(서버가 삭제 직전에 다시 검사하며 거절할 수 있습니다)"}]}
+{"label":"F2-status","proxy":["GET /api/proxy/api/v1/paper-trading/sessions sw=true 200"],"external":[],"dialogs":[]}
+{"label":"F2-status-390-dark","proxy":["GET /api/proxy/api/v1/paper-trading/sessions sw=true 200"],"external":[],"dialogs":[]}
+{"label":"F3-http500","proxy":["GET /api/proxy/api/v1/paper-trading/sessions sw=true 500","GET /api/proxy/api/v1/paper-trading/sessions sw=true 500"],"external":[],"dialogs":[]}
+{"label":"F3-fail200","proxy":["GET /api/proxy/api/v1/paper-trading/sessions sw=true 200","GET /api/proxy/api/v1/paper-trading/sessions sw=true 200"],"external":[],"dialogs":[]}
+{"label":"F3-notlist","proxy":["GET /api/proxy/api/v1/paper-trading/sessions sw=true 200","GET /api/proxy/api/v1/paper-trading/sessions sw=true 200"],"external":[],"dialogs":[]}
+{"label":"F3-datanull","proxy":["GET /api/proxy/api/v1/paper-trading/sessions sw=true 200","GET /api/proxy/api/v1/paper-trading/sessions sw=true 200"],"external":[],"dialogs":[]}
+{"label":"F3-empty","proxy":["GET /api/proxy/api/v1/paper-trading/sessions sw=true 200"],"external":[],"dialogs":[]}
+{"label":"F3-stale","proxy":["GET /api/proxy/api/v1/paper-trading/sessions sw=true 200","GET /api/proxy/api/v1/paper-trading/sessions sw=true 500","GET /api/proxy/api/v1/paper-trading/sessions sw=true 500","GET /api/proxy/api/v1/paper-trading/sessions sw=true 200"],"external":[],"dialogs":[]}
+{"label":"transition","proxy":["GET /api/proxy/api/v1/paper-trading/sessions sw=true 200","GET /api/proxy/api/v1/paper-trading/sessions sw=true 200"],"external":[],"dialogs":[{"type":"alert","message":"삭제를 요청하지 않았습니다 — 요청 대상이 아닌 세션: #588(청산 대기), #521(실행 중)\n해당 세션을 선택에서 뺐습니다. 남은 선택을 확인한 뒤 다시 누르세요."},{"type":"confirm","message":"선택한 2개의 세션 삭제를 요청하시겠습니까?\n(서버가 삭제 직전에 다시 검사하며, 하나라도 삭제할 수 없으면 요청 전체를 거절합니다)"}]}
+{"label":"paperhistory-1280-light","proxy":["GET /api/proxy/api/v1/paper-trading/sessions sw=true 200"],"external":[]}
+{"label":"paperhistory-390-dark","proxy":["GET /api/proxy/api/v1/paper-trading/sessions sw=true 200"],"external":[]}
