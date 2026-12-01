@@ -1,5 +1,7 @@
 # 최근 작업 이력
 
+**12-01 전략 수명 관리 반영:** 전략별구조·입력·실행·비용·재현·중복검토와유지/제외/폐기/코드삭제기준,첫주판정/월말존치목록을계획화.밤에는전체목록·203/94우선검토추가.실제코드/거래이력삭제0. [계획](STRATEGY_REVIEW_PLAN.md) · [지시](evidence/strategy-review-order-20261201/CLAUDE.md)
+
 **12-01 월간 병행 계획:** 12월계획§5에 주차별 단계·원인별기록·강제청산구분·5만원표본한계 반영.94연속감시/파일집계 후보를Claude야간최우선추가,실제재시작·한도변경0. [계획](DECEMBER_SMALL_LIVE_PLAN.md#5-12월-실제-운용과-원인-진단-계획12-01-추가) · [후속](evidence/dec-parallel-operations-20261201/CLAUDE.md)
 
 **12-01 17:05 배포·인수:** backend검증jar그대로/프런트서버빌드1회→46e78907실제반영,컨테이너재시작0·인증GET5경로200·대표실제화면확인.203RUNNING/94STOPPED·한도불변.서버야간관측실제시작·첫경보0. [결과](evidence/deleteguard-deploy-20261201/RESULT.md) · [Claude 지시](evidence/overnight-order-20261201/CLAUDE.md)
