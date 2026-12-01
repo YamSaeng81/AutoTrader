@@ -1,0 +1,9 @@
+{
+  "plan": "docs/DECEMBER_SMALL_LIVE_PLAN.md",
+  "plan_sha256": "a55fbe4799a694de3993cc9a2665aa6ac0e62a21d14b6388fcf4f90b6d81d8cb",
+  "existing_night_instruction_sha256": "eb7722f6748c2663b07f92e1423ecac814631bed32e5d406e9233ce540a64ad4",
+  "operations_performed": false,
+  "new_buy_cap": null,
+  "current_cap_krw": 50000,
+  "plan_hash_basis": "staged Git blob"
+}

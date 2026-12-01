@@ -1,5 +1,7 @@
 # 현재 인계
 
+**12-01 월간 목표·야간 우선순위 추가:** 203/94 병행의 단계별 원인 자료 수집을 [12월 계획 §5](DECEMBER_SMALL_LIVE_PLAN.md#5-12월-실제-운용과-원인-진단-계획12-01-추가)에 명시.94현재STOPPED,강제6h청산반복대신연속감시후보를우선준비/203체결기다리지않음.5만원증액·리셋없음. [Claude 추가지시](evidence/dec-parallel-operations-20261201/CLAUDE.md)를 기존야간지시보다먼저진행,운영설치/시작은검토후Codex담당.기존서버읽기관측은유지.
+
 **12-01 17:05 실제 배포·야간 시작:** 서버46e78907/backend제품4af5bf6c·이미지1c25538f/frontendcaadedb6,17:04재기동·재시작0/인증GET5경로200/실제화면확인.#203 RUNNING·#94 STOPPED/보유미결0·5만원/사용액불변·V96/env/compose/cron유지. 서버관측3233229가12-02 08:00까지5분간격·22:14보고보존,첫관측성공/경보0.재부팅자동복원없음.08:30 read_night.py→collect.py(launch재실행금지). [실행·회수](evidence/deleteguard-deploy-20261201/RESULT.md) · [Claude 야간3작업](evidence/overnight-order-20261201/CLAUDE.md)
 
 **12-01 16:53 실제 회수:** #94는16:34:50 COMPLETE/gatePASS, SOL매수1·기한청산매도1·잔량0/계좌대조일치, 현금변화−63.71595169원. #203 RUNNING/주문0, 누적매수확정15,456.93132836원·한도불변. 기존감시3개종료/오류0. 새보호·화면배포출처준비가능,이번배포0. [종료 근거](evidence/pair94-complete-20261201/README.md)
