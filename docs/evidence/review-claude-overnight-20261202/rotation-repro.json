@@ -1,0 +1,18 @@
+{
+  "expected": "DEFERRED",
+  "actual": "MISMATCH",
+  "result": {
+    "cash": "DEFERRED",
+    "krw_locked": "DEFERRED",
+    "btc_vs_live203": "DEFERRED",
+    "other_holdings": "MISMATCH",
+    "detail": {
+      "other_changed": [
+        "SOL"
+      ],
+      "deferred": "LIVE203_OR_DYN94_NOT_QUIESCENT"
+    }
+  },
+  "external_calls": 0,
+  "case": "broker_change_before_db_settled"
+}

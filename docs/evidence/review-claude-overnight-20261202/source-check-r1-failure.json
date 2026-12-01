@@ -1,0 +1,1 @@
+{"status":"CHECKER_PATH_FAILURE","reason":"Reviewer passed an absolute filesystem path to git show HEAD:path; stopped before checking the first source. Fixed to repository-relative path. No candidate or preserved evidence changed."}

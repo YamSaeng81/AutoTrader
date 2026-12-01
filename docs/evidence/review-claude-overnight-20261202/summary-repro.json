@@ -1,0 +1,41 @@
+{
+  "missing_settlement_fields": {
+    "input": [
+      {
+        "id": 1,
+        "side": "SELL",
+        "state": "FILLED",
+        "fee": "1"
+      }
+    ],
+    "actual": {
+      "rows": 1,
+      "duplicate_rows_collapsed": 0,
+      "buy": 0,
+      "sell": 1,
+      "filled": 1,
+      "unknown": 0,
+      "unsettled": 0,
+      "failed_or_cancelled": 0,
+      "fees": {
+        "sell": "1"
+      }
+    },
+    "expected": "unsettled must not be confirmed zero when pending/sell_applied are absent"
+  },
+  "unknown_position_status": {
+    "input": [
+      {
+        "status": "UNKNOWN",
+        "realized_pnl": "1"
+      }
+    ],
+    "actual": {
+      "stored_realized_pnl": "0",
+      "cash_delta_incl_fees": "미수집",
+      "note": "두 값은 정의가 다르다(현금 변화에는 매수 수수료가 들어간다). 합산·대체하지 않는다."
+    },
+    "expected": "stored_realized_pnl must not be confirmed zero with an unknown position status"
+  },
+  "external_calls": 0
+}

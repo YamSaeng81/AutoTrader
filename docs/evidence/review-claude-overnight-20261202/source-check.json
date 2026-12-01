@@ -1,0 +1,297 @@
+[
+  {
+    "file": "docs/evidence/claude-overnight-20261201/1-read-api-status/46e78907-to-dea4d141.diff",
+    "work_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "docs/evidence/claude-overnight-20261201/1-read-api-status/README.md",
+    "work_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "docs/evidence/claude-overnight-20261201/1-read-api-status/runs/NET-GUARD-summary-after.txt",
+    "work_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "docs/evidence/claude-overnight-20261201/1-read-api-status/runs/NET-GUARD-summary-before-r1.txt",
+    "work_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "docs/evidence/claude-overnight-20261201/1-read-api-status/runs/NET-GUARD-summary-before-r2.txt",
+    "work_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "docs/evidence/claude-overnight-20261201/1-read-api-status/runs/TEST-ReadApiErrorStatusTest-after.xml",
+    "work_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "docs/evidence/claude-overnight-20261201/1-read-api-status/runs/TEST-ReadApiErrorStatusTest-before-r1.xml",
+    "work_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "docs/evidence/claude-overnight-20261201/1-read-api-status/runs/TEST-ReadApiErrorStatusTest-before-r2.xml",
+    "work_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "docs/evidence/claude-overnight-20261201/1-read-api-status/runs/gradle-after.txt",
+    "work_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "docs/evidence/claude-overnight-20261201/1-read-api-status/runs/gradle-before-r1-harness-defect.txt",
+    "work_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "docs/evidence/claude-overnight-20261201/1-read-api-status/runs/gradle-before-r2.txt",
+    "work_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "docs/evidence/claude-overnight-20261201/1-read-api-status/runs/gradle-related-after.txt",
+    "work_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "docs/evidence/claude-overnight-20261201/1-read-api-status/runs/related-after/NET-GUARD-summary.txt",
+    "work_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "docs/evidence/claude-overnight-20261201/1-read-api-status/runs/related-after/TEST-com.cryptoautotrader.api.controller.BacktestControllerIntegrationTest.xml",
+    "work_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "docs/evidence/claude-overnight-20261201/1-read-api-status/runs/related-after/TEST-com.cryptoautotrader.api.controller.DynamicSessionPaperVisibilityTest.xml",
+    "work_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "docs/evidence/claude-overnight-20261201/1-read-api-status/runs/related-after/TEST-com.cryptoautotrader.api.controller.ReadApiErrorStatusTest.xml",
+    "work_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "docs/evidence/claude-overnight-20261201/1-read-api-status/runs/related-after/TEST-com.cryptoautotrader.api.controller.SessionOrderReadApiTest.xml",
+    "work_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "docs/evidence/claude-overnight-20261201/1-read-api-status/runs/related-after/TEST-com.cryptoautotrader.api.service.DeleteGuardFollowupTest.xml",
+    "work_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "docs/evidence/claude-overnight-20261201/1-read-api-status/runs/related-after/TEST-com.cryptoautotrader.api.service.DeletionGuardTest.xml",
+    "work_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "docs/evidence/claude-overnight-20261201/2-read-exposure-audit/README.md",
+    "work_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "docs/evidence/claude-overnight-20261201/3-dynamic-past-position/46e78907-to-cdd901f8.diff",
+    "work_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "docs/evidence/claude-overnight-20261201/3-dynamic-past-position/README.md",
+    "work_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "docs/evidence/claude-overnight-20261201/3-dynamic-past-position/runs/e2e-r1.txt",
+    "work_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "docs/evidence/claude-overnight-20261201/3-dynamic-past-position/runs/e2e-r2.txt",
+    "work_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "docs/evidence/claude-overnight-20261201/3-dynamic-past-position/runs/e2e-r3.txt",
+    "work_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "docs/evidence/claude-overnight-20261201/3-dynamic-past-position/runs/e2e-r4.txt",
+    "work_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "docs/evidence/claude-overnight-20261201/3-dynamic-past-position/runs/e2e-related-detail-dynamic.txt",
+    "work_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "docs/evidence/claude-overnight-20261201/3-dynamic-past-position/runs/pastref-9331-mobile-dark.png",
+    "work_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "docs/evidence/claude-overnight-20261201/3-dynamic-past-position/runs/pastref-9331-positions-mobile-dark.png",
+    "work_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "docs/evidence/claude-overnight-20261201/3-dynamic-past-position/runs/requests.jsonl",
+    "work_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "docs/evidence/claude-overnight-20261201/README.md",
+    "work_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "docs/evidence/dynamic94-continuous-20261201/README.md",
+    "work_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "docs/evidence/dynamic94-continuous-20261201/cont_monitor.py",
+    "work_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "docs/evidence/dynamic94-continuous-20261201/cont_runner.py",
+    "work_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "docs/evidence/dynamic94-continuous-20261201/dyn_gate_check.py",
+    "work_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "docs/evidence/dynamic94-continuous-20261201/gate-dynamic.sql",
+    "work_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "docs/evidence/dynamic94-continuous-20261201/make_manifest.py",
+    "work_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "docs/evidence/dynamic94-continuous-20261201/manifest.json",
+    "work_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "docs/evidence/dynamic94-continuous-20261201/pair_ledger.py",
+    "work_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "docs/evidence/dynamic94-continuous-20261201/pair_monitor.py",
+    "work_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "docs/evidence/dynamic94-continuous-20261201/run-config.template.json",
+    "work_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "docs/evidence/dynamic94-continuous-20261201/runs/test-r1.txt",
+    "work_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "docs/evidence/dynamic94-continuous-20261201/runs/test-r2.txt",
+    "work_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "docs/evidence/dynamic94-continuous-20261201/runs/test-r3.txt",
+    "work_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "docs/evidence/dynamic94-continuous-20261201/runs/test-r4.txt",
+    "work_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "docs/evidence/dynamic94-continuous-20261201/runs/test-r5-final.txt",
+    "work_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "docs/evidence/dynamic94-continuous-20261201/safe_api.py",
+    "work_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "docs/evidence/dynamic94-continuous-20261201/test_cont.py",
+    "work_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "docs/evidence/cause-summary-20261201/README.md",
+    "work_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "docs/evidence/cause-summary-20261201/cause_summary.py",
+    "work_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "docs/evidence/cause-summary-20261201/runs/test-r1.txt",
+    "work_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "docs/evidence/cause-summary-20261201/sources-20261201.json",
+    "work_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "docs/evidence/cause-summary-20261201/summary-20261201.json",
+    "work_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "docs/evidence/cause-summary-20261201/summary-20261201.md",
+    "work_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "docs/evidence/cause-summary-20261201/test_cause.py",
+    "work_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "docs/evidence/strategy-review-20261201/README.md",
+    "work_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "docs/evidence/strategy-review-20261201/runs/7ec8ec6c.patch.txt",
+    "work_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "docs/evidence/strategy-review-20261201/runs/TEST-GridVoteStateRestartReproTest.xml",
+    "work_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "docs/evidence/strategy-review-20261201/runs/grid-repro-r1.txt",
+    "work_match": true,
+    "blob_match": true
+  }
+]

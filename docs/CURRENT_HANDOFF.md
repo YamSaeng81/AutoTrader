@@ -1,5 +1,7 @@
 # 현재 인계
 
+**12-02 08:09 실제 운영·검토:** #203 RUNNING/주문0, #94 STOPPED/기존2주문·보유/미결0. backend1c25538f/frontendcaadedb6 재시작0·누적 한도 불변. 야간 08:00 종료, 179시료·읽기 실패0/health 경보1·22시⚪. 새 서버 dec-morning-20261202-r1(PID3700058)은10:30까지 관측하고10:14 보고·장부를 보존한다. [검토](evidence/review-claude-overnight-20261202/REVIEW.md) · [Claude 후속](evidence/review-claude-overnight-20261202/CLAUDE.md). API/화면 개발 수용·통합 배포0.94 재개는 자정 대조·재부팅 공백·GRID 영향 확인이 선행한다.
+
 **12-01 밤 Claude 제출(운영0):** 94연속감시후보(대역34/34)·파일전용원인집계(13/13,12-01요약)·읽기API오류코드dea4d141(MVC14/14·관련91/91)·노출점검설계·과거포지션표시cdd901f8(e2e10/10·관련15/15)·전략31개1차검토(GRID재기동의존재현,STRICT생성미차단), 모두검토대기·삭제0. [인계](evidence/claude-overnight-20261201/README.md)
 
 **12-01 전략 존치/폐기 검토 추가:** [계획](STRATEGY_REVIEW_PLAN.md), [Claude 지시](evidence/strategy-review-order-20261201/CLAUDE.md).94연속감시/원인집계뒤전략전체목록과203/94구조검토를일반UI작업보다우선.구조결함은실거래손실을기다리지않고제외후보,코드삭제는현재보유인수·과거키호환성검증뒤별도후보.이번실제삭제/운영변경0.

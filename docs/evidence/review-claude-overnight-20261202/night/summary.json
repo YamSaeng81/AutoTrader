@@ -1,0 +1,27 @@
+{
+  "samples": 179,
+  "first": "2026-12-01T08:05:20.061781+00:00",
+  "last": "2026-12-01T22:57:08.037542+00:00",
+  "max_sample_interval_seconds": 300.703287,
+  "alerts": [
+    {
+      "index": 83,
+      "at": "2026-12-01T15:01:10.415538+00:00",
+      "health": {
+        "status": "DEGRADED",
+        "lastCheckedAt": "2026-12-01T15:01:07.404446779Z"
+      },
+      "alerts": [
+        "EXCHANGE_HEALTH_NOT_UP"
+      ],
+      "next_sample": {
+        "at": "2026-12-01T15:06:10.994273+00:00",
+        "health": {
+          "status": "UP",
+          "lastCheckedAt": "2026-12-01T15:06:07.619222914Z"
+        }
+      }
+    }
+  ],
+  "report_verdict": "INDETERMINATE_LOG_GAP"
+}
