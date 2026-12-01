@@ -21,8 +21,11 @@
 | 1 | 읽기 API 오류 응답 코드 | **제출, 검토 대기** | backend `candidate/read-api-status-46e78907` = **`dea4d141`**(실패 시험 먼저 `fae270f3`) · [README](1-read-api-status/README.md) | 새 MVC 시험: 기점 실패 9 → 보완 뒤 **14/14**. 관련 6클래스 **91/91**. 외부 시도 0 |
 | 2 | 응답 원문 노출 점검 + 후속 설계 | **완료**(설계만, 구현 없음) | [README](2-read-exposure-audit/README.md) | 코드 대조 |
 | 3 | 종료 DYNAMIC 과거 포지션 표시 | **제출, 검토 대기** | frontend `candidate/dynamic-past-position-46e78907` = **`cdd901f8`** · [README](3-dynamic-past-position/README.md) | 합성 GET e2e **10/10**. 관련 기존 DYNAMIC **15/15**. r1 환경·r2 시험기 결함 보존 |
+| 추가3 | 전략 목록·구조 1차 검토 ([지시](../strategy-review-order-20261201/CLAUDE.md), 체크섬 2/2) | **1차 제출**(정적 검토, 삭제·설정 변경 0) | [README](../strategy-review-20261201/README.md). 31개 목록·판정, #203·#94 직접 검토. 재현 시험 브랜치 `test/strategy-review-46e78907` = `7ec8ec6c` | GRID 재기동 의존 재현: 기대 실패 1 / 대조 1 |
 
-세 후보 브랜치는 모두 `46e78907` 위에 각각 독립으로 있고 origin에 반영했다.
+세 후보 브랜치와 시험 브랜치는 모두 `46e78907` 위에 각각 독립으로 있고 origin에 반영했다.
+
+전략 검토 지시는 Codex가 야간 중 추가한 것으로, 인계 문서가 '94 연속 감시·원인 집계 다음, 일반 UI 작업보다 우선'으로 지정했다. 이 밤에는 위 1~3을 끝낸 뒤 진행했다.
 
 ## 판단이 필요한 점 (Codex·사용자)
 
@@ -62,6 +65,13 @@
 실행 직전에 실제 `docker inspect`로 다시 확인해야 한다.
 
 **새 SQL.** `cont_runner.HISTORY_SQL` 1개다. 기존 표·열만 쓰지만 PG에서 실행해 보지 않았다. 첫 실제 실행은 Codex의 읽기 전용 점검이다.
+
+### 추가3 — 전략 검토
+
+- **D1(안전 영향 가능):** #94 구성의 GRID 성분이 BUY를 '낸 것만으로'(관문에 막혀도) 레벨을 잠근다. 메모리 상태라 backend 재기동 때만 풀린다. 같은 입력에서도 신호가 프로세스 수명에 달린다는 것을 재현했다. 최종 신호를 얼마나 바꾸는지는 미확정이며, 현재 운용을 멈출 근거로 쓰지는 않았다.
+- **M2:** `COMPOSITE_MTF_BTC_STRICT`는 주석상 DEPRECATED(MTF_BTC와 동일)인데 준비도 표에 없어 신규 LIVE·DYNAMIC 생성이 막히지 않는다. 1줄 보완 후보다.
+- **M1:** `DAILY_SMA20`(운용 중 #203)이 목록 API에서 SKELETON('구현 예정')으로 나가고, 생성 화면에서 선택할 수 없다.
+- **#203 평가 누락 경계:** 09:00~10:00 KST 내내 backend가 내려가 있으면 그날 일봉 판단이 HOLD로 사라진다. 원인 집계에서 '평가 누락'으로 구분해야 한다.
 
 ### 1 — 읽기 API 오류 응답
 

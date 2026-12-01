@@ -1,0 +1,26 @@
+> Task :strategy-lib:compileJava
+> Task :strategy-lib:processResources NO-SOURCE
+> Task :strategy-lib:classes
+> Task :strategy-lib:compileTestJava
+> Task :strategy-lib:processTestResources NO-SOURCE
+> Task :strategy-lib:testClasses
+
+> Task :strategy-lib:test FAILED
+
+GRID 투표 상태 ? 같은 입력 창, 재기동 전후 신호 불일치 재현 > 다음 시간 같은 레벨 창 ? 계속 돈 인스턴스와 재기동 직후 인스턴스의 신호가 같아야 한다 (현재 HOLD ≠ BUY) FAILED
+    org.opentest4j.AssertionFailedError at GridVoteStateRestartReproTest.java:63
+
+2 tests completed, 1 failed
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':strategy-lib:test'.
+> There were failing tests. See the report at: file:///D:/tmp/strat-46e78907/strategy-lib/build/reports/tests/test/index.html
+
+* Try:
+> Run with --scan to get full insights.
+
+BUILD FAILED in 2s
+3 actionable tasks: 3 executed
+rc=1
