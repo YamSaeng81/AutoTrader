@@ -1,5 +1,7 @@
 # 12월 제한 실거래 시험 — 현재 계획
 
+**12-01 13:08 실제 SOL 매수 확인:** #94의12:05 BUY1 FILLED·SOL0.05547150 OPEN/거래소수량일치·반영대기/정리0·WS구독정상. 확정누적15,456.93132836원/보수상한15,467.93210375원(5만원이내),#203 RUNNING/주문0. 삭제보호후보c346에총괄PAPER동시시작3줄보완·기존시험격리/Docker제외를연결한4af5bf6c로13:14전체회귀1회진행·FEbuild성공. 운영미반영/#94기존감시유지. [검토·체결·검증](evidence/review-delete-guard-final-20261201/REVIEW.md)
+
 **12-01 삭제보호 검토:** 471b50e9 근거13/13·후보5ab4c7b6 범위23파일확인. REAL삭제/reset차단·장부강제종료제거 방향수용, 운영반영0. 모의단건HTTP계약·DELETED시작거절·실제PG잠금/bulk롤백을 통합전후속으로지정. 11:49 203/94 RUNNING·추가주문0·누적불변/감시생존. [검토·Claude지시](evidence/review-delete-guard-20261201/REVIEW.md)
 
 **12-01 정리 후보 검토:** b4c543c4 근거11/11·FE8bba0079 5파일범위확인. 분류/이력분리방향수용·삭제/배포0. REAL 삭제·LIVE/PAPER 초기화·보존PAPER삭제 서비스차단 후보를 우선 Claude 후속으로 지정, PAPER CLOSING 미보호 정정요청. 11:06 203/94 RUNNING·94판단14/추가주문0·감시생존/누적불변. [검토·후속지시](evidence/review-cleanup-prep-20261201/REVIEW.md)
