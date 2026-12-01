@@ -1,0 +1,309 @@
+diff --git a/crypto-trader-frontend/e2e/session-dynpastref.spec.ts b/crypto-trader-frontend/e2e/session-dynpastref.spec.ts
+new file mode 100644
+index 00000000..84a15492
+--- /dev/null
++++ b/crypto-trader-frontend/e2e/session-dynpastref.spec.ts
+@@ -0,0 +1,116 @@
++import { test, expect, type Page, type Request } from '@playwright/test';
++import fs from 'node:fs';
++import path from 'node:path';
++
++/**
++ * 종료된 DYNAMIC 의 과거 포지션 참조 표시(overnight-order-20261201 §3) — Next dev + Chromium + MSW 합성 GET.
++ * 시나리오: src/mocks/sessionDetailScenarios.ts 9331~9340(합성 값). 운영 조회 없음.
++ *
++ * 모든 시험에서 확인: /api/proxy 요청은 GET 만 · 전부 MSW 응답 · localhost:3100 밖 요청 0건.
++ */
++const OUT = process.env.SESSION_DETAIL_OUT ?? path.join(__dirname, '..', 'test-results', 'session-dynpastref');
++fs.mkdirSync(OUT, { recursive: true });
++const LOG = path.join(OUT, 'requests.jsonl');
++
++type Seen = { method: string; url: string; sw: boolean | null; status: number | null };
++
++async function open(page: Page, url: string) {
++  const seen: Seen[] = [];
++  const pending = new Map<Request, Seen>();
++  page.on('request', r => { const s = { method: r.method(), url: r.url(), sw: null, status: null }; seen.push(s); pending.set(r, s); });
++  page.on('response', res => { const s = pending.get(res.request()); if (s) { s.sw = res.fromServiceWorker(); s.status = res.status(); } });
++  await page.addInitScript(() => localStorage.setItem('theme', 'dark'));
++  await page.goto(url);
++  return {
++    async verify(label: string) {
++      await page.waitForTimeout(300);
++      const proxy = seen.filter(s => new URL(s.url).pathname.startsWith('/api/proxy'));
++      const external = seen.filter(s => { const u = new URL(s.url); return u.hostname !== 'localhost' || u.port !== '3100'; });
++      fs.appendFileSync(LOG, JSON.stringify({ label, proxy: proxy.map(p => `${p.method} ${new URL(p.url).pathname} sw=${p.sw} ${p.status}`), external: external.map(e => e.url) }) + '\n');
++      expect(external, '외부 요청 0건').toEqual([]);
++      expect(proxy.filter(p => p.method !== 'GET'), '쓰기 요청 0건').toEqual([]);
++      const answered = proxy.filter(p => p.status !== null);
++      expect(answered.length).toBeGreaterThan(0);
++      expect(answered.filter(p => p.sw !== true), '모든 조회는 MSW 응답').toEqual([]);
++    },
++  };
++}
++
++const shot = (page: Page, name: string) => page.screenshot({ path: path.join(OUT, `${name}.png`), fullPage: true });
++const PAST = /세션 응답의 포지션 #4330 는 CLOSED 상태인 마지막 포지션 참조입니다/;
++const MISMATCH = /세션 응답에는 현재 포지션 #4330이 있으나 보유 이력에 OPEN\/CLOSING 이 없습니다/;
++
++async function expectNotPast(page: Page) {
++  await expect(page.getByText(PAST)).toHaveCount(0);
++  await expect(page.getByText('보유 없음')).toHaveCount(0);
++}
++
++test('정상 — STOPPED + 포인터 4330 이 CLOSED 이력 행을 가리킴: 보유 없음 + 과거 참조 안내, 미확인 경고 없음', async ({ page }) => {
++  await page.setViewportSize({ width: 390, height: 860 });
++  const s = await open(page, '/trading/dynamic/9331');
++  await expect(page.getByRole('heading', { name: 'DYNAMIC #9331' })).toBeVisible();
++  await expect(page.getByText('보유 없음')).toBeVisible();
++  await expect(page.getByText(/현재 0건 — 세션의 #4330 는 CLOSED 과거 포지션 참조/)).toBeVisible();
++  await expect(page.getByText(PAST)).toBeVisible();
++  await expect(page.getByText(MISMATCH)).toHaveCount(0);
++  await expect(page.getByText('현재 미확인')).toHaveCount(0);
++  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
++  await shot(page, 'pastref-9331-mobile-dark');
++  // 포지션 탭: 현재 보유 0, CLOSED 이력은 이력으로(기록 수량 그대로)
++  await page.getByRole('tab', { name: /포지션·이력/ }).click();
++  await expect(page.getByText('정상 응답 — 현재 보유 0건.')).toBeVisible();
++  await shot(page, 'pastref-9331-positions-mobile-dark');
++  await s.verify('9331');
++});
++
++test('RUNNING + 열린 참조 — 현재 보유로 표시, 과거 참조 안내 없음', async ({ page }) => {
++  await page.setViewportSize({ width: 1280, height: 900 });
++  const s = await open(page, '/trading/dynamic/9332');
++  await expect(page.getByRole('heading', { name: 'DYNAMIC #9332' })).toBeVisible();
++  await expect(page.getByText(/^1건/).first()).toBeVisible();
++  await expectNotPast(page);
++  await s.verify('9332');
++});
++
++test('이력 조회 실패 — 조회 실패, 보유 0·과거 참조로 바꾸지 않음', async ({ page }) => {
++  const s = await open(page, '/trading/dynamic/9333');
++  await expect(page.getByText(/보유 이력 조회 실패/).first()).toBeVisible({ timeout: 15_000 });
++  await expectNotPast(page);
++  expect(await page.content()).not.toContain('SECRET-e2e');
++  await s.verify('9333');
++});
++
++test('이력 오래됨 — 처음엔 과거 참조, 갱신 실패 뒤 현재 미확인으로 되돌림', async ({ page }) => {
++  const s = await open(page, '/trading/dynamic/9334');
++  await expect(page.getByText(PAST)).toBeVisible();
++  await expect(page.getByText(/보유 이력: 오래된 자료/).first()).toBeVisible({ timeout: 25_000 });
++  await expectNotPast(page);
++  await expect(page.getByText('현재 미확인').first()).toBeVisible();
++  await s.verify('9334');
++});
++
++test('세션 오래됨 — 갱신 실패 뒤 과거 참조·보유 없음을 유지하지 않음', async ({ page }) => {
++  const s = await open(page, '/trading/dynamic/9338');
++  await expect(page.getByText(PAST)).toBeVisible();
++  await expect(page.getByText(/갱신 실패 · .*자료/).first()).toBeVisible({ timeout: 20_000 });
++  await expectNotPast(page);
++  await s.verify('9338');
++});
++
++for (const [sid, what] of [[9335, '없는 참조(이력에 4330 없음)'], [9336, '상태 불명 행 섞임'], [9337, '포인터 ID 불일치(4330/4331)'],
++  [9340, 'currentPosition.status 가 CLOSED 아님']] as const) {
++  test(`${what} — 현재 미확인 유지, 과거 참조로 바꾸지 않음`, async ({ page }) => {
++    const s = await open(page, `/trading/dynamic/${sid}`);
++    await expect(page.getByRole('heading', { name: `DYNAMIC #${sid}` })).toBeVisible();
++    await expect(page.getByText('현재 미확인').first()).toBeVisible();
++    await expectNotPast(page);
++    await s.verify(String(sid));
++  });
++}
++
++test('참조는 CLOSED 지만 다른 OPEN 행 잔존 — 현재 보유 1건과 정지 잔존 경고, 과거 참조로 덮지 않음', async ({ page }) => {
++  const s = await open(page, '/trading/dynamic/9339');
++  await expect(page.getByText(/정지 상태지만 OPEN\/CLOSING 포지션 1건이 남아 있습니다/)).toBeVisible();
++  await expectNotPast(page);
++  await s.verify('9339');
++});
+diff --git a/crypto-trader-frontend/playwright.session-detail.config.ts b/crypto-trader-frontend/playwright.session-detail.config.ts
+index e2d52c52..0247af60 100644
+--- a/crypto-trader-frontend/playwright.session-detail.config.ts
++++ b/crypto-trader-frontend/playwright.session-detail.config.ts
+@@ -13,7 +13,7 @@ const PORT = 3100;
+ 
+ export default defineConfig({
+   testDir: './e2e',
+-  testMatch: /session-(detail|list|readapi|deleteguard|paperhistory|paperhistory-guard)\.spec\.ts$/,
++  testMatch: /session-(detail|list|readapi|deleteguard|paperhistory|paperhistory-guard|dynpastref)\.spec\.ts$/,
+   globalSetup: './e2e/global-setup.ts',
+   retries: 0,
+   workers: 1,
+diff --git a/crypto-trader-frontend/src/app/trading/dynamic/[id]/page.tsx b/crypto-trader-frontend/src/app/trading/dynamic/[id]/page.tsx
+index 9c422bbe..db87c49e 100644
+--- a/crypto-trader-frontend/src/app/trading/dynamic/[id]/page.tsx
++++ b/crypto-trader-frontend/src/app/trading/dynamic/[id]/page.tsx
+@@ -18,7 +18,7 @@ import { useStartDynamicSession, useStopDynamicSession, useEmergencyStopDynamicS
+ import { num, numOrNull, str, coinLabel, fmtPctValue, fmtMinutes, toDate } from '@/lib/sessionDetail/format';
+ import { strict, isArr, isObj, isPage, hasIdStatus, useDetailQuery, useNow, dataOf, isFresh } from '@/lib/sessionDetail/query';
+ import { checkDynamicPage, dynamicOrderKind, ORDER_PAGE_SIZE, type OrderSort } from '@/lib/sessionDetail/orders';
+-import { sessionStatusView, fundModeView, positionGroup, positionStatusView, closedTradeKind, ratioToPct, scanStateView, parseWatchlist } from '@/lib/sessionDetail/model';
++import { sessionStatusView, fundModeView, positionGroup, positionStatusView, closedTradeKind, ratioToPct, scanStateView, parseWatchlist, closedPointerReference } from '@/lib/sessionDetail/model';
+ import {
+   Badge, Val, Time, Unknown, Panel, Metric, MetricRow, KV, Notice, QueryState, WithData, Tabs, TabPanel,
+   DataTable, HeaderFacts, RefreshState, ControlButton, type Col,
+@@ -102,7 +102,10 @@ export default function DynamicSessionDetailPage({ params }: { params: Promise<{
+   // ── 현재 보유 0 확정 조건(F2) — 아래가 모두 참일 때만 '보유 없음' 이다. 하나라도 어긋나면 '현재 미확인'.
+   //   ① 세션·보유 이력 모두 신선한 정상 응답(마지막 성공 뒤 갱신 실패/지연 아님) ② 상태 불명 포지션 0건
+   //   ③ 세션 포인터(currentPosition/currentPositionId)·단계와 모순 없음(운영 중이면 SCANNING)
+-  const pointerHeld = !!cur || s.currentPositionId != null;
++  // 종료 세션의 포인터가 실제 CLOSED 행을 가리키고 열린·불명 행이 없으면 '과거 참조' — 현재 보유 포인터로 보지 않는다.
++  const pastRef = closedPointerReference({ status: s.status, sessionFresh: isFresh(session), historyFresh: isFresh(history),
++    pointerId: s.currentPositionId, cur, history: hist });
++  const pointerHeld = (!!cur || s.currentPositionId != null) && !pastRef;
+   const pointerMismatch = history.state === 'ok' && current.length === 0 && pointerHeld;
+   const zeroConfirmed = isFresh(history) && isFresh(session) && current.length === 0 && unknownPos.length === 0
+     && !pointerHeld && (!running || s.scanState === 'SCANNING');
+@@ -130,6 +133,7 @@ export default function DynamicSessionDetailPage({ params }: { params: Promise<{
+     cautions.push({ tone: 'warn', text: `정지 상태지만 OPEN/CLOSING 포지션 ${current.length}건이 남아 있습니다 — 정상 종료로 확인되지 않음.` });
+   if (stopped && history.state === 'error') cautions.push({ tone: 'warn', text: '정지 상태 — 보유 이력 조회 실패로 잔량·정산 여부를 확인할 수 없습니다.' });
+   if (unknownPos.length > 0) cautions.push({ tone: 'warn', text: `상태를 알 수 없는 포지션 ${unknownPos.length}건 — 합산하지 않았습니다.` });
++  const pastNote = pastRef ? `세션 응답의 포지션 #${pastRef.id} 는 CLOSED 상태인 마지막 포지션 참조입니다 — 현재 보유가 아닙니다. 그 행의 기록 수량은 현재 보유로 합산하지 않습니다.` : null;
+   if (watch.state === 'invalid') cautions.push({ tone: 'warn', text: '감시목록 원문을 해석할 수 없습니다(watchlistJson 형식 오류).' });
+ 
+   const confirmBase = `DYNAMIC #${sid} (${mode.label})`;
+@@ -187,7 +191,7 @@ export default function DynamicSessionDetailPage({ params }: { params: Promise<{
+             : zeroConfirmed ? '보유 없음' : <Unknown label="현재 미확인" />}
+           sub={history.state === 'ok' && (current.length > 0
+             ? `${current.length}건${isFresh(history) ? '' : ' · 마지막 확인 기준'}`
+-            : zeroConfirmed ? '현재 0건 — 신선한 정상 응답·상태 불명 0·세션 필드 일치' : zeroReason)}
++            : zeroConfirmed ? (pastRef ? `현재 0건 — 세션의 #${pastRef.id} 는 CLOSED 과거 포지션 참조` : '현재 0건 — 신선한 정상 응답·상태 불명 0·세션 필드 일치') : zeroReason)}
+           note="CLOSED 이력의 수량은 현재 보유로 합산하지 않음. 보유 0은 신선한 정상 응답이고 상태 불명·세션 포인터 모순이 없을 때만 확정." />
+       </MetricRow>
+       <QueryState d={history} what="보유 이력" now={now} />
+@@ -201,6 +205,7 @@ export default function DynamicSessionDetailPage({ params }: { params: Promise<{
+ 
+       <TabPanel k="summary" active={tab}>
+         {cautions.length > 0 && <div className="space-y-2">{cautions.map((c, i) => <Notice key={i} tone={c.tone}>{c.text}</Notice>)}</div>}
++        {pastNote && <Notice tone="info">{pastNote}</Notice>}
+ 
+         <div className="grid gap-4 lg:grid-cols-2">
+           <Panel title="현재 단계" aside={running ? scan.label : st.label}>
+diff --git a/crypto-trader-frontend/src/lib/sessionDetail/model.ts b/crypto-trader-frontend/src/lib/sessionDetail/model.ts
+index c627c9fa..b077d319 100644
+--- a/crypto-trader-frontend/src/lib/sessionDetail/model.ts
++++ b/crypto-trader-frontend/src/lib/sessionDetail/model.ts
+@@ -33,6 +33,36 @@ export function positionGroup(status: unknown): PosGroup {
+   return 'unknown';
+ }
+ 
++/**
++ * 종료된 DYNAMIC 세션의 '과거 포지션 참조' 판정 — 세션 포인터(currentPositionId/currentPosition)가 남아 있어도
++ * 아래가 **모두** 참일 때만 현재 보유가 아니라 마지막 포지션 참조로 구분한다. 하나라도 어긋나면 null(종전대로 '현재 미확인').
++ *
++ * 근거: backend DynamicTradingService.stopSession 은 REAL 보유를 비동기 청산하고 포인터를 비운다고 보장하지 않는다
++ * (정상 매도의 transitionToScanning 만 비운다). 그래서 포인터 자체는 '현재' 를 뜻하지 않을 수 있고, 판정은 포인터가 가리키는
++ * 행의 실제 status(이력 목록·세션 응답 currentPosition.status)로만 한다. 누락·실패·오래된 자료·불일치 ID 를 보유 0 으로 바꾸지 않는다.
++ *
++ *  ① 세션 STOPPED/EMERGENCY_STOPPED  ② 세션·보유 이력 모두 신선한 정상 응답
++ *  ③ 포인터 ID 가 양의 정수이고, currentPosition 이 있으면 그 id 와 같다
++ *  ④ 이력 목록에 그 ID 행이 정확히 1개, status=CLOSED  ⑤ currentPosition 이 있으면 그 status 도 CLOSED
++ *  ⑥ 이력에 OPEN/CLOSING·상태 불명 행 0건
++ */
++export function closedPointerReference(a: {
++  status: unknown; sessionFresh: boolean; historyFresh: boolean; pointerId: unknown; cur: Record<string, unknown> | null;
++  history: Record<string, unknown>[] | undefined;
++}): { id: number } | null {
++  if (a.status !== 'STOPPED' && a.status !== 'EMERGENCY_STOPPED') return null;
++  if (!a.sessionFresh || !a.historyFresh || !a.history) return null;
++  const ids = [a.pointerId, a.cur ? a.cur.id : undefined].filter(v => v !== undefined && v !== null);
++  if (ids.length === 0) return null;
++  const id = ids[0];
++  if (typeof id !== 'number' || !Number.isInteger(id) || id <= 0 || ids.some(v => v !== id)) return null;
++  if (a.cur && a.cur.status !== 'CLOSED') return null;
++  const rows = a.history.filter(p => p.id === id);
++  if (rows.length !== 1 || rows[0].status !== 'CLOSED') return null;
++  if (a.history.some(p => positionGroup(p.status) !== 'closed')) return null;
++  return { id };
++}
++
+ export function positionStatusView(status: unknown, row?: Record<string, unknown>): { label: string; tone: BadgeTone } {
+   if (status === 'OPEN') return { label: '보유 중', tone: 'info' };
+   if (status === 'CLOSING') return { label: '청산 진행 중', tone: 'warn' };
+diff --git a/crypto-trader-frontend/src/mocks/sessionDetailScenarios.ts b/crypto-trader-frontend/src/mocks/sessionDetailScenarios.ts
+index 0c472871..34d8f682 100644
+--- a/crypto-trader-frontend/src/mocks/sessionDetailScenarios.ts
++++ b/crypto-trader-frontend/src/mocks/sessionDetailScenarios.ts
+@@ -252,6 +252,17 @@ const curPos = { id: 72, coinPair: 'KRW-SOL', entryPrice: 210000, avgPrice: 2101
+ 
+ const LIVE_LOG_DYN = (kind: string) => (id: number, over: Record<string, unknown>) => logRow(id, { sessionType: kind, strategyName: 'MTF_BTC', ...over });
+ 
++// 과거 참조 시나리오(9331~9340) 공용 — 합성 값
++const STOPPED_PAST = { status: 'STOPPED', scanState: 'POSITION_MONITORING', currentCoinPair: 'KRW-SOL', stoppedAt: iso(30),
++  realizedPnl: -60.97, totalPnl: -60.97, closedTradeCount: 1, exitReasonCounts: { FORCED_STOP: 1 } };
++const pastPos = (id: number) => ({ id, coinPair: 'KRW-SOL', entryPrice: 99150, avgPrice: 99150, size: 0.0554715, investedKrw: 5502.75,
++  stopLossPrice: 94192.5, takeProfitPrice: null, unrealizedPnl: 0, entryFee: 2.75, status: 'CLOSED', rulesetHash: 'synthetic01',
++  marketRegime: null, openedAt: iso(300) });
++const pastHist = (id: number) => hist(id, { coinPair: 'KRW-SOL', size: 0.0554715, entryPrice: 99150, avgPrice: 99150, exitPrice: 98100,
++  investedKrw: 5502.75, realizedPnl: -60.97, exitReason: 'FORCED_STOP', countsTowardPerformance: true, openedAt: iso(300), closedAt: iso(31) });
++let pastHist9334 = 0;
++let pastSess9338 = 0;
++
+ type DynOrders = Response | Record<string, unknown>[] | { rows: Record<string, unknown>[]; envelope?: Record<string, unknown>; delayMs?: (page: number) => number };
+ const DYN: Record<number, { session?: () => Response; positions?: () => Response; logs?: (kind: string | null) => Response; orders?: () => DynOrders }> = {
+   // 무보유 SCANNING — 유휴(구독 0 정상)
+@@ -352,6 +363,60 @@ const DYN: Record<number, { session?: () => Response; positions?: () => Response
+     positions: () => ok([]),
+     logs: () => ok(page([])),
+   },
++  // ── 종료 세션의 과거 포지션 참조(overnight-order-20261201 §3) — 값은 합성. 12-01 #94 화면(STOPPED·#4330 CLOSED·포인터 잔존)의 모양만 따른다.
++  // 정상: STOPPED + 포인터 4330 + currentPosition.status=CLOSED + 이력의 4330 CLOSED(강제정지, 기록 수량 남음)
++  9331: {
++    session: () => ok(dynBase(9331, { ...STOPPED_PAST, currentPositionId: 4330, currentPosition: pastPos(4330) })),
++    positions: () => ok([pastHist(4330)]), logs: () => ok(page([])),
++  },
++  // RUNNING + 열린 참조 — 과거 참조로 바꾸지 않는다(현재 보유 1건)
++  9332: {
++    session: () => ok(dynBase(9332, { scanState: 'POSITION_MONITORING', currentCoinPair: 'KRW-SOL', currentPositionId: 4340,
++      currentPosition: { ...curPos, id: 4340 } })),
++    positions: () => ok([hist(4340, { ...curPos, id: 4340, status: 'OPEN', exitPrice: null, realizedPnl: null, exitReason: null, closedAt: null, sellAt: null }), pastHist(4330)]),
++    logs: () => ok(page([])),
++  },
++  // 이력 조회 실패
++  9333: {
++    session: () => ok(dynBase(9333, { ...STOPPED_PAST, currentPositionId: 4330, currentPosition: pastPos(4330) })),
++    positions: () => fail('INTERNAL_ERROR', 500), logs: () => ok(page([])),
++  },
++  // 이력 오래됨 — 첫 응답 성공 뒤 503
++  9334: {
++    session: () => ok(dynBase(9334, { ...STOPPED_PAST, currentPositionId: 4330, currentPosition: pastPos(4330) })),
++    positions: () => (pastHist9334++ === 0 ? ok([pastHist(4330)]) : fail('UNAVAILABLE', 503)), logs: () => ok(page([])),
++  },
++  // 없는 참조 — 포인터 4330 이 이력에 없음(다른 CLOSED 행만)
++  9335: {
++    session: () => ok(dynBase(9335, { ...STOPPED_PAST, currentPositionId: 4330, currentPosition: null })),
++    positions: () => ok([pastHist(4329)]), logs: () => ok(page([])),
++  },
++  // 불명 행 — 참조는 CLOSED 지만 상태 불명 행이 섞임
++  9336: {
++    session: () => ok(dynBase(9336, { ...STOPPED_PAST, currentPositionId: 4330, currentPosition: pastPos(4330) })),
++    positions: () => ok([pastHist(4330), hist(4331, { status: 'WEIRD', realizedPnl: null, closedAt: null })]), logs: () => ok(page([])),
++  },
++  // 일치하지 않는 ID — currentPositionId 4330, currentPosition.id 4331
++  9337: {
++    session: () => ok(dynBase(9337, { ...STOPPED_PAST, currentPositionId: 4330, currentPosition: pastPos(4331) })),
++    positions: () => ok([pastHist(4330), pastHist(4331)]), logs: () => ok(page([])),
++  },
++  // 세션 오래됨 — 첫 응답 성공 뒤 503(이력은 계속 정상)
++  9338: {
++    session: () => (pastSess9338++ === 0 ? ok(dynBase(9338, { ...STOPPED_PAST, currentPositionId: 4330, currentPosition: pastPos(4330) })) : fail('UNAVAILABLE', 503)),
++    positions: () => ok([pastHist(4330)]), logs: () => ok(page([])),
++  },
++  // 참조는 CLOSED 지만 다른 OPEN 행이 남음(정지 뒤 잔존) — 과거 참조로 덮지 않고 현재 보유로 보인다
++  9339: {
++    session: () => ok(dynBase(9339, { ...STOPPED_PAST, currentPositionId: 4330, currentPosition: pastPos(4330) })),
++    positions: () => ok([pastHist(4330), hist(4341, { ...curPos, id: 4341, coinPair: 'KRW-XRP', status: 'OPEN', exitPrice: null, realizedPnl: null, exitReason: null, closedAt: null, sellAt: null })]),
++    logs: () => ok(page([])),
++  },
++  // currentPosition.status 가 CLOSED 가 아님(응답 사이 불일치) — 이력은 CLOSED
++  9340: {
++    session: () => ok(dynBase(9340, { ...STOPPED_PAST, currentPositionId: 4330, currentPosition: { ...pastPos(4330), status: 'CLOSING' } })),
++    positions: () => ok([pastHist(4330)]), logs: () => ok(page([])),
++  },
+   // F1 — 매수대금 7,500·매수수수료 3.75·순매도 7,501·저장 실현 +1. 서버 환산 수수료·가정 손익으로 화면이 순손익을 재구성하지 않는다.
+   9312: {
+     session: () => ok(dynBase(9312, { status: 'STOPPED', scanState: null, stoppedAt: iso(30), initialCapital: 7503.75, availableKrw: 7504.75, totalAssetKrw: 7504.75,

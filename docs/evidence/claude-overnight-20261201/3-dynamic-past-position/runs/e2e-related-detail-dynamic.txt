@@ -1,0 +1,21 @@
+
+Running 15 tests using 1 worker
+
+  ok  1 e2e\session-detail.spec.ts:199:7 › DYNAMIC 상세 › 무보유 SCANNING — 구독 0 은 정상 유휴 (1.3s)
+  ok  2 e2e\session-detail.spec.ts:215:7 › DYNAMIC 상세 › POSITION_MONITORING — 현재 보유·청산 이력·판단 기록·설정 (1.2s)
+  ok  3 e2e\session-detail.spec.ts:236:7 › DYNAMIC 상세 › POSITION_MONITORING — 밝은 테마·모바일 (1.3s)
+  ok  4 e2e\session-detail.spec.ts:251:7 › DYNAMIC 상세 › 모바일 어두운 테마 (748ms)
+  ok  5 e2e\session-detail.spec.ts:260:7 › DYNAMIC 상세 › CLOSING — 청산 진행 중 (732ms)
+  ok  6 e2e\session-detail.spec.ts:267:7 › DYNAMIC 상세 › STOPPED — 마지막 감시목록·CLOSED 만 (715ms)
+  ok  7 e2e\session-detail.spec.ts:276:7 › DYNAMIC 상세 › 누락·불명 — 모드 미확인이면 로그를 조회하지 않음 (838ms)
+  ok  8 e2e\session-detail.spec.ts:287:7 › DYNAMIC 상세 › 조회 실패 — 보유 이력 실패를 유휴로 바꾸지 않음 (2.0s)
+  ok  9 e2e\session-detail.spec.ts:299:7 › DYNAMIC 상세 › 오래된 자료 (7.2s)
+  ok 10 e2e\session-detail.spec.ts:310:7 › DYNAMIC 상세 › PAPER CREATED — 감시목록 미수신은 0 종목과 다름 (802ms)
+  ok 11 e2e\session-detail.spec.ts:346:7 › 2차 보완 경계 › F1 DYNAMIC — 순손익 표기·가정 손익 철회, 서버 환산 수수료는 참고로만 (1.2s)
+  ok 12 e2e\session-detail.spec.ts:386:7 › 2차 보완 경계 › F2① DYNAMIC — 정상 빈 이력 뒤 갱신 500 이면 현재 0·구독 정상 단정 안 함 (12.3s)
+  ok 13 e2e\session-detail.spec.ts:405:7 › 2차 보완 경계 › F2② DYNAMIC — 상태 불명 포지션만 있으면 현재 0 확정 안 함 (685ms)
+  ok 14 e2e\session-detail.spec.ts:413:7 › 2차 보완 경계 › F2③ DYNAMIC — currentPosition 이 있는데 이력이 빈 목록이면 불일치·현재 미확인 (824ms)
+  ok 15 e2e\session-detail.spec.ts:422:7 › 2차 보완 경계 › F3 DYNAMIC — CLOSED·수량 0: 주문2·실현값 / 원천 누락 / 예약 거절·주문0 을 나눠 표시 (1.3s)
+
+  15 passed (36.9s)
+rc=0

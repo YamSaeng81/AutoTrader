@@ -1,0 +1,252 @@
+
+Running 10 tests using 1 worker
+
+  x   1 e2e\session-dynpastref.spec.ts:48:5 › 정상 — STOPPED + 포인터 4330 이 CLOSED 이력 행을 가리킴: 보유 없음 + 과거 참조 안내, 미확인 경고 없음 (6.5s)
+  x   2 e2e\session-dynpastref.spec.ts:66:5 › RUNNING + 열린 참조 — 현재 보유로 표시, 과거 참조 안내 없음 (5.3s)
+  ok  3 e2e\session-dynpastref.spec.ts:75:5 › 이력 조회 실패 — 조회 실패, 보유 0·과거 참조로 바꾸지 않음 (2.0s)
+  x   4 e2e\session-dynpastref.spec.ts:83:5 › 이력 오래됨 — 처음엔 과거 참조, 갱신 실패 뒤 현재 미확인으로 되돌림 (5.2s)
+  x   5 e2e\session-dynpastref.spec.ts:92:5 › 세션 오래됨 — 갱신 실패 뒤 과거 참조·보유 없음을 유지하지 않음 (5.3s)
+  x   6 e2e\session-dynpastref.spec.ts:102:7 › 없는 참조(이력에 4330 없음) — 현재 미확인 유지, 과거 참조로 바꾸지 않음 (5.3s)
+  x   7 e2e\session-dynpastref.spec.ts:102:7 › 상태 불명 행 섞임 — 현재 미확인 유지, 과거 참조로 바꾸지 않음 (5.3s)
+  x   8 e2e\session-dynpastref.spec.ts:102:7 › 포인터 ID 불일치(4330/4331) — 현재 미확인 유지, 과거 참조로 바꾸지 않음 (5.3s)
+  x   9 e2e\session-dynpastref.spec.ts:102:7 › currentPosition.status 가 CLOSED 아님 — 현재 미확인 유지, 과거 참조로 바꾸지 않음 (5.3s)
+  x  10 e2e\session-dynpastref.spec.ts:111:5 › 참조는 CLOSED 지만 다른 OPEN 행 잔존 — 현재 보유 1건과 정지 잔존 경고, 과거 참조로 덮지 않음 (5.3s)
+
+
+  1) e2e\session-dynpastref.spec.ts:48:5 › 정상 — STOPPED + 포인터 4330 이 CLOSED 이력 행을 가리킴: 보유 없음 + 과거 참조 안내, 미확인 경고 없음 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('heading', { name: 'DYNAMIC #9331' })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" with timeout 5000ms
+      - waiting for getByRole('heading', { name: 'DYNAMIC #9331' })
+
+
+      49 |   await page.setViewportSize({ width: 390, height: 860 });
+      50 |   const s = await open(page, '/trading/dynamic/9331');
+    > 51 |   await expect(page.getByRole('heading', { name: 'DYNAMIC #9331' })).toBeVisible();
+         |                                                                      ^
+      52 |   await expect(page.getByText('보유 없음')).toBeVisible();
+      53 |   await expect(page.getByText(/현재 0건 — 세션의 #4330 는 CLOSED 과거 포지션 참조/)).toBeVisible();
+      54 |   await expect(page.getByText(PAST)).toBeVisible();
+        at d:\tmp\dynpast-46e78907\crypto-trader-frontend\e2e\session-dynpastref.spec.ts:51:70
+
+    Error Context: test-results\session-dynpastref-정상-—-ST-2978f-리킴-보유-없음-과거-참조-안내-미확인-경고-없음\error-context.md
+
+  2) e2e\session-dynpastref.spec.ts:66:5 › RUNNING + 열린 참조 — 현재 보유로 표시, 과거 참조 안내 없음 ────────────────
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('heading', { name: 'DYNAMIC #9332' })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" with timeout 5000ms
+      - waiting for getByRole('heading', { name: 'DYNAMIC #9332' })
+
+
+      67 |   await page.setViewportSize({ width: 1280, height: 900 });
+      68 |   const s = await open(page, '/trading/dynamic/9332');
+    > 69 |   await expect(page.getByRole('heading', { name: 'DYNAMIC #9332' })).toBeVisible();
+         |                                                                      ^
+      70 |   await expect(page.getByText(/^1건/).first()).toBeVisible();
+      71 |   await expectNotPast(page);
+      72 |   await s.verify('9332');
+        at d:\tmp\dynpast-46e78907\crypto-trader-frontend\e2e\session-dynpastref.spec.ts:69:70
+
+    Error Context: test-results\session-dynpastref-RUNNING-열린-참조-—-현재-보유로-표시-과거-참조-안내-없음\error-context.md
+
+  3) e2e\session-dynpastref.spec.ts:83:5 › 이력 오래됨 — 처음엔 과거 참조, 갱신 실패 뒤 현재 미확인으로 되돌림 ────────────────
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText(/세션 응답의 포지션 #4330 는 CLOSED 상태인 마지막 포지션 참조입니다/)
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" with timeout 5000ms
+      - waiting for getByText(/세션 응답의 포지션 #4330 는 CLOSED 상태인 마지막 포지션 참조입니다/)
+
+
+      83 | test('이력 오래됨 — 처음엔 과거 참조, 갱신 실패 뒤 현재 미확인으로 되돌림', async ({ page }) => {
+      84 |   const s = await open(page, '/trading/dynamic/9334');
+    > 85 |   await expect(page.getByText(PAST)).toBeVisible();
+         |                                      ^
+      86 |   await expect(page.getByText(/보유 이력: 오래된 자료/).first()).toBeVisible({ timeout: 25_000 });
+      87 |   await expectNotPast(page);
+      88 |   await expect(page.getByText('현재 미확인').first()).toBeVisible();
+        at d:\tmp\dynpast-46e78907\crypto-trader-frontend\e2e\session-dynpastref.spec.ts:85:38
+
+    Error Context: test-results\session-dynpastref-이력-오래됨-—-처음엔-과거-참조-갱신-실패-뒤-현재-미확인으로-되돌림\error-context.md
+
+  4) e2e\session-dynpastref.spec.ts:92:5 › 세션 오래됨 — 갱신 실패 뒤 과거 참조·보유 없음을 유지하지 않음 ───────────────────
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText(/세션 응답의 포지션 #4330 는 CLOSED 상태인 마지막 포지션 참조입니다/)
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" with timeout 5000ms
+      - waiting for getByText(/세션 응답의 포지션 #4330 는 CLOSED 상태인 마지막 포지션 참조입니다/)
+
+
+      92 | test('세션 오래됨 — 갱신 실패 뒤 과거 참조·보유 없음을 유지하지 않음', async ({ page }) => {
+      93 |   const s = await open(page, '/trading/dynamic/9338');
+    > 94 |   await expect(page.getByText(PAST)).toBeVisible();
+         |                                      ^
+      95 |   await expect(page.getByText(/갱신 실패 · .*자료/).first()).toBeVisible({ timeout: 20_000 });
+      96 |   await expectNotPast(page);
+      97 |   await s.verify('9338');
+        at d:\tmp\dynpast-46e78907\crypto-trader-frontend\e2e\session-dynpastref.spec.ts:94:38
+
+    Error Context: test-results\session-dynpastref-세션-오래됨-—-갱신-실패-뒤-과거-참조·보유-없음을-유지하지-않음\error-context.md
+
+  5) e2e\session-dynpastref.spec.ts:102:7 › 없는 참조(이력에 4330 없음) — 현재 미확인 유지, 과거 참조로 바꾸지 않음 ──────────
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('heading', { name: 'DYNAMIC #9335' })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" with timeout 5000ms
+      - waiting for getByRole('heading', { name: 'DYNAMIC #9335' })
+
+
+      102 |   test(`${what} — 현재 미확인 유지, 과거 참조로 바꾸지 않음`, async ({ page }) => {
+      103 |     const s = await open(page, `/trading/dynamic/${sid}`);
+    > 104 |     await expect(page.getByRole('heading', { name: `DYNAMIC #${sid}` })).toBeVisible();
+          |                                                                          ^
+      105 |     await expect(page.getByText('현재 미확인').first()).toBeVisible();
+      106 |     await expectNotPast(page);
+      107 |     await s.verify(String(sid));
+        at d:\tmp\dynpast-46e78907\crypto-trader-frontend\e2e\session-dynpastref.spec.ts:104:74
+
+    Error Context: test-results\session-dynpastref-없는-참조-이-5c655-음-—-현재-미확인-유지-과거-참조로-바꾸지-않음\error-context.md
+
+  6) e2e\session-dynpastref.spec.ts:102:7 › 상태 불명 행 섞임 — 현재 미확인 유지, 과거 참조로 바꾸지 않음 ──────────────────
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('heading', { name: 'DYNAMIC #9336' })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" with timeout 5000ms
+      - waiting for getByRole('heading', { name: 'DYNAMIC #9336' })
+
+
+      102 |   test(`${what} — 현재 미확인 유지, 과거 참조로 바꾸지 않음`, async ({ page }) => {
+      103 |     const s = await open(page, `/trading/dynamic/${sid}`);
+    > 104 |     await expect(page.getByRole('heading', { name: `DYNAMIC #${sid}` })).toBeVisible();
+          |                                                                          ^
+      105 |     await expect(page.getByText('현재 미확인').first()).toBeVisible();
+      106 |     await expectNotPast(page);
+      107 |     await s.verify(String(sid));
+        at d:\tmp\dynpast-46e78907\crypto-trader-frontend\e2e\session-dynpastref.spec.ts:104:74
+
+    Error Context: test-results\session-dynpastref-상태-불명-행-섞임-—-현재-미확인-유지-과거-참조로-바꾸지-않음\error-context.md
+
+  7) e2e\session-dynpastref.spec.ts:102:7 › 포인터 ID 불일치(4330/4331) — 현재 미확인 유지, 과거 참조로 바꾸지 않음 ───────
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('heading', { name: 'DYNAMIC #9337' })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" with timeout 5000ms
+      - waiting for getByRole('heading', { name: 'DYNAMIC #9337' })
+
+
+      102 |   test(`${what} — 현재 미확인 유지, 과거 참조로 바꾸지 않음`, async ({ page }) => {
+      103 |     const s = await open(page, `/trading/dynamic/${sid}`);
+    > 104 |     await expect(page.getByRole('heading', { name: `DYNAMIC #${sid}` })).toBeVisible();
+          |                                                                          ^
+      105 |     await expect(page.getByText('현재 미확인').first()).toBeVisible();
+      106 |     await expectNotPast(page);
+      107 |     await s.verify(String(sid));
+        at d:\tmp\dynpast-46e78907\crypto-trader-frontend\e2e\session-dynpastref.spec.ts:104:74
+
+    Error Context: test-results\session-dynpastref-포인터-ID--ca7a0-1-—-현재-미확인-유지-과거-참조로-바꾸지-않음\error-context.md
+
+  8) e2e\session-dynpastref.spec.ts:102:7 › currentPosition.status 가 CLOSED 아님 — 현재 미확인 유지, 과거 참조로 바꾸지 않음 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('heading', { name: 'DYNAMIC #9340' })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" with timeout 5000ms
+      - waiting for getByRole('heading', { name: 'DYNAMIC #9340' })
+
+
+      102 |   test(`${what} — 현재 미확인 유지, 과거 참조로 바꾸지 않음`, async ({ page }) => {
+      103 |     const s = await open(page, `/trading/dynamic/${sid}`);
+    > 104 |     await expect(page.getByRole('heading', { name: `DYNAMIC #${sid}` })).toBeVisible();
+          |                                                                          ^
+      105 |     await expect(page.getByText('현재 미확인').first()).toBeVisible();
+      106 |     await expectNotPast(page);
+      107 |     await s.verify(String(sid));
+        at d:\tmp\dynpast-46e78907\crypto-trader-frontend\e2e\session-dynpastref.spec.ts:104:74
+
+    Error Context: test-results\session-dynpastref-current-9b866-님-—-현재-미확인-유지-과거-참조로-바꾸지-않음\error-context.md
+
+  9) e2e\session-dynpastref.spec.ts:111:5 › 참조는 CLOSED 지만 다른 OPEN 행 잔존 — 현재 보유 1건과 정지 잔존 경고, 과거 참조로 덮지 않음 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText(/정지 상태지만 OPEN\/CLOSING 포지션 1건이 남아 있습니다/)
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" with timeout 5000ms
+      - waiting for getByText(/정지 상태지만 OPEN\/CLOSING 포지션 1건이 남아 있습니다/)
+
+
+      111 | test('참조는 CLOSED 지만 다른 OPEN 행 잔존 — 현재 보유 1건과 정지 잔존 경고, 과거 참조로 덮지 않음', async ({ page }) => {
+      112 |   const s = await open(page, '/trading/dynamic/9339');
+    > 113 |   await expect(page.getByText(/정지 상태지만 OPEN\/CLOSING 포지션 1건이 남아 있습니다/)).toBeVisible();
+          |                                                                         ^
+      114 |   await expectNotPast(page);
+      115 |   await s.verify('9339');
+      116 | });
+        at d:\tmp\dynpast-46e78907\crypto-trader-frontend\e2e\session-dynpastref.spec.ts:113:73
+
+    Error Context: test-results\session-dynpastref-참조는-CLO-80b89-유-1건과-정지-잔존-경고-과거-참조로-덮지-않음\error-context.md
+
+  9 failed
+    e2e\session-dynpastref.spec.ts:48:5 › 정상 — STOPPED + 포인터 4330 이 CLOSED 이력 행을 가리킴: 보유 없음 + 과거 참조 안내, 미확인 경고 없음 
+    e2e\session-dynpastref.spec.ts:66:5 › RUNNING + 열린 참조 — 현재 보유로 표시, 과거 참조 안내 없음 ─────────────────
+    e2e\session-dynpastref.spec.ts:83:5 › 이력 오래됨 — 처음엔 과거 참조, 갱신 실패 뒤 현재 미확인으로 되돌림 ─────────────────
+    e2e\session-dynpastref.spec.ts:92:5 › 세션 오래됨 — 갱신 실패 뒤 과거 참조·보유 없음을 유지하지 않음 ────────────────────
+    e2e\session-dynpastref.spec.ts:102:7 › 없는 참조(이력에 4330 없음) — 현재 미확인 유지, 과거 참조로 바꾸지 않음 ───────────
+    e2e\session-dynpastref.spec.ts:102:7 › 상태 불명 행 섞임 — 현재 미확인 유지, 과거 참조로 바꾸지 않음 ───────────────────
+    e2e\session-dynpastref.spec.ts:102:7 › 포인터 ID 불일치(4330/4331) — 현재 미확인 유지, 과거 참조로 바꾸지 않음 ────────
+    e2e\session-dynpastref.spec.ts:102:7 › currentPosition.status 가 CLOSED 아님 — 현재 미확인 유지, 과거 참조로 바꾸지 않음 
+    e2e\session-dynpastref.spec.ts:111:5 › 참조는 CLOSED 지만 다른 OPEN 행 잔존 — 현재 보유 1건과 정지 잔존 경고, 과거 참조로 덮지 않음 
+  1 passed (1.0m)
+rc=1

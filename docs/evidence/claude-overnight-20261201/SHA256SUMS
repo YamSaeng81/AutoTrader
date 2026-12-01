@@ -18,3 +18,14 @@ a4084289af6d00acff4e60d7c01deb70d8e6ba9988fc3d7c2b5bbbc329c11b4a *1-read-api-sta
 36ad79b5e8f4274aea66ad47daa636b52ddc905302d8e5835179fb3141132baf *1-read-api-status/runs/related-after/TEST-com.cryptoautotrader.api.service.DeleteGuardFollowupTest.xml
 9bdb0bc051736f552c37506646398566bfc45f9c98adc78c7ded5a2734abf379 *1-read-api-status/runs/related-after/TEST-com.cryptoautotrader.api.service.DeletionGuardTest.xml
 dc932311687af082232d458d5ddb85d4ad4f07e7dbcc2782b07e4b4c2de4ffbd *2-read-exposure-audit/README.md
+1d4341e42efceeb98594a2ccdb40ecd75022f3357030a29eebec648d6ce61879 *3-dynamic-past-position/46e78907-to-cdd901f8.diff
+b2f5938e6bb852784286d71d06f6e869fc69e19e6c6e378142b68bf03634e42e *3-dynamic-past-position/README.md
+4446483f721987742e1208c0474a283768e8ed1145ac7644b4e38645a558dcb6 *3-dynamic-past-position/runs/e2e-r1.txt
+5b7db71fb40857a30e6dad71a7a0c60515370b0646bc530d9325d4d190839014 *3-dynamic-past-position/runs/e2e-r2.txt
+4a3bd45f00745d40d2c2a089508ec458c0b735859960efe9accac0d74dc5863c *3-dynamic-past-position/runs/e2e-r3.txt
+aa2311e91bc619dac5598a512f1cace2b67e271346422cd5238c53f489c802f9 *3-dynamic-past-position/runs/e2e-r4.txt
+7fa052e16973ffdce41f0f53c65b001b1636464a9f8f4f7373f53553bc0ddf1e *3-dynamic-past-position/runs/e2e-related-detail-dynamic.txt
+cfffeaaea04c4de6f175852e04fb76774b5441ca9940bf9b039aee03e4338969 *3-dynamic-past-position/runs/pastref-9331-mobile-dark.png
+0822c95c4db508637a9362d2f510a59d511534f51e1f3022751846896b09b286 *3-dynamic-past-position/runs/pastref-9331-positions-mobile-dark.png
+5f75fb7aaa0b236b2c394d2ef8acfbf5bcb410c9c80fb79923b621b8db8de0ae *3-dynamic-past-position/runs/requests.jsonl
+402202dfa279596e2f71f4de3900817ca6b22700cfcefca22d09959ef88af413 *README.md

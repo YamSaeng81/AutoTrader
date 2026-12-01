@@ -1,0 +1,16 @@
+
+Running 10 tests using 1 worker
+
+  ok  1 e2e\session-dynpastref.spec.ts:48:5 › 정상 — STOPPED + 포인터 4330 이 CLOSED 이력 행을 가리킴: 보유 없음 + 과거 참조 안내, 미확인 경고 없음 (1.5s)
+  ok  2 e2e\session-dynpastref.spec.ts:66:5 › RUNNING + 열린 참조 — 현재 보유로 표시, 과거 참조 안내 없음 (787ms)
+  ok  3 e2e\session-dynpastref.spec.ts:75:5 › 이력 조회 실패 — 조회 실패, 보유 0·과거 참조로 바꾸지 않음 (1.9s)
+  ok  4 e2e\session-dynpastref.spec.ts:83:5 › 이력 오래됨 — 처음엔 과거 참조, 갱신 실패 뒤 현재 미확인으로 되돌림 (11.9s)
+  ok  5 e2e\session-dynpastref.spec.ts:92:5 › 세션 오래됨 — 갱신 실패 뒤 과거 참조·보유 없음을 유지하지 않음 (7.2s)
+  ok  6 e2e\session-dynpastref.spec.ts:102:7 › 없는 참조(이력에 4330 없음) — 현재 미확인 유지, 과거 참조로 바꾸지 않음 (776ms)
+  ok  7 e2e\session-dynpastref.spec.ts:102:7 › 상태 불명 행 섞임 — 현재 미확인 유지, 과거 참조로 바꾸지 않음 (699ms)
+  ok  8 e2e\session-dynpastref.spec.ts:102:7 › 포인터 ID 불일치(4330/4331) — 현재 미확인 유지, 과거 참조로 바꾸지 않음 (702ms)
+  ok  9 e2e\session-dynpastref.spec.ts:102:7 › currentPosition.status 가 CLOSED 아님 — 현재 미확인 유지, 과거 참조로 바꾸지 않음 (703ms)
+  ok 10 e2e\session-dynpastref.spec.ts:111:5 › 참조는 CLOSED 지만 다른 OPEN 행 잔존 — 현재 보유 1건과 정지 잔존 경고, 과거 참조로 덮지 않음 (760ms)
+
+  10 passed (30.7s)
+rc=0
