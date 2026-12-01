@@ -51,7 +51,7 @@ Traceback (most recent call last):
   File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py", line 537, in open
     return io.open(self, mode, buffering, encoding, errors, newline)
            ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\SANGJO~1\\AppData\\Local\\Temp\\tmp00enxxu9\\observer-output\\final.json'
+FileNotFoundError: [Errno 2] No such file or directory: '<TEMP>\\tmp00enxxu9\\observer-output\\final.json'
 
 ======================================================================
 ERROR: test_rotation_deferred_when_not_quiescent_is_recorded_not_stopped (__main__.Rotation.test_rotation_deferred_when_not_quiescent_is_recorded_not_stopped)
@@ -69,7 +69,7 @@ Traceback (most recent call last):
   File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py", line 537, in open
     return io.open(self, mode, buffering, encoding, errors, newline)
            ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\SANGJO~1\\AppData\\Local\\Temp\\tmppvdlhwpm\\observer-output\\segments\\20261202\\summary.json'
+FileNotFoundError: [Errno 2] No such file or directory: '<TEMP>\\tmppvdlhwpm\\observer-output\\segments\\20261202\\summary.json'
 
 ======================================================================
 ERROR: test_external_stop_detected_no_post (__main__.StopAndLoss.test_external_stop_detected_no_post)
@@ -90,7 +90,7 @@ Traceback (most recent call last):
   File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py", line 537, in open
     return io.open(self, mode, buffering, encoding, errors, newline)
            ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\SANGJO~1\\AppData\\Local\\Temp\\tmp9n6uxj01\\observer-output\\final.json'
+FileNotFoundError: [Errno 2] No such file or directory: '<TEMP>\\tmp9n6uxj01\\observer-output\\final.json'
 
 ======================================================================
 ERROR: test_takeover_running_with_open_holding_sends_nothing_and_rotates (__main__.TakeoverRotation.test_takeover_running_with_open_holding_sends_nothing_and_rotates)
@@ -108,7 +108,7 @@ Traceback (most recent call last):
   File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py", line 537, in open
     return io.open(self, mode, buffering, encoding, errors, newline)
            ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\SANGJO~1\\AppData\\Local\\Temp\\tmpvshni9fd\\observer-output\\segments\\20261202\\summary.json'
+FileNotFoundError: [Errno 2] No such file or directory: '<TEMP>\\tmpvshni9fd\\observer-output\\segments\\20261202\\summary.json'
 
 ----------------------------------------------------------------------
 Ran 33 tests in 7.493s
