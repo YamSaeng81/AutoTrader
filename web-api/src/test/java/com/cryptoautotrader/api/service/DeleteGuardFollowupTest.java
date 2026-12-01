@@ -291,6 +291,35 @@ class DeleteGuardFollowupTest extends IntegrationTestBase {
     }
 
     @Test
+    @DisplayName("DYNAMIC PAPER 시작 대기 중 다른 트랜잭션이 RUNNING으로 바꾸면 재시작하지 않고 거절")
+    void dynamicPaperConcurrentStartRejectedAfterLock() throws Exception {
+        dyn(9207, "PAPER", "STOPPED");
+        CountDownLatch locked = new CountDownLatch(1);
+        CountDownLatch release = new CountDownLatch(1);
+        TransactionTemplate tx = new TransactionTemplate(txManager);
+        CompletableFuture<Void> holder = CompletableFuture.runAsync(() -> tx.executeWithoutResult(s -> {
+            dynRepo.lockAndReadStatus(9207L);
+            jdbc.update("UPDATE dynamic_session SET status='RUNNING',version=version+1 WHERE id=9207");
+            locked.countDown();
+            try { release.await(5, TimeUnit.SECONDS); }
+            catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+        }));
+        assertThat(locked.await(5, TimeUnit.SECONDS)).isTrue();
+        CompletableFuture<String> start = CompletableFuture.supplyAsync(() -> {
+            try { dynamicTradingService.startSession(9207L); return "STARTED_TWICE"; }
+            catch (IllegalStateException e) { return "REJECTED: " + e.getMessage(); }
+        });
+        try {
+            Thread.sleep(300);
+            assertThat(start).as("waits on the session lock").isNotDone();
+        } finally { release.countDown(); }
+        holder.get(10, TimeUnit.SECONDS);
+        assertThat(start.get(10, TimeUnit.SECONDS)).startsWith("REJECTED:").contains("이미 실행 중");
+        assertThat(jdbc.queryForObject("SELECT status FROM dynamic_session WHERE id=9207", String.class)).isEqualTo("RUNNING");
+        verify(upbitOrderClient, never()).createOrder(any(), any(), any(), any(), any());
+    }
+
+    @Test
     @DisplayName("직접 API 묶음 — 같은 세션을 삭제한 뒤 시작 요청: LIVE PAPER 는 삭제 204 이후 시작 409")
     void deleteThenStartViaApi() throws Exception {
         live(9205, "PAPER", "STOPPED");
