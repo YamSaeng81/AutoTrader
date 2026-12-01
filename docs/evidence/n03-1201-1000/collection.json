@@ -1,0 +1,41 @@
+{
+  "rc": 0,
+  "source_sha256": "41e4f33747f47ed4089ffe8ca192964529cfea24b8d150a7b1a8300c572f73ad",
+  "pc_before_utc": "2026-12-01T04:17:48.607174+00:00",
+  "pc_after_utc": "2026-12-01T04:17:53.933694+00:00",
+  "stderr_bytes": 0,
+  "server_hash_checks": [
+    {
+      "file": "20261201-1000.txt",
+      "present": true,
+      "server_hash_known": true,
+      "hash_matches": true
+    },
+    {
+      "file": "20261201-1000.txt.msg",
+      "present": true,
+      "server_hash_known": true,
+      "hash_matches": true
+    },
+    {
+      "file": "20261201-1000.txt.raw",
+      "present": true,
+      "server_hash_known": true,
+      "hash_matches": true
+    },
+    {
+      "file": "last_send",
+      "present": true,
+      "server_hash_known": true,
+      "hash_matches": true
+    },
+    {
+      "file": "ledger-20261201.txt",
+      "present": true,
+      "server_hash_known": true,
+      "hash_matches": true
+    }
+  ],
+  "retries": 0,
+  "regenerated": false
+}

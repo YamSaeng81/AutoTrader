@@ -1,0 +1,3 @@
+조회 2026-12-01 13:17:54 KST
+frontend 컨테이너 79560753f78bf5fe3f06ace6011745a8e4eb48f46742c02f96d03c5381ff7522
+frontend Name=/autotrader-frontend-1 Image=sha256:710131b51c4f5200d53208d50c76b2b19c01d22c7338e9610f402938ae177752 ConfigImage=autotrader-frontend Created=2026-11-30T07:22:43.268413195Z StartedAt=2026-11-30T07:22:43.951459282Z RestartCount=0 Status=running

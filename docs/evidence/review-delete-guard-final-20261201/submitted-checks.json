@@ -1,0 +1,135 @@
+[
+  {
+    "file": "./README.md",
+    "blob_match": true,
+    "blob_lf_match": true,
+    "working_match": true,
+    "blob_crlf": 0
+  },
+  {
+    "file": "./followup-5ab4c7b6-to-c346b585.diff",
+    "blob_match": true,
+    "blob_lf_match": true,
+    "working_match": true,
+    "blob_crlf": 0
+  },
+  {
+    "file": "./runs/TEST-DeleteGuardFollowupTest-after.xml",
+    "blob_match": false,
+    "blob_lf_match": false,
+    "working_match": true,
+    "blob_crlf": 0
+  },
+  {
+    "file": "./runs/TEST-DeleteGuardFollowupTest-before.xml",
+    "blob_match": false,
+    "blob_lf_match": false,
+    "working_match": true,
+    "blob_crlf": 0
+  },
+  {
+    "file": "./runs/TEST-DeleteGuardPgTest-base.xml",
+    "blob_match": false,
+    "blob_lf_match": false,
+    "working_match": true,
+    "blob_crlf": 0
+  },
+  {
+    "file": "./runs/TEST-DeleteGuardPgTest-r1.xml",
+    "blob_match": false,
+    "blob_lf_match": false,
+    "working_match": true,
+    "blob_crlf": 0
+  },
+  {
+    "file": "./runs/TEST-DeleteGuardPgTest-r2-after.xml",
+    "blob_match": false,
+    "blob_lf_match": false,
+    "working_match": true,
+    "blob_crlf": 0
+  },
+  {
+    "file": "./runs/after-related/TEST-com.cryptoautotrader.api.service.AlignedV148FixesTest.xml",
+    "blob_match": false,
+    "blob_lf_match": false,
+    "working_match": true,
+    "blob_crlf": 0
+  },
+  {
+    "file": "./runs/after-related/TEST-com.cryptoautotrader.api.service.CapitalPoolLimitTest.xml",
+    "blob_match": false,
+    "blob_lf_match": false,
+    "working_match": true,
+    "blob_crlf": 0
+  },
+  {
+    "file": "./runs/after-related/TEST-com.cryptoautotrader.api.service.DbResetPasswordTest.xml",
+    "blob_match": false,
+    "blob_lf_match": false,
+    "working_match": true,
+    "blob_crlf": 0
+  },
+  {
+    "file": "./runs/after-related/TEST-com.cryptoautotrader.api.service.DeleteGuardFollowupTest.xml",
+    "blob_match": false,
+    "blob_lf_match": false,
+    "working_match": true,
+    "blob_crlf": 0
+  },
+  {
+    "file": "./runs/after-related/TEST-com.cryptoautotrader.api.service.DeletionGuardTest.xml",
+    "blob_match": false,
+    "blob_lf_match": false,
+    "working_match": true,
+    "blob_crlf": 0
+  },
+  {
+    "file": "./runs/after-related/TEST-com.cryptoautotrader.api.service.LimitedTestExchangeRecoveryTest.xml",
+    "blob_match": false,
+    "blob_lf_match": false,
+    "working_match": true,
+    "blob_crlf": 0
+  },
+  {
+    "file": "./runs/after-related/TEST-com.cryptoautotrader.api.service.SessionKindIsolationTest.xml",
+    "blob_match": false,
+    "blob_lf_match": false,
+    "working_match": true,
+    "blob_crlf": 0
+  },
+  {
+    "file": "./runs/h2-after-related.txt",
+    "blob_match": false,
+    "blob_lf_match": false,
+    "working_match": true,
+    "blob_crlf": 0
+  },
+  {
+    "file": "./runs/h2-before-5ab4c7b6.txt",
+    "blob_match": false,
+    "blob_lf_match": false,
+    "working_match": true,
+    "blob_crlf": 0
+  },
+  {
+    "file": "./runs/pg-base-5ab4c7b6.txt",
+    "blob_match": false,
+    "blob_lf_match": false,
+    "working_match": true,
+    "blob_crlf": 0
+  },
+  {
+    "file": "./runs/pg-r1-assert-narrow.txt",
+    "blob_match": false,
+    "blob_lf_match": false,
+    "working_match": true,
+    "blob_crlf": 0
+  },
+  {
+    "file": "./runs/pg-r2-after.txt",
+    "blob_match": false,
+    "blob_lf_match": false,
+    "working_match": true,
+    "blob_crlf": 0
+  }
+]

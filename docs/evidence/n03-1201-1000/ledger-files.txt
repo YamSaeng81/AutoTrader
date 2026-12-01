@@ -1,0 +1,6 @@
+-rw-rw-r-- 1 manicstr manicstr 3732 2026-11-29 09:30:01.519182372 +0900 20261129.txt
+-rw-rw-r-- 1 manicstr manicstr 3732 2026-11-30 09:30:02.038983572 +0900 20261130.txt
+-rw-rw-r-- 1 manicstr manicstr 4052 2026-12-01 09:30:01.578482980 +0900 20261201.txt
+-rw-rw-r-- 1 manicstr manicstr 3540 2026-10-31 13:57:32.315543380 +0900 install-check.txt
+899b494f7d1472b02cdb4a2c80908a35c1c927c0c6bc16f00520699f4e095fa8  20261201.txt
+과거 장부 파일 그대로(maint-n17 기준)
