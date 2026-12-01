@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.cryptoautotrader.api.service.DeletionGuardTest" tests="31" skipped="0" failures="0" errors="0" timestamp="2026-12-01T08:19:13" hostname="DESKTOP-SF1KUQ5" time="0.807">
+  <properties/>
+  <testcase name="대조군 — 잔여 없는 종료 PAPER(LIVE·DYNAMIC) 는 soft-delete, 종결 주문·CLOSED 포지션·주문 행 보존" classname="com.cryptoautotrader.api.service.DeletionGuardTest" time="0.035"/>
+  <testcase name="DYNAMIC REAL RUNNING — 삭제 거절" classname="com.cryptoautotrader.api.service.DeletionGuardTest" time="0.018"/>
+  <testcase name="DYNAMIC REAL STOPPED — 삭제 거절" classname="com.cryptoautotrader.api.service.DeletionGuardTest" time="0.011"/>
+  <testcase name="DYNAMIC REAL EMERGENCY_STOPPED — 삭제 거절" classname="com.cryptoautotrader.api.service.DeletionGuardTest" time="0.014"/>
+  <testcase name="DYNAMIC REAL CREATED — 삭제 거절" classname="com.cryptoautotrader.api.service.DeletionGuardTest" time="0.016"/>
+  <testcase name="모의 다건 — 보호 ID·RUNNING·OPEN·PENDING·없는 ID·NULL 이 섞이면 전체 거절(한 건도 안 지움), 중복은 한 번으로" classname="com.cryptoautotrader.api.service.DeletionGuardTest" time="0.032"/>
+  <testcase name="직접 API — REAL LIVE 409, REAL DYNAMIC INVALID_STATE, 모의 587 단건·다건 409, 초기화 LIVE·PAPER 는 비밀번호 확인 전에 409" classname="com.cryptoautotrader.api.service.DeletionGuardTest" time="0.027"/>
+  <testcase name="한도 회원 LIVE203(RUNNING)·LIVE215(STOPPED)·DYNAMIC94(RUNNING) — 삭제 거절, 주문 행 불변" classname="com.cryptoautotrader.api.service.DeletionGuardTest" time="0.02"/>
+  <testcase name="DYNAMIC PAPER STOPPED + OPEN_POS — 거절" classname="com.cryptoautotrader.api.service.DeletionGuardTest" time="0.011"/>
+  <testcase name="DYNAMIC PAPER STOPPED + CLOSING_POS — 거절" classname="com.cryptoautotrader.api.service.DeletionGuardTest" time="0.012"/>
+  <testcase name="DYNAMIC PAPER STOPPED + ODD_POS — 거절" classname="com.cryptoautotrader.api.service.DeletionGuardTest" time="0.009"/>
+  <testcase name="DYNAMIC PAPER STOPPED + SUBMITTED — 거절" classname="com.cryptoautotrader.api.service.DeletionGuardTest" time="0.01"/>
+  <testcase name="DYNAMIC PAPER STOPPED + UNKNOWN — 거절" classname="com.cryptoautotrader.api.service.DeletionGuardTest" time="0.01"/>
+  <testcase name="DYNAMIC PAPER STOPPED + PENDING — 거절" classname="com.cryptoautotrader.api.service.DeletionGuardTest" time="0.009"/>
+  <testcase name="DYNAMIC PAPER STOPPED + ODD_ORDER — 거절" classname="com.cryptoautotrader.api.service.DeletionGuardTest" time="0.01"/>
+  <testcase name="DYNAMIC PAPER STOPPED + FILL_PENDING — 거절" classname="com.cryptoautotrader.api.service.DeletionGuardTest" time="0.016"/>
+  <testcase name="DYNAMIC PAPER STOPPED + DISCREPANCY — 거절" classname="com.cryptoautotrader.api.service.DeletionGuardTest" time="0.015"/>
+  <testcase name="DYNAMIC PAPER STOPPED + CLEANUP — 거절" classname="com.cryptoautotrader.api.service.DeletionGuardTest" time="0.009"/>
+  <testcase name="경합 — 다른 트랜잭션이 세션 행을 잠근 채 RUNNING 으로 바꾸면, 삭제는 잠금을 기다린 뒤 최신 상태(RUNNING)로 거절" classname="com.cryptoautotrader.api.service.DeletionGuardTest" time="0.331"/>
+  <testcase name="모의 522·550·587 단건 삭제 거절, 경계 521·588 은 허용" classname="com.cryptoautotrader.api.service.DeletionGuardTest" time="0.019"/>
+  <testcase name="DB 초기화 LIVE_TRADING·PAPER_TRADING — DELETE 전에 거절, 운용 중·회원·모의 보존" classname="com.cryptoautotrader.api.service.DeletionGuardTest" time="0.011"/>
+  <testcase name="자금 모드 미확인(XYZ) LIVE·DYNAMIC — PAPER 로 바꾸지 않고 거절" classname="com.cryptoautotrader.api.service.DeletionGuardTest" time="0.014"/>
+  <testcase name="LIVE REAL RUNNING — 삭제 거절, OPEN 보유 유지" classname="com.cryptoautotrader.api.service.DeletionGuardTest" time="0.012"/>
+  <testcase name="LIVE REAL STOPPED — 삭제 거절, OPEN 보유 유지" classname="com.cryptoautotrader.api.service.DeletionGuardTest" time="0.01"/>
+  <testcase name="LIVE REAL EMERGENCY_STOPPED — 삭제 거절, OPEN 보유 유지" classname="com.cryptoautotrader.api.service.DeletionGuardTest" time="0.01"/>
+  <testcase name="LIVE REAL CREATED — 삭제 거절, OPEN 보유 유지" classname="com.cryptoautotrader.api.service.DeletionGuardTest" time="0.013"/>
+  <testcase name="PAPER 상태 RUNNING — 거절" classname="com.cryptoautotrader.api.service.DeletionGuardTest" time="0.014"/>
+  <testcase name="PAPER 상태 PAUSED — 거절" classname="com.cryptoautotrader.api.service.DeletionGuardTest" time="0.012"/>
+  <testcase name="PAPER 상태 CLOSING — 거절" classname="com.cryptoautotrader.api.service.DeletionGuardTest" time="0.009"/>
+  <testcase name="PAPER 상태 HALTED — 거절" classname="com.cryptoautotrader.api.service.DeletionGuardTest" time="0.011"/>
+  <testcase name="LIVE PAPER STOPPED + OPEN 포지션 — 거절, 포지션 OPEN 유지(장부만 CLOSED 제거)" classname="com.cryptoautotrader.api.service.DeletionGuardTest" time="0.01"/>
+  <system-out>(stripped)</system-out>
+  <system-err>(stripped)</system-err>
+</testsuite>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="읽기 API 1단계 — 주문 DTO 누출 0·종류 격리·페이지 경계·세션 없음·NULL/UNKNOWN/정정 원값·결정적 정렬·인증" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-01T08:19:00" hostname="DESKTOP-SF1KUQ5" time="0.564">
+  <properties/>
+  <testcase name="⑤ NULL 은 키가 있고 null, UNKNOWN·반영 대기·부분 체결 취소·보고≠반영·settlementFinal=false 가 원값 그대로" classname="com.cryptoautotrader.api.controller.SessionOrderReadApiTest" time="0.133"/>
+  <testcase name="① LIVE·DYNAMIC 응답에 금지 키 0·가짜 원문 내용 0, 거래소 주문번호는 끝 6자리만, 실패 원문은 존재 여부만" classname="com.cryptoautotrader.api.controller.SessionOrderReadApiTest" time="0.066"/>
+  <testcase name="⑥ 같은 createdAt 은 id 로 끊는다 — 기본 desc, asc, id 키, 페이지를 넘겨도 중복·누락 없음" classname="com.cryptoautotrader.api.controller.SessionOrderReadApiTest" time="0.077"/>
+  <testcase name="⑦ 토큰 없으면 두 주문 GET 과 한도 GET 모두 거절(기존 인증 정책), 토큰 있으면 200" classname="com.cryptoautotrader.api.controller.SessionOrderReadApiTest" time="0.15"/>
+  <testcase name="④ page 음수·size 0/101·허용 밖 정렬은 거절(LIVE 400, DYNAMIC INVALID_REQUEST), 범위 밖 page 는 빈 내용+원래 총계, 세션 없음은 NOT_FOUND" classname="com.cryptoautotrader.api.controller.SessionOrderReadApiTest" time="0.061"/>
+  <testcase name="③ 같은 숫자 ID 의 LIVE·DYNAMIC 세션: 각 GET 은 자기 종류 행만, PAPER 세션은 DYN_PAPER 만" classname="com.cryptoautotrader.api.controller.SessionOrderReadApiTest" time="0.055"/>
+  <testcase name="② LIVE 는 ApiResponse&lt;Page&gt; 모양 그대로(data 키 = PageImpl 키), 기본 size 20·page 0, totalElements 원값" classname="com.cryptoautotrader.api.controller.SessionOrderReadApiTest" time="0.016"/>
+  <system-out>(stripped)</system-out>
+  <system-err>(stripped)</system-err>
+</testsuite>

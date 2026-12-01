@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="읽기 API 오류 응답 — 선언 상태 보존·원문 미노출·의도 외 500 유지·DYNAMIC 기존 계약 불변" tests="14" skipped="0" failures="9" errors="0" timestamp="2026-12-01T08:17:39" hostname="DESKTOP-SF1KUQ5" time="0.785">
+  <properties/>
+  <testcase name="LIVE 세션 단건 — 없는 숫자 ID 는 기존 SessionNotFoundException 404 유지 (대조)" classname="com.cryptoautotrader.api.controller.ReadApiErrorStatusTest" time="0.425"/>
+  <testcase name="설정 DB 초기화 — 비밀번호 미설정이면 선언대로 503 SERVICE_UNAVAILABLE (종전 500), 실행 경로 미도달" classname="com.cryptoautotrader.api.controller.ReadApiErrorStatusTest" time="0.184">
+    <failure message="org.opentest4j.AssertionFailedError: &#13;&#10;expected: 503&#13;&#10; but was: 500" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: 
+expected: 503
+ but was: 500
+	at java.base@17.0.12/jdk.internal.reflect.NativeConstructorAccessorImpl.newInstance0(Native Method)
+	at java.base@17.0.12/jdk.internal.reflect.NativeConstructorAccessorImpl.newInstance(NativeConstructorAccessorImpl.java:77)
+	at java.base@17.0.12/jdk.internal.reflect.DelegatingConstructorAccessorImpl.newInstance(DelegatingConstructorAccessorImpl.java:45)
+	at java.base@17.0.12/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:499)
+	at app//com.cryptoautotrader.api.controller.ReadApiErrorStatusTest.settings_db_reset_disabled_503(ReadApiErrorStatusTest.java:189)
+	at java.base@17.0.12/java.lang.reflect.Method.invoke(Method.java:568)
+	at java.base@17.0.12/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base@17.0.12/java.util.ArrayList.forEach(ArrayList.java:1511)
+</failure>
+  </testcase>
+  <testcase name="LIVE 세션 단건 — 숫자가 아닌 ID 는 400 BAD_REQUEST, 입력값·변환 원문 미노출 (종전 500)" classname="com.cryptoautotrader.api.controller.ReadApiErrorStatusTest" time="0.015">
+    <failure message="org.opentest4j.AssertionFailedError: &#13;&#10;expected: 400&#13;&#10; but was: 500" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: 
+expected: 400
+ but was: 500
+	at java.base@17.0.12/jdk.internal.reflect.NativeConstructorAccessorImpl.newInstance0(Native Method)
+	at java.base@17.0.12/jdk.internal.reflect.NativeConstructorAccessorImpl.newInstance(NativeConstructorAccessorImpl.java:77)
+	at java.base@17.0.12/jdk.internal.reflect.DelegatingConstructorAccessorImpl.newInstance(DelegatingConstructorAccessorImpl.java:45)
+	at java.base@17.0.12/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:499)
+	at app//com.cryptoautotrader.api.controller.ReadApiErrorStatusTest.live_session_non_numeric_400(ReadApiErrorStatusTest.java:111)
+	at java.base@17.0.12/java.lang.reflect.Method.invoke(Method.java:568)
+	at java.base@17.0.12/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base@17.0.12/java.util.ArrayList.forEach(ArrayList.java:1511)
+</failure>
+  </testcase>
+  <testcase name="RSE 원인 예외 — 상태 404 보존, 선언 사유만 응답, 원인 원문·예외 이름 미노출" classname="com.cryptoautotrader.api.controller.ReadApiErrorStatusTest" time="0.014">
+    <failure message="org.opentest4j.AssertionFailedError: &#13;&#10;expected: 404&#13;&#10; but was: 500" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: 
+expected: 404
+ but was: 500
+	at java.base@17.0.12/jdk.internal.reflect.NativeConstructorAccessorImpl.newInstance0(Native Method)
+	at java.base@17.0.12/jdk.internal.reflect.NativeConstructorAccessorImpl.newInstance(NativeConstructorAccessorImpl.java:77)
+	at java.base@17.0.12/jdk.internal.reflect.DelegatingConstructorAccessorImpl.newInstance(DelegatingConstructorAccessorImpl.java:45)
+	at java.base@17.0.12/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:499)
+	at app//com.cryptoautotrader.api.controller.ReadApiErrorStatusTest.rse_cause_not_leaked(ReadApiErrorStatusTest.java:214)
+	at java.base@17.0.12/java.lang.reflect.Method.invoke(Method.java:568)
+	at java.base@17.0.12/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base@17.0.12/java.util.ArrayList.forEach(ArrayList.java:1511)
+</failure>
+  </testcase>
+  <testcase name="LIVE 주문 단건 — 없는 ID 는 컨트롤러 선언대로 404 NOT_FOUND (종전 500)" classname="com.cryptoautotrader.api.controller.ReadApiErrorStatusTest" time="0.019">
+    <failure message="org.opentest4j.AssertionFailedError: &#13;&#10;expected: 404&#13;&#10; but was: 500" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: 
+expected: 404
+ but was: 500
+	at java.base@17.0.12/jdk.internal.reflect.NativeConstructorAccessorImpl.newInstance0(Native Method)
+	at java.base@17.0.12/jdk.internal.reflect.NativeConstructorAccessorImpl.newInstance(NativeConstructorAccessorImpl.java:77)
+	at java.base@17.0.12/jdk.internal.reflect.DelegatingConstructorAccessorImpl.newInstance(DelegatingConstructorAccessorImpl.java:45)
+	at java.base@17.0.12/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:499)
+	at app//com.cryptoautotrader.api.controller.ReadApiErrorStatusTest.live_order_missing_404(ReadApiErrorStatusTest.java:99)
+	at java.base@17.0.12/java.lang.reflect.Method.invoke(Method.java:568)
+	at java.base@17.0.12/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base@17.0.12/java.util.ArrayList.forEach(ArrayList.java:1511)
+</failure>
+  </testcase>
+  <testcase name="RSE 5xx — 선언된 502 보존(500 으로 뭉개지 않음), 원인 원문 미노출" classname="com.cryptoautotrader.api.controller.ReadApiErrorStatusTest" time="0.009">
+    <failure message="org.opentest4j.AssertionFailedError: &#13;&#10;expected: 502&#13;&#10; but was: 500" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: 
+expected: 502
+ but was: 500
+	at java.base@17.0.12/jdk.internal.reflect.NativeConstructorAccessorImpl.newInstance0(Native Method)
+	at java.base@17.0.12/jdk.internal.reflect.NativeConstructorAccessorImpl.newInstance(NativeConstructorAccessorImpl.java:77)
+	at java.base@17.0.12/jdk.internal.reflect.DelegatingConstructorAccessorImpl.newInstance(DelegatingConstructorAccessorImpl.java:45)
+	at java.base@17.0.12/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:499)
+	at app//com.cryptoautotrader.api.controller.ReadApiErrorStatusTest.rse_502_preserved(ReadApiErrorStatusTest.java:233)
+	at java.base@17.0.12/java.lang.reflect.Method.invoke(Method.java:568)
+	at java.base@17.0.12/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base@17.0.12/java.util.ArrayList.forEach(ArrayList.java:1511)
+</failure>
+  </testcase>
+  <testcase name="모의 세션 주문 — 숫자가 아닌 page 쿼리도 400 (종전 500)" classname="com.cryptoautotrader.api.controller.ReadApiErrorStatusTest" time="0.011">
+    <failure message="java.lang.AssertionError: Status expected:&lt;400&gt; but was:&lt;500&gt;" type="java.lang.AssertionError">java.lang.AssertionError: Status expected:&lt;400&gt; but was:&lt;500&gt;
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:59)
+	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:122)
+	at org.springframework.test.web.servlet.result.StatusResultMatchers.lambda$matcher$9(StatusResultMatchers.java:637)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:214)
+	at com.cryptoautotrader.api.controller.ReadApiErrorStatusTest.paper_orders_bad_query_400(ReadApiErrorStatusTest.java:177)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:568)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+</failure>
+  </testcase>
+  <testcase name="RSE 사유 없음 — 상태 400 보존, 표준 문구" classname="com.cryptoautotrader.api.controller.ReadApiErrorStatusTest" time="0.01">
+    <failure message="java.lang.AssertionError: Status expected:&lt;400&gt; but was:&lt;500&gt;" type="java.lang.AssertionError">java.lang.AssertionError: Status expected:&lt;400&gt; but was:&lt;500&gt;
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:59)
+	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:122)
+	at org.springframework.test.web.servlet.result.StatusResultMatchers.lambda$matcher$9(StatusResultMatchers.java:637)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:214)
+	at com.cryptoautotrader.api.controller.ReadApiErrorStatusTest.rse_without_reason(ReadApiErrorStatusTest.java:224)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:568)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+</failure>
+  </testcase>
+  <testcase name="DYNAMIC 세션 단건 — 없는 ID 는 기존 HTTP200 + success=false NOT_FOUND 계약 그대로 (일괄 교체 안 함)" classname="com.cryptoautotrader.api.controller.ReadApiErrorStatusTest" time="0.014"/>
+  <testcase name="모의 세션 단건 — 없는 숫자 ID 의 기존 응답 코드는 바꾸지 않는다 (대조)" classname="com.cryptoautotrader.api.controller.ReadApiErrorStatusTest" time="0.019"/>
+  <testcase name="읽기 필수 파라미터 누락은 기존 MissingServletRequestParameter 400 유지 (대조)" classname="com.cryptoautotrader.api.controller.ReadApiErrorStatusTest" time="0.008"/>
+  <testcase name="DYNAMIC 세션 단건 — 숫자가 아닌 ID 는 400 (종전 500), 컨트롤러 진입 전 형 변환 실패" classname="com.cryptoautotrader.api.controller.ReadApiErrorStatusTest" time="0.014">
+    <failure message="org.opentest4j.AssertionFailedError: &#13;&#10;expected: 400&#13;&#10; but was: 500" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: 
+expected: 400
+ but was: 500
+	at java.base@17.0.12/jdk.internal.reflect.NativeConstructorAccessorImpl.newInstance0(Native Method)
+	at java.base@17.0.12/jdk.internal.reflect.NativeConstructorAccessorImpl.newInstance(NativeConstructorAccessorImpl.java:77)
+	at java.base@17.0.12/jdk.internal.reflect.DelegatingConstructorAccessorImpl.newInstance(DelegatingConstructorAccessorImpl.java:45)
+	at java.base@17.0.12/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:499)
+	at app//com.cryptoautotrader.api.controller.ReadApiErrorStatusTest.dynamic_session_non_numeric_400(ReadApiErrorStatusTest.java:134)
+	at java.base@17.0.12/java.lang.reflect.Method.invoke(Method.java:568)
+	at java.base@17.0.12/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base@17.0.12/java.util.ArrayList.forEach(ArrayList.java:1511)
+</failure>
+  </testcase>
+  <testcase name="의도하지 않은 예외 — 기존 500 INTERNAL_ERROR 고정 문구 유지, 원문 미노출" classname="com.cryptoautotrader.api.controller.ReadApiErrorStatusTest" time="0.015"/>
+  <testcase name="모의 세션 단건 — 숫자가 아닌 ID 는 400 (종전 500)" classname="com.cryptoautotrader.api.controller.ReadApiErrorStatusTest" time="0.012">
+    <failure message="org.opentest4j.AssertionFailedError: &#13;&#10;expected: 400&#13;&#10; but was: 500" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: 
+expected: 400
+ but was: 500
+	at java.base@17.0.12/jdk.internal.reflect.NativeConstructorAccessorImpl.newInstance0(Native Method)
+	at java.base@17.0.12/jdk.internal.reflect.NativeConstructorAccessorImpl.newInstance(NativeConstructorAccessorImpl.java:77)
+	at java.base@17.0.12/jdk.internal.reflect.DelegatingConstructorAccessorImpl.newInstance(DelegatingConstructorAccessorImpl.java:45)
+	at java.base@17.0.12/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:499)
+	at app//com.cryptoautotrader.api.controller.ReadApiErrorStatusTest.paper_session_non_numeric_400(ReadApiErrorStatusTest.java:156)
+	at java.base@17.0.12/java.lang.reflect.Method.invoke(Method.java:568)
+	at java.base@17.0.12/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base@17.0.12/java.util.ArrayList.forEach(ArrayList.java:1511)
+</failure>
+  </testcase>
+  <system-out>(stripped)</system-out>
+  <system-err>(stripped)</system-err>
+</testsuite>

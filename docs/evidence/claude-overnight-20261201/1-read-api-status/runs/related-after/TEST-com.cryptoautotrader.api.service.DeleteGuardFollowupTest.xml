@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.cryptoautotrader.api.service.DeleteGuardFollowupTest" tests="20" skipped="0" failures="0" errors="0" timestamp="2026-12-01T08:19:07" hostname="DESKTOP-SF1KUQ5" time="1.932">
+  <properties/>
+  <testcase name="DYNAMIC REAL DELETED 시작 — 서비스 거절·직접 API INVALID_REQUEST, 동기화·잠금·배정·상태 변경 없음" classname="com.cryptoautotrader.api.service.DeleteGuardFollowupTest" time="0.141"/>
+  <testcase name="DYNAMIC PAPER DELETED 시작 — 서비스 거절·직접 API INVALID_REQUEST, 동기화·잠금·배정·상태 변경 없음" classname="com.cryptoautotrader.api.service.DeleteGuardFollowupTest" time="0.012"/>
+  <testcase name="직접 API 묶음 — 같은 세션을 삭제한 뒤 시작 요청: LIVE PAPER 는 삭제 204 이후 시작 409" classname="com.cryptoautotrader.api.service.DeleteGuardFollowupTest" time="0.065"/>
+  <testcase name="모의 단건 HTTP — 없는 ID 404(NOT_FOUND), 정상 STOPPED·잔여 없음 204 로 삭제" classname="com.cryptoautotrader.api.service.DeleteGuardFollowupTest" time="0.073"/>
+  <testcase name="대조 — DYNAMIC PAPER STOPPED 시작은 그대로 RUNNING" classname="com.cryptoautotrader.api.service.DeleteGuardFollowupTest" time="0.051"/>
+  <testcase name="대조 — DYNAMIC PAPER CREATED 시작은 그대로 RUNNING" classname="com.cryptoautotrader.api.service.DeleteGuardFollowupTest" time="0.023"/>
+  <testcase name="대조 — LIVE PAPER 일반 전략 STOPPED 시작은 그대로 RUNNING" classname="com.cryptoautotrader.api.service.DeleteGuardFollowupTest" time="0.089"/>
+  <testcase name="대조 — LIVE PAPER 일반 전략 CREATED 시작은 그대로 RUNNING" classname="com.cryptoautotrader.api.service.DeleteGuardFollowupTest" time="0.035"/>
+  <testcase name="LIVE REAL DELETED 시작 — 서비스·직접 API 409, 동기화·잠금·배정·상태 변경 없음" classname="com.cryptoautotrader.api.service.DeleteGuardFollowupTest" time="0.014"/>
+  <testcase name="LIVE PAPER DELETED 시작 — 서비스·직접 API 409, 동기화·잠금·배정·상태 변경 없음" classname="com.cryptoautotrader.api.service.DeleteGuardFollowupTest" time="0.015"/>
+  <testcase name="경합 — LIVE PAPER STOPPED 를 삭제가 잠근 채 DELETED 로 바꾸는 중 시작: 잠금 대기 뒤 DELETED 로 거절, 배정 검사 없음" classname="com.cryptoautotrader.api.service.DeleteGuardFollowupTest" time="0.346"/>
+  <testcase name="경합 — DYNAMIC PAPER STOPPED 를 삭제가 잠근 채 DELETED 로 바꾸는 중 시작: 잠금 대기 뒤 DELETED 로 거절" classname="com.cryptoautotrader.api.service.DeleteGuardFollowupTest" time="0.328"/>
+  <testcase name="경합 — DYNAMIC REAL STOPPED 를 삭제가 잠근 채 DELETED 로 바꾸는 중 시작: 계좌 → 세션 잠금 뒤 DELETED 로 거절, 배정 검사 없음" classname="com.cryptoautotrader.api.service.DeleteGuardFollowupTest" time="0.316"/>
+  <testcase name="DYNAMIC PAPER 시작 대기 중 다른 트랜잭션이 RUNNING으로 바꾸면 재시작하지 않고 거절" classname="com.cryptoautotrader.api.service.DeleteGuardFollowupTest" time="0.319"/>
+  <testcase name="모의 단건 HTTP — 잘못된 ID &quot;abc&quot; 는 400" classname="com.cryptoautotrader.api.service.DeleteGuardFollowupTest" time="0.011"/>
+  <testcase name="모의 단건 HTTP — 잘못된 ID &quot;0&quot; 는 400" classname="com.cryptoautotrader.api.service.DeleteGuardFollowupTest" time="0.007"/>
+  <testcase name="모의 단건 HTTP — 잘못된 ID &quot;-1&quot; 는 400" classname="com.cryptoautotrader.api.service.DeleteGuardFollowupTest" time="0.008"/>
+  <testcase name="모의 단건 HTTP — 잘못된 ID &quot;1.5&quot; 는 400" classname="com.cryptoautotrader.api.service.DeleteGuardFollowupTest" time="0.016"/>
+  <testcase name="모의 단건 HTTP — 잘못된 ID &quot;99999999999999999999&quot; 는 400" classname="com.cryptoautotrader.api.service.DeleteGuardFollowupTest" time="0.007"/>
+  <testcase name="모의 단건 HTTP — 보존 522·587, RUNNING, 청산 대기, OPEN 포지션, PENDING 주문은 409(CONFLICT) + 행 불변" classname="com.cryptoautotrader.api.service.DeleteGuardFollowupTest" time="0.023"/>
+  <system-out>(stripped)</system-out>
+  <system-err>(stripped)</system-err>
+</testsuite>

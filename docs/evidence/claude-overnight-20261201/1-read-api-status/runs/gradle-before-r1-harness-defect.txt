@@ -1,0 +1,106 @@
+Starting a Gradle Daemon, 1 busy and 1 incompatible Daemons could not be reused, use --status for details
+> Task :strategy-lib:compileJava
+> Task :strategy-lib:processResources NO-SOURCE
+> Task :strategy-lib:classes
+> Task :strategy-lib:jar
+> Task :core-engine:compileJava
+> Task :core-engine:processResources NO-SOURCE
+> Task :core-engine:classes
+> Task :core-engine:jar
+> Task :exchange-adapter:compileJava
+> Task :exchange-adapter:processResources NO-SOURCE
+> Task :exchange-adapter:classes
+> Task :exchange-adapter:jar
+> Task :web-api:compileJava
+> Task :web-api:processResources
+> Task :web-api:classes
+
+> Task :web-api:compileTestJava
+D:\tmp\readstatus-46e78907\web-api\src\test\java\com\cryptoautotrader\api\support\NetworkIsolationExtension.java:66: warning: [removal] getSecurityManager() in System has been deprecated and marked for removal
+                    + "\nrestored_security_manager=" + System.getSecurityManager()
+                                                             ^
+D:\tmp\readstatus-46e78907\web-api\src\test\java\com\cryptoautotrader\api\support\NetworkIsolationGuard.java:33: warning: [removal] SecurityManager in java.lang has been deprecated and marked for removal
+    private static volatile SecurityManager previous;
+                            ^
+D:\tmp\readstatus-46e78907\web-api\src\test\java\com\cryptoautotrader\api\support\NetworkIsolationGuard.java:74: warning: [removal] getSecurityManager() in System has been deprecated and marked for removal
+        previous = System.getSecurityManager();
+                         ^
+D:\tmp\readstatus-46e78907\web-api\src\test\java\com\cryptoautotrader\api\support\NetworkIsolationGuard.java:75: warning: [removal] setSecurityManager(SecurityManager) in System has been deprecated and marked for removal
+        System.setSecurityManager(new Guard());
+              ^
+D:\tmp\readstatus-46e78907\web-api\src\test\java\com\cryptoautotrader\api\support\NetworkIsolationGuard.java:136: warning: [removal] getSecurityManager() in System has been deprecated and marked for removal
+        if (System.getSecurityManager() instanceof Guard) {
+                  ^
+D:\tmp\readstatus-46e78907\web-api\src\test\java\com\cryptoautotrader\api\support\NetworkIsolationGuard.java:137: warning: [removal] setSecurityManager(SecurityManager) in System has been deprecated and marked for removal
+            System.setSecurityManager(previous);
+                  ^
+D:\tmp\readstatus-46e78907\web-api\src\test\java\com\cryptoautotrader\api\support\NetworkIsolationGuard.java:143: warning: [removal] getSecurityManager() in System has been deprecated and marked for removal
+        return installed && System.getSecurityManager() instanceof Guard;
+                                  ^
+D:\tmp\readstatus-46e78907\web-api\src\test\java\com\cryptoautotrader\api\support\NetworkIsolationGuard.java:236: warning: [removal] SecurityManager in java.lang has been deprecated and marked for removal
+    private static final class Guard extends SecurityManager {
+                                             ^
+8 warnings
+
+> Task :web-api:processTestResources
+> Task :web-api:testClasses
+WARNING: A terminally deprecated method in java.lang.System has been called
+WARNING: System::setSecurityManager has been called by com.cryptoautotrader.api.support.NetworkIsolationGuard (file:/D:/tmp/readstatus-46e78907/web-api/build/classes/java/test/)
+WARNING: Please consider reporting this to the maintainers of com.cryptoautotrader.api.support.NetworkIsolationGuard
+WARNING: System::setSecurityManager will be removed in a future release
+Java HotSpot(TM) 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+
+> Task :web-api:test
+
+읽기 API 오류 응답 ? 선언 상태 보존·원문 미노출·의도 외 500 유지·DYNAMIC 기존 계약 불변 > 설정 DB 초기화 ? 비밀번호 미설정이면 선언대로 503 SERVICE_UNAVAILABLE (종전 500), 실행 경로 미도달 FAILED
+    org.opentest4j.AssertionFailedError at ReadApiErrorStatusTest.java:189
+
+읽기 API 오류 응답 ? 선언 상태 보존·원문 미노출·의도 외 500 유지·DYNAMIC 기존 계약 불변 > LIVE 세션 단건 ? 숫자가 아닌 ID 는 400 BAD_REQUEST, 입력값·변환 원문 미노출 (종전 500) FAILED
+    org.opentest4j.AssertionFailedError at ReadApiErrorStatusTest.java:111
+
+읽기 API 오류 응답 ? 선언 상태 보존·원문 미노출·의도 외 500 유지·DYNAMIC 기존 계약 불변 > 설정 조회 ? 필수 파라미터 누락은 기존 400 유지 (대조) FAILED
+    java.lang.AssertionError at ReadApiErrorStatusTest.java:202
+
+읽기 API 오류 응답 ? 선언 상태 보존·원문 미노출·의도 외 500 유지·DYNAMIC 기존 계약 불변 > RSE 원인 예외 ? 상태 404 보존, 선언 사유만 응답, 원인 원문·예외 이름 미노출 FAILED
+    org.opentest4j.AssertionFailedError at ReadApiErrorStatusTest.java:212
+
+읽기 API 오류 응답 ? 선언 상태 보존·원문 미노출·의도 외 500 유지·DYNAMIC 기존 계약 불변 > LIVE 주문 단건 ? 없는 ID 는 컨트롤러 선언대로 404 NOT_FOUND (종전 500) FAILED
+    org.opentest4j.AssertionFailedError at ReadApiErrorStatusTest.java:99
+
+읽기 API 오류 응답 ? 선언 상태 보존·원문 미노출·의도 외 500 유지·DYNAMIC 기존 계약 불변 > RSE 5xx ? 선언된 502 보존(500 으로 뭉개지 않음), 원인 원문 미노출 FAILED
+    org.opentest4j.AssertionFailedError at ReadApiErrorStatusTest.java:231
+
+읽기 API 오류 응답 ? 선언 상태 보존·원문 미노출·의도 외 500 유지·DYNAMIC 기존 계약 불변 > 모의 세션 주문 ? 숫자가 아닌 page 쿼리도 400 (종전 500) FAILED
+    java.lang.AssertionError at ReadApiErrorStatusTest.java:177
+
+읽기 API 오류 응답 ? 선언 상태 보존·원문 미노출·의도 외 500 유지·DYNAMIC 기존 계약 불변 > RSE 사유 없음 ? 상태 400 보존, 표준 문구 FAILED
+    java.lang.AssertionError at ReadApiErrorStatusTest.java:222
+
+읽기 API 오류 응답 ? 선언 상태 보존·원문 미노출·의도 외 500 유지·DYNAMIC 기존 계약 불변 > DYNAMIC 세션 단건 ? 숫자가 아닌 ID 는 400 (종전 500), 컨트롤러 진입 전 형 변환 실패 FAILED
+    org.opentest4j.AssertionFailedError at ReadApiErrorStatusTest.java:134
+
+읽기 API 오류 응답 ? 선언 상태 보존·원문 미노출·의도 외 500 유지·DYNAMIC 기존 계약 불변 > 모의 세션 단건 ? 숫자가 아닌 ID 는 400 (종전 500) FAILED
+    org.opentest4j.AssertionFailedError at ReadApiErrorStatusTest.java:156
+
+17:16:05.600 [SpringApplicationShutdownHook] WARN  c.c.a.service.ExchangeHealthMonitor - WebSocket 연결 해제 감지
+17:16:05.600 [SpringApplicationShutdownHook] INFO  c.c.e.upbit.UpbitWebSocketClient - Upbit WebSocket 클라이언트 완전 종료
+17:16:05.603 [SpringApplicationShutdownHook] INFO  o.s.o.j.LocalContainerEntityManagerFactoryBean - Closing JPA EntityManagerFactory for persistence unit 'default'
+17:16:05.606 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown initiated...
+17:16:05.609 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown completed.
+
+> Task :web-api:test FAILED
+
+14 tests completed, 10 failed
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':web-api:test'.
+> There were failing tests. See the report at: file:///D:/tmp/readstatus-46e78907/web-api/build/reports/tests/test/index.html
+
+* Try:
+> Run with --scan to get full insights.
+
+BUILD FAILED in 50s
+11 actionable tasks: 11 executed
+rc=1
