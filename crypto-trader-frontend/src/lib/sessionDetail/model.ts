@@ -11,6 +11,8 @@ export function sessionStatusView(raw: unknown): { label: string; tone: BadgeTon
     case 'RUNNING': return { label: '운영 중', tone: 'ok', known: true };
     case 'STOPPED': return { label: '정지', tone: 'neutral', known: true };
     case 'EMERGENCY_STOPPED': return { label: '비상 정지', tone: 'danger', known: true };
+    // soft-delete(서버 status=DELETED): 행·주문·포지션 링크는 보존된다. 제어 대상이 아닌 종료 이력이다.
+    case 'DELETED': return { label: '삭제됨(기록 보존)', tone: 'neutral', known: true };
     default: return { label: `상태 불명${str(raw) ? `: ${raw}` : ''}`, tone: 'warn', known: false };
   }
 }
@@ -135,11 +137,19 @@ export function parseWatchlist(raw: unknown): Watch {
   } catch { return { state: 'invalid' }; }
 }
 
-/** 세션 상태 묶음 — 목록 필터용. 알려지지 않은 상태는 'unknown' 으로 따로 둔다(정지·운영으로 접지 않음). */
-export type StatusGroup = 'running' | 'created' | 'stopped' | 'unknown';
+/** 세션 상태 묶음 — 목록 필터용. 알려지지 않은 상태는 'unknown' 으로 따로 둔다(정지·운영·종료로 접지 않음). */
+export type StatusGroup = 'running' | 'created' | 'stopped' | 'deleted' | 'unknown';
 export function statusGroup(raw: unknown): StatusGroup {
   if (raw === 'RUNNING') return 'running';
   if (raw === 'CREATED') return 'created';
   if (raw === 'STOPPED' || raw === 'EMERGENCY_STOPPED') return 'stopped';
+  if (raw === 'DELETED') return 'deleted';
   return 'unknown';
+}
+
+/** 목록 단계 — 운용 중 / 시작 전 / 종료 이력 / 상태 불명. 종료 이력 = 정지·비상정지·삭제됨(기록 보존). */
+export type Lifecycle = 'running' | 'created' | 'ended' | 'unknown';
+export function lifecycleOf(raw: unknown): Lifecycle {
+  const g = statusGroup(raw);
+  return g === 'stopped' || g === 'deleted' ? 'ended' : g;
 }

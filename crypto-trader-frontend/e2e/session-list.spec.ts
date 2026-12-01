@@ -12,7 +12,7 @@ fs.mkdirSync(OUT, { recursive: true });
 const LOG = path.join(OUT, 'requests.jsonl');
 
 type Seen = { method: string; url: string; sw: boolean | null; status: number | null };
-type Scenario = 'normal' | 'empty' | 'missing' | 'error' | 'stale';
+type Scenario = 'normal' | 'empty' | 'missing' | 'error' | 'stale' | 'lifecycle';
 
 async function open(page: Page, url: string, scenario: Scenario, theme: 'dark' | 'light' = 'dark') {
   const seen: Seen[] = [];
@@ -44,8 +44,8 @@ test.describe('LIVE 목록', () => {
   test('정상 — 기본 운영 중, 필터·검색·정렬, 상세 갔다 와도 상태 유지, 쓰기 0', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     const s = await open(page, '/trading', 'normal');
-    await expect(rows(page)).toHaveCount(2);                                    // 기본: 운영 중(9202·9203)
-    await expect(filterBtn(page, '운영 중')).toHaveAttribute('aria-pressed', 'true');
+    await expect(rows(page)).toHaveCount(2);                                    // 기본: 운용 중(9202·9203)
+    await expect(filterBtn(page, '운용 중')).toHaveAttribute('aria-pressed', 'true');
     await expect(page.getByText('2 / 5')).toBeVisible();                        // 서버 요약
     await expect(page.locator('[title="원값: -61.196"]').first()).toBeVisible();
     await expect(page.getByText(/전역 WS 끊김/)).toBeVisible();
@@ -118,7 +118,7 @@ test.describe('LIVE 목록', () => {
     await expect(r9215.getByText('상태 불명: HALTED')).toBeVisible();
     await expect(r9215.getByText('상태 불명 — 제어 없음')).toBeVisible();
     await expect(filterBtn(page, '상태 불명')).toContainText('1');
-    await expect(filterBtn(page, '정지')).toContainText('1');                 // 9205 만, HALTED 는 정지로 세지 않음
+    await expect(filterBtn(page, '종료 이력')).toContainText('1');            // 9205 만, HALTED 는 종료로 세지 않음
     await expect(page.getByText('미확인').first()).toBeVisible();              // 서버 totalPnl null
     await shot(page, 'list-live-missing-unknown');
     await s.verify('list-live-missing');
@@ -148,12 +148,14 @@ test.describe('LIVE 목록', () => {
 });
 
 test.describe('DYNAMIC 목록', () => {
-  test('정상 — 기본 운영·대기, 단계·모드 배지, 검색, 상세 복귀 유지, 쓰기 0', async ({ page }) => {
+  test('정상 — 기본 운용 중, 시작 전 탭, 단계·모드 배지, 검색, 상세 복귀 유지, 쓰기 0', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     const s = await open(page, '/trading/dynamic', 'normal');
-    await expect(rows(page)).toHaveCount(3);                                    // 9301·9302·9308
+    await expect(rows(page)).toHaveCount(2);                                    // 기본 운용 중: 9301·9302
     await expect(rows(page).filter({ hasText: 'DYNAMIC #9302' }).getByText('보유 감시 단계')).toBeVisible();
     await expect(rows(page).filter({ hasText: 'DYNAMIC #9302' }).getByText(/현재 필드 SOL/)).toBeVisible();
+    await filterBtn(page, '시작 전').click();
+    await expect(rows(page)).toHaveCount(1);
     await expect(rows(page).filter({ hasText: 'DYNAMIC #9308' }).getByText('PAPER 모의')).toBeVisible();
     await expect(rows(page).filter({ hasText: 'DYNAMIC #9308' }).getByText('목록 미수신')).toBeVisible();
     await shot(page, 'list-dyn-normal-desktop-dark');
@@ -179,7 +181,7 @@ test.describe('DYNAMIC 목록', () => {
     await page.setViewportSize({ width: 390, height: 844 });
     const s = await open(page, '/trading/dynamic', 'normal', 'light');
     await expect(page.getByRole('list', { name: 'DYNAMIC 세션' })).toBeVisible();
-    await expect(page.getByRole('list', { name: 'DYNAMIC 세션' }).getByRole('listitem')).toHaveCount(3);
+    await expect(page.getByRole('list', { name: 'DYNAMIC 세션' }).getByRole('listitem')).toHaveCount(2);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
     await shot(page, 'list-dyn-normal-mobile-light');
     await page.setViewportSize({ width: 1280, height: 900 });
@@ -223,10 +225,89 @@ test.describe('DYNAMIC 목록', () => {
 
   test('오래된 자료', async ({ page }) => {
     const s = await open(page, '/trading/dynamic', 'stale');
-    await expect(rows(page)).toHaveCount(3);
+    await expect(rows(page)).toHaveCount(2);
     await expect(page.getByText(/DYNAMIC 세션 목록: 오래된 자료/)).toBeVisible({ timeout: 20_000 });
-    await expect(rows(page)).toHaveCount(3);
+    await expect(rows(page)).toHaveCount(2);
     await shot(page, 'list-dyn-stale');
     await s.verify('list-dyn-stale');
+  });
+});
+
+test.describe('종료 세션 분리(운용 중 / 시작 전 / 종료 이력)', () => {
+  test('LIVE — 기본은 운용 중만, 종료 이력에 정지·비상정지·삭제됨, 불명은 따로 경고, 과거 상세 유지, 쓰기 0', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    const s = await open(page, '/trading', 'lifecycle');
+    await expect(rows(page)).toHaveCount(1);
+    await expect(rows(page).first()).toContainText('LIVE #9202');
+    await expect(filterBtn(page, '운용 중')).toHaveAttribute('aria-pressed', 'true');
+    await expect(filterBtn(page, '시작 전')).toContainText('1');
+    await expect(filterBtn(page, '종료 이력')).toContainText('3');
+    await expect(filterBtn(page, '상태 불명')).toContainText('1');
+    await expect(filterBtn(page, '전체')).toContainText('6');
+    await expect(page.getByRole('status').filter({ hasText: '상태 불명 1개' })).toBeVisible();
+    await shot(page, 'lifecycle-live-default');
+
+    await filterBtn(page, '시작 전').click();
+    await expect(rows(page)).toHaveCount(1);
+    await expect(rows(page).first()).toContainText('LIVE #9201');
+
+    await filterBtn(page, '종료 이력').click();
+    await expect(rows(page)).toHaveCount(3);
+    const deleted = rows(page).filter({ hasText: 'LIVE #9206' });
+    await expect(deleted.getByText('삭제됨(기록 보존)').first()).toBeVisible();
+    await expect(deleted.getByText('삭제됨(기록 보존) — 제어 없음')).toBeVisible();
+    await expect(deleted.getByRole('button')).toHaveCount(0);
+    await expect(rows(page).filter({ hasText: 'LIVE #9215' })).toHaveCount(0);  // 불명은 종료 이력에 넣지 않음
+    await expect(page.getByText(/종료 이력 — 정지·비상 정지·삭제됨/)).toBeVisible();
+    await shot(page, 'lifecycle-live-ended');
+
+    // REAL 삭제 확인창은 장부만 CLOSED 처리 경고를 보여 준다 → 취소, 쓰기 0
+    page.once('dialog', d => { expect(d.message()).toContain('LIVE #9204'); expect(d.message()).toContain('매도 없이 장부에서만 CLOSED'); d.dismiss(); });
+    await page.getByRole('group', { name: 'LIVE #9204 제어' }).getByRole('button', { name: '삭제' }).click();
+
+    // 과거 상세: 행 링크(삭제됨 포함) → 복귀 시 종료 이력 유지
+    await page.getByRole('table').getByRole('link', { name: 'LIVE #9206' }).click();
+    await expect(page.getByRole('heading', { name: 'LIVE #9206' })).toBeVisible();
+    await page.goBack();
+    await expect(filterBtn(page, '종료 이력')).toHaveAttribute('aria-pressed', 'true');
+    // 번호로 상세 열기(잘못된 값은 버튼 비활성)
+    const box = page.getByLabel('번호로 상세');
+    await box.fill('abc');
+    await expect(page.getByRole('button', { name: '열기' })).toBeDisabled();
+    await box.fill('#9204');
+    await page.getByRole('button', { name: '열기' }).click();
+    await expect(page.getByRole('heading', { name: 'LIVE #9204' })).toBeVisible();
+    await s.verify('lifecycle-live');
+  });
+
+  test('DYNAMIC — 기본 운용 중, 종료 이력 2건, 번호로 과거 상세(서버 목록에서 빠진 삭제 세션용)', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    const s = await open(page, '/trading/dynamic', 'lifecycle');
+    await expect(rows(page)).toHaveCount(1);
+    await expect(page.getByRole('status').filter({ hasText: '상태 불명' })).toHaveCount(0);
+    await filterBtn(page, '종료 이력').click();
+    await expect(rows(page)).toHaveCount(2);
+    await expect(page.getByText(/서버 목록 응답에서 빠지므로 번호로 엽니다/)).toBeVisible();
+    await shot(page, 'lifecycle-dyn-ended');
+    await page.getByLabel('번호로 상세').fill('9304');
+    await page.getByRole('button', { name: '열기' }).click();
+    await expect(page.getByRole('heading', { name: 'DYNAMIC #9304' })).toBeVisible();
+    await s.verify('lifecycle-dyn');
+  });
+
+  test('이전 저장 필터 이전 — active→운용 중, stopped→종료 이력', async ({ page }) => {
+    await page.addInitScript(() => {
+      if (sessionStorage.getItem('e2e:seeded')) return;
+      sessionStorage.setItem('e2e:seeded', '1');
+      sessionStorage.setItem('session-list:DYNAMIC', JSON.stringify({ filter: 'active', q: '', sort: 'id-desc' }));
+      sessionStorage.setItem('session-list:LIVE', JSON.stringify({ filter: 'stopped', q: '', sort: 'id-desc' }));
+    });
+    const s = await open(page, '/trading/dynamic', 'lifecycle');
+    await expect(filterBtn(page, '운용 중')).toHaveAttribute('aria-pressed', 'true');
+    await expect(rows(page)).toHaveCount(1);
+    await page.goto('/trading');
+    await expect(filterBtn(page, '종료 이력')).toHaveAttribute('aria-pressed', 'true');
+    await expect(rows(page)).toHaveCount(3);
+    await s.verify('lifecycle-legacy-filter');
   });
 });

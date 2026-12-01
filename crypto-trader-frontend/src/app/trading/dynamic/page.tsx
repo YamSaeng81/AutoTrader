@@ -156,7 +156,7 @@ export default function DynamicTradingPage() {
           note="tradingMode 가 없거나 알 수 없는 세션 수 — REAL 로 간주하지 않음." />
       </MetricRow>
 
-      <SessionListView kind="DYNAMIC" list={sessions} now={now} defaultFilter="active"
+      <SessionListView kind="DYNAMIC" list={sessions} now={now} defaultFilter="running"
         onCreateFirst={openCreate}
         controls={{
           onStart: id => startSession.mutate(id, after),

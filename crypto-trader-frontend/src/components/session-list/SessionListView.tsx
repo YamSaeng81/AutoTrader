@@ -9,31 +9,36 @@
  *  - 행의 금액은 세션 장부값(저장값)이다. 목록 일부(필터 결과)로 전체 총액·총손익을 만들지 않는다.
  *  - 필터·검색·정렬은 화면 안에서만 바뀐다(요청 없음). 상태는 sessionStorage 에 남겨 상세에서 돌아와도 유지한다.
  *  - 시작·정지 등 기존 제어는 '제어' 열에 두고 모두 대상 유형#ID 를 적은 확인창을 거친다. 제어 기능은 늘리지 않는다.
+ *  - 단계 분리: 운용 중 / 시작 전 / 종료 이력(정지·비상정지·삭제됨). 기본은 운용 중이라 종료된 시험 세션이 기본 목록에 섞이지 않는다.
+ *    종료 이력은 숨기거나 지우지 않는다 — 탭에서 그대로 보고, 각 행·번호 입력으로 과거 상세를 연다(조회만).
+ *  - 상태 불명은 종료 이력으로 접지 않는다. 기본 탭에서도 개수 경고를 띄운다.
  */
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { num, str, coinLabel, fmtPctValue } from '@/lib/sessionDetail/format';
 import type { Detail } from '@/lib/sessionDetail/query';
 import {
-  sessionStatusView, fundModeView, scanStateView, parseWatchlist, statusGroup, type StatusGroup,
+  sessionStatusView, fundModeView, scanStateView, parseWatchlist, statusGroup, lifecycleOf, type Lifecycle,
 } from '@/lib/sessionDetail/model';
 import { Badge, Val, Time, Unknown, QueryState, DataTable, RefreshState, ControlButton, type Col } from '@/components/session-detail/ui';
 
 export type Row = Record<string, unknown>;
 export type ListKind = 'LIVE' | 'DYNAMIC';
 
-export type StatusFilter = 'running' | 'active' | 'created' | 'stopped' | 'unknown' | 'all';
+export type StatusFilter = 'running' | 'created' | 'ended' | 'unknown' | 'all';
 type SortKey = 'id-desc' | 'id-asc' | 'status';
 
-const FILTERS: { key: StatusFilter; label: string; match: (g: StatusGroup) => boolean }[] = [
-  { key: 'running', label: '운영 중', match: g => g === 'running' },
-  { key: 'active', label: '운영·대기', match: g => g === 'running' || g === 'created' },
-  { key: 'created', label: '대기', match: g => g === 'created' },
-  { key: 'stopped', label: '정지', match: g => g === 'stopped' },
+const FILTERS: { key: StatusFilter; label: string; match: (g: Lifecycle) => boolean }[] = [
+  { key: 'running', label: '운용 중', match: g => g === 'running' },
+  { key: 'created', label: '시작 전', match: g => g === 'created' },
+  { key: 'ended', label: '종료 이력', match: g => g === 'ended' },
   { key: 'unknown', label: '상태 불명', match: g => g === 'unknown' },
   { key: 'all', label: '전체', match: () => true },
 ];
-const STATUS_ORDER: Record<StatusGroup, number> = { running: 0, created: 1, unknown: 2, stopped: 3 };
+const STATUS_ORDER: Record<Lifecycle, number> = { running: 0, created: 1, unknown: 2, ended: 3 };
+/** 이전 화면의 저장 필터 키 → 새 키. 'active'(운영·대기)는 운용 중으로, 'stopped' 는 종료 이력으로 옮긴다. */
+const LEGACY_FILTER: Record<string, StatusFilter> = { active: 'running', stopped: 'ended' };
 
 type Saved = { filter: StatusFilter; q: string; sort: SortKey };
 
@@ -46,10 +51,11 @@ function useSavedListState(kind: ListKind, defaultFilter: StatusFilter) {
       const raw = sessionStorage.getItem(storageKey);
       if (!raw) return;
       const v = JSON.parse(raw) as Partial<Saved>;
+      const f = typeof v.filter === 'string' ? (LEGACY_FILTER[v.filter] ?? v.filter) : undefined;
       // 마운트 뒤 1회 복원 — 저장된 필터를 서버 렌더 기본값 위에 덮는다.
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setSt(prev => ({
-        filter: FILTERS.some(f => f.key === v.filter) ? v.filter as StatusFilter : prev.filter,
+        filter: FILTERS.some(x => x.key === f) ? f as StatusFilter : prev.filter,
         q: typeof v.q === 'string' ? v.q.slice(0, 60) : prev.q,
         sort: v.sort === 'id-asc' || v.sort === 'status' || v.sort === 'id-desc' ? v.sort : prev.sort,
       }));
@@ -93,9 +99,9 @@ export function SessionListView({ kind, list, now, defaultFilter, controls, onCr
   const rows = useMemo(() => (list.state === 'ok' ? list.data : []), [list]);
 
   const counts = useMemo(() => {
-    const c: Record<StatusFilter, number> = { running: 0, active: 0, created: 0, stopped: 0, unknown: 0, all: 0 };
+    const c: Record<StatusFilter, number> = { running: 0, created: 0, ended: 0, unknown: 0, all: 0 };
     for (const r of rows) {
-      const g = statusGroup(r.status);
+      const g = lifecycleOf(r.status);
       for (const f of FILTERS) if (f.match(g)) c[f.key]++;
     }
     return c;
@@ -103,10 +109,10 @@ export function SessionListView({ kind, list, now, defaultFilter, controls, onCr
 
   const shown = useMemo(() => {
     const f = FILTERS.find(x => x.key === st.filter) ?? FILTERS[FILTERS.length - 1];
-    const out = rows.filter(r => f.match(statusGroup(r.status)) && matchQuery(r, st.q));
+    const out = rows.filter(r => f.match(lifecycleOf(r.status)) && matchQuery(r, st.q));
     const idOf = (r: Row) => (num(r.id).ok ? Number(r.id) : -1);
     out.sort((a, b) => st.sort === 'id-asc' ? idOf(a) - idOf(b)
-      : st.sort === 'status' ? (STATUS_ORDER[statusGroup(a.status)] - STATUS_ORDER[statusGroup(b.status)]) || idOf(b) - idOf(a)
+      : st.sort === 'status' ? (STATUS_ORDER[lifecycleOf(a.status)] - STATUS_ORDER[lifecycleOf(b.status)]) || idOf(b) - idOf(a)
       : idOf(b) - idOf(a));
     return out;
   }, [rows, st]);
@@ -215,6 +221,15 @@ export function SessionListView({ kind, list, now, defaultFilter, controls, onCr
 
       <QueryState d={list} what={`${label} 세션 목록`} now={now} />
 
+      {list.state === 'ok' && counts.unknown > 0 && st.filter !== 'unknown' && st.filter !== 'all' && (
+        <div role="status" className="flex flex-wrap items-center gap-2 rounded border border-amber-400/60 bg-amber-50 px-3 py-1.5 text-xs text-amber-800 dark:border-amber-500/40 dark:bg-amber-950/40 dark:text-amber-200">
+          상태 불명 {counts.unknown}개 — 운용 중·종료 이력 어느 쪽으로도 분류하지 않았습니다.
+          <button type="button" onClick={() => update({ filter: 'unknown' })} className="rounded underline underline-offset-2 outline-none focus-visible:ring-2 focus-visible:ring-sky-500">보기</button>
+        </div>
+      )}
+
+      {st.filter === 'ended' && <EndedNote kind={kind} />}
+
       {list.state === 'ok' && (rows.length === 0 ? (
         <div className="py-8 text-center text-sm text-slate-500">
           {list.stale ? '마지막 확인 시 세션 0개 — 현재 미확인.' : '정상 응답 — 등록된 세션 0개.'}
@@ -231,6 +246,30 @@ export function SessionListView({ kind, list, now, defaultFilter, controls, onCr
         <DataTable rows={shown} cols={cols} rowKey={r => String(r.id)} caption={`${label} 세션`} empty="" />
       ))}
     </section>
+  );
+}
+
+/** 종료 이력 안내 + 번호로 과거 상세 열기(화면 이동만 한다. 조회는 상세 화면이 기존대로 GET 한다). */
+function EndedNote({ kind }: { kind: ListKind }) {
+  const router = useRouter();
+  const [v, setV] = useState('');
+  const id = v.trim().replace(/^#/, '');
+  const valid = /^[1-9]\d{0,9}$/.test(id);
+  const href = kind === 'LIVE' ? `/trading/${id}` : `/trading/dynamic/${id}`;
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-2 rounded border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-600 dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-300">
+      <span>
+        종료 이력 — 정지·비상 정지·삭제됨(기록 보존) 세션. 기록은 지우지 않으며 행을 눌러 과거 상세를 봅니다.
+        {kind === 'DYNAMIC' && ' 삭제(보존) 처리된 DYNAMIC 세션은 서버 목록 응답에서 빠지므로 번호로 엽니다.'}
+      </span>
+      <form className="flex items-center gap-1.5" onSubmit={e => { e.preventDefault(); if (valid) router.push(href); }}>
+        <label htmlFor={`open-${kind}`} className="whitespace-nowrap">번호로 상세</label>
+        <input id={`open-${kind}`} inputMode="numeric" value={v} maxLength={11} placeholder="#94" onChange={e => setV(e.target.value)}
+          className="w-20 rounded border border-slate-300 bg-white px-1.5 py-0.5 text-sm text-slate-800 outline-none focus-visible:ring-2 focus-visible:ring-sky-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100" />
+        <button type="submit" disabled={!valid}
+          className="rounded border border-slate-300 px-2 py-0.5 outline-none hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-sky-500 disabled:opacity-40 dark:border-slate-600 dark:hover:bg-slate-800">열기</button>
+      </form>
+    </div>
   );
 }
 
@@ -258,8 +297,9 @@ function RowControls({ kind, r, controls }: { kind: ListKind; r: Row; controls: 
       )}
       {(g === 'created' || g === 'stopped') && controls.onDelete && (
         <ControlButton danger label="삭제" pendingLabel="처리 중…" pending={pending} onConfirm={() => controls.onDelete!(id)}
-          confirmText={`${target} 세션을 삭제합니다. 목록에서 사라지며 전략/주문 로그는 보존됩니다.\n계속할까요?`} />
+          confirmText={`${target} 세션을 삭제(기록 보존) 처리합니다. 종료 이력에 '삭제됨'으로 남고 전략/주문 로그는 보존됩니다.${mode.mode === 'PAPER' ? '' : '\n\n주의: 남은 OPEN 포지션은 매도 없이 장부에서만 CLOSED 로 바뀝니다(거래소 보유는 그대로). 보유·진행 중 주문·정리 대기가 없을 때만 삭제하세요.'}\n계속할까요?`} />
       )}
+      {g === 'deleted' && <span className="text-xs text-slate-500">삭제됨(기록 보존) — 제어 없음</span>}
       {g === 'unknown' && <span className="text-xs text-slate-500">상태 불명 — 제어 없음</span>}
     </div>
   );
