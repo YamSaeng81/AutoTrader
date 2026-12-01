@@ -1,0 +1,75 @@
+diff --git a/../dynamic-pair-monitor-20261201/pair_monitor.py b/pair_monitor.py
+index b459bb8..f8bf132 100644
+--- a/../dynamic-pair-monitor-20261201/pair_monitor.py
++++ b/pair_monitor.py
+@@ -148,7 +148,43 @@ def _counts(kind, sid_expr):
+  'cleanup_pending',(SELECT count(*) FROM position_cleanup c WHERE c.session_kind='{kind}' AND c.session_id={sid_expr} AND c.done_at IS NULL)"""
+ 
+ 
+-MEMBER_PAIR = "((o.session_kind='LIVE' AND o.session_id=%d) OR (o.session_kind='DYNAMIC' AND o.session_id=%d))" % (LIVE, SID)
++# ── 소유 분류(한 곳에 정의, NULL 안전) ──────────────────────────────────
++# 주문·포지션·정리 대기 행 a 를 MEMBER(정상 203/94) / FOREIGN_REAL(확인된 다른 REAL) / PAPER(종류·세션 모드가
++# 일치하는 확인된 모의) / UNKNOWN(종류·세션 ID NULL, 없는 세션, 종류·모드 불일치, 알 수 없는 종류) 로 나눈다.
++# 모든 조건은 (식) IS TRUE 로만 참이 되므로 NULL 이 섞이면 MEMBER/REAL/PAPER 로 분류되지 않고 UNKNOWN 으로 떨어진다.
++# 외부 집계는 FOREIGN_REAL 과 UNKNOWN 을 센다. 확인된 PAPER 를 REAL 로 바꾸지 않는다.
++OWNER_CLASSES = ('MEMBER', 'FOREIGN_REAL', 'PAPER', 'UNKNOWN')
++BLOCKING_CLASSES = "('FOREIGN_REAL','UNKNOWN')"
++
++
++def owner_join(a):
++    return (f" LEFT JOIN live_trading_session {a}_l ON {a}_l.id={a}.session_id AND {a}.session_kind='LIVE'"
++            f" LEFT JOIN dynamic_session {a}_d ON {a}_d.id={a}.session_id AND {a}.session_kind IN ('DYNAMIC','DYN_PAPER')")
++
++
++def owner_class(a):
++    return (f"(CASE"
++            f" WHEN ({a}.session_kind='LIVE' AND {a}.session_id={LIVE} AND {a}_l.session_type='REAL') IS TRUE"
++            f"   OR ({a}.session_kind='DYNAMIC' AND {a}.session_id={SID} AND {a}_d.trading_mode='REAL') IS TRUE THEN 'MEMBER'"
++            f" WHEN ({a}.session_kind='LIVE' AND {a}_l.session_type='REAL') IS TRUE"
++            f"   OR ({a}.session_kind='DYNAMIC' AND {a}_d.trading_mode='REAL') IS TRUE THEN 'FOREIGN_REAL'"
++            f" WHEN ({a}.session_kind='LIVE' AND {a}_l.session_type='PAPER') IS TRUE"
++            f"   OR ({a}.session_kind='DYN_PAPER' AND {a}_d.trading_mode='PAPER') IS TRUE THEN 'PAPER'"
++            f" ELSE 'UNKNOWN' END)")
++
++
++def owner_count_sql(table, a, where):
++    """table 행 중 where 를 만족하고 소유가 FOREIGN_REAL/UNKNOWN 인 행 수."""
++    return f"(SELECT count(*) FROM {table} {a}{owner_join(a)} WHERE ({where}) AND {owner_class(a)} IN {BLOCKING_CLASSES})"
++
++
++def owner_breakdown_sql(table, a, where):
++    """검증·기록용 — 분류별 행 수."""
++    return (f"(SELECT COALESCE(json_object_agg(k,n),'{{}}'::json) FROM (SELECT {owner_class(a)} AS k,count(*) n FROM {table} {a}{owner_join(a)}"
++            f" WHERE ({where}) GROUP BY 1) q)")
++
++
++ACTIVE_SQL = "('PENDING','INTENT_READY','SUBMITTING','UNKNOWN','SUBMITTED','PARTIAL_FILLED')"
+ 
+ 
+ def snapshot_sql(since_iso):
+@@ -156,9 +192,6 @@ def snapshot_sql(since_iso):
+     datetime.datetime.fromisoformat(since_iso)   # 형식 검사 — 문자열을 SQL 에 넣기 전
+     if not re.fullmatch(r'[0-9T:.+\-]{19,40}', since_iso):
+         raise ValueError('SINCE_REJECTED')
+-    owner = ("FROM \"order\" o LEFT JOIN live_trading_session l ON o.session_kind='LIVE' AND l.id=o.session_id "
+-             "LEFT JOIN dynamic_session d ON o.session_kind='DYNAMIC' AND d.id=o.session_id")
+-    real_or_unknown = "(l.session_type='REAL' OR d.trading_mode='REAL' OR NOT (l.session_type IS NOT NULL OR d.trading_mode IS NOT NULL OR o.session_kind='DYN_PAPER'))"
+     return f"""
+ SELECT json_build_object(
+  'target',(SELECT json_build_object('id',s.id,'status',s.status,'contract_ok',({CONTRACT}),
+@@ -184,11 +217,10 @@ SELECT json_build_object(
+    SELECT json_build_object('kind','LIVE','id',id,'status',status) AS x FROM live_trading_session WHERE session_type='REAL' AND status IN ('RUNNING','PAUSED')
+    UNION ALL
+    SELECT json_build_object('kind','DYNAMIC','id',id,'status',status) FROM dynamic_session WHERE trading_mode='REAL' AND status IN ('RUNNING','PAUSED')) q),
+- 'foreign_buys',(SELECT count(*) {owner} WHERE upper(o.side)='BUY' AND o.created_at >= TIMESTAMPTZ '{since_iso}' AND NOT {MEMBER_PAIR} AND {real_or_unknown}),
+- 'foreign_active',(SELECT count(*) {owner} WHERE o.state IN ('PENDING','INTENT_READY','SUBMITTING','UNKNOWN','SUBMITTED','PARTIAL_FILLED') AND NOT {MEMBER_PAIR} AND {real_or_unknown}),
+- 'foreign_open_positions',(SELECT count(*) FROM position p LEFT JOIN live_trading_session l ON p.session_kind='LIVE' AND l.id=p.session_id LEFT JOIN dynamic_session d ON p.session_kind='DYNAMIC' AND d.id=p.session_id
+-   WHERE p.status IN ('OPEN','CLOSING') AND (l.session_type='REAL' OR d.trading_mode='REAL') AND NOT ((p.session_kind='LIVE' AND p.session_id={LIVE}) OR (p.session_kind='DYNAMIC' AND p.session_id={SID}))),
+- 'foreign_cleanup',(SELECT count(*) FROM position_cleanup c WHERE c.done_at IS NULL AND NOT ((c.session_kind='LIVE' AND c.session_id={LIVE}) OR (c.session_kind='DYNAMIC' AND c.session_id={SID}))),
++ 'foreign_buys',{owner_count_sql('"order"', 'o', "upper(o.side)='BUY' AND o.created_at >= TIMESTAMPTZ '" + since_iso + "'")},
++ 'foreign_active',{owner_count_sql('"order"', 'o', 'o.state IN ' + ACTIVE_SQL)},
++ 'foreign_open_positions',{owner_count_sql('position', 'p', "p.status IN ('OPEN','CLOSING')")},
++ 'foreign_cleanup',{owner_count_sql('position_cleanup', 'c', 'c.done_at IS NULL')},
+  'db_now',now());
+ """
+ 

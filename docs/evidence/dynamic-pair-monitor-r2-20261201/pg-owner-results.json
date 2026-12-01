@@ -1,0 +1,578 @@
+{
+ "pin": "44ab73de7b6458dfcb7a0e50816f31e020286074",
+ "db": "pair94_owner_check_20261201",
+ "monitor_source": "dynamic-pair-monitor-r2-20261201",
+ "passed": 25,
+ "total": 25,
+ "notes": [
+  {
+   "schema_fks": [
+    "order_position_id_fkey",
+    "position_cleanup_position_id_fkey",
+    "position_strategy_config_id_fkey"
+   ],
+   "schema_nullability": [
+    "order.session_id=YES",
+    "order.session_kind=NO",
+    "position.session_id=YES",
+    "position.session_kind=NO",
+    "position_cleanup.session_id=NO",
+    "position_cleanup.session_kind=NO"
+   ]
+  }
+ ],
+ "results": [
+  {
+   "case": "migrations_applied",
+   "pass": true,
+   "detail": 95
+  },
+  {
+   "case": "baseline_historical_orphans_not_counted",
+   "pass": true,
+   "detail": {
+    "counts": {
+     "foreign_buys": 0,
+     "foreign_active": 0,
+     "foreign_open_positions": 0,
+     "foreign_cleanup": 0
+    },
+    "breakdown": {
+     "orders_active": {},
+     "orders_new_buy": {},
+     "positions_open": {
+      "MEMBER": 1
+     },
+     "cleanup_pending": {}
+    }
+   }
+  },
+  {
+   "case": "arm_passes_with_real_sql_and_historical_orphans",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "case": "arm_rejects_unknown_owner_open_position",
+   "pass": true,
+   "detail": "FOREIGN_ACTIVITY_BEFORE_START"
+  },
+  {
+   "case": "members_203_94_active_not_foreign",
+   "pass": true,
+   "detail": {
+    "reason": null,
+    "counts": {
+     "foreign_buys": 0,
+     "foreign_active": 0,
+     "foreign_open_positions": 0,
+     "foreign_cleanup": 0
+    },
+    "breakdown": {
+     "orders_active": {
+      "MEMBER": 1
+     },
+     "orders_new_buy": {
+      "MEMBER": 1
+     },
+     "positions_open": {
+      "MEMBER": 2
+     },
+     "cleanup_pending": {}
+    }
+   }
+  },
+  {
+   "case": "live_session_id_null_new_buy",
+   "pass": true,
+   "detail": {
+    "reason": "FOREIGN_SPENDING",
+    "counts": {
+     "foreign_buys": 1,
+     "foreign_active": 0,
+     "foreign_open_positions": 0,
+     "foreign_cleanup": 0
+    },
+    "breakdown": {
+     "orders_active": {
+      "MEMBER": 1
+     },
+     "orders_new_buy": {
+      "MEMBER": 1,
+      "UNKNOWN": 1
+     },
+     "positions_open": {
+      "MEMBER": 2
+     },
+     "cleanup_pending": {}
+    }
+   }
+  },
+  {
+   "case": "dynamic_session_id_null_active_buy",
+   "pass": true,
+   "detail": {
+    "reason": "FOREIGN_SPENDING",
+    "counts": {
+     "foreign_buys": 1,
+     "foreign_active": 1,
+     "foreign_open_positions": 0,
+     "foreign_cleanup": 0
+    },
+    "breakdown": {
+     "orders_active": {
+      "MEMBER": 1,
+      "UNKNOWN": 1
+     },
+     "orders_new_buy": {
+      "MEMBER": 1,
+      "UNKNOWN": 1
+     },
+     "positions_open": {
+      "MEMBER": 2
+     },
+     "cleanup_pending": {}
+    }
+   }
+  },
+  {
+   "case": "kind_null_new_buy",
+   "pass": true,
+   "detail": {
+    "reason": "FOREIGN_SPENDING",
+    "counts": {
+     "foreign_buys": 1,
+     "foreign_active": 0,
+     "foreign_open_positions": 0,
+     "foreign_cleanup": 0
+    },
+    "breakdown": {
+     "orders_active": {
+      "MEMBER": 1
+     },
+     "orders_new_buy": {
+      "MEMBER": 1,
+      "UNKNOWN": 1
+     },
+     "positions_open": {
+      "MEMBER": 2
+     },
+     "cleanup_pending": {}
+    }
+   }
+  },
+  {
+   "case": "kind_null_with_member_id_active",
+   "pass": true,
+   "detail": {
+    "reason": "FOREIGN_ACTIVITY",
+    "counts": {
+     "foreign_buys": 0,
+     "foreign_active": 1,
+     "foreign_open_positions": 0,
+     "foreign_cleanup": 0
+    },
+    "breakdown": {
+     "orders_active": {
+      "MEMBER": 1,
+      "UNKNOWN": 1
+     },
+     "orders_new_buy": {
+      "MEMBER": 1
+     },
+     "positions_open": {
+      "MEMBER": 2
+     },
+     "cleanup_pending": {}
+    }
+   }
+  },
+  {
+   "case": "nonexistent_live_session_new_buy",
+   "pass": true,
+   "detail": {
+    "reason": "FOREIGN_SPENDING",
+    "counts": {
+     "foreign_buys": 1,
+     "foreign_active": 0,
+     "foreign_open_positions": 0,
+     "foreign_cleanup": 0
+    },
+    "breakdown": {
+     "orders_active": {
+      "MEMBER": 1
+     },
+     "orders_new_buy": {
+      "MEMBER": 1,
+      "UNKNOWN": 1
+     },
+     "positions_open": {
+      "MEMBER": 2
+     },
+     "cleanup_pending": {}
+    }
+   }
+  },
+  {
+   "case": "nonexistent_dynamic_session_active_sell",
+   "pass": true,
+   "detail": {
+    "reason": "FOREIGN_ACTIVITY",
+    "counts": {
+     "foreign_buys": 0,
+     "foreign_active": 1,
+     "foreign_open_positions": 0,
+     "foreign_cleanup": 0
+    },
+    "breakdown": {
+     "orders_active": {
+      "MEMBER": 1,
+      "UNKNOWN": 1
+     },
+     "orders_new_buy": {
+      "MEMBER": 1
+     },
+     "positions_open": {
+      "MEMBER": 2
+     },
+     "cleanup_pending": {}
+    }
+   }
+  },
+  {
+   "case": "unknown_kind_text_active",
+   "pass": true,
+   "detail": {
+    "reason": "FOREIGN_ACTIVITY",
+    "counts": {
+     "foreign_buys": 0,
+     "foreign_active": 1,
+     "foreign_open_positions": 0,
+     "foreign_cleanup": 0
+    },
+    "breakdown": {
+     "orders_active": {
+      "MEMBER": 1,
+      "UNKNOWN": 1
+     },
+     "orders_new_buy": {
+      "MEMBER": 1
+     },
+     "positions_open": {
+      "MEMBER": 2
+     },
+     "cleanup_pending": {}
+    }
+   }
+  },
+  {
+   "case": "created_at_null_active_unknown_owner",
+   "pass": true,
+   "detail": {
+    "reason": "FOREIGN_ACTIVITY",
+    "counts": {
+     "foreign_buys": 0,
+     "foreign_active": 1,
+     "foreign_open_positions": 0,
+     "foreign_cleanup": 0
+    },
+    "breakdown": {
+     "orders_active": {
+      "MEMBER": 1,
+      "UNKNOWN": 1
+     },
+     "orders_new_buy": {
+      "MEMBER": 1
+     },
+     "positions_open": {
+      "MEMBER": 2
+     },
+     "cleanup_pending": {}
+    }
+   }
+  },
+  {
+   "case": "confirmed_foreign_real_new_buy",
+   "pass": true,
+   "detail": {
+    "reason": "FOREIGN_SPENDING",
+    "counts": {
+     "foreign_buys": 1,
+     "foreign_active": 0,
+     "foreign_open_positions": 0,
+     "foreign_cleanup": 0
+    },
+    "breakdown": {
+     "orders_active": {
+      "MEMBER": 1
+     },
+     "orders_new_buy": {
+      "FOREIGN_REAL": 1,
+      "MEMBER": 1
+     },
+     "positions_open": {
+      "MEMBER": 2
+     },
+     "cleanup_pending": {}
+    }
+   }
+  },
+  {
+   "case": "dynamic_kind_on_paper_session_is_unknown",
+   "pass": true,
+   "detail": {
+    "reason": "FOREIGN_SPENDING",
+    "counts": {
+     "foreign_buys": 1,
+     "foreign_active": 1,
+     "foreign_open_positions": 0,
+     "foreign_cleanup": 0
+    },
+    "breakdown": {
+     "orders_active": {
+      "MEMBER": 1,
+      "UNKNOWN": 1
+     },
+     "orders_new_buy": {
+      "MEMBER": 1,
+      "UNKNOWN": 1
+     },
+     "positions_open": {
+      "MEMBER": 2
+     },
+     "cleanup_pending": {}
+    }
+   }
+  },
+  {
+   "case": "confirmed_paper_not_counted",
+   "pass": true,
+   "detail": {
+    "reason": null,
+    "counts": {
+     "foreign_buys": 0,
+     "foreign_active": 0,
+     "foreign_open_positions": 0,
+     "foreign_cleanup": 0
+    },
+    "breakdown": {
+     "orders_active": {
+      "MEMBER": 1,
+      "PAPER": 2
+     },
+     "orders_new_buy": {
+      "MEMBER": 1,
+      "PAPER": 2
+     },
+     "positions_open": {
+      "MEMBER": 2
+     },
+     "cleanup_pending": {}
+    }
+   }
+  },
+  {
+   "case": "unknown_owner_open_position_session_null",
+   "pass": true,
+   "detail": {
+    "reason": "FOREIGN_ACTIVITY",
+    "counts": {
+     "foreign_buys": 0,
+     "foreign_active": 0,
+     "foreign_open_positions": 1,
+     "foreign_cleanup": 0
+    },
+    "breakdown": {
+     "orders_active": {
+      "MEMBER": 1
+     },
+     "orders_new_buy": {
+      "MEMBER": 1
+     },
+     "positions_open": {
+      "MEMBER": 2,
+      "UNKNOWN": 1
+     },
+     "cleanup_pending": {}
+    }
+   }
+  },
+  {
+   "case": "unknown_owner_closing_position_missing_session",
+   "pass": true,
+   "detail": {
+    "reason": "FOREIGN_ACTIVITY",
+    "counts": {
+     "foreign_buys": 0,
+     "foreign_active": 0,
+     "foreign_open_positions": 1,
+     "foreign_cleanup": 0
+    },
+    "breakdown": {
+     "orders_active": {
+      "MEMBER": 1
+     },
+     "orders_new_buy": {
+      "MEMBER": 1
+     },
+     "positions_open": {
+      "MEMBER": 2,
+      "UNKNOWN": 1
+     },
+     "cleanup_pending": {}
+    }
+   }
+  },
+  {
+   "case": "kind_null_open_position",
+   "pass": true,
+   "detail": {
+    "reason": "FOREIGN_ACTIVITY",
+    "counts": {
+     "foreign_buys": 0,
+     "foreign_active": 0,
+     "foreign_open_positions": 1,
+     "foreign_cleanup": 0
+    },
+    "breakdown": {
+     "orders_active": {
+      "MEMBER": 1
+     },
+     "orders_new_buy": {
+      "MEMBER": 1
+     },
+     "positions_open": {
+      "MEMBER": 2,
+      "UNKNOWN": 1
+     },
+     "cleanup_pending": {}
+    }
+   }
+  },
+  {
+   "case": "confirmed_paper_open_position_not_counted",
+   "pass": true,
+   "detail": {
+    "reason": null,
+    "counts": {
+     "foreign_buys": 0,
+     "foreign_active": 0,
+     "foreign_open_positions": 0,
+     "foreign_cleanup": 0
+    },
+    "breakdown": {
+     "orders_active": {
+      "MEMBER": 1
+     },
+     "orders_new_buy": {
+      "MEMBER": 1
+     },
+     "positions_open": {
+      "MEMBER": 2,
+      "PAPER": 2
+     },
+     "cleanup_pending": {}
+    }
+   }
+  },
+  {
+   "case": "unknown_owner_cleanup_pending_missing_session",
+   "pass": true,
+   "detail": {
+    "reason": "FOREIGN_ACTIVITY",
+    "counts": {
+     "foreign_buys": 0,
+     "foreign_active": 0,
+     "foreign_open_positions": 0,
+     "foreign_cleanup": 1
+    },
+    "breakdown": {
+     "orders_active": {
+      "MEMBER": 1
+     },
+     "orders_new_buy": {
+      "MEMBER": 1
+     },
+     "positions_open": {
+      "MEMBER": 2
+     },
+     "cleanup_pending": {
+      "UNKNOWN": 1
+     }
+    }
+   }
+  },
+  {
+   "case": "unknown_kind_cleanup_pending",
+   "pass": true,
+   "detail": {
+    "reason": "FOREIGN_ACTIVITY",
+    "counts": {
+     "foreign_buys": 0,
+     "foreign_active": 0,
+     "foreign_open_positions": 0,
+     "foreign_cleanup": 1
+    },
+    "breakdown": {
+     "orders_active": {
+      "MEMBER": 1
+     },
+     "orders_new_buy": {
+      "MEMBER": 1
+     },
+     "positions_open": {
+      "MEMBER": 2
+     },
+     "cleanup_pending": {
+      "UNKNOWN": 1
+     }
+    }
+   }
+  },
+  {
+   "case": "member_cleanup_pending_not_foreign",
+   "pass": true,
+   "detail": {
+    "reason": null,
+    "counts": {
+     "foreign_buys": 0,
+     "foreign_active": 0,
+     "foreign_open_positions": 0,
+     "foreign_cleanup": 0
+    },
+    "breakdown": {
+     "orders_active": {
+      "MEMBER": 1
+     },
+     "orders_new_buy": {
+      "MEMBER": 1
+     },
+     "positions_open": {
+      "MEMBER": 2
+     },
+     "cleanup_pending": {
+      "MEMBER": 1
+     }
+    }
+   }
+  },
+  {
+   "case": "after_teardown_back_to_zero",
+   "pass": true,
+   "detail": {
+    "reason": null,
+    "counts": {
+     "foreign_buys": 0,
+     "foreign_active": 0,
+     "foreign_open_positions": 0,
+     "foreign_cleanup": 0
+    }
+   }
+  },
+  {
+   "case": "scratch_db_dropped",
+   "pass": true,
+   "detail": null
+  }
+ ]
+}

@@ -1,5 +1,7 @@
 # 최근 작업 이력
 
+**12-01 Claude #94 감시기 r2 제출(R1 보완, 운영·SSH·시작0, 검토 대기):** 소유 분류를 한 곳·NULL 안전(FOREIGN_REAL+UNKNOWN 집계)으로 바꿈, `pair_monitor.py`만 변경(`f08ce224`). 실제 수정 SQL→decide/arm 격리PG 25/25(같은 경계 r1은15/25), 합성38/38. r1 보존. [r2 근거](evidence/dynamic-pair-monitor-r2-20261201/README.md)
+
 **12-01 Claude #94 병행 감시 후보 제출(운영·SSH·시작0, 검토 대기):** #203 읽기 전용·#94만 시작/정지, 제품 한도 GET 기준·203+94 실제 반영 현금/BTC 대조·미정산 보류, 단일 시작/응답불명 재요청0/배치 잠금/보조감시. 합성38/38·격리PG18/18. 기한 제안 6h·늦어도12-01 23:00 KST, 감시예산16,541.25·203몫20,050. [후보·해시·남은 조건](evidence/dynamic-pair-monitor-20261201/README.md)
 
 **12-01 동적 준비:** 사용자선택은기존DYNAMIC94·1만원. 08:19실측STOPPED/가용1만원/주문·보유0·CMIV2 H1/상한5,500/BTC·ETH제외유지. 新3만원/BREAKOUT생성·설정변경없음. 203과병행할새감시후보가필요하며94아직재시작안함. 예정08:30F1전용작업2694329준비·F2비활성. [구성·Claude병행감시지시](evidence/dynamic-dec-prep-20261201/PLAN.md)
