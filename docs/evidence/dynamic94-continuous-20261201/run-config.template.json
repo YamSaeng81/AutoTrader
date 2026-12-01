@@ -1,0 +1,11 @@
+{
+  "batch_name": "pair94-cont-FILL-r1",
+  "mode": "start",
+  "predecessor": "pair94-20261201-r1",
+  "interval_budget": "11027.50",
+  "live203_reserve": "20050",
+  "no_decision_grace_seconds": 4200,
+  "backend_started_at": "FILL_FROM_docker_inspect_autotrader-backend-1_must_start_2026-12-01T08:04:03.280601",
+  "frontend_started_at": "FILL_FROM_docker_inspect_autotrader-frontend-1_must_start_2026-12-01T08:04:22.937081",
+  "allow_emergency_escalation": true
+}
