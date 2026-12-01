@@ -1,0 +1,104 @@
+diff --git a/core-engine/src/main/java/com/cryptoautotrader/core/selector/CompositePresets.java b/core-engine/src/main/java/com/cryptoautotrader/core/selector/CompositePresets.java
+index 7f469c3e8..10c709c47 100644
+--- a/core-engine/src/main/java/com/cryptoautotrader/core/selector/CompositePresets.java
++++ b/core-engine/src/main/java/com/cryptoautotrader/core/selector/CompositePresets.java
+@@ -79,12 +79,19 @@ public final class CompositePresets {
+                 ), true, true));  // emaFilter=ON, adxFilter=ON
+     }
+ 
+-    /** CMI_V1 코어: MACD(0.5) + VWAP(0.3) + GRID(0.2), EMA 방향 필터 ON. GRID가 stateful. */
++    /**
++     * 복합 투표 성분 GRID 의 레벨 dedup 기본값 — 규칙 지문(composite.gridComponentLevelDedup)에 실린다.
++     * false: {@link GridStrategy#voteComponent()} (R3, 2026-12-02). 이전 값(true, 투표만으로 레벨 점유)으로 되돌리려면
++     * 세 생성 지점(momentumCore·momentumV2Core·CompositeRegimeRouter)을 {@code new GridStrategy()} 로 되돌리고 이 값을 true 로 둔다.
++     */
++    public static final boolean GRID_COMPONENT_LEVEL_DEDUP = false;
++
++    /** CMI_V1 코어: MACD(0.5) + VWAP(0.3) + GRID(0.2), EMA 방향 필터 ON. GRID 는 투표 성분(레벨 상태 없음). */
+     private static CompositeStrategy momentumCore(String name) {
+         return new CompositeStrategy(name, List.of(
+                 new WeightedStrategy(new MacdStrategy(), 0.5),
+                 new WeightedStrategy(new VwapStrategy(), 0.3),
+-                new WeightedStrategy(new GridStrategy(), 0.2)
++                new WeightedStrategy(GridStrategy.voteComponent(), 0.2)
+         ), true);
+     }
+ 
+@@ -93,7 +100,7 @@ public final class CompositePresets {
+         return new CompositeStrategy(name, List.of(
+                 new WeightedStrategy(new MacdStrategy(),       0.5),
+                 new WeightedStrategy(new SupertrendStrategy(), 0.3),
+-                new WeightedStrategy(new GridStrategy(),       0.2)
++                new WeightedStrategy(GridStrategy.voteComponent(), 0.2)
+         ), true);
+     }
+ 
+diff --git a/core-engine/src/main/java/com/cryptoautotrader/core/selector/CompositeRegimeRouter.java b/core-engine/src/main/java/com/cryptoautotrader/core/selector/CompositeRegimeRouter.java
+index 9c2a4f594..1c1f8f361 100644
+--- a/core-engine/src/main/java/com/cryptoautotrader/core/selector/CompositeRegimeRouter.java
++++ b/core-engine/src/main/java/com/cryptoautotrader/core/selector/CompositeRegimeRouter.java
+@@ -91,7 +91,7 @@ public class CompositeRegimeRouter implements Strategy {
+                 new CompositeStrategy(NAME + "_V1_BASE", List.of(
+                         new WeightedStrategy(new MacdStrategy(),  0.5),
+                         new WeightedStrategy(new VwapStrategy(),  0.3),
+-                        new WeightedStrategy(new GridStrategy(),  0.2)
++                        new WeightedStrategy(GridStrategy.voteComponent(),  0.2)
+                 ), true));  // emaFilter=ON
+     }
+ 
+diff --git a/core-engine/src/main/java/com/cryptoautotrader/core/selector/CompositeStrategy.java b/core-engine/src/main/java/com/cryptoautotrader/core/selector/CompositeStrategy.java
+index 84ed5a12b..64e0ce513 100644
+--- a/core-engine/src/main/java/com/cryptoautotrader/core/selector/CompositeStrategy.java
++++ b/core-engine/src/main/java/com/cryptoautotrader/core/selector/CompositeStrategy.java
+@@ -88,6 +88,8 @@ public class CompositeStrategy implements Strategy {
+         m.put("adxDynamicWindow",     Integer.toString(ADX_DYNAMIC_WINDOW));
+         m.put("adxDynamicPercentile", Double.toString(ADX_DYNAMIC_PERCENTILE));
+         m.put("adxDynamicMin",        Double.toString(ADX_DYNAMIC_MIN));
++        // 복합 투표 성분 GRID 의 레벨 dedup 기본값(R3) — 바뀌면 같은 프리셋의 진입 신호가 달라진다
++        m.put("gridComponentLevelDedup", Boolean.toString(CompositePresets.GRID_COMPONENT_LEVEL_DEDUP));
+         m.put("adxDynamicMax",        Double.toString(ADX_DYNAMIC_MAX));
+         return m;
+     }
+diff --git a/strategy-lib/src/main/java/com/cryptoautotrader/strategy/grid/GridStrategy.java b/strategy-lib/src/main/java/com/cryptoautotrader/strategy/grid/GridStrategy.java
+index 0a68a44f9..9e0f7e053 100644
+--- a/strategy-lib/src/main/java/com/cryptoautotrader/strategy/grid/GridStrategy.java
++++ b/strategy-lib/src/main/java/com/cryptoautotrader/strategy/grid/GridStrategy.java
+@@ -28,6 +28,29 @@ public class GridStrategy implements StatefulStrategy {
+     // 직전 그리드 범위 (범위 재설정 감지용)
+     private BigDecimal lastHighest = null;
+     private BigDecimal lastLowest = null;
++    // levelDedupEnabled 파라미터가 없을 때의 기본값. 단독 GRID 는 true(기존 의도된 dedup), 복합 투표 성분은 false.
++    private final boolean defaultLevelDedup;
++
++    /** 단독 GRID — 레벨 중복 진입 방지 기본 ON(기존 동작 그대로). */
++    public GridStrategy() {
++        this(true);
++    }
++
++    private GridStrategy(boolean defaultLevelDedup) {
++        this.defaultLevelDedup = defaultLevelDedup;
++    }
++
++    /**
++     * 복합 전략의 <b>투표 성분</b>용 — 레벨 dedup 기본 OFF (R3, review-claude-overnight-20261202).
++     *
++     * <p>투표 성분의 GRID 는 BUY 를 "낸 것만으로" 레벨을 잡아, 최종 복합 신호가 HOLD 였거나(매수 시도 없음) 외부 가드에 막혀 보유가 없어도
++     * 같은 레벨 기여가 침묵했다. 그 상태는 프로세스·세션 인스턴스 수명에만 있어 같은 닫힌 봉 창에서도 지속 인스턴스와 재기동 인스턴스의
++     * 최종 신호가 갈렸다(CmiV2GridCompositeImpactTest). 성분은 실보유를 알 수 없으므로 순수 위치 투표만 한다. 보유 중 같은 코인 재매수는
++     * 엔진(세션·포지션·미체결 주문 검사)이 막는다. 명시 파라미터 {@code levelDedupEnabled=true} 를 주면 옛 동작을 재현한다(A/B 대조군).</p>
++     */
++    public static GridStrategy voteComponent() {
++        return new GridStrategy(false);
++    }
+ 
+     @Override
+     public String getName() {
+@@ -49,7 +72,7 @@ public class GridStrategy implements StatefulStrategy {
+         // 레벨 중복 진입 방지(dedup). 복합 전략의 투표 성분으로 쓰일 때는 BUY "투표"만으로
+         // 레벨이 진입됨 처리되어(실제 매수 여부와 무관) 이후 기여가 침묵하는 상태 오염이 있다.
+         // false 로 끄면 상태 추적 없이 순수 위치 신호만 반환한다 — A/B 백테스트 비교용.
+-        boolean levelDedup = getBoolean(params, "levelDedupEnabled", true);
++        boolean levelDedup = getBoolean(params, "levelDedupEnabled", defaultLevelDedup);
+ 
+         if (candles.size() < lookbackPeriod) {
+             return StrategySignal.hold("데이터 부족");

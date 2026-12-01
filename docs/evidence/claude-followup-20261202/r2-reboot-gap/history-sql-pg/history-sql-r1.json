@@ -1,0 +1,364 @@
+{
+ "source": "../../../dynamic94-continuous-20261201/cont_runner.py",
+ "source_sha256": "392651255a4cdd2a7dbba7a95d31fb85806996d872bfe656f21edd270860fd37",
+ "sql_sha256": "e6f05477ff37e20c7704d003723d92cf9f0116345b77fd5f42eaf7699721f10c",
+ "container": "claude-histsql-20261202",
+ "schema": "46e78907 V1..V96 (95 files)",
+ "cases": {
+  "clean_all_zero": {
+   "db": {
+    "dyn94": {
+     "status": "STOPPED",
+     "mode": "REAL",
+     "started_epoch": 1796088784.0,
+     "active": 0,
+     "fill_pending": 0,
+     "open_positions": 0,
+     "cleanup_pending": 0
+    },
+    "live215": {
+     "status": "STOPPED",
+     "mode": "REAL"
+    },
+    "live203": {
+     "status": "RUNNING",
+     "mode": "REAL"
+    }
+   },
+   "checks": {
+    "dyn94_stopped_real_settled": true,
+    "live215_not_running": true,
+    "live203_real": true
+   },
+   "start_db_part_pass": true,
+   "stderr": ""
+  },
+  "residual_active_order": {
+   "db": {
+    "dyn94": {
+     "status": "STOPPED",
+     "mode": "REAL",
+     "started_epoch": 1796088784.0,
+     "active": 1,
+     "fill_pending": 0,
+     "open_positions": 0,
+     "cleanup_pending": 0
+    },
+    "live215": {
+     "status": "STOPPED",
+     "mode": "REAL"
+    },
+    "live203": {
+     "status": "RUNNING",
+     "mode": "REAL"
+    }
+   },
+   "checks": {
+    "dyn94_stopped_real_settled": false,
+    "live215_not_running": true,
+    "live203_real": true
+   },
+   "start_db_part_pass": false,
+   "stderr": ""
+  },
+  "residual_unknown_order": {
+   "db": {
+    "dyn94": {
+     "status": "STOPPED",
+     "mode": "REAL",
+     "started_epoch": 1796088784.0,
+     "active": 1,
+     "fill_pending": 0,
+     "open_positions": 0,
+     "cleanup_pending": 0
+    },
+    "live215": {
+     "status": "STOPPED",
+     "mode": "REAL"
+    },
+    "live203": {
+     "status": "RUNNING",
+     "mode": "REAL"
+    }
+   },
+   "checks": {
+    "dyn94_stopped_real_settled": false,
+    "live215_not_running": true,
+    "live203_real": true
+   },
+   "start_db_part_pass": false,
+   "stderr": ""
+  },
+  "residual_fill_pending": {
+   "db": {
+    "dyn94": {
+     "status": "STOPPED",
+     "mode": "REAL",
+     "started_epoch": 1796088784.0,
+     "active": 0,
+     "fill_pending": 1,
+     "open_positions": 0,
+     "cleanup_pending": 0
+    },
+    "live215": {
+     "status": "STOPPED",
+     "mode": "REAL"
+    },
+    "live203": {
+     "status": "RUNNING",
+     "mode": "REAL"
+    }
+   },
+   "checks": {
+    "dyn94_stopped_real_settled": false,
+    "live215_not_running": true,
+    "live203_real": true
+   },
+   "start_db_part_pass": false,
+   "stderr": ""
+  },
+  "residual_position_closing": {
+   "db": {
+    "dyn94": {
+     "status": "STOPPED",
+     "mode": "REAL",
+     "started_epoch": 1796088784.0,
+     "active": 0,
+     "fill_pending": 0,
+     "open_positions": 1,
+     "cleanup_pending": 0
+    },
+    "live215": {
+     "status": "STOPPED",
+     "mode": "REAL"
+    },
+    "live203": {
+     "status": "RUNNING",
+     "mode": "REAL"
+    }
+   },
+   "checks": {
+    "dyn94_stopped_real_settled": false,
+    "live215_not_running": true,
+    "live203_real": true
+   },
+   "start_db_part_pass": false,
+   "stderr": ""
+  },
+  "residual_cleanup_open": {
+   "db": {
+    "dyn94": {
+     "status": "STOPPED",
+     "mode": "REAL",
+     "started_epoch": 1796088784.0,
+     "active": 0,
+     "fill_pending": 0,
+     "open_positions": 0,
+     "cleanup_pending": 1
+    },
+    "live215": {
+     "status": "STOPPED",
+     "mode": "REAL"
+    },
+    "live203": {
+     "status": "RUNNING",
+     "mode": "REAL"
+    }
+   },
+   "checks": {
+    "dyn94_stopped_real_settled": false,
+    "live215_not_running": true,
+    "live203_real": true
+   },
+   "start_db_part_pass": false,
+   "stderr": ""
+  },
+  "null_position_status": {
+   "db": {
+    "dyn94": {
+     "status": "STOPPED",
+     "mode": "REAL",
+     "started_epoch": 1796088784.0,
+     "active": 0,
+     "fill_pending": 0,
+     "open_positions": 0,
+     "cleanup_pending": 0
+    },
+    "live215": {
+     "status": "STOPPED",
+     "mode": "REAL"
+    },
+    "live203": {
+     "status": "RUNNING",
+     "mode": "REAL"
+    }
+   },
+   "checks": {
+    "dyn94_stopped_real_settled": true,
+    "live215_not_running": true,
+    "live203_real": true
+   },
+   "start_db_part_pass": true,
+   "stderr": ""
+  },
+  "unlisted_order_state": {
+   "db": {
+    "dyn94": {
+     "status": "STOPPED",
+     "mode": "REAL",
+     "started_epoch": 1796088784.0,
+     "active": 0,
+     "fill_pending": 0,
+     "open_positions": 0,
+     "cleanup_pending": 0
+    },
+    "live215": {
+     "status": "STOPPED",
+     "mode": "REAL"
+    },
+    "live203": {
+     "status": "RUNNING",
+     "mode": "REAL"
+    }
+   },
+   "checks": {
+    "dyn94_stopped_real_settled": true,
+    "live215_not_running": true,
+    "live203_real": true
+   },
+   "start_db_part_pass": true,
+   "stderr": ""
+  },
+  "null_started_at": {
+   "db": {
+    "dyn94": {
+     "status": "STOPPED",
+     "mode": "REAL",
+     "started_epoch": null,
+     "active": 0,
+     "fill_pending": 0,
+     "open_positions": 0,
+     "cleanup_pending": 0
+    },
+    "live215": {
+     "status": "STOPPED",
+     "mode": "REAL"
+    },
+    "live203": {
+     "status": "RUNNING",
+     "mode": "REAL"
+    }
+   },
+   "checks": {
+    "dyn94_stopped_real_settled": false,
+    "live215_not_running": true,
+    "live203_real": true
+   },
+   "start_db_part_pass": false,
+   "stderr": ""
+  },
+  "target_missing_dyn94": {
+   "db": {
+    "dyn94": null,
+    "live215": {
+     "status": "STOPPED",
+     "mode": "REAL"
+    },
+    "live203": {
+     "status": "RUNNING",
+     "mode": "REAL"
+    }
+   },
+   "checks": {
+    "dyn94_stopped_real_settled": false,
+    "live215_not_running": true,
+    "live203_real": true
+   },
+   "start_db_part_pass": false,
+   "stderr": ""
+  },
+  "target_missing_live215": {
+   "db": {
+    "dyn94": {
+     "status": "STOPPED",
+     "mode": "REAL",
+     "started_epoch": 1796088784.0,
+     "active": 0,
+     "fill_pending": 0,
+     "open_positions": 0,
+     "cleanup_pending": 0
+    },
+    "live215": null,
+    "live203": {
+     "status": "RUNNING",
+     "mode": "REAL"
+    }
+   },
+   "checks": {
+    "dyn94_stopped_real_settled": true,
+    "live215_not_running": true,
+    "live203_real": true
+   },
+   "start_db_part_pass": true,
+   "stderr": ""
+  },
+  "target_missing_live203": {
+   "db": {
+    "dyn94": {
+     "status": "STOPPED",
+     "mode": "REAL",
+     "started_epoch": 1796088784.0,
+     "active": 0,
+     "fill_pending": 0,
+     "open_positions": 0,
+     "cleanup_pending": 0
+    },
+    "live215": {
+     "status": "STOPPED",
+     "mode": "REAL"
+    },
+    "live203": null
+   },
+   "checks": {
+    "dyn94_stopped_real_settled": true,
+    "live215_not_running": true,
+    "live203_real": false
+   },
+   "start_db_part_pass": false,
+   "stderr": ""
+  },
+  "live215_running": {
+   "db": {
+    "dyn94": {
+     "status": "STOPPED",
+     "mode": "REAL",
+     "started_epoch": 1796088784.0,
+     "active": 0,
+     "fill_pending": 0,
+     "open_positions": 0,
+     "cleanup_pending": 0
+    },
+    "live215": {
+     "status": "RUNNING",
+     "mode": "REAL"
+    },
+    "live203": {
+     "status": "RUNNING",
+     "mode": "REAL"
+    }
+   },
+   "checks": {
+    "dyn94_stopped_real_settled": true,
+    "live215_not_running": false,
+    "live203_real": true
+   },
+   "start_db_part_pass": false,
+   "stderr": ""
+  }
+ },
+ "tables_empty_after": [
+  "0",
+  "0",
+  "0"
+ ]
+}

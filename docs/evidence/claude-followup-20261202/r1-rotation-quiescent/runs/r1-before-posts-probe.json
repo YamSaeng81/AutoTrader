@@ -1,0 +1,32 @@
+{
+ "test_transient_sol_arrival_across_midnight_defers_then_recovers_match_no_stop": {
+  "result": "RuntimeError:CLOSING_UNCONFIRMED",
+  "posts": [
+   "/api/v1/dynamic-sessions/94/start",
+   "/api/v1/dynamic-sessions/94/stop"
+  ],
+  "ended_by": null,
+  "rotation_reconcile": {
+   "btc_vs_live203": "DEFERRED",
+   "cash": "DEFERRED",
+   "krw_locked": "DEFERRED",
+   "other_holdings": "MISMATCH"
+  },
+  "blocked": []
+ },
+ "test_never_quiet_within_window_stays_deferred_not_match": {
+  "result": "RuntimeError:CLOSING_UNCONFIRMED",
+  "posts": [
+   "/api/v1/dynamic-sessions/94/start",
+   "/api/v1/dynamic-sessions/94/stop"
+  ],
+  "ended_by": null,
+  "rotation_reconcile": {
+   "btc_vs_live203": "DEFERRED",
+   "cash": "DEFERRED",
+   "krw_locked": "DEFERRED",
+   "other_holdings": "MISMATCH"
+  },
+  "blocked": []
+ }
+}

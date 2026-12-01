@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="GRID 투표 상태 — 같은 입력 창, 재기동 전후 신호 불일치 재현" tests="2" skipped="0" failures="1" errors="0" timestamp="2026-12-01T23:32:19" hostname="DESKTOP-SF1KUQ5" time="0.042">
+  <properties/>
+  <testcase name="다음 시간 같은 레벨 창 — 계속 돈 인스턴스와 재기동 직후 인스턴스의 신호가 같아야 한다 (현재 HOLD ≠ BUY)" classname="com.cryptoautotrader.strategy.grid.GridVoteStateRestartReproTest" time="0.04">
+    <failure message="org.opentest4j.AssertionFailedError: [같은 입력 창의 신호가 프로세스 수명에 달리면 안 된다 — 계속: 그리드 레벨 1 이미 진입됨 (중복 방지) / 재기동: 그리드 하단: 레벨 1.0/10, 가격=110.00] &#13;&#10;expected: BUY&#13;&#10; but was: HOLD" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: [같은 입력 창의 신호가 프로세스 수명에 달리면 안 된다 — 계속: 그리드 레벨 1 이미 진입됨 (중복 방지) / 재기동: 그리드 하단: 레벨 1.0/10, 가격=110.00] 
+expected: BUY
+ but was: HOLD
+	at java.base@17.0.12/jdk.internal.reflect.NativeConstructorAccessorImpl.newInstance0(Native Method)
+	at java.base@17.0.12/jdk.internal.reflect.NativeConstructorAccessorImpl.newInstance(NativeConstructorAccessorImpl.java:77)
+	at java.base@17.0.12/jdk.internal.reflect.DelegatingConstructorAccessorImpl.newInstance(DelegatingConstructorAccessorImpl.java:45)
+	at java.base@17.0.12/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:499)
+	at app//com.cryptoautotrader.strategy.grid.GridVoteStateRestartReproTest.sameWindow_continuousVsRestarted_shouldMatch(GridVoteStateRestartReproTest.java:63)
+	at java.base@17.0.12/java.lang.reflect.Method.invoke(Method.java:568)
+	at java.base@17.0.12/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base@17.0.12/java.util.ArrayList.forEach(ArrayList.java:1511)
+</failure>
+  </testcase>
+  <testcase name="대조 — 중복 방지를 끄면(levelDedupEnabled=false) 재기동 전후 신호가 같다" classname="com.cryptoautotrader.strategy.grid.GridVoteStateRestartReproTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

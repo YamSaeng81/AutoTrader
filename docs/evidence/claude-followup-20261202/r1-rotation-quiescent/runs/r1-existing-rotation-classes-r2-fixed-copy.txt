@@ -1,0 +1,12 @@
+test_deferred_rotation_rechecked_later_without_gap (test_cont.Rotation.test_deferred_rotation_rechecked_later_without_gap) ... ok
+test_external_cash_change_at_rotation_is_mismatch_stop (test_cont.Rotation.test_external_cash_change_at_rotation_is_mismatch_stop) ... ok
+test_rotation_deferred_when_not_quiescent_is_recorded_not_stopped (test_cont.Rotation.test_rotation_deferred_when_not_quiescent_is_recorded_not_stopped) ... ok
+test_start_mode_holding_across_kst_midnight_not_liquidated (test_cont.Rotation.test_start_mode_holding_across_kst_midnight_not_liquidated) ... ok
+test_takeover_pin_mismatch_no_control (test_cont.TakeoverRotation.test_takeover_pin_mismatch_no_control) ... ok
+test_takeover_refused_on_unresolved_intent_stops_once_and_blocks (test_cont.TakeoverRotation.test_takeover_refused_on_unresolved_intent_stops_once_and_blocks) ... ok
+test_takeover_running_with_open_holding_sends_nothing_and_rotates (test_cont.TakeoverRotation.test_takeover_running_with_open_holding_sends_nothing_and_rotates) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 3.111s
+
+OK

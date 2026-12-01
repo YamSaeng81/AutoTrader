@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="R3 — GRID 투표 상태의 CMI_V2 최종 신호 영향 (실제 기본 프리셋)" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-01T23:30:03" hostname="DESKTOP-SF1KUQ5" time="25.775">
+  <properties/>
+  <testcase name="시드17 봉300 — GRID BUY 투표가 최종 HOLD(매수 시도 없음)인데도 레벨을 잡는다" classname="com.cryptoautotrader.core.selector.CmiV2GridCompositeImpactTest" time="0.479"/>
+  <testcase name="시드152 봉303→304 — 최종 BUY 가 외부 가드에 막혀 미체결이면, 다음 봉 지속 HOLD 는 보유 0 기준 BUY 와 다르다" classname="com.cryptoautotrader.core.selector.CmiV2GridCompositeImpactTest" time="0.242"/>
+  <testcase name="시드17 봉307 — 같은 닫힌 봉 창: 지속 HOLD, 재기동 BUY(weak), 정지·재시작도 BUY, 같은 이력 재생은 지속과 같다" classname="com.cryptoautotrader.core.selector.CmiV2GridCompositeImpactTest" time="0.29"/>
+  <testcase name="시드17 봉307 — 실보유 기준(보유 0 순서) 참조는 BUY: 지속 인스턴스의 HOLD 는 실보유와 무관한 투표 상태에서 나온다" classname="com.cryptoautotrader.core.selector.CmiV2GridCompositeImpactTest" time="0.146"/>
+  <testcase name="조사 보고 — 시드 1~200, 지속≠재기동 분기와 레벨을 잡은 투표 시점의 최종 신호 분류" classname="com.cryptoautotrader.core.selector.CmiV2GridCompositeImpactTest" time="24.614"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

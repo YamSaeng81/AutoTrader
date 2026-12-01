@@ -1,0 +1,167 @@
+test_closed_missing_pnl_unconfirmed_with_part (__main__.PositionStatus.test_closed_missing_pnl_unconfirmed_with_part) ... ERROR
+test_none_status_is_unknown (__main__.PositionStatus.test_none_status_is_unknown) ... FAIL
+test_open_positions_do_not_block_closed_sum (__main__.PositionStatus.test_open_positions_do_not_block_closed_sum) ... ok
+test_unknown_status_separates_confirmed_part (__main__.PositionStatus.test_unknown_status_separates_confirmed_part) ... FAIL
+test_existing_numbers_unchanged (__main__.Preserved20261201.test_existing_numbers_unchanged) ... ERROR
+test_all_fields_present_settled_is_zero (__main__.SettlementFields.test_all_fields_present_settled_is_zero) ... ok
+test_pending_missing_on_buy_is_unconfirmed (__main__.SettlementFields.test_pending_missing_on_buy_is_unconfirmed) ... FAIL
+test_pending_non_bool_is_unconfirmed (__main__.SettlementFields.test_pending_non_bool_is_unconfirmed) ... FAIL
+test_proven_unsettled_counted_alongside_unknown (__main__.SettlementFields.test_proven_unsettled_counted_alongside_unknown) ... FAIL
+test_row_shape_rejected (__main__.SettlementFields.test_row_shape_rejected) ... ERROR
+test_sell_applied_missing_only_matters_for_filled_sell (__main__.SettlementFields.test_sell_applied_missing_only_matters_for_filled_sell) ... FAIL
+test_intent_ready_only_is_not_submitted (__main__.Submission.test_intent_ready_only_is_not_submitted) ... ERROR
+test_partially_filled_cancel_is_submitted (__main__.Submission.test_partially_filled_cancel_is_submitted) ... ERROR
+test_record_count_differs_from_submission (__main__.Submission.test_record_count_differs_from_submission) ... ERROR
+test_unknown_or_unfilled_cancel_is_unconfirmed (__main__.Submission.test_unknown_or_unfilled_cancel_is_unconfirmed) ... ERROR
+test_missing_settlement_fields_not_zero (__main__.SummaryReproBoundaries.test_missing_settlement_fields_not_zero) ... FAIL
+test_unknown_position_status_not_zero_pnl (__main__.SummaryReproBoundaries.test_unknown_position_status_not_zero_pnl) ... FAIL
+
+======================================================================
+ERROR: test_closed_missing_pnl_unconfirmed_with_part (__main__.PositionStatus.test_closed_missing_pnl_unconfirmed_with_part)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-followup-20261202\r4-cause-summary\test_r4.py", line 100, in test_closed_missing_pnl_unconfirmed_with_part
+    self.assertEqual(m['stored_realized_pnl_confirmed_part'], '5')
+                     ~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'stored_realized_pnl_confirmed_part'
+
+======================================================================
+ERROR: test_existing_numbers_unchanged (__main__.Preserved20261201.test_existing_numbers_unchanged)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-followup-20261202\r4-cause-summary\test_r4.py", line 146, in test_existing_numbers_unchanged
+    self.assertEqual(d94['orders']['external_submitted'], 2)
+                     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'external_submitted'
+
+======================================================================
+ERROR: test_row_shape_rejected (__main__.SettlementFields.test_row_shape_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-followup-20261202\r4-cause-summary\test_r4.py", line 84, in test_row_shape_rejected
+    c.orders(bad)
+    ~~~~~~~~^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\cause-summary-20261201\cause_summary.py", line 77, in orders
+    last[o['id']] = o
+         ~^^^^^^
+KeyError: 'id'
+
+======================================================================
+ERROR: test_intent_ready_only_is_not_submitted (__main__.Submission.test_intent_ready_only_is_not_submitted)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-followup-20261202\r4-cause-summary\test_r4.py", line 111, in test_intent_ready_only_is_not_submitted
+    self.assertEqual(r['external_submitted'], 0)
+                     ~^^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'external_submitted'
+
+======================================================================
+ERROR: test_partially_filled_cancel_is_submitted (__main__.Submission.test_partially_filled_cancel_is_submitted)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-followup-20261202\r4-cause-summary\test_r4.py", line 130, in test_partially_filled_cancel_is_submitted
+    self.assertEqual(c.orders([row(state='CANCELLED', volume='0.5')])['external_submitted'], 1)
+                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'external_submitted'
+
+======================================================================
+ERROR: test_record_count_differs_from_submission (__main__.Submission.test_record_count_differs_from_submission)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-followup-20261202\r4-cause-summary\test_r4.py", line 119, in test_record_count_differs_from_submission
+    self.assertEqual(r['external_submitted'], 1)
+                     ~^^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'external_submitted'
+
+======================================================================
+ERROR: test_unknown_or_unfilled_cancel_is_unconfirmed (__main__.Submission.test_unknown_or_unfilled_cancel_is_unconfirmed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-followup-20261202\r4-cause-summary\test_r4.py", line 126, in test_unknown_or_unfilled_cancel_is_unconfirmed
+    self.assertEqual(r['external_submitted'], U, o)
+                     ~^^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'external_submitted'
+
+======================================================================
+FAIL: test_none_status_is_unknown (__main__.PositionStatus.test_none_status_is_unknown)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-followup-20261202\r4-cause-summary\test_r4.py", line 95, in test_none_status_is_unknown
+    self.assertEqual(m['stored_realized_pnl'], U)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '0' != '미확정'
+- 0
++ 미확정
+
+
+======================================================================
+FAIL: test_unknown_status_separates_confirmed_part (__main__.PositionStatus.test_unknown_status_separates_confirmed_part)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-followup-20261202\r4-cause-summary\test_r4.py", line 90, in test_unknown_status_separates_confirmed_part
+    self.assertEqual(m['stored_realized_pnl'], U)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '-60.5' != '미확정'
+- -60.5
++ 미확정
+
+
+======================================================================
+FAIL: test_pending_missing_on_buy_is_unconfirmed (__main__.SettlementFields.test_pending_missing_on_buy_is_unconfirmed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-followup-20261202\r4-cause-summary\test_r4.py", line 58, in test_pending_missing_on_buy_is_unconfirmed
+    self.assertEqual(c.orders([o])['unsettled'], U)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != '미확정'
+
+======================================================================
+FAIL: test_pending_non_bool_is_unconfirmed (__main__.SettlementFields.test_pending_non_bool_is_unconfirmed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-followup-20261202\r4-cause-summary\test_r4.py", line 61, in test_pending_non_bool_is_unconfirmed
+    self.assertEqual(c.orders([row(pending='false')])['unsettled'], U)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != '미확정'
+
+======================================================================
+FAIL: test_proven_unsettled_counted_alongside_unknown (__main__.SettlementFields.test_proven_unsettled_counted_alongside_unknown)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-followup-20261202\r4-cause-summary\test_r4.py", line 73, in test_proven_unsettled_counted_alongside_unknown
+    self.assertEqual(r['unsettled'], U)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != '미확정'
+
+======================================================================
+FAIL: test_sell_applied_missing_only_matters_for_filled_sell (__main__.SettlementFields.test_sell_applied_missing_only_matters_for_filled_sell)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-followup-20261202\r4-cause-summary\test_r4.py", line 69, in test_sell_applied_missing_only_matters_for_filled_sell
+    self.assertEqual(c.orders([s])['unsettled'], U)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != '미확정'
+
+======================================================================
+FAIL: test_missing_settlement_fields_not_zero (__main__.SummaryReproBoundaries.test_missing_settlement_fields_not_zero)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-followup-20261202\r4-cause-summary\test_r4.py", line 43, in test_missing_settlement_fields_not_zero
+    self.assertNotEqual(r['unsettled'], 0)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 == 0
+
+======================================================================
+FAIL: test_unknown_position_status_not_zero_pnl (__main__.SummaryReproBoundaries.test_unknown_position_status_not_zero_pnl)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-followup-20261202\r4-cause-summary\test_r4.py", line 49, in test_unknown_position_status_not_zero_pnl
+    self.assertNotEqual(m['stored_realized_pnl'], '0')
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '0' == '0'
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.006s
+
+FAILED (failures=8, errors=7)
+R4_SRC=cause-summary-20261201

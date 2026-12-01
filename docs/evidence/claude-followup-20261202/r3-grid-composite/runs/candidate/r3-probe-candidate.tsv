@@ -1,0 +1,2 @@
+seed	bar	continuous	fresh	noHoldRef	gridVote	contStrength	freshStrength	occupyingVoteBar	occupyingVoteFinal
+# seeds=200 evaluations=40000 actionDivergent=0 strengthOnlyDivergent=0 freshBuyContinuousNot=0 continuousBuyFreshNot=0 occupyingVoteFinalBUY=0 occupyingVoteFinalNotBUY=0 occupyingVoteNotFound=0

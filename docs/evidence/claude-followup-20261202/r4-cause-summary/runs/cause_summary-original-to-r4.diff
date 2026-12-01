@@ -1,0 +1,146 @@
+diff --git a/../../cause-summary-20261201/cause_summary.py b/cause_summary.py
+index 6a6aa2b..3b3922e 100644
+--- a/../../cause-summary-20261201/cause_summary.py
++++ b/cause_summary.py
+@@ -26,6 +26,11 @@ PROTECTIVE_PREFIXES = ('BLACK_SWAN_GUARD', 'COOLDOWN', 'TRIAL_COST_CAP', 'ENTRY_
+ ACTIVE = {'PENDING', 'INTENT_READY', 'SUBMITTING', 'SUBMITTED', 'PARTIAL_FILLED'}
+ KNOWN = ACTIVE | {'FILLED', 'CANCELLED', 'FAILED', 'UNKNOWN'}
+ TOP_LIMIT = 5   # 판단 요약의 blocked_top 은 상위 5개까지만 싣는다(pair_monitor.decision_summary_sql)
++POSITION_STATUSES = {'OPEN', 'CLOSING', 'CLOSED'}
++# 외부 제출 분류(R4, 2026-12-02). 원천에 거래소 주문 ID 가 없어 상태로만 본다.
++SUBMITTED_EVIDENCE = {'SUBMITTED', 'PARTIAL_FILLED', 'FILLED'}          # 거래소 접수·체결이 있어야 오는 상태
++INTENT_ONLY = {'PENDING', 'INTENT_READY', 'SUBMITTING'}                  # 의도·제출 진행 — 제출로 세지 않는다
++NOT_SUBMITTED_PROOF = {'WITHDRAWN_STOPPED', 'WITHDRAWN_OWNER_LOST', 'WITHDRAWN_DISPATCH_LOST', 'RISK_REJECTED', 'CLIENT_UNAVAILABLE'}
+ 
+ 
+ def dec(v):
+@@ -68,10 +73,47 @@ def blocks(decisions, buy_signals):
+     return out
+ 
+ 
++def _order_row_shape(o):
++    """형식 거절 — 행이 dict 이고 id·side(BUY/SELL)가 있어야 센다. 없으면 집계 전체를 거절한다(0 으로 채우지 않음)."""
++    if not isinstance(o, dict) or o.get('id') is None or o.get('side') not in ('BUY', 'SELL'):
++        raise ValueError('ORDER_ROW_SHAPE')
++
++
++def settlement_of(o):
++    """'unsettled' | 'settled' | 'unknown'. pending·sell_applied 가 bool 로 오지 않으면 정산 완료를 확정하지 않는다(R4)."""
++    state, side = o.get('state'), o.get('side')
++    pending, applied = o.get('pending'), o.get('sell_applied')
++    if state in ACTIVE or pending is True or (side == 'SELL' and state == 'FILLED' and applied is False):
++        return 'unsettled'
++    if type(pending) is not bool or (side == 'SELL' and state == 'FILLED' and type(applied) is not bool):
++        return 'unknown'
++    return 'settled'
++
++
++def submission_of(o):
++    """'confirmed' | 'intent_only' | 'not_submitted' | 'unconfirmed'. 주문 기록 수와 외부 제출 확인 수를 나눈다(R4)."""
++    state = o.get('state')
++    if state in SUBMITTED_EVIDENCE:
++        return 'confirmed'
++    if state in INTENT_ONLY:
++        return 'intent_only'
++    if state == 'FAILED' and o.get('failure_code') in NOT_SUBMITTED_PROOF:
++        return 'not_submitted'
++    if state == 'CANCELLED':
++        for k in ('volume', 'funds'):
++            v = o.get(k)
++            if v is not None and dec(v) > 0:
++                return 'confirmed'      # 일부라도 체결됐으면 접수됐다
++    return 'unconfirmed'                # UNKNOWN·체결 없는 취소·EXCHANGE_REJECTED 등 실패·목록 밖 상태
++
++
+ def orders(rows):
+-    """주문 행 → 제출/체결/불명/미정산. 같은 주문 ID 는 마지막 행만 쓴다(수수료 정정 중복 방지)."""
++    """주문 행 → 기록/외부 제출/체결/불명/미정산. 같은 주문 ID 는 마지막 행만 쓴다(수수료 정정 중복 방지)."""
+     if rows is None:
+-        return {k: UNCOLLECTED for k in ('rows', 'buy', 'sell', 'filled', 'unknown', 'unsettled', 'failed_or_cancelled', 'fees')}
++        return {k: UNCOLLECTED for k in ('rows', 'buy', 'sell', 'filled', 'unknown', 'unsettled', 'failed_or_cancelled', 'fees',
++                                         'external_submitted')}
++    for o in rows:
++        _order_row_shape(o)
+     last = {}
+     for o in rows:
+         last[o['id']] = o
+@@ -80,15 +122,24 @@ def orders(rows):
+     for o in rs:
+         if o.get('fee') is not None and o.get('state') == 'FILLED':
+             fees[o['side'].lower()] = str(dec(fees.get(o['side'].lower(), 0)) + dec(o['fee']))
++    settle = [settlement_of(o) for o in rs]
++    sub = [submission_of(o) for o in rs]
++    unsettled_proven, settle_unknown = settle.count('unsettled'), settle.count('unknown')
++    sub_unconfirmed = sub.count('unconfirmed')
+     return {
+         'rows': len(rs), 'duplicate_rows_collapsed': len(rows) - len(rs),
+         'buy': sum(1 for o in rs if o.get('side') == 'BUY'), 'sell': sum(1 for o in rs if o.get('side') == 'SELL'),
+         'filled': sum(1 for o in rs if o.get('state') == 'FILLED'),
+         'unknown': sum(1 for o in rs if o.get('state') == 'UNKNOWN' or o.get('state') not in KNOWN),
+-        'unsettled': sum(1 for o in rs if o.get('state') in ACTIVE or o.get('pending') is True
+-                         or (o.get('side') == 'SELL' and o.get('state') == 'FILLED' and o.get('sell_applied') is False)),
++        # 미정산: 정산 필드가 빠진 행이 하나라도 있으면 0 을 확정하지 않는다. 입증된 미정산 수는 따로 둔다.
++        'unsettled': unsettled_proven if settle_unknown == 0 else UNCONFIRMED,
++        'unsettled_proven_rows': unsettled_proven, 'settlement_fields_missing_rows': settle_unknown,
+         'failed_or_cancelled': sum(1 for o in rs if o.get('state') in ('FAILED', 'CANCELLED')),
+         'fees': fees,
++        # 외부 제출: 기록 수(rows)와 다르다. INTENT_READY 등 의도만 있는 행은 제출로 세지 않는다.
++        'external_submitted': sub.count('confirmed') if sub_unconfirmed == 0 else UNCONFIRMED,
++        'external_submitted_confirmed_rows': sub.count('confirmed'), 'intent_only_rows': sub.count('intent_only'),
++        'not_submitted_proven_rows': sub.count('not_submitted'), 'submission_unconfirmed_rows': sub_unconfirmed,
+     }
+ 
+ 
+@@ -123,18 +174,30 @@ def exits(positions, stop_reason):
+ 
+ 
+ def money(positions, reconcile_detail):
+-    """저장 실현손익(포지션 합)과 비용 포함 현금 변화(계좌 대조)를 따로 낸다. 합치거나 서로 대신하지 않는다."""
++    """저장 실현손익(포지션 합)과 비용 포함 현금 변화(계좌 대조)를 따로 낸다. 합치거나 서로 대신하지 않는다.
++
++    R4: 상태가 OPEN·CLOSING·CLOSED 밖(UNKNOWN·None 등)인 포지션이 있거나 CLOSED 의 realized_pnl 이 없으면 저장 실현손익을
++    확정하지 않는다('미확정'). 이때 확정 가능한 부분합(CLOSED 이고 값이 있는 행)은 별도 칸에 둔다 — 0 이나 전체로 대신하지 않는다."""
+     stored = UNCOLLECTED
++    detail = {}
+     if positions is not None:
++        if not all(isinstance(p, dict) for p in positions):
++            raise ValueError('POSITION_ROW_SHAPE')
+         closed = [p for p in positions if p.get('status') == 'CLOSED']
+-        stored = str(sum((dec(p['realized_pnl']) for p in closed if p.get('realized_pnl') is not None), D(0))) \
+-            if all(p.get('realized_pnl') is not None for p in closed) else UNCONFIRMED
++        status_unknown = sum(1 for p in positions if p.get('status') not in POSITION_STATUSES)
++        missing = sum(1 for p in closed if p.get('realized_pnl') is None)
++        part = sum((dec(p['realized_pnl']) for p in closed if p.get('realized_pnl') is not None), D(0))
++        stored = str(part) if status_unknown == 0 and missing == 0 else UNCONFIRMED
++        detail = {'positions_status_unknown': status_unknown, 'closed_realized_missing': missing,
++                  'stored_realized_pnl_confirmed_part': str(part)}
+     cash = UNCOLLECTED
+     if isinstance(reconcile_detail, dict):
+         c = reconcile_detail.get('cash')
+         cash = str(dec(c['actual_delta'])) if isinstance(c, dict) and dec(c.get('diff', 1)) == 0 else UNCONFIRMED
+-    return {'stored_realized_pnl': stored, 'cash_delta_incl_fees': cash,
+-            'note': '두 값은 정의가 다르다(현금 변화에는 매수 수수료가 들어간다). 합산·대체하지 않는다.'}
++    out = {'stored_realized_pnl': stored, 'cash_delta_incl_fees': cash,
++           'note': '두 값은 정의가 다르다(현금 변화에는 매수 수수료가 들어간다). 합산·대체하지 않는다.'}
++    out.update(detail)
++    return out
+ 
+ 
+ # ── 원천 어댑터 ───────────────────────────────────────────────────────
+@@ -261,12 +324,13 @@ def to_markdown(result):
+     rows = []
+     for s in result['sessions']:
+         e, a, o, x, m = s['evaluations'], s['approval'], s['orders'], s['exits'], s['money']
+-        rows.append('| %s | %s | %s | %s | %s/%s/%s | %s/%s | %s/%s | %s | %s | %s/%s | %s | %s |' % (
++        rows.append('| %s | %s | %s | %s | %s/%s/%s | %s/%s | %s/%s/%s | %s | %s | %s/%s | %s | %s |' % (
+             s['session'], s['evaluation_unit'], s['interval'].get('effective_seconds'), s['input']['missing_intervals'],
+-            e['BUY'], e['SELL'], e['HOLD'], a['normal_protective'], a['other'], o.get('rows'), o.get('filled'),
++            e['BUY'], e['SELL'], e['HOLD'], a['normal_protective'], a['other'], o.get('rows'), o.get('external_submitted'),
++            o.get('filled'),
+             o.get('unsettled'), o.get('unknown'), x['natural'], x.get('forced_operational'), m['stored_realized_pnl'],
+             m['cash_delta_incl_fees']))
+-    head = ('| 세션 | 평가 단위 | 유효 운용(초) | 입력 누락 | BUY/SELL/HOLD | 정상차단/기타차단 | 제출/체결 | 미정산 | 불명 | 자연/운영강제 청산 '
++    head = ('| 세션 | 평가 단위 | 유효 운용(초) | 입력 누락 | BUY/SELL/HOLD | 정상차단/기타차단 | 주문기록/외부제출확인/체결 | 미정산 | 불명 | 자연/운영강제 청산 '
+             '| 저장 실현손익 | 비용 포함 현금 변화 |\n|' + '---|' * 12)
+     need = '\n'.join('- %s · %s · %s' % (n['session'], n['stage'], n['field']) for n in result['additional_sources_needed'])
+     return ('# %s 단계별 원인 요약 (파일 전용, 실제 보존 원천)\n\n%s\n%s\n\n- 평가 합산: %s\n- 달력월: %s\n\n## 추가 원천 필요\n\n%s\n'

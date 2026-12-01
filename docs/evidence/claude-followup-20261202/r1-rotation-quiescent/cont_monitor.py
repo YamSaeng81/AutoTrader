@@ -1,0 +1,535 @@
+"""DYNAMIC#94 연속 운용 감시기 후보 — 관측 기한으로 정상 보유를 청산하지 않는다. #203 은 읽기만 한다.
+
+검토·실행된 r2 감시기 pair_monitor.py(f08ce224…, 바이트 불변)의 읽기·판정·정지·종료 대조 함수를 그대로 쓰고,
+연속 운용에 필요한 부분만 이 파일에 둔다.
+
+r2 와 다른 점
+- 관측 기한(observe_seconds·not_after) 정지 없음. 하루(KST) 단위로 '파일 구간'만 회전하고 세션은 그대로 둔다.
+  회전 대조는 1회 읽기(capture_once)로 바로 돌아오고, 보류되면 30분 동안 1분마다 다시 본다(r2 capture_point 의 20초×3 재시도는
+  반복 중에 쓰면 감시 공백 35초를 넘겨 OBSERVATION_STALE 로 #94 를 청산할 수 있다 — 시험 회차 runs/test-r2.txt 에서 재현).
+- 정지 사유는 r2 의 안전 사유 + 아래 새 사유. 정지 API 는 #94 보유를 시장가 청산한다(제품 기존 동작) — 그래서 새 사유는
+  감시 자체를 믿을 수 없게 된 경우로 한정한다.
+    WATCHDOG_LOST          보조 감시 heartbeat 가 끊김(감시 이중화 상실)
+    PIN_CHANGED            운영 Git·backend/frontend 이미지·기동 시각·재시작 수가 고정값과 달라짐(검토하지 않은 코드)
+    SETTLEMENT_UNRESOLVED  #94 회계 대기·매도 미반영·정리 대기·진행 중 주문이 SETTLEMENT_GRACE_SECONDS 넘게 남음
+    RECONCILE_MISMATCH     구간 회전 때 현금·잔량 대조가 불일치(외부 계좌 활동 의심). 보류(DEFERRED)는 기록만 한다
+    OPERATOR_CANCEL        명시 중단(CANCEL 표지) — 청산 효과는 r2 와 같다
+- CLOCK_MOVED 를 '시작 이후 누적 차'가 아니라 '한 반복의 차'로 본다. 며칠 운용하면 NTP 미세 보정이 누적돼 정상 보유를
+  청산하는 일을 막는다.
+- 시작 모드(start: #94 STOPPED → 러너가 start 1회)와 인수 모드(takeover: 이미 RUNNING 인 #94 를 새 감시기가 이어받음,
+  start/stop 을 보내지 않고 시작) 두 가지. 인수 조건은 cont_runner.py 가 먼저 확인하고, 여기서는 실제 DB 상태만 다시 본다.
+- 판단 공백(NO_RECENT_DECISION)은 정지하지 않고 alerts.jsonl 에 남긴다 — 입력 공백을 청산 사유로 쓰지 않는다.
+
+사용: python3 -I cont_monitor.py <config.json>             # 감시기
+      python3 -I cont_monitor.py --watchdog <config.json>  # 보조 감시(감시기 heartbeat 정지 → #94 정지 1회·차단)
+"""
+import datetime
+import json
+import os
+import pathlib
+import subprocess
+import sys
+
+HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import pair_ledger as pl  # noqa: E402
+import pair_monitor as base  # noqa: E402   # r2 검토본, 바이트 불변
+
+D = base.D
+SID, LIVE = base.SID, base.LIVE
+# 12-01 17:04 운영 반영 기록(deleteguard-deploy-20261201/RESULT.md)의 고정값. 기동 시각은 실제 docker 값(나노초)을
+# 러너 설정으로 받고, 기록의 마이크로초 접두와 맞는지 확인한다(없는 자리를 지어내지 않는다).
+PRODUCT = '46e78907884d3664c40094f86e05764f942711c9'
+BACKEND_IMAGE = 'sha256:1c25538fc21c418a1a9127676ee5dd07dd93449daa56e7146bfc47803d432277'
+FRONTEND_IMAGE = 'sha256:caadedb6ece7ff54baacb2618df8c1c65e36fe88befed5296f51e5714669499e'
+BACKEND_STARTED_PREFIX = '2026-12-01T08:04:03.280601'
+FRONTEND_STARTED_PREFIX = '2026-12-01T08:04:22.937081'
+KST = datetime.timezone(datetime.timedelta(hours=9))
+PIN_CHECK_SECONDS = 300
+SAMPLE_SECONDS = 60
+SETTLEMENT_GRACE_SECONDS = 900
+WATCHDOG_START_GRACE = 60
+STEP_CLOCK_TOLERANCE = 2
+NEW_VIOLATIONS = {'WATCHDOG_LOST', 'PIN_CHANGED', 'SETTLEMENT_UNRESOLVED', 'RECONCILE_MISMATCH', 'TAKEOVER_REFUSED'}
+base.VIOLATIONS |= NEW_VIOLATIONS    # finish() 의 reason_not_violation 판정에 반영(새 사유는 COMPLETE 가 아니다)
+base.PRODUCT, base.IMAGE = PRODUCT, BACKEND_IMAGE   # final.json 기록용 고정값(옛 44ab 값 대신)
+INF = float('inf')
+
+
+# ── 핀 ───────────────────────────────────────────────────────────────
+
+def read_pins():
+    def inspect(name):
+        p = subprocess.run(['docker', 'inspect', name], capture_output=True, timeout=30)
+        if p.returncode or p.stderr:
+            raise RuntimeError('PIN_READ_FAILED')
+        c = json.loads(p.stdout)[0]
+        return {'image': c.get('Image'), 'started_at': c['State'].get('StartedAt'), 'running': c['State'].get('Running'),
+                'restarts': c.get('RestartCount')}
+    head = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=base.APP, capture_output=True, timeout=30)
+    if head.returncode or head.stderr:
+        raise RuntimeError('PIN_READ_FAILED')
+    return {'git': head.stdout.decode().strip(), 'backend': inspect('autotrader-backend-1'), 'frontend': inspect('autotrader-frontend-1')}
+
+
+def expected_pins(cfg):
+    return {'git': PRODUCT,
+            'backend': {'image': BACKEND_IMAGE, 'started_at': cfg['backend_started_at'], 'running': True, 'restarts': 0},
+            'frontend': {'image': FRONTEND_IMAGE, 'started_at': cfg['frontend_started_at'], 'running': True, 'restarts': 0}}
+
+
+def validate_started_at(cfg):
+    if not (isinstance(cfg.get('backend_started_at'), str) and cfg['backend_started_at'].startswith(BACKEND_STARTED_PREFIX)
+            and isinstance(cfg.get('frontend_started_at'), str) and cfg['frontend_started_at'].startswith(FRONTEND_STARTED_PREFIX)):
+        raise RuntimeError('STARTED_AT_NOT_DEPLOY_RECORD')
+
+
+def pins_ok(cfg):
+    """읽기 실패는 일치로 보지 않는다(False)."""
+    try:
+        return read_pins() == expected_pins(cfg)
+    except Exception:
+        return False
+
+
+# ── 설정 ─────────────────────────────────────────────────────────────
+
+CONFIG_KEYS = {'kind', 'sid', 'mode', 'interval_budget', 'live203_reserve', 'no_decision_grace_seconds', 'baseline_started_epoch',
+               'backend_started_at', 'frontend_started_at', 'output', 'block_dir', 'allow_emergency_escalation'}
+
+
+def load_config(path):
+    cfg = json.loads(pathlib.Path(path).read_text())
+    if set(cfg) != CONFIG_KEYS or cfg['kind'] != 'DYNAMIC' or cfg['sid'] != SID or cfg['mode'] not in ('start', 'takeover'):
+        raise RuntimeError('CONFIG_REJECTED')
+    grace = cfg['no_decision_grace_seconds']
+    if type(grace) is not int or not 120 <= grace <= 7200:
+        raise RuntimeError('GRACE_REJECTED')
+    budget, reserve = pl.dec(cfg['interval_budget']), pl.dec(cfg['live203_reserve'])
+    if budget < pl.next_bound(pl.FEE_RATE_MAX) or budget > pl.CAP - pl.PRIOR or reserve < 0:
+        raise RuntimeError('INTERVAL_BUDGET_REJECTED')
+    be = cfg['baseline_started_epoch']
+    if be is not None and (not isinstance(be, (int, float)) or isinstance(be, bool)):
+        raise RuntimeError('BASELINE_REJECTED')
+    if cfg['mode'] == 'start' and be is None:
+        raise RuntimeError('BASELINE_REQUIRED_FOR_START')
+    validate_started_at(cfg)
+    if not isinstance(cfg['output'], str) or not isinstance(cfg['block_dir'], str) or type(cfg['allow_emergency_escalation']) is not bool:
+        raise RuntimeError('CONFIG_REJECTED')
+    return cfg, budget, reserve
+
+
+# ── 준비(armed) ───────────────────────────────────────────────────────
+
+TAKEOVER_SETTLE_SECONDS = 600
+
+
+def net_of_dyn94(point):
+    """대조 시점의 계좌 보유에서 #94 의 OPEN 포지션 수량을 뺀다 — 구간 중 정상 보유를 '기타 보유 변화'로 보지 않게.
+
+    CLOSING·형태 이상이면 None(대조 보류). 빼고 음수가 되면 그대로 두어 대조가 불일치로 드러나게 한다."""
+    t = (point.get('snapshot') or {}).get('target') or {}
+    holdings = {k: dict(v) for k, v in point['holdings'].items()}
+    for p in t.get('positions') or []:
+        if p.get('status') == 'CLOSING':
+            return None
+        if p.get('status') != 'OPEN':
+            continue
+        try:
+            asset, size = p['coin'].split('-', 1)[1], pl.dec(p.get('size'))
+        except (KeyError, ValueError, AttributeError):
+            return None
+        h = holdings.setdefault(asset, {'balance': '0', 'locked': '0'})
+        h['balance'] = str(pl.dec(h['balance']) - size)
+    return dict(point, holdings=holdings)
+
+
+def wait_takeover_settled(since):
+    end = base.MONO() + TAKEOVER_SETTLE_SECONDS
+    while True:
+        snap = base.read(since)
+        t = snap.get('target') or {}
+        if not unsettled94(t) or base.MONO() >= end:
+            return snap
+        base.SLEEP(10)
+
+
+def finish(out, cfg, ctx, reason):
+    """시작이 이 구간에서 관측되지 않았으면 #94 의 '새' 주문만 보고 NOT_STARTED 로 닫는다(12-01 과거 행 제외).
+    그 밖은 r2 finish 그대로(정지 1회·정리·게이트·대조)."""
+    t = base.read(ctx['since_iso'])['target']
+    if t['status'] not in ('RUNNING', 'PAUSED') and not base.started_in_interval(t, ctx):
+        new = [o for o in t['orders'] if o['id'] not in set(ctx['baseline_order_ids'])]
+        if new or t.get('open_positions'):
+            raise RuntimeError('NOT_STARTED_WITH_ACTIVITY')
+        base.record(out / 'final.json', {'status': 'NOT_STARTED', 'reason': reason, 'sid': SID, 'new_orders': 0,
+                                         'note': 'start not observed in this interval; no stop sent', 'at': base.utc()})
+        return 'NOT_STARTED'
+    return base.finish(out, cfg, ctx, reason)
+
+def unsettled94(t):
+    return any(t.get(k) for k in ('active_orders', 'fill_pending', 'sell_unapplied', 'cleanup_pending'))
+
+
+def _common_checks(initial):
+    live = initial.get('live203')
+    if not isinstance(live, dict) or live.get('session_type') != 'REAL':
+        raise RuntimeError('LIVE203_NOT_REAL')
+    if initial.get('foreign_active') or initial.get('foreign_open_positions') or initial.get('foreign_cleanup'):
+        raise RuntimeError('FOREIGN_ACTIVITY_BEFORE_ARM')
+    for o in initial['target'].get('orders') or []:
+        if o.get('state') not in pl.KNOWN_STATES or o.get('state') == 'UNKNOWN':
+            raise RuntimeError('ORDER_UNKNOWN_BEFORE_ARM')
+        if o.get('side') == 'BUY' and base.unproven_terminal(o):
+            raise RuntimeError('BUY_TERMINAL_UNPROVEN_BEFORE_ARM')
+    return live
+
+
+def arm(cfg, budget, reserve, out):
+    """start: #94 STOPPED·미결0·보유0. takeover: #94 RUNNING·미결0(보유 허용). 둘 다 대조 기준점이 조용해야 armed."""
+    now = base.WALL()
+    since = datetime.datetime.fromtimestamp(now, datetime.timezone.utc).isoformat()
+    initial = base.read(since)
+    if cfg['mode'] == 'takeover':
+        initial = wait_takeover_settled(since)       # 이전 감시기 소실 직후 진행 중 주문이 끝나기를 기다린다(제어 없음)
+    t = initial.get('target')
+    if not isinstance(t, dict) or t.get('contract_ok') is not True:
+        raise RuntimeError('INITIAL_CONTRACT_MISMATCH')
+    live = _common_checks(initial)
+    running = initial.get('real_running')
+    if cfg['mode'] == 'start':
+        if t.get('status') != 'STOPPED' or t.get('open_positions') or unsettled94(t):
+            raise RuntimeError('INITIAL_TARGET_NOT_STOPPED_EMPTY')
+        if t.get('started_epoch') is None or float(t['started_epoch']) != float(cfg['baseline_started_epoch']):
+            raise RuntimeError('BASELINE_STARTED_CHANGED')
+        if not isinstance(running, list) or any(not (x.get('kind') == 'LIVE' and x.get('id') == LIVE) for x in running):
+            raise RuntimeError('FOREIGN_REAL_RUNNING_BEFORE_START')
+    else:
+        if t.get('status') != 'RUNNING' or t.get('started_epoch') is None:
+            raise RuntimeError('TAKEOVER_TARGET_NOT_RUNNING')
+        if unsettled94(t):
+            raise RuntimeError('TAKEOVER_UNRESOLVED_INTENT')
+        allowed = {('DYNAMIC', SID), ('LIVE', LIVE)}
+        if not isinstance(running, list) or any((x.get('kind'), x.get('id')) not in allowed for x in running):
+            raise RuntimeError('FOREIGN_REAL_RUNNING_BEFORE_TAKEOVER')
+    view = base.read_cap()
+    problem, usage = pl.check_cap_view(view)
+    if problem:
+        raise RuntimeError('CAP_NOT_READY_' + problem)
+    nxt = pl.next_bound(usage['fee_rate'])
+    live_buys = [o for o in live['orders'] if o.get('side') == 'BUY']
+    if cfg['mode'] == 'start' and usage['remaining'] < nxt + (reserve if not live_buys else D(0)):
+        raise RuntimeError('CAP_REMAINING_BELOW_FIRST_ORDER')
+    try:
+        existing, _ = pl.session_bound(t.get('orders') or [], usage['fee_rate'])
+    except ValueError:
+        raise RuntimeError('ROW_UNJUDGEABLE_BEFORE_ARM')
+    end = base.MONO() + (TAKEOVER_SETTLE_SECONDS if cfg['mode'] == 'takeover' else 0)
+    bp = base.capture_point(since)
+    while not bp['quiescent'] and base.MONO() < end:
+        base.SLEEP(10)
+        bp = base.capture_point(since)
+    if not bp['quiescent']:
+        raise RuntimeError('BASELINE_NOT_QUIESCENT')
+    bp = net_of_dyn94(bp)
+    if bp is None:
+        raise RuntimeError('BASELINE_DYN94_POSITION_UNKNOWN')
+    if bp['live203_open_btc'] is None or pl.quantities(bp['holdings']).get('BTC', D(0)) != bp['live203_open_btc']:
+        raise RuntimeError('BASELINE_BTC_NOT_LIVE203_LEDGER')
+    if bp['krw']['locked'] != 0:
+        raise RuntimeError('KRW_LOCKED_AT_ARM')
+    base.record(out / 'baseline.json', {k: v for k, v in bp.items() if k != 'snapshot'})
+    now = base.WALL()
+    # session_budget = 이 구간 전 #94 수명 상한 + 이 구간 허용분. r2 decide 는 수명 행으로 세므로 그 정의에 맞춘다.
+    ctx = {'mode': cfg['mode'], 'armed_wall': now, 'since_iso': since,
+           'armed_epoch': now if cfg['mode'] == 'start' else float(t['started_epoch']),
+           'deadline_epoch': INF, 'not_after_epoch': INF,
+           'baseline_started_epoch': cfg['baseline_started_epoch'] if cfg['mode'] == 'start' else None,
+           'no_decision_grace_seconds': cfg['no_decision_grace_seconds'],
+           'session_budget': existing + budget, 'existing_bound': existing, 'interval_budget': budget, 'live203_reserve': reserve,
+           'baseline_order_ids': sorted(o['id'] for o in t.get('orders') or [])}
+    base.record(out / 'armed.json', {'sid': SID, 'pid': os.getpid(), 'mode': cfg['mode'], 'ctx': ctx, 'cap_before': usage,
+                                     'live203_status': live.get('status'), 'live203_buy_rows': len(live_buys),
+                                     'dyn94_status': t.get('status'), 'dyn94_open_positions': t.get('open_positions')})
+    return ctx, view
+
+
+# ── 구간(파일) 회전 ───────────────────────────────────────────────────
+
+def kst_day(epoch):
+    return datetime.datetime.fromtimestamp(epoch, KST).strftime('%Y%m%d')
+
+
+def append_line(path, value):
+    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with path.open('a', encoding='ascii') as f:
+        f.write(json.dumps(value, ensure_ascii=True, default=str, sort_keys=True) + '\n')
+        f.flush()
+        os.fsync(f.fileno())
+
+
+def sample_of(snap, cap_view, now):
+    t, l = snap.get('target') or {}, snap.get('live203') or {}
+    _, usage = pl.check_cap_view(cap_view)
+    return {'at': now, 'dyn94': {k: t.get(k) for k in ('status', 'open_positions', 'active_orders', 'fill_pending', 'sell_unapplied',
+                                                         'cleanup_pending', 'decision_count', 'current_coin', 'scan_state')},
+            'dyn94_orders': len(t.get('orders') or []), 'live203_status': l.get('status'), 'live203_orders': len(l.get('orders') or []),
+            'cap_remaining': None if usage is None else usage['remaining'],
+            'cap_unconfirmed_rows': None if usage is None else usage['unconfirmed_rows']}
+
+
+RECHECK_SECONDS = 60
+RECHECK_WINDOW_SECONDS = 1800
+
+
+def capture_once(since_iso):
+    """r2 capture_point 의 1회분(DB 읽기 → 계좌 GET → DB 읽기). 재시도·대기 없이 돌아온다 — 반복 중 감시 공백을 만들지 않는다."""
+    a = base.read(since_iso)
+    chance = base.api('GET', '/api/v1/settings/upbit/order-chance?market=KRW-BTC')
+    if chance['market']['id'] != 'KRW-BTC' or chance['bid_account']['currency'] != 'KRW':
+        raise RuntimeError('BROKER_MARKET_MISMATCH')
+    holdings = base.holdings_map(base.api('GET', '/api/v1/account/summary'))
+    b = base.read(since_iso)
+    return {'krw': {'balance': pl.dec(chance['bid_account']['balance']), 'locked': pl.dec(chance['bid_account']['locked'])},
+            'holdings': holdings, 'orders': (b['target']['orders'] or []) + (b['live203']['orders'] or []),
+            'quiescent': base.fingerprint(a) == base.fingerprint(b) and base.quiescent(a) and base.quiescent(b),
+            'live203_open_btc': base.live203_open_btc(b), 'attempt': 1, 'db_now': b.get('db_now'), 'snapshot': b}
+
+
+ALL_DEFERRED_KEYS = ('cash', 'krw_locked', 'btc_vs_live203', 'other_holdings')
+
+
+def rotation_reconcile(baseline, point):
+    """회전 대조. 기준·현재 시점 어느 쪽이든 quiescent 가 True 로 확인되지 않으면(False·누락·불명) other_holdings 까지 전부 DEFERRED.
+
+    pair_ledger.reconcile(r2 원문, 바이트 불변)은 quiescent 검사보다 먼저 기타 보유를 비교한다. 종료 후 대조에서는 조용함이
+    전제였지만 실시간 회전에서는 '거래소 체결 반영 → DB 주문·포지션 반영' 사이의 정상 구간(예: 계좌에 SOL 도착, DB 미반영)을
+    외부 활동 불일치로 오판해 RECONCILE_MISMATCH 정지(=보유 청산)로 이어진다(review-claude-overnight-20261202 R1 재현).
+    조용하지 않은 구간의 관측 차이는 판정하지 않고 참고(other_changed_unjudged)로만 남긴다 — 일치로도 불일치로도 바꾸지 않는다."""
+    qb, qa = baseline.get('quiescent'), point.get('quiescent')
+    if qb is not True or qa is not True:
+        try:
+            b, a = pl.quantities(baseline['holdings']), pl.quantities(point['holdings'])
+            seen = sorted(c for c in (set(b) | set(a)) - {'KRW', 'BTC'} if b.get(c, D(0)) != a.get(c, D(0)))
+        except Exception:
+            seen = 'UNREADABLE'
+        out = {k: pl.DEFERRED for k in ALL_DEFERRED_KEYS}
+        out['detail'] = {'deferred': 'NOT_QUIESCENT_FULL_DEFER', 'quiescent': {'baseline': qb, 'now': qa},
+                         'other_changed_unjudged': seen}
+        return out
+    net = net_of_dyn94(point)
+    if net is None:
+        raise RuntimeError('DYN94_POSITION_CLOSING')
+    return pl.reconcile(baseline, net, point['live203_open_btc'])
+
+
+def reconcile_now(out, ctx):
+    try:
+        point = capture_once(ctx['since_iso'])
+        baseline = json.loads((out / 'baseline.json').read_text(), parse_float=D)
+        return rotation_reconcile(baseline, point)
+    except Exception as exc:
+        return {'cash': pl.DEFERRED, 'krw_locked': pl.DEFERRED, 'btc_vs_live203': pl.DEFERRED, 'other_holdings': pl.DEFERRED,
+                'detail': {'deferred': 'CAPTURE_FAILED:' + base.safe_reason(exc)}}
+
+
+def close_segment(out, day, seg, ctx, attempts):
+    """끝난 하루 구간의 요약을 쓴다 — 세션 제어 없음. 반환: 'MISMATCH' | 'DEFERRED' | 'MATCH'."""
+    rec = reconcile_now(out, ctx)
+    verdict = {k: rec[k] for k in ('cash', 'krw_locked', 'btc_vs_live203', 'other_holdings')}
+    summary = dict(seg, day=day, closed_at=base.WALL(), reconcile=verdict, reconcile_detail=rec['detail'],
+                   reconcile_attempts=attempts, session_controlled=False)
+    base.record(out / 'segments' / day / 'summary.json', summary)
+    vals = verdict.values()
+    return pl.MISMATCH if pl.MISMATCH in vals else (pl.DEFERRED if pl.DEFERRED in vals else pl.MATCH)
+
+
+def new_segment(now):
+    return {'opened_at': now, 'samples': 0, 'max_poll_gap_seconds': 0, 'alerts': 0}
+
+
+# ── 판정 보조 ─────────────────────────────────────────────────────────
+
+def last_decision_epoch(t):
+    ds = t.get('decisions') or []
+    try:
+        return max(datetime.datetime.fromisoformat(str(d['created_at'])).timestamp() for d in ds) if ds else None
+    except (KeyError, ValueError, TypeError):
+        return None
+
+
+def watchdog_lost(out, ctx, now):
+    ready = pathlib.Path(str(out) + '.watchdog-ready.json')
+    hb = out / 'watchdog-heartbeat.json'
+    if not ready.exists():
+        return now - ctx['armed_wall'] > WATCHDOG_START_GRACE
+    last = hb if hb.exists() else ready
+    return now - last.stat().st_mtime > base.WATCHDOG_STALE_SECONDS
+
+
+# ── 반복 ─────────────────────────────────────────────────────────────
+
+def loop(cfg, ctx, out, cap_view, max_loops=None):
+    last_m, last_w = base.MONO(), base.WALL()
+    last_db = last_cap = last_m
+    last_pin = last_sample = -INF
+    unsettled_since = None
+    day = kst_day(last_w)
+    seg = new_segment(last_w)
+    recheck = None          # 보류된 전날 대조 — {'day','seg','until','attempts','next'}
+    loops = 0
+    while max_loops is None or loops < max_loops:
+        loops += 1
+        snap = base.read(ctx['since_iso'])
+        last_db = base.MONO()
+        try:
+            cap_view = base.read_cap()
+            last_cap = base.MONO()
+        except Exception:
+            pass
+        now_m, now = base.MONO(), base.WALL()
+        step_gap = now_m - last_m
+        clock_step = abs((now - last_w) - step_gap)
+        last_m, last_w = now_m, now
+        seg['max_poll_gap_seconds'] = max(seg['max_poll_gap_seconds'], round(step_gap, 3))
+        base.record(out / 'state.json', {'at': base.utc(), 'snapshot': snap, 'cap': cap_view, 'day': day})
+        base.beat(out)
+        t = snap.get('target') or {}
+        unsettled_since = (unsettled_since or now_m) if unsettled94(t) else None
+        pin_bad = False
+        if now_m - last_pin >= PIN_CHECK_SECONDS:
+            last_pin = now_m
+            pin_bad = not pins_ok(cfg)
+        if now - last_sample >= SAMPLE_SECONDS:
+            last_sample = now
+            seg['samples'] += 1
+            append_line(out / 'segments' / kst_day(now) / 'samples.jsonl', sample_of(snap, cap_view, now))
+            ld = last_decision_epoch(t)
+            if t.get('status') == 'RUNNING' and ld is not None and now - ld > ctx['no_decision_grace_seconds']:
+                seg['alerts'] += 1
+                append_line(out / 'segments' / kst_day(now) / 'alerts.jsonl', {'at': now, 'alert': 'NO_RECENT_DECISION',
+                                                                                'last_decision_epoch': ld, 'action': 'NONE'})
+        reason = None
+        verdict = None
+        if kst_day(now) != day:
+            verdict = close_segment(out, day, seg, ctx, 1)
+            if verdict == pl.DEFERRED:
+                recheck = {'day': day, 'seg': seg, 'until': now + RECHECK_WINDOW_SECONDS, 'attempts': 1, 'next': now + RECHECK_SECONDS}
+            day, seg = kst_day(now), new_segment(now)
+        elif recheck is not None and now >= recheck['next']:
+            recheck['attempts'] += 1
+            verdict = close_segment(out, recheck['day'], recheck['seg'], ctx, recheck['attempts'])
+            if verdict != pl.DEFERRED or now >= recheck['until']:
+                recheck = None          # 창이 끝나도 DEFERRED 면 요약에 보류로 남긴다(0·일치로 채우지 않음)
+            else:
+                recheck['next'] = now + RECHECK_SECONDS
+        if verdict is not None:
+            last_db = base.MONO()       # 대조 읽기도 DB 읽기다
+            if verdict == pl.MISMATCH:
+                reason = 'RECONCILE_MISMATCH'
+        if reason:
+            pass
+        elif (out / 'cancel-start.flag').exists():
+            reason = 'START_NOT_CONFIRMED'
+        elif (HERE / 'CANCEL').exists() or (out.parent / 'CANCEL').exists():
+            reason = 'OPERATOR_CANCEL'
+        elif clock_step > STEP_CLOCK_TOLERANCE:
+            reason = 'CLOCK_MOVED'
+        elif now_m - last_cap > base.STALE_SECONDS:
+            reason = 'CAP_READ_STALE'
+        elif watchdog_lost(out, ctx, now):
+            reason = 'WATCHDOG_LOST'
+        elif pin_bad:
+            reason = 'PIN_CHANGED'
+        elif unsettled_since is not None and now_m - unsettled_since > SETTLEMENT_GRACE_SECONDS:
+            reason = 'SETTLEMENT_UNRESOLVED'
+        elif (ctx['mode'] == 'start' and t.get('status') == 'RUNNING' and not t.get('decision_count')
+              and t.get('started_epoch') is not None and now - float(t['started_epoch']) >= ctx['no_decision_grace_seconds']):
+            # r2 decide 의 같은 사유는 '수명 매수 0' 일 때만 본다 — 12-01 매수 행이 있어 시작 확인이 빠지지 않게 여기서 본다.
+            reason = 'NO_DECISION_WITHIN_REGISTERED_GRACE'
+        else:
+            reason = base.decide(snap, cap_view, ctx, now)
+        if reason:
+            base.record(out / 'segments' / day / 'summary-open.json', dict(seg, day=day, ended_by=reason))
+            return finish(out, cfg, ctx, reason)
+        base.SLEEP(base.POLL_SECONDS)
+        if base.MONO() - last_db > base.STALE_SECONDS + base.POLL_SECONDS:
+            return finish(out, cfg, ctx, 'OBSERVATION_STALE')
+    return 'LOOP_LIMIT'
+
+
+def main(config_path, max_loops=None):
+    cfg, budget, reserve = load_config(config_path)
+    if not pins_ok(cfg):
+        raise RuntimeError('RUNTIME_PIN_MISMATCH')   # 준비 전 — 제어 없음
+    out = pathlib.Path(cfg['output'])
+    out.mkdir(mode=0o700)
+    ctx = None
+    try:
+        ctx, view = arm(cfg, budget, reserve, out)
+        return loop(cfg, ctx, out, view, max_loops)
+    except Exception as exc:
+        if ctx is None and cfg['mode'] == 'takeover':
+            # 인수 실패 — 실행 중인 #94 를 감시 없이 남기지 않는다. 핀 불일치는 위에서 먼저 끝나 여기 오지 않는다.
+            takeover_refused(cfg, out, exc)
+        else:
+            base.fallback(cfg, ctx, out, 'OBSERVER_FAILURE:' + type(exc).__name__, exc)
+        raise
+
+
+def takeover_refused(cfg, out, exc):
+    since = base.utc()
+    try:
+        try:
+            status = base.read(since)['target']['status']
+        except Exception:
+            status = 'RUNNING'
+        base.stop_once(since, out, status, cfg['allow_emergency_escalation'], ' takeover refused')
+    finally:
+        base.block_entries(cfg['block_dir'], 'TAKEOVER_REFUSED:' + base.safe_reason(exc))
+        base.record(out / 'error.json', {'status': 'TAKEOVER_REFUSED_STOP_SENT', 'reason': base.safe_reason(exc),
+                                         'note': 'stop liquidates #94 holdings (product behavior)'})
+
+
+# ── 보조 감시(연속) ────────────────────────────────────────────────────
+
+def watchdog(config_path, max_loops=None):
+    """감시기 heartbeat 가 멈추면 #94 정지 1회(+비상 1회)·차단. 감시기 final/error 가 생기면 끝난다. 자체 기한 없음."""
+    cfg, _, _ = load_config(config_path)
+    out = pathlib.Path(cfg['output'])
+    base.record(pathlib.Path(cfg['output'] + '.watchdog-ready.json'), {'pid': os.getpid(), 'at': base.utc()})
+    loops = 0
+    while max_loops is None or loops < max_loops:
+        loops += 1
+        if (out / 'final.json').exists() or (out / 'error.json').exists():
+            return 'OBSERVER_DONE'
+        base.record(out / 'watchdog-heartbeat.json', {'at': base.WALL(), 'pid': os.getpid()})
+        armed, hb = out / 'armed.json', out / 'heartbeat.json'
+        last = hb if hb.exists() else armed
+        if armed.exists() and base.WALL() - last.stat().st_mtime > base.WATCHDOG_STALE_SECONDS:
+            since = json.loads(armed.read_text())['ctx']['since_iso']
+            try:
+                status = base.read(since)['target']['status']
+            except Exception:
+                status = 'RUNNING'
+            try:
+                base.stop_once(since, out, status, cfg['allow_emergency_escalation'], ' watchdog')
+            finally:
+                base.block_entries(cfg['block_dir'], 'WATCHDOG_HEARTBEAT_STALE')
+                base.record(out / 'watchdog-fired.json', {'at': base.WALL(), 'status_before': status})
+            return 'FIRED'
+        base.SLEEP(10)
+    return 'LOOP_LIMIT'
+
+
+if __name__ == '__main__':
+    try:
+        if len(sys.argv) == 3 and sys.argv[1] == '--watchdog':
+            watchdog(sys.argv[2])
+        elif len(sys.argv) == 2:
+            main(sys.argv[1])
+        else:
+            raise RuntimeError('USAGE')
+    except Exception as exc:
+        print(json.dumps({'status': 'INCOMPLETE', 'category': type(exc).__name__}))
+        raise SystemExit(1)

@@ -1,0 +1,25 @@
+test_backend_only_restart_surviving_monitor_cannot_renew (__main__.BootOrder.test_backend_only_restart_surviving_monitor_cannot_renew) ... ok
+test_backend_up_before_monitor_buys_zero_sells_continue (__main__.BootOrder.test_backend_up_before_monitor_buys_zero_sells_continue) ... ok
+test_fresh_boot_takeover_after_verification_restores_buys (__main__.BootOrder.test_fresh_boot_takeover_after_verification_restores_buys) ... ok
+test_reboot_within_ttl_previous_boot_lease_rejected (__main__.BootOrder.test_reboot_within_ttl_previous_boot_lease_rejected) ... ok
+test_both_processes_die_buys_stop_after_ttl_no_stop_post (__main__.MonitorLoss.test_both_processes_die_buys_stop_after_ttl_no_stop_post) ... ok
+test_other_holder_cannot_take_live_lease (__main__.MonitorLoss.test_other_holder_cannot_take_live_lease) ... ok
+test_regular_heartbeat_keeps_lease (__main__.MonitorLoss.test_regular_heartbeat_keeps_lease) ... ok
+test_monitor_pin_mismatch_no_lease_no_control (__main__.PinMismatch.test_monitor_pin_mismatch_no_lease_no_control) ... ok
+test_pin_unreadable_is_not_match (__main__.PinMismatch.test_pin_unreadable_is_not_match) ... ok
+test_product_redeployed_with_other_build_rejects_old_pin_hash (__main__.PinMismatch.test_product_redeployed_with_other_build_rejects_old_pin_hash) ... ok
+test_forged_boot_id_and_ttl_rejected (__main__.StaleMarkers.test_forged_boot_id_and_ttl_rejected) ... ok
+test_previous_boot_runlock_not_reused (__main__.StaleMarkers.test_previous_boot_runlock_not_reused) ... ok
+test_previous_boot_takeover_marker_not_reused (__main__.StaleMarkers.test_previous_boot_takeover_marker_not_reused) ... ok
+test_cap_still_applies_with_valid_lease (__main__.Unchanged.test_cap_still_applies_with_valid_lease) ... ok
+test_live203_not_affected_by_lease (__main__.Unchanged.test_live203_not_affected_by_lease) ... ok
+test_non_member_cannot_get_lease (__main__.Unchanged.test_non_member_cannot_get_lease) ... ok
+test_post_boot_reconcile_deferred_then_match (__main__.UnknownAndUnsettled.test_post_boot_reconcile_deferred_then_match) ... ok
+test_post_boot_reconcile_mismatch_holds_without_stop (__main__.UnknownAndUnsettled.test_post_boot_reconcile_mismatch_holds_without_stop) ... ok
+test_unknown_order_holds_lease_no_stop (__main__.UnknownAndUnsettled.test_unknown_order_holds_lease_no_stop) ... ok
+test_unsettled_at_boot_held_then_granted_after_settle (__main__.UnknownAndUnsettled.test_unsettled_at_boot_held_then_granted_after_settle) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 0.002s
+
+OK

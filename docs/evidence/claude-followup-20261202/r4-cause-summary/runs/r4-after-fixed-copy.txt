@@ -1,0 +1,23 @@
+test_closed_missing_pnl_unconfirmed_with_part (__main__.PositionStatus.test_closed_missing_pnl_unconfirmed_with_part) ... ok
+test_none_status_is_unknown (__main__.PositionStatus.test_none_status_is_unknown) ... ok
+test_open_positions_do_not_block_closed_sum (__main__.PositionStatus.test_open_positions_do_not_block_closed_sum) ... ok
+test_unknown_status_separates_confirmed_part (__main__.PositionStatus.test_unknown_status_separates_confirmed_part) ... ok
+test_existing_numbers_unchanged (__main__.Preserved20261201.test_existing_numbers_unchanged) ... ok
+test_all_fields_present_settled_is_zero (__main__.SettlementFields.test_all_fields_present_settled_is_zero) ... ok
+test_pending_missing_on_buy_is_unconfirmed (__main__.SettlementFields.test_pending_missing_on_buy_is_unconfirmed) ... ok
+test_pending_non_bool_is_unconfirmed (__main__.SettlementFields.test_pending_non_bool_is_unconfirmed) ... ok
+test_proven_unsettled_counted_alongside_unknown (__main__.SettlementFields.test_proven_unsettled_counted_alongside_unknown) ... ok
+test_row_shape_rejected (__main__.SettlementFields.test_row_shape_rejected) ... ok
+test_sell_applied_missing_only_matters_for_filled_sell (__main__.SettlementFields.test_sell_applied_missing_only_matters_for_filled_sell) ... ok
+test_intent_ready_only_is_not_submitted (__main__.Submission.test_intent_ready_only_is_not_submitted) ... ok
+test_partially_filled_cancel_is_submitted (__main__.Submission.test_partially_filled_cancel_is_submitted) ... ok
+test_record_count_differs_from_submission (__main__.Submission.test_record_count_differs_from_submission) ... ok
+test_unknown_or_unfilled_cancel_is_unconfirmed (__main__.Submission.test_unknown_or_unfilled_cancel_is_unconfirmed) ... ok
+test_missing_settlement_fields_not_zero (__main__.SummaryReproBoundaries.test_missing_settlement_fields_not_zero) ... ok
+test_unknown_position_status_not_zero_pnl (__main__.SummaryReproBoundaries.test_unknown_position_status_not_zero_pnl) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.015s
+
+OK
+R4_SRC=.(fixed copy)

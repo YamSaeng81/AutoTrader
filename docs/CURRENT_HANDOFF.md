@@ -1,5 +1,7 @@
 # 현재 인계
 
+**12-02 Claude 후속 제출(운영0, 검토 대기):** R1 자정 대조 새 사본(조용하지 않으면 전체 보류, 수정 전 5/7 실패→7/7, 일시 구간 정지0·외부 잔량 정지1) · R2 재부팅 공백 lease 설계+모형20/20, HISTORY_SQL 격리V96 1묶음(NULL 포지션 상태·목록 밖 주문 상태 미결0 통과 결함후보2) · R3 실제 CMI_V2 GRID 영향 재현1de7de28(200시드 27분기, 24건은 최종HOLD 투표가 레벨 점유)+성분 무상태 후보56af1fe6(분기0, #203 지문도 바뀜) · R4 집계 결측 미확정화·제출 수 분리(15/17 실패→17/17, 12-01 수치 불변) · STRICT 신규 REAL 거절·목록 LIMITED_TEST/TEST_TOOL 후보248e44a6(6/6·관련27/27). push·배포0. [제출](evidence/claude-followup-20261202/README.md)
+
 **12-02 08:09 실제 운영·검토:** #203 RUNNING/주문0, #94 STOPPED/기존2주문·보유/미결0. backend1c25538f/frontendcaadedb6 재시작0·누적 한도 불변. 야간 08:00 종료, 179시료·읽기 실패0/health 경보1·22시⚪. 새 서버 dec-morning-20261202-r1(PID3700058)은10:30까지 관측하고10:14 보고·장부를 보존한다. [검토](evidence/review-claude-overnight-20261202/REVIEW.md) · [Claude 후속](evidence/review-claude-overnight-20261202/CLAUDE.md). API/화면 개발 수용·통합 배포0.94 재개는 자정 대조·재부팅 공백·GRID 영향 확인이 선행한다.
 
 **12-01 밤 Claude 제출(운영0):** 94연속감시후보(대역34/34)·파일전용원인집계(13/13,12-01요약)·읽기API오류코드dea4d141(MVC14/14·관련91/91)·노출점검설계·과거포지션표시cdd901f8(e2e10/10·관련15/15)·전략31개1차검토(GRID재기동의존재현,STRICT생성미차단), 모두검토대기·삭제0. [인계](evidence/claude-overnight-20261201/README.md)

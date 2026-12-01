@@ -1,0 +1,47 @@
+diff --git a/../../dynamic94-continuous-20261201/cont_monitor.py b/cont_monitor.py
+index b737def..1562474 100644
+--- a/../../dynamic94-continuous-20261201/cont_monitor.py
++++ b/cont_monitor.py
+@@ -296,14 +296,38 @@ def capture_once(since_iso):
+             'live203_open_btc': base.live203_open_btc(b), 'attempt': 1, 'db_now': b.get('db_now'), 'snapshot': b}
+ 
+ 
++ALL_DEFERRED_KEYS = ('cash', 'krw_locked', 'btc_vs_live203', 'other_holdings')
++
++
++def rotation_reconcile(baseline, point):
++    """회전 대조. 기준·현재 시점 어느 쪽이든 quiescent 가 True 로 확인되지 않으면(False·누락·불명) other_holdings 까지 전부 DEFERRED.
++
++    pair_ledger.reconcile(r2 원문, 바이트 불변)은 quiescent 검사보다 먼저 기타 보유를 비교한다. 종료 후 대조에서는 조용함이
++    전제였지만 실시간 회전에서는 '거래소 체결 반영 → DB 주문·포지션 반영' 사이의 정상 구간(예: 계좌에 SOL 도착, DB 미반영)을
++    외부 활동 불일치로 오판해 RECONCILE_MISMATCH 정지(=보유 청산)로 이어진다(review-claude-overnight-20261202 R1 재현).
++    조용하지 않은 구간의 관측 차이는 판정하지 않고 참고(other_changed_unjudged)로만 남긴다 — 일치로도 불일치로도 바꾸지 않는다."""
++    qb, qa = baseline.get('quiescent'), point.get('quiescent')
++    if qb is not True or qa is not True:
++        try:
++            b, a = pl.quantities(baseline['holdings']), pl.quantities(point['holdings'])
++            seen = sorted(c for c in (set(b) | set(a)) - {'KRW', 'BTC'} if b.get(c, D(0)) != a.get(c, D(0)))
++        except Exception:
++            seen = 'UNREADABLE'
++        out = {k: pl.DEFERRED for k in ALL_DEFERRED_KEYS}
++        out['detail'] = {'deferred': 'NOT_QUIESCENT_FULL_DEFER', 'quiescent': {'baseline': qb, 'now': qa},
++                         'other_changed_unjudged': seen}
++        return out
++    net = net_of_dyn94(point)
++    if net is None:
++        raise RuntimeError('DYN94_POSITION_CLOSING')
++    return pl.reconcile(baseline, net, point['live203_open_btc'])
++
++
+ def reconcile_now(out, ctx):
+     try:
+         point = capture_once(ctx['since_iso'])
+         baseline = json.loads((out / 'baseline.json').read_text(), parse_float=D)
+-        net = net_of_dyn94(point)
+-        if net is None:
+-            raise RuntimeError('DYN94_POSITION_CLOSING')
+-        return pl.reconcile(baseline, net, point['live203_open_btc'])
++        return rotation_reconcile(baseline, point)
+     except Exception as exc:
+         return {'cash': pl.DEFERRED, 'krw_locked': pl.DEFERRED, 'btc_vs_live203': pl.DEFERRED, 'other_holdings': pl.DEFERRED,
+                 'detail': {'deferred': 'CAPTURE_FAILED:' + base.safe_reason(exc)}}
