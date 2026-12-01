@@ -1,0 +1,58 @@
+{
+  "checksums": [
+    {
+      "file": "./README.md",
+      "match": true
+    },
+    {
+      "file": "./frontend-44ab73de-to-8bba0079.diff",
+      "match": true
+    },
+    {
+      "file": "./pg-delete-links-results.json",
+      "match": true
+    },
+    {
+      "file": "./pg_delete_links.py",
+      "match": true
+    },
+    {
+      "file": "./playwright-run.txt",
+      "match": true
+    },
+    {
+      "file": "./requests.jsonl",
+      "match": true
+    },
+    {
+      "file": "./screens/lifecycle-dyn-ended.png",
+      "match": true
+    },
+    {
+      "file": "./screens/lifecycle-live-default.png",
+      "match": true
+    },
+    {
+      "file": "./screens/lifecycle-live-ended.png",
+      "match": true
+    },
+    {
+      "file": "./screens/list-dyn-normal-desktop-dark.png",
+      "match": true
+    },
+    {
+      "file": "./screens/list-live-missing-unknown.png",
+      "match": true
+    }
+  ],
+  "frontend_files": [
+    "crypto-trader-frontend/e2e/session-list.spec.ts",
+    "crypto-trader-frontend/src/app/trading/dynamic/page.tsx",
+    "crypto-trader-frontend/src/components/session-list/SessionListView.tsx",
+    "crypto-trader-frontend/src/lib/sessionDetail/model.ts",
+    "crypto-trader-frontend/src/mocks/sessionListScenarios.ts"
+  ],
+  "reviewer_reran_pg_or_browser": false,
+  "operation_source": "D:/Claude Code/projects/crypto-auto-trader/docs/evidence/review-pair-monitor-r2-20261201/status-020636163687.json",
+  "operation_sha256": "3651b6c781676cc01ee96caca474245c265b4e37873ccd01c8d2cea11b710b32"
+}
