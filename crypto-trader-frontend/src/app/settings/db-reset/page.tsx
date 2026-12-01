@@ -9,6 +9,12 @@ import {
 
 type Target = 'BACKTEST' | 'PAPER_TRADING' | 'LIVE_TRADING';
 
+/** 삭제 보호(2026-12-01) — 서버가 비밀번호 확인 전에 거절하는 범주. 화면은 이유와 함께 비활성으로 둔다. */
+const DISABLED_REASON: Partial<Record<Target, string>> = {
+    PAPER_TRADING: '비활성 — 보존 대상 모의 기록(522~587 등)을 일괄 삭제하지 않습니다. 개별 정리는 모의 이력 삭제(보호 적용)를 씁니다.',
+    LIVE_TRADING: '비활성 — 실전 세션·주문·포지션은 원장 보존 대상입니다(운용 중 세션·누적 한도 입력 포함).',
+};
+
 const CATEGORIES: { target: Target; label: string; color: string; borderColor: string; tables: string[] }[] = [
     {
         target: 'BACKTEST',
@@ -68,6 +74,7 @@ export default function DbResetPage() {
     useEffect(() => { fetchStats(); }, [fetchStats]);
 
     const openModal = (target: Target) => {
+        if (DISABLED_REASON[target]) return;
         setModalTarget(target);
         setPassword('');
         setPwError('');
@@ -208,13 +215,20 @@ export default function DbResetPage() {
                                 )}
                             </div>
 
+                            {DISABLED_REASON[cat.target] && (
+                                <p id={`reset-why-${cat.target}`} className="mb-3 rounded border border-amber-500/30 bg-amber-500/10 px-2 py-1.5 text-xs text-amber-300">
+                                    {DISABLED_REASON[cat.target]}
+                                </p>
+                            )}
                             <div className="border-t border-slate-800 pt-4 flex items-center justify-between">
                                 <span className="text-xs text-slate-500">
                                     총 <span className="text-slate-300 font-semibold">{total.toLocaleString()}</span>건
                                 </span>
                                 <button
                                     onClick={() => openModal(cat.target)}
-                                    disabled={total === 0 && !loading}
+                                    disabled={Boolean(DISABLED_REASON[cat.target]) || (total === 0 && !loading)}
+                                    aria-describedby={DISABLED_REASON[cat.target] ? `reset-why-${cat.target}` : undefined}
+                                    aria-label={`${cat.label} 초기화`}
                                     className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20 text-xs font-medium transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
                                 >
                                     <Trash2 className="w-3 h-3" />

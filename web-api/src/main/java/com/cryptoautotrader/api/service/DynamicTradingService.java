@@ -309,6 +309,10 @@ public class DynamicTradingService {
     @Autowired
     private OptimisticRetry optimisticRetry;
 
+    /** 삭제 보호(2026-12-01) — REAL·미확인 모드·잔여가 있는 세션 삭제 거절. */
+    @Autowired
+    private SessionDeletionGuard sessionDeletionGuard;
+
     /** 신규 진입의 코인 우선순위 — 등록 단계에서는 같은 평가 회차 후보를 사전 순서로 승인한다 (2026-10-14). */
     @Autowired
     private EntryPriorityRounds entryPriorityRounds;
@@ -744,21 +748,16 @@ public class DynamicTradingService {
 
     @Transactional
     public void deleteSession(Long sessionId) {
+        // 삭제 보호(2026-12-01): 행 잠금 뒤 판정 — 확인된 PAPER·종료 상태·잔여 없음만 허용. REAL·미확인 모드는 거절.
+        //    OPEN 포지션을 장부만 CLOSED 로 바꾸던 동작은 제거했다(잔여가 있으면 거절, 거래소 호출 없음).
+        dynamicSessionRepo.lockAndReadStatus(sessionId)
+                .orElseThrow(() -> new IllegalArgumentException("세션을 찾을 수 없습니다: id=" + sessionId));
         DynamicSessionEntity session = getOrThrow(sessionId);
         if ("RUNNING".equals(session.getStatus())) {
             throw new IllegalStateException("실행 중인 세션은 삭제할 수 없습니다. 먼저 정지하세요.");
         }
-
-        // 정지 시 청산이 누락된 orphan OPEN 포지션 정리 (LiveTradingService.deleteSession과 동일 정책)
-        List<PositionEntity> openPositions =
-                positionRepository.findBySessionKindAndSessionIdAndStatus(sessionKind(session), sessionId, "OPEN");
-        for (PositionEntity pos : openPositions) {
-            pos.setStatus("CLOSED");
-            pos.setClosedAt(Instant.now());
-            positionRepository.save(pos);
-            log.warn("[Dynamic] 세션 삭제 시 미청산 포지션 강제 종료: posId={} {} (sessionId={})",
-                    pos.getId(), pos.getCoinPair(), sessionId);
-        }
+        sessionDeletionGuard.requireDeletableSession("DYNAMIC #" + sessionId, session.getTradingMode(), session.getStatus(),
+                sessionKind(session), sessionId);
 
         // soft-delete — 행/링크 보존, 상태만 DELETED (전략로그/주문로그 조회 유지)
         session.setStatus("DELETED");

@@ -331,6 +331,8 @@ export interface SessionIndexEntry {
 
 export interface LiveTradingSession {
   id: number;
+  /** 자금 모드 REAL | PAPER — 서버 엔티티 sessionType. 없으면 미확인(삭제 보호는 REAL 처럼 막는다). */
+  sessionType?: string | null;
   strategyType: string;
   coinPair: string;
   timeframe: string;

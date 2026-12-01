@@ -412,6 +412,8 @@ public class PaperTradingController {
     @DeleteMapping("/history/bulk")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void bulkDeleteSessions(@RequestBody BulkDeleteRequest request) {
-        paperTradingService.bulkDeleteSessions(request.getIds());
+        // 삭제 보호(2026-12-01): 하나라도 막히면 전체 거절. 전역 처리기가 입력 오류·없는 ID 를 400, 보호·상태 거절을 409 로 응답한다
+        //    (ResponseStatusException 은 전역 처리기에서 500 이 되므로 쓰지 않는다).
+        paperTradingService.bulkDeleteSessions(request == null ? null : request.getIds());
     }
 }

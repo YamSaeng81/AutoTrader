@@ -110,13 +110,16 @@ test.describe('LIVE 목록', () => {
     await filterBtn(page, '전체').click();
     await expect(rows(page)).toHaveCount(3);
     const r9205 = rows(page).filter({ hasText: 'LIVE #9205' });
-    await expect(r9205.getByText('자금 모드 미확인')).toBeVisible();
-    await expect(r9205.getByText('REAL 실자금')).toHaveCount(0);
+    await expect(r9205.getByText('자금 모드 미확인', { exact: true })).toBeVisible();
+    await expect(r9205.getByText('REAL 실자금', { exact: true })).toHaveCount(0);
     await expect(r9205.getByText('값 오류')).toBeVisible();                    // availableKrw 'NaN'
     await expect(r9205.getByText(/장부 기준 미확인/)).toBeVisible();          // totalAssetKrw null
     const r9215 = rows(page).filter({ hasText: 'LIVE #9215' });
     await expect(r9215.getByText('상태 불명: HALTED')).toBeVisible();
     await expect(r9215.getByText('상태 불명 — 제어 없음')).toBeVisible();
+    // 자금 모드 미확인 + 정지 → 삭제 비활성(PAPER 로 바꾸지 않음)
+    await expect(r9205.getByRole('button', { name: '삭제' })).toBeDisabled();
+    await expect(r9205.getByText('삭제 불가 — 자금 모드 미확인(실자금일 수 있음)')).toBeVisible();
     await expect(filterBtn(page, '상태 불명')).toContainText('1');
     await expect(filterBtn(page, '종료 이력')).toContainText('1');            // 9205 만, HALTED 는 종료로 세지 않음
     await expect(page.getByText('미확인').first()).toBeVisible();              // 서버 totalPnl null
@@ -261,9 +264,12 @@ test.describe('종료 세션 분리(운용 중 / 시작 전 / 종료 이력)', (
     await expect(page.getByText(/종료 이력 — 정지·비상 정지·삭제됨/)).toBeVisible();
     await shot(page, 'lifecycle-live-ended');
 
-    // REAL 삭제 확인창은 장부만 CLOSED 처리 경고를 보여 준다 → 취소, 쓰기 0
-    page.once('dialog', d => { expect(d.message()).toContain('LIVE #9204'); expect(d.message()).toContain('매도 없이 장부에서만 CLOSED'); d.dismiss(); });
-    await page.getByRole('group', { name: 'LIVE #9204 제어' }).getByRole('button', { name: '삭제' }).click();
+    // 삭제 보호: REAL 삭제 버튼은 비활성 + 이유 표시(서버도 거절). 재시작 등 다른 제어는 그대로.
+    const ctl9204 = page.getByRole('group', { name: 'LIVE #9204 제어' });
+    await expect(ctl9204.getByRole('button', { name: '삭제' })).toBeDisabled();
+    await expect(ctl9204.getByText('삭제 불가 — REAL 실자금 세션은 원장 보존 대상')).toBeVisible();
+    await expect(ctl9204.getByRole('button', { name: '재시작' })).toBeEnabled();
+    await expect(deleted.getByText(/청산·잔고 대조 완료를 뜻하지 않음/)).toBeVisible();
 
     // 과거 상세: 행 링크(삭제됨 포함) → 복귀 시 종료 이력 유지
     await page.getByRole('table').getByRole('link', { name: 'LIVE #9206' }).click();
@@ -288,6 +294,12 @@ test.describe('종료 세션 분리(운용 중 / 시작 전 / 종료 이력)', (
     await filterBtn(page, '종료 이력').click();
     await expect(rows(page)).toHaveCount(2);
     await expect(page.getByText(/서버 목록 응답에서 빠지므로 번호로 엽니다/)).toBeVisible();
+    await expect(page.getByRole('group', { name: 'DYNAMIC #9304 제어' }).getByRole('button', { name: '삭제' })).toBeDisabled();
+    // 확인된 PAPER(시작 전 9308)는 삭제 버튼 사용 가능 — 확인창 취소로 쓰기 0
+    await filterBtn(page, '시작 전').click();
+    page.once('dialog', d => { expect(d.message()).toContain('DYNAMIC #9308'); expect(d.message()).toContain('서버가 거절'); d.dismiss(); });
+    await page.getByRole('group', { name: 'DYNAMIC #9308 제어' }).getByRole('button', { name: '삭제' }).click();
+    await filterBtn(page, '종료 이력').click();
     await shot(page, 'lifecycle-dyn-ended');
     await page.getByLabel('번호로 상세').fill('9304');
     await page.getByRole('button', { name: '열기' }).click();

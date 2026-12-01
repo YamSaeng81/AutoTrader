@@ -823,8 +823,16 @@ public class LiveTradingService {
 
     // -- 세션 삭제 -----------------------------------------------
 
+    /** 삭제 보호(2026-12-01) — 필드 주입: 생성자 인자를 늘리지 않는다(직접 생성하는 시험 보호). */
+    @org.springframework.beans.factory.annotation.Autowired
+    private SessionDeletionGuard sessionDeletionGuard;
+
     /**
-     * 세션 삭제 -- STOPPED 또는 EMERGENCY_STOPPED 상태만 삭제 가능.
+     * 세션 삭제 -- 확인된 PAPER 세션만, 잔여가 없을 때만 (삭제 보호 2026-12-01).
+     *
+     * <p>REAL·자금 모드 미확인 세션은 상태와 무관하게 거절한다(원장 보존). 세션 행을 먼저 잠그고(신규 진입 승인과 같은 잠금)
+     * 그 뒤 읽은 상태로 판정한다. <b>OPEN 포지션을 장부만 CLOSED 로 바꾸던 동작은 제거했다</b> — 잔여가 있으면 거절한다.
+     * 거래소 매도·취소는 하지 않는다.</p>
      *
      * <p>soft-delete: 행을 물리적으로 지우지 않고 status="DELETED"로 표시한다.
      * 주문/포지션/전략로그의 session_id 링크를 보존하므로, 삭제 후에도 이력·주문로그·전략로그에서
@@ -833,21 +841,13 @@ public class LiveTradingService {
      */
     @Transactional
     public void deleteSession(Long sessionId) {
+        sessionRepository.lockAndReadStatus(sessionId)
+                .orElseThrow(() -> new SessionNotFoundException(sessionId));
         LiveTradingSessionEntity session = getSessionOrThrow(sessionId);
         if ("RUNNING".equals(session.getStatus())) {
-            throw new SessionStateException("실행 중인 세션은 삭제할 수 없습니다. 먼저 정지하세요.");
+            throw new SessionStateException("실행 중인 세션은 삭제할 수 없습니다. 먼저 정지하세요. (LIVE #" + sessionId + " 상태 RUNNING)");
         }
-
-        // OPEN 포지션이 남아 있으면 강제 종료 (세션 정지 후 남은 orphan 포지션 정리)
-        List<PositionEntity> openPositions =
-                positionRepository.findBySessionKindAndSessionIdAndStatus("LIVE", sessionId, "OPEN");
-        for (PositionEntity pos : openPositions) {
-            pos.setStatus("CLOSED");
-            pos.setClosedAt(Instant.now());
-            positionRepository.save(pos);
-            log.warn("세션 삭제 시 미청산 포지션 강제 종료: posId={} {} (sessionId={})",
-                    pos.getId(), pos.getCoinPair(), sessionId);
-        }
+        sessionDeletionGuard.requireDeletableSession("LIVE #" + sessionId, session.getSessionType(), session.getStatus(), "LIVE", sessionId);
 
         // soft-delete — 행/링크 보존, 상태만 DELETED (이력·주문로그·전략로그 조회 유지)
         session.setStatus("DELETED");

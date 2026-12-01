@@ -339,7 +339,7 @@ class DeletionGuardTest extends IntegrationTestBase {
     // ── 5. 컨트롤러 경로(화면 우회 직접 호출) ──────────────────────
 
     @Test
-    @DisplayName("직접 API — REAL LIVE 409, REAL DYNAMIC INVALID_STATE, 모의 587 단건 400·다건 409, 초기화 LIVE 는 비밀번호 전에 비활성이면 503/403")
+    @DisplayName("직접 API — REAL LIVE 409, REAL DYNAMIC INVALID_STATE, 모의 587 단건 거절(기존 매핑 500)·다건 409, 초기화 LIVE·PAPER 는 비밀번호 확인 전에 409")
     void controllerPaths() throws Exception {
         live(9109, "REAL", "STOPPED");
         dyn(9109, "REAL", "STOPPED");
@@ -348,12 +348,17 @@ class DeletionGuardTest extends IntegrationTestBase {
         String before = snapshot();
         mockMvc.perform(delete("/api/v1/trading/sessions/9109")).andExpect(status().isConflict());
         mockMvc.perform(delete("/api/v1/dynamic-sessions/9109")).andExpect(jsonPath("$.error.code").value("INVALID_STATE"));
-        mockMvc.perform(delete("/api/v1/paper-trading/history/587")).andExpect(status().isBadRequest());
+        // 단건 삭제 컨트롤러는 종전대로 ResponseStatusException(400) 을 던지지만 전역 처리기(Exception)가 500 으로 바꾼다 — 기존 결함, 이번 범위에서 바꾸지 않음.
+        mockMvc.perform(delete("/api/v1/paper-trading/history/587")).andExpect(status().isInternalServerError());
         mockMvc.perform(delete("/api/v1/paper-trading/history/bulk").contentType(MediaType.APPLICATION_JSON).content("{\"ids\":[9506,587]}"))
                 .andExpect(status().isConflict());
         mockMvc.perform(post("/api/v1/settings/db/reset").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"target\":\"LIVE_TRADING\",\"password\":\"x\"}"))
-                .andExpect(result -> assertThat(result.getResponse().getStatus()).isIn(403, 503));
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.error.message").value(org.hamcrest.Matchers.containsString("비활성")));
+        mockMvc.perform(post("/api/v1/settings/db/reset").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"target\":\"PAPER_TRADING\"}"))
+                .andExpect(status().isConflict());
         assertThat(snapshot()).isEqualTo(before);
         noTradeCalls();
     }

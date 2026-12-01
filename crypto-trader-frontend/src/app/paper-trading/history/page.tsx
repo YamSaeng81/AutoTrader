@@ -8,6 +8,7 @@ import { PaperSession } from '@/lib/types';
 import Link from 'next/link';
 import { Loader2, History, TrendingUp, TrendingDown, ArrowLeft, Plus, Trash2, Download } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { isProtectedPaper } from '@/lib/sessionDetail/model';
 import { isPendingValuation, krwOrDash, pctOrNull, positionStatusLabel, PENDING_VALUATION_LABEL } from '@/lib/paperValuation';
 import { format } from 'date-fns';
 
@@ -25,9 +26,9 @@ export default function PaperTradingHistoryPage() {
     const sessions = (sessionsRes?.data as unknown as PaperSession[]) || [];
     const runningSessions = sessions.filter(s => s.status === 'RUNNING').length;
 
-    // RUNNING 상태가 아닌 세션만 선택 가능
+    // RUNNING 이 아니고 보존 대상(522~587)이 아닌 세션만 선택 가능 — 삭제 보호(2026-12-01). 서버도 같은 규칙으로 거절한다.
     const selectableIds = sessions
-        .filter(s => s.status !== 'RUNNING')
+        .filter(s => s.status !== 'RUNNING' && !isProtectedPaper(s.id))
         .map(s => s.id);
 
     const isAllSelected =
@@ -55,6 +56,7 @@ export default function PaperTradingHistoryPage() {
     }
 
     function handleDelete(id: number) {
+        if (isProtectedPaper(id)) return;
         if (!confirm('이 모의투자 세션을 삭제하시겠습니까?')) return;
         deletePaperSession.mutate(id, {
             onError: (err: unknown) => {
@@ -66,7 +68,7 @@ export default function PaperTradingHistoryPage() {
 
     function handleBulkDelete() {
         if (selectedIds.size === 0) return;
-        if (!confirm(`선택한 ${selectedIds.size}개의 세션을 삭제하시겠습니까?\n(실행 중인 세션은 자동으로 제외됩니다)`)) return;
+        if (!confirm(`선택한 ${selectedIds.size}개의 세션을 삭제하시겠습니까?\n(삭제할 수 없는 세션이 하나라도 섞이면 서버가 요청 전체를 거절합니다)`)) return;
         bulkDeletePaperSessions.mutate([...selectedIds], {
             onSuccess: () => setSelectedIds(new Set()),
             onError: () => alert('일괄 삭제 중 오류가 발생했습니다. 다시 시도해주세요.'),
@@ -205,6 +207,9 @@ export default function PaperTradingHistoryPage() {
                                     const returnPct = pctOrNull(session.totalReturnPct);
                                     const isPositive = (returnPct ?? 0) >= 0;
                                     const isRunning = session.status === 'RUNNING';
+                                    const isProtected = isProtectedPaper(session.id);
+                                    const blockReason = isRunning ? '실행 중인 세션은 삭제할 수 없습니다'
+                                        : isProtected ? '보존 대상(522~587) — 삭제할 수 없습니다' : null;
                                     return (
                                         <tr key={session.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/50 transition-colors text-slate-700 dark:text-slate-300 group">
                                             <td className="px-4 py-4">
@@ -212,13 +217,19 @@ export default function PaperTradingHistoryPage() {
                                                     type="checkbox"
                                                     checked={selectedIds.has(session.id)}
                                                     onChange={() => toggleSelect(session.id)}
-                                                    disabled={isRunning}
-                                                    title={isRunning ? '실행 중인 세션은 삭제할 수 없습니다' : undefined}
+                                                    disabled={blockReason !== null}
+                                                    title={blockReason ?? undefined}
                                                     className="w-4 h-4 rounded border-slate-300 dark:border-slate-600 text-indigo-600 cursor-pointer disabled:cursor-not-allowed disabled:opacity-30"
                                                     aria-label={`세션 #${session.id} 선택`}
                                                 />
                                             </td>
-                                            <td className="px-5 py-4 font-medium text-slate-400 dark:text-slate-500">#{session.id}</td>
+                                            <td className="px-5 py-4 font-medium text-slate-400 dark:text-slate-500">
+                                                #{session.id}
+                                                {isProtected && (
+                                                    <span className="ml-1.5 whitespace-nowrap rounded border border-amber-500/40 px-1 py-px text-[10px] font-medium text-amber-600 dark:text-amber-300"
+                                                        title="보존 대상(522~587) — 삭제할 수 없습니다">보존 대상</span>
+                                                )}
+                                            </td>
                                             <td className="px-5 py-4 font-semibold text-slate-800 dark:text-slate-100">{session.strategyName}</td>
                                             <td className="px-5 py-4">{session.coinPair}</td>
                                             <td className="px-5 py-4">
@@ -279,10 +290,11 @@ export default function PaperTradingHistoryPage() {
                                                 </Link>
                                             </td>
                                             <td className="px-4 py-4">
-                                                {isRunning ? (
+                                                {blockReason ? (
                                                     <button
                                                         disabled
-                                                        title="실행 중인 세션은 삭제할 수 없습니다"
+                                                        aria-label={`세션 #${session.id} 삭제 불가`}
+                                                        title={blockReason}
                                                         className="p-1.5 rounded-lg text-slate-300 dark:text-slate-600 cursor-not-allowed"
                                                     >
                                                         <Trash2 className="w-4 h-4" />

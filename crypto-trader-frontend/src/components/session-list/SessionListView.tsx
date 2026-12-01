@@ -12,6 +12,7 @@
  *  - 단계 분리: 운용 중 / 시작 전 / 종료 이력(정지·비상정지·삭제됨). 기본은 운용 중이라 종료된 시험 세션이 기본 목록에 섞이지 않는다.
  *    종료 이력은 숨기거나 지우지 않는다 — 탭에서 그대로 보고, 각 행·번호 입력으로 과거 상세를 연다(조회만).
  *  - 상태 불명은 종료 이력으로 접지 않는다. 기본 탭에서도 개수 경고를 띄운다.
+ *  - 삭제 보호: REAL·자금 모드 미확인 세션의 삭제 버튼은 비활성+이유 표시(서버도 거절). 탭 분리는 읽기 필터이며 상태를 바꾸지 않는다.
  */
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
@@ -19,7 +20,7 @@ import { useRouter } from 'next/navigation';
 import { num, str, coinLabel, fmtPctValue } from '@/lib/sessionDetail/format';
 import type { Detail } from '@/lib/sessionDetail/query';
 import {
-  sessionStatusView, fundModeView, scanStateView, parseWatchlist, statusGroup, lifecycleOf, type Lifecycle,
+  sessionStatusView, fundModeView, scanStateView, parseWatchlist, statusGroup, lifecycleOf, sessionDeleteBlock, type Lifecycle,
 } from '@/lib/sessionDetail/model';
 import { Badge, Val, Time, Unknown, QueryState, DataTable, RefreshState, ControlButton, type Col } from '@/components/session-detail/ui';
 
@@ -295,11 +296,24 @@ function RowControls({ kind, r, controls }: { kind: ListKind; r: Row; controls: 
         <ControlButton danger label="비상정지" pendingLabel="처리 중…" pending={pending} onConfirm={() => controls.onEmergency!(id)}
           confirmText={`${target} 비상 정지 — 보유 포지션을 시장가로 청산합니다.\n계속할까요?`} />
       )}
-      {(g === 'created' || g === 'stopped') && controls.onDelete && (
-        <ControlButton danger label="삭제" pendingLabel="처리 중…" pending={pending} onConfirm={() => controls.onDelete!(id)}
-          confirmText={`${target} 세션을 삭제(기록 보존) 처리합니다. 종료 이력에 '삭제됨'으로 남고 전략/주문 로그는 보존됩니다.${mode.mode === 'PAPER' ? '' : '\n\n주의: 남은 OPEN 포지션은 매도 없이 장부에서만 CLOSED 로 바뀝니다(거래소 보유는 그대로). 보유·진행 중 주문·정리 대기가 없을 때만 삭제하세요.'}\n계속할까요?`} />
-      )}
-      {g === 'deleted' && <span className="text-xs text-slate-500">삭제됨(기록 보존) — 제어 없음</span>}
+      {(g === 'created' || g === 'stopped') && controls.onDelete && (() => {
+        const block = sessionDeleteBlock(kind === 'LIVE' ? r.sessionType : r.tradingMode, r.status);
+        if (block) {
+          const why = `del-why-${kind}-${id}`;
+          return (
+            <span className="flex flex-wrap items-center gap-1.5">
+              <button type="button" disabled aria-describedby={why} title={block}
+                className="cursor-not-allowed rounded border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-400 opacity-60 dark:border-slate-700 dark:text-slate-500">삭제</button>
+              <span id={why} className="text-xs text-slate-500">{block}</span>
+            </span>
+          );
+        }
+        return (
+          <ControlButton danger label="삭제" pendingLabel="처리 중…" pending={pending} onConfirm={() => controls.onDelete!(id)}
+            confirmText={`${target} 세션을 삭제(기록 보존) 처리합니다. 종료 이력에 '삭제됨'으로 남고 주문·전략 로그는 보존됩니다.\n남은 포지션·진행 중 주문·정산·정리 대기가 있으면 서버가 거절합니다(삭제는 청산하지 않습니다).\n계속할까요?`} />
+        );
+      })()}
+      {g === 'deleted' && <span className="text-xs text-slate-500">삭제됨(기록 보존) — 제어 없음. 청산·잔고 대조 완료를 뜻하지 않음</span>}
       {g === 'unknown' && <span className="text-xs text-slate-500">상태 불명 — 제어 없음</span>}
     </div>
   );

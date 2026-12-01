@@ -166,13 +166,17 @@ class AlignedV148FixesTest extends AbstractSma20SameInputFixture {
     }
 
     @Test
-    @DisplayName("W3 — 일괄 삭제는 청산 대기 세션을 건너뛰고, 다 정산된 정지 세션만 지운다")
+    @DisplayName("W3(삭제 보호 2026-12-01 갱신) — 일괄 삭제에 청산 대기 세션이 섞이면 전체 거절(한 건도 안 지움), 정산 완료 세션만이면 삭제")
     void w3BulkDeleteSkipsPending() {
         VirtualBalanceEntity pending = paper(BTC);
         PaperPositionEntity pp = stopIntoPending(pending);
         VirtualBalanceEntity done = paper(ETH);
         paperTradingService.stop(done.getId());   // 포지션 없음 — 정산 완료 상태
-        paperTradingService.bulkDeleteSessions(List.of(pending.getId(), done.getId()));
+        // 종전: 청산 대기 세션은 건너뛰고 done 만 지웠다. 이제 요청 전체를 거절한다.
+        assertThatThrownBy(() -> paperTradingService.bulkDeleteSessions(List.of(pending.getId(), done.getId())))
+                .isInstanceOf(IllegalStateException.class).hasMessageContaining("청산 대기");
+        assertThat(balanceRepo.existsById(done.getId())).as("섞인 요청은 한 건도 지우지 않음").isTrue();
+        paperTradingService.bulkDeleteSessions(List.of(done.getId()));
         System.out.println("[W3 보완] 대기 세션=" + balanceRepo.existsById(pending.getId()) + " 포지션=" + paperPositionRepo.existsById(pp.getId())
                 + " 완료 세션=" + balanceRepo.existsById(done.getId()));
         assertThat(balanceRepo.existsById(pending.getId())).isTrue();
