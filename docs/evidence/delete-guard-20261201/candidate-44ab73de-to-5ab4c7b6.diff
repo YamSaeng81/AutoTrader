@@ -1,0 +1,1655 @@
+diff --git a/crypto-trader-frontend/e2e/session-deleteguard.spec.ts b/crypto-trader-frontend/e2e/session-deleteguard.spec.ts
+new file mode 100644
+index 000000000..d24dd035e
+--- /dev/null
++++ b/crypto-trader-frontend/e2e/session-deleteguard.spec.ts
+@@ -0,0 +1,65 @@
++import { test, expect, type Page, type Request } from '@playwright/test';
++import fs from 'node:fs';
++import path from 'node:path';
++
++/**
++ * 삭제 보호(2026-12-01) — 모의 이력·DB 초기화 화면의 비활성 표시(Next dev + Chromium + MSW 합성).
++ * 시나리오: src/mocks/deleteGuardScenarios.ts (localStorage 'e2e:delete-guard'='on'). 값은 시험 대역이다.
++ * 모든 시험에서 확인: /api/proxy 요청은 GET 만 · 전부 MSW 응답 · localhost:3100 밖 요청 0건.
++ */
++const OUT = process.env.SESSION_DETAIL_OUT ?? path.join(__dirname, '..', 'test-results', 'session-deleteguard');
++fs.mkdirSync(OUT, { recursive: true });
++const LOG = path.join(OUT, 'requests.jsonl');
++type Seen = { method: string; url: string; sw: boolean | null; status: number | null };
++
++async function open(page: Page, url: string) {
++  const seen: Seen[] = [];
++  const pending = new Map<Request, Seen>();
++  page.on('request', r => { const s = { method: r.method(), url: r.url(), sw: null, status: null }; seen.push(s); pending.set(r, s); });
++  page.on('response', res => { const s = pending.get(res.request()); if (s) { s.sw = res.fromServiceWorker(); s.status = res.status(); } });
++  await page.addInitScript(() => { localStorage.setItem('theme', 'dark'); localStorage.setItem('e2e:delete-guard', 'on'); });
++  await page.setViewportSize({ width: 1280, height: 900 });
++  await page.goto(url);
++  return {
++    async verify(label: string) {
++      await page.waitForTimeout(300);
++      const proxy = seen.filter(s => new URL(s.url).pathname.startsWith('/api/proxy'));
++      const external = seen.filter(s => { const u = new URL(s.url); return u.hostname !== 'localhost' || u.port !== '3100'; });
++      fs.appendFileSync(LOG, JSON.stringify({ label, proxy: proxy.map(p => `${p.method} ${new URL(p.url).pathname} sw=${p.sw} ${p.status}`), external: external.map(e => e.url) }) + '\n');
++      expect(external, '외부 요청 0건').toEqual([]);
++      expect(proxy.filter(p => p.method !== 'GET'), '쓰기 요청 0건').toEqual([]);
++      const answered = proxy.filter(p => p.status !== null);
++      expect(answered.length).toBeGreaterThan(0);
++      expect(answered.filter(p => p.sw !== true), '모든 조회는 MSW 응답').toEqual([]);
++    },
++  };
++}
++
++test('모의 이력 — 보존 대상 522·587 선택·삭제 비활성, 경계 521·588 은 사용 가능, 전체 선택에서 제외', async ({ page }) => {
++  const s = await open(page, '/paper-trading/history');
++  for (const id of [522, 587]) {
++    await expect(page.getByLabel(`세션 #${id} 선택`)).toBeDisabled();
++    await expect(page.getByRole('button', { name: `세션 #${id} 삭제 불가` })).toBeDisabled();
++    await expect(page.getByRole('button', { name: `세션 #${id} 삭제 불가` })).toHaveAttribute('title', /보존 대상\(522~587\)/);
++  }
++  await expect(page.getByText('보존 대상', { exact: true })).toHaveCount(2);   // 522·587 행에 보이는 표시
++  await expect(page.getByLabel('세션 #9601 선택')).toBeDisabled();             // 실행 중
++  for (const id of [521, 588]) await expect(page.getByLabel(`세션 #${id} 선택`)).toBeEnabled();
++  // 전체 선택은 보호·실행 중을 빼고 2개만
++  await page.locator('thead input[type="checkbox"]').check();
++  await expect(page.getByRole('button', { name: '선택 삭제 (2)' })).toBeVisible();
++  await expect(page.getByLabel('세션 #522 선택')).not.toBeChecked();
++  await page.screenshot({ path: path.join(OUT, 'deleteguard-paper-history.png'), fullPage: true });
++  await s.verify('deleteguard-paper-history');
++});
++
++test('DB 초기화 — 실전·모의는 건수가 있어도 비활성+이유, 백테스트는 그대로', async ({ page }) => {
++  const s = await open(page, '/settings/db-reset');
++  await expect(page.getByRole('button', { name: '실전매매 초기화' })).toBeDisabled();
++  await expect(page.getByRole('button', { name: '모의투자 초기화' })).toBeDisabled();
++  await expect(page.getByText(/실전 세션·주문·포지션은 원장 보존 대상/)).toBeVisible();
++  await expect(page.getByText(/보존 대상 모의 기록\(522~587 등\)을 일괄 삭제하지 않습니다/)).toBeVisible();
++  await expect(page.getByRole('button', { name: '백테스트 초기화' })).toBeEnabled();
++  await page.screenshot({ path: path.join(OUT, 'deleteguard-db-reset.png'), fullPage: true });
++  await s.verify('deleteguard-db-reset');
++});
+diff --git a/crypto-trader-frontend/e2e/session-list.spec.ts b/crypto-trader-frontend/e2e/session-list.spec.ts
+index a87f2fec4..683d810e2 100644
+--- a/crypto-trader-frontend/e2e/session-list.spec.ts
++++ b/crypto-trader-frontend/e2e/session-list.spec.ts
+@@ -12,7 +12,7 @@ fs.mkdirSync(OUT, { recursive: true });
+ const LOG = path.join(OUT, 'requests.jsonl');
+ 
+ type Seen = { method: string; url: string; sw: boolean | null; status: number | null };
+-type Scenario = 'normal' | 'empty' | 'missing' | 'error' | 'stale';
++type Scenario = 'normal' | 'empty' | 'missing' | 'error' | 'stale' | 'lifecycle';
+ 
+ async function open(page: Page, url: string, scenario: Scenario, theme: 'dark' | 'light' = 'dark') {
+   const seen: Seen[] = [];
+@@ -44,8 +44,8 @@ test.describe('LIVE 목록', () => {
+   test('정상 — 기본 운영 중, 필터·검색·정렬, 상세 갔다 와도 상태 유지, 쓰기 0', async ({ page }) => {
+     await page.setViewportSize({ width: 1280, height: 900 });
+     const s = await open(page, '/trading', 'normal');
+-    await expect(rows(page)).toHaveCount(2);                                    // 기본: 운영 중(9202·9203)
+-    await expect(filterBtn(page, '운영 중')).toHaveAttribute('aria-pressed', 'true');
++    await expect(rows(page)).toHaveCount(2);                                    // 기본: 운용 중(9202·9203)
++    await expect(filterBtn(page, '운용 중')).toHaveAttribute('aria-pressed', 'true');
+     await expect(page.getByText('2 / 5')).toBeVisible();                        // 서버 요약
+     await expect(page.locator('[title="원값: -61.196"]').first()).toBeVisible();
+     await expect(page.getByText(/전역 WS 끊김/)).toBeVisible();
+@@ -110,15 +110,18 @@ test.describe('LIVE 목록', () => {
+     await filterBtn(page, '전체').click();
+     await expect(rows(page)).toHaveCount(3);
+     const r9205 = rows(page).filter({ hasText: 'LIVE #9205' });
+-    await expect(r9205.getByText('자금 모드 미확인')).toBeVisible();
+-    await expect(r9205.getByText('REAL 실자금')).toHaveCount(0);
++    await expect(r9205.getByText('자금 모드 미확인', { exact: true })).toBeVisible();
++    await expect(r9205.getByText('REAL 실자금', { exact: true })).toHaveCount(0);
+     await expect(r9205.getByText('값 오류')).toBeVisible();                    // availableKrw 'NaN'
+     await expect(r9205.getByText(/장부 기준 미확인/)).toBeVisible();          // totalAssetKrw null
+     const r9215 = rows(page).filter({ hasText: 'LIVE #9215' });
+     await expect(r9215.getByText('상태 불명: HALTED')).toBeVisible();
+     await expect(r9215.getByText('상태 불명 — 제어 없음')).toBeVisible();
++    // 자금 모드 미확인 + 정지 → 삭제 비활성(PAPER 로 바꾸지 않음)
++    await expect(r9205.getByRole('button', { name: '삭제' })).toBeDisabled();
++    await expect(r9205.getByText('삭제 불가 — 자금 모드 미확인(실자금일 수 있음)')).toBeVisible();
+     await expect(filterBtn(page, '상태 불명')).toContainText('1');
+-    await expect(filterBtn(page, '정지')).toContainText('1');                 // 9205 만, HALTED 는 정지로 세지 않음
++    await expect(filterBtn(page, '종료 이력')).toContainText('1');            // 9205 만, HALTED 는 종료로 세지 않음
+     await expect(page.getByText('미확인').first()).toBeVisible();              // 서버 totalPnl null
+     await shot(page, 'list-live-missing-unknown');
+     await s.verify('list-live-missing');
+@@ -148,12 +151,14 @@ test.describe('LIVE 목록', () => {
+ });
+ 
+ test.describe('DYNAMIC 목록', () => {
+-  test('정상 — 기본 운영·대기, 단계·모드 배지, 검색, 상세 복귀 유지, 쓰기 0', async ({ page }) => {
++  test('정상 — 기본 운용 중, 시작 전 탭, 단계·모드 배지, 검색, 상세 복귀 유지, 쓰기 0', async ({ page }) => {
+     await page.setViewportSize({ width: 1280, height: 900 });
+     const s = await open(page, '/trading/dynamic', 'normal');
+-    await expect(rows(page)).toHaveCount(3);                                    // 9301·9302·9308
++    await expect(rows(page)).toHaveCount(2);                                    // 기본 운용 중: 9301·9302
+     await expect(rows(page).filter({ hasText: 'DYNAMIC #9302' }).getByText('보유 감시 단계')).toBeVisible();
+     await expect(rows(page).filter({ hasText: 'DYNAMIC #9302' }).getByText(/현재 필드 SOL/)).toBeVisible();
++    await filterBtn(page, '시작 전').click();
++    await expect(rows(page)).toHaveCount(1);
+     await expect(rows(page).filter({ hasText: 'DYNAMIC #9308' }).getByText('PAPER 모의')).toBeVisible();
+     await expect(rows(page).filter({ hasText: 'DYNAMIC #9308' }).getByText('목록 미수신')).toBeVisible();
+     await shot(page, 'list-dyn-normal-desktop-dark');
+@@ -179,7 +184,7 @@ test.describe('DYNAMIC 목록', () => {
+     await page.setViewportSize({ width: 390, height: 844 });
+     const s = await open(page, '/trading/dynamic', 'normal', 'light');
+     await expect(page.getByRole('list', { name: 'DYNAMIC 세션' })).toBeVisible();
+-    await expect(page.getByRole('list', { name: 'DYNAMIC 세션' }).getByRole('listitem')).toHaveCount(3);
++    await expect(page.getByRole('list', { name: 'DYNAMIC 세션' }).getByRole('listitem')).toHaveCount(2);
+     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+     await shot(page, 'list-dyn-normal-mobile-light');
+     await page.setViewportSize({ width: 1280, height: 900 });
+@@ -223,10 +228,98 @@ test.describe('DYNAMIC 목록', () => {
+ 
+   test('오래된 자료', async ({ page }) => {
+     const s = await open(page, '/trading/dynamic', 'stale');
+-    await expect(rows(page)).toHaveCount(3);
++    await expect(rows(page)).toHaveCount(2);
+     await expect(page.getByText(/DYNAMIC 세션 목록: 오래된 자료/)).toBeVisible({ timeout: 20_000 });
+-    await expect(rows(page)).toHaveCount(3);
++    await expect(rows(page)).toHaveCount(2);
+     await shot(page, 'list-dyn-stale');
+     await s.verify('list-dyn-stale');
+   });
+ });
++
++test.describe('종료 세션 분리(운용 중 / 시작 전 / 종료 이력)', () => {
++  test('LIVE — 기본은 운용 중만, 종료 이력에 정지·비상정지·삭제됨, 불명은 따로 경고, 과거 상세 유지, 쓰기 0', async ({ page }) => {
++    await page.setViewportSize({ width: 1280, height: 900 });
++    const s = await open(page, '/trading', 'lifecycle');
++    await expect(rows(page)).toHaveCount(1);
++    await expect(rows(page).first()).toContainText('LIVE #9202');
++    await expect(filterBtn(page, '운용 중')).toHaveAttribute('aria-pressed', 'true');
++    await expect(filterBtn(page, '시작 전')).toContainText('1');
++    await expect(filterBtn(page, '종료 이력')).toContainText('3');
++    await expect(filterBtn(page, '상태 불명')).toContainText('1');
++    await expect(filterBtn(page, '전체')).toContainText('6');
++    await expect(page.getByRole('status').filter({ hasText: '상태 불명 1개' })).toBeVisible();
++    await shot(page, 'lifecycle-live-default');
++
++    await filterBtn(page, '시작 전').click();
++    await expect(rows(page)).toHaveCount(1);
++    await expect(rows(page).first()).toContainText('LIVE #9201');
++
++    await filterBtn(page, '종료 이력').click();
++    await expect(rows(page)).toHaveCount(3);
++    const deleted = rows(page).filter({ hasText: 'LIVE #9206' });
++    await expect(deleted.getByText('삭제됨(기록 보존)').first()).toBeVisible();
++    await expect(deleted.getByText('삭제됨(기록 보존) — 제어 없음')).toBeVisible();
++    await expect(deleted.getByRole('button')).toHaveCount(0);
++    await expect(rows(page).filter({ hasText: 'LIVE #9215' })).toHaveCount(0);  // 불명은 종료 이력에 넣지 않음
++    await expect(page.getByText(/종료 이력 — 정지·비상 정지·삭제됨/)).toBeVisible();
++    await shot(page, 'lifecycle-live-ended');
++
++    // 삭제 보호: REAL 삭제 버튼은 비활성 + 이유 표시(서버도 거절). 재시작 등 다른 제어는 그대로.
++    const ctl9204 = page.getByRole('group', { name: 'LIVE #9204 제어' });
++    await expect(ctl9204.getByRole('button', { name: '삭제' })).toBeDisabled();
++    await expect(ctl9204.getByText('삭제 불가 — REAL 실자금 세션은 원장 보존 대상')).toBeVisible();
++    await expect(ctl9204.getByRole('button', { name: '재시작' })).toBeEnabled();
++    await expect(deleted.getByText(/청산·잔고 대조 완료를 뜻하지 않음/)).toBeVisible();
++
++    // 과거 상세: 행 링크(삭제됨 포함) → 복귀 시 종료 이력 유지
++    await page.getByRole('table').getByRole('link', { name: 'LIVE #9206' }).click();
++    await expect(page.getByRole('heading', { name: 'LIVE #9206' })).toBeVisible();
++    await page.goBack();
++    await expect(filterBtn(page, '종료 이력')).toHaveAttribute('aria-pressed', 'true');
++    // 번호로 상세 열기(잘못된 값은 버튼 비활성)
++    const box = page.getByLabel('번호로 상세');
++    await box.fill('abc');
++    await expect(page.getByRole('button', { name: '열기' })).toBeDisabled();
++    await box.fill('#9204');
++    await page.getByRole('button', { name: '열기' }).click();
++    await expect(page.getByRole('heading', { name: 'LIVE #9204' })).toBeVisible();
++    await s.verify('lifecycle-live');
++  });
++
++  test('DYNAMIC — 기본 운용 중, 종료 이력 2건, 번호로 과거 상세(서버 목록에서 빠진 삭제 세션용)', async ({ page }) => {
++    await page.setViewportSize({ width: 1280, height: 900 });
++    const s = await open(page, '/trading/dynamic', 'lifecycle');
++    await expect(rows(page)).toHaveCount(1);
++    await expect(page.getByRole('status').filter({ hasText: '상태 불명' })).toHaveCount(0);
++    await filterBtn(page, '종료 이력').click();
++    await expect(rows(page)).toHaveCount(2);
++    await expect(page.getByText(/서버 목록 응답에서 빠지므로 번호로 엽니다/)).toBeVisible();
++    await expect(page.getByRole('group', { name: 'DYNAMIC #9304 제어' }).getByRole('button', { name: '삭제' })).toBeDisabled();
++    // 확인된 PAPER(시작 전 9308)는 삭제 버튼 사용 가능 — 확인창 취소로 쓰기 0
++    await filterBtn(page, '시작 전').click();
++    page.once('dialog', d => { expect(d.message()).toContain('DYNAMIC #9308'); expect(d.message()).toContain('서버가 거절'); d.dismiss(); });
++    await page.getByRole('group', { name: 'DYNAMIC #9308 제어' }).getByRole('button', { name: '삭제' }).click();
++    await filterBtn(page, '종료 이력').click();
++    await shot(page, 'lifecycle-dyn-ended');
++    await page.getByLabel('번호로 상세').fill('9304');
++    await page.getByRole('button', { name: '열기' }).click();
++    await expect(page.getByRole('heading', { name: 'DYNAMIC #9304' })).toBeVisible();
++    await s.verify('lifecycle-dyn');
++  });
++
++  test('이전 저장 필터 이전 — active→운용 중, stopped→종료 이력', async ({ page }) => {
++    await page.addInitScript(() => {
++      if (sessionStorage.getItem('e2e:seeded')) return;
++      sessionStorage.setItem('e2e:seeded', '1');
++      sessionStorage.setItem('session-list:DYNAMIC', JSON.stringify({ filter: 'active', q: '', sort: 'id-desc' }));
++      sessionStorage.setItem('session-list:LIVE', JSON.stringify({ filter: 'stopped', q: '', sort: 'id-desc' }));
++    });
++    const s = await open(page, '/trading/dynamic', 'lifecycle');
++    await expect(filterBtn(page, '운용 중')).toHaveAttribute('aria-pressed', 'true');
++    await expect(rows(page)).toHaveCount(1);
++    await page.goto('/trading');
++    await expect(filterBtn(page, '종료 이력')).toHaveAttribute('aria-pressed', 'true');
++    await expect(rows(page)).toHaveCount(3);
++    await s.verify('lifecycle-legacy-filter');
++  });
++});
+diff --git a/crypto-trader-frontend/playwright.session-detail.config.ts b/crypto-trader-frontend/playwright.session-detail.config.ts
+index 95c5e779e..2fde414f0 100644
+--- a/crypto-trader-frontend/playwright.session-detail.config.ts
++++ b/crypto-trader-frontend/playwright.session-detail.config.ts
+@@ -13,7 +13,7 @@ const PORT = 3100;
+ 
+ export default defineConfig({
+   testDir: './e2e',
+-  testMatch: /session-(detail|list|readapi)\.spec\.ts$/,
++  testMatch: /session-(detail|list|readapi|deleteguard)\.spec\.ts$/,
+   globalSetup: './e2e/global-setup.ts',
+   retries: 0,
+   workers: 1,
+diff --git a/crypto-trader-frontend/src/app/paper-trading/history/page.tsx b/crypto-trader-frontend/src/app/paper-trading/history/page.tsx
+index 482e7e1ae..70ae25bea 100644
+--- a/crypto-trader-frontend/src/app/paper-trading/history/page.tsx
++++ b/crypto-trader-frontend/src/app/paper-trading/history/page.tsx
+@@ -8,6 +8,7 @@ import { PaperSession } from '@/lib/types';
+ import Link from 'next/link';
+ import { Loader2, History, TrendingUp, TrendingDown, ArrowLeft, Plus, Trash2, Download } from 'lucide-react';
+ import { cn } from '@/lib/utils';
++import { isProtectedPaper } from '@/lib/sessionDetail/model';
+ import { isPendingValuation, krwOrDash, pctOrNull, positionStatusLabel, PENDING_VALUATION_LABEL } from '@/lib/paperValuation';
+ import { format } from 'date-fns';
+ 
+@@ -25,9 +26,9 @@ export default function PaperTradingHistoryPage() {
+     const sessions = (sessionsRes?.data as unknown as PaperSession[]) || [];
+     const runningSessions = sessions.filter(s => s.status === 'RUNNING').length;
+ 
+-    // RUNNING 상태가 아닌 세션만 선택 가능
++    // RUNNING 이 아니고 보존 대상(522~587)이 아닌 세션만 선택 가능 — 삭제 보호(2026-12-01). 서버도 같은 규칙으로 거절한다.
+     const selectableIds = sessions
+-        .filter(s => s.status !== 'RUNNING')
++        .filter(s => s.status !== 'RUNNING' && !isProtectedPaper(s.id))
+         .map(s => s.id);
+ 
+     const isAllSelected =
+@@ -55,6 +56,7 @@ export default function PaperTradingHistoryPage() {
+     }
+ 
+     function handleDelete(id: number) {
++        if (isProtectedPaper(id)) return;
+         if (!confirm('이 모의투자 세션을 삭제하시겠습니까?')) return;
+         deletePaperSession.mutate(id, {
+             onError: (err: unknown) => {
+@@ -66,7 +68,7 @@ export default function PaperTradingHistoryPage() {
+ 
+     function handleBulkDelete() {
+         if (selectedIds.size === 0) return;
+-        if (!confirm(`선택한 ${selectedIds.size}개의 세션을 삭제하시겠습니까?\n(실행 중인 세션은 자동으로 제외됩니다)`)) return;
++        if (!confirm(`선택한 ${selectedIds.size}개의 세션을 삭제하시겠습니까?\n(삭제할 수 없는 세션이 하나라도 섞이면 서버가 요청 전체를 거절합니다)`)) return;
+         bulkDeletePaperSessions.mutate([...selectedIds], {
+             onSuccess: () => setSelectedIds(new Set()),
+             onError: () => alert('일괄 삭제 중 오류가 발생했습니다. 다시 시도해주세요.'),
+@@ -205,6 +207,9 @@ export default function PaperTradingHistoryPage() {
+                                     const returnPct = pctOrNull(session.totalReturnPct);
+                                     const isPositive = (returnPct ?? 0) >= 0;
+                                     const isRunning = session.status === 'RUNNING';
++                                    const isProtected = isProtectedPaper(session.id);
++                                    const blockReason = isRunning ? '실행 중인 세션은 삭제할 수 없습니다'
++                                        : isProtected ? '보존 대상(522~587) — 삭제할 수 없습니다' : null;
+                                     return (
+                                         <tr key={session.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/50 transition-colors text-slate-700 dark:text-slate-300 group">
+                                             <td className="px-4 py-4">
+@@ -212,13 +217,19 @@ export default function PaperTradingHistoryPage() {
+                                                     type="checkbox"
+                                                     checked={selectedIds.has(session.id)}
+                                                     onChange={() => toggleSelect(session.id)}
+-                                                    disabled={isRunning}
+-                                                    title={isRunning ? '실행 중인 세션은 삭제할 수 없습니다' : undefined}
++                                                    disabled={blockReason !== null}
++                                                    title={blockReason ?? undefined}
+                                                     className="w-4 h-4 rounded border-slate-300 dark:border-slate-600 text-indigo-600 cursor-pointer disabled:cursor-not-allowed disabled:opacity-30"
+                                                     aria-label={`세션 #${session.id} 선택`}
+                                                 />
+                                             </td>
+-                                            <td className="px-5 py-4 font-medium text-slate-400 dark:text-slate-500">#{session.id}</td>
++                                            <td className="px-5 py-4 font-medium text-slate-400 dark:text-slate-500">
++                                                #{session.id}
++                                                {isProtected && (
++                                                    <span className="ml-1.5 whitespace-nowrap rounded border border-amber-500/40 px-1 py-px text-[10px] font-medium text-amber-600 dark:text-amber-300"
++                                                        title="보존 대상(522~587) — 삭제할 수 없습니다">보존 대상</span>
++                                                )}
++                                            </td>
+                                             <td className="px-5 py-4 font-semibold text-slate-800 dark:text-slate-100">{session.strategyName}</td>
+                                             <td className="px-5 py-4">{session.coinPair}</td>
+                                             <td className="px-5 py-4">
+@@ -279,10 +290,11 @@ export default function PaperTradingHistoryPage() {
+                                                 </Link>
+                                             </td>
+                                             <td className="px-4 py-4">
+-                                                {isRunning ? (
++                                                {blockReason ? (
+                                                     <button
+                                                         disabled
+-                                                        title="실행 중인 세션은 삭제할 수 없습니다"
++                                                        aria-label={`세션 #${session.id} 삭제 불가`}
++                                                        title={blockReason}
+                                                         className="p-1.5 rounded-lg text-slate-300 dark:text-slate-600 cursor-not-allowed"
+                                                     >
+                                                         <Trash2 className="w-4 h-4" />
+diff --git a/crypto-trader-frontend/src/app/settings/db-reset/page.tsx b/crypto-trader-frontend/src/app/settings/db-reset/page.tsx
+index a16dbf32d..ab411e5a8 100644
+--- a/crypto-trader-frontend/src/app/settings/db-reset/page.tsx
++++ b/crypto-trader-frontend/src/app/settings/db-reset/page.tsx
+@@ -9,6 +9,12 @@ import {
+ 
+ type Target = 'BACKTEST' | 'PAPER_TRADING' | 'LIVE_TRADING';
+ 
++/** 삭제 보호(2026-12-01) — 서버가 비밀번호 확인 전에 거절하는 범주. 화면은 이유와 함께 비활성으로 둔다. */
++const DISABLED_REASON: Partial<Record<Target, string>> = {
++    PAPER_TRADING: '비활성 — 보존 대상 모의 기록(522~587 등)을 일괄 삭제하지 않습니다. 개별 정리는 모의 이력 삭제(보호 적용)를 씁니다.',
++    LIVE_TRADING: '비활성 — 실전 세션·주문·포지션은 원장 보존 대상입니다(운용 중 세션·누적 한도 입력 포함).',
++};
++
+ const CATEGORIES: { target: Target; label: string; color: string; borderColor: string; tables: string[] }[] = [
+     {
+         target: 'BACKTEST',
+@@ -68,6 +74,7 @@ export default function DbResetPage() {
+     useEffect(() => { fetchStats(); }, [fetchStats]);
+ 
+     const openModal = (target: Target) => {
++        if (DISABLED_REASON[target]) return;
+         setModalTarget(target);
+         setPassword('');
+         setPwError('');
+@@ -208,13 +215,20 @@ export default function DbResetPage() {
+                                 )}
+                             </div>
+ 
++                            {DISABLED_REASON[cat.target] && (
++                                <p id={`reset-why-${cat.target}`} className="mb-3 rounded border border-amber-500/30 bg-amber-500/10 px-2 py-1.5 text-xs text-amber-300">
++                                    {DISABLED_REASON[cat.target]}
++                                </p>
++                            )}
+                             <div className="border-t border-slate-800 pt-4 flex items-center justify-between">
+                                 <span className="text-xs text-slate-500">
+                                     총 <span className="text-slate-300 font-semibold">{total.toLocaleString()}</span>건
+                                 </span>
+                                 <button
+                                     onClick={() => openModal(cat.target)}
+-                                    disabled={total === 0 && !loading}
++                                    disabled={Boolean(DISABLED_REASON[cat.target]) || (total === 0 && !loading)}
++                                    aria-describedby={DISABLED_REASON[cat.target] ? `reset-why-${cat.target}` : undefined}
++                                    aria-label={`${cat.label} 초기화`}
+                                     className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20 text-xs font-medium transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+                                 >
+                                     <Trash2 className="w-3 h-3" />
+diff --git a/crypto-trader-frontend/src/app/trading/dynamic/page.tsx b/crypto-trader-frontend/src/app/trading/dynamic/page.tsx
+index 11a93f3e2..f62fdcd92 100644
+--- a/crypto-trader-frontend/src/app/trading/dynamic/page.tsx
++++ b/crypto-trader-frontend/src/app/trading/dynamic/page.tsx
+@@ -156,7 +156,7 @@ export default function DynamicTradingPage() {
+           note="tradingMode 가 없거나 알 수 없는 세션 수 — REAL 로 간주하지 않음." />
+       </MetricRow>
+ 
+-      <SessionListView kind="DYNAMIC" list={sessions} now={now} defaultFilter="active"
++      <SessionListView kind="DYNAMIC" list={sessions} now={now} defaultFilter="running"
+         onCreateFirst={openCreate}
+         controls={{
+           onStart: id => startSession.mutate(id, after),
+diff --git a/crypto-trader-frontend/src/app/trading/history/page.tsx b/crypto-trader-frontend/src/app/trading/history/page.tsx
+index 5bd2633ed..932efcac1 100644
+--- a/crypto-trader-frontend/src/app/trading/history/page.tsx
++++ b/crypto-trader-frontend/src/app/trading/history/page.tsx
+@@ -6,6 +6,7 @@ import { ArrowLeft, History, TrendingUp, TrendingDown, Plus, Trash2, Loader2, Al
+ import { format } from 'date-fns';
+ import { useTradingSessions, useDeleteTradingSession } from '@/hooks';
+ import type { LiveTradingSession } from '@/lib/types';
++import { sessionDeleteBlock } from '@/lib/sessionDetail/model';
+ import { csvExportApi } from '@/lib/api';
+ 
+ const sessionStatusLabel: Record<string, string> = {
+@@ -69,7 +70,8 @@ export default function TradingHistoryPage() {
+   const totalPnl = sessions.reduce((sum, s) => sum + (s.totalAssetKrw - s.initialCapital), 0);
+ 
+   const handleDelete = (session: LiveTradingSession) => {
+-    if (!confirm(`세션 #${session.id} (${session.strategyType} · ${session.coinPair})을 삭제하시겠습니까?`)) return;
++    if (sessionDeleteBlock(session.sessionType, session.status)) return; // 삭제 보호 — 버튼이 비활성이어야 하지만 한 번 더 막는다
++    if (!confirm(`세션 #${session.id} (${session.strategyType} · ${session.coinPair})을 삭제(기록 보존)하시겠습니까?\n남은 포지션·주문·정산이 있으면 서버가 거절합니다.`)) return;
+     setDeletingId(session.id);
+     deleteSession.mutate(session.id, {
+       onSettled: () => setDeletingId(null),
+@@ -327,10 +329,12 @@ export default function TradingHistoryPage() {
+                         </Link>
+                       </td>
+                       <td className="px-4 py-4">
+-                        {isRunning || session.status === 'DELETED' ? (
++                        {isRunning || session.status === 'DELETED' || sessionDeleteBlock(session.sessionType, session.status) ? (
+                           <button
+                             disabled
+-                            title={session.status === 'DELETED' ? '이미 삭제된 세션입니다' : '운영 중인 세션은 삭제할 수 없습니다'}
++                            aria-label={`세션 #${session.id} 삭제 불가`}
++                            title={session.status === 'DELETED' ? '이미 삭제된 세션입니다(기록 보존)' : isRunning ? '운영 중인 세션은 삭제할 수 없습니다'
++                              : (sessionDeleteBlock(session.sessionType, session.status) ?? '')}
+                             className="p-1.5 rounded-lg text-slate-600 cursor-not-allowed"
+                           >
+                             <Trash2 className="w-4 h-4" />
+diff --git a/crypto-trader-frontend/src/components/session-list/SessionListView.tsx b/crypto-trader-frontend/src/components/session-list/SessionListView.tsx
+index 99fcdec3c..1f5a74ebe 100644
+--- a/crypto-trader-frontend/src/components/session-list/SessionListView.tsx
++++ b/crypto-trader-frontend/src/components/session-list/SessionListView.tsx
+@@ -9,31 +9,37 @@
+  *  - 행의 금액은 세션 장부값(저장값)이다. 목록 일부(필터 결과)로 전체 총액·총손익을 만들지 않는다.
+  *  - 필터·검색·정렬은 화면 안에서만 바뀐다(요청 없음). 상태는 sessionStorage 에 남겨 상세에서 돌아와도 유지한다.
+  *  - 시작·정지 등 기존 제어는 '제어' 열에 두고 모두 대상 유형#ID 를 적은 확인창을 거친다. 제어 기능은 늘리지 않는다.
++ *  - 단계 분리: 운용 중 / 시작 전 / 종료 이력(정지·비상정지·삭제됨). 기본은 운용 중이라 종료된 시험 세션이 기본 목록에 섞이지 않는다.
++ *    종료 이력은 숨기거나 지우지 않는다 — 탭에서 그대로 보고, 각 행·번호 입력으로 과거 상세를 연다(조회만).
++ *  - 상태 불명은 종료 이력으로 접지 않는다. 기본 탭에서도 개수 경고를 띄운다.
++ *  - 삭제 보호: REAL·자금 모드 미확인 세션의 삭제 버튼은 비활성+이유 표시(서버도 거절). 탭 분리는 읽기 필터이며 상태를 바꾸지 않는다.
+  */
+ import { useEffect, useMemo, useState } from 'react';
+ import Link from 'next/link';
++import { useRouter } from 'next/navigation';
+ import { num, str, coinLabel, fmtPctValue } from '@/lib/sessionDetail/format';
+ import type { Detail } from '@/lib/sessionDetail/query';
+ import {
+-  sessionStatusView, fundModeView, scanStateView, parseWatchlist, statusGroup, type StatusGroup,
++  sessionStatusView, fundModeView, scanStateView, parseWatchlist, statusGroup, lifecycleOf, sessionDeleteBlock, type Lifecycle,
+ } from '@/lib/sessionDetail/model';
+ import { Badge, Val, Time, Unknown, QueryState, DataTable, RefreshState, ControlButton, type Col } from '@/components/session-detail/ui';
+ 
+ export type Row = Record<string, unknown>;
+ export type ListKind = 'LIVE' | 'DYNAMIC';
+ 
+-export type StatusFilter = 'running' | 'active' | 'created' | 'stopped' | 'unknown' | 'all';
++export type StatusFilter = 'running' | 'created' | 'ended' | 'unknown' | 'all';
+ type SortKey = 'id-desc' | 'id-asc' | 'status';
+ 
+-const FILTERS: { key: StatusFilter; label: string; match: (g: StatusGroup) => boolean }[] = [
+-  { key: 'running', label: '운영 중', match: g => g === 'running' },
+-  { key: 'active', label: '운영·대기', match: g => g === 'running' || g === 'created' },
+-  { key: 'created', label: '대기', match: g => g === 'created' },
+-  { key: 'stopped', label: '정지', match: g => g === 'stopped' },
++const FILTERS: { key: StatusFilter; label: string; match: (g: Lifecycle) => boolean }[] = [
++  { key: 'running', label: '운용 중', match: g => g === 'running' },
++  { key: 'created', label: '시작 전', match: g => g === 'created' },
++  { key: 'ended', label: '종료 이력', match: g => g === 'ended' },
+   { key: 'unknown', label: '상태 불명', match: g => g === 'unknown' },
+   { key: 'all', label: '전체', match: () => true },
+ ];
+-const STATUS_ORDER: Record<StatusGroup, number> = { running: 0, created: 1, unknown: 2, stopped: 3 };
++const STATUS_ORDER: Record<Lifecycle, number> = { running: 0, created: 1, unknown: 2, ended: 3 };
++/** 이전 화면의 저장 필터 키 → 새 키. 'active'(운영·대기)는 운용 중으로, 'stopped' 는 종료 이력으로 옮긴다. */
++const LEGACY_FILTER: Record<string, StatusFilter> = { active: 'running', stopped: 'ended' };
+ 
+ type Saved = { filter: StatusFilter; q: string; sort: SortKey };
+ 
+@@ -46,10 +52,11 @@ function useSavedListState(kind: ListKind, defaultFilter: StatusFilter) {
+       const raw = sessionStorage.getItem(storageKey);
+       if (!raw) return;
+       const v = JSON.parse(raw) as Partial<Saved>;
++      const f = typeof v.filter === 'string' ? (LEGACY_FILTER[v.filter] ?? v.filter) : undefined;
+       // 마운트 뒤 1회 복원 — 저장된 필터를 서버 렌더 기본값 위에 덮는다.
+       // eslint-disable-next-line react-hooks/set-state-in-effect
+       setSt(prev => ({
+-        filter: FILTERS.some(f => f.key === v.filter) ? v.filter as StatusFilter : prev.filter,
++        filter: FILTERS.some(x => x.key === f) ? f as StatusFilter : prev.filter,
+         q: typeof v.q === 'string' ? v.q.slice(0, 60) : prev.q,
+         sort: v.sort === 'id-asc' || v.sort === 'status' || v.sort === 'id-desc' ? v.sort : prev.sort,
+       }));
+@@ -93,9 +100,9 @@ export function SessionListView({ kind, list, now, defaultFilter, controls, onCr
+   const rows = useMemo(() => (list.state === 'ok' ? list.data : []), [list]);
+ 
+   const counts = useMemo(() => {
+-    const c: Record<StatusFilter, number> = { running: 0, active: 0, created: 0, stopped: 0, unknown: 0, all: 0 };
++    const c: Record<StatusFilter, number> = { running: 0, created: 0, ended: 0, unknown: 0, all: 0 };
+     for (const r of rows) {
+-      const g = statusGroup(r.status);
++      const g = lifecycleOf(r.status);
+       for (const f of FILTERS) if (f.match(g)) c[f.key]++;
+     }
+     return c;
+@@ -103,10 +110,10 @@ export function SessionListView({ kind, list, now, defaultFilter, controls, onCr
+ 
+   const shown = useMemo(() => {
+     const f = FILTERS.find(x => x.key === st.filter) ?? FILTERS[FILTERS.length - 1];
+-    const out = rows.filter(r => f.match(statusGroup(r.status)) && matchQuery(r, st.q));
++    const out = rows.filter(r => f.match(lifecycleOf(r.status)) && matchQuery(r, st.q));
+     const idOf = (r: Row) => (num(r.id).ok ? Number(r.id) : -1);
+     out.sort((a, b) => st.sort === 'id-asc' ? idOf(a) - idOf(b)
+-      : st.sort === 'status' ? (STATUS_ORDER[statusGroup(a.status)] - STATUS_ORDER[statusGroup(b.status)]) || idOf(b) - idOf(a)
++      : st.sort === 'status' ? (STATUS_ORDER[lifecycleOf(a.status)] - STATUS_ORDER[lifecycleOf(b.status)]) || idOf(b) - idOf(a)
+       : idOf(b) - idOf(a));
+     return out;
+   }, [rows, st]);
+@@ -215,6 +222,15 @@ export function SessionListView({ kind, list, now, defaultFilter, controls, onCr
+ 
+       <QueryState d={list} what={`${label} 세션 목록`} now={now} />
+ 
++      {list.state === 'ok' && counts.unknown > 0 && st.filter !== 'unknown' && st.filter !== 'all' && (
++        <div role="status" className="flex flex-wrap items-center gap-2 rounded border border-amber-400/60 bg-amber-50 px-3 py-1.5 text-xs text-amber-800 dark:border-amber-500/40 dark:bg-amber-950/40 dark:text-amber-200">
++          상태 불명 {counts.unknown}개 — 운용 중·종료 이력 어느 쪽으로도 분류하지 않았습니다.
++          <button type="button" onClick={() => update({ filter: 'unknown' })} className="rounded underline underline-offset-2 outline-none focus-visible:ring-2 focus-visible:ring-sky-500">보기</button>
++        </div>
++      )}
++
++      {st.filter === 'ended' && <EndedNote kind={kind} />}
++
+       {list.state === 'ok' && (rows.length === 0 ? (
+         <div className="py-8 text-center text-sm text-slate-500">
+           {list.stale ? '마지막 확인 시 세션 0개 — 현재 미확인.' : '정상 응답 — 등록된 세션 0개.'}
+@@ -234,6 +250,30 @@ export function SessionListView({ kind, list, now, defaultFilter, controls, onCr
+   );
+ }
+ 
++/** 종료 이력 안내 + 번호로 과거 상세 열기(화면 이동만 한다. 조회는 상세 화면이 기존대로 GET 한다). */
++function EndedNote({ kind }: { kind: ListKind }) {
++  const router = useRouter();
++  const [v, setV] = useState('');
++  const id = v.trim().replace(/^#/, '');
++  const valid = /^[1-9]\d{0,9}$/.test(id);
++  const href = kind === 'LIVE' ? `/trading/${id}` : `/trading/dynamic/${id}`;
++  return (
++    <div className="flex flex-wrap items-center justify-between gap-2 rounded border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-600 dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-300">
++      <span>
++        종료 이력 — 정지·비상 정지·삭제됨(기록 보존) 세션. 기록은 지우지 않으며 행을 눌러 과거 상세를 봅니다.
++        {kind === 'DYNAMIC' && ' 삭제(보존) 처리된 DYNAMIC 세션은 서버 목록 응답에서 빠지므로 번호로 엽니다.'}
++      </span>
++      <form className="flex items-center gap-1.5" onSubmit={e => { e.preventDefault(); if (valid) router.push(href); }}>
++        <label htmlFor={`open-${kind}`} className="whitespace-nowrap">번호로 상세</label>
++        <input id={`open-${kind}`} inputMode="numeric" value={v} maxLength={11} placeholder="#94" onChange={e => setV(e.target.value)}
++          className="w-20 rounded border border-slate-300 bg-white px-1.5 py-0.5 text-sm text-slate-800 outline-none focus-visible:ring-2 focus-visible:ring-sky-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100" />
++        <button type="submit" disabled={!valid}
++          className="rounded border border-slate-300 px-2 py-0.5 outline-none hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-sky-500 disabled:opacity-40 dark:border-slate-600 dark:hover:bg-slate-800">열기</button>
++      </form>
++    </div>
++  );
++}
++
+ function RowControls({ kind, r, controls }: { kind: ListKind; r: Row; controls: Controls }) {
+   const id = Number(r.id);
+   if (!Number.isInteger(id)) return <span className="text-xs text-slate-500">ID 오류 — 제어 없음</span>;
+@@ -256,10 +296,24 @@ function RowControls({ kind, r, controls }: { kind: ListKind; r: Row; controls:
+         <ControlButton danger label="비상정지" pendingLabel="처리 중…" pending={pending} onConfirm={() => controls.onEmergency!(id)}
+           confirmText={`${target} 비상 정지 — 보유 포지션을 시장가로 청산합니다.\n계속할까요?`} />
+       )}
+-      {(g === 'created' || g === 'stopped') && controls.onDelete && (
+-        <ControlButton danger label="삭제" pendingLabel="처리 중…" pending={pending} onConfirm={() => controls.onDelete!(id)}
+-          confirmText={`${target} 세션을 삭제합니다. 목록에서 사라지며 전략/주문 로그는 보존됩니다.\n계속할까요?`} />
+-      )}
++      {(g === 'created' || g === 'stopped') && controls.onDelete && (() => {
++        const block = sessionDeleteBlock(kind === 'LIVE' ? r.sessionType : r.tradingMode, r.status);
++        if (block) {
++          const why = `del-why-${kind}-${id}`;
++          return (
++            <span className="flex flex-wrap items-center gap-1.5">
++              <button type="button" disabled aria-describedby={why} title={block}
++                className="cursor-not-allowed rounded border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-400 opacity-60 dark:border-slate-700 dark:text-slate-500">삭제</button>
++              <span id={why} className="text-xs text-slate-500">{block}</span>
++            </span>
++          );
++        }
++        return (
++          <ControlButton danger label="삭제" pendingLabel="처리 중…" pending={pending} onConfirm={() => controls.onDelete!(id)}
++            confirmText={`${target} 세션을 삭제(기록 보존) 처리합니다. 종료 이력에 '삭제됨'으로 남고 주문·전략 로그는 보존됩니다.\n남은 포지션·진행 중 주문·정산·정리 대기가 있으면 서버가 거절합니다(삭제는 청산하지 않습니다).\n계속할까요?`} />
++        );
++      })()}
++      {g === 'deleted' && <span className="text-xs text-slate-500">삭제됨(기록 보존) — 제어 없음. 청산·잔고 대조 완료를 뜻하지 않음</span>}
+       {g === 'unknown' && <span className="text-xs text-slate-500">상태 불명 — 제어 없음</span>}
+     </div>
+   );
+diff --git a/crypto-trader-frontend/src/lib/sessionDetail/model.ts b/crypto-trader-frontend/src/lib/sessionDetail/model.ts
+index 566a3d725..c627c9faf 100644
+--- a/crypto-trader-frontend/src/lib/sessionDetail/model.ts
++++ b/crypto-trader-frontend/src/lib/sessionDetail/model.ts
+@@ -11,6 +11,8 @@ export function sessionStatusView(raw: unknown): { label: string; tone: BadgeTon
+     case 'RUNNING': return { label: '운영 중', tone: 'ok', known: true };
+     case 'STOPPED': return { label: '정지', tone: 'neutral', known: true };
+     case 'EMERGENCY_STOPPED': return { label: '비상 정지', tone: 'danger', known: true };
++    // soft-delete(서버 status=DELETED): 행·주문·포지션 링크는 보존된다. 제어 대상이 아닌 종료 이력이다.
++    case 'DELETED': return { label: '삭제됨(기록 보존)', tone: 'neutral', known: true };
+     default: return { label: `상태 불명${str(raw) ? `: ${raw}` : ''}`, tone: 'warn', known: false };
+   }
+ }
+@@ -135,11 +137,38 @@ export function parseWatchlist(raw: unknown): Watch {
+   } catch { return { state: 'invalid' }; }
+ }
+ 
+-/** 세션 상태 묶음 — 목록 필터용. 알려지지 않은 상태는 'unknown' 으로 따로 둔다(정지·운영으로 접지 않음). */
+-export type StatusGroup = 'running' | 'created' | 'stopped' | 'unknown';
++/** 세션 상태 묶음 — 목록 필터용. 알려지지 않은 상태는 'unknown' 으로 따로 둔다(정지·운영·종료로 접지 않음). */
++export type StatusGroup = 'running' | 'created' | 'stopped' | 'deleted' | 'unknown';
+ export function statusGroup(raw: unknown): StatusGroup {
+   if (raw === 'RUNNING') return 'running';
+   if (raw === 'CREATED') return 'created';
+   if (raw === 'STOPPED' || raw === 'EMERGENCY_STOPPED') return 'stopped';
++  if (raw === 'DELETED') return 'deleted';
+   return 'unknown';
+ }
++
++/** 목록 단계 — 운용 중 / 시작 전 / 종료 이력 / 상태 불명. 종료 이력 = 정지·비상정지·삭제됨(기록 보존). */
++export type Lifecycle = 'running' | 'created' | 'ended' | 'unknown';
++export function lifecycleOf(raw: unknown): Lifecycle {
++  const g = statusGroup(raw);
++  return g === 'stopped' || g === 'deleted' ? 'ended' : g;
++}
++
++/**
++ * 삭제 보호(2026-12-01) — 화면 표시용. 서버(SessionDeletionGuard)가 같은 규칙을 강제하고, 화면은 이유를 미리 보여 줄 뿐이다.
++ * LIVE/DYNAMIC: 확인된 PAPER 이고 시작 전·종료 상태일 때만 삭제 버튼을 쓸 수 있다. REAL·모드 미확인은 원장 보존으로 막는다.
++ * (잔여 포지션·주문·정산·정리 대기는 화면이 모른다 — 서버가 거절한다.)
++ */
++export function sessionDeleteBlock(mode: unknown, status: unknown): string | null {
++  if (mode === 'REAL') return '삭제 불가 — REAL 실자금 세션은 원장 보존 대상';
++  if (mode !== 'PAPER') return '삭제 불가 — 자금 모드 미확인(실자금일 수 있음)';
++  if (status !== 'CREATED' && status !== 'STOPPED' && status !== 'EMERGENCY_STOPPED') return '삭제 불가 — 시작 전·종료 상태가 아님';
++  return null;
++}
++
++/** 보존 대상 모의 세션(paper_trading 522~587) — 단건·다건 삭제 불가. 다른 종류의 세션 번호에는 쓰지 않는다. */
++export const PROTECTED_PAPER_MIN = 522;
++export const PROTECTED_PAPER_MAX = 587;
++export function isProtectedPaper(id: unknown): boolean {
++  return typeof id === 'number' && Number.isInteger(id) && id >= PROTECTED_PAPER_MIN && id <= PROTECTED_PAPER_MAX;
++}
+diff --git a/crypto-trader-frontend/src/lib/types.ts b/crypto-trader-frontend/src/lib/types.ts
+index 3d59a4930..437faea2a 100644
+--- a/crypto-trader-frontend/src/lib/types.ts
++++ b/crypto-trader-frontend/src/lib/types.ts
+@@ -331,6 +331,8 @@ export interface SessionIndexEntry {
+ 
+ export interface LiveTradingSession {
+   id: number;
++  /** 자금 모드 REAL | PAPER — 서버 엔티티 sessionType. 없으면 미확인(삭제 보호는 REAL 처럼 막는다). */
++  sessionType?: string | null;
+   strategyType: string;
+   coinPair: string;
+   timeframe: string;
+diff --git a/crypto-trader-frontend/src/mocks/deleteGuardScenarios.ts b/crypto-trader-frontend/src/mocks/deleteGuardScenarios.ts
+new file mode 100644
+index 000000000..e56cc9b3a
+--- /dev/null
++++ b/crypto-trader-frontend/src/mocks/deleteGuardScenarios.ts
+@@ -0,0 +1,36 @@
++/**
++ * 삭제 보호 화면 확인용 **합성** 시나리오 (2026-12-01).
++ *
++ * localStorage `e2e:delete-guard` = 'on' 일 때만 응답하고, 없으면 undefined 로 기존 핸들러에 넘긴다.
++ * - 모의 이력: 경계 521·588(삭제 가능), 보존 대상 522·587(삭제 불가), 실행 중 9601.
++ * - DB 초기화 미리보기: 세 범주 모두 건수 > 0(초기화 버튼이 '건수 0' 때문이 아니라 보호 때문에 꺼지는지 확인).
++ * 값은 전부 시험 대역이다(운영·실측 아님). 쓰기 요청은 다루지 않는다 — 시험은 쓰기 0건을 확인한다.
++ */
++import { http, HttpResponse } from 'msw';
++
++const on = (): boolean => {
++  try {
++    return typeof window !== 'undefined' && window.localStorage.getItem('e2e:delete-guard') === 'on';
++  } catch { return false; }
++};
++
++const paper = (id: number, status: 'RUNNING' | 'STOPPED') => ({
++  id, strategyName: 'DAILY_SMA20', coinPair: 'KRW-BTC', timeframe: 'H1', status,
++  totalAssetKrw: 10000, availableKrw: 10000, initialCapital: 10000, totalReturnPct: 0,
++  realizedPnl: 0, totalFee: 0, startedAt: '2026-11-20T00:00:00Z', stoppedAt: status === 'STOPPED' ? '2026-11-21T00:00:00Z' : null,
++});
++
++export const deleteGuardHandlers = [
++  http.get('/api/proxy/api/v1/paper-trading/sessions', () => (on()
++    ? HttpResponse.json({ success: true, data: [paper(9601, 'RUNNING'), paper(588, 'STOPPED'), paper(587, 'STOPPED'), paper(522, 'STOPPED'), paper(521, 'STOPPED')], error: null })
++    : undefined)),
++  http.get('/api/proxy/api/v1/settings/db/stats', () => (on()
++    ? HttpResponse.json({
++      success: true, error: null, data: {
++        backtest: { backtest_run: 3, backtest_metrics: 3, backtest_trade: 12 },
++        paperTrading: { virtual_balance: 70, position: 40, order: 80, strategy_log: -1, trade_log: -1 },
++        liveTrading: { live_trading_session: 20, position: 15, order: 30, strategy_log: 500, trade_log: 60 },
++      },
++    })
++    : undefined)),
++];
+diff --git a/crypto-trader-frontend/src/mocks/handlers.ts b/crypto-trader-frontend/src/mocks/handlers.ts
+index 385a447d0..1678c46a6 100644
+--- a/crypto-trader-frontend/src/mocks/handlers.ts
++++ b/crypto-trader-frontend/src/mocks/handlers.ts
+@@ -2,6 +2,7 @@ import { http, HttpResponse } from 'msw';
+ import { dynamicSessionsMock, liveSessionsMock, strategyInfosMock } from './data';
+ import { sessionDetailHandlers } from './sessionDetailScenarios';
+ import { sessionListHandlers } from './sessionListScenarios';
++import { deleteGuardHandlers } from './deleteGuardScenarios';
+ 
+ // ⚠️ 경로에 반드시 `/api/proxy` 접두사를 붙일 것.
+ // 클라이언트는 axios baseURL='/api/proxy'(lib/api.ts)를 거쳐 호출한다.
+@@ -21,6 +22,8 @@ export const handlers = [
+   ...sessionDetailHandlers,
+   // 세션 목록 합성 시나리오 — localStorage 'e2e:session-list' 가 있을 때만 응답, 없으면 아래 기존 핸들러.
+   ...sessionListHandlers,
++  // 삭제 보호 화면 합성 시나리오 — localStorage 'e2e:delete-guard'='on' 일 때만 응답.
++  ...deleteGuardHandlers,
+   // DELETE /api/v1/backtest/:id — 백테스트 단건 삭제
+   http.delete('/api/proxy/api/v1/backtest/:id', ({ params }) => {
+     const { id } = params;
+diff --git a/crypto-trader-frontend/src/mocks/sessionListScenarios.ts b/crypto-trader-frontend/src/mocks/sessionListScenarios.ts
+index 287cdff28..053de3919 100644
+--- a/crypto-trader-frontend/src/mocks/sessionListScenarios.ts
++++ b/crypto-trader-frontend/src/mocks/sessionListScenarios.ts
+@@ -8,16 +8,17 @@
+  *   missing — 모드 누락·상태 불명·숫자 누락/NaN·감시목록 형식 오류
+  *   error   — HTTP 200 + success=false(원문에 SQL·가짜 토큰), 상태 요약 500
+  *   stale   — 첫 응답 성공 뒤 503
++ *   lifecycle — 운용 중/시작 전/종료 이력(정지·비상정지·삭제됨)/상태 불명이 섞인 목록(종료 세션 분리 확인)
+  * 값은 전부 시험 대역이다(운영·실측 아님). 쓰기 요청은 다루지 않는다.
+  */
+ import { http, HttpResponse } from 'msw';
+ import { ok, fail, iso, liveBase, dynBase } from './sessionDetailScenarios';
+ 
+-type Scenario = 'normal' | 'empty' | 'missing' | 'error' | 'stale';
++type Scenario = 'normal' | 'empty' | 'missing' | 'error' | 'stale' | 'lifecycle';
+ const scenario = (): Scenario | null => {
+   try {
+     const v = typeof window !== 'undefined' ? window.localStorage.getItem('e2e:session-list') : null;
+-    return v === 'normal' || v === 'empty' || v === 'missing' || v === 'error' || v === 'stale' ? v : null;
++    return v === 'normal' || v === 'empty' || v === 'missing' || v === 'error' || v === 'stale' || v === 'lifecycle' ? v : null;
+   } catch { return null; }
+ };
+ 
+@@ -48,12 +49,28 @@ const DYN_MISSING = () => [
+   dynBase(9316, { tradingMode: 'REAL', status: 'RUNNING', scanState: null, availableKrw: undefined }),
+   dynBase(9301),
+ ];
++// 종료 이력 분리: LIVE 는 서버가 DELETED 를 목록에 포함한다(soft-delete). DYNAMIC 은 서버가 DELETED 를 빼고 준다.
++const LIVE_LIFECYCLE = () => [
++  liveBase(9202),
++  liveBase(9201, { status: 'CREATED', startedAt: null }),
++  liveBase(9204, { status: 'STOPPED', stoppedAt: iso(30) }),
++  liveBase(9214, { status: 'EMERGENCY_STOPPED', stoppedAt: iso(300), coinPair: 'KRW-XRP' }),
++  liveBase(9206, { status: 'DELETED', stoppedAt: iso(900), strategyType: 'VWAP' }),
++  liveBase(9215, { status: 'HALTED' }),
++];
++const DYN_LIFECYCLE = () => [
++  dynBase(9301),
++  dynBase(9308, { tradingMode: 'PAPER', status: 'CREATED', scanState: null, startedAt: null }),
++  dynBase(9304, { status: 'STOPPED', scanState: null, stoppedAt: iso(60) }),
++  dynBase(9309, { status: 'EMERGENCY_STOPPED', scanState: null, stoppedAt: iso(120) }),
++];
+ const STATUS = { status: 'RUNNING', openPositions: 1, activeOrders: 0, totalPnl: -61.196, startedAt: null, exchangeHealth: 'UP', runningSessions: 2, totalSessions: 5 };
+ 
+ export const sessionListHandlers = [
+   http.get('/api/proxy/api/v1/trading/sessions', () => {
+     switch (scenario()) {
+       case 'normal': return ok(LIVE_ROWS());
++      case 'lifecycle': return ok(LIVE_LIFECYCLE());
+       case 'empty': return ok([]);
+       case 'missing': return ok(LIVE_MISSING());
+       case 'error': return fail('INTERNAL_ERROR');
+@@ -63,7 +80,7 @@ export const sessionListHandlers = [
+   }),
+   http.get('/api/proxy/api/v1/trading/status', () => {
+     switch (scenario()) {
+-      case 'normal': return ok(STATUS);
++      case 'normal': case 'lifecycle': return ok(STATUS);
+       case 'empty': return ok({ ...STATUS, status: 'STOPPED', openPositions: 0, totalPnl: 0, runningSessions: 0, totalSessions: 0 });
+       case 'missing': return ok({ ...STATUS, totalPnl: null, openPositions: undefined });
+       case 'error': return fail('INTERNAL_ERROR', 500);
+@@ -74,6 +91,7 @@ export const sessionListHandlers = [
+   http.get('/api/proxy/api/v1/dynamic-sessions', () => {
+     switch (scenario()) {
+       case 'normal': return ok(DYN_ROWS());
++      case 'lifecycle': return ok(DYN_LIFECYCLE());
+       case 'empty': return ok([]);
+       case 'missing': return ok(DYN_MISSING());
+       case 'error': return fail('INTERNAL_ERROR');
+diff --git a/web-api/src/main/java/com/cryptoautotrader/api/controller/PaperTradingController.java b/web-api/src/main/java/com/cryptoautotrader/api/controller/PaperTradingController.java
+index 8258b4acd..ef6a38d71 100644
+--- a/web-api/src/main/java/com/cryptoautotrader/api/controller/PaperTradingController.java
++++ b/web-api/src/main/java/com/cryptoautotrader/api/controller/PaperTradingController.java
+@@ -412,6 +412,8 @@ public class PaperTradingController {
+     @DeleteMapping("/history/bulk")
+     @ResponseStatus(HttpStatus.NO_CONTENT)
+     public void bulkDeleteSessions(@RequestBody BulkDeleteRequest request) {
+-        paperTradingService.bulkDeleteSessions(request.getIds());
++        // 삭제 보호(2026-12-01): 하나라도 막히면 전체 거절. 전역 처리기가 입력 오류·없는 ID 를 400, 보호·상태 거절을 409 로 응답한다
++        //    (ResponseStatusException 은 전역 처리기에서 500 이 되므로 쓰지 않는다).
++        paperTradingService.bulkDeleteSessions(request == null ? null : request.getIds());
+     }
+ }
+diff --git a/web-api/src/main/java/com/cryptoautotrader/api/controller/SettingsController.java b/web-api/src/main/java/com/cryptoautotrader/api/controller/SettingsController.java
+index ada3c895b..7a0178261 100644
+--- a/web-api/src/main/java/com/cryptoautotrader/api/controller/SettingsController.java
++++ b/web-api/src/main/java/com/cryptoautotrader/api/controller/SettingsController.java
+@@ -418,6 +418,13 @@ public class SettingsController {
+         String password = body.get("password");
+         String target   = body.get("target");
+ 
++        // 🔴 삭제 보호(2026-12-01): 실전·모의 초기화는 비밀번호·설정 여부와 무관하게 먼저 거절한다.
++        //    서비스가 DELETE 문 전에 ResetDisabledException(IllegalStateException) 을 던지고 전역 처리기가 409 로 응답한다.
++        if (target != null && DbResetService.DISABLED_TARGETS.contains(target)) {
++            if ("LIVE_TRADING".equals(target)) dbResetService.resetLiveTrading();
++            else dbResetService.resetPaperTrading();
++        }
++
+         // 미설정 상태를 "비밀번호 틀림"으로 뭉뚱그리면 원인 파악이 어렵다 — 따로 알린다.
+         if (!dbResetService.isEnabled()) {
+             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
+diff --git a/web-api/src/main/java/com/cryptoautotrader/api/service/DbResetService.java b/web-api/src/main/java/com/cryptoautotrader/api/service/DbResetService.java
+index ee5853a30..6d9d43674 100644
+--- a/web-api/src/main/java/com/cryptoautotrader/api/service/DbResetService.java
++++ b/web-api/src/main/java/com/cryptoautotrader/api/service/DbResetService.java
+@@ -100,49 +100,38 @@ public class DbResetService {
+         return result;
+     }
+ 
+-    /** 모의투자 데이터 초기화 */
+-    @Transactional
++    /** 비활성 초기화 범주 — 비밀번호·표 상태와 무관하게 DELETE 전에 거절한다 (삭제 보호 2026-12-01). */
++    public static final java.util.Set<String> DISABLED_TARGETS = java.util.Set.of("LIVE_TRADING", "PAPER_TRADING");
++
++    /** 초기화 범주 비활성 거절. 상태 충돌(409)이 아니라 금지(403)로 응답한다. */
++    public static class ResetDisabledException extends IllegalStateException {
++        public ResetDisabledException(String message) {
++            super(message);
++        }
++    }
++
++    /**
++     * 모의투자 데이터 초기화 — <b>비활성</b> (삭제 보호 2026-12-01).
++     *
++     * <p>보존 대상 모의 522~587 을 포함해 모의 기록 전부를 지우는 경로라 쓰지 않는다. 종전 문장 중
++     * {@code paper_trading.trade_log}·{@code strategy_log} 는 고정 스키마에 없는 표였고, 그 문장만 고쳐 기능을 되살리지 않는다.
++     * 개별 정리는 보호가 걸린 모의 이력 삭제를 쓴다.</p>
++     */
+     public Map<String, Integer> resetPaperTrading() {
+-        log.warn("모의투자 데이터 초기화 시작");
+-        Map<String, Integer> result = new LinkedHashMap<>();
+-        result.put("trade_log",     jdbc.update("DELETE FROM paper_trading.trade_log"));
+-        result.put("strategy_log",  jdbc.update("DELETE FROM paper_trading.strategy_log"));
+-        result.put("order",         jdbc.update("DELETE FROM paper_trading.\"order\""));
+-        result.put("position",      jdbc.update("DELETE FROM paper_trading.position"));
+-        result.put("virtual_balance", jdbc.update("DELETE FROM paper_trading.virtual_balance"));
+-        log.warn("모의투자 데이터 초기화 완료: {}", result);
+-        return result;
++        throw new ResetDisabledException("모의투자 초기화는 비활성입니다 — 보존 대상(522~587 등) 모의 기록을 일괄 삭제하지 않습니다.");
+     }
+ 
+     /**
+-     * 실전매매 데이터 초기화.
++     * 실전매매 데이터 초기화 — <b>비활성</b>.
+      *
+      * <p>position/"order" 의 session_id 는 라이브·동적 세션이 공유하는 다형 참조라
+      * {@code session_kind = 'LIVE'} 로 반드시 좁혀야 한다. 이 조건이 없으면 "실전매매 초기화"가
+      * 동적 세션의 포지션·주문까지 함께 지운다 (V51/V52 참조).</p>
+      */
+-    @Transactional
+     public Map<String, Integer> resetLiveTrading() {
+-        log.warn("실전매매 데이터 초기화 시작");
+-        Map<String, Integer> result = new LinkedHashMap<>();
+-        result.put("strategy_log",
+-                jdbc.update("DELETE FROM strategy_log WHERE session_type = 'LIVE'"));
+-        result.put("trade_log",
+-                jdbc.update("DELETE FROM trade_log WHERE order_id IN (SELECT id FROM \"order\" WHERE session_id IS NOT NULL AND session_kind = 'LIVE')"));
+-        result.put("order",
+-                jdbc.update("DELETE FROM \"order\" WHERE session_id IS NOT NULL AND session_kind = 'LIVE'"));
+-        result.put("position_limit_breach",
+-                jdbc.update("DELETE FROM position_limit_breach WHERE session_kind = 'LIVE'"));
+-        result.put("order_manual_adjustment",
+-                jdbc.update("DELETE FROM order_manual_adjustment WHERE session_kind = 'LIVE'"));
+-        result.put("sell_quarantine_release",
+-                jdbc.update("DELETE FROM sell_quarantine_release WHERE session_kind = 'LIVE'"));
+-        result.put("position",
+-                jdbc.update("DELETE FROM position WHERE session_id IS NOT NULL AND session_kind = 'LIVE'"));
+-        result.put("live_trading_session",
+-                jdbc.update("DELETE FROM live_trading_session"));
+-        log.warn("실전매매 데이터 초기화 완료: {}", result);
+-        return result;
++        // 🔴 삭제 보호(2026-12-01): REAL/PAPER·RUNNING·한도 회원을 가리지 않고 LIVE 세션 표 전체와 주문·포지션을 물리 삭제하던 경로다.
++        //    운용 중 세션과 누적 한도 원장을 지울 수 있으므로 비활성화한다(DELETE 문 전에 거절). 종전 SQL 은 이력(44ab73de)에 있다.
++        throw new ResetDisabledException("실전매매 초기화는 비활성입니다 — 실전 세션·주문·포지션은 원장 보존 대상입니다.");
+     }
+ 
+     private long count(String sql) {
+diff --git a/web-api/src/main/java/com/cryptoautotrader/api/service/DynamicTradingService.java b/web-api/src/main/java/com/cryptoautotrader/api/service/DynamicTradingService.java
+index 1cb4a824d..82a893349 100644
+--- a/web-api/src/main/java/com/cryptoautotrader/api/service/DynamicTradingService.java
++++ b/web-api/src/main/java/com/cryptoautotrader/api/service/DynamicTradingService.java
+@@ -309,6 +309,10 @@ public class DynamicTradingService {
+     @Autowired
+     private OptimisticRetry optimisticRetry;
+ 
++    /** 삭제 보호(2026-12-01) — REAL·미확인 모드·잔여가 있는 세션 삭제 거절. */
++    @Autowired
++    private SessionDeletionGuard sessionDeletionGuard;
++
+     /** 신규 진입의 코인 우선순위 — 등록 단계에서는 같은 평가 회차 후보를 사전 순서로 승인한다 (2026-10-14). */
+     @Autowired
+     private EntryPriorityRounds entryPriorityRounds;
+@@ -744,21 +748,16 @@ public class DynamicTradingService {
+ 
+     @Transactional
+     public void deleteSession(Long sessionId) {
++        // 삭제 보호(2026-12-01): 행 잠금 뒤 판정 — 확인된 PAPER·종료 상태·잔여 없음만 허용. REAL·미확인 모드는 거절.
++        //    OPEN 포지션을 장부만 CLOSED 로 바꾸던 동작은 제거했다(잔여가 있으면 거절, 거래소 호출 없음).
++        dynamicSessionRepo.lockAndReadStatus(sessionId)
++                .orElseThrow(() -> new IllegalArgumentException("세션을 찾을 수 없습니다: id=" + sessionId));
+         DynamicSessionEntity session = getOrThrow(sessionId);
+         if ("RUNNING".equals(session.getStatus())) {
+             throw new IllegalStateException("실행 중인 세션은 삭제할 수 없습니다. 먼저 정지하세요.");
+         }
+-
+-        // 정지 시 청산이 누락된 orphan OPEN 포지션 정리 (LiveTradingService.deleteSession과 동일 정책)
+-        List<PositionEntity> openPositions =
+-                positionRepository.findBySessionKindAndSessionIdAndStatus(sessionKind(session), sessionId, "OPEN");
+-        for (PositionEntity pos : openPositions) {
+-            pos.setStatus("CLOSED");
+-            pos.setClosedAt(Instant.now());
+-            positionRepository.save(pos);
+-            log.warn("[Dynamic] 세션 삭제 시 미청산 포지션 강제 종료: posId={} {} (sessionId={})",
+-                    pos.getId(), pos.getCoinPair(), sessionId);
+-        }
++        sessionDeletionGuard.requireDeletableSession("DYNAMIC #" + sessionId, session.getTradingMode(), session.getStatus(),
++                sessionKind(session), sessionId);
+ 
+         // soft-delete — 행/링크 보존, 상태만 DELETED (전략로그/주문로그 조회 유지)
+         session.setStatus("DELETED");
+diff --git a/web-api/src/main/java/com/cryptoautotrader/api/service/LiveTradingService.java b/web-api/src/main/java/com/cryptoautotrader/api/service/LiveTradingService.java
+index 7ebe6bf2a..90b78fda4 100644
+--- a/web-api/src/main/java/com/cryptoautotrader/api/service/LiveTradingService.java
++++ b/web-api/src/main/java/com/cryptoautotrader/api/service/LiveTradingService.java
+@@ -823,8 +823,16 @@ public class LiveTradingService {
+ 
+     // -- 세션 삭제 -----------------------------------------------
+ 
++    /** 삭제 보호(2026-12-01) — 필드 주입: 생성자 인자를 늘리지 않는다(직접 생성하는 시험 보호). */
++    @org.springframework.beans.factory.annotation.Autowired
++    private SessionDeletionGuard sessionDeletionGuard;
++
+     /**
+-     * 세션 삭제 -- STOPPED 또는 EMERGENCY_STOPPED 상태만 삭제 가능.
++     * 세션 삭제 -- 확인된 PAPER 세션만, 잔여가 없을 때만 (삭제 보호 2026-12-01).
++     *
++     * <p>REAL·자금 모드 미확인 세션은 상태와 무관하게 거절한다(원장 보존). 세션 행을 먼저 잠그고(신규 진입 승인과 같은 잠금)
++     * 그 뒤 읽은 상태로 판정한다. <b>OPEN 포지션을 장부만 CLOSED 로 바꾸던 동작은 제거했다</b> — 잔여가 있으면 거절한다.
++     * 거래소 매도·취소는 하지 않는다.</p>
+      *
+      * <p>soft-delete: 행을 물리적으로 지우지 않고 status="DELETED"로 표시한다.
+      * 주문/포지션/전략로그의 session_id 링크를 보존하므로, 삭제 후에도 이력·주문로그·전략로그에서
+@@ -833,21 +841,13 @@ public class LiveTradingService {
+      */
+     @Transactional
+     public void deleteSession(Long sessionId) {
++        sessionRepository.lockAndReadStatus(sessionId)
++                .orElseThrow(() -> new SessionNotFoundException(sessionId));
+         LiveTradingSessionEntity session = getSessionOrThrow(sessionId);
+         if ("RUNNING".equals(session.getStatus())) {
+-            throw new SessionStateException("실행 중인 세션은 삭제할 수 없습니다. 먼저 정지하세요.");
+-        }
+-
+-        // OPEN 포지션이 남아 있으면 강제 종료 (세션 정지 후 남은 orphan 포지션 정리)
+-        List<PositionEntity> openPositions =
+-                positionRepository.findBySessionKindAndSessionIdAndStatus("LIVE", sessionId, "OPEN");
+-        for (PositionEntity pos : openPositions) {
+-            pos.setStatus("CLOSED");
+-            pos.setClosedAt(Instant.now());
+-            positionRepository.save(pos);
+-            log.warn("세션 삭제 시 미청산 포지션 강제 종료: posId={} {} (sessionId={})",
+-                    pos.getId(), pos.getCoinPair(), sessionId);
++            throw new SessionStateException("실행 중인 세션은 삭제할 수 없습니다. 먼저 정지하세요. (LIVE #" + sessionId + " 상태 RUNNING)");
+         }
++        sessionDeletionGuard.requireDeletableSession("LIVE #" + sessionId, session.getSessionType(), session.getStatus(), "LIVE", sessionId);
+ 
+         // soft-delete — 행/링크 보존, 상태만 DELETED (이력·주문로그·전략로그 조회 유지)
+         session.setStatus("DELETED");
+diff --git a/web-api/src/main/java/com/cryptoautotrader/api/service/PaperTradingService.java b/web-api/src/main/java/com/cryptoautotrader/api/service/PaperTradingService.java
+index 2c797302e..0a759f53a 100644
+--- a/web-api/src/main/java/com/cryptoautotrader/api/service/PaperTradingService.java
++++ b/web-api/src/main/java/com/cryptoautotrader/api/service/PaperTradingService.java
+@@ -470,23 +470,27 @@ public class PaperTradingService {
+         return orderRepo.findBySessionIdOrderByCreatedAtDesc(sessionId, pageable);
+     }
+ 
++    /** 삭제 보호(2026-12-01) — 필드 주입: 생성자 인자를 늘리지 않는다. */
++    @org.springframework.beans.factory.annotation.Autowired
++    private SessionDeletionGuard sessionDeletionGuard;
++
+     /**
+-     * 모의투자 세션 이력 단건 삭제.
+-     * 진행 중인 세션(RUNNING)은 삭제 불가 → IllegalStateException.
+-     * 존재하지 않는 세션 → IllegalArgumentException.
++     * 모의투자 세션 이력 단건 삭제 (삭제 보호 2026-12-01).
++     * <ul>
++     *   <li>NULL·없는 ID → IllegalArgumentException(404).</li>
++     *   <li>보존 범위 522~587 → 거절(IllegalStateException).</li>
++     *   <li>행을 잠근 뒤: STOPPED 가 아니면(RUNNING·불명) 거절, CLOSING(청산 대기)·OPEN·불명 포지션, 미체결(PENDING)·불명 주문이 있으면 거절.</li>
++     * </ul>
++     * 거절은 아무것도 지우지 않는다.
+      */
+     @Transactional
+     public void deleteSession(Long sessionId) {
+-        VirtualBalanceEntity session = balanceRepo.findById(sessionId)
+-                .orElseThrow(() -> new IllegalArgumentException("세션을 찾을 수 없습니다: id=" + sessionId));
+-        if ("RUNNING".equals(session.getStatus())) {
+-            throw new IllegalStateException("진행 중인 세션은 삭제할 수 없습니다. 먼저 중단하세요.");
+-        }
+-        // v1.148 W2: 청산 대기(미정산 보유)가 남은 세션은 정지됐어도 삭제하지 않는다. 같은 트랜잭션에서 커밋된 상태를 읽는다 —
+-        //    정산이 진행 중이면 커밋 전 값(CLOSING)을 보므로 거절되고, 정산 커밋 뒤에는 CLOSED 라 종전대로 삭제된다.
+-        if (!positionRepo.findBySessionIdAndStatus(sessionId, "CLOSING").isEmpty()) {
+-            throw new IllegalStateException("청산 대기 포지션이 있어 삭제할 수 없습니다 — 첫 유효 시세에 정산된 뒤 삭제하세요.");
++        if (sessionId == null) {
++            throw new IllegalArgumentException("세션 ID 가 필요합니다.");
+         }
++        sessionDeletionGuard.requireNoProtectedPaper(List.of(sessionId));
++        // v1.148 W2 의 청산 대기 거절 포함 — 잠근 행·커밋된 포지션 상태로 판정한다(정산 커밋 전이면 CLOSING 을 보고 거절).
++        sessionDeletionGuard.lockAndRequireDeletablePaper(List.of(sessionId));
+         orderRepo.deleteBySessionId(sessionId);
+         positionRepo.deleteBySessionId(sessionId);
+         balanceRepo.deleteById(sessionId);
+@@ -495,21 +499,25 @@ public class PaperTradingService {
+     }
+ 
+     /**
+-     * 모의투자 세션 이력 다건 삭제.
+-     * 진행 중인 세션이 포함되어 있으면 해당 세션은 건너뛰고 완료/중단 세션만 삭제한다.
++     * 모의투자 세션 이력 다건 삭제 (삭제 보호 2026-12-01 — 전부 아니면 전무).
++     * <ul>
++     *   <li>목록이 NULL·비어 있음, 원소 NULL, 없는 ID → IllegalArgumentException, 한 건도 지우지 않음.</li>
++     *   <li>중복 ID 는 한 번으로 본다(같은 세션을 두 번 지우지 않음).</li>
++     *   <li>보존 범위 522~587 이 하나라도 있거나, 단건 삭제 조건에 걸리는 세션이 하나라도 있으면 전체 거절.</li>
++     * </ul>
++     * 종전(v1.148 W3)에는 막힌 세션을 건너뛰고 나머지를 지웠다 — 이제는 요청 전체를 거절한다.
+      */
+     @Transactional
+     public void bulkDeleteSessions(List<Long> ids) {
+-        List<Long> deletableIds = balanceRepo.findAllById(ids).stream()
+-                .filter(s -> !"RUNNING".equals(s.getStatus()))
+-                .map(VirtualBalanceEntity::getId)
+-                // v1.148 W3: 청산 대기가 남은 세션은 건너뛴다(단건 삭제와 같은 판정)
+-                .filter(id -> positionRepo.findBySessionIdAndStatus(id, "CLOSING").isEmpty())
+-                .toList();
+-        if (deletableIds.isEmpty()) {
+-            log.info("다건 삭제 대상 없음 (모두 RUNNING·청산 대기이거나 존재하지 않는 ID): ids={}", ids);
+-            return;
++        if (ids == null || ids.isEmpty()) {
++            throw new IllegalArgumentException("삭제할 세션 ID 목록이 비어 있습니다.");
++        }
++        if (ids.stream().anyMatch(java.util.Objects::isNull)) {
++            throw new IllegalArgumentException("세션 ID 목록에 NULL 이 있습니다 — 요청 전체를 거절합니다.");
+         }
++        List<Long> deletableIds = new java.util.ArrayList<>(new java.util.LinkedHashSet<>(ids));
++        sessionDeletionGuard.requireNoProtectedPaper(deletableIds);
++        sessionDeletionGuard.lockAndRequireDeletablePaper(deletableIds);
+         orderRepo.deleteBySessionIdIn(deletableIds);
+         positionRepo.deleteBySessionIdIn(deletableIds);
+         balanceRepo.deleteAllByIdInBatch(deletableIds);
+diff --git a/web-api/src/main/java/com/cryptoautotrader/api/service/SessionDeletionGuard.java b/web-api/src/main/java/com/cryptoautotrader/api/service/SessionDeletionGuard.java
+new file mode 100644
+index 000000000..843344dc9
+--- /dev/null
++++ b/web-api/src/main/java/com/cryptoautotrader/api/service/SessionDeletionGuard.java
+@@ -0,0 +1,136 @@
++package com.cryptoautotrader.api.service;
++
++import org.springframework.jdbc.core.JdbcTemplate;
++import org.springframework.stereotype.Component;
++
++import java.util.ArrayList;
++import java.util.Collection;
++import java.util.List;
++import java.util.Set;
++
++/**
++ * 세션 삭제 보호 (검토 review-cleanup-prep-20261201 §1, 2026-12-01).
++ *
++ * <p>삭제는 기록 정리이지 청산·정산 수단이 아니다. 이 판정은 거래소 호출을 하지 않고, 행을 바꾸지 않는다.
++ * 호출하는 쪽은 <b>세션 행을 잠근 뒤</b> 이 판정을 부르고 같은 트랜잭션에서 상태를 바꾼다.
++ * 조회 오류는 삼키지 않는다(빈 목록·0 으로 바꾸면 허용으로 새기 때문).</p>
++ *
++ * <ul>
++ *   <li>LIVE/DYNAMIC: 자금 모드가 정확히 {@code PAPER} 가 아니면(REAL·미확인) 상태와 무관하게 거절 — 원장 보존.</li>
++ *   <li>확인된 PAPER 도 상태가 CREATED·STOPPED·EMERGENCY_STOPPED 가 아니면 거절(RUNNING·PAUSED·CLOSING·불명).</li>
++ *   <li>잔여가 있으면 거절: CLOSED 가 아닌 포지션, 종결(FILLED·CANCELLED·FAILED)이 아닌 주문, 회계 반영 대기,
++ *       미해결 정산 불일치, 끝나지 않은 정리 대기.</li>
++ *   <li>모의(paper_trading) 522~587 은 단건·다건 모두 거절. 다른 종류의 세션 번호에는 적용하지 않는다.</li>
++ * </ul>
++ */
++@Component
++public class SessionDeletionGuard {
++
++    /** 삭제 가능한 종료·시작 전 상태. 그 밖(RUNNING·PAUSED·CLOSING·불명)은 거절. */
++    static final Set<String> DELETABLE_SESSION_STATUS = Set.of("CREATED", "STOPPED", "EMERGENCY_STOPPED");
++    /** 종결 주문 상태 — 이 밖의 상태(활성·UNKNOWN·불명·NULL)는 잔여로 본다. */
++    static final String TERMINAL_ORDER_STATES = "('FILLED','CANCELLED','FAILED')";
++    /** 보존 대상 모의 세션 번호 — paper_trading.virtual_balance 의 522~587(화면 출력 편차 기록 대상, 지시로 보존). */
++    public static final long PROTECTED_PAPER_MIN = 522L;
++    public static final long PROTECTED_PAPER_MAX = 587L;
++
++    private final JdbcTemplate jdbc;
++
++    public SessionDeletionGuard(JdbcTemplate jdbc) {
++        this.jdbc = jdbc;
++    }
++
++    /** 삭제 보호에 걸린 거절. 상태 충돌(409)로 응답한다. */
++    public static class DeletionBlockedException extends IllegalStateException {
++        public DeletionBlockedException(String message) {
++            super(message);
++        }
++    }
++
++    /**
++     * LIVE/DYNAMIC 세션 삭제 가능 판정.
++     *
++     * @param label   메시지용 대상 표기(예: "LIVE #215")
++     * @param mode    LIVE 의 session_type 또는 DYNAMIC 의 trading_mode — 정확히 PAPER 일 때만 진행
++     * @param status  잠금 뒤 읽은 세션 상태
++     * @param kind    주문·포지션의 session_kind (LIVE / DYN_PAPER)
++     */
++    public void requireDeletableSession(String label, String mode, String status, String kind, long sessionId) {
++        if (!"PAPER".equals(mode)) {
++            throw new DeletionBlockedException(label + " 삭제할 수 없습니다 — "
++                    + (mode == null || !"REAL".equals(mode) ? "자금 모드 미확인(" + mode + ")" : "REAL 실자금")
++                    + " 세션은 원장 보존 대상입니다.");
++        }
++        if (status == null || !DELETABLE_SESSION_STATUS.contains(status)) {
++            throw new DeletionBlockedException(label + " 삭제할 수 없습니다 — 상태 " + status
++                    + " (CREATED·STOPPED·EMERGENCY_STOPPED 만 허용). RUNNING 이면 먼저 정지하세요.");
++        }
++        List<String> residue = new ArrayList<>();
++        add(residue, "OPEN/CLOSING·불명 포지션", "SELECT count(*) FROM position WHERE session_kind = ? AND session_id = ? "
++                + "AND (status IS NULL OR status <> 'CLOSED')", kind, sessionId);
++        add(residue, "활성·UNKNOWN·불명 주문", "SELECT count(*) FROM \"order\" WHERE session_kind = ? AND session_id = ? "
++                + "AND (state IS NULL OR state NOT IN " + TERMINAL_ORDER_STATES + ")", kind, sessionId);
++        add(residue, "회계 반영 대기 주문", "SELECT count(*) FROM \"order\" WHERE session_kind = ? AND session_id = ? "
++                + "AND fill_accounting_pending = TRUE", kind, sessionId);
++        add(residue, "미해결 정산 불일치", "SELECT count(*) FROM order_settlement_discrepancy d JOIN \"order\" o ON o.id = d.order_id "
++                + "WHERE o.session_kind = ? AND o.session_id = ? AND d.resolved_at IS NULL", kind, sessionId);
++        add(residue, "정리 대기", "SELECT count(*) FROM position_cleanup WHERE session_kind = ? AND session_id = ? AND done_at IS NULL",
++                kind, sessionId);
++        if (!residue.isEmpty()) {
++            throw new DeletionBlockedException(label + " 삭제할 수 없습니다 — 잔여 " + String.join(", ", residue)
++                    + ". 삭제는 청산·정산을 하지 않습니다(정상 정지·정산 완료 뒤 다시 확인).");
++        }
++    }
++
++    /** 모의 세션 번호가 보존 범위(522~587)인지. */
++    public static boolean isProtectedPaper(Long id) {
++        return id != null && id >= PROTECTED_PAPER_MIN && id <= PROTECTED_PAPER_MAX;
++    }
++
++    /** 모의 보존 범위 거절 — 하나라도 있으면 전체 거절. */
++    public void requireNoProtectedPaper(Collection<Long> ids) {
++        List<Long> hit = ids.stream().filter(SessionDeletionGuard::isProtectedPaper).sorted().toList();
++        if (!hit.isEmpty()) {
++            throw new DeletionBlockedException("모의 세션 " + hit + " 은 보존 대상(522~587)이라 삭제할 수 없습니다.");
++        }
++    }
++
++    /**
++     * 모의(paper_trading) 세션 행을 잠그고 삭제 가능 판정. 잠근 행의 상태를 돌려받아 판정하므로
++     * 동시 시작·정산과 엇갈리지 않는다. 없는 ID 는 IllegalArgumentException.
++     */
++    public void lockAndRequireDeletablePaper(List<Long> ids) {
++        for (Long id : ids) {
++            List<String> st = jdbc.queryForList("SELECT status FROM paper_trading.virtual_balance WHERE id = ? FOR UPDATE", String.class, id);
++            if (st.isEmpty()) {
++                throw new IllegalArgumentException("세션을 찾을 수 없습니다: id=" + id);
++            }
++            String status = st.get(0);
++            if (!"STOPPED".equals(status)) {
++                throw new DeletionBlockedException("모의 세션 #" + id + " 삭제할 수 없습니다 — 상태 " + status
++                        + " (STOPPED 만 허용). 진행 중이면 먼저 중단하세요.");
++            }
++            Integer closing = jdbc.queryForObject("SELECT count(*) FROM paper_trading.position WHERE session_id = ? AND status = 'CLOSING'",
++                    Integer.class, id);
++            if (closing == null || closing > 0) {
++                // 종전 문구 유지("청산 대기") — 첫 유효 시세에 정산된 뒤 삭제한다.
++                throw new DeletionBlockedException("청산 대기 포지션이 있어 삭제할 수 없습니다 — 첫 유효 시세에 정산된 뒤 삭제하세요. (모의 세션 #" + id + ")");
++            }
++            List<String> residue = new ArrayList<>();
++            add(residue, "OPEN·불명 포지션", "SELECT count(*) FROM paper_trading.position WHERE session_id = ? "
++                    + "AND (status IS NULL OR status <> 'CLOSED')", id);
++            add(residue, "미체결·불명 주문", "SELECT count(*) FROM paper_trading.\"order\" WHERE session_id = ? "
++                    + "AND (state IS NULL OR state NOT IN ('FILLED','CANCELLED'))", id);
++            if (!residue.isEmpty()) {
++                throw new DeletionBlockedException("모의 세션 #" + id + " 삭제할 수 없습니다 — 잔여 " + String.join(", ", residue) + ".");
++            }
++        }
++    }
++
++    private void add(List<String> residue, String what, String sql, Object... args) {
++        Integer n = jdbc.queryForObject(sql, Integer.class, args);
++        if (n == null || n > 0) {
++            residue.add(what + (n == null ? "(조회값 없음)" : " " + n + "건"));
++        }
++    }
++}
+diff --git a/web-api/src/test/java/com/cryptoautotrader/api/service/AlignedV148FixesTest.java b/web-api/src/test/java/com/cryptoautotrader/api/service/AlignedV148FixesTest.java
+index dec7fc7a2..de6413fbf 100644
+--- a/web-api/src/test/java/com/cryptoautotrader/api/service/AlignedV148FixesTest.java
++++ b/web-api/src/test/java/com/cryptoautotrader/api/service/AlignedV148FixesTest.java
+@@ -166,13 +166,17 @@ class AlignedV148FixesTest extends AbstractSma20SameInputFixture {
+     }
+ 
+     @Test
+-    @DisplayName("W3 — 일괄 삭제는 청산 대기 세션을 건너뛰고, 다 정산된 정지 세션만 지운다")
++    @DisplayName("W3(삭제 보호 2026-12-01 갱신) — 일괄 삭제에 청산 대기 세션이 섞이면 전체 거절(한 건도 안 지움), 정산 완료 세션만이면 삭제")
+     void w3BulkDeleteSkipsPending() {
+         VirtualBalanceEntity pending = paper(BTC);
+         PaperPositionEntity pp = stopIntoPending(pending);
+         VirtualBalanceEntity done = paper(ETH);
+         paperTradingService.stop(done.getId());   // 포지션 없음 — 정산 완료 상태
+-        paperTradingService.bulkDeleteSessions(List.of(pending.getId(), done.getId()));
++        // 종전: 청산 대기 세션은 건너뛰고 done 만 지웠다. 이제 요청 전체를 거절한다.
++        assertThatThrownBy(() -> paperTradingService.bulkDeleteSessions(List.of(pending.getId(), done.getId())))
++                .isInstanceOf(IllegalStateException.class).hasMessageContaining("청산 대기");
++        assertThat(balanceRepo.existsById(done.getId())).as("섞인 요청은 한 건도 지우지 않음").isTrue();
++        paperTradingService.bulkDeleteSessions(List.of(done.getId()));
+         System.out.println("[W3 보완] 대기 세션=" + balanceRepo.existsById(pending.getId()) + " 포지션=" + paperPositionRepo.existsById(pp.getId())
+                 + " 완료 세션=" + balanceRepo.existsById(done.getId()));
+         assertThat(balanceRepo.existsById(pending.getId())).isTrue();
+diff --git a/web-api/src/test/java/com/cryptoautotrader/api/service/DeletionGuardTest.java b/web-api/src/test/java/com/cryptoautotrader/api/service/DeletionGuardTest.java
+new file mode 100644
+index 000000000..122fb4ea5
+--- /dev/null
++++ b/web-api/src/test/java/com/cryptoautotrader/api/service/DeletionGuardTest.java
+@@ -0,0 +1,365 @@
++package com.cryptoautotrader.api.service;
++
++import com.cryptoautotrader.api.exception.SessionStateException;
++import com.cryptoautotrader.api.repository.LiveTradingSessionRepository;
++import com.cryptoautotrader.api.support.IntegrationTestBase;
++import com.cryptoautotrader.exchange.upbit.UpbitOrderClient;
++import org.junit.jupiter.api.AfterEach;
++import org.junit.jupiter.api.BeforeEach;
++import org.junit.jupiter.api.DisplayName;
++import org.junit.jupiter.api.Test;
++import org.junit.jupiter.params.ParameterizedTest;
++import org.junit.jupiter.params.provider.ValueSource;
++import org.springframework.beans.factory.annotation.Autowired;
++import org.springframework.boot.test.mock.mockito.MockBean;
++import org.springframework.http.MediaType;
++import org.springframework.jdbc.core.JdbcTemplate;
++import org.springframework.transaction.PlatformTransactionManager;
++import org.springframework.transaction.support.TransactionTemplate;
++
++import java.util.ArrayList;
++import java.util.Arrays;
++import java.util.List;
++import java.util.concurrent.CompletableFuture;
++import java.util.concurrent.CountDownLatch;
++import java.util.concurrent.TimeUnit;
++
++import static org.assertj.core.api.Assertions.assertThat;
++import static org.assertj.core.api.Assertions.assertThatThrownBy;
++import static org.mockito.ArgumentMatchers.any;
++import static org.mockito.Mockito.never;
++import static org.mockito.Mockito.verify;
++import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
++import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
++import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
++import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
++
++/**
++ * 삭제 보호 후보(검토 review-cleanup-prep-20261201 §1·§3) — 실제 서비스·컨트롤러 경로 시험.
++ *
++ * <ul>
++ *   <li>LIVE/DYNAMIC REAL(·자금 모드 미확인) 세션 삭제는 상태·한도 회원 여부와 무관하게 거절, 원장 불변.</li>
++ *   <li>삭제가 OPEN 포지션을 장부만 CLOSED 로 바꾸지 않는다(잔여가 있으면 거절).</li>
++ *   <li>확인된 PAPER 도 활성 상태·OPEN/CLOSING·활성/UNKNOWN 주문·회계 반영 대기·미해결 정산·정리 대기가 있으면 거절.</li>
++ *   <li>DB 초기화 LIVE_TRADING·PAPER_TRADING 은 DELETE 전에 거절.</li>
++ *   <li>모의 522~587 단건·다건 삭제 거절, 다건은 하나라도 막히면 한 건도 지우지 않는다.</li>
++ *   <li>거래소 주문 클라이언트 호출 0.</li>
++ * </ul>
++ * 시험 행은 이 클래스가 넣고 지운다(ID 범위 9100~9199, 203·215·94, 모의 521~588·9500~9599).
++ */
++class DeletionGuardTest extends IntegrationTestBase {
++
++    @Autowired private JdbcTemplate jdbc;
++    @Autowired private LiveTradingService liveTradingService;
++    @Autowired private DynamicTradingService dynamicTradingService;
++    @Autowired private PaperTradingService paperTradingService;
++    @Autowired private DbResetService dbResetService;
++    @Autowired private LiveTradingSessionRepository liveRepo;
++    @Autowired private PlatformTransactionManager txManager;
++    @MockBean private UpbitOrderClient upbitOrderClient;
++
++    private static final List<Long> LIVE_IDS = new ArrayList<>(List.of(203L, 215L));
++    private static final List<Long> DYN_IDS = new ArrayList<>(List.of(94L));
++    static {
++        for (long id = 9100; id < 9200; id++) {
++            LIVE_IDS.add(id);
++            DYN_IDS.add(id);
++        }
++    }
++    private static final long[] PAPER_IDS = {521, 522, 550, 587, 588};
++
++    @BeforeEach
++    @AfterEach
++    void wipe() {
++        for (String k : List.of("LIVE", "DYNAMIC", "DYN_PAPER")) {
++            String ids = String.join(",", (k.equals("LIVE") ? LIVE_IDS : DYN_IDS).stream().map(String::valueOf).toList());
++            jdbc.update("DELETE FROM order_settlement_discrepancy WHERE order_id IN (SELECT id FROM \"order\" WHERE session_kind='" + k + "' AND session_id IN (" + ids + "))");
++            jdbc.update("DELETE FROM position_cleanup WHERE session_kind='" + k + "' AND session_id IN (" + ids + ")");
++            jdbc.update("DELETE FROM \"order\" WHERE session_kind='" + k + "' AND session_id IN (" + ids + ")");
++            jdbc.update("DELETE FROM position WHERE session_kind='" + k + "' AND session_id IN (" + ids + ")");
++        }
++        jdbc.update("DELETE FROM live_trading_session WHERE id IN (" + String.join(",", LIVE_IDS.stream().map(String::valueOf).toList()) + ")");
++        jdbc.update("DELETE FROM dynamic_session WHERE id IN (" + String.join(",", DYN_IDS.stream().map(String::valueOf).toList()) + ")");
++        String paper = "(id BETWEEN 521 AND 588 OR id BETWEEN 9500 AND 9599)";
++        jdbc.update("DELETE FROM paper_trading.\"order\" WHERE session_id IN (SELECT id FROM paper_trading.virtual_balance WHERE " + paper + ")");
++        jdbc.update("DELETE FROM paper_trading.position WHERE session_id IN (SELECT id FROM paper_trading.virtual_balance WHERE " + paper + ")");
++        jdbc.update("DELETE FROM paper_trading.virtual_balance WHERE " + paper);
++    }
++
++    // ── 시험 행 ─────────────────────────────────────────────────────
++
++    private void live(long id, String type, String status) {
++        jdbc.update("INSERT INTO live_trading_session(id,strategy_type,coin_pair,timeframe,initial_capital,available_krw,total_asset_krw,status,session_type)"
++                + " VALUES (?,'DAILY_SMA20','KRW-BTC','H1',20000,20000,20000,?,?)", id, status, type);
++    }
++
++    private void dyn(long id, String mode, String status) {
++        jdbc.update("INSERT INTO dynamic_session(id,strategy_type,timeframe,initial_capital,available_krw,total_asset_krw,status,trading_mode)"
++                + " VALUES (?,'COMPOSITE_MOMENTUM_ICHIMOKU_V2','H1',10000,10000,10000,?,?)", id, status, mode);
++    }
++
++    private long position(String kind, long sid, String status) {
++        jdbc.update("INSERT INTO position(coin_pair,side,entry_price,avg_price,size,status,session_kind,session_id) VALUES ('KRW-SOL','BUY',1,1,0.02,?,?,?)",
++                status, kind, sid);
++        return jdbc.queryForObject("SELECT max(id) FROM position", Long.class);
++    }
++
++    private long order(String kind, long sid, String state, boolean fillPending) {
++        jdbc.update("INSERT INTO \"order\"(coin_pair,side,order_type,quantity,state,session_kind,session_id,fill_accounting_pending)"
++                + " VALUES ('KRW-SOL','BUY','MARKET',5500,?,?,?,?)", state, kind, sid, fillPending);
++        return jdbc.queryForObject("SELECT max(id) FROM \"order\"", Long.class);
++    }
++
++    private void paper(long id, String status) {
++        jdbc.update("INSERT INTO paper_trading.virtual_balance(id,total_krw,available_krw,status) VALUES (?,10000,10000,?)", id, status);
++    }
++
++    /** 세션·주문·포지션·정리·정산·모의 행 전체 — 거절 전후 불변 확인용(한도 입력 = 세션 행 + 매수 주문 행). */
++    private String snapshot() {
++        return String.join("\n",
++                jdbc.queryForList("SELECT id,status,session_type,version FROM live_trading_session ORDER BY id").toString(),
++                jdbc.queryForList("SELECT id,status,trading_mode,version FROM dynamic_session ORDER BY id").toString(),
++                jdbc.queryForList("SELECT id,state,session_kind,session_id,fill_accounting_pending FROM \"order\" ORDER BY id").toString(),
++                jdbc.queryForList("SELECT id,status,session_kind,session_id,closed_at FROM position ORDER BY id").toString(),
++                jdbc.queryForList("SELECT position_id,done_at FROM position_cleanup ORDER BY position_id").toString(),
++                jdbc.queryForList("SELECT id,order_id,resolved_at FROM order_settlement_discrepancy ORDER BY id").toString(),
++                jdbc.queryForList("SELECT id,status FROM paper_trading.virtual_balance ORDER BY id").toString(),
++                jdbc.queryForList("SELECT id,status FROM paper_trading.position ORDER BY id").toString(),
++                jdbc.queryForList("SELECT id,state FROM paper_trading.\"order\" ORDER BY id").toString());
++    }
++
++    /** 거래소 주문 생성·취소 호출 0(계좌 조회 등 배경 작업의 읽기 호출은 세지 않는다). */
++    private void noTradeCalls() {
++        verify(upbitOrderClient, never()).createOrder(any(), any(), any(), any(), any());
++        verify(upbitOrderClient, never()).createOrder(any(), any(), any(), any(), any(), any());
++        verify(upbitOrderClient, never()).cancelOrder(any());
++        verify(upbitOrderClient, never()).cancelOrderByIdentifier(any());
++        try {
++            verify(upbitOrderClient, never()).createTestOrder(any(), any(), any(), any(), any());
++        } catch (Exception e) {
++            throw new AssertionError(e);
++        }
++    }
++
++    private void rejectedUnchanged(Runnable call, String msg) {
++        String before = snapshot();
++        assertThatThrownBy(call::run).isInstanceOfAny(IllegalStateException.class, SessionStateException.class).hasMessageContaining(msg);
++        assertThat(snapshot()).as("거절 전후 원장 불변").isEqualTo(before);
++        noTradeCalls();
++    }
++
++    // ── 1. REAL 삭제 거절 ───────────────────────────────────────────
++
++    @ParameterizedTest(name = "LIVE REAL {0} — 삭제 거절, OPEN 보유 유지")
++    @ValueSource(strings = {"RUNNING", "STOPPED", "EMERGENCY_STOPPED", "CREATED"})
++    void liveRealRejected(String st) {
++        live(9101, "REAL", st);
++        long pos = position("LIVE", 9101, "OPEN");
++        rejectedUnchanged(() -> liveTradingService.deleteSession(9101L), "삭제할 수 없습니다");
++        assertThat(jdbc.queryForObject("SELECT status FROM position WHERE id=?", String.class, pos)).isEqualTo("OPEN");
++    }
++
++    @Test
++    @DisplayName("한도 회원 LIVE203(RUNNING)·LIVE215(STOPPED)·DYNAMIC94(RUNNING) — 삭제 거절, 주문 행 불변")
++    void capMembersRejected() {
++        live(203, "REAL", "RUNNING");
++        live(215, "REAL", "STOPPED");
++        dyn(94, "REAL", "RUNNING");
++        order("LIVE", 203, "FILLED", false);
++        order("LIVE", 215, "FILLED", false);
++        order("DYNAMIC", 94, "FILLED", false);
++        rejectedUnchanged(() -> liveTradingService.deleteSession(203L), "삭제할 수 없습니다");
++        rejectedUnchanged(() -> liveTradingService.deleteSession(215L), "삭제할 수 없습니다");
++        rejectedUnchanged(() -> dynamicTradingService.deleteSession(94L), "삭제할 수 없습니다");
++    }
++
++    @ParameterizedTest(name = "DYNAMIC REAL {0} — 삭제 거절")
++    @ValueSource(strings = {"RUNNING", "STOPPED", "EMERGENCY_STOPPED", "CREATED"})
++    void dynamicRealRejected(String st) {
++        dyn(9102, "REAL", st);
++        long pos = position("DYNAMIC", 9102, "OPEN");
++        rejectedUnchanged(() -> dynamicTradingService.deleteSession(9102L), "삭제할 수 없습니다");
++        assertThat(jdbc.queryForObject("SELECT status FROM position WHERE id=?", String.class, pos)).isEqualTo("OPEN");
++    }
++
++    @Test
++    @DisplayName("자금 모드 미확인(XYZ) LIVE·DYNAMIC — PAPER 로 바꾸지 않고 거절")
++    void unknownModeRejected() {
++        live(9103, "XYZ", "STOPPED");
++        dyn(9103, "XYZ", "STOPPED");
++        rejectedUnchanged(() -> liveTradingService.deleteSession(9103L), "삭제할 수 없습니다");
++        rejectedUnchanged(() -> dynamicTradingService.deleteSession(9103L), "삭제할 수 없습니다");
++    }
++
++    // ── 2. PAPER 삭제 — 잔여 있으면 거절(장부만 CLOSED 제거), 깨끗하면 허용 ──
++
++    @Test
++    @DisplayName("LIVE PAPER STOPPED + OPEN 포지션 — 거절, 포지션 OPEN 유지(장부만 CLOSED 제거)")
++    void livePaperOpenRejected() {
++        live(9104, "PAPER", "STOPPED");
++        long pos = position("LIVE", 9104, "OPEN");
++        rejectedUnchanged(() -> liveTradingService.deleteSession(9104L), "OPEN/CLOSING");
++        assertThat(jdbc.queryForObject("SELECT status FROM position WHERE id=?", String.class, pos)).isEqualTo("OPEN");
++    }
++
++    @ParameterizedTest(name = "DYNAMIC PAPER STOPPED + {0} — 거절")
++    @ValueSource(strings = {"OPEN_POS", "CLOSING_POS", "ODD_POS", "SUBMITTED", "UNKNOWN", "PENDING", "ODD_ORDER", "FILL_PENDING", "DISCREPANCY", "CLEANUP"})
++    void dynPaperResidueRejected(String residue) {
++        dyn(9105, "PAPER", "STOPPED");
++        switch (residue) {
++            case "OPEN_POS" -> position("DYN_PAPER", 9105, "OPEN");
++            case "CLOSING_POS" -> position("DYN_PAPER", 9105, "CLOSING");
++            case "ODD_POS" -> position("DYN_PAPER", 9105, "HALTED");
++            case "SUBMITTED", "UNKNOWN", "PENDING" -> order("DYN_PAPER", 9105, residue, false);
++            case "ODD_ORDER" -> order("DYN_PAPER", 9105, "WEIRD", false);
++            case "FILL_PENDING" -> order("DYN_PAPER", 9105, "FILLED", true);
++            case "DISCREPANCY" -> jdbc.update("INSERT INTO order_settlement_discrepancy(order_id,kind) VALUES (?,'VOLUME')",
++                    order("DYN_PAPER", 9105, "FILLED", false));
++            case "CLEANUP" -> jdbc.update("INSERT INTO position_cleanup(position_id,session_kind,session_id,reason,pending_at) VALUES (?,?,?,'t',now())",
++                    position("DYN_PAPER", 9105, "CLOSED"), "DYN_PAPER", 9105L);
++            default -> throw new IllegalArgumentException(residue);
++        }
++        rejectedUnchanged(() -> dynamicTradingService.deleteSession(9105L), "삭제할 수 없습니다");
++    }
++
++    @ParameterizedTest(name = "PAPER 상태 {0} — 거절")
++    @ValueSource(strings = {"RUNNING", "PAUSED", "CLOSING", "HALTED"})
++    void paperActiveOrUnknownStatusRejected(String st) {
++        live(9106, "PAPER", st);
++        dyn(9106, "PAPER", st);
++        rejectedUnchanged(() -> liveTradingService.deleteSession(9106L), "삭제할 수 없습니다");
++        rejectedUnchanged(() -> dynamicTradingService.deleteSession(9106L), "삭제할 수 없습니다");
++    }
++
++    @Test
++    @DisplayName("대조군 — 잔여 없는 종료 PAPER(LIVE·DYNAMIC) 는 soft-delete, 종결 주문·CLOSED 포지션·주문 행 보존")
++    void cleanPaperAllowed() {
++        live(9107, "PAPER", "STOPPED");
++        dyn(9107, "PAPER", "EMERGENCY_STOPPED");
++        long lo = order("LIVE", 9107, "FILLED", false);
++        long dpos = position("DYN_PAPER", 9107, "CLOSED");
++        long cleaned = position("DYN_PAPER", 9107, "CLOSED");
++        jdbc.update("INSERT INTO position_cleanup(position_id,session_kind,session_id,reason,pending_at,done_at) VALUES (?,'DYN_PAPER',9107,'t',now(),now())", cleaned);
++        liveTradingService.deleteSession(9107L);
++        dynamicTradingService.deleteSession(9107L);
++        assertThat(jdbc.queryForObject("SELECT status FROM live_trading_session WHERE id=9107", String.class)).isEqualTo("DELETED");
++        assertThat(jdbc.queryForObject("SELECT status FROM dynamic_session WHERE id=9107", String.class)).isEqualTo("DELETED");
++        assertThat(jdbc.queryForObject("SELECT count(*) FROM \"order\" WHERE id=?", Integer.class, lo)).isEqualTo(1);
++        assertThat(jdbc.queryForObject("SELECT status FROM position WHERE id=?", String.class, dpos)).isEqualTo("CLOSED");
++        noTradeCalls();
++    }
++
++    @Test
++    @DisplayName("경합 — 다른 트랜잭션이 세션 행을 잠근 채 RUNNING 으로 바꾸면, 삭제는 잠금을 기다린 뒤 최신 상태(RUNNING)로 거절")
++    void deleteWaitsForRowLockAndSeesLatestStatus() throws Exception {
++        live(9108, "PAPER", "STOPPED");
++        CountDownLatch locked = new CountDownLatch(1);
++        CountDownLatch release = new CountDownLatch(1);
++        TransactionTemplate tx = new TransactionTemplate(txManager);
++        CompletableFuture<Void> holder = CompletableFuture.runAsync(() -> tx.executeWithoutResult(s -> {
++            liveRepo.lockAndReadStatus(9108L);
++            jdbc.update("UPDATE live_trading_session SET status='RUNNING' WHERE id=9108");
++            locked.countDown();
++            try {
++                release.await(5, TimeUnit.SECONDS);
++            } catch (InterruptedException e) {
++                Thread.currentThread().interrupt();
++            }
++        }));
++        assertThat(locked.await(5, TimeUnit.SECONDS)).isTrue();
++        CompletableFuture<String> del = CompletableFuture.supplyAsync(() -> {
++            try {
++                liveTradingService.deleteSession(9108L);
++                return "삭제됨";
++            } catch (IllegalStateException | SessionStateException e) {
++                return "거절: " + e.getMessage();
++            }
++        });
++        Thread.sleep(300);
++        assertThat(del).as("잠금 해제 전에는 끝나지 않음").isNotDone();
++        release.countDown();
++        holder.get(10, TimeUnit.SECONDS);
++        assertThat(del.get(10, TimeUnit.SECONDS)).startsWith("거절").contains("RUNNING");
++        assertThat(jdbc.queryForObject("SELECT status FROM live_trading_session WHERE id=9108", String.class)).isEqualTo("RUNNING");
++    }
++
++    // ── 3. DB 초기화 거절 ───────────────────────────────────────────
++
++    @Test
++    @DisplayName("DB 초기화 LIVE_TRADING·PAPER_TRADING — DELETE 전에 거절, 운용 중·회원·모의 보존")
++    void resetsRejected() {
++        live(203, "REAL", "RUNNING");
++        order("LIVE", 203, "FILLED", false);
++        position("LIVE", 203, "OPEN");
++        paper(550, "STOPPED");
++        rejectedUnchanged(dbResetService::resetLiveTrading, "비활성");
++        rejectedUnchanged(dbResetService::resetPaperTrading, "비활성");
++    }
++
++    // ── 4. 모의 522~587 보호와 다건 원자성 ─────────────────────────
++
++    @Test
++    @DisplayName("모의 522·550·587 단건 삭제 거절, 경계 521·588 은 허용")
++    void protectedPaperSingle() {
++        for (long id : PAPER_IDS) paper(id, "STOPPED");
++        for (long id : new long[]{522, 550, 587}) {
++            rejectedUnchanged(() -> paperTradingService.deleteSession(id), "보존 대상");
++        }
++        paperTradingService.deleteSession(521L);
++        paperTradingService.deleteSession(588L);
++        assertThat(jdbc.queryForObject("SELECT count(*) FROM paper_trading.virtual_balance WHERE id IN (521,588)", Integer.class)).isZero();
++    }
++
++    @Test
++    @DisplayName("모의 다건 — 보호 ID·RUNNING·OPEN·PENDING·없는 ID·NULL 이 섞이면 전체 거절(한 건도 안 지움), 중복은 한 번으로")
++    void paperBulkAtomic() {
++        paper(9501, "STOPPED");
++        paper(9502, "STOPPED");
++        paper(9503, "RUNNING");
++        paper(9504, "STOPPED");
++        jdbc.update("INSERT INTO paper_trading.position(coin_pair,side,entry_price,avg_price,size,session_id,status) VALUES ('KRW-BTC','BUY',1,1,1,9504,'OPEN')");
++        paper(9505, "STOPPED");
++        jdbc.update("INSERT INTO paper_trading.\"order\"(coin_pair,side,order_type,quantity,state,session_id) VALUES ('KRW-BTC','BUY','MARKET',1,'PENDING',9505)");
++        paper(587, "STOPPED");
++        rejectedUnchanged(() -> paperTradingService.bulkDeleteSessions(List.of(9501L, 587L)), "보존 대상");
++        rejectedUnchanged(() -> paperTradingService.bulkDeleteSessions(List.of(9501L, 9503L)), "삭제할 수 없습니다");
++        rejectedUnchanged(() -> paperTradingService.bulkDeleteSessions(List.of(9501L, 9504L)), "삭제할 수 없습니다");
++        rejectedUnchanged(() -> paperTradingService.bulkDeleteSessions(List.of(9501L, 9505L)), "삭제할 수 없습니다");
++        String before = snapshot();
++        assertThatThrownBy(() -> paperTradingService.bulkDeleteSessions(List.of(9501L, 9599L))).isInstanceOf(IllegalArgumentException.class);
++        assertThatThrownBy(() -> paperTradingService.bulkDeleteSessions(Arrays.asList(9501L, null))).isInstanceOf(IllegalArgumentException.class);
++        assertThatThrownBy(() -> paperTradingService.bulkDeleteSessions(List.of())).isInstanceOf(IllegalArgumentException.class);
++        assertThatThrownBy(() -> paperTradingService.bulkDeleteSessions(null)).isInstanceOf(IllegalArgumentException.class);
++        assertThat(snapshot()).isEqualTo(before);
++        paperTradingService.bulkDeleteSessions(List.of(9501L, 9502L, 9501L));
++        assertThat(jdbc.queryForObject("SELECT count(*) FROM paper_trading.virtual_balance WHERE id IN (9501,9502)", Integer.class)).isZero();
++        assertThat(jdbc.queryForObject("SELECT count(*) FROM paper_trading.virtual_balance WHERE id IN (9503,9504,9505,587)", Integer.class)).isEqualTo(4);
++    }
++
++    // ── 5. 컨트롤러 경로(화면 우회 직접 호출) ──────────────────────
++
++    @Test
++    @DisplayName("직접 API — REAL LIVE 409, REAL DYNAMIC INVALID_STATE, 모의 587 단건 거절(기존 매핑 500)·다건 409, 초기화 LIVE·PAPER 는 비밀번호 확인 전에 409")
++    void controllerPaths() throws Exception {
++        live(9109, "REAL", "STOPPED");
++        dyn(9109, "REAL", "STOPPED");
++        paper(587, "STOPPED");
++        paper(9506, "STOPPED");
++        String before = snapshot();
++        mockMvc.perform(delete("/api/v1/trading/sessions/9109")).andExpect(status().isConflict());
++        mockMvc.perform(delete("/api/v1/dynamic-sessions/9109")).andExpect(jsonPath("$.error.code").value("INVALID_STATE"));
++        // 단건 삭제 컨트롤러는 종전대로 ResponseStatusException(400) 을 던지지만 전역 처리기(Exception)가 500 으로 바꾼다 — 기존 결함, 이번 범위에서 바꾸지 않음.
++        mockMvc.perform(delete("/api/v1/paper-trading/history/587")).andExpect(status().isInternalServerError());
++        mockMvc.perform(delete("/api/v1/paper-trading/history/bulk").contentType(MediaType.APPLICATION_JSON).content("{\"ids\":[9506,587]}"))
++                .andExpect(status().isConflict());
++        mockMvc.perform(post("/api/v1/settings/db/reset").contentType(MediaType.APPLICATION_JSON)
++                        .content("{\"target\":\"LIVE_TRADING\",\"password\":\"x\"}"))
++                .andExpect(status().isConflict())
++                .andExpect(jsonPath("$.error.message").value(org.hamcrest.Matchers.containsString("비활성")));
++        mockMvc.perform(post("/api/v1/settings/db/reset").contentType(MediaType.APPLICATION_JSON)
++                        .content("{\"target\":\"PAPER_TRADING\"}"))
++                .andExpect(status().isConflict());
++        assertThat(snapshot()).isEqualTo(before);
++        noTradeCalls();
++    }
++}
+diff --git a/web-api/src/test/java/com/cryptoautotrader/api/service/SessionKindIsolationTest.java b/web-api/src/test/java/com/cryptoautotrader/api/service/SessionKindIsolationTest.java
+index 30591e48c..c49ba95a8 100644
+--- a/web-api/src/test/java/com/cryptoautotrader/api/service/SessionKindIsolationTest.java
++++ b/web-api/src/test/java/com/cryptoautotrader/api/service/SessionKindIsolationTest.java
+@@ -146,7 +146,7 @@ class SessionKindIsolationTest extends IntegrationTestBase {
+     }
+ 
+     @Test
+-    @DisplayName("실전매매 초기화는 DYNAMIC 포지션/주문을 지우지 않는다")
++    @DisplayName("실전매매 초기화는 비활성(삭제 보호 2026-12-01) — 거절되고 LIVE·DYNAMIC 포지션 모두 보존")
+     void resetLiveTrading_preservesDynamicPositionsAndOrders() {
+         // 같은 sessionId를 공유하는 LIVE / DYNAMIC 포지션을 각각 생성한다.
+         // session_id 만으로 지우면(수정 전 동작) 동적 세션 데이터까지 함께 삭제된다.
+@@ -165,12 +165,15 @@ class SessionKindIsolationTest extends IntegrationTestBase {
+                 .status("OPEN").sessionId(sharedSessionId).sessionKind("DYNAMIC")
+                 .build());
+ 
+-        dbResetService.resetLiveTrading();
++        // 종전: LIVE 만 지우고 DYNAMIC 은 보존. 삭제 보호 후보에서는 실전 초기화 자체를 DELETE 전에 거절한다.
++        assertThatThrownBy(() -> dbResetService.resetLiveTrading())
++                .isInstanceOf(DbResetService.ResetDisabledException.class);
+ 
+         assertThat(positionRepository
+                 .findBySessionKindAndSessionIdAndStatus("LIVE", sharedSessionId, "OPEN"))
+-                .as("LIVE 포지션은 초기화된다")
+-                .isEmpty();
++                .as("LIVE 포지션도 보존된다(초기화 거절)")
++                .extracting(PositionEntity::getCoinPair)
++                .containsExactly("KRW-BTC");
+         assertThat(positionRepository
+                 .findBySessionKindAndSessionIdAndStatus("DYNAMIC", sharedSessionId, "OPEN"))
+                 .as("DYNAMIC 포지션은 보존된다")

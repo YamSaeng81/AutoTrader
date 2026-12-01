@@ -1,0 +1,13 @@
+25db8adeda398a3286db8f4921c9e55fa13ed92e19471a9fd7f8b3f69fd41344 *./README.md
+4c4b647e201136ad0741cccfeb8a28b46fc162e126e89e6bf121ec7d785ac5d5 *./TEST-DeletionGuardTest-after.xml
+145004c2410c1f49012abc54d50409362ce33f9149d8d6e283af11e14ab4429e *./candidate-44ab73de-to-5ab4c7b6.diff
+f15d7bee4b981ae83ae6f00dd857f3d0529614cad13ee9946b7c075a63aa32df *./guard-8bba0079-to-5ab4c7b6.diff
+0797b36a7700441b757b15ef86dc5962f3c9d8ef6bfecae2dc98afc975002b8d *./junit-after-5ab4c7b6.txt
+da545412b4aeef4e39984872400fffd9b8672a859f03553e4de64f67baffce54 *./junit-before-guard-849aa52b-on-44ab73de.txt
+fec32227ae39076b32e072c86be547a4ca0512f9e59ac4db8d5337adcbe69b9e *./playwright-run.txt
+4684763a0ff799ff4922e89920d474e130455866f1badb7be55ea8dfe231e55a *./requests.jsonl
+f0cfc8d1e40c7bcbcd0fff3d80ea89605c2ad7d4f07c75cd131a217df82fc385 *./screens/deleteguard-db-reset.png
+bf509677f12fbea000f5f7fca3a8bdd743b1d61e137e4343febd3384d97df829 *./screens/deleteguard-paper-history.png
+e310e9fa5e2e83eae5e07819ae6e1e68364456a7f8dbcd040fd37975adfec8ad *./screens/lifecycle-dyn-ended.png
+7ecc580a4b5d2b2fa2a044ddb9c7631d6a2bcc48d6ec4d525e0dedcf23d85ece *./screens/lifecycle-live-ended.png
+e8e2776bdd4b8f6ef0a31958a788795140e0be2f05ea3d46aa7042a1b9eed07a *./screens/list-live-missing-unknown.png

@@ -1,0 +1,32 @@
+DeletionGuardTest: 31 tests 27 fail 0 err 0 skip
+ok   대조군 — 잔여 없는 종료 PAPER(LIVE·DYNAMIC) 는 soft-delete, 종결 주문·CLOSED 포지션·주문 행 보존
+ok   DYNAMIC REAL RUNNING — 삭제 거절
+FAIL DYNAMIC REAL STOPPED — 삭제 거절 :: java.lang.AssertionError:  Expecting code to raise a throwable.
+FAIL DYNAMIC REAL EMERGENCY_STOPPED — 삭제 거절 :: java.lang.AssertionError:  Expecting code to raise a throwable.
+FAIL DYNAMIC REAL CREATED — 삭제 거절 :: java.lang.AssertionError:  Expecting code to raise a throwable.
+FAIL 모의 다건 — 보호 ID·RUNNING·OPEN·PENDING·없는 ID·NULL 이 섞이면 전체 거절(한 건도 안 지움), 중복은 한 번으로 :: java.lang.AssertionError:  Expecting code to raise a throwable.
+FAIL 직접 API — REAL LIVE 409, REAL DYNAMIC INVALID_STATE, 모의 587 단건 400·다건 409, 초기화 LIVE 는 비밀번호 전에 비활성이면 503/403 :: java.lang.AssertionError: Status expected:<409> but was:<200>
+FAIL 한도 회원 LIVE203(RUNNING)·LIVE215(STOPPED)·DYNAMIC94(RUNNING) — 삭제 거절, 주문 행 불변 :: java.lang.AssertionError:  Expecting code to raise a throwable.
+FAIL DYNAMIC PAPER STOPPED + OPEN_POS — 거절 :: java.lang.AssertionError:  Expecting code to raise a throwable.
+FAIL DYNAMIC PAPER STOPPED + CLOSING_POS — 거절 :: java.lang.AssertionError:  Expecting code to raise a throwable.
+FAIL DYNAMIC PAPER STOPPED + ODD_POS — 거절 :: java.lang.AssertionError:  Expecting code to raise a throwable.
+FAIL DYNAMIC PAPER STOPPED + SUBMITTED — 거절 :: java.lang.AssertionError:  Expecting code to raise a throwable.
+FAIL DYNAMIC PAPER STOPPED + UNKNOWN — 거절 :: java.lang.AssertionError:  Expecting code to raise a throwable.
+FAIL DYNAMIC PAPER STOPPED + PENDING — 거절 :: java.lang.AssertionError:  Expecting code to raise a throwable.
+FAIL DYNAMIC PAPER STOPPED + ODD_ORDER — 거절 :: java.lang.AssertionError:  Expecting code to raise a throwable.
+FAIL DYNAMIC PAPER STOPPED + FILL_PENDING — 거절 :: java.lang.AssertionError:  Expecting code to raise a throwable.
+FAIL DYNAMIC PAPER STOPPED + DISCREPANCY — 거절 :: java.lang.AssertionError:  Expecting code to raise a throwable.
+FAIL DYNAMIC PAPER STOPPED + CLEANUP — 거절 :: java.lang.AssertionError:  Expecting code to raise a throwable.
+FAIL 경합 — 다른 트랜잭션이 세션 행을 잠근 채 RUNNING 으로 바꾸면, 삭제는 잠금을 기다린 뒤 최신 상태(RUNNING)로 거절 :: java.lang.AssertionError:  Expecting actual:   "삭제됨" to start with:   "거절" 
+FAIL 모의 522·550·587 단건 삭제 거절, 경계 521·588 은 허용 :: java.lang.AssertionError:  Expecting code to raise a throwable.
+FAIL DB 초기화 LIVE_TRADING·PAPER_TRADING — DELETE 전에 거절, 운용 중·회원·모의 보존 :: java.lang.AssertionError:  Expecting code to raise a throwable.
+FAIL 자금 모드 미확인(XYZ) LIVE·DYNAMIC — PAPER 로 바꾸지 않고 거절 :: java.lang.AssertionError:  Expecting code to raise a throwable.
+ok   LIVE REAL RUNNING — 삭제 거절, OPEN 보유 유지
+FAIL LIVE REAL STOPPED — 삭제 거절, OPEN 보유 유지 :: java.lang.AssertionError:  Expecting code to raise a throwable.
+FAIL LIVE REAL EMERGENCY_STOPPED — 삭제 거절, OPEN 보유 유지 :: java.lang.AssertionError:  Expecting code to raise a throwable.
+FAIL LIVE REAL CREATED — 삭제 거절, OPEN 보유 유지 :: java.lang.AssertionError:  Expecting code to raise a throwable.
+ok   PAPER 상태 RUNNING — 거절
+FAIL PAPER 상태 PAUSED — 거절 :: java.lang.AssertionError:  Expecting code to raise a throwable.
+FAIL PAPER 상태 CLOSING — 거절 :: java.lang.AssertionError:  Expecting code to raise a throwable.
+FAIL PAPER 상태 HALTED — 거절 :: java.lang.AssertionError:  Expecting code to raise a throwable.
+FAIL LIVE PAPER STOPPED + OPEN 포지션 — 거절, 포지션 OPEN 유지(장부만 CLOSED 제거) :: java.lang.AssertionError:  Expecting code to raise a throwable.

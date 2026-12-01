@@ -1,0 +1,61 @@
+DeletionGuardTest: 31 tests 0 fail 0 err 0 skip
+ok   대조군 — 잔여 없는 종료 PAPER(LIVE·DYNAMIC) 는 soft-delete, 종결 주문·CLOSED 포지션·주문 행 보존
+ok   DYNAMIC REAL RUNNING — 삭제 거절
+ok   DYNAMIC REAL STOPPED — 삭제 거절
+ok   DYNAMIC REAL EMERGENCY_STOPPED — 삭제 거절
+ok   DYNAMIC REAL CREATED — 삭제 거절
+ok   모의 다건 — 보호 ID·RUNNING·OPEN·PENDING·없는 ID·NULL 이 섞이면 전체 거절(한 건도 안 지움), 중복은 한 번으로
+ok   직접 API — REAL LIVE 409, REAL DYNAMIC INVALID_STATE, 모의 587 단건 거절(기존 매핑 500)·다건 409, 초기화 LIVE·PAPER 는 비밀번호 확인 전에 409
+ok   한도 회원 LIVE203(RUNNING)·LIVE215(STOPPED)·DYNAMIC94(RUNNING) — 삭제 거절, 주문 행 불변
+ok   DYNAMIC PAPER STOPPED + OPEN_POS — 거절
+ok   DYNAMIC PAPER STOPPED + CLOSING_POS — 거절
+ok   DYNAMIC PAPER STOPPED + ODD_POS — 거절
+ok   DYNAMIC PAPER STOPPED + SUBMITTED — 거절
+ok   DYNAMIC PAPER STOPPED + UNKNOWN — 거절
+ok   DYNAMIC PAPER STOPPED + PENDING — 거절
+ok   DYNAMIC PAPER STOPPED + ODD_ORDER — 거절
+ok   DYNAMIC PAPER STOPPED + FILL_PENDING — 거절
+ok   DYNAMIC PAPER STOPPED + DISCREPANCY — 거절
+ok   DYNAMIC PAPER STOPPED + CLEANUP — 거절
+ok   경합 — 다른 트랜잭션이 세션 행을 잠근 채 RUNNING 으로 바꾸면, 삭제는 잠금을 기다린 뒤 최신 상태(RUNNING)로 거절
+ok   모의 522·550·587 단건 삭제 거절, 경계 521·588 은 허용
+ok   DB 초기화 LIVE_TRADING·PAPER_TRADING — DELETE 전에 거절, 운용 중·회원·모의 보존
+ok   자금 모드 미확인(XYZ) LIVE·DYNAMIC — PAPER 로 바꾸지 않고 거절
+ok   LIVE REAL RUNNING — 삭제 거절, OPEN 보유 유지
+ok   LIVE REAL STOPPED — 삭제 거절, OPEN 보유 유지
+ok   LIVE REAL EMERGENCY_STOPPED — 삭제 거절, OPEN 보유 유지
+ok   LIVE REAL CREATED — 삭제 거절, OPEN 보유 유지
+ok   PAPER 상태 RUNNING — 거절
+ok   PAPER 상태 PAUSED — 거절
+ok   PAPER 상태 CLOSING — 거절
+ok   PAPER 상태 HALTED — 거절
+ok   LIVE PAPER STOPPED + OPEN 포지션 — 거절, 포지션 OPEN 유지(장부만 CLOSED 제거)
+SessionKindIsolationTest: 8 tests 0 fail 0 err 0 skip
+ok   N-2: ENABLED 전략은 정상적으로 라이브/동적 세션 생성이 허용된다
+ok   N-2: BLOCKED 전략은 라이브 세션 생성이 거부된다
+ok   신규 동적 세션은 time stop이 켜진 상태(maxHoldHours=24)로 생성된다
+ok   실전매매 전역 요약은 DYNAMIC 포지션/주문/손익을 집계하지 않는다
+ok   N-1: 같은 sessionId를 가진 LIVE/DYNAMIC 포지션은 kind-aware 조회로 서로 격리된다
+ok   실전매매 초기화는 비활성(삭제 보호 2026-12-01) — 거절되고 LIVE·DYNAMIC 포지션 모두 보존
+ok   여러 세션이 같은 코인을 보유해도 미실현 손익은 각자 갱신된다
+ok   N-2: BLOCKED 전략은 동적 멀티코인 세션 생성도 거부된다
+148 보완 — 대기 정산 가격·삭제 거절·미정산 보유 노출·커밋 뒤 보고 격리·런타임 상태 열: 14 tests 0 fail 0 err 0 skip
+ok   §3-3 — 호출자 트랜잭션이 롤백돼도 이미 관측한 피크는 내려가지 않음(별도 트랜잭션 조건부 갱신)
+ok   §3-3 — 키 없는 세션(종전 PAPER)은 런타임 열을 쓰지 않음: 피크 NULL, 판단 시각 NULL
+ok   §3-1.5 — 한 포지션의 정산 실패가 다른 세션의 대기 정산을 막지 않음(실패한 쪽은 CLOSING 유지, 다음 시세에 정산)
+ok   W4b — 정지 응답·정지 알림·일괄 정지가 대기를 반영: 최종 자산 비움, '최종 자산' 알림 대신 청산 대기 알림
+ok   W1b — 대기 중 주기 회차: 봉은 신선하지만 시세가 없으면 계속 CLOSING, 매도·정산 0
+ok   W5b — 커밋 뒤 SELL 알림 예외: 청산은 확정(CLOSED·매도1), 대기 정산 알림 예외도 같다
+ok   W3(삭제 보호 2026-12-01 갱신) — 일괄 삭제에 청산 대기 세션이 섞이면 전체 거절(한 건도 안 지움), 정산 완료 세션만이면 삭제
+ok   W4 — CLOSING 은 보유 조회에 남고, 성과 요약은 미실현을 0 으로 메우지 않음(평가 불가·대기 수), 완료 거래에 넣지 않음
+ok   W2 — 청산 대기가 남은 STOPPED 세션 단건 삭제 거절(세션·포지션 보존), 정산 뒤에는 종전대로 삭제
+ok   W2c — 삭제와 정산 경합: 정산 트랜잭션이 커밋 전이면 삭제는 커밋된 CLOSING 을 보고 거절, 정산 커밋 뒤 삭제는 성공
+ok   §3-3 — 피크 조건부 갱신: 낮은 값·늦은 값은 피크를 내리지 못함, 높은 값만 올림
+ok   W5 — 커밋 뒤 BUY 알림 예외: 확정 매수는 진입으로 보고, 같은 회차 다음 세션도 진입, 보고 실패 수만 증가
+ok   W6 — 미실현 피크 30,000 → 현재 25,000: 메모리를 지워도(같은 DB) 저장 피크로 발동 유지, 피크는 낮아지지 않음
+ok   W1 — 대기 중 주기 회차: 신선한 시세가 있으면 그 가격(봉 종가 아님)으로 한 번, 사유 TIME_STOP 유지
+DbResetPasswordTest: 4 tests 0 fail 0 err 0 skip
+ok   비밀번호가 다르면 거부한다
+ok   설정된 비밀번호와 일치하면 통과한다
+ok   환경변수 미설정이면 어떤 입력도 거부한다 (fail-closed)
+ok   과거 하드코딩되어 있던 비밀번호는 더 이상 통하지 않는다
