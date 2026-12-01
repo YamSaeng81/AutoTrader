@@ -1,0 +1,159 @@
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            BuildKit is currently disabled; enable it by removing the DOCKER_BUILDKIT=0
+            environment-variable.
+
+Sending build context to Docker daemon  1.569MB
+Step 1/19 : FROM node:20-alpine AS builder
+20-alpine: Pulling from library/node
+Digest: sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f609372293
+Status: Downloaded newer image for node:20-alpine
+ ---> fb4cd12c85ee
+Step 2/19 : WORKDIR /app
+ ---> Running in b39f46858d41
+ ---> Removed intermediate container b39f46858d41
+ ---> 32ea2d735b2c
+Step 3/19 : COPY package.json package-lock.json* ./
+ ---> db8771e7edf1
+Step 4/19 : RUN npm ci
+ ---> Running in 4a74c0de9452
+
+added 467 packages, and audited 468 packages in 1m
+
+162 packages are looking for funding
+  run `npm fund` for details
+
+26 vulnerabilities (1 low, 10 moderate, 13 high, 2 critical)
+
+To address issues that do not require attention, run:
+  npm audit fix
+
+To address all issues, run:
+  npm audit fix --force
+
+Run `npm audit` for details.
+[91mnpm notice
+npm notice New major version of npm available! 10.8.2 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+[0m ---> Removed intermediate container 4a74c0de9452
+ ---> 9201f488d3df
+Step 5/19 : COPY . .
+ ---> ab71ebb3bdb6
+Step 6/19 : ARG INTERNAL_BACKEND_URL=http://backend:8080
+ ---> Running in 8e89f9d35c7b
+ ---> Removed intermediate container 8e89f9d35c7b
+ ---> 7d6982b74d7a
+Step 7/19 : ENV INTERNAL_BACKEND_URL=$INTERNAL_BACKEND_URL
+ ---> Running in f5126aff8786
+ ---> Removed intermediate container f5126aff8786
+ ---> 000af6334d6d
+Step 8/19 : ARG NEXT_PUBLIC_API_TOKEN
+ ---> Running in 249410c3283a
+ ---> Removed intermediate container 249410c3283a
+ ---> f1ac00b1322b
+Step 9/19 : ENV NEXT_PUBLIC_API_TOKEN=$NEXT_PUBLIC_API_TOKEN
+ ---> Running in 33161e382a8d
+ ---> Removed intermediate container 33161e382a8d
+ ---> a5f7bd122fe1
+Step 10/19 : RUN rm -f playwright.config.ts && npm run build
+ ---> Running in ac141390dc96
+
+> crypto-trader-frontend@0.1.0 build
+> next build
+
+Attention: Next.js now collects completely anonymous telemetry regarding usage.
+This information is used to shape Next.js' roadmap and prioritize features.
+You can learn more, including how to opt-out if you'd not like to participate in this anonymous program, by visiting the following URL:
+https://nextjs.org/telemetry
+
+▲ Next.js 16.1.6 (Turbopack)
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 8.1s
+  Running TypeScript ...
+  Collecting page data using 31 workers ...
+  Generating static pages using 31 workers (0/35) ...
+  Generating static pages using 31 workers (8/35) 
+  Generating static pages using 31 workers (17/35) 
+  Generating static pages using 31 workers (26/35) 
+✓ Generating static pages using 31 workers (35/35) in 832.9ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ○ /account
+├ ○ /admin/discord
+├ ○ /admin/health-check
+├ ○ /admin/llm-config
+├ ○ /admin/news-sources
+├ ○ /admin/reports
+├ ƒ /api/auth/login
+├ ƒ /api/auth/logout
+├ ƒ /api/proxy/[...path]
+├ ○ /backtest
+├ ƒ /backtest/[id]
+├ ○ /backtest/compare
+├ ○ /backtest/new
+├ ○ /backtest/scheduler
+├ ○ /backtest/walk-forward
+├ ○ /data
+├ ○ /login
+├ ○ /logs
+├ ○ /logs/llm
+├ ○ /logs/signal-quality
+├ ○ /paper-trading
+├ ƒ /paper-trading/[sessionId]
+├ ○ /paper-trading/history
+├ ○ /performance
+├ ○ /settings/db-reset
+├ ○ /settings/server-logs
+├ ○ /settings/telegram
+├ ○ /settings/upbit-logs
+├ ○ /settings/upbit-status
+├ ○ /strategies
+├ ○ /trading
+├ ƒ /trading/[sessionId]
+├ ○ /trading/dynamic
+├ ƒ /trading/dynamic/[id]
+├ ○ /trading/history
+└ ○ /trading/risk
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+ ---> Removed intermediate container ac141390dc96
+ ---> c31f885710c0
+Step 11/19 : FROM node:20-alpine
+ ---> fb4cd12c85ee
+Step 12/19 : WORKDIR /app
+ ---> Using cache
+ ---> 32ea2d735b2c
+Step 13/19 : COPY --from=builder /app/.next/standalone ./
+ ---> 76f21830e1ed
+Step 14/19 : COPY --from=builder /app/.next/static ./.next/static
+ ---> 176a05b92b46
+Step 15/19 : COPY --from=builder /app/public ./public
+ ---> eaeb7b1bf0a8
+Step 16/19 : EXPOSE 3000
+ ---> Running in 85dd1a3ca938
+ ---> Removed intermediate container 85dd1a3ca938
+ ---> 2bc8161468b0
+Step 17/19 : ENV PORT=3000
+ ---> Running in ecd535e3e7f7
+ ---> Removed intermediate container ecd535e3e7f7
+ ---> 3c0838a6c4b1
+Step 18/19 : ENV HOSTNAME="0.0.0.0"
+ ---> Running in 146c1b07bdb0
+ ---> Removed intermediate container 146c1b07bdb0
+ ---> 5a35ca1e94f3
+Step 19/19 : CMD ["node", "server.js"]
+ ---> Running in c8e2bd525ade
+ ---> Removed intermediate container c8e2bd525ade
+ ---> caadedb6ece7
+Successfully built caadedb6ece7
+Successfully tagged autotrader-frontend:paperhistory-46e78907

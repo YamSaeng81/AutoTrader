@@ -1,5 +1,7 @@
 # 현재 인계
 
+**12-01 17:05 실제 배포·야간 시작:** 서버46e78907/backend제품4af5bf6c·이미지1c25538f/frontendcaadedb6,17:04재기동·재시작0/인증GET5경로200/실제화면확인.#203 RUNNING·#94 STOPPED/보유미결0·5만원/사용액불변·V96/env/compose/cron유지. 서버관측3233229가12-02 08:00까지5분간격·22:14보고보존,첫관측성공/경보0.재부팅자동복원없음.08:30 read_night.py→collect.py(launch재실행금지). [실행·회수](evidence/deleteguard-deploy-20261201/RESULT.md) · [Claude 야간3작업](evidence/overnight-order-20261201/CLAUDE.md)
+
 **12-01 16:53 실제 회수:** #94는16:34:50 COMPLETE/gatePASS, SOL매수1·기한청산매도1·잔량0/계좌대조일치, 현금변화−63.71595169원. #203 RUNNING/주문0, 누적매수확정15,456.93132836원·한도불변. 기존감시3개종료/오류0. 새보호·화면배포출처준비가능,이번배포0. [종료 근거](evidence/pair94-complete-20261201/README.md)
 
 **12-01 모의 이력 보완 수용:** 46e78907 코드·대표 캡처 확인, 근거14/14·FE build1회 성공/소스불변. 운영반영0,94 실제 종료·대조 뒤 배포 출처 준비. Claude 추가 보완 없음. [수용 결과](evidence/review-paper-history-guard-20261201/REVIEW.md)

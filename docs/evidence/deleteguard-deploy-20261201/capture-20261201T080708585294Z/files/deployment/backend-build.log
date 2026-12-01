@@ -1,0 +1,11 @@
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            BuildKit is currently disabled; enable it by removing the DOCKER_BUILDKIT=0
+            environment-variable.
+
+Sending build context to Docker daemon  90.92MB
+Step 1/2 : FROM autotrader-backend:deleteguard-base-44ab
+ ---> 7b936521a30c
+Step 2/2 : COPY candidate.jar /app/app.jar
+ ---> 1c25538fc21c
+Successfully built 1c25538fc21c
+Successfully tagged autotrader-backend:deleteguard-4af5bf6c

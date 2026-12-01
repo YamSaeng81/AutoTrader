@@ -1,5 +1,7 @@
 # 12월 제한 실거래 시험 — 현재 계획
 
+**12-01 17:05 운영 반영 완료:** 삭제보호backend4af5bf6c·모의이력FE46e78907/서버Git46e78907,이미지1c25538f·caadedb6/17:04기동·재시작0.인증GET5경로·실제화면인수.#203운용유지/#94종료유지·한도/사용액/env/compose/cron/V96불변.서버관측3233229 실제시작→12-02 08:00/22:14보고보존,Claude는독립후보3작업/08시인계. [반영 결과](evidence/deleteguard-deploy-20261201/RESULT.md) · [야간 지시](evidence/overnight-order-20261201/CLAUDE.md)
+
 **12-01 #94 기한 종료 확인:** 서버16:34:50 COMPLETE/gatePASS를16:53회수. SOL매수1·강제청산매도1·잔량0/현금대조일치,현금변화−63.71595169원. #203 RUNNING/주문0,누적매수확정15,456.93132836원·5만원보호유지. 감시종료/오류0,새backend/frontend배포출처준비로진행가능. [종료 근거](evidence/pair94-complete-20261201/README.md)
 
 **12-01 모의 이력 보완 수용:** 46e78907 F1~F3 코드·캡처 직접 확인, 제출 근거14/14 작업·블롭 일치. 총괄 FE build1회 rc0/35페이지·소스불변. 기점 대비 FE9경로(제출7개 정정), backend회귀·jar 반복0/운영반영0. 기존94 종료·대조 뒤 배포 출처 준비. [수용 결과](evidence/review-paper-history-guard-20261201/REVIEW.md)

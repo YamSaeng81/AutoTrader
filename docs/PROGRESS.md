@@ -1,5 +1,7 @@
 # 최근 작업 이력
 
+**12-01 17:05 배포·인수:** backend검증jar그대로/프런트서버빌드1회→46e78907실제반영,컨테이너재시작0·인증GET5경로200·대표실제화면확인.203RUNNING/94STOPPED·한도불변.서버야간관측실제시작·첫경보0. [결과](evidence/deleteguard-deploy-20261201/RESULT.md) · [Claude 지시](evidence/overnight-order-20261201/CLAUDE.md)
+
 **12-01 16:53 종료 결과 회수:** #94 16:34:50 COMPLETE/gatePASS·SOL매수1/기한청산매도1·잔량0·현금差0,현금변화−63.71595169원.#203유지/누적한도불변·배포0. [근거](evidence/pair94-complete-20261201/README.md)
 
 **12-01 모의 이력 보완 수용:** 46e78907 F1~F3 코드·대표 캡처 확인, 제출 근거14/14 작업·블롭 일치, 총괄 FE build1회 rc0/35페이지·소스불변. backend 재시험·jar·운영반영0. [결과](evidence/review-paper-history-guard-20261201/REVIEW.md)

@@ -1,0 +1,18 @@
+{
+  "deployment/launch.json": "72b04fb387e4513cd7371741b4e29e28c5094cc71251ace4f79c42abb53888dc",
+  "deployment/worker.sha256": "9c155a470b6a64af3129d79f599bc829057c419f5e0c2da749a74e028054bae0",
+  "deployment/before.json": "b4f0683ed5d48d0386417c1d16a7d4ab10d391aff7bf05e232042ff1f971202c",
+  "deployment/backend-build.log": "657b83ea5340fb70606f255ddb3a4b894d3ab09a79f6a4693178a8db6960b432",
+  "deployment/backend-build.log.exit.json": "afdf63539d5ad3cb93c3eb8629e0d7e87e2ab46081d328e05377849139f37669",
+  "deployment/frontend-build.log": "53f52ee323e212575f9a05af137a7d782fd955f651363195f53bc214285320a4",
+  "deployment/frontend-build.log.exit.json": "ae17b0c1ba40d01bd5e101dad56e5055853417618feb57e883373612d6a3e921",
+  "deployment/stage-final.json": "988602aee19e686593a8bffd9a71734b72425aefcb4de3fa492a1d3e5e01cab4",
+  "deployment/activation-intent.json": "53cd6170b4080fbdb1cea6b56a6ee0e15b6c363ff8c5db195bcbddfe28442a80",
+  "deployment/final.json": "4dc43d6537c2c67e82fd8212ef68c41b290686fc96b71787baebefaf56f0b0bd",
+  "deployment/acceptance.json": "eb5919e6fd309583cd850c720a191391332614e496828cf419a697bf4ebf78c8",
+  "observation/launch.json": "9214f83e9c04643417ef142ca9cf24823b75b1c1930ec382b362682f61a57c41",
+  "observation/observe.py": "8fb68d4c08a691272074274d614ca92e3df68d531381cce578e07a8ed830604e",
+  "observation/sample-0001.json": "a3d6126276a025ae43ed55877a332a9f6ef1d4159932bf4aae8d3fe26f8dca2d",
+  "observation/source.sha256": "01da65bd4817eb7748c5f9fbb725a10106f9b8b9ce4a99fb380a89d3fecde2ea",
+  "observation/state.json": "00dfec406ef86c1d2dd558abc23664b76c923301400ffbf7c43c26f20b91072c"
+}
