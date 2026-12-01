@@ -1,0 +1,4 @@
+{"label":"paperhistory-1280-light","proxy":["GET /api/proxy/api/v1/paper-trading/sessions sw=true 200"],"external":[]}
+{"label":"paperhistory-390-light","proxy":["GET /api/proxy/api/v1/paper-trading/sessions sw=true 200"],"external":[]}
+{"label":"paperhistory-1280-dark","proxy":["GET /api/proxy/api/v1/paper-trading/sessions sw=true 200"],"external":[]}
+{"label":"paperhistory-390-dark","proxy":["GET /api/proxy/api/v1/paper-trading/sessions sw=true 200"],"external":[]}

@@ -1,0 +1,62 @@
+{
+  "checksums": [
+    {
+      "file": "paperhistory-1280-dark.png",
+      "match": true
+    },
+    {
+      "file": "paperhistory-1280-light.png",
+      "match": true
+    },
+    {
+      "file": "paperhistory-390-dark-card-522.png",
+      "match": true
+    },
+    {
+      "file": "paperhistory-390-dark-card-9701.png",
+      "match": true
+    },
+    {
+      "file": "paperhistory-390-dark-card-9703.png",
+      "match": true
+    },
+    {
+      "file": "paperhistory-390-dark.png",
+      "match": true
+    },
+    {
+      "file": "paperhistory-390-light-card-522.png",
+      "match": true
+    },
+    {
+      "file": "paperhistory-390-light-card-9701.png",
+      "match": true
+    },
+    {
+      "file": "paperhistory-390-light-card-9703.png",
+      "match": true
+    },
+    {
+      "file": "paperhistory-390-light.png",
+      "match": true
+    },
+    {
+      "file": "requests.jsonl",
+      "match": true
+    },
+    {
+      "file": "README.md",
+      "match": true
+    }
+  ],
+  "candidate_files": [
+    "crypto-trader-frontend/e2e/session-deleteguard.spec.ts",
+    "crypto-trader-frontend/e2e/session-paperhistory.spec.ts",
+    "crypto-trader-frontend/playwright.session-detail.config.ts",
+    "crypto-trader-frontend/src/app/paper-trading/history/page.tsx",
+    "crypto-trader-frontend/src/mocks/handlers.ts",
+    "crypto-trader-frontend/src/mocks/paperHistoryScenarios.ts"
+  ],
+  "ops_source": "D:/Claude Code/projects/crypto-auto-trader/docs/evidence/review-pair-monitor-r2-20261201/status-045425484953.json",
+  "reviewer_browser_reruns": 0
+}
