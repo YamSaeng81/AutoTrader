@@ -1,0 +1,9 @@
+{
+  "batch_name": "pair94-20261201-r1",
+  "observe_seconds": 21600,
+  "no_decision_grace_seconds": 4200,
+  "session_budget": "16541.25",
+  "live203_reserve": "20050",
+  "not_after_epoch": 1796133600,
+  "allow_emergency_escalation": true
+}

@@ -1,0 +1,12 @@
+[
+  {
+    "case": "candidate Decimal serialized as string",
+    "result": "BASELINE_REJECTED",
+    "expected": "BASELINE_REJECTED"
+  },
+  {
+    "case": "execution copy converts epoch to float",
+    "result": "PASS",
+    "epoch": 1795947825.173954
+  }
+]
