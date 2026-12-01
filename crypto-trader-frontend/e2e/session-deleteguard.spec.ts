@@ -37,18 +37,19 @@ async function open(page: Page, url: string) {
 
 test('모의 이력 — 보존 대상 522·587 선택·삭제 비활성, 경계 521·588 은 사용 가능, 전체 선택에서 제외', async ({ page }) => {
   const s = await open(page, '/paper-trading/history');
+  const t = page.getByTestId('paper-history-table');   // 1280px — 표(카드는 숨김, 같은 DOM 에 있음)
   for (const id of [522, 587]) {
-    await expect(page.getByLabel(`세션 #${id} 선택`)).toBeDisabled();
-    await expect(page.getByRole('button', { name: `세션 #${id} 삭제 불가` })).toBeDisabled();
-    await expect(page.getByRole('button', { name: `세션 #${id} 삭제 불가` })).toHaveAttribute('title', /보존 대상\(522~587\)/);
+    await expect(t.getByLabel(`세션 #${id} 선택`)).toBeDisabled();
+    await expect(t.getByRole('button', { name: `세션 #${id} 삭제 불가` })).toBeDisabled();
+    await expect(t.getByRole('button', { name: `세션 #${id} 삭제 불가` })).toHaveAttribute('title', /보존 대상\(522~587\)/);
   }
-  await expect(page.getByText('보존 대상', { exact: true })).toHaveCount(2);   // 522·587 행에 보이는 표시
-  await expect(page.getByLabel('세션 #9601 선택')).toBeDisabled();             // 실행 중
-  for (const id of [521, 588]) await expect(page.getByLabel(`세션 #${id} 선택`)).toBeEnabled();
+  await expect(t.getByText('보존 대상', { exact: true })).toHaveCount(2);   // 522·587 행에 보이는 표시
+  await expect(t.getByLabel('세션 #9601 선택')).toBeDisabled();             // 실행 중
+  for (const id of [521, 588]) await expect(t.getByLabel(`세션 #${id} 선택`)).toBeEnabled();
   // 전체 선택은 보호·실행 중을 빼고 2개만
-  await page.locator('thead input[type="checkbox"]').check();
+  await t.locator('thead input[type="checkbox"]').check();
   await expect(page.getByRole('button', { name: '선택 삭제 (2)' })).toBeVisible();
-  await expect(page.getByLabel('세션 #522 선택')).not.toBeChecked();
+  await expect(t.getByLabel('세션 #522 선택')).not.toBeChecked();
   await page.screenshot({ path: path.join(OUT, 'deleteguard-paper-history.png'), fullPage: true });
   await s.verify('deleteguard-paper-history');
 });

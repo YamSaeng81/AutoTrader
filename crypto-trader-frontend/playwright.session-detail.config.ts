@@ -13,7 +13,7 @@ const PORT = 3100;
 
 export default defineConfig({
   testDir: './e2e',
-  testMatch: /session-(detail|list|readapi|deleteguard)\.spec\.ts$/,
+  testMatch: /session-(detail|list|readapi|deleteguard|paperhistory)\.spec\.ts$/,
   globalSetup: './e2e/global-setup.ts',
   retries: 0,
   workers: 1,

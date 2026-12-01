@@ -3,6 +3,7 @@ import { dynamicSessionsMock, liveSessionsMock, strategyInfosMock } from './data
 import { sessionDetailHandlers } from './sessionDetailScenarios';
 import { sessionListHandlers } from './sessionListScenarios';
 import { deleteGuardHandlers } from './deleteGuardScenarios';
+import { paperHistoryHandlers } from './paperHistoryScenarios';
 
 // ⚠️ 경로에 반드시 `/api/proxy` 접두사를 붙일 것.
 // 클라이언트는 axios baseURL='/api/proxy'(lib/api.ts)를 거쳐 호출한다.
@@ -24,6 +25,8 @@ export const handlers = [
   ...sessionListHandlers,
   // 삭제 보호 화면 합성 시나리오 — localStorage 'e2e:delete-guard'='on' 일 때만 응답.
   ...deleteGuardHandlers,
+  // 모의 이력 가독성 합성 시나리오 — localStorage 'e2e:paper-history'='on' 일 때만 응답.
+  ...paperHistoryHandlers,
   // DELETE /api/v1/backtest/:id — 백테스트 단건 삭제
   http.delete('/api/proxy/api/v1/backtest/:id', ({ params }) => {
     const { id } = params;
