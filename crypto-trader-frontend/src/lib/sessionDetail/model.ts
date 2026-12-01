@@ -33,6 +33,36 @@ export function positionGroup(status: unknown): PosGroup {
   return 'unknown';
 }
 
+/**
+ * 종료된 DYNAMIC 세션의 '과거 포지션 참조' 판정 — 세션 포인터(currentPositionId/currentPosition)가 남아 있어도
+ * 아래가 **모두** 참일 때만 현재 보유가 아니라 마지막 포지션 참조로 구분한다. 하나라도 어긋나면 null(종전대로 '현재 미확인').
+ *
+ * 근거: backend DynamicTradingService.stopSession 은 REAL 보유를 비동기 청산하고 포인터를 비운다고 보장하지 않는다
+ * (정상 매도의 transitionToScanning 만 비운다). 그래서 포인터 자체는 '현재' 를 뜻하지 않을 수 있고, 판정은 포인터가 가리키는
+ * 행의 실제 status(이력 목록·세션 응답 currentPosition.status)로만 한다. 누락·실패·오래된 자료·불일치 ID 를 보유 0 으로 바꾸지 않는다.
+ *
+ *  ① 세션 STOPPED/EMERGENCY_STOPPED  ② 세션·보유 이력 모두 신선한 정상 응답
+ *  ③ 포인터 ID 가 양의 정수이고, currentPosition 이 있으면 그 id 와 같다
+ *  ④ 이력 목록에 그 ID 행이 정확히 1개, status=CLOSED  ⑤ currentPosition 이 있으면 그 status 도 CLOSED
+ *  ⑥ 이력에 OPEN/CLOSING·상태 불명 행 0건
+ */
+export function closedPointerReference(a: {
+  status: unknown; sessionFresh: boolean; historyFresh: boolean; pointerId: unknown; cur: Record<string, unknown> | null;
+  history: Record<string, unknown>[] | undefined;
+}): { id: number } | null {
+  if (a.status !== 'STOPPED' && a.status !== 'EMERGENCY_STOPPED') return null;
+  if (!a.sessionFresh || !a.historyFresh || !a.history) return null;
+  const ids = [a.pointerId, a.cur ? a.cur.id : undefined].filter(v => v !== undefined && v !== null);
+  if (ids.length === 0) return null;
+  const id = ids[0];
+  if (typeof id !== 'number' || !Number.isInteger(id) || id <= 0 || ids.some(v => v !== id)) return null;
+  if (a.cur && a.cur.status !== 'CLOSED') return null;
+  const rows = a.history.filter(p => p.id === id);
+  if (rows.length !== 1 || rows[0].status !== 'CLOSED') return null;
+  if (a.history.some(p => positionGroup(p.status) !== 'closed')) return null;
+  return { id };
+}
+
 export function positionStatusView(status: unknown, row?: Record<string, unknown>): { label: string; tone: BadgeTone } {
   if (status === 'OPEN') return { label: '보유 중', tone: 'info' };
   if (status === 'CLOSING') return { label: '청산 진행 중', tone: 'warn' };

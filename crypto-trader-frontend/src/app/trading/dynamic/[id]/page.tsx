@@ -18,7 +18,7 @@ import { useStartDynamicSession, useStopDynamicSession, useEmergencyStopDynamicS
 import { num, numOrNull, str, coinLabel, fmtPctValue, fmtMinutes, toDate } from '@/lib/sessionDetail/format';
 import { strict, isArr, isObj, isPage, hasIdStatus, useDetailQuery, useNow, dataOf, isFresh } from '@/lib/sessionDetail/query';
 import { checkDynamicPage, dynamicOrderKind, ORDER_PAGE_SIZE, type OrderSort } from '@/lib/sessionDetail/orders';
-import { sessionStatusView, fundModeView, positionGroup, positionStatusView, closedTradeKind, ratioToPct, scanStateView, parseWatchlist } from '@/lib/sessionDetail/model';
+import { sessionStatusView, fundModeView, positionGroup, positionStatusView, closedTradeKind, ratioToPct, scanStateView, parseWatchlist, closedPointerReference } from '@/lib/sessionDetail/model';
 import {
   Badge, Val, Time, Unknown, Panel, Metric, MetricRow, KV, Notice, QueryState, WithData, Tabs, TabPanel,
   DataTable, HeaderFacts, RefreshState, ControlButton, type Col,
@@ -102,7 +102,10 @@ export default function DynamicSessionDetailPage({ params }: { params: Promise<{
   // ── 현재 보유 0 확정 조건(F2) — 아래가 모두 참일 때만 '보유 없음' 이다. 하나라도 어긋나면 '현재 미확인'.
   //   ① 세션·보유 이력 모두 신선한 정상 응답(마지막 성공 뒤 갱신 실패/지연 아님) ② 상태 불명 포지션 0건
   //   ③ 세션 포인터(currentPosition/currentPositionId)·단계와 모순 없음(운영 중이면 SCANNING)
-  const pointerHeld = !!cur || s.currentPositionId != null;
+  // 종료 세션의 포인터가 실제 CLOSED 행을 가리키고 열린·불명 행이 없으면 '과거 참조' — 현재 보유 포인터로 보지 않는다.
+  const pastRef = closedPointerReference({ status: s.status, sessionFresh: isFresh(session), historyFresh: isFresh(history),
+    pointerId: s.currentPositionId, cur, history: hist });
+  const pointerHeld = (!!cur || s.currentPositionId != null) && !pastRef;
   const pointerMismatch = history.state === 'ok' && current.length === 0 && pointerHeld;
   const zeroConfirmed = isFresh(history) && isFresh(session) && current.length === 0 && unknownPos.length === 0
     && !pointerHeld && (!running || s.scanState === 'SCANNING');
@@ -130,6 +133,7 @@ export default function DynamicSessionDetailPage({ params }: { params: Promise<{
     cautions.push({ tone: 'warn', text: `정지 상태지만 OPEN/CLOSING 포지션 ${current.length}건이 남아 있습니다 — 정상 종료로 확인되지 않음.` });
   if (stopped && history.state === 'error') cautions.push({ tone: 'warn', text: '정지 상태 — 보유 이력 조회 실패로 잔량·정산 여부를 확인할 수 없습니다.' });
   if (unknownPos.length > 0) cautions.push({ tone: 'warn', text: `상태를 알 수 없는 포지션 ${unknownPos.length}건 — 합산하지 않았습니다.` });
+  const pastNote = pastRef ? `세션 응답의 포지션 #${pastRef.id} 는 CLOSED 상태인 마지막 포지션 참조입니다 — 현재 보유가 아닙니다. 그 행의 기록 수량은 현재 보유로 합산하지 않습니다.` : null;
   if (watch.state === 'invalid') cautions.push({ tone: 'warn', text: '감시목록 원문을 해석할 수 없습니다(watchlistJson 형식 오류).' });
 
   const confirmBase = `DYNAMIC #${sid} (${mode.label})`;
@@ -187,7 +191,7 @@ export default function DynamicSessionDetailPage({ params }: { params: Promise<{
             : zeroConfirmed ? '보유 없음' : <Unknown label="현재 미확인" />}
           sub={history.state === 'ok' && (current.length > 0
             ? `${current.length}건${isFresh(history) ? '' : ' · 마지막 확인 기준'}`
-            : zeroConfirmed ? '현재 0건 — 신선한 정상 응답·상태 불명 0·세션 필드 일치' : zeroReason)}
+            : zeroConfirmed ? (pastRef ? `현재 0건 — 세션의 #${pastRef.id} 는 CLOSED 과거 포지션 참조` : '현재 0건 — 신선한 정상 응답·상태 불명 0·세션 필드 일치') : zeroReason)}
           note="CLOSED 이력의 수량은 현재 보유로 합산하지 않음. 보유 0은 신선한 정상 응답이고 상태 불명·세션 포인터 모순이 없을 때만 확정." />
       </MetricRow>
       <QueryState d={history} what="보유 이력" now={now} />
@@ -201,6 +205,7 @@ export default function DynamicSessionDetailPage({ params }: { params: Promise<{
 
       <TabPanel k="summary" active={tab}>
         {cautions.length > 0 && <div className="space-y-2">{cautions.map((c, i) => <Notice key={i} tone={c.tone}>{c.text}</Notice>)}</div>}
+        {pastNote && <Notice tone="info">{pastNote}</Notice>}
 
         <div className="grid gap-4 lg:grid-cols-2">
           <Panel title="현재 단계" aside={running ? scan.label : st.label}>
