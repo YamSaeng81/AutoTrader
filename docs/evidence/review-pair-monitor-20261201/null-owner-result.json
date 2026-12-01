@@ -1,0 +1,118 @@
+{
+  "method": "SQLite SQL NULL/NOT/OR truth table; not PostgreSQL candidate integration test",
+  "cases": [
+    {
+      "kind": "LIVE",
+      "sid": null,
+      "old_not_member": null,
+      "null_safe_not_member": 1,
+      "old_where_includes": false,
+      "null_safe_where_includes": true
+    },
+    {
+      "kind": "DYNAMIC",
+      "sid": null,
+      "old_not_member": null,
+      "null_safe_not_member": 1,
+      "old_where_includes": false,
+      "null_safe_where_includes": true
+    },
+    {
+      "kind": null,
+      "sid": null,
+      "old_not_member": null,
+      "null_safe_not_member": 1,
+      "old_where_includes": false,
+      "null_safe_where_includes": true
+    },
+    {
+      "kind": "LIVE",
+      "sid": 203,
+      "old_not_member": 0,
+      "null_safe_not_member": 0,
+      "old_where_includes": false,
+      "null_safe_where_includes": false
+    },
+    {
+      "kind": "DYNAMIC",
+      "sid": 94,
+      "old_not_member": 0,
+      "null_safe_not_member": 0,
+      "old_where_includes": false,
+      "null_safe_where_includes": false
+    },
+    {
+      "kind": "LIVE",
+      "sid": 215,
+      "old_not_member": 1,
+      "null_safe_not_member": 1,
+      "old_where_includes": true,
+      "null_safe_where_includes": true
+    }
+  ],
+  "candidate_checksums": [
+    {
+      "file": "pair_ledger.py",
+      "match": true
+    },
+    {
+      "file": "pair_monitor.py",
+      "match": true
+    },
+    {
+      "file": "pair_runner.py",
+      "match": true
+    },
+    {
+      "file": "safe_api.py",
+      "match": true
+    },
+    {
+      "file": "launch_pair.py",
+      "match": true
+    },
+    {
+      "file": "gate-dynamic.sql",
+      "match": true
+    },
+    {
+      "file": "dyn_gate_check.py",
+      "match": true
+    },
+    {
+      "file": "test_pair.py",
+      "match": true
+    },
+    {
+      "file": "pg_schema_check.py",
+      "match": true
+    },
+    {
+      "file": "run-config.template.json",
+      "match": true
+    },
+    {
+      "file": "test-results.txt",
+      "match": true
+    },
+    {
+      "file": "pg-check-results.json",
+      "match": true
+    },
+    {
+      "file": "package-dry-run.json",
+      "match": true
+    },
+    {
+      "file": "README.md",
+      "match": true
+    },
+    {
+      "file": ".gitattributes",
+      "match": true
+    }
+  ],
+  "production_calls": 0,
+  "candidate_modified": false,
+  "original_synthetic_reviewer_run": "38/38 passed; console output only, no raw log file captured"
+}
