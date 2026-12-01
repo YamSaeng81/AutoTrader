@@ -1,0 +1,18 @@
+test_20261201_preserved_sources (__main__.RealFiles.test_20261201_preserved_sources) ... ok
+test_candidates_uncollected_listed_as_additional_source (__main__.SyntheticBoundaries.test_candidates_uncollected_listed_as_additional_source) ... ok
+test_different_denominators_not_combined (__main__.SyntheticBoundaries.test_different_denominators_not_combined) ... ok
+test_fee_correction_not_double_counted (__main__.SyntheticBoundaries.test_fee_correction_not_double_counted) ... ok
+test_forced_vs_natural_exit (__main__.SyntheticBoundaries.test_forced_vs_natural_exit) ... ok
+test_hash_mismatch_refused (__main__.SyntheticBoundaries.test_hash_mismatch_refused) ... ok
+test_incomplete_signal_breakdown_is_unconfirmed (__main__.SyntheticBoundaries.test_incomplete_signal_breakdown_is_unconfirmed) ... ok
+test_live_points_no_trade_not_written_as_zero_cash (__main__.SyntheticBoundaries.test_live_points_no_trade_not_written_as_zero_cash) ... ok
+test_no_input_is_uncollected_not_zero (__main__.SyntheticBoundaries.test_no_input_is_uncollected_not_zero) ... ok
+test_normal_no_trade_counts_zero_only_from_source (__main__.SyntheticBoundaries.test_normal_no_trade_counts_zero_only_from_source) ... ok
+test_protective_vs_other_blocks_and_truncation (__main__.SyntheticBoundaries.test_protective_vs_other_blocks_and_truncation) ... ok
+test_stored_pnl_and_cash_delta_kept_separate (__main__.SyntheticBoundaries.test_stored_pnl_and_cash_delta_kept_separate) ... ok
+test_unknown_and_unsettled_orders (__main__.SyntheticBoundaries.test_unknown_and_unsettled_orders) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.021s
+
+OK
