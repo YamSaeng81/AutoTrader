@@ -1,0 +1,9 @@
+{
+  "head": "46e78907884d3664c40094f86e05764f942711c9",
+  "at": "2026-12-01T05:20:42.674377+00:00",
+  "command": [
+    "C:/Program Files/nodejs/node.exe",
+    "node_modules/next/dist/bin/next",
+    "build"
+  ]
+}

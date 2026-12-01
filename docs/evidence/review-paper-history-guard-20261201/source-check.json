@@ -1,0 +1,72 @@
+[
+  {
+    "file": "README.md",
+    "work": true,
+    "blob": true
+  },
+  {
+    "file": "e2e-run.txt",
+    "work": true,
+    "blob": true
+  },
+  {
+    "file": "guard-1280-http500.png",
+    "work": true,
+    "blob": true
+  },
+  {
+    "file": "guard-1280-rows.png",
+    "work": true,
+    "blob": true
+  },
+  {
+    "file": "guard-1280-stale.png",
+    "work": true,
+    "blob": true
+  },
+  {
+    "file": "guard-1280-status.png",
+    "work": true,
+    "blob": true
+  },
+  {
+    "file": "guard-1280-transition.png",
+    "work": true,
+    "blob": true
+  },
+  {
+    "file": "guard-390-dark-card-9801.png",
+    "work": true,
+    "blob": true
+  },
+  {
+    "file": "guard-390-dark-card-9805.png",
+    "work": true,
+    "blob": true
+  },
+  {
+    "file": "guard-390-dark-card-9809.png",
+    "work": true,
+    "blob": true
+  },
+  {
+    "file": "repr-paperhistory-1280-light.png",
+    "work": true,
+    "blob": true
+  },
+  {
+    "file": "repr-paperhistory-390-dark.png",
+    "work": true,
+    "blob": true
+  },
+  {
+    "file": "requests.jsonl",
+    "work": true,
+    "blob": true
+  },
+  {
+    "file": ".gitattributes",
+    "work": true,
+    "blob": true
+  }
+]
