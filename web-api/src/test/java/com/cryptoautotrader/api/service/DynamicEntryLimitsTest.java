@@ -65,12 +65,19 @@ class DynamicEntryLimitsTest extends IntegrationTestBase {
     private static final String STRATEGY = "AMT_BTC_ALWAYS_BUY";
     /** 0e1d2a02(제품 변경 전)에서 {@link #fixedNoKeySession()} 의 지문 — 두 키가 없는 세션은 이 값이 그대로여야 한다. */
     private static final String BASE_HASH_NO_KEYS = "ea1ed76bc345";   // 0e1d2a02 실행(실패 고정 회차)에서 받은 값
+    /**
+     * 12-02 통합(GRID 복합 성분 후보 56af1fe6 포함)에서 같은 세션의 지문. 엔진 공통 {@code composite.gridComponentLevelDedup=false} 한 줄이
+     * 더해져 모든 엔진 지문이 바뀐다(R3 계약: 새 운용 구간 분리). 그 한 줄을 빼면 {@link #BASE_HASH_NO_KEYS} 와 같아야 한다.
+     */
+    private static final String INTEG_HASH_NO_KEYS = "ccb8eda3bf0d";
+    private static final String GRID_KEY_LINE = "composite.gridComponentLevelDedup=false" + (char) 10;
 
     @Autowired private EntryPriorityRounds rounds;
     @Autowired private CapitalPoolLimits limits;
     @Autowired private PoolLossGuard poolLossGuard;
     @Autowired private DynamicTradingService dynamicTradingService;
     @Autowired private RulesetRegistry rulesetRegistry;
+    @Autowired private com.cryptoautotrader.api.repository.RulesetSnapshotRepository snapshotRepo;
     @Autowired private DynamicSessionRepository dynamicRepo;
     @Autowired private PositionRepository positionRepository;
     @Autowired private OrderRepository orderRepository;
@@ -277,10 +284,25 @@ class DynamicEntryLimitsTest extends IntegrationTestBase {
 
         String h = rulesetRegistry.hashFor(fixedNoKeySession());
         System.out.println("[금액/BTC] 두 키 없는 고정 세션 지문=" + h);
-        assertThat(h).as("0e1d2a02 지문과 같음").isEqualTo(BASE_HASH_NO_KEYS);
+        // 12-02 통합: 바뀐 것은 GRID 성분 키 한 줄뿐임을 원문으로 확인한다(0e1d2a02 고정값은 그대로 둔다).
+        String text = snapshotRepo.findById(h).orElseThrow().getParamsText();
+        assertThat(text).contains(GRID_KEY_LINE);
+        assertThat(sha256Prefix12(text.replace(GRID_KEY_LINE, ""))).as("GRID 키 한 줄을 빼면 0e1d2a02 지문과 같음").isEqualTo(BASE_HASH_NO_KEYS);
+        assertThat(h).as("통합 지문(GRID 키 포함)").isEqualTo(INTEG_HASH_NO_KEYS);
         DynamicSessionEntity withKeys = fixedNoKeySession();
         withKeys.setStrategyParams(params("maxOrderKrw", 10000, "excludeCoins", List.of("KRW-BTC")));
         assertThat(rulesetRegistry.hashFor(withKeys)).as("값이 있으면 다른 규칙").isNotEqualTo(h);
+    }
+
+    private static String sha256Prefix12(String canonical) {
+        try {
+            byte[] d = java.security.MessageDigest.getInstance("SHA-256").digest(canonical.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            StringBuilder sb = new StringBuilder();
+            for (byte b : d) sb.append(String.format("%02x", b));
+            return sb.substring(0, 12);
+        } catch (java.security.NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     /** 저장하지 않는 고정 세션 — 지문 입력만 쓴다. */
