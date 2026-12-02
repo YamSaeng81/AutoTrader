@@ -1,5 +1,7 @@
 # 최근 작업 이력
 
+**12-02 11:24 실제 반영 확인:** 검증된48f44109/BE f4ab5abf·FE43a1daa1 11:12기동·재시작0,임대94만/무임대·한도/cron/V96 유지. 인증GET6통과(기존BLAST/BONK/STORJ404각1경고 유지). 새 읽기관측3799800→내일08시,203 RUNNING0/94 STOPPED0·실매매제어0. 서버근거42/42 원문·로컬소스 대조. [결과](evidence/review-runner-lease-20261202/RESULT.md)
+
 **12-02 Codex 최종 검증:** 중단된 Claude 미커밋53항목을 인수, 감시 직접79건·시작 승인 전 반례3건 보완/통과. GRID 변경7개에 백테스트v5 구분48f44109: 전체2025=1890성공/skip135/실패0·외부차단0,LFjar146cf773/JARMb9bb53b4/JARN927·FEbuild 성공. 운영 반영 전,읽기 관측 내일08시까지 실제 시작/94 STOPPED 유지. [검토](evidence/review-runner-lease-20261202/REVIEW.md)
 
 **12-02 Claude 러너 임대 연결·인수 보류·출처 고정 제출(운영0, 검토 대기):** 단일 통합 `434aba54`(db064fbd 위 1커밋: parse Long 범위 초과→CONFIG_INVALID, compose 임대 env 4줄, 직접 시험 4/4·lease H2 9/9) · 감시 사본 러너 lease 필수·동일 전달·최초 부여 POST 확인 뒤 start1회, 인수 실패·승인 전 문제·기동/핀 변경(우회 경로 포함)은 정지0 무임대 보류·차단(반례 수정 전 23실패→25/25, 기존34/13/7 통과) · review-pin `c6ae0074…`=정책 manifest 바이트 해시, 배포 뒤 값은 빈 인수 템플릿. 전체 회귀·jar·FE build 미실행. [제출](evidence/claude-runner-lease-20261202/README.md)

@@ -1,5 +1,15 @@
 # 현재 인계
 
+**12-02 11:24 현재:** 제품48f44109 실제 반영/BE f4ab5abf·FE43a1daa1 11:12기동·이후재시작0. 인증GET6·임대DYNAMIC94만/무임대·V96·5만원 인수(기존 마켓404 경고3 유지). 203 RUNNING 주문/보유0,94 STOPPED 보유0. 새 읽기 관측PID3799800 11:17시작→12-03 08:00,현재2표본/읽기실패·경보0. 감시 패키지는 준비만/프로세스·임대부여·시작0. [실제결과](evidence/review-runner-lease-20261202/RESULT.md)
+
+| 현재 접점 | 기준·다음 행동 |
+|---|---|
+| 서버 소스 | detached48f44109. main은 근거 보존이며 임의git pull로 제품을 바꾸지 않는다 |
+| 최신 실제 읽기 | 12-02 11:24:13 KST, 다음 작업 중 `evidence/review-runner-lease-20261202/read_final.py`로 즉시 확인 가능 |
+| 다음 보고 | 서버 관측이12-02 22:14에기존22시보고보존. 새 예약/재생성/재전송 없음 |
+| #94 | pair94-cont-20261202-r1 STAGED_NOT_STARTED. 실제 매매 개시는 사용자 직접 조작. 소스/boot 자동수용·구배치 재실행 금지 |
+| Claude 재개 | 아래 과거 지시를 반복하지 말고 [NEXT_CLAUDE](evidence/review-runner-lease-20261202/NEXT_CLAUDE.md)로 로컬 마켓404 출처 조사 |
+
 **12-02 Codex 인수:** Claude 중단 중 미커밋53항목 검토·원문 보존,48f44109(백테스트v5) 전체2025=1890성공/skip135/실패0·LFjar/FEbuild 통과. 최종감시 monitor-r2/정책핀0cd03c4a. 배포 원문 커밋 뒤 반영·인증GET·무임대·관측 인수 예정,94 시작/주문 실행0. 기존 읽기 관측dec-day-20261202-r1 PID3776214 실제 실행/내일08시까지. [상세](evidence/review-runner-lease-20261202/REVIEW.md) · [Claude 중복 방지](evidence/review-runner-lease-20261202/CLAUDE.md)
 
 **12-02 09:34 통합 검토:** 제출70/70 작업·블롭 일치. 제품 방향 개발 수용/미배포. 실제 runner의 lease 키 거절·자식 미전달, 인수 실패/기동 변경 시 자동 청산 경로, ID 범위 초과 파서 보완 후 최종 검증. compose4줄/grace900/정책 manifest 해시 채택. 203 RUNNING 주문0/94 STOPPED 보유0·기존 핀/한도 불변. [판정](evidence/review-lease-integration-20261202/REVIEW.md) · [Claude 후속](evidence/review-lease-integration-20261202/CLAUDE.md)
@@ -224,6 +234,8 @@
 - **438차 범위 수용**: [P7 v4](evidence/dec-reconcile-v4-20261118/README.md) U1~U3 보완·109/109·변형11개 검출을 저장 근거와 연결. PAPER9 날짜 파일 수용, 실제 생성은 승인 전이다.
 - **439차 범위 수용**: [매수 PG 현금흐름](evidence/dec-pg-cashflow-20261118/README.md) 30쌍·시계 차이/거짓 이상 재현, [모드+쿨다운](evidence/dec-modecd-20261118/README.md) ac52715e 101성공. P7 운영 사용·매도 정산 검증 완료는 아님.
 - **436차 범위 수용**: [검토](evidence/review-c2a09f9c/README.md). 제출74/74·앞 총괄4/4 일치, 독립199대조 성공. XML로모드48·P1 8·쿨다운53 성공을 연결했다. P7 v2는순수 입력 반례7개가 남아운영 점검으로 수용하지 않는다. 모드+쿨다운 로컬 통합과금액/BTC 독립 후보 착수 가능, 운영 변경 전.
+
+이하 표는 **11-23까지의 누적 과거 참조**다. 현재 운영 상태·다음 실행은 이 문서 상단과 RESULT.md를 따른다.
 
 | 접점 | 기준 | 다음 행동 |
 |---|---|---|

@@ -1,5 +1,7 @@
 # 12월 제한 실거래 시험 — 현재 계획
 
+**12-02 11:24 운영 반영·인수:** 48f44109/BE f4ab5abf·FE43a1daa1 11:12기동/이후재시작0,인증GET6·임대보호94만/무임대·V96·5만원 유지. 기존404마켓3경고 포함 인수,원문N03🔴유지. 203 RUNNING 주문0/94 STOPPED 보유0. 새 서버 읽기관측PID3799800→12-03 08시/22:14보고보존,94 감시 패키지는 준비만(임대부여/시작/주문0). [실제결과](evidence/review-runner-lease-20261202/RESULT.md) · [다음 Claude](evidence/review-runner-lease-20261202/NEXT_CLAUDE.md)
+
 **12-02 Codex 인수·최종 검증:** Claude 중단 중 러너 보완53항목 인수/직접79통과, 시작 승인 전 예외·보조 감시 추가3반례 보완. GRID 거동7개 변경에 규칙v5를 적용한48f44109 전체2025=1890성공/skip135·실패0,LFjar/FEbuild 성공. 배포 원문 준비·실제 반영 전. 10시N03 원문🔴 유지/WS복구 확인,10:37 읽기 관측 PID3776214→내일08시. #203 RUNNING0/#94 STOPPED0·5만원유지. [검토](evidence/review-runner-lease-20261202/REVIEW.md)
 
 **12-02 09:34 통합 검토:** 제출70/70 대조, 제품 lease/HISTORY 방향 수용·미배포. runner lease 설정 전달과 최초 부여 후 시작, 인수/기동 변경 시 무임대·자동 청산0, ID 범위 파서 보완 뒤 최종 통합 검증. compose4줄/grace900/정책 manifest 핀 채택. 203 RUNNING 주문0·94 STOPPED 보유0/핀·한도 불변. [검토](evidence/review-lease-integration-20261202/REVIEW.md) · [Claude 지시](evidence/review-lease-integration-20261202/CLAUDE.md)
