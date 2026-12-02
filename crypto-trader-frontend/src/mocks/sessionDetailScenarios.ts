@@ -252,6 +252,17 @@ const curPos = { id: 72, coinPair: 'KRW-SOL', entryPrice: 210000, avgPrice: 2101
 
 const LIVE_LOG_DYN = (kind: string) => (id: number, over: Record<string, unknown>) => logRow(id, { sessionType: kind, strategyName: 'MTF_BTC', ...over });
 
+// 과거 참조 시나리오(9331~9340) 공용 — 합성 값
+const STOPPED_PAST = { status: 'STOPPED', scanState: 'POSITION_MONITORING', currentCoinPair: 'KRW-SOL', stoppedAt: iso(30),
+  realizedPnl: -60.97, totalPnl: -60.97, closedTradeCount: 1, exitReasonCounts: { FORCED_STOP: 1 } };
+const pastPos = (id: number) => ({ id, coinPair: 'KRW-SOL', entryPrice: 99150, avgPrice: 99150, size: 0.0554715, investedKrw: 5502.75,
+  stopLossPrice: 94192.5, takeProfitPrice: null, unrealizedPnl: 0, entryFee: 2.75, status: 'CLOSED', rulesetHash: 'synthetic01',
+  marketRegime: null, openedAt: iso(300) });
+const pastHist = (id: number) => hist(id, { coinPair: 'KRW-SOL', size: 0.0554715, entryPrice: 99150, avgPrice: 99150, exitPrice: 98100,
+  investedKrw: 5502.75, realizedPnl: -60.97, exitReason: 'FORCED_STOP', countsTowardPerformance: true, openedAt: iso(300), closedAt: iso(31) });
+let pastHist9334 = 0;
+let pastSess9338 = 0;
+
 type DynOrders = Response | Record<string, unknown>[] | { rows: Record<string, unknown>[]; envelope?: Record<string, unknown>; delayMs?: (page: number) => number };
 const DYN: Record<number, { session?: () => Response; positions?: () => Response; logs?: (kind: string | null) => Response; orders?: () => DynOrders }> = {
   // 무보유 SCANNING — 유휴(구독 0 정상)
@@ -351,6 +362,60 @@ const DYN: Record<number, { session?: () => Response; positions?: () => Response
     session: () => ok(dynBase(9311, { scanState: 'POSITION_MONITORING', currentCoinPair: 'KRW-SOL', currentPositionId: 72, currentPosition: curPos })),
     positions: () => ok([]),
     logs: () => ok(page([])),
+  },
+  // ── 종료 세션의 과거 포지션 참조(overnight-order-20261201 §3) — 값은 합성. 12-01 #94 화면(STOPPED·#4330 CLOSED·포인터 잔존)의 모양만 따른다.
+  // 정상: STOPPED + 포인터 4330 + currentPosition.status=CLOSED + 이력의 4330 CLOSED(강제정지, 기록 수량 남음)
+  9331: {
+    session: () => ok(dynBase(9331, { ...STOPPED_PAST, currentPositionId: 4330, currentPosition: pastPos(4330) })),
+    positions: () => ok([pastHist(4330)]), logs: () => ok(page([])),
+  },
+  // RUNNING + 열린 참조 — 과거 참조로 바꾸지 않는다(현재 보유 1건)
+  9332: {
+    session: () => ok(dynBase(9332, { scanState: 'POSITION_MONITORING', currentCoinPair: 'KRW-SOL', currentPositionId: 4340,
+      currentPosition: { ...curPos, id: 4340 } })),
+    positions: () => ok([hist(4340, { ...curPos, id: 4340, status: 'OPEN', exitPrice: null, realizedPnl: null, exitReason: null, closedAt: null, sellAt: null }), pastHist(4330)]),
+    logs: () => ok(page([])),
+  },
+  // 이력 조회 실패
+  9333: {
+    session: () => ok(dynBase(9333, { ...STOPPED_PAST, currentPositionId: 4330, currentPosition: pastPos(4330) })),
+    positions: () => fail('INTERNAL_ERROR', 500), logs: () => ok(page([])),
+  },
+  // 이력 오래됨 — 첫 응답 성공 뒤 503
+  9334: {
+    session: () => ok(dynBase(9334, { ...STOPPED_PAST, currentPositionId: 4330, currentPosition: pastPos(4330) })),
+    positions: () => (pastHist9334++ === 0 ? ok([pastHist(4330)]) : fail('UNAVAILABLE', 503)), logs: () => ok(page([])),
+  },
+  // 없는 참조 — 포인터 4330 이 이력에 없음(다른 CLOSED 행만)
+  9335: {
+    session: () => ok(dynBase(9335, { ...STOPPED_PAST, currentPositionId: 4330, currentPosition: null })),
+    positions: () => ok([pastHist(4329)]), logs: () => ok(page([])),
+  },
+  // 불명 행 — 참조는 CLOSED 지만 상태 불명 행이 섞임
+  9336: {
+    session: () => ok(dynBase(9336, { ...STOPPED_PAST, currentPositionId: 4330, currentPosition: pastPos(4330) })),
+    positions: () => ok([pastHist(4330), hist(4331, { status: 'WEIRD', realizedPnl: null, closedAt: null })]), logs: () => ok(page([])),
+  },
+  // 일치하지 않는 ID — currentPositionId 4330, currentPosition.id 4331
+  9337: {
+    session: () => ok(dynBase(9337, { ...STOPPED_PAST, currentPositionId: 4330, currentPosition: pastPos(4331) })),
+    positions: () => ok([pastHist(4330), pastHist(4331)]), logs: () => ok(page([])),
+  },
+  // 세션 오래됨 — 첫 응답 성공 뒤 503(이력은 계속 정상)
+  9338: {
+    session: () => (pastSess9338++ === 0 ? ok(dynBase(9338, { ...STOPPED_PAST, currentPositionId: 4330, currentPosition: pastPos(4330) })) : fail('UNAVAILABLE', 503)),
+    positions: () => ok([pastHist(4330)]), logs: () => ok(page([])),
+  },
+  // 참조는 CLOSED 지만 다른 OPEN 행이 남음(정지 뒤 잔존) — 과거 참조로 덮지 않고 현재 보유로 보인다
+  9339: {
+    session: () => ok(dynBase(9339, { ...STOPPED_PAST, currentPositionId: 4330, currentPosition: pastPos(4330) })),
+    positions: () => ok([pastHist(4330), hist(4341, { ...curPos, id: 4341, coinPair: 'KRW-XRP', status: 'OPEN', exitPrice: null, realizedPnl: null, exitReason: null, closedAt: null, sellAt: null })]),
+    logs: () => ok(page([])),
+  },
+  // currentPosition.status 가 CLOSED 가 아님(응답 사이 불일치) — 이력은 CLOSED
+  9340: {
+    session: () => ok(dynBase(9340, { ...STOPPED_PAST, currentPositionId: 4330, currentPosition: { ...pastPos(4330), status: 'CLOSING' } })),
+    positions: () => ok([pastHist(4330)]), logs: () => ok(page([])),
   },
   // F1 — 매수대금 7,500·매수수수료 3.75·순매도 7,501·저장 실현 +1. 서버 환산 수수료·가정 손익으로 화면이 순손익을 재구성하지 않는다.
   9312: {
