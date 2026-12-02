@@ -93,9 +93,13 @@ public final class ExitRuleFormula {
      *       해제는 상위 30% 에서만 시도돼 두 집합이 구조적으로 겹치지 않았고, 한 번 잡은
      *       레벨이 사실상 영구히 잠겼다. GRID 는 COMPOSITE 계열의 0.2 가중 성분이므로
      *       COMPOSITE 결과도 달라진다.</li>
+     *   <li>5 ? 2026-12-02. Composite GRID votes no longer reserve price levels before a fill.
+     *       Momentum/CMI/MTF momentum and RegimeRouter (including MTF_CONFIRMED) signals change;
+     *       standalone GRID and DAILY_SMA20 signal behaviour is unchanged. Version 4 backtests
+     *       remain historical records and cannot authorize current live creation.</li>
      * </ul>
      */
-    public static final int BACKTEST_RULESET_VERSION = 4;
+    public static final int BACKTEST_RULESET_VERSION = 5;
 
     // ── 손절폭 (2026-07-31 전면 개편 → 08-05 재조정, 원래 DynamicTradingService 소재) ──────
     //
