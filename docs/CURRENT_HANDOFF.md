@@ -1,5 +1,7 @@
 # 현재 인계
 
+**12-03 08:41 최신:** 현재r3/OBSERVING·임대유효/갱신42·실패0·추가주문보유0·43/한도기동불변. 유한읽기관측3970272는08:40정상종료(192표본/오류0),주감시282399·보조282703은계속. b2da889c개발수용/미배포·감시r4는모든409/503 HOLD와표원천표시만r5후속. [Claude지시](evidence/review-execcheck-20261203/CLAUDE.md) · [검토](evidence/review-execcheck-20261203/REVIEW.md)
+
 **12-03 Claude 제출(운영0, 검토 대기):** 제품후보`b2da889c`(503 확인불가)·감시adopt-r4 핀`ed9e3632…`(기대started_at 연결) 개발 시험 통과, 미배포. 지금 돌고 있는 r3 감시(a1d5895c)와 운영 핀은 그대로다. adopt-r4 사용에는 b2da889c(또는 최종SHA로 재고정) 배포가 먼저 필요. 결정점5. [제출](evidence/claude-execcheck-20261203/README.md)
 
 **12-03 08:24 최신:** 사용자직접adopt실행으로94 OBSERVING/08:19임대부여,현재valid=true·갱신9·실패0. Ctrl+C는러너282298만종료,주감시282399·보조282703생존/heartbeat신선.94추가주문·보유0/203RUNNING0,43e13c76·한도불변.새매수는전략/기타가드통과시가능,명령재실행·잠금삭제0. [실제확인](evidence/adopt-user-execution-20261203/README.md)
@@ -29,10 +31,10 @@
 | 현재 접점 | 기준·다음 행동 |
 |---|---|
 | 서버 소스 | detached43e13c76. backend제품48f44109/이미지f4ab5abf 재사용. main은 근거 보존이며 임의git pull로 제품을 바꾸지 않는다 |
-| 최신 실제 읽기 | 12-03 08:24:17 KST. 감시상태는 `evidence/adopt-user-execution-20261203/read.py`, 일반현황은ui-adopt read_current.py 사용 |
-| 다음 보고 | 새 서버관측3970272가12-02 22:14기존22시보고·장부보존/08:40종료. 새 로컬예약/재생성/재전송 없음 |
+| 최신 실제 읽기 | 12-03 08:41:49 KST(감시 프로세스08:39확인). 감시상태는 `evidence/adopt-user-execution-20261203/read.py`, 일반현황은ui-adopt read_current.py 사용 |
+| 다음 보고 | 3970272는12-03 08:40종료/192표본·전날22시보고보존완료. 오늘10시보고생성은기존cron,회수는별도작업. 실제r3주·보조감시는계속 |
 | #94 | 사용자직접r2러너실행·OBSERVING/08:24임대유효. 러너Ctrl+C종료에도주감시282399·보조282703생존.새매수가능/추가주문0.재실행·잠금삭제금지 |
-| Claude 재개 | [12-03 후속](evidence/review-claude-night-20261203/CLAUDE.md): PG잠금대기실패→감시기expectedStartedAt연결→여러입력경보파일구분. 운영접속/배포/제어0·전체회귀/jar/FE빌드후보고정전반복0 |
+| Claude 재개 | [최신 r5후속](evidence/review-execcheck-20261203/CLAUDE.md): 모든409/503 HOLD·표로그시각/원천범위. Java b2고정/운영0,FE변경0 재빌드불필요 |
 
 **12-02 Codex 인수:** Claude 중단 중 미커밋53항목 검토·원문 보존,48f44109(백테스트v5) 전체2025=1890성공/skip135/실패0·LFjar/FEbuild 통과. 최종감시 monitor-r2/정책핀0cd03c4a. 배포 원문 커밋 뒤 반영·인증GET·무임대·관측 인수 예정,94 시작/주문 실행0. 기존 읽기 관측dec-day-20261202-r1 PID3776214 실제 실행/내일08시까지. [상세](evidence/review-runner-lease-20261202/REVIEW.md) · [Claude 중복 방지](evidence/review-runner-lease-20261202/CLAUDE.md)
 

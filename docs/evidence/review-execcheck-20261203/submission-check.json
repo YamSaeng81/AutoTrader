@@ -1,0 +1,307 @@
+[
+  {
+    "file": "./README.md",
+    "working": true,
+    "blob": true
+  },
+  {
+    "file": "./adopt-r4/cont_monitor.py",
+    "working": true,
+    "blob": true
+  },
+  {
+    "file": "./adopt-r4/cont_runner.py",
+    "working": true,
+    "blob": true
+  },
+  {
+    "file": "./adopt-r4/dyn_gate_check.py",
+    "working": true,
+    "blob": true
+  },
+  {
+    "file": "./adopt-r4/gate-dynamic.sql",
+    "working": true,
+    "blob": true
+  },
+  {
+    "file": "./adopt-r4/lease_api.py",
+    "working": true,
+    "blob": true
+  },
+  {
+    "file": "./adopt-r4/lease_keeper.py",
+    "working": true,
+    "blob": true
+  },
+  {
+    "file": "./adopt-r4/pair_ledger.py",
+    "working": true,
+    "blob": true
+  },
+  {
+    "file": "./adopt-r4/pair_monitor.py",
+    "working": true,
+    "blob": true
+  },
+  {
+    "file": "./adopt-r4/policy-manifest.json",
+    "working": true,
+    "blob": true
+  },
+  {
+    "file": "./adopt-r4/safe_api.py",
+    "working": true,
+    "blob": true
+  },
+  {
+    "file": "./adopt-r4/templates/adopt-registration.TEMPLATE.json",
+    "working": true,
+    "blob": true
+  },
+  {
+    "file": "./adopt-r4/templates/run-config.adopt.TEMPLATE.json",
+    "working": true,
+    "blob": true
+  },
+  {
+    "file": "./adopt-r4/test_admission.py",
+    "working": true,
+    "blob": true
+  },
+  {
+    "file": "./adopt-r4/test_adopt.py",
+    "working": true,
+    "blob": true
+  },
+  {
+    "file": "./adopt-r4/test_cont.py",
+    "working": true,
+    "blob": true
+  },
+  {
+    "file": "./adopt-r4/test_existing_refuse.py",
+    "working": true,
+    "blob": true
+  },
+  {
+    "file": "./adopt-r4/test_expected.py",
+    "working": true,
+    "blob": true
+  },
+  {
+    "file": "./adopt-r4/test_lease_keeper.py",
+    "working": true,
+    "blob": true
+  },
+  {
+    "file": "./adopt-r4/test_r1_quiescent.py",
+    "working": true,
+    "blob": true
+  },
+  {
+    "file": "./adopt-r4/test_start_pregrant.py",
+    "working": true,
+    "blob": true
+  },
+  {
+    "file": "./candidate-diff-vs-ee972e9d.diff",
+    "working": true,
+    "blob": true
+  },
+  {
+    "file": "./cause-check/check-r2.json",
+    "working": true,
+    "blob": true
+  },
+  {
+    "file": "./cause-check/check_cause_r2.py",
+    "working": true,
+    "blob": true
+  },
+  {
+    "file": "./runs/adopt-r4-base-sources.sha256",
+    "working": true,
+    "blob": true
+  },
+  {
+    "file": "./runs/adopt-registration.TEMPLATE.json.diff",
+    "working": true,
+    "blob": true
+  },
+  {
+    "file": "./runs/cont_monitor.py.diff",
+    "working": true,
+    "blob": true
+  },
+  {
+    "file": "./runs/cont_runner.py.diff",
+    "working": true,
+    "blob": true
+  },
+  {
+    "file": "./runs/final-test_admission.log",
+    "working": true,
+    "blob": true
+  },
+  {
+    "file": "./runs/final-test_adopt.log",
+    "working": true,
+    "blob": true
+  },
+  {
+    "file": "./runs/final-test_cont.log",
+    "working": true,
+    "blob": true
+  },
+  {
+    "file": "./runs/final-test_existing_refuse.log",
+    "working": true,
+    "blob": true
+  },
+  {
+    "file": "./runs/final-test_expected.log",
+    "working": true,
+    "blob": true
+  },
+  {
+    "file": "./runs/final-test_lease_keeper.log",
+    "working": true,
+    "blob": true
+  },
+  {
+    "file": "./runs/final-test_r1_quiescent.log",
+    "working": true,
+    "blob": true
+  },
+  {
+    "file": "./runs/final-test_start_pregrant.log",
+    "working": true,
+    "blob": true
+  },
+  {
+    "file": "./runs/mutate_r4.py",
+    "working": true,
+    "blob": true
+  },
+  {
+    "file": "./runs/mutation-check.txt",
+    "working": true,
+    "blob": true
+  },
+  {
+    "file": "./runs/pair_monitor.py.diff",
+    "working": true,
+    "blob": true
+  },
+  {
+    "file": "./runs/policy-manifest.json.diff",
+    "working": true,
+    "blob": true
+  },
+  {
+    "file": "./runs/r4-base-test_admission.log",
+    "working": true,
+    "blob": true
+  },
+  {
+    "file": "./runs/r4-base-test_adopt.log",
+    "working": true,
+    "blob": true
+  },
+  {
+    "file": "./runs/r4-base-test_cont.log",
+    "working": true,
+    "blob": true
+  },
+  {
+    "file": "./runs/r4-base-test_existing_refuse.log",
+    "working": true,
+    "blob": true
+  },
+  {
+    "file": "./runs/r4-base-test_lease_keeper.log",
+    "working": true,
+    "blob": true
+  },
+  {
+    "file": "./runs/r4-base-test_r1_quiescent.log",
+    "working": true,
+    "blob": true
+  },
+  {
+    "file": "./runs/r4-base-test_start_pregrant.log",
+    "working": true,
+    "blob": true
+  },
+  {
+    "file": "./runs/run-config.adopt.TEMPLATE.json.diff",
+    "working": true,
+    "blob": true
+  },
+  {
+    "file": "./runs/run1-red-TEST-ExpectedExecutionCheckUnavailablePgTest.xml",
+    "working": true,
+    "blob": true
+  },
+  {
+    "file": "./runs/run1-red-before-mapping.txt",
+    "working": true,
+    "blob": true
+  },
+  {
+    "file": "./runs/run2-TEST-com.cryptoautotrader.api.service.ExpectedExecutionCheckUnavailablePgTest.xml",
+    "working": true,
+    "blob": true
+  },
+  {
+    "file": "./runs/run2-TEST-com.cryptoautotrader.api.service.ExpectedExecutionStopPgTest.xml",
+    "working": true,
+    "blob": true
+  },
+  {
+    "file": "./runs/run2-TEST-com.cryptoautotrader.api.service.ExpectedExecutionStopTest.xml",
+    "working": true,
+    "blob": true
+  },
+  {
+    "file": "./runs/run2-green.txt",
+    "working": true,
+    "blob": true
+  },
+  {
+    "file": "./runs/run3-FAILED-h2-kst-raw-plus-mockmvc.txt",
+    "working": true,
+    "blob": true
+  },
+  {
+    "file": "./runs/run4-TEST-com.cryptoautotrader.api.service.ExpectedExecutionStopTest.xml",
+    "working": true,
+    "blob": true
+  },
+  {
+    "file": "./runs/run4-h2-kst-form.txt",
+    "working": true,
+    "blob": true
+  },
+  {
+    "file": "./runs/safe_api.py.diff",
+    "working": true,
+    "blob": true
+  },
+  {
+    "file": "./runs/test_admission.py.diff",
+    "working": true,
+    "blob": true
+  },
+  {
+    "file": "./runs/test_adopt.py.diff",
+    "working": true,
+    "blob": true
+  },
+  {
+    "file": "./runs/test_cont.py.diff",
+    "working": true,
+    "blob": true
+  }
+]

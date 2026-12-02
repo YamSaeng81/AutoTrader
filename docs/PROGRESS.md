@@ -1,5 +1,7 @@
 # 최근 작업 이력
 
+**12-03 08:41 후보 검토:**근거61/61·감시직접21통과,b2 PG503/H2차이개발수용/미배포. 모든409/503 HOLD·집계표원천범위만후속,응답불명시동일실행비상1회유지. FE차이0→재빌드0.현재r3임대유효/갱신42·실패0/추가주문보유0,유한읽기관측08:40정상종료192·오류0. [검토·후속](evidence/review-execcheck-20261203/REVIEW.md)
+
 **12-03 Claude 기대실행 확인 대기실패·감시기 연결 제출(운영0, 검토 대기):** 제품후보`b2da889c`(ee972e9d위): 기대값 확인의 PG 잠금대기/확인읽기 실패만 503 EXECUTION_CHECK_UNAVAILABLE(고정문구·원문미반출), 수정전 500을 빨간단계로 보존→새PG5/5·기존PG7/7·H2 6/6. 감시 새사본adopt-r4(핀`ed9e3632…`, PRODUCT=b2da889c): adopt 자동stop/비상에만 등록 started_at_kst 원문 %인코딩 전달·POST직전 DB확인 유지, 409 EXECUTION_CHANGED/400/503→무임대HOLD·후속POST0, 다른409·응답불명은 종전경로(stop재전송0). 새경계21/21·기존84+87·변이10/10. 집계r2 파일경계7/7(5종 분리·tail UNKNOWN 미수집), 12-02표 BLEND단독표시는 결정점. 실행 중 r3감시(a1d5895c)·운영핀 불변. [제출](evidence/claude-execcheck-20261203/README.md)
 
 **12-03 08:24 사용자94감시실행 확인:**08:19최초임대/OBSERVING,Ctrl+C러너만종료·주감시282399/보조282703생존,lease유효·갱신9·실패0.새매수가능상태/추가주문보유0·203RUNNING0·한도기동불변,Codex는읽기만. [실제결과](evidence/adopt-user-execution-20261203/README.md)
