@@ -1,5 +1,7 @@
 # 최근 작업 이력
 
+**12-02 12:46 사용자94시작 후 확인:**94 RUNNING/시작12:42:47·신규주문/보유0,임대valid=false·감시run-once/pid없어새매수차단.203/한도/핀불변·읽기관측유지. 기존start/takeover는현재조건에부적합,수동시작세션 인수와UI임대상태를새Claude지시로작성. 운영제어0. [근거](evidence/dynamic94-manual-restart-20261202/README.md)
+
 **12-02 11:24 실제 반영 확인:** 검증된48f44109/BE f4ab5abf·FE43a1daa1 11:12기동·재시작0,임대94만/무임대·한도/cron/V96 유지. 인증GET6통과(기존BLAST/BONK/STORJ404각1경고 유지). 새 읽기관측3799800→내일08시,203 RUNNING0/94 STOPPED0·실매매제어0. 서버근거42/42 원문·로컬소스 대조. [결과](evidence/review-runner-lease-20261202/RESULT.md)
 
 **12-02 Codex 최종 검증:** 중단된 Claude 미커밋53항목을 인수, 감시 직접79건·시작 승인 전 반례3건 보완/통과. GRID 변경7개에 백테스트v5 구분48f44109: 전체2025=1890성공/skip135/실패0·외부차단0,LFjar146cf773/JARMb9bb53b4/JARN927·FEbuild 성공. 운영 반영 전,읽기 관측 내일08시까지 실제 시작/94 STOPPED 유지. [검토](evidence/review-runner-lease-20261202/REVIEW.md)

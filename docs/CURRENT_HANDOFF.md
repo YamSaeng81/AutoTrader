@@ -1,5 +1,7 @@
 # 현재 인계
 
+**12-02 12:46 현재:** 사용자 직접 시작으로94 RUNNING(12:42:47),주문은과거2/현재보유·미결0. 임대없음/갱신0·감시패키지미실행이라새매수는차단,읽기관측3799800은유지.203 RUNNING0·48f44109/5만원불변. 이전작업반복불필요,새[Claude 지시](evidence/dynamic94-manual-restart-20261202/CLAUDE.md): 수동RUNNING 인수경로→UI임대상태. 기존start나takeover/내부함수우회·임대직접부여·세션제어0.
+
 **12-02 11:24 현재:** 제품48f44109 실제 반영/BE f4ab5abf·FE43a1daa1 11:12기동·이후재시작0. 인증GET6·임대DYNAMIC94만/무임대·V96·5만원 인수(기존 마켓404 경고3 유지). 203 RUNNING 주문/보유0,94 STOPPED 보유0. 새 읽기 관측PID3799800 11:17시작→12-03 08:00,현재2표본/읽기실패·경보0. 감시 패키지는 준비만/프로세스·임대부여·시작0. [실제결과](evidence/review-runner-lease-20261202/RESULT.md)
 
 | 현재 접점 | 기준·다음 행동 |
@@ -7,8 +9,8 @@
 | 서버 소스 | detached48f44109. main은 근거 보존이며 임의git pull로 제품을 바꾸지 않는다 |
 | 최신 실제 읽기 | 12-02 11:24:13 KST, 다음 작업 중 `evidence/review-runner-lease-20261202/read_final.py`로 즉시 확인 가능 |
 | 다음 보고 | 서버 관측이12-02 22:14에기존22시보고보존. 새 예약/재생성/재전송 없음 |
-| #94 | pair94-cont-20261202-r1 STAGED_NOT_STARTED. 실제 매매 개시는 사용자 직접 조작. 소스/boot 자동수용·구배치 재실행 금지 |
-| Claude 재개 | 아래 과거 지시를 반복하지 말고 [NEXT_CLAUDE](evidence/review-runner-lease-20261202/NEXT_CLAUDE.md)로 로컬 마켓404 출처 조사 |
+| #94 | 사용자가 RUNNING으로 시작했으나 pair94-cont-20261202-r1은 STAGED_NOT_STARTED/임대없음·신규매수차단. 기존start/takeover 우회·구배치 재실행 금지 |
+| Claude 재개 | 아래 과거 지시를 반복하지 말고 [새 지시](evidence/dynamic94-manual-restart-20261202/CLAUDE.md)의 수동RUNNING 인수→UI임대상태를 먼저. 404조사는그뒤 |
 
 **12-02 Codex 인수:** Claude 중단 중 미커밋53항목 검토·원문 보존,48f44109(백테스트v5) 전체2025=1890성공/skip135/실패0·LFjar/FEbuild 통과. 최종감시 monitor-r2/정책핀0cd03c4a. 배포 원문 커밋 뒤 반영·인증GET·무임대·관측 인수 예정,94 시작/주문 실행0. 기존 읽기 관측dec-day-20261202-r1 PID3776214 실제 실행/내일08시까지. [상세](evidence/review-runner-lease-20261202/REVIEW.md) · [Claude 중복 방지](evidence/review-runner-lease-20261202/CLAUDE.md)
 
