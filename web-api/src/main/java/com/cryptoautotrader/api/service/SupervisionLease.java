@@ -204,7 +204,13 @@ public class SupervisionLease {
             if (!mm.matches()) {
                 return Config.invalid("회원 형식 오류(KIND:id)");
             }
-            if (!list.add(mm.group(1) + ":" + Long.parseLong(mm.group(2)))) {
+            long id;
+            try {
+                id = Long.parseLong(mm.group(2));
+            } catch (NumberFormatException e) {      // 정규식은 19자리까지 허용 — Long 범위 초과는 초기화 예외가 아니라 무효 설정
+                return Config.invalid("회원 ID 범위 초과(Long)");
+            }
+            if (!list.add(mm.group(1) + ":" + id)) {
                 return Config.invalid("회원 중복");
             }
         }
