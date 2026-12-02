@@ -1,0 +1,29 @@
+--- ../../adopt-exec-guard-20261202/adopt-r3/test_adopt.py	2026-12-02 15:09:58.167730200 +0900
++++ test_adopt.py	2026-12-03 08:21:28.934645600 +0900
+@@ -182,7 +182,7 @@
+         return json.loads(p.read_text()) if p.exists() else None
+ 
+     def all_posts_known(self):
+-        return all(e.split(' ', 1)[1] in ALLOWED_POSTS for e in self.posts())
++        return all(e.split(' ', 1)[1].split('?', 1)[0] in ALLOWED_POSTS for e in self.posts())
+ 
+ 
+ # ── 1. 정상 인수 ─────────────────────────────────────────────────────────
+@@ -650,7 +650,7 @@
+ 
+         def api(method, path):
+             r = orig(method, path)
+-            if path == base.STOP:
++            if path.split('?', 1)[0] == base.STOP:
+                 effect()
+             return r
+         base.api = api
+@@ -769,7 +769,7 @@
+         self.proceed(400)
+         self.assertEqual(self.stops(), ['POST ' + base.STOP])
+         self.assertTrue(self.hold()['reason'].startswith('ADOPTED_START_CHANGED_BEFORE_EMERGENCY_STOP:'), self.hold())
+-        t_stop = [t for t, e in self.events if e == 'POST ' + base.STOP][0]
++        t_stop = [t for t, e in self.events if e.split('?', 1)[0] == 'POST ' + base.STOP][0]
+         self.assertEqual([t for t, e in self.events if e == 'LEASE_POST' and t > t_stop], [])   # 보류 뒤 갱신 0
+         self.assertFalse((self.out / 'watchdog-fired.json').exists())
+ 

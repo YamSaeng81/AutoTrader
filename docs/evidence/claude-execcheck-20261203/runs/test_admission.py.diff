@@ -1,0 +1,28 @@
+--- ../../adopt-exec-guard-20261202/adopt-r3/test_admission.py	2026-12-02 15:06:10.705344700 +0900
++++ test_admission.py	2026-12-03 08:20:35.428905000 +0900
+@@ -204,7 +204,7 @@
+                 'no_decision_grace_seconds': 4200, 'baseline_started_epoch': tc.PREV_STARTED if self.mode == 'start' else None,
+                 'backend_started_at': tc.BE_AT, 'frontend_started_at': tc.FE_AT, 'output': str(self.dir / 'observer-output'),
+                 'block_dir': str(self.dir / 'blocks'), 'allow_emergency_escalation': True, 'lease': dict(LEASE),
+-                'backend_image': BE_IMAGE, 'frontend_image': FE_IMAGE}
++                'backend_image': BE_IMAGE, 'frontend_image': FE_IMAGE, 'adopt_expected_started_at': None}
+         self.cfg_obj = {k: v for k, v in full.items() if k in cm.CONFIG_KEYS | {'lease'}}
+         (self.dir / 'blocks').mkdir()
+         self.pins = cm.expected_pins(self.cfg_obj)
+@@ -229,10 +229,14 @@
+         return [e for _, e in self.events if e.startswith('POST ')]
+ 
+     def control_posts(self):
+-        return [e for e in self.posts() if e.split(' ', 1)[1] in STOPS + (base.START,)]
++        return [e.split('?', 1)[0] for e in self.posts() if e.split(' ', 1)[1].split('?', 1)[0] in STOPS + (base.START,)]
++
++    def raw_control_posts(self):
++        """adopt-r4: 쿼리까지 포함한 제어 POST 원문."""
++        return [e for e in self.posts() if e.split(' ', 1)[1].split('?', 1)[0] in STOPS + (base.START,)]
+ 
+     def stops(self):
+-        return [e for e in self.posts() if e.split(' ', 1)[1] in STOPS]
++        return [e.split('?', 1)[0] for e in self.posts() if e.split(' ', 1)[1].split('?', 1)[0] in STOPS]
+ 
+     def lease_posts(self):
+         return [t for t, e in self.events if e == 'LEASE_POST']

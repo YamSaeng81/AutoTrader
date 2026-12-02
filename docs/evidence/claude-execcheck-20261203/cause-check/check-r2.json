@@ -1,0 +1,134 @@
+{
+ "module_sha256": "63baf9b46de6ef0833a282645c0cbb276b8a402df7450e6a783b099ae54715e7",
+ "checks": [
+  {
+   "name": "B1_five_targets_kept_separate",
+   "ok": true,
+   "detail": [
+    [
+     "KRW-BLEND:H1",
+     "07:33:26",
+     "OPEN(로그 시점) — 이후 회복/지속은 이 원천으로 모름"
+    ],
+    [
+     "KRW-WLFI:H1",
+     "08:00:11",
+     "OPEN(로그 시점) — 이후 회복/지속은 이 원천으로 모름"
+    ],
+    [
+     "KRW-NIL:H1",
+     "08:00:12",
+     "OPEN(로그 시점) — 이후 회복/지속은 이 원천으로 모름"
+    ],
+    [
+     "KRW-QTUM:H1",
+     "08:31:03",
+     "OPEN(로그 시점) — 이후 회복/지속은 이 원천으로 모름"
+    ],
+    [
+     "KRW-ANIME:H1",
+     "12:31:07",
+     "OPEN(로그 시점) — 이후 회복/지속은 이 원천으로 모름"
+    ]
+   ]
+  },
+  {
+   "name": "B1_markdown_lists_all_five",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "B2_points_merge_not_single",
+   "ok": true,
+   "detail": [
+    "KRW-BLEND:H1",
+    "KRW-WLFI:H1",
+    "KRW-NIL:H1",
+    "KRW-QTUM:H1",
+    "KRW-ANIME:H1"
+   ]
+  },
+  {
+   "name": "B3_resume_line_not_counted_as_recovery",
+   "ok": true,
+   "detail": [
+    [
+     "KRW-BLEND:H1",
+     "OPEN(로그 시점) — 이후 회복/지속은 이 원천으로 모름"
+    ],
+    [
+     "KRW-WLFI:H1",
+     "OPEN(로그 시점) — 이후 회복/지속은 이 원천으로 모름"
+    ],
+    [
+     "KRW-NIL:H1",
+     "OPEN(로그 시점) — 이후 회복/지속은 이 원천으로 모름"
+    ],
+    [
+     "KRW-QTUM:H1",
+     "OPEN(로그 시점) — 이후 회복/지속은 이 원천으로 모름"
+    ],
+    [
+     "KRW-ANIME:H1",
+     "OPEN(로그 시점) — 이후 회복/지속은 이 원천으로 모름"
+    ]
+   ]
+  },
+  {
+   "name": "B4_tail_unknown_only_is_uncollected",
+   "ok": true,
+   "detail": {
+    "sample_input_guard": {
+     "market": "KRW-BLEND",
+     "timeframe": "H1",
+     "status": "UNKNOWN",
+     "log_tail_limit": 20000,
+     "tail_may_be_truncated": true
+    },
+    "result": "미수집"
+   }
+  },
+  {
+   "name": "B5_later_unknown_does_not_clear_open",
+   "ok": true,
+   "detail": [
+    [
+     "KRW-BLEND:H1",
+     "OPEN(로그 시점) — 이후 회복/지속은 이 원천으로 모름"
+    ]
+   ]
+  },
+  {
+   "name": "B6_n03_summary_text_not_parsed_is_uncollected",
+   "ok": true,
+   "detail": {
+    "report_sha256": "43c5a3cd370790bae171d5b6a2d5ecd701448e32e377da12baf86007493668c9",
+    "targets_in_report": [
+     "KRW-BLEND",
+     "KRW-WLFI",
+     "KRW-NIL",
+     "KRW-QTUM",
+     "KRW-ANIME"
+    ],
+    "result": "미수집"
+   }
+  },
+  {
+   "name": "B7_observation_20261202_table",
+   "ok": null,
+   "detail": {
+    "json_entries": [
+     [
+      "KRW-BLEND:H1",
+      "2026-12-02T07:33:26.160421063Z",
+      "OPEN(로그 시점) — 이후 회복/지속은 이 원천으로 모름"
+     ]
+    ],
+    "markdown_cell_has_logged_at": false,
+    "markdown_mentions_source_scope": false
+   }
+  }
+ ],
+ "pass": 7,
+ "fail": 0
+}

@@ -1,0 +1,95 @@
+--- ../../review-adopt-r3-20261202/release-package/pair_monitor.py	2026-12-02 15:24:23.037909300 +0900
++++ pair_monitor.py	2026-12-03 08:19:11.417200500 +0900
+@@ -8,6 +8,14 @@
+ stop_once·finish·fallback 이 선택 인자 guard 를 받아 정지·비상 정지 POST 각각의 직전에 호출한다. 보류면 ControlHold(POST 0).
+ guard 를 넘기지 않으면(이 파일 자체의 main·watchdog 포함) 동작은 r2 와 같다. 전역 교체 없이 호출자가 명시적으로 넘긴다.
+ 
++12-03 adopt-r4 (claude-execcheck-20261203) — 서버 기대 실행 비교 API 연결. 바꾼 것은 stop_once 의 두 POST 뿐이다.
++- guard 가 expected_started_at(사용자 등록 원문 ISO)을 가지면 stop·emergency-stop POST 에 ?expectedStartedAt=<원문 인코딩>을 붙인다.
++  POST 직전 DB 확인(check_guard)은 그대로 먼저 한다. 값이 형식이 아니면 그 POST 를 보내지 않고 ControlHold.
++- 서버가 변경 없이 거절한 세 응답은 ServerControlHold(그 POST 는 보냈다) — 재전송·비상 승격·fallback 없이 호출자가 보류한다:
++  409 EXECUTION_CHANGED / 503 EXECUTION_CHECK_UNAVAILABLE / 400(기대값 형식). 그 밖의 409·HTTP 오류·응답 불명은 성공도 실행 변경도
++  아니며 종전 경로(기록 → 상태 확인 대기 → 같은 실행이면 비상 1회)를 따른다. stop 재전송은 어느 경우에도 없다(mark_once).
++- guard 가 없거나 expected_started_at 이 없으면 경로·동작은 r3 와 같다(쿼리 없음).
++
+ 사용: python3 -I pair_monitor.py <config.json>            # 감시기
+       python3 -I pair_monitor.py --watchdog <config.json>  # heartbeat 정지 시 #94 정지 1회만 하는 보조 감시
+ """
+@@ -449,6 +457,45 @@
+         self.reason, self.point = reason, point
+ 
+ 
++class ServerControlHold(ControlHold):
++    """adopt-r4: 기대값을 실은 제어 POST 를 서버가 변경 없이 거절했다(그 POST 는 보냈다). 재전송·비상 승격 없이 보류."""
++
++    def __init__(self, reason, point):
++        RuntimeError.__init__(self, reason + '_AT_' + point)
++        self.reason, self.point = reason, point
++
++
++def control_path(path, guard, point):
++    """adopt-r4: guard 가 등록 원문 시각을 가지면 기대값 쿼리를 붙인다. 형식이 아니면 POST 전에 보류한다."""
++    expected = getattr(guard, 'expected_started_at', None)
++    if guard is None or expected is None:
++        return path
++    try:
++        return path + safe_api.expected_query(expected)
++    except ValueError:
++        raise ControlHold('EXPECTED_STARTED_AT_INVALID', point) from None
++
++
++def server_hold(exc, point):
++    """서버의 변경 없는 거절 → ServerControlHold. 그 밖(다른 409·HTTP 오류·응답 불명)은 None — 종전 경로."""
++    if not isinstance(exc, safe_api.ControlRejected):
++        return None
++    if exc.status == 409 and exc.code == 'EXECUTION_CHANGED':
++        return ServerControlHold('SERVER_EXECUTION_CHANGED', point)
++    if exc.status == 503 and exc.code == 'EXECUTION_CHECK_UNAVAILABLE':
++        return ServerControlHold('SERVER_EXECUTION_CHECK_UNAVAILABLE', point)
++    if exc.status == 400:
++        return ServerControlHold('SERVER_EXPECTED_PARAM_REJECTED', point)
++    return None
++
++
++def control_error(exc):
++    rec = {'category': type(exc).__name__, 'reason': safe_reason(exc)}
++    if isinstance(exc, safe_api.ControlRejected):
++        rec.update(http_status=exc.status, code=exc.code)
++    return rec
++
++
+ def check_guard(guard, point):
+     """adopt-r3: 제어 POST 직전 확인. guard 는 호출자가 명시적으로 넘기며(없으면 기존 동작 그대로), 보류 사유 또는 None 을 돌려준다.
+     guard 자체의 예외도 보류다(확인 실패를 같은 실행으로 보지 않는다)."""
+@@ -468,19 +515,27 @@
+     if status not in ('RUNNING', 'PAUSED'):
+         return status
+     check_guard(guard, 'STOP')
++    path = control_path(STOP, guard, 'STOP')
+     if mark_once(out / 'sent-stop', utc() + tag):
+         try:
+-            record(out / 'stop-response.json', api('POST', STOP))
++            record(out / 'stop-response.json', api('POST', path))
+         except Exception as exc:
+-            record(out / 'stop-error.json', {'category': type(exc).__name__, 'reason': safe_reason(exc)})
++            record(out / 'stop-error.json', control_error(exc))
++            held = server_hold(exc, 'STOP')
++            if held:
++                raise held from None              # 서버가 변경 없이 거절 — 재전송·비상 승격 없음
+     status = wait_status(since_iso, out, STOP_CONFIRM_SECONDS)
+     if status in ('RUNNING', 'PAUSED') and allow_emergency:
+         check_guard(guard, 'EMERGENCY_STOP')     # 정지 확인 대기(최대 60초) 뒤 — 그동안 바뀐 실행을 비상 정지하지 않는다
++        path = control_path(EMERGENCY, guard, 'EMERGENCY_STOP')
+         if mark_once(out / 'sent-emergency-stop', utc() + tag):
+             try:
+-                record(out / 'emergency-stop-response.json', api('POST', EMERGENCY))
++                record(out / 'emergency-stop-response.json', api('POST', path))
+             except Exception as exc:
+-                record(out / 'emergency-stop-error.json', {'category': type(exc).__name__})
++                record(out / 'emergency-stop-error.json', control_error(exc) if guard is not None else {'category': type(exc).__name__})
++                held = server_hold(exc, 'EMERGENCY_STOP')
++                if held:
++                    raise held from None
+         status = wait_status(since_iso, out, STOP_CONFIRM_SECONDS)
+     return status
+ 

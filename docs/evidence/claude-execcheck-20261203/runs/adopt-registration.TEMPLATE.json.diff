@@ -1,0 +1,11 @@
+--- ../../review-adopt-r3-20261202/release-package/templates/adopt-registration.TEMPLATE.json	2026-12-02 15:24:23.124054400 +0900
++++ templates/adopt-registration.TEMPLATE.json	2026-12-03 08:25:30.591079100 +0900
+@@ -5,7 +5,7 @@
+  "session": {"kind": "DYNAMIC", "id": 94, "trading_mode": "REAL"},
+  "started_at_kst": "FILL_dynamic_session.started_at, 예 2026-12-02T12:42:47.594155+09:00",
+  "started_epoch": "FILL_extract(epoch from started_at) 문자열, 예 1796182967.594155",
+- "product_commit": "48f441098fbb09ac4a0998113b5ff6cb4a9ce3cf",
++ "product_commit": "b2da889cdabef3cc068e87b8db08f6eb3745f2dd",
+  "backend": {"image": "FILL", "started_at": "FILL", "restarts": 0},
+  "frontend": {"image": "FILL", "started_at": "FILL", "restarts": 0},
+  "product_boot_id": "FILL",

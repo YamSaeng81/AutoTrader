@@ -1,0 +1,39 @@
+--- ../../adopt-exec-guard-20261202/adopt-r3/test_cont.py	2026-12-02 15:06:10.714602500 +0900
++++ test_cont.py	2026-12-03 08:21:28.934645600 +0900
+@@ -112,6 +112,7 @@
+         self.calls = []
+         self.cap_fail = self.read_fail = self.start_raises = False
+         self.start_effect = self.stop_effect = True
++        self.control_reject = {}     # adopt-r4: {STOP|EMERGENCY: 예외 생성 함수} — 서버 거절·응답 불명 대역
+         self.cap_override = None
+         self.on_read = None
+         self.next_oid = 100
+@@ -164,6 +165,9 @@
+             hs = [{'currency': 'KRW', 'balance': self.krw['balance'], 'locked': self.krw['locked']}]
+             hs += [{'currency': c, 'balance': q, 'locked': D(0)} for c, q in sorted(self.coins.items())]
+             return {'apiKeyConfigured': True, 'holdings': hs}
++        bare = path.split('?', 1)[0]     # adopt-r4 대역: 기대값 쿼리는 safe_api.allowed 가 위에서 이미 검사했다
++        if bare in (base.STOP, base.EMERGENCY) and self.control_reject.get(bare) is not None:
++            raise self.control_reject[bare]()      # 서버 거절·응답 불명 대역(변경 0)
+         if path == base.START:
+             if self.start_raises:
+                 raise TimeoutError('timed out')
+@@ -171,7 +175,7 @@
+                 self.t['status'], self.t['started_epoch'] = 'RUNNING', self.clock.wall()
+                 self.t['decision_count'] = 0
+             return {'id': 94, 'status': self.t['status']}
+-        if path in (base.STOP, base.EMERGENCY):
++        if bare in (base.STOP, base.EMERGENCY):
+             if self.stop_effect:
+                 self.t['status'], self.t['stopped_epoch'] = 'STOPPED', self.clock.wall()
+                 self.liquidate()
+@@ -243,7 +247,8 @@
+                         'no_decision_grace_seconds': 4200, 'baseline_started_epoch': PREV_STARTED if self.mode == 'start' else None,
+                         'backend_started_at': BE_AT, 'frontend_started_at': FE_AT, 'output': str(self.dir / 'observer-output'),
+                         'block_dir': str(self.dir / 'blocks'), 'allow_emergency_escalation': True,
+-                        'backend_image': BE_IMAGE, 'frontend_image': FE_IMAGE, 'lease': dict(LEASE_CFG)}
++                        'backend_image': BE_IMAGE, 'frontend_image': FE_IMAGE, 'lease': dict(LEASE_CFG),
++                        'adopt_expected_started_at': None}
+         (self.dir / 'blocks').mkdir()
+         self.pins = cm.expected_pins(self.cfg_obj)
+         cm.read_pins = lambda: copy.deepcopy(self.pins)

@@ -1,0 +1,44 @@
+{
+ "adopt": {
+  "admission_seconds": 300,
+  "control_expected_started_at": "registration.started_at_kst",
+  "control_posts": 0,
+  "flat_only": true,
+  "hold_always_reasons": [
+   "ADOPTED_EXECUTION_UNCONFIRMED",
+   "ADOPTED_START_CHANGED",
+   "PIN_CHANGED"
+  ],
+  "quiesce_seconds": 120,
+  "registration_schema": "pair94-user-start-adoption/1"
+ },
+ "lease": {
+  "holder": "pair94-cont",
+  "members": "DYNAMIC:94",
+  "renew_seconds": 30,
+  "settle_grace_seconds": 900,
+  "target": "DYNAMIC:94",
+  "ttl_seconds": 90
+ },
+ "monitor": {
+  "keep_stop_reasons": [
+   "OPERATOR_CANCEL"
+  ],
+  "settlement_grace_seconds": 900,
+  "start_window_seconds": 45,
+  "takeover_admission_seconds": 300
+ },
+ "product_commit": "b2da889cdabef3cc068e87b8db08f6eb3745f2dd",
+ "schema": "pair94-supervised-dynamic-policy/2",
+ "sources": {
+  "cont_monitor.py": "e4f9bdd9fa4378de4a11c0fd7b34f12de5a9a3f02a1ca902fe968d152443eafe",
+  "cont_runner.py": "bb5cc95f14a081dda683fcc68af9bae279193f55e8e2d4997e7183e67a596c98",
+  "dyn_gate_check.py": "6498fe8ef87cc1b39a1a87682ccf82894938bdf16c7a569534a97d30e8978d89",
+  "gate-dynamic.sql": "8b0c7f98ac3c5d0bae974d2bfe56d7fce45344a32cb4ce8d5f96cc04636d6785",
+  "lease_api.py": "43c4c7ea91b2327f19f77a1b1a71be40c1731fbc1242ebf4e22621e40f201835",
+  "lease_keeper.py": "3a7dfe32299784e9a1e11bd19f3e9cf6bf031219a802adca1a5c2b4705510e4f",
+  "pair_ledger.py": "4822992b3dbcb02104fc62617e432833598e4433915bc8e70fe6c21b17982b00",
+  "pair_monitor.py": "4f8fd5d81e2f0c3a4b7a0633e2c06e553bb3f4aa57cc0536bef2975223d10da2",
+  "safe_api.py": "d13a740a8c82b78aa00a4b49124ad289d90a03a3966229f72d2e1c9f9e35544a"
+ }
+}

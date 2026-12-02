@@ -1,0 +1,39 @@
+--- ../../review-adopt-r3-20261202/release-package/cont_runner.py	2026-12-02 15:24:23.034911900 +0900
++++ cont_runner.py	2026-12-03 08:19:40.817916600 +0900
+@@ -140,7 +140,8 @@
+                         'start_window_seconds': START_WINDOW_SECONDS, 'keep_stop_reasons': sorted(cm.KEEP_STOP_REASONS)},
+             'adopt': {'admission_seconds': cm.ADOPT_ADMISSION_SECONDS, 'quiesce_seconds': cm.ADOPT_QUIESCE_SECONDS,
+                       'flat_only': True, 'control_posts': 0, 'registration_schema': REGISTRATION_SCHEMA,
+-                      'hold_always_reasons': sorted(cm.HOLD_ALWAYS_REASONS)},
++                      'hold_always_reasons': sorted(cm.HOLD_ALWAYS_REASONS),
++                      'control_expected_started_at': 'registration.started_at_kst'},    # adopt-r4
+             'sources': dict(sorted(sources.items()))}
+ 
+ 
+@@ -469,14 +470,15 @@
+         return SPAWN([sys.executable, '-I', '-u'] + args, stdin=subprocess.DEVNULL, stdout=log, stderr=log, start_new_session=True)
+ 
+ 
+-def run(cfg, folder, block_dir, baseline_started_epoch):
++def run(cfg, folder, block_dir, baseline_started_epoch, expected_started_at=None):
+     out = folder / 'observer-output'
+     mcfg = {'kind': 'DYNAMIC', 'sid': pl.DYN_SID, 'mode': cfg['mode'], 'interval_budget': cfg['interval_budget'],
+             'live203_reserve': cfg['live203_reserve'], 'no_decision_grace_seconds': cfg['no_decision_grace_seconds'],
+             'baseline_started_epoch': baseline_started_epoch, 'backend_started_at': cfg['backend_started_at'],
+             'frontend_started_at': cfg['frontend_started_at'], 'backend_image': cfg['backend_image'],
+             'frontend_image': cfg['frontend_image'], 'output': str(out), 'block_dir': str(block_dir),
+-            'allow_emergency_escalation': cfg['allow_emergency_escalation'], 'lease': cfg['lease']}
++            'allow_emergency_escalation': cfg['allow_emergency_escalation'], 'lease': cfg['lease'],
++            'adopt_expected_started_at': expected_started_at}     # adopt-r4: 등록 started_at_kst 원문 그대로(adopt 만)
+     base.record(folder / 'observer-config.json', mcfg)
+     child = spawn([str(ROOT / 'cont_monitor.py'), str(folder / 'observer-config.json')], folder / 'observer.log')
+     base.record(folder / 'phase.json', {'phase': 'ARMING', 'observer_pid': child.pid, 'watchdog_pid': None})
+@@ -576,7 +578,7 @@
+     folder = root / '01-DYNAMIC-94'
+     folder.mkdir(mode=0o700)
+     baseline = {'start': lambda: float(hist['started_epoch']), 'adopt': lambda: float(reg['started_epoch'])}.get(cfg['mode'], lambda: None)()
+-    final = run(cfg, folder, block_dir, baseline)
++    final = run(cfg, folder, block_dir, baseline, reg['started_at_kst'] if cfg['mode'] == 'adopt' else None)
+     base.record(root / 'final.json', {'status': final.get('status'), 'reason': final.get('reason'), 'gate': final.get('gate'),
+                                       'checks': final.get('checks'), 'buy_count': final.get('buy_count'),
+                                       'sell_count': final.get('sell_count'), 'mode': cfg['mode'], 'live203_controlled': False,

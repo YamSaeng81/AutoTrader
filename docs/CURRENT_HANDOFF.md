@@ -1,5 +1,7 @@
 # 현재 인계
 
+**12-03 Claude 제출(운영0, 검토 대기):** 제품후보`b2da889c`(503 확인불가)·감시adopt-r4 핀`ed9e3632…`(기대started_at 연결) 개발 시험 통과, 미배포. 지금 돌고 있는 r3 감시(a1d5895c)와 운영 핀은 그대로다. adopt-r4 사용에는 b2da889c(또는 최종SHA로 재고정) 배포가 먼저 필요. 결정점5. [제출](evidence/claude-execcheck-20261203/README.md)
+
 **12-03 08:24 최신:** 사용자직접adopt실행으로94 OBSERVING/08:19임대부여,현재valid=true·갱신9·실패0. Ctrl+C는러너282298만종료,주감시282399·보조282703생존/heartbeat신선.94추가주문·보유0/203RUNNING0,43e13c76·한도불변.새매수는전략/기타가드통과시가능,명령재실행·잠금삭제0. [실제확인](evidence/adopt-user-execution-20261203/README.md)
 
 **12-03 08:00 최신:** 43e13c76/기동·5만원 불변,203 RUNNING 주문0/94 RUNNING 과거주문2·신규0/보유미결0·무임대차단. 야간184표본UP/오류0·관측3970272는08:40까지 진행 중.22시N03⚪(재생성 전 로그 공백)·캔들5종/4043 보존.후보ee972 방향수용/미배포·집계r2 채택. [Claude 지시](evidence/review-claude-night-20261203/CLAUDE.md) · [실제 확인·검토](evidence/review-claude-night-20261203/REVIEW.md)

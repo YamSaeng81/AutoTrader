@@ -1,0 +1,11 @@
+M1 server_hold 무효(409/503/400 을 종전 경로로): CAUGHT | test_expected.py rc=1 FAILED (failures=10)
+M2 기대값 쿼리 미부착: CAUGHT | test_expected.py rc=1 FAILED (failures=16)
+M3 러너가 epoch float 에서 시각을 다시 만듦: CAUGHT | test_expected.py rc=1 FAILED (failures=1)
+M4 safe_api 기대값 형식 완화(임의 쿼리 값): CAUGHT | test_expected.py rc=1 FAILED (failures=1)
+M5 모든 409 를 실행 변경으로: CAUGHT | test_expected.py rc=1 FAILED (failures=2)
+M6 stop 직전 DB 확인 제거: CAUGHT | test_expected.py rc=1 FAILED (failures=1) ; test_adopt.py rc=1 FAILED (failures=4)
+M7 원문 시각 없는 guard 가 통과: CAUGHT | test_expected.py rc=1 FAILED (failures=1)
+M8 503 확인 불가를 종전 경로로: CAUGHT | test_expected.py rc=1 FAILED (failures=4)
+M9 감시기 설정의 원문 시각·epoch 일치 검사 제거: CAUGHT | test_expected.py rc=1 FAILED (failures=1)
+M10 safe_api 기대값 요청의 HTTP 오류 분류 제거: CAUGHT | test_expected.py rc=1 FAILED (errors=1)
+TOTAL 10/10 CAUGHT
