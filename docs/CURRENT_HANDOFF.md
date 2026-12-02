@@ -1,5 +1,7 @@
 # 현재 인계
 
+**12-03 08:00 최신:** 43e13c76/기동·5만원 불변,203 RUNNING 주문0/94 RUNNING 과거주문2·신규0/보유미결0·무임대차단. 야간184표본UP/오류0·관측3970272는08:40까지 진행 중.22시N03⚪(재생성 전 로그 공백)·캔들5종/4043 보존.후보ee972 방향수용/미배포·집계r2 채택. [Claude 지시](evidence/review-claude-night-20261203/CLAUDE.md) · [실제 확인·검토](evidence/review-claude-night-20261203/REVIEW.md)
+
 **12-02 16:40 최신:** 서버43e13c76/FE0eb3f975·BE f4ab5abf(기존이미지)/16:32재생성·핀a1d5895c 적용,인증GET6통과. BLEND:H1결측3칸/허용2 OPEN으로보존·수동재수집/완화0. 새읽기관측3970272→12-03 08:40·오늘22:14보고보존/PC무관·서버재부팅복원없음. #94등록18조건통과·STAGED_NOT_STARTED/임대없음·신규매수차단유지. [결과](evidence/ui-adopt-rollout-20261202/RESULT.md) · [Claude야간](evidence/ui-adopt-rollout-20261202/CLAUDE_NIGHT.md) · [사용자직접실행](evidence/ui-adopt-rollout-20261202/USER_RUNNER.md)
 
 **12-02 adopt-r3 수용:** 제출43/43·총괄재현1/직접14 통과,UI43빌드수용근거 재사용. [최종결합 패키지/핀a1d5895c](evidence/review-adopt-r3-20261202/REVIEW.md) 로컬고정·미반영. Codex는FE이미지준비·핀적용재기동/새boot인수·등록준비,실제러너/임대부여는사용자직접실행. Claude 추가 필수보완없음/기존시험반복불필요.15:23실제203/94RUNNING·추가주문/보유0·94무임대차단/읽기관측50·실패0.
@@ -23,10 +25,10 @@
 | 현재 접점 | 기준·다음 행동 |
 |---|---|
 | 서버 소스 | detached43e13c76. backend제품48f44109/이미지f4ab5abf 재사용. main은 근거 보존이며 임의git pull로 제품을 바꾸지 않는다 |
-| 최신 실제 읽기 | 12-02 16:39:28 KST. 현재 판정은 `evidence/ui-adopt-rollout-20261202/read_current.py` 사용(이전read_final은옛핀) |
+| 최신 실제 읽기 | 12-03 08:00:15 KST. 현재 판정은 `evidence/ui-adopt-rollout-20261202/read_current.py` 사용(이전read_final은옛핀) |
 | 다음 보고 | 새 서버관측3970272가12-02 22:14기존22시보고·장부보존/08:40종료. 새 로컬예약/재생성/재전송 없음 |
 | #94 | 사용자시작RUNNING/무임대신규매수차단. 새pair94-cont-20261202-r2는r3결합판·등록검사통과/준비만. 실제러너·임대부여는사용자직접실행. 옛start/takeover 우회 금지 |
-| Claude 재개 | [새 야간 지시](evidence/ui-adopt-rollout-20261202/CLAUDE_NIGHT.md): BLEND입력경로→원자적실행확인별도후보→파일원인집계. 서버접속/배포/제어0·08시인계,기존회귀/jar/UIbuild반복0 |
+| Claude 재개 | [12-03 후속](evidence/review-claude-night-20261203/CLAUDE.md): PG잠금대기실패→감시기expectedStartedAt연결→여러입력경보파일구분. 운영접속/배포/제어0·전체회귀/jar/FE빌드후보고정전반복0 |
 
 **12-02 Codex 인수:** Claude 중단 중 미커밋53항목 검토·원문 보존,48f44109(백테스트v5) 전체2025=1890성공/skip135/실패0·LFjar/FEbuild 통과. 최종감시 monitor-r2/정책핀0cd03c4a. 배포 원문 커밋 뒤 반영·인증GET·무임대·관측 인수 예정,94 시작/주문 실행0. 기존 읽기 관측dec-day-20261202-r1 PID3776214 실제 실행/내일08시까지. [상세](evidence/review-runner-lease-20261202/REVIEW.md) · [Claude 중복 방지](evidence/review-runner-lease-20261202/CLAUDE.md)
 

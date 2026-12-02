@@ -1,0 +1,22 @@
+{
+  "original_commit": "aa50b67e",
+  "restored_paths": [
+    "docs/evidence/claude-night-20261203/cause-r2/runs/counterexample-original.txt",
+    "docs/evidence/claude-night-20261203/cause-r2/runs/counterexample-r2.txt",
+    "docs/evidence/claude-night-20261203/cause-r2/runs/test-r1.txt",
+    "docs/evidence/claude-night-20261203/cause-r2/summary-20261202.json",
+    "docs/evidence/claude-night-20261203/cause-r2/summary-20261202.md",
+    "docs/evidence/claude-night-20261203/execstop/ExpectedExecutionStopCounterexamplePgTest.java.txt",
+    "docs/evidence/claude-night-20261203/execstop/TEST-com.cryptoautotrader.api.service.ExpectedExecutionStopCounterexamplePgTest.xml",
+    "docs/evidence/claude-night-20261203/execstop/TEST-com.cryptoautotrader.api.service.ExpectedExecutionStopPgTest.xml",
+    "docs/evidence/claude-night-20261203/execstop/TEST-com.cryptoautotrader.api.service.ExpectedExecutionStopTest.xml",
+    "docs/evidence/claude-night-20261203/execstop/run1-h2-nolockstart.txt",
+    "docs/evidence/claude-night-20261203/execstop/run2-pg-nolockstart.txt",
+    "docs/evidence/claude-night-20261203/execstop/run3-pg-counterexample-nolockstart.txt",
+    "docs/evidence/claude-night-20261203/execstop/run4-pg-withlock.txt",
+    "docs/evidence/claude-night-20261203/execstop/run5-h2-adjacent.txt",
+    "docs/evidence/claude-night-20261203/execstop/run6-sha-ee972e9d.txt"
+  ],
+  "count": 15,
+  "working_bytes_matched_original_manifest": true
+}

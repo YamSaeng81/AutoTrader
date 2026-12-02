@@ -1,0 +1,57 @@
+{
+  "status": "OBSERVATIONS_IN_PROGRESS_NOT_FINAL",
+  "sample_count": 184,
+  "first": "2026-12-02T07:38:55.383486+00:00",
+  "last": "2026-12-02T22:56:14.140329+00:00",
+  "max_interval_seconds": 300.8983750343323,
+  "health": {
+    "UP": 184
+  },
+  "alerts": {
+    "BLEND_H1_INPUT_GUARD_OPEN": 95,
+    "DYN94_RUNNING_WITHOUT_VALID_LEASE": 184,
+    "BLEND_H1_INPUT_GUARD_UNKNOWN": 89
+  },
+  "input_guard_states": {
+    "OPEN": 95,
+    "UNKNOWN": 89
+  },
+  "source_runtime_changes": 0,
+  "order_counts": [
+    [
+      0,
+      2
+    ]
+  ],
+  "nonzero_holdings_samples": 0,
+  "error_records": 0,
+  "report_capture": {
+    "at": "2026-12-02T13:14:11.738545+00:00",
+    "files": {
+      "20261202-2200.txt": {
+        "bytes": 2857,
+        "sha256": "43c5a3cd370790bae171d5b6a2d5ecd701448e32e377da12baf86007493668c9"
+      },
+      "20261202-2200.txt.msg": {
+        "bytes": 2735,
+        "sha256": "8978f8cbd3d04aa8b219452d4320d4f5cdf9859c5b6f6b02ae98f8ad342d20cf"
+      },
+      "20261202-2200.txt.raw": {
+        "bytes": 1789,
+        "sha256": "47cecfc0f97900d8f9a91904102cc3bb7fe45b41dfb52f93dde75b8b570e23bc"
+      },
+      "last_send": {
+        "bytes": 121,
+        "sha256": "564d63ff97f6bca96916b6ba5697ce7bb1c410dcc3939fc194abe42dece4f3cd"
+      },
+      "sid203-ledger-20261202.txt": {
+        "bytes": 4228,
+        "sha256": "e9ebb788ed440769738a6d1e946599cbf30e2530d23a23ec13c61036f7f2e7c3"
+      }
+    },
+    "status": "CAPTURED_REQUIRES_REVIEW",
+    "regenerated": false,
+    "resent": false
+  },
+  "note": "184 points are periodic samples, not proof of uninterrupted market observation; guard UNKNOWN is not recovery."
+}

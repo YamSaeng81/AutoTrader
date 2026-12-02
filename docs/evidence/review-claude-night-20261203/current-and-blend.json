@@ -1,0 +1,83 @@
+{
+  "current": {
+    "at": "2026-12-02T23:00:15.256755+00:00",
+    "backend": {
+      "image": "sha256:f4ab5abff9d16221c1f42e66398482b6284818009734eaa6e94d0f7e6d7dfef2",
+      "started": "2026-12-02T07:32:11.200007691Z",
+      "running": true,
+      "restarts": 0
+    },
+    "frontend": {
+      "image": "sha256:0eb3f975295438172062b5e6534695ed77374cfdcf723d57fef5fd480a03fcc5",
+      "started": "2026-12-02T07:32:28.926916884Z",
+      "running": true,
+      "restarts": 0
+    },
+    "db": {
+      "live203": "RUNNING",
+      "live203_orders": 0,
+      "live203_positions": 0,
+      "dyn94": "RUNNING",
+      "dyn94_orders": 2,
+      "dyn94_positions": 0,
+      "foreign_running": 0,
+      "foreign_positions": 0,
+      "unknown_orders": 0,
+      "cleanup": 0
+    },
+    "cap_usage": {
+      "includesPriorKrw": true,
+      "boundKrw": 15467.93210375,
+      "confirmedKrw": 15456.93132836,
+      "memberRowsBoundKrw": 5513.75,
+      "rows": 1,
+      "confirmedRows": 1,
+      "unconfirmedRows": 0,
+      "provenZeroRows": 0,
+      "remainingBoundKrw": 34532.06789625,
+      "exceeded": false
+    },
+    "health": {
+      "status": "UP",
+      "lastCheckedAt": "2026-12-02T22:59:57.884162907Z"
+    },
+    "alerts": [
+      "BLEND_H1_INPUT_GUARD_UNKNOWN",
+      "DYN94_RUNNING_WITHOUT_VALID_LEASE"
+    ],
+    "input_guard": {
+      "market": "KRW-BLEND",
+      "timeframe": "H1",
+      "status": "UNKNOWN",
+      "log_tail_limit": 20000,
+      "tail_may_be_truncated": true
+    },
+    "live203_trading_is_expected": true
+  },
+  "lease": {
+    "enabled": true,
+    "configValid": true,
+    "configProblem": null,
+    "productBootId": "0e517376-ed85-48b2-a19b-733e6a6a7372",
+    "ttlMaxSeconds": 90,
+    "holder": "pair94-cont",
+    "settleGraceSeconds": 900,
+    "targets": [
+      {
+        "target": "DYNAMIC:94",
+        "valid": false,
+        "leaseHolder": null,
+        "remainingMillis": 0,
+        "renewCount": null,
+        "consecutiveFailures": 0,
+        "lastFailureCode": null
+      }
+    ]
+  },
+  "blend_diagnostics": [
+    "2026-12-02T07:33:26.160421063Z 07:33:26.160 [scheduler-3] ERROR c.c.api.service.CandleFreshnessGuard - 🔴 [캔들 최신성] KRW-BLEND:H1 판정 불가 (DYNAMIC) — 이 회차의 진입·캔들 기반 청산을 하지 않는다: 결측 3칸(허용 2) — 완료 봉 496개 / 기대 499개 (2026-11-11T12:00:00Z ~ 2026-12-02T06:00:00Z)",
+    "2026-12-02T07:34:29.560884868Z 07:34:29.560 [scheduler-4] INFO  c.c.a.s.CandleGapBackfillService - [결측 재수집] KRW-BLEND:H1 3칸은 조회 시점(2026-12-02T07:34:27.391504859Z)에 거래소에도 봉이 없다(체결 없음·거래소 점검): 2026-11-22T17:00:00Z ~ 2026-11-22T17:00:00Z(1칸), 2026-11-24T17:00:00Z ~ 2026-11-24T17:00:00Z(1칸), 2026-12-01T18:00:00Z ~ 2026-12-01T18:00:00Z(1칸)"
+  ],
+  "db_lock_timeout_env": [],
+  "at": "2026-12-02T23:00:15.671894+00:00"
+}

@@ -1,0 +1,117 @@
+[
+  {
+    "file": "./README.md",
+    "working": true,
+    "commit": true
+  },
+  {
+    "file": "./cause-r2/cause_summary.py",
+    "working": true,
+    "commit": true
+  },
+  {
+    "file": "./cause-r2/counterexample.py",
+    "working": true,
+    "commit": true
+  },
+  {
+    "file": "./cause-r2/runs/counterexample-original.txt",
+    "working": true,
+    "commit": false
+  },
+  {
+    "file": "./cause-r2/runs/counterexample-r2.txt",
+    "working": true,
+    "commit": false
+  },
+  {
+    "file": "./cause-r2/runs/test-r1.txt",
+    "working": true,
+    "commit": false
+  },
+  {
+    "file": "./cause-r2/sources-20261201.json",
+    "working": true,
+    "commit": true
+  },
+  {
+    "file": "./cause-r2/sources-20261202.json",
+    "working": true,
+    "commit": true
+  },
+  {
+    "file": "./cause-r2/summary-20261202.json",
+    "working": true,
+    "commit": false
+  },
+  {
+    "file": "./cause-r2/summary-20261202.md",
+    "working": true,
+    "commit": false
+  },
+  {
+    "file": "./cause-r2/test_cause.py",
+    "working": true,
+    "commit": true
+  },
+  {
+    "file": "./execstop/ExpectedExecutionStopCounterexamplePgTest.java.txt",
+    "working": true,
+    "commit": false
+  },
+  {
+    "file": "./execstop/TEST-com.cryptoautotrader.api.service.ExpectedExecutionStopCounterexamplePgTest.xml",
+    "working": true,
+    "commit": false
+  },
+  {
+    "file": "./execstop/TEST-com.cryptoautotrader.api.service.ExpectedExecutionStopPgTest.xml",
+    "working": true,
+    "commit": false
+  },
+  {
+    "file": "./execstop/TEST-com.cryptoautotrader.api.service.ExpectedExecutionStopTest.xml",
+    "working": true,
+    "commit": false
+  },
+  {
+    "file": "./execstop/candidate-ee972e9d.diff",
+    "working": true,
+    "commit": true
+  },
+  {
+    "file": "./execstop/diff-stat.txt",
+    "working": true,
+    "commit": true
+  },
+  {
+    "file": "./execstop/run1-h2-nolockstart.txt",
+    "working": true,
+    "commit": false
+  },
+  {
+    "file": "./execstop/run2-pg-nolockstart.txt",
+    "working": true,
+    "commit": false
+  },
+  {
+    "file": "./execstop/run3-pg-counterexample-nolockstart.txt",
+    "working": true,
+    "commit": false
+  },
+  {
+    "file": "./execstop/run4-pg-withlock.txt",
+    "working": true,
+    "commit": false
+  },
+  {
+    "file": "./execstop/run5-h2-adjacent.txt",
+    "working": true,
+    "commit": false
+  },
+  {
+    "file": "./execstop/run6-sha-ee972e9d.txt",
+    "working": true,
+    "commit": false
+  }
+]
