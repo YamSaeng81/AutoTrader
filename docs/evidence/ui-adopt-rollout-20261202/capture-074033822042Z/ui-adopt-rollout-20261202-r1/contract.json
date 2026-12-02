@@ -1,0 +1,29 @@
+{
+  "product_commit": "43e13c767ed63e83ba46cfc97c2ab344bc03fcaf",
+  "backend_code_identical_to": "48f441098fbb09ac4a0998113b5ff6cb4a9ce3cf",
+  "frontend_diff_paths": [
+    "crypto-trader-frontend/e2e/session-lease.spec.ts",
+    "crypto-trader-frontend/playwright.session-detail.config.ts",
+    "crypto-trader-frontend/src/app/trading/[sessionId]/page.tsx",
+    "crypto-trader-frontend/src/app/trading/dynamic/[id]/page.tsx",
+    "crypto-trader-frontend/src/components/session-detail/SupervisionLeaseStatus.tsx",
+    "crypto-trader-frontend/src/lib/api.ts",
+    "crypto-trader-frontend/src/lib/sessionDetail/lease.ts",
+    "crypto-trader-frontend/src/lib/types.ts",
+    "crypto-trader-frontend/src/mocks/sessionDetailScenarios.ts"
+  ],
+  "accepted_monitor_submission": "a12dbc52",
+  "submission_pin": "d57aa6b1cd0173cc6247546091f9e99139ef107d0a4422935dbce9e5f6e520b7",
+  "final_combined_review_pin": "a1d5895c8a6ab856bcafd10fbc8d8ff89ad9c89055d5b83b8483f03d16cf2522",
+  "runtime_source_changes_from_submission": {
+    "cont_monitor.py": "PRODUCT SHA only"
+  },
+  "native_backend_build_reused": true,
+  "ui_final_build": "../review-adopt-r2-20261202/build-result.json",
+  "manifest_check": "PASS",
+  "runtime_configuration": "UNFILLED",
+  "server_staged": false,
+  "deployed": false,
+  "lease_grants": 0,
+  "session_controls": 0
+}

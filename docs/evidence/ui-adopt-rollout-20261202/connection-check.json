@@ -1,0 +1,9 @@
+{
+  "rc": 255,
+  "stdout": "",
+  "stderr_bytes": 46,
+  "matched_transport_terms": [
+    "Connection closed"
+  ],
+  "checked_at": "2026-12-02T07:33:46.021578+00:00"
+}

@@ -1,0 +1,22 @@
+{
+ "adopt": {
+  "registration_sha256": "3580299da68d93960a8b73000457f546a22d7b7e7c8c39f5491f3ac9bf9993df"
+ },
+ "allow_emergency_escalation": true,
+ "backend_image": "sha256:f4ab5abff9d16221c1f42e66398482b6284818009734eaa6e94d0f7e6d7dfef2",
+ "backend_started_at": "2026-12-02T07:32:11.200007691Z",
+ "batch_name": "pair94-cont-20261202-r2",
+ "frontend_image": "sha256:0eb3f975295438172062b5e6534695ed77374cfdcf723d57fef5fd480a03fcc5",
+ "frontend_started_at": "2026-12-02T07:32:28.926916884Z",
+ "interval_budget": "11027.50",
+ "lease": {
+  "accepted_kernel_boot_id": "b85f4f8d-2fce-4a2f-bfd7-124ed5492d07",
+  "accepted_product_boot_id": "0e517376-ed85-48b2-a19b-733e6a6a7372",
+  "holder": "pair94-cont",
+  "review_pin": "a1d5895c8a6ab856bcafd10fbc8d8ff89ad9c89055d5b83b8483f03d16cf2522"
+ },
+ "live203_reserve": "20050",
+ "mode": "adopt",
+ "no_decision_grace_seconds": 4200,
+ "predecessor": "pair94-cont-20261202-r1"
+}

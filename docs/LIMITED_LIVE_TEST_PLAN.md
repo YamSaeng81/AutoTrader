@@ -1,5 +1,7 @@
 # 12월 제한 실거래 시험 — 현재 계획
 
+**12-02 16:40 반영·야간 준비:** 서버43e13c76/FE0eb3f975·BE기존f4ab5abf에최종핀a1d5895c 적용,16:32재기동·재시작0/인증GET6·5만원/V96/cron유지. BLEND H1결측3칸 입력경보OPEN별도보존·해당평가차단/신규매수해제0. 서버읽기관측3970272 실제시작→12-03 08:40/22:14보고장부보존,이전관측검증후종료. adopt-r2서버폴더(원문은r3결합판) 등록18조건통과·준비만/임대부여0. Claude[야간지시](evidence/ui-adopt-rollout-20261202/CLAUDE_NIGHT.md),아침08:30[새읽기](evidence/ui-adopt-rollout-20261202/read_current.py). [실제결과](evidence/ui-adopt-rollout-20261202/RESULT.md)
+
 **12-02 adopt-r3 총괄 수용:** 제출43/43 작업·블롭 일치/직접 총괄재현1·새경계14 통과. UI43e13c76 최종build근거 재사용,결합 감시PRODUCT만43으로 맞춘 최종핀a1d5895c 패키지 고정(서버미전송/미적용). 다음은Codex 운영반영준비→새기동인수·등록→사용자러너1회.15:23실제203/94 RUNNING·추가주문/보유0·94무임대매수차단/관측50·실패0. [수용·최종출처](evidence/review-adopt-r3-20261202/REVIEW.md)
 
 **12-02 15시 Claude adopt-r3 제출(검토 대기):** 각 자동 stop/emergency POST 직전 인수 실행 재확인(다름·읽기불명=무청산 HOLD, fallback/비상정지로 안 바뀜), `pair_monitor` 최소 수정. 총괄 반례 수정 전 FAIL→후 OK, 새 경계14·기존 70+87 통과. 새 핀`d57aa6b1…`, 운영 미적용. [제출](evidence/adopt-exec-guard-20261202/README.md)

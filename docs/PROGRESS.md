@@ -1,5 +1,7 @@
 # 최근 작업 이력
 
+**12-02 16:40 운영반영·야간준비 완료:**43e13c76/FE0eb3f975·기존BE f4ab5abf/핀a1d5895c·16:32기동,인증GET6·5만원/V96/cron유지. BLEND:H1결측3 입력경보OPEN보존/전략실패로안셈. 서버읽기관측3970272 실제실행→08:40/22:14보고장부보존,구관측검증종료.94새등록18조건통과·준비만/임대부여·주문0. [결과·야간지시](evidence/ui-adopt-rollout-20261202/RESULT.md)
+
 **12-02 adopt-r3 총괄 수용:** 제출43/43 작업·블롭 일치/기존정지대기재현1·새경계14 직접통과. UI43최종build재사용·backend불변,PRODUCT상수만맞춘 결합패키지핀a1d5895c 고정/운영미반영.15:23실제203/94RUNNING·새주문/보유0·94무임대/읽기관측50·실패0. [수용](evidence/review-adopt-r3-20261202/REVIEW.md)
 
 **12-02 Claude adopt-r3 제어 POST 직전 실행 확인 제출(운영0, 검토 대기):** 총괄 반례(정지 확인 대기 뒤 새 실행 비상정지)를 복사 직후 그대로 FAIL로 고정→수정 후 OK(stop1·비상0·보류). `pair_monitor` 변경(선택 guard: stop/emergency POST 각각 직전 확인, ControlHold는 fallback catch-all이 삼키지 않음)·cont_monitor가 adopt의 주감시/fallback/보조감시에 명시 전달, CANCEL·start/takeover 불변. 새 경계14(거절 시 새 실행 stop/비상0·HOLD, 같은 실행 정지·비상 대조군 유지)·test_adopt 84/84·기존87/87·변이8/8. 새 핀`d57aa6b1…`(3b5977e6 대체). 읽기/POST 경합은 서버 잠금 비교 API 설계만. [제출](evidence/adopt-exec-guard-20261202/README.md)
