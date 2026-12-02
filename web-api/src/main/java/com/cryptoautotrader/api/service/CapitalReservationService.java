@@ -139,6 +139,12 @@ public class CapitalReservationService {
     @Autowired(required = false)
     private TrialCostCap trialCostCap;
 
+    /**
+     * 감시 임대 관문(12-02). 설정이 비어 있으면 판정하지 않는다(기존 동작). 단위 생성(스프링 밖)에서는 없다.
+     */
+    @Autowired(required = false)
+    private SupervisionLease supervisionLease;
+
     @PersistenceContext
     private EntityManager em;
 
@@ -226,6 +232,13 @@ public class CapitalReservationService {
             }
         }
 
+        // ①-5 감시 임대(12-02) — 누적 한도 뒤·차감과 의도 저장 전. 설정한 회원의 신규 매수만 본다(매도·청산·정지는 이 경로가 아니다).
+        //      한도 거절이 먼저다. 차감 바로 앞(④-0)에서 한 번 더 본다 — 사이의 조회·행 잠금 대기 중 만료될 수 있다.
+        Decision lease = leaseCheck(kind, sessionId, "①-5");
+        if (lease != null) {
+            return logged(sessionId, lease);
+        }
+
         long exclude = selfPositionId != null ? selfPositionId : NO_ID;
 
         // ② 등록 풀 한도 — 계좌에 얼마가 있든 넘으면 안 된다.
@@ -278,6 +291,10 @@ public class CapitalReservationService {
             if (expiredBeforeDeduct != null) {
                 return logged(sessionId, expiredBeforeDeduct);
             }
+            Decision leaseBeforeDeduct = leaseCheck(kind, sessionId, "④-0");
+            if (leaseBeforeDeduct != null) {
+                return logged(sessionId, leaseBeforeDeduct);
+            }
             after = before.subtract(amount);
             session.setAvailableKrw(after);
             sessionRepository.save(session);
@@ -308,6 +325,10 @@ public class CapitalReservationService {
             if (expiredBeforeDeduct != null) {
                 return logged(sessionId, expiredBeforeDeduct);
             }
+            Decision leaseBeforeDeduct = leaseCheck(kind, sessionId, "④-0");
+            if (leaseBeforeDeduct != null) {
+                return logged(sessionId, leaseBeforeDeduct);
+            }
             after = before.subtract(amount);
             // 🔴 같은 트랜잭션의 **관리 엔티티**를 바꾼다. 별도 트랜잭션(REQUIRES_NEW)으로 쓰면 이
             //    트랜잭션이 커밋 전 롤백될 때 차감만 살아남는다 — 종전 구조가 그것을 보상으로 메웠다.
@@ -320,6 +341,11 @@ public class CapitalReservationService {
                 after.toPlainString(), pool.message(), account.message(), loss.message());
         log.info("자금 예약 (sessionId={}): {}", sessionId, msg);
         return Decision.approve(msg);
+    }
+
+    /** 감시 임대 판정 — 빈이 없으면(단위 생성) 보지 않는다. 승인이면 {@code null}. */
+    private Decision leaseCheck(String kind, Long sessionId, String stage) {
+        return supervisionLease == null ? null : supervisionLease.check(kind, sessionId, stage);
     }
 
     /**
