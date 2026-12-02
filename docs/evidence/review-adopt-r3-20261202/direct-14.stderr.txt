@@ -1,0 +1,19 @@
+test_conclude_change_after_first_check_before_stop_held (test_adopt.AdoptControlGuard.test_conclude_change_after_first_check_before_stop_held) ... ok
+test_conclude_db_unreadable_before_emergency_held (test_adopt.AdoptControlGuard.test_conclude_db_unreadable_before_emergency_held) ... ok
+test_conclude_restart_during_stop_confirmation_no_emergency (test_adopt.AdoptControlGuard.test_conclude_restart_during_stop_confirmation_no_emergency) ... ok
+test_conclude_same_execution_stop_and_emergency_control (test_adopt.AdoptControlGuard.test_conclude_same_execution_stop_and_emergency_control) ... ok
+test_fallback_change_after_first_check_before_stop_held (test_adopt.AdoptControlGuard.test_fallback_change_after_first_check_before_stop_held) ... ok
+test_fallback_db_unreadable_before_emergency_held (test_adopt.AdoptControlGuard.test_fallback_db_unreadable_before_emergency_held) ... ok
+test_fallback_restart_during_stop_confirmation_no_emergency (test_adopt.AdoptControlGuard.test_fallback_restart_during_stop_confirmation_no_emergency) ... ok
+test_fallback_same_execution_stop_and_emergency_control (test_adopt.AdoptControlGuard.test_fallback_same_execution_stop_and_emergency_control) ... ok
+test_guard_unit_explicit_and_default_unchanged (test_adopt.AdoptControlGuard.test_guard_unit_explicit_and_default_unchanged) ... ok
+test_real_loop_restart_during_confirmation_held_and_lease_not_renewed (test_adopt.AdoptControlGuard.test_real_loop_restart_during_confirmation_held_and_lease_not_renewed) ... ok
+test_watchdog_change_after_first_check_before_stop_held (test_adopt.AdoptControlGuard.test_watchdog_change_after_first_check_before_stop_held) ... ok
+test_watchdog_db_unreadable_before_emergency_held (test_adopt.AdoptControlGuard.test_watchdog_db_unreadable_before_emergency_held) ... ok
+test_watchdog_restart_during_stop_confirmation_no_emergency (test_adopt.AdoptControlGuard.test_watchdog_restart_during_stop_confirmation_no_emergency) ... ok
+test_watchdog_same_execution_stop_and_emergency_control (test_adopt.AdoptControlGuard.test_watchdog_same_execution_stop_and_emergency_control) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 2.558s
+
+OK

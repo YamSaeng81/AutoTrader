@@ -1,0 +1,217 @@
+[
+  {
+    "file": ".gitattributes",
+    "working_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "README.md",
+    "working_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "adopt-r3/cont_monitor.py",
+    "working_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "adopt-r3/cont_runner.py",
+    "working_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "adopt-r3/dyn_gate_check.py",
+    "working_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "adopt-r3/gate-dynamic.sql",
+    "working_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "adopt-r3/lease_api.py",
+    "working_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "adopt-r3/lease_keeper.py",
+    "working_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "adopt-r3/pair_ledger.py",
+    "working_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "adopt-r3/pair_monitor.py",
+    "working_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "adopt-r3/policy-manifest.json",
+    "working_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "adopt-r3/safe_api.py",
+    "working_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "adopt-r3/templates/adopt-registration.TEMPLATE.json",
+    "working_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "adopt-r3/templates/run-config.adopt.TEMPLATE.json",
+    "working_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "adopt-r3/test_admission.py",
+    "working_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "adopt-r3/test_adopt.py",
+    "working_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "adopt-r3/test_cont.py",
+    "working_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "adopt-r3/test_existing_refuse.py",
+    "working_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "adopt-r3/test_lease_keeper.py",
+    "working_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "adopt-r3/test_r1_quiescent.py",
+    "working_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "adopt-r3/test_start_pregrant.py",
+    "working_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "repro/check_r3.py",
+    "working_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "repro/check_reviewer_original.py",
+    "working_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "repro/escalation-after-adopt-r3.json",
+    "working_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "repro/escalation-before-adopt-r3-unmodified.json",
+    "working_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "runs/cont_monitor.py.diff",
+    "working_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "runs/final-test_admission.log",
+    "working_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "runs/final-test_adopt.log",
+    "working_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "runs/final-test_cont.log",
+    "working_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "runs/final-test_existing_refuse.log",
+    "working_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "runs/final-test_lease_keeper.log",
+    "working_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "runs/final-test_r1_quiescent.log",
+    "working_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "runs/final-test_start_pregrant.log",
+    "working_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "runs/manifest-check.txt",
+    "working_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "runs/mutate_r3.py",
+    "working_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "runs/mutation-check.txt",
+    "working_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "runs/pair_monitor.py.diff",
+    "working_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "runs/policy-manifest.json.diff",
+    "working_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "runs/repro-after-adopt-r3.log",
+    "working_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "runs/repro-before-r3-unmodified.log",
+    "working_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "runs/run-config.adopt.TEMPLATE.json.diff",
+    "working_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "runs/template-rejection-check.txt",
+    "working_match": true,
+    "blob_match": true
+  },
+  {
+    "file": "runs/test_adopt.py.diff",
+    "working_match": true,
+    "blob_match": true
+  }
+]

@@ -1,5 +1,7 @@
 # 12월 제한 실거래 시험 — 현재 계획
 
+**12-02 adopt-r3 총괄 수용:** 제출43/43 작업·블롭 일치/직접 총괄재현1·새경계14 통과. UI43e13c76 최종build근거 재사용,결합 감시PRODUCT만43으로 맞춘 최종핀a1d5895c 패키지 고정(서버미전송/미적용). 다음은Codex 운영반영준비→새기동인수·등록→사용자러너1회.15:23실제203/94 RUNNING·추가주문/보유0·94무임대매수차단/관측50·실패0. [수용·최종출처](evidence/review-adopt-r3-20261202/REVIEW.md)
+
 **12-02 15시 Claude adopt-r3 제출(검토 대기):** 각 자동 stop/emergency POST 직전 인수 실행 재확인(다름·읽기불명=무청산 HOLD, fallback/비상정지로 안 바뀜), `pair_monitor` 최소 수정. 총괄 반례 수정 전 FAIL→후 OK, 새 경계14·기존 70+87 통과. 새 핀`d57aa6b1…`, 운영 미적용. [제출](evidence/adopt-exec-guard-20261202/README.md)
 
 **12-02 15시 adopt-r2 검토:** 제출57/57·총괄 기존반례4/4 해소·UI43e13c76 최종build1회rc0 수용. 정지 확인 대기 중 사용자 재시작 뒤 새 실행에 emergency-stop을 보내는 합성 반례1건 재현,감시 운영반영보류·제어 POST 직전 실행확인 후속지정.14:56실제203/94 RUNNING·새주문/보유0·94무임대신규매수차단,읽기관측44/실패0.핀/기동/한도불변. [검토·Claude 후속](evidence/review-adopt-r2-20261202/REVIEW.md)

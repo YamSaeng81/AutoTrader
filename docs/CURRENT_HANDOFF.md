@@ -1,5 +1,7 @@
 # 현재 인계
 
+**12-02 adopt-r3 수용:** 제출43/43·총괄재현1/직접14 통과,UI43빌드수용근거 재사용. [최종결합 패키지/핀a1d5895c](evidence/review-adopt-r3-20261202/REVIEW.md) 로컬고정·미반영. Codex는FE이미지준비·핀적용재기동/새boot인수·등록준비,실제러너/임대부여는사용자직접실행. Claude 추가 필수보완없음/기존시험반복불필요.15:23실제203/94RUNNING·추가주문/보유0·94무임대차단/읽기관측50·실패0.
+
 **12-02 15시 Claude adopt-r3 제출:** 감시 `adopt-r3`(바뀐 원문 `pair_monitor`·`cont_monitor`)·새 manifest/핀`d57aa6b1…`(미적용 `3b5977e6…` 대체)·빈 템플릿. UI 43e13c76 그대로. 운영 읽기·제어·임대0. 다음: 총괄 판정 → 수용 시 핀 설정·backend 재기동·새 boot 인수(UI 배포와 묶으면 1회)→등록 작성→사용자 1회 실행. [제출](evidence/adopt-exec-guard-20261202/README.md)
 
 **12-02 15시 총괄 검토:** adopt-r2 기존반례4/4 해소·근거57일치,UI43e13c76 최종build1회rc0 수용. 정지 확인 대기 뒤 다른 실행에 비상 정지를 보내는 반례1건 재현으로 감시 수용보류. 다음 Claude는 [단일 경계 후속](evidence/review-adopt-r2-20261202/CLAUDE.md),기존UI/PG/전체회귀/jar반복불필요.14:56실제94무임대·새매수차단/203 RUNNING 주문0·읽기관측생존,운영변경0. [검토](evidence/review-adopt-r2-20261202/REVIEW.md)
@@ -19,10 +21,10 @@
 | 현재 접점 | 기준·다음 행동 |
 |---|---|
 | 서버 소스 | detached48f44109. main은 근거 보존이며 임의git pull로 제품을 바꾸지 않는다 |
-| 최신 실제 읽기 | 12-02 14:56:39 KST, 다음 작업 중 `evidence/review-runner-lease-20261202/read_final.py`로 즉시 확인 가능 |
+| 최신 실제 읽기 | 12-02 15:23:16 KST, 다음 작업 중 `evidence/review-runner-lease-20261202/read_final.py`로 즉시 확인 가능 |
 | 다음 보고 | 서버 관측이12-02 22:14에기존22시보고보존. 새 예약/재생성/재전송 없음 |
 | #94 | 사용자가 RUNNING으로 시작했으나 pair94-cont-20261202-r1은 STAGED_NOT_STARTED/임대없음·신규매수차단. 기존start/takeover 우회·구배치 재실행 금지 |
-| Claude 재개 | adopt-r3 [제출](evidence/adopt-exec-guard-20261202/README.md) 총괄 판정 대기. 같은 입력 회귀·UI build·PG·jar 반복0 |
+| Claude 재개 | adopt-r3 총괄 수용/추가 필수보완없음. 다음은Codex [최종결합 반영준비](evidence/review-adopt-r3-20261202/REVIEW.md). 이전전체회귀·jar·UIbuild·404조사반복0 |
 
 **12-02 Codex 인수:** Claude 중단 중 미커밋53항목 검토·원문 보존,48f44109(백테스트v5) 전체2025=1890성공/skip135/실패0·LFjar/FEbuild 통과. 최종감시 monitor-r2/정책핀0cd03c4a. 배포 원문 커밋 뒤 반영·인증GET·무임대·관측 인수 예정,94 시작/주문 실행0. 기존 읽기 관측dec-day-20261202-r1 PID3776214 실제 실행/내일08시까지. [상세](evidence/review-runner-lease-20261202/REVIEW.md) · [Claude 중복 방지](evidence/review-runner-lease-20261202/CLAUDE.md)
 
