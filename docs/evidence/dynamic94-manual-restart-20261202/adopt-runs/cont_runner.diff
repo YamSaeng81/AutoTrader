@@ -1,0 +1,305 @@
+--- ../review-runner-lease-20261202/monitor-r2/cont_runner.py	2026-12-02 10:56:48.221089300 +0900
++++ adopt-r1/cont_runner.py	2026-12-02 13:28:07.907574700 +0900
+@@ -19,6 +19,16 @@
+   주/보조 감시 생존·heartbeat 신선 확인 → start 1회. 부여가 없거나 감시기가 먼저 끝나면 시작하지 않는다(cancel-start).
+ - takeover: 인수 실패·최초 부여 전 문제는 감시기가 정지 없이 보류(무임대·차단)한다. 러너도 정지 요청을 보내지 않는다.
+ 
++12-02 adopt-r1 — 사용자가 직접 시작한 RUNNING #94 의 명시 인수(adopt). start/takeover 조건·경로는 그대로다.
++adopt    : 이전 연속 감시가 없던 RUNNING #94 를, 사람이 미리 고정한 사전 등록 파일(adopt-registration.json, 해시는 run-config)과
++           실제 값이 모두 같을 때만 새 감시기가 이어받는다. 시작/정지/비상정지 POST 0. 러너는 GET 읽기만 한다.
++           등록: 사용자 직접 시작 사실·세션(DYNAMIC 94 REAL)·실제 started_at/epoch·제품 SHA·이미지·StartedAt·재시작수·
++           productBootId·kernel boot_id·등록 시점 #94 주문 ID·근거 파일 해시(adopt-evidence/). 비거나 바뀌거나 실제와 다르면 거절.
++           거절 조건(잠금 전, 제어·부여 0): 등록 불일치, #94 RUNNING/REAL/무보유·무미결 아님, 등록 뒤 #94 새 주문, 다른 boot,
++           다른 감시·러너 프로세스 생존, 임대가 이미 유효(다른 보유자), 직전 배치 미종결, 이전 차단·잠금 존재.
++           잠금: BLOCK_DIR/RUN-LOCK 새로 만들기(있으면 거절, 자동 해제 없음) + ADOPT-DYNAMIC-94-<started_epoch> 1회.
++           이후 감시기가 무보유·조용함·대조·한도 확인 → 주/보조 감시 건강일 때만 최초 임대를 요청한다. 실패는 무임대 보류.
++
+ 사용: python3 -I cont_runner.py   (같은 폴더의 run-config.json·policy-manifest.json)
+ """
+ import hashlib
+@@ -46,6 +56,7 @@
+ START_WINDOW_SECONDS = 45   # armed 뒤 이 안에 최초 임대 부여가 확인돼야 시작(감시기의 시작 대기 60초보다 짧게)
+ FRESH_SECONDS = 30          # 시작 직전 주/보조 감시 heartbeat 신선도
+ TAKEOVER_ADMIT_WAIT_SECONDS = cm.TAKEOVER_ADMISSION_SECONDS + 60
++ADOPT_ADMIT_WAIT_SECONDS = cm.ADOPT_ADMISSION_SECONDS + 60
+ SPAWN = subprocess.Popen
+ STATE = {'lock_owned': False}
+ NAME = re.compile(r'pair94-(20261201-r[0-9]{1,2}|cont-2026[0-9]{4}-r[0-9]{1,2})')
+@@ -55,7 +66,19 @@
+ SOURCES = ('cont_runner.py', 'cont_monitor.py', 'pair_monitor.py', 'pair_ledger.py', 'safe_api.py', 'lease_api.py',
+            'lease_keeper.py', 'dyn_gate_check.py', 'gate-dynamic.sql')
+ MANIFEST = 'policy-manifest.json'
+-MANIFEST_SCHEMA = 'pair94-supervised-dynamic-policy/1'
++MANIFEST_SCHEMA = 'pair94-supervised-dynamic-policy/2'      # /2: adopt 정책 항목 추가(adopt-r1)
++ADOPT_RUN_KEYS = RUN_KEYS | {'adopt'}
++ADOPT_CFG_KEYS = {'registration_sha256'}
++REGISTRATION = 'adopt-registration.json'
++REGISTRATION_SCHEMA = 'pair94-user-start-adoption/1'
++EVIDENCE_DIR = 'adopt-evidence'
++REG_KEYS = {'schema', 'user_started', 'user_statement', 'session', 'started_at_kst', 'started_epoch', 'product_commit',
++            'backend', 'frontend', 'product_boot_id', 'kernel_boot_id', 'dyn94_order_ids', 'observed_at_kst', 'evidence'}
++_EPOCH = re.compile(r'[0-9]{10}\.[0-9]{1,6}')
++_SHA = re.compile(r'[0-9a-f]{64}')
++_KST_TS = re.compile(r'[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]{1,6})?\+09:00')
++# 이 배치 밖에서 살아 있으면 안 되는 제어 감시·러너(읽기 전용 관측은 이름이 다르다). 불명확하면 거절 쪽이다.
++CONTROL_MARKERS = (b'cont_monitor.py', b'cont_runner.py', b'pair_monitor.py', b'pair_runner.py')
+ LEASE_POLICY = {'target': lease_api.TARGET, 'members': 'DYNAMIC:94', 'holder': 'pair94-cont', 'settle_grace_seconds': 900,
+                 'ttl_seconds': lk.TTL_SECONDS, 'renew_seconds': lk.RENEW_SECONDS}
+ 
+@@ -87,7 +110,11 @@
+ def validate_run_config(cfg):
+     if 'FILL' in json.dumps(cfg):
+         raise RuntimeError('CONFIG_PLACEHOLDER_UNFILLED')
+-    if set(cfg) != RUN_KEYS or cfg['mode'] not in ('start', 'takeover'):
++    if cfg.get('mode') == 'adopt':
++        if set(cfg) != ADOPT_RUN_KEYS or not isinstance(cfg['adopt'], dict) or set(cfg['adopt']) != ADOPT_CFG_KEYS \
++                or not isinstance(cfg['adopt']['registration_sha256'], str) or not _SHA.fullmatch(cfg['adopt']['registration_sha256']):
++            raise RuntimeError('CONFIG_KEYS_REJECTED')
++    elif set(cfg) != RUN_KEYS or cfg['mode'] not in ('start', 'takeover'):
+         raise RuntimeError('CONFIG_KEYS_REJECTED')
+     if not NAME.fullmatch(str(cfg['batch_name'])) or not NAME.fullmatch(str(cfg['predecessor'])) \
+             or cfg['batch_name'] == cfg['predecessor']:
+@@ -105,6 +132,9 @@
+     return {'schema': MANIFEST_SCHEMA, 'product_commit': product, 'lease': dict(LEASE_POLICY),
+             'monitor': {'settlement_grace_seconds': cm.SETTLEMENT_GRACE_SECONDS, 'takeover_admission_seconds': cm.TAKEOVER_ADMISSION_SECONDS,
+                         'start_window_seconds': START_WINDOW_SECONDS, 'keep_stop_reasons': sorted(cm.KEEP_STOP_REASONS)},
++            'adopt': {'admission_seconds': cm.ADOPT_ADMISSION_SECONDS, 'quiesce_seconds': cm.ADOPT_QUIESCE_SECONDS,
++                      'flat_only': True, 'control_posts': 0, 'registration_schema': REGISTRATION_SCHEMA,
++                      'hold_always_reasons': sorted(cm.HOLD_ALWAYS_REASONS)},
+             'sources': dict(sorted(sources.items()))}
+ 
+ 
+@@ -174,7 +204,165 @@
+     return all(checks.values()), {'checks': checks, 'alive': alive}
+ 
+ 
+-def acquire(cfg, root, block_dir):
++# ── adopt: 사용자 직접 시작 RUNNING #94 의 명시 인수 ─────────────────────────
++
++ADOPT_SQL = r"""
++SELECT json_build_object(
++ 'dyn94',(SELECT json_build_object('status',status,'mode',trading_mode,'started_epoch',extract(epoch from started_at),
++   'active',(SELECT count(*) FROM "order" WHERE session_kind='DYNAMIC' AND session_id=94 AND (state IN ('FILLED','CANCELLED','FAILED')) IS NOT TRUE),
++   'fill_pending',(SELECT count(*) FROM "order" WHERE session_kind='DYNAMIC' AND session_id=94 AND fill_accounting_pending),
++   'open_positions',(SELECT count(*) FROM position WHERE session_kind='DYNAMIC' AND session_id=94 AND (status = 'CLOSED') IS NOT TRUE),
++   'cleanup_pending',(SELECT count(*) FROM position_cleanup WHERE session_kind='DYNAMIC' AND session_id=94 AND done_at IS NULL),
++   'order_ids',(SELECT coalesce(json_agg(id ORDER BY id),'[]'::json) FROM "order" WHERE session_kind='DYNAMIC' AND session_id=94))
++   FROM dynamic_session WHERE id=94),
++ 'live215',(SELECT json_build_object('status',status,'mode',session_type) FROM live_trading_session WHERE id=215),
++ 'live203',(SELECT json_build_object('status',status,'mode',session_type) FROM live_trading_session WHERE id=203));
++"""
++
++
++def ancestors(pid, proc=pathlib.Path('/proc')):
++    """pid 와 그 조상(1 제외). 실행 래퍼(sh -c '… cont_runner.py')의 명령줄을 다른 제어 프로세스로 보지 않게 한다."""
++    chain = set()
++    while pid and pid > 1 and pid not in chain:
++        chain.add(pid)
++        stat = (proc / str(pid) / 'stat').read_text()
++        pid = int(stat[stat.rindex(')') + 2:].split()[1])      # 'pid (comm) state ppid ...'
++    return chain
++
++
++def control_procs(exclude_pid, proc=pathlib.Path('/proc')):
++    """이 러너(와 그 조상) 밖에서 살아 있는 제어 감시·러너 프로세스(pid 목록). /proc 를 못 읽으면 확인 불가로 보고 거절한다."""
++    if not proc.is_dir():
++        raise RuntimeError('PROC_UNREADABLE')
++    mine = ancestors(exclude_pid, proc)
++    found = []
++    for d in proc.iterdir():
++        if not d.name.isdigit() or int(d.name) in mine:
++            continue
++        try:
++            cmd = (d / 'cmdline').read_bytes()
++        except OSError:
++            continue
++        if any(m in cmd for m in CONTROL_MARKERS):
++            found.append(int(d.name))
++    return sorted(found)
++
++
++def kst_epoch(text):
++    """'+09:00' ISO 시각 → 정확한 Decimal epoch(부동소수 변환 없음)."""
++    import datetime
++    dt = datetime.datetime.fromisoformat(text)
++    delta = dt - datetime.datetime(1970, 1, 1, tzinfo=datetime.timezone.utc)
++    return pl.D(delta.days * 86400 + delta.seconds) + pl.D(delta.microseconds) / pl.D(1000000)
++
++
++def load_registration(root, cfg):
++    """사전 등록 파일 — 해시가 run-config 와 같고 형식·내부 일관성·설정 핀과 일치해야 한다. 실제 값과의 대조는 check_adopt_history."""
++    p = root / REGISTRATION
++    if not p.is_file():
++        raise RuntimeError('REGISTRATION_MISSING')
++    raw = p.read_bytes()
++    if hashlib.sha256(raw).hexdigest() != cfg['adopt']['registration_sha256']:
++        raise RuntimeError('REGISTRATION_HASH_MISMATCH')
++    reg = json.loads(raw)
++    if not isinstance(reg, dict) or set(reg) != REG_KEYS or reg['schema'] != REGISTRATION_SCHEMA:
++        raise RuntimeError('REGISTRATION_KEYS_REJECTED')
++    if 'FILL' in raw.decode('utf-8', 'replace'):
++        raise RuntimeError('REGISTRATION_PLACEHOLDER_UNFILLED')
++    if reg['user_started'] is not True or not isinstance(reg['user_statement'], str) or not reg['user_statement'].strip():
++        raise RuntimeError('REGISTRATION_USER_START_NOT_STATED')
++    if reg['session'] != {'kind': 'DYNAMIC', 'id': pl.DYN_SID, 'trading_mode': 'REAL'}:
++        raise RuntimeError('REGISTRATION_SESSION_REJECTED')
++    for k in ('started_at_kst', 'observed_at_kst'):
++        if not isinstance(reg[k], str) or not _KST_TS.fullmatch(reg[k]):
++            raise RuntimeError('REGISTRATION_TIME_REJECTED')
++    if not isinstance(reg['started_epoch'], str) or not _EPOCH.fullmatch(reg['started_epoch']):
++        raise RuntimeError('REGISTRATION_EPOCH_REJECTED')
++    if kst_epoch(reg['started_at_kst']) != pl.D(reg['started_epoch']):
++        raise RuntimeError('REGISTRATION_STARTED_AT_EPOCH_DIFFER')
++    if kst_epoch(reg['observed_at_kst']) < pl.D(reg['started_epoch']):
++        raise RuntimeError('REGISTRATION_OBSERVED_BEFORE_START')
++    if reg['product_commit'] != cm.PRODUCT:
++        raise RuntimeError('REGISTRATION_PRODUCT_MISMATCH')
++    for side in ('backend', 'frontend'):
++        v = reg[side]
++        if not isinstance(v, dict) or set(v) != {'image', 'started_at', 'restarts'} or type(v['restarts']) is not int \
++                or v != {'image': cfg[side + '_image'], 'started_at': cfg[side + '_started_at'], 'restarts': 0}:
++            raise RuntimeError('REGISTRATION_PIN_NOT_CONFIG')
++    if reg['product_boot_id'] != cfg['lease']['accepted_product_boot_id'] or reg['kernel_boot_id'] != cfg['lease']['accepted_kernel_boot_id']:
++        raise RuntimeError('REGISTRATION_BOOT_NOT_CONFIG')
++    ids = reg['dyn94_order_ids']
++    if not isinstance(ids, list) or any(type(i) is not int for i in ids) or ids != sorted(set(ids)):
++        raise RuntimeError('REGISTRATION_ORDER_IDS_REJECTED')
++    ev = reg['evidence']
++    if not isinstance(ev, list) or not ev:
++        raise RuntimeError('REGISTRATION_EVIDENCE_MISSING')
++    for e in ev:
++        if not isinstance(e, dict) or set(e) != {'file', 'sha256'} or not isinstance(e['file'], str) \
++                or pathlib.Path(e['file']).name != e['file'] or not isinstance(e['sha256'], str) or not _SHA.fullmatch(e['sha256']):
++            raise RuntimeError('REGISTRATION_EVIDENCE_REJECTED')
++        f = root / EVIDENCE_DIR / e['file']
++        if not f.is_file() or hashlib.sha256(f.read_bytes()).hexdigest() != e['sha256']:
++            raise RuntimeError('REGISTRATION_EVIDENCE_HASH_MISMATCH')
++    return reg
++
++
++def predecessor_closed(pred):
++    """직전 배치가 실행되지 않았거나(STAGED_NOT_STARTED: run-once·pid 없음), 실행됐다면 프로세스가 모두 죽고 final/error 가 있다."""
++    if not (pred / 'run-once').exists() and not (pred / 'pid.txt').exists():
++        return True, 'STAGED_NOT_STARTED'
++    dead, alive = procs_dead(pred)
++    closed = (pred / 'final.json').exists() or (pred / 'error.json').exists()
++    return dead and closed, ('RAN_CLOSED' if dead and closed else 'RAN_NOT_CLOSED:' + ','.join(alive))
++
++
++def check_adopt_history(root, cfg, reg, pred, prev_blocks, block_dir):
++    """실제 값 대조(읽기만). 하나라도 아니면 잠금 전 거절 — 제어·임대 부여·차단 표지 0."""
++    db = json.loads(base.sql_query(ADOPT_SQL), parse_float=pl.D)
++    d94 = db.get('dyn94') or {}
++    try:
++        kboot = lk.read_kernel_boot_id()
++    except Exception:
++        kboot = None
++    try:
++        view = lease_api.request('GET', lease_api.GET_PATH, base.token(), parse_float=pl.D)
++    except Exception:
++        view = None
++    targets = (view or {}).get('targets') if isinstance(view, dict) else None
++    try:
++        others = control_procs(os.getpid())
++    except Exception:
++        others = None
++    pred_ok, pred_state = predecessor_closed(pred)
++    prev_lock = load_json(prev_blocks / 'RUN-LOCK') if (prev_blocks / 'RUN-LOCK').is_file() else None
++    checks = {
++        'dyn94_running_real': d94.get('status') == 'RUNNING' and d94.get('mode') == 'REAL',
++        'dyn94_started_epoch_registered': d94.get('started_epoch') is not None and pl.D(str(d94['started_epoch'])) == pl.D(reg['started_epoch']),
++        'dyn94_flat_settled': all(d94.get(k) == 0 for k in ('active', 'fill_pending', 'open_positions', 'cleanup_pending')),
++        'dyn94_no_order_since_registration': d94.get('order_ids') == reg['dyn94_order_ids'],
++        'live215_not_running': (db.get('live215') or {}).get('status') not in ('RUNNING', 'PAUSED'),
++        'live203_real': (db.get('live203') or {}).get('mode') == 'REAL',
++        'kernel_boot_registered': kboot == reg['kernel_boot_id'],
++        'product_lease_active': isinstance(view, dict) and view.get('enabled') is True and view.get('configValid') is True,
++        'product_boot_registered': isinstance(view, dict) and view.get('productBootId') == reg['product_boot_id'],
++        'no_valid_lease_held': isinstance(targets, list) and not any(isinstance(x, dict) and x.get('valid') is not False for x in targets),
++        'no_other_control_process': others == [],
++        'predecessor_closed': pred_ok,
++        'previous_blocks_clear': not any(prev_blocks.glob('BLOCKED-*')),
++        'previous_lock_holder_dead': prev_lock is None or not pid_alive(prev_lock.get('pid'), b'_runner.py'),
++        'continuous_blocks_clear': not any(block_dir.glob('BLOCKED-*')),
++        'continuous_lock_absent': not (block_dir / 'RUN-LOCK').exists(),
++        'session_not_adopted_before': not (block_dir / adopt_marker(reg)).exists(),
++    }
++    return all(checks.values()), {'checks': checks, 'db': db, 'kernel_boot': kboot, 'lease_view': view, 'other_control_pids': others,
++                                  'predecessor_state': pred_state, 'started_epoch': reg['started_epoch'], 'mode': 'adopt'}
++
++
++def adopt_marker(reg):
++    return 'ADOPT-DYNAMIC-94-' + reg['started_epoch']
++
++
++def acquire(cfg, root, block_dir, reg=None):
+     """배치 간 단일 잠금. start 는 새 잠금, takeover 는 죽은 보유자의 잠금을 한 번만 넘겨받는다."""
+     block_dir.mkdir(mode=0o700, exist_ok=True)
+     if any(block_dir.glob('BLOCKED-*')):
+@@ -184,6 +372,15 @@
+     if cfg['mode'] == 'start':
+         if not base.mark_once(lock, json.dumps(holder)):
+             raise RuntimeError('ANOTHER_PAIR94_BATCH_HOLDS_LOCK')
++    elif cfg['mode'] == 'adopt':
++        # 같은 사용자 시작의 중복 인수 금지 표지를 먼저 확인(읽기)하고, 새 잠금 → 표지 순으로 만든다. 기존 잠금은 넘겨받지 않는다.
++        if (block_dir / adopt_marker(reg)).exists():
++            raise RuntimeError('SESSION_ALREADY_ADOPTED')
++        if not base.mark_once(lock, json.dumps(dict(holder, started_epoch=reg['started_epoch']))):
++            raise RuntimeError('ANOTHER_PAIR94_BATCH_HOLDS_LOCK')
++        STATE['lock_owned'] = True
++        if not base.mark_once(block_dir / adopt_marker(reg), json.dumps(holder)):
++            raise RuntimeError('SESSION_ALREADY_ADOPTED')
+     else:
+         old = load_json(lock)
+         if not isinstance(old, dict) or pathlib.Path(old.get('batch', '')).name != cfg['predecessor']:
+@@ -227,7 +424,7 @@
+             if cfg['mode'] == 'start':
+                 (out / 'cancel-start.flag').open('x').close()   # 시작 안 함 — 감시기가 NOT_STARTED 로 닫는다
+                 raise RuntimeError('WATCHDOG_NOT_READY_NO_START')
+-            raise RuntimeError('WATCHDOG_NOT_READY')        # takeover: 최초 부여 전이므로 감시기가 정지 없이 보류한다
++            raise RuntimeError('WATCHDOG_NOT_READY')        # takeover/adopt: 최초 부여 전이므로 감시기가 정지 없이 보류한다
+         base.SLEEP(0.2)
+     granted = out / lk.GRANTED_FILE
+     if cfg['mode'] == 'start':
+@@ -264,11 +461,13 @@
+             raise
+     else:
+         # 인수: 러너는 아무 요청도 보내지 않는다. 부여 여부만 기록한다(부여가 없으면 감시기가 스스로 보류한다).
++        # adopt 도 같다 — 러너는 시작/정지/비상정지를 보내지 않는다.
+         base.record(folder / 'phase.json', {'phase': 'ADMITTING', 'observer_pid': child.pid, 'watchdog_pid': dog.pid})
+-        until = base.MONO() + TAKEOVER_ADMIT_WAIT_SECONDS
++        wait = ADOPT_ADMIT_WAIT_SECONDS if cfg['mode'] == 'adopt' else TAKEOVER_ADMIT_WAIT_SECONDS
++        until = base.MONO() + wait
+         while not granted.is_file():
+             if child.poll() is not None or base.MONO() >= until:
+-                raise RuntimeError('TAKEOVER_NOT_ADMITTED')
++                raise RuntimeError('ADOPT_NOT_ADMITTED' if cfg['mode'] == 'adopt' else 'TAKEOVER_NOT_ADMITTED')
+             base.SLEEP(1)
+     base.record(folder / 'phase.json', {'phase': 'OBSERVING', 'observer_pid': child.pid, 'watchdog_pid': dog.pid})
+     rc = child.wait()       # 연속 운용 — 기한 없음. 러너가 죽어도 감시기·보조 감시는 계속된다(start_new_session).
+@@ -290,17 +489,22 @@
+     if not cm.pins_ok(cfg):
+         raise RuntimeError('RUNTIME_PIN_MISMATCH')     # 잠금 전 — 제어·차단 표지 없음
+     pred = batches / cfg['predecessor']
++    reg = None
+     if cfg['mode'] == 'start':
+         ok, hist = check_start_history(pred, prev_blocks)
++    elif cfg['mode'] == 'adopt':
++        reg = load_registration(root, cfg)          # 등록 불일치는 잠금 전 거절(차단 표지 없음)
++        ok, hist = check_adopt_history(root, cfg, reg, pred, prev_blocks, block_dir)
+     else:
+         ok, hist = check_takeover_history(pred)
+     base.record(root / 'history.json', hist)
+     if not ok:
+-        raise RuntimeError('HISTORY_NOT_CLOSED' if cfg['mode'] == 'start' else 'TAKEOVER_PRECONDITION_FAILED')
+-    acquire(cfg, root, block_dir)       # 이 뒤 실패만 차단 표지를 남긴다
++        raise RuntimeError({'start': 'HISTORY_NOT_CLOSED', 'adopt': 'ADOPT_PRECONDITION_FAILED'}.get(cfg['mode'],
++                                                                                                 'TAKEOVER_PRECONDITION_FAILED'))
++    acquire(cfg, root, block_dir, reg)  # 이 뒤 실패만 차단 표지를 남긴다
+     folder = root / '01-DYNAMIC-94'
+     folder.mkdir(mode=0o700)
+-    baseline = float(hist['started_epoch']) if cfg['mode'] == 'start' else None
++    baseline = {'start': lambda: float(hist['started_epoch']), 'adopt': lambda: float(reg['started_epoch'])}.get(cfg['mode'], lambda: None)()
+     final = run(cfg, folder, block_dir, baseline)
+     base.record(root / 'final.json', {'status': final.get('status'), 'reason': final.get('reason'), 'gate': final.get('gate'),
+                                       'checks': final.get('checks'), 'buy_count': final.get('buy_count'),

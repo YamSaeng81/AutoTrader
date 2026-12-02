@@ -1,0 +1,626 @@
+From d73ea7e125df17596eb33667eddcc2f8d21df742 Mon Sep 17 00:00:00 2001
+From: YamSaeng81 <manicstr81@gmail.com>
+Date: Wed, 2 Dec 2026 13:48:52 +0900
+Subject: [PATCH] Show supervision lease state on LIVE/DYNAMIC detail
+ (read-only GET)
+
+- New status line under the session header reads GET /api/v1/trading/supervision-lease
+  and distinguishes: no lease/expired (new buys blocked), valid at last check,
+  query failure / stale / malformed / old-build 404 (currently unknown),
+  config invalid (all REAL new buys blocked), non-member, PAPER, disabled.
+- remainingMillis is shown as the server-observed value; once that time has
+  passed since observation the state drops to "currently unknown" (no client extension).
+- No lease POST, no auto start; start/stop buttons unchanged.
+- MSW scenarios + e2e session-lease.spec.ts (15 cases, GET only, renew path 0).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../e2e/session-lease.spec.ts                 | 192 ++++++++++++++++++
+ .../playwright.session-detail.config.ts       |   2 +-
+ .../src/app/trading/[sessionId]/page.tsx      |  11 +-
+ .../src/app/trading/dynamic/[id]/page.tsx     |  11 +-
+ .../session-detail/SupervisionLeaseStatus.tsx |  53 +++++
+ crypto-trader-frontend/src/lib/api.ts         |   3 +
+ .../src/lib/sessionDetail/lease.ts            | 103 ++++++++++
+ crypto-trader-frontend/src/lib/types.ts       |  24 +++
+ .../src/mocks/sessionDetailScenarios.ts       |  60 ++++++
+ 9 files changed, 456 insertions(+), 3 deletions(-)
+ create mode 100644 crypto-trader-frontend/e2e/session-lease.spec.ts
+ create mode 100644 crypto-trader-frontend/src/components/session-detail/SupervisionLeaseStatus.tsx
+ create mode 100644 crypto-trader-frontend/src/lib/sessionDetail/lease.ts
+
+diff --git a/crypto-trader-frontend/e2e/session-lease.spec.ts b/crypto-trader-frontend/e2e/session-lease.spec.ts
+new file mode 100644
+index 00000000..db98b0d6
+--- /dev/null
++++ b/crypto-trader-frontend/e2e/session-lease.spec.ts
+@@ -0,0 +1,192 @@
++import { test, expect, type Page, type Request } from '@playwright/test';
++import fs from 'node:fs';
++import path from 'node:path';
++
++/**
++ * 감시 임대 상태 표시(backend 48f44109 GET /api/v1/trading/supervision-lease) — 모의 GET 만.
++ * Next dev + Chromium + MSW 합성 시나리오(src/mocks/sessionDetailScenarios.ts 의 LEASE). 값은 시험 대역이다.
++ *
++ * 모든 시험에서 확인: ① /api/proxy 요청은 GET 만(임대 부여·시작·정지 POST 0) ② 전부 MSW 응답 ③ 외부 요청 0
++ *                     ④ 오류 원문 미노출 ⑤ 임대 갱신 경로(/renew) 요청 0.
++ */
++const OUT = process.env.SESSION_DETAIL_OUT ?? path.join(__dirname, '..', 'test-results', 'session-lease');
++fs.mkdirSync(OUT, { recursive: true });
++const LOG = path.join(OUT, 'requests.jsonl');
++const LEAK = 'api_token=SECRET-e2e';
++
++type Seen = { method: string; url: string; sw: boolean | null; status: number | null };
++
++async function open(page: Page, url: string, opts: { theme?: 'dark' | 'light' } = {}) {
++  const seen: Seen[] = [];
++  const pending = new Map<Request, Seen>();
++  page.on('request', r => { const s = { method: r.method(), url: r.url(), sw: null, status: null }; seen.push(s); pending.set(r, s); });
++  page.on('response', res => {
++    const s = pending.get(res.request());
++    if (s) { s.sw = res.fromServiceWorker(); s.status = res.status(); }
++  });
++  await page.addInitScript(t => localStorage.setItem('theme', t), opts.theme ?? 'dark');
++  await page.goto(url);
++  return {
++    async verify(label: string) {
++      await page.waitForTimeout(300);
++      const proxy = seen.filter(s => new URL(s.url).pathname.startsWith('/api/proxy'));
++      const external = seen.filter(s => { const u = new URL(s.url); return u.hostname !== 'localhost' || u.port !== '3100'; });
++      fs.appendFileSync(LOG, JSON.stringify({ label, proxy: proxy.map(p => `${p.method} ${new URL(p.url).pathname} sw=${p.sw} ${p.status}`), external: external.map(e => e.url) }) + '\n');
++      expect(external, '외부 요청 0건').toEqual([]);
++      expect(proxy.filter(p => p.method !== 'GET'), '쓰기 요청 0건(임대 부여·시작·정지 없음)').toEqual([]);
++      expect(proxy.filter(p => new URL(p.url).pathname.endsWith('/supervision-lease/renew')), '임대 갱신 경로 0건').toEqual([]);
++      expect(proxy.filter(p => new URL(p.url).pathname === '/api/proxy/api/v1/trading/supervision-lease').length, '임대 GET 조회').toBeGreaterThan(0);
++      const answered = proxy.filter(p => p.status !== null);
++      expect(answered.filter(p => p.sw !== true), '모든 조회는 MSW 응답').toEqual([]);
++      expect(await page.content(), '오류 원문 미노출').not.toContain(LEAK);
++    },
++  };
++}
++
++const lease = (page: Page) => page.getByRole('region', { name: '감시 임대 상태' });
++const shot = (page: Page, name: string) => page.screenshot({ path: path.join(OUT, `${name}.png`), fullPage: true });
++async function expectState(page: Page, state: string, label: RegExp) {
++  await expect(lease(page)).toHaveAttribute('data-lease-state', state, { timeout: 15_000 });
++  await expect(lease(page).getByText(label)).toBeVisible();
++}
++async function expectNot(page: Page, ...labels: RegExp[]) {
++  for (const l of labels) await expect(lease(page).getByText(l)).toHaveCount(0);
++}
++
++test.describe('감시 임대 — 대상 DYNAMIC 회원', () => {
++  test('무임대(부여 기록 없음) — 실행 중이어도 신규 매수 차단, 시작/정지 버튼은 기존 그대로', async ({ page }) => {
++    await page.setViewportSize({ width: 1440, height: 900 });
++    const s = await open(page, '/trading/dynamic/9350');
++    await expectState(page, 'blocked', /실행 중 · 임대 없음\/만료 — 신규 매수 차단/);
++    await expect(lease(page).getByText(/현재 기동에서 부여 기록 없음/)).toBeVisible();
++    await expect(lease(page).getByText(/매도·보호 청산·정지는 임대와 무관/)).toBeVisible();
++    const ctl = page.getByRole('group', { name: '운영 제어' });
++    await expect(ctl.getByRole('button', { name: '정지', exact: true })).toBeVisible();
++    await expect(ctl.getByRole('button', { name: '비상정지' })).toBeVisible();
++    await expect(ctl.getByRole('button', { name: /시작|임대/ })).toHaveCount(0);       // 임대 부여·자동 시작 버튼 없음
++    await lease(page).getByText('임대 원천 값').click();
++    await expect(lease(page).getByRole('definition').filter({ hasText: /^부여 기록 없음$/ })).toBeVisible();
++    await shot(page, 'lease-9350-blocked');
++    await s.verify('lease-9350');
++  });
++
++  test('유효 — 마지막 확인 시 유효, 보장 아님 문구, 남은 시간은 조회 시점 값(화면이 줄이지 않음)', async ({ page }) => {
++    await page.setViewportSize({ width: 1440, height: 900 });
++    const s = await open(page, '/trading/dynamic/9351');
++    await expectState(page, 'valid', /실행 중 · 마지막 확인 시 임대 유효/);
++    await expect(lease(page).getByText(/매수 신호·누적 한도·기타 승인을 보장하지 않습니다/)).toBeVisible();
++    await lease(page).getByText('임대 원천 값').click();
++    const remain = lease(page).getByRole('definition').filter({ hasText: /^\d+초/ });
++    await expect(remain).toHaveText(/^80초/);
++    await page.waitForTimeout(6_000);                                                  // 다음 화면 시계 틱(5초) 뒤에도
++    await expect(remain).toHaveText(/^80초/);                                          // 카운트다운·연장 없음
++    await expect(lease(page).getByRole('definition').filter({ hasText: /^42회$/ })).toBeVisible();
++    await shot(page, 'lease-9351-valid');
++    await s.verify('lease-9351');
++  });
++
++  test('만료 + 최근 갱신 실패 — 차단, 실패 횟수·코드 표시', async ({ page }) => {
++    const s = await open(page, '/trading/dynamic/9352');
++    await expectState(page, 'blocked', /임대 없음\/만료 — 신규 매수 차단/);
++    await expect(lease(page).getByText(/부여 기록 17회 있으나 현재 유효하지 않음/)).toBeVisible();
++    await expect(lease(page).getByText(/최근 연속 실패 3회 · SUPERVISION_LEASE_NOT_QUIET/)).toBeVisible();
++    await s.verify('lease-9352');
++  });
++
++  test('관측 뒤 조회 시점 남은 시간이 지나면 유효로 계속 보이지 않음(현재 미확인)', async ({ page }) => {
++    const s = await open(page, '/trading/dynamic/9357');
++    await expect(lease(page)).toHaveAttribute('data-lease-state', /valid|unknown/, { timeout: 15_000 });
++    await expect(lease(page)).toHaveAttribute('data-lease-state', 'unknown', { timeout: 9_000 });
++    await expect(lease(page).getByText(/마지막 확인 시 임대 유효 — 현재 미확인/)).toBeVisible();
++    await s.verify('lease-9357');
++  });
++
++  test('첫 조회 뒤 갱신 실패 — 오래된 자료, 마지막 성공 값은 현재 값으로 표시하지 않음', async ({ page }) => {
++    const s = await open(page, '/trading/dynamic/9358');
++    await expectState(page, 'valid', /마지막 확인 시 임대 유효/);
++    await expect(lease(page)).toHaveAttribute('data-lease-state', 'unknown', { timeout: 30_000 });
++    await expect(lease(page).getByText(/감시 임대 오래된 자료 — 현재 미확인/)).toBeVisible();
++    await expect(lease(page).getByText(/HTTP 503/)).toBeVisible();
++    await expect(lease(page).getByText(/마지막 성공 응답 — 현재 값 아님/)).toBeVisible();
++    await s.verify('lease-9358');
++  });
++});
++
++test.describe('감시 임대 — 설정·조회 실패 경계', () => {
++  test('부분/무효 설정 — 모든 REAL 신규 매수 차단(회원 판정 전)', async ({ page }) => {
++    const s = await open(page, '/trading/dynamic/9353');
++    await expectState(page, 'config-invalid', /감시 임대 설정 무효 — 모든 REAL 신규 매수 차단/);
++    await expect(lease(page).getByText(/review-pin 형식 오류/).first()).toBeVisible();
++    await s.verify('lease-9353');
++  });
++
++  test('503 — 조회 실패, 허용·차단·비활성으로 바꾸지 않음', async ({ page }) => {
++    const s = await open(page, '/trading/dynamic/9354');
++    await expectState(page, 'unknown', /감시 임대 조회 실패 — 현재 미확인/);
++    await expect(lease(page).getByText(/HTTP 503/)).toBeVisible();
++    await expectNot(page, /신규 매수 차단/, /임대 유효/, /비활성/, /대상 아님/);
++    await shot(page, 'lease-9354-503');
++    await s.verify('lease-9354');
++  });
++
++  test('구판 404 — 조회 실패(추정하지 않음)', async ({ page }) => {
++    const s = await open(page, '/trading/dynamic/9355');
++    await expectState(page, 'unknown', /감시 임대 조회 실패 — 현재 미확인/);
++    await expect(lease(page).getByText(/HTTP 404.*이전 배포일 수 있으나 추정하지 않습니다/)).toBeVisible();
++    await expectNot(page, /비활성/, /임대 유효/);
++    await s.verify('lease-9355');
++  });
++
++  test('형식 오류(valid 문자열) — 형식 불일치로 미확인', async ({ page }) => {
++    const s = await open(page, '/trading/dynamic/9356');
++    await expectState(page, 'unknown', /감시 임대 조회 실패 — 현재 미확인/);
++    await expect(lease(page).getByText(/응답 형식 불일치/)).toBeVisible();
++    await expectNot(page, /임대 유효/);
++    await s.verify('lease-9356');
++  });
++
++  test('비활성 설정(기본) — 기존 동작 표시', async ({ page }) => {
++    const s = await open(page, '/trading/dynamic/9301');
++    await expectState(page, 'disabled', /감시 임대 관문 비활성\(기존 동작\)/);
++    await s.verify('lease-9301-off');
++  });
++});
++
++test.describe('감시 임대 — 대상 아님', () => {
++  test('PAPER — 실자금 보호 대상 아님(설정 무효여도)', async ({ page }) => {
++    const s = await open(page, '/trading/dynamic/9359');
++    await expectState(page, 'paper', /PAPER — 실자금 감시 임대 대상 아님/);
++    await expectNot(page, /신규 매수 차단/);
++    await s.verify('lease-9359-paper');
++  });
++
++  test('LIVE 비회원(#203 형) — 유효 설정에서 대상 아님', async ({ page }) => {
++    const s = await open(page, '/trading/9230');
++    await expectState(page, 'non-member', /감시 임대 대상 아님\(비회원\)/);
++    await expect(lease(page).getByText(/LIVE #9230 는 임대 회원이 아니어서/)).toBeVisible();
++    await shot(page, 'lease-live-9230-nonmember');
++    await s.verify('lease-live-9230');
++  });
++
++  test('LIVE 비회원도 설정 무효면 차단', async ({ page }) => {
++    const s = await open(page, '/trading/9231');
++    await expectState(page, 'config-invalid', /감시 임대 설정 무효 — 모든 REAL 신규 매수 차단/);
++    await s.verify('lease-live-9231');
++  });
++
++  test('자금 모드 불명 — 임대 판정 보류(허용·차단으로 단정하지 않음)', async ({ page }) => {
++    const s = await open(page, '/trading/9205');
++    await expectState(page, 'mode-unknown', /임대 판정 보류 — REAL\/PAPER 구분 불명/);
++    await expectNot(page, /신규 매수 차단/, /임대 유효/);
++    await s.verify('lease-live-9205-mode');
++  });
++
++  test('모바일 390·밝은 테마 — 가로 넘침 없음', async ({ page }) => {
++    await page.setViewportSize({ width: 390, height: 844 });
++    const s = await open(page, '/trading/dynamic/9350', { theme: 'light' });
++    await expectState(page, 'blocked', /신규 매수 차단/);
++    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
++    await shot(page, 'lease-9350-mobile-light');
++    await s.verify('lease-9350-mobile');
++  });
++});
+diff --git a/crypto-trader-frontend/playwright.session-detail.config.ts b/crypto-trader-frontend/playwright.session-detail.config.ts
+index 0247af60..7a4e6e77 100644
+--- a/crypto-trader-frontend/playwright.session-detail.config.ts
++++ b/crypto-trader-frontend/playwright.session-detail.config.ts
+@@ -13,7 +13,7 @@ const PORT = 3100;
+ 
+ export default defineConfig({
+   testDir: './e2e',
+-  testMatch: /session-(detail|list|readapi|deleteguard|paperhistory|paperhistory-guard|dynpastref)\.spec\.ts$/,
++  testMatch: /session-(detail|list|readapi|deleteguard|paperhistory|paperhistory-guard|dynpastref|lease)\.spec\.ts$/,
+   globalSetup: './e2e/global-setup.ts',
+   retries: 0,
+   workers: 1,
+diff --git a/crypto-trader-frontend/src/app/trading/[sessionId]/page.tsx b/crypto-trader-frontend/src/app/trading/[sessionId]/page.tsx
+index 9e79bdf3..e843c315 100644
+--- a/crypto-trader-frontend/src/app/trading/[sessionId]/page.tsx
++++ b/crypto-trader-frontend/src/app/trading/[sessionId]/page.tsx
+@@ -10,7 +10,7 @@ import { use, useState } from 'react';
+ import Link from 'next/link';
+ import { useMutation, useQueryClient } from '@tanstack/react-query';
+ import { tradingApi, logApi, accountApi } from '@/lib/api';
+-import type { StrategyLogEntry, SessionChartResponse, PageResponse, AccountSummary, SessionOrderView, TrialCostCapView } from '@/lib/types';
++import type { StrategyLogEntry, SessionChartResponse, PageResponse, AccountSummary, SessionOrderView, TrialCostCapView, SupervisionLeaseView } from '@/lib/types';
+ import { num, str, coinLabel, fmtPctValue } from '@/lib/sessionDetail/format';
+ import { strict, isArr, isObj, isPage, hasIdStatus, useDetailQuery, useNow, dataOf, isFresh } from '@/lib/sessionDetail/query';
+ import {
+@@ -25,6 +25,8 @@ import { SessionPriceChart } from '@/components/session-detail/SessionPriceChart
+ import { DecisionTable, latestDecisionLine } from '@/components/session-detail/DecisionLog';
+ import { OrderTable, OrderPager } from '@/components/session-detail/SessionOrders';
+ import { TrialCostCapPanel } from '@/components/session-detail/TrialCostCapPanel';
++import { SupervisionLeaseStatus } from '@/components/session-detail/SupervisionLeaseStatus';
++import { isLeaseView } from '@/lib/sessionDetail/lease';
+ 
+ type Row = Record<string, unknown>;
+ type TabKey = 'summary' | 'positions' | 'decisions' | 'settings';
+@@ -74,6 +76,11 @@ export default function LiveSessionDetailPage({ params }: { params: Promise<{ se
+     key: ['session-detail', 'trial-cost-cap'], now, intervalMs: 30000, enabled: validId && tab === 'settings',
+     fetch: () => strict(tradingApi.getTrialCostCap(), d => isObj(d) && typeof d.enabled === 'boolean'),
+   });
++  // 감시 임대 — 전역 GET(회원만 대상). 상단 상태 줄에 쓰므로 탭과 무관하게 10초마다 읽는다. 쓰기 0.
++  const lease = useDetailQuery<SupervisionLeaseView>({
++    key: ['session-detail', 'supervision-lease'], now, intervalMs: 10000, enabled: validId,
++    fetch: () => strict(tradingApi.getSupervisionLease(), isLeaseView),
++  });
+ 
+   const after = () => { qc.invalidateQueries({ queryKey: ['session-detail'] }); qc.invalidateQueries({ queryKey: ['trading'] }); };
+   const stopM = useMutation({ mutationFn: () => tradingApi.stopSession(sid), onSuccess: after });
+@@ -155,6 +162,8 @@ export default function LiveSessionDetailPage({ params }: { params: Promise<{ se
+       {(stopM.isError || emergencyM.isError) && <Notice tone="danger">정지 요청이 실패했습니다. 세션 상태를 다시 확인하세요.</Notice>}
+ 
+       {/* ── 핵심 요약 ── */}
++      <SupervisionLeaseStatus d={lease} now={now} who={{ kind: 'LIVE', id: sid, mode: mode.mode, status: s.status }} />
++
+       <MetricRow>
+         <Metric label="세션 장부 자산" value={<Val raw={s.totalAssetKrw} />}
+           sub={<>초기 <Val raw={s.initialCapital} /> · 장부 기준 {bookReturn === null ? <Unknown /> : <span className="whitespace-nowrap tabular-nums">{fmtPctValue(bookReturn)}</span>}</>}
+diff --git a/crypto-trader-frontend/src/app/trading/dynamic/[id]/page.tsx b/crypto-trader-frontend/src/app/trading/dynamic/[id]/page.tsx
+index db87c49e..3a88f81a 100644
+--- a/crypto-trader-frontend/src/app/trading/dynamic/[id]/page.tsx
++++ b/crypto-trader-frontend/src/app/trading/dynamic/[id]/page.tsx
+@@ -13,7 +13,7 @@ import { use, useState } from 'react';
+ import Link from 'next/link';
+ import { useQueryClient } from '@tanstack/react-query';
+ import { dynamicSessionApi, logApi, tradingApi } from '@/lib/api';
+-import type { StrategyLogEntry, PageResponse, DynamicOrderPage, TrialCostCapView } from '@/lib/types';
++import type { StrategyLogEntry, PageResponse, DynamicOrderPage, TrialCostCapView, SupervisionLeaseView } from '@/lib/types';
+ import { useStartDynamicSession, useStopDynamicSession, useEmergencyStopDynamicSession } from '@/hooks';
+ import { num, numOrNull, str, coinLabel, fmtPctValue, fmtMinutes, toDate } from '@/lib/sessionDetail/format';
+ import { strict, isArr, isObj, isPage, hasIdStatus, useDetailQuery, useNow, dataOf, isFresh } from '@/lib/sessionDetail/query';
+@@ -26,6 +26,8 @@ import {
+ import { DecisionTable, latestDecisionLine } from '@/components/session-detail/DecisionLog';
+ import { OrderTable, OrderPager } from '@/components/session-detail/SessionOrders';
+ import { TrialCostCapPanel } from '@/components/session-detail/TrialCostCapPanel';
++import { SupervisionLeaseStatus } from '@/components/session-detail/SupervisionLeaseStatus';
++import { isLeaseView } from '@/lib/sessionDetail/lease';
+ 
+ type Row = Record<string, unknown>;
+ type TabKey = 'summary' | 'positions' | 'decisions' | 'settings';
+@@ -76,6 +78,11 @@ export default function DynamicSessionDetailPage({ params }: { params: Promise<{
+     key: ['session-detail', 'trial-cost-cap'], now, intervalMs: 30000, enabled: validId && tab === 'settings',
+     fetch: () => strict(tradingApi.getTrialCostCap(), d => isObj(d) && typeof d.enabled === 'boolean'),
+   });
++  // 감시 임대 — 전역 GET(회원만 대상). 상단 상태 줄에 쓰므로 탭과 무관하게 10초마다 읽는다. 쓰기 0.
++  const lease = useDetailQuery<SupervisionLeaseView>({
++    key: ['session-detail', 'supervision-lease'], now, intervalMs: 10000, enabled: validId,
++    fetch: () => strict(tradingApi.getSupervisionLease(), isLeaseView),
++  });
+ 
+   const startM = useStartDynamicSession();
+   const stopM = useStopDynamicSession();
+@@ -177,6 +184,8 @@ export default function DynamicSessionDetailPage({ params }: { params: Promise<{
+       </header>
+       {(startM.isError || stopM.isError || emergencyM.isError) && <Notice tone="danger">운영 요청이 실패했습니다. 세션 상태를 다시 확인하세요.</Notice>}
+ 
++      <SupervisionLeaseStatus d={lease} now={now} who={{ kind: 'DYNAMIC', id: sid, mode: mode.mode, status: s.status }} />
++
+       <MetricRow>
+         <Metric label="세션 장부 자산" value={<Val raw={s.totalAssetKrw} />}
+           sub={<>초기 <Val raw={s.initialCapital} /> · 장부 기준 {bookReturn === null ? <Unknown /> : <span className="whitespace-nowrap tabular-nums">{fmtPctValue(bookReturn)}</span>}</>}
+diff --git a/crypto-trader-frontend/src/components/session-detail/SupervisionLeaseStatus.tsx b/crypto-trader-frontend/src/components/session-detail/SupervisionLeaseStatus.tsx
+new file mode 100644
+index 00000000..01973fbb
+--- /dev/null
++++ b/crypto-trader-frontend/src/components/session-detail/SupervisionLeaseStatus.tsx
+@@ -0,0 +1,53 @@
++'use client';
++
++/**
++ * 감시 임대 상태 줄 — LIVE/DYNAMIC 상세 상단. GET /api/v1/trading/supervision-lease 만 읽는다.
++ * 시작·정지 버튼 동작은 바꾸지 않고, 임대 부여·갱신 POST 나 자동 시작을 만들지 않는다.
++ * 판정 규칙은 @/lib/sessionDetail/lease 에 있다.
++ */
++import type { SupervisionLeaseView } from '@/lib/types';
++import type { Detail } from '@/lib/sessionDetail/query';
++import { leaseVerdict, type LeaseSubject } from '@/lib/sessionDetail/lease';
++import { fmtAgo, fmtKstFull } from '@/lib/sessionDetail/format';
++import { Badge, KV, Notice, Unknown } from './ui';
++
++export function SupervisionLeaseStatus({ d, now, who }: { d: Detail<SupervisionLeaseView>; now: number; who: LeaseSubject }) {
++  const v = leaseVerdict(d, who, now);
++  const data = d.state === 'ok' ? d.data : null;
++  const me = v.me ?? null;
++  const observed = d.state === 'ok' ? `${fmtKstFull(d.updatedAt)?.slice(11) ?? '?'} KST 수신 · ${fmtAgo(now - d.updatedAt)}` : null;
++  return (
++    <section aria-label="감시 임대 상태" data-lease-state={v.state} className="space-y-1">
++      <Notice tone={v.tone}>
++        <span className="mr-1"><Badge tone={v.tone}>감시 임대</Badge></span>
++        <b>{v.label}</b> — {v.detail}
++      </Notice>
++      {data && who.mode !== 'PAPER' && (
++        <details className="text-xs text-slate-600 dark:text-slate-300">
++          <summary className="cursor-pointer select-none text-slate-500">
++            임대 원천 값{v.lastSeen ? ' (마지막 성공 응답 — 현재 값 아님)' : ''}
++          </summary>
++          <div className="mt-2">
++            <KV rows={[
++              { k: '이 세션 대상', v: `${who.kind}:${who.id}` },
++              { k: '관문', v: !data.enabled ? '비활성' : data.configValid ? '활성 · 설정 유효' : <>설정 무효 · {data.configProblem ?? <Unknown />}</> },
++              {
++                k: '이 세션 임대', v: me ? (me.valid ? <Badge tone="ok">유효</Badge> : <Badge tone="danger">없음/만료</Badge>) : data.enabled && data.configValid ? '회원 아님' : <Unknown label="판정 안 함" />,
++              },
++              {
++                k: '조회 시점 남은 시간', v: me && me.valid ? `${Math.floor(me.remainingMillis / 1000)}초` : me ? '0초' : <Unknown label="해당 없음" />,
++                hint: '서버 조회 시점 값 — 화면 시계로 늘리지 않음',
++              },
++              { k: '갱신 횟수', v: me ? (me.renewCount === null ? '부여 기록 없음' : `${me.renewCount}회`) : <Unknown label="해당 없음" /> },
++              { k: '연속 실패', v: me ? `${me.consecutiveFailures}회${me.lastFailureCode ? ` · ${me.lastFailureCode}` : ''}` : <Unknown label="해당 없음" /> },
++              { k: '임대 보유자', v: me?.leaseHolder ?? (me ? '없음' : <Unknown label="해당 없음" />), hint: data.holder ? `허용 감시자 ${data.holder}` : undefined },
++              { k: '회원', v: data.targets.length > 0 ? data.targets.map(t => t.target).join(', ') : '없음' },
++              { k: '제품 기동 ID', v: data.productBootId ? `${data.productBootId.slice(0, 8)}…` : <Unknown />, hint: '재기동하면 바뀌고 임대는 없음으로 시작' },
++              { k: '관측', v: observed ?? <Unknown /> },
++            ]} />
++          </div>
++        </details>
++      )}
++    </section>
++  );
++}
+diff --git a/crypto-trader-frontend/src/lib/api.ts b/crypto-trader-frontend/src/lib/api.ts
+index fbbdc71c..7fbbe740 100644
+--- a/crypto-trader-frontend/src/lib/api.ts
++++ b/crypto-trader-frontend/src/lib/api.ts
+@@ -147,6 +147,9 @@ export const tradingApi = {
+     /** 등록 시험 누적 매수 원가 한도(읽기 전용, 실패=503 TRIAL_COST_CAP_READ_FAILED). */
+     getTrialCostCap: () =>
+         api.get<ApiResponse<import('./types').TrialCostCapView>>('/api/v1/trading/trial-cost-cap').then(r => r.data),
++    /** 감시 임대 상태(읽기 전용 GET). 부여·갱신 POST 는 화면에 두지 않는다 — 외부 감시기만 보낸다. */
++    getSupervisionLease: () =>
++        api.get<ApiResponse<import('./types').SupervisionLeaseView>>('/api/v1/trading/supervision-lease').then(r => r.data),
+     getSessionChart: (id: number) =>
+         api.get<ApiResponse<{ candles: unknown[]; orders: unknown[] }>>(`/api/v1/trading/sessions/${id}/chart`).then(r => r.data),
+ 
+diff --git a/crypto-trader-frontend/src/lib/sessionDetail/lease.ts b/crypto-trader-frontend/src/lib/sessionDetail/lease.ts
+new file mode 100644
+index 00000000..ce77db90
+--- /dev/null
++++ b/crypto-trader-frontend/src/lib/sessionDetail/lease.ts
+@@ -0,0 +1,103 @@
++/**
++ * 감시 임대 상태 판정 — GET /api/v1/trading/supervision-lease 응답만 쓴다(읽기 전용).
++ *
++ * 🔴 제품 계약(backend 48f44109 SupervisionLease):
++ *   - 설정 4키가 전부 비면 비활성(기존 동작). 하나라도 있으면 전부 필요 — 부분·형식 오류는 **모든 REAL 신규 매수**를 거절한다.
++ *   - 유효 설정에서 임대가 필요한 것은 회원(targets)뿐. 회원의 신규 매수는 살아 있는 임대가 있을 때만 승인 단계로 간다.
++ *   - 매도·보호 청산·정지·정리는 임대와 무관하다. PAPER 는 실자금 보호 대상이 아니다.
++ * 🔴 화면 원칙:
++ *   - 조회 실패·형식 오류·503·구판 404·오래된 자료는 '현재 미확인'이다. 0·비활성·허용으로 바꾸지 않는다.
++ *   - remainingMillis 는 서버 조회 시점 값이다. 화면 시계로 늘리거나 줄여 '지금 남은 시간'처럼 보이지 않는다.
++ *     관측 뒤 그 시간이 지나면 '마지막 확인 시 유효 / 현재 미확인'으로 낮춘다(연장 0).
++ *   - 임대 유효는 매수 신호·누적 한도·기타 승인을 보장하지 않는다.
++ */
++import type { SupervisionLeaseTarget, SupervisionLeaseView } from '@/lib/types';
++import type { Detail } from './query';
++import { describeFailure, isObj } from './query';
++import type { BadgeTone } from './model';
++
++const isStrOrNull = (v: unknown) => v === null || typeof v === 'string';
++const isNat = (v: unknown) => typeof v === 'number' && Number.isFinite(v) && v >= 0 && Math.floor(v) === v;
++
++function isTarget(t: unknown): t is SupervisionLeaseTarget {
++  return isObj(t) && typeof t.target === 'string' && typeof t.valid === 'boolean' && isStrOrNull(t.leaseHolder)
++    && isNat(t.remainingMillis) && (t.renewCount === null || isNat(t.renewCount)) && isNat(t.consecutiveFailures)
++    && isStrOrNull(t.lastFailureCode) && (t.valid || t.remainingMillis === 0);
++}
++
++/** 엄격 형식 검사 — 하나라도 어긋나면 조회 실패(형식)로 본다. 빈 값을 채워 넣지 않는다. */
++export function isLeaseView(d: unknown): d is SupervisionLeaseView {
++  if (!isObj(d) || typeof d.enabled !== 'boolean' || typeof d.configValid !== 'boolean') return false;
++  if (d.configValid && !d.enabled) return false;                          // 비활성인데 유효 — 서버 정의와 모순
++  if (!isStrOrNull(d.configProblem) || !isStrOrNull(d.productBootId) || !isStrOrNull(d.holder)) return false;
++  if (!isNat(d.ttlMaxSeconds) || !(d.settleGraceSeconds === null || isNat(d.settleGraceSeconds))) return false;
++  if (!Array.isArray(d.targets) || !d.targets.every(isTarget)) return false;
++  if (d.enabled && !d.configValid && d.configProblem === null) return false;   // 무효 사유 누락
++  return true;
++}
++
++export type LeaseSubject = { kind: 'LIVE' | 'DYNAMIC'; id: number; mode: 'REAL' | 'PAPER' | null; status: unknown };
++
++export type LeaseState =
++  | 'checking' | 'unknown' | 'paper' | 'mode-unknown' | 'disabled' | 'config-invalid' | 'non-member' | 'blocked' | 'valid';
++
++export type LeaseVerdict = {
++  state: LeaseState;
++  tone: BadgeTone;
++  label: string;
++  detail: string;
++  /** 판정에 쓴 자료가 마지막 성공 응답이면 그 값(현재 값 아님). */
++  lastSeen?: SupervisionLeaseView;
++  me?: SupervisionLeaseTarget | null;
++};
++
++const BLOCKED_NOTE = '매도·보호 청산·정지는 임대와 무관합니다.';
++const NO_GUARANTEE = '임대가 유효해도 매수 신호·누적 한도·기타 승인을 보장하지 않습니다.';
++
++/** 세션 한 개 기준 판정. now·updatedAt 은 브라우저 시계(ms) — 관측 경과 판단에만 쓴다. */
++export function leaseVerdict(d: Detail<SupervisionLeaseView>, who: LeaseSubject, now: number): LeaseVerdict {
++  const running = who.status === 'RUNNING';
++  const prefix = running ? '실행 중 · ' : '';
++  // PAPER 는 임대 판정 밖 — 조회 결과와 무관하게 대상 아님이다(실자금 아님).
++  if (who.mode === 'PAPER') return { state: 'paper', tone: 'info', label: 'PAPER — 실자금 감시 임대 대상 아님', detail: '모의 세션은 임대 관문을 지나지 않습니다.' };
++  if (d.state === 'loading' || d.state === 'idle') return { state: 'checking', tone: 'neutral', label: '감시 임대 확인 중', detail: '아직 응답이 없습니다 — 판정하지 않습니다.' };
++  if (d.state === 'error') {
++    const old = d.failure.kind === 'http' && d.failure.httpStatus === 404 ? ' 임대 기능이 없는 이전 배포일 수 있으나 추정하지 않습니다.' : '';
++    return { state: 'unknown', tone: 'warn', label: `${prefix}감시 임대 조회 실패 — 현재 미확인`,
++      detail: `${describeFailure(d.failure)}.${old} 신규 매수 허용·차단을 판정하지 않습니다.` };
++  }
++  const v = d.data;
++  if (d.stale) {
++    const why = d.stale.reason === 'refetch-failed' ? `갱신 실패(${describeFailure(d.stale.failure)})` : '갱신 지연';
++    return { state: 'unknown', tone: 'warn', label: `${prefix}감시 임대 오래된 자료 — 현재 미확인`,
++      detail: `${why}. 아래는 마지막 성공 응답 값이며 현재 상태가 아닙니다.`, lastSeen: v, me: findMe(v, who) };
++  }
++  if (who.mode === null) return { state: 'mode-unknown', tone: 'warn', label: '임대 판정 보류 — REAL/PAPER 구분 불명', detail: '세션 자금 모드를 몰라 임대 대상 여부를 판정하지 않습니다.' };
++  if (!v.enabled) return { state: 'disabled', tone: 'neutral', label: '감시 임대 관문 비활성(기존 동작)', detail: '임대 설정이 비어 있어 이 관문은 신규 매수를 막지 않습니다(다른 검사는 별개).' };
++  if (!v.configValid) {
++    return { state: 'config-invalid', tone: 'danger', label: `${prefix}감시 임대 설정 무효 — 모든 REAL 신규 매수 차단`,
++      detail: `${v.configProblem ?? '사유 없음'}. 부분·형식 오류 설정은 회원 여부와 관계없이 모든 실자금 신규 매수를 거절합니다. ${BLOCKED_NOTE}` };
++  }
++  const me = findMe(v, who);
++  if (!me) {
++    return { state: 'non-member', tone: 'neutral', label: '감시 임대 대상 아님(비회원)',
++      detail: `${who.kind} #${who.id} 는 임대 회원이 아니어서 이 관문을 지나지 않습니다(다른 검사는 별개).`, me: null };
++  }
++  if (!me.valid) {
++    const why = me.renewCount === null ? '현재 기동에서 부여 기록 없음 — 감시기가 연결되지 않았거나 최초 부여 전'
++      : `부여 기록 ${me.renewCount}회 있으나 현재 유효하지 않음(만료 또는 기동 변경)`;
++    const fails = me.consecutiveFailures > 0 ? ` 최근 연속 실패 ${me.consecutiveFailures}회${me.lastFailureCode ? ` · ${me.lastFailureCode}` : ''}.` : '';
++    return { state: 'blocked', tone: 'danger', label: `${prefix}임대 없음/만료 — 신규 매수 차단`, detail: `${why}.${fails} ${BLOCKED_NOTE}`, me };
++  }
++  // 유효: 서버 조회 시점 남은 시간이 관측 뒤 이미 지났으면 현재는 모른다(시계로 연장하지 않음).
++  if (now - d.updatedAt >= me.remainingMillis) {
++    return { state: 'unknown', tone: 'warn', label: `${prefix}마지막 확인 시 임대 유효 — 현재 미확인`,
++      detail: '관측 때 남은 시간이 이미 지났습니다. 다음 조회 결과를 기다립니다.', lastSeen: v, me };
++  }
++  const fails = me.consecutiveFailures > 0 ? ` 최근 연속 갱신 실패 ${me.consecutiveFailures}회${me.lastFailureCode ? ` · ${me.lastFailureCode}` : ''}.` : '';
++  return { state: 'valid', tone: fails ? 'warn' : 'ok', label: `${prefix}마지막 확인 시 임대 유효`, detail: `${NO_GUARANTEE}${fails}`, me };
++}
++
++function findMe(v: SupervisionLeaseView, who: LeaseSubject): SupervisionLeaseTarget | null {
++  return v.targets.find(t => t.target === `${who.kind}:${who.id}`) ?? null;
++}
+diff --git a/crypto-trader-frontend/src/lib/types.ts b/crypto-trader-frontend/src/lib/types.ts
+index 84b49e92..f1051265 100644
+--- a/crypto-trader-frontend/src/lib/types.ts
++++ b/crypto-trader-frontend/src/lib/types.ts
+@@ -862,6 +862,30 @@ export interface DynamicOrderPage {
+   content: SessionOrderView[];
+ }
+ 
++/**
++ * GET /trading/supervision-lease — 감시 임대 관문 상태(backend 48f44109 SupervisionLease.view, 읽기 전용).
++ * targets 에는 설정한 회원만 온다. remainingMillis 는 **서버 조회 시점** 값이다(화면이 시계로 늘리지 않는다).
++ */
++export interface SupervisionLeaseTarget {
++  target: string;
++  valid: boolean;
++  leaseHolder: string | null;
++  remainingMillis: number;
++  renewCount: number | null;
++  consecutiveFailures: number;
++  lastFailureCode: string | null;
++}
++export interface SupervisionLeaseView {
++  enabled: boolean;
++  configValid: boolean;
++  configProblem: string | null;
++  productBootId: string | null;
++  ttlMaxSeconds: number;
++  holder: string | null;
++  settleGraceSeconds: number | null;
++  targets: SupervisionLeaseTarget[];
++}
++
+ /** GET /trading/trial-cost-cap — 등록 시험 전체의 누적 매수 원가 한도(계좌 잔고·월 손실 한도 아님). */
+ export interface TrialCostCapView {
+   asOf: string;
+diff --git a/crypto-trader-frontend/src/mocks/sessionDetailScenarios.ts b/crypto-trader-frontend/src/mocks/sessionDetailScenarios.ts
+index 34d8f682..a50d5903 100644
+--- a/crypto-trader-frontend/src/mocks/sessionDetailScenarios.ts
++++ b/crypto-trader-frontend/src/mocks/sessionDetailScenarios.ts
+@@ -476,6 +476,65 @@ function capFor(referrer: string): Response {
+   return (CAP[k] ?? (() => ok(capOk())))();
+ }
+ 
++// ── 감시 임대(전역 GET) ──────────────────────────────────────────────────────
++// backend 48f44109 SupervisionLease.view 모양. 회원만 targets 에 온다. 세션은 화면 주소(referrer)로 고른다.
++// 기본값은 '비활성'(기존 동작) — 다른 시험 화면의 판정을 바꾸지 않는다. 값은 합성이다.
++const BOOT = '0f0e0d0c-1111-4222-8333-944455556666';
++const leaseT = (target: string, over: Record<string, unknown> = {}) => ({
++  target, valid: false, leaseHolder: null, remainingMillis: 0, renewCount: null, consecutiveFailures: 0, lastFailureCode: null, ...over,
++});
++const leaseOn = (targets: Record<string, unknown>[], over: Record<string, unknown> = {}) => ({
++  enabled: true, configValid: true, configProblem: null, productBootId: BOOT, ttlMaxSeconds: 90, holder: 'pair94-cont',
++  settleGraceSeconds: 900, targets, ...over,
++});
++const LEASE_OFF = { enabled: false, configValid: false, configProblem: null, productBootId: BOOT, ttlMaxSeconds: 90, holder: null,
++  settleGraceSeconds: null, targets: [] };
++let leaseStale9358 = 0;
++const LEASE: Record<string, () => Response> = {
++  // 대상 회원 — 사용자 직접 시작 뒤 감시 미연결: 부여 기록 없음 → 신규 매수 차단
++  'DYNAMIC:9350': () => ok(leaseOn([leaseT('DYNAMIC:9350')])),
++  // 대상 회원 — 유효(조회 시점 80초)
++  'DYNAMIC:9351': () => ok(leaseOn([leaseT('DYNAMIC:9351', { valid: true, leaseHolder: 'pair94-cont', remainingMillis: 80000, renewCount: 42 })])),
++  // 대상 회원 — 만료 + 최근 갱신 실패
++  'DYNAMIC:9352': () => ok(leaseOn([leaseT('DYNAMIC:9352', { leaseHolder: 'pair94-cont', renewCount: 17, consecutiveFailures: 3, lastFailureCode: 'SUPERVISION_LEASE_NOT_QUIET' })])),
++  // 부분/무효 설정 — 회원이어도 아니어도 모든 REAL 신규 매수 차단
++  'DYNAMIC:9353': () => ok({ ...LEASE_OFF, enabled: true, configValid: false, configProblem: 'review-pin 형식 오류(소문자 16진 64자)', targets: [] }),
++  'DYNAMIC:9354': () => HttpResponse.json({ success: false, data: null, error: { code: 'SERVICE_UNAVAILABLE', message: LEAK } }, { status: 503 }),
++  'DYNAMIC:9355': () => HttpResponse.json({ success: false, data: null, error: { code: 'NOT_FOUND', message: LEAK } }, { status: 404 }),   // 구판(경로 없음)
++  // 형식 오류 — valid 가 문자열(0·허용으로 바꾸지 않아야 함)
++  'DYNAMIC:9356': () => ok(leaseOn([{ ...leaseT('DYNAMIC:9356'), valid: 'true' }])),
++  // 유효지만 조회 시점 남은 시간이 1초 — 관측 뒤 지나면 현재 미확인
++  'DYNAMIC:9357': () => ok(leaseOn([leaseT('DYNAMIC:9357', { valid: true, leaseHolder: 'pair94-cont', remainingMillis: 1000, renewCount: 5 })])),
++  // 첫 조회만 유효, 이후 갱신 실패 → 오래된 자료
++  'DYNAMIC:9358': () => (leaseStale9358++ === 0
++    ? ok(leaseOn([leaseT('DYNAMIC:9358', { valid: true, leaseHolder: 'pair94-cont', remainingMillis: 85000, renewCount: 9 })]))
++    : HttpResponse.json({ success: false, data: null, error: { code: 'SERVICE_UNAVAILABLE', message: LEAK } }, { status: 503 })),
++  // PAPER — 임대 회원이 아니며 실자금 보호 대상도 아님(설정 무효여도 PAPER 는 대상 아님)
++  'DYNAMIC:9359': () => ok({ ...LEASE_OFF, enabled: true, configValid: false, configProblem: 'members 형식 오류', targets: [] }),
++  // 비회원 #203 형 LIVE — 유효 설정, 회원은 DYNAMIC 만
++  'LIVE:9230': () => ok(leaseOn([leaseT('DYNAMIC:9350')])),
++  // LIVE 비회원이지만 설정 무효 → 차단
++  'LIVE:9231': () => ok({ ...LEASE_OFF, enabled: true, configValid: false, configProblem: 'settle-grace-seconds 범위 밖', targets: [] }),
++};
++function leaseFor(referrer: string): Response {
++  const path = (() => { try { return new URL(referrer).pathname; } catch { return ''; } })();
++  const dyn = path.match(/^\/trading\/dynamic\/(\d+)/);
++  const live = path.match(/^\/trading\/(\d+)/);
++  const k = dyn ? `DYNAMIC:${dyn[1]}` : live ? `LIVE:${live[1]}` : '';
++  return (LEASE[k] ?? (() => ok(LEASE_OFF)))();
++}
++const LEASE_DYN_IDS = [9350, 9351, 9352, 9353, 9354, 9355, 9356, 9357, 9358, 9359];
++for (const id of LEASE_DYN_IDS) {
++  DYN[id] = {
++    session: () => ok(dynBase(id, id === 9359 ? { tradingMode: 'PAPER' } : {})),
++    positions: () => ok([]), orders: () => [], logs: () => ok(page([])),
++  };
++}
++DYN_PAPER_IDS.add(9359);
++for (const id of [9230, 9231]) {
++  LIVE[id] = { session: () => ok(liveBase(id)), positions: () => ok([]), orders: () => [], logs: () => ok(page([])), chart: () => ok({ candles: [], orders: [] }) };
++}
++
+ // ── 공통 읽기 ────────────────────────────────────────────────────────────────
+ 
+ const ACCOUNT = { apiKeyConfigured: true, availableKrw: 123456, lockedKrw: 0, fetchedAt: iso(0.5) };
+@@ -514,6 +573,7 @@ export const sessionDetailHandlers = [
+       page: { number: p.page, size: p.size, totalElements: p.totalElements, totalPages: p.totalPages }, content: p.content, ...spec.envelope });
+   }),
+   http.get('/api/proxy/api/v1/trading/trial-cost-cap', ({ request }) => capFor(request.referrer)),
++  http.get('/api/proxy/api/v1/trading/supervision-lease', ({ request }) => leaseFor(request.referrer)),
+   http.get('/api/proxy/api/v1/logs/strategy', ({ request }) => {
+     const u = new URL(request.url);
+     const id = Number(u.searchParams.get('sessionId'));
+-- 
+2.51.1.windows.1
+

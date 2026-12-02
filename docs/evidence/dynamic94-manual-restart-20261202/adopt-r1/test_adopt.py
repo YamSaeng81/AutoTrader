@@ -1,0 +1,547 @@
+"""adopt(사용자 직접 시작 RUNNING #94 명시 인수) 시험 — 외부 호출 0. python -I test_adopt.py
+
+실제 cr.main(설정·manifest·run-once·핀·등록·이력·잠금) → cr.run → cm.main(감시기) / cm.watchdog(보조 감시) → lease_keeper 를
+test_admission 의 결정적 시뮬레이터(가상 시계 공유 스레드)로 연결한다. DB·계좌·제품 임대 API·시작/정지는 대역이며 값은 합성이다.
+"""
+import copy
+import hashlib
+import json
+import pathlib
+import shutil
+import sys
+import unittest
+from decimal import Decimal as D
+
+HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+
+import test_admission as ta  # noqa: E402
+import test_cont as tc  # noqa: E402   # subprocess/urlopen 차단
+import pair_monitor as base  # noqa: E402
+import cont_monitor as cm  # noqa: E402
+import cont_runner as cr  # noqa: E402
+
+USER_STARTED_TXT = '1796182967.594155'
+USER_STARTED_KST = '2026-12-02T12:42:47.594155+09:00'
+USER_STARTED = float(USER_STARTED_TXT)
+BATCH = 'pair94-cont-20261202-r2'
+PRED = 'pair94-cont-20261202-r1'
+ALLOWED_POSTS = {base.START, base.STOP, base.EMERGENCY}
+
+
+class AdoptLease(ta.FakeLease):
+    """GET 은 대상 94 의 유효 여부를 실제처럼 보인다(부여 전 valid=false)."""
+    def request(self, method, path, token, body=None, opener=None, parse_float=None):
+        out = super().request(method, path, token, body, opener, parse_float)
+        if method == 'GET':
+            out['targets'] = [{'target': 'DYNAMIC:94', 'valid': bool(self.granted or self.get_shows_valid),
+                               'remainingMillis': 80000 if (self.granted or self.get_shows_valid) else None}]
+        return out
+
+
+class AdoptBase(ta.Harness):
+    mode = 'takeover'               # World: #94 RUNNING
+    OBSERVER_LOOPS = 120            # 5초 × 120 = 600초
+    WATCHDOG_LOOPS = 400
+
+    def setUp(self):
+        super().setUp()
+        self.lease = AdoptLease(self.clock, self.events)
+        import lease_api
+        lease_api.request = self.lease.request
+        self.w.t['started_epoch'] = USER_STARTED
+        self.w.decide_now()
+        self.others = []
+        self.saved_cp = cr.control_procs
+        cr.control_procs = lambda pid: list(self.others)
+        cr.STATE['lock_owned'] = False
+        base.sql_query = lambda sql, sid=None, tabular=False: json.dumps(self.db(), default=str).encode()
+        self.db_over = {}
+        (self.dir / 'prev').mkdir()
+        staged = self.dir / PRED
+        staged.mkdir()
+        (staged / 'run-config.json').write_text('{}')
+
+    def tearDown(self):
+        cr.control_procs = self.saved_cp
+        super().tearDown()
+
+    # 실제 DB 를 흉내: World 상태에서 ADOPT_SQL 결과를 만든다
+    def db(self):
+        t = self.w.t
+        d = {'status': t['status'], 'mode': 'REAL', 'started_epoch': D(repr(t['started_epoch'])),
+             'active': t['active_orders'], 'fill_pending': t['fill_pending'], 'open_positions': t['open_positions'],
+             'cleanup_pending': t['cleanup_pending'], 'order_ids': sorted(o['id'] for o in t['orders'])}
+        d.update(self.db_over)
+        return {'dyn94': d, 'live215': {'status': 'STOPPED', 'mode': 'REAL'},
+                'live203': {'status': self.w.l['status'], 'mode': 'REAL'}}
+
+    def registration(self, **over):
+        reg = {'schema': cr.REGISTRATION_SCHEMA, 'user_started': True,
+               'user_statement': '사용자가 12-02 화면에서 #94 를 직접 시작했다고 알림(합성 시험값)',
+               'session': {'kind': 'DYNAMIC', 'id': 94, 'trading_mode': 'REAL'},
+               'started_at_kst': USER_STARTED_KST, 'started_epoch': USER_STARTED_TXT, 'product_commit': cm.PRODUCT,
+               'backend': {'image': ta.BE_IMAGE, 'started_at': tc.BE_AT, 'restarts': 0},
+               'frontend': {'image': ta.FE_IMAGE, 'started_at': tc.FE_AT, 'restarts': 0},
+               'product_boot_id': ta.BOOT, 'kernel_boot_id': ta.KBOOT, 'dyn94_order_ids': [1, 2],
+               'observed_at_kst': '2026-12-02T12:46:41+09:00',
+               'evidence': [{'file': 'history-current.json', 'sha256': None}]}
+        reg.update(over)
+        return reg
+
+    def make_root(self, name=BATCH, reg=None, reg_sha=None, evidence=b'{"synthetic": true}\n'):
+        root = self.dir / name
+        root.mkdir()
+        for n in cr.SOURCES:
+            (root / n).write_bytes((HERE / n).read_bytes())
+        raw = cr.manifest_bytes(cr.policy_manifest(cm.PRODUCT, {n: hashlib.sha256((HERE / n).read_bytes()).hexdigest()
+                                                               for n in cr.SOURCES}))
+        (root / cr.MANIFEST).write_bytes(raw)
+        (root / cr.EVIDENCE_DIR).mkdir()
+        (root / cr.EVIDENCE_DIR / 'history-current.json').write_bytes(evidence)
+        reg = reg if reg is not None else self.registration()
+        if reg.get('evidence') and reg['evidence'][0].get('sha256') is None:
+            reg['evidence'][0]['sha256'] = hashlib.sha256(evidence).hexdigest()
+        reg_raw = (json.dumps(reg, ensure_ascii=False, sort_keys=True, indent=1) + '\n').encode()
+        (root / cr.REGISTRATION).write_bytes(reg_raw)
+        cfg = {'batch_name': name, 'mode': 'adopt', 'predecessor': PRED, 'interval_budget': '11027.50',
+               'live203_reserve': '20050', 'no_decision_grace_seconds': 4200, 'backend_started_at': tc.BE_AT,
+               'frontend_started_at': tc.FE_AT, 'allow_emergency_escalation': True,
+               'lease': dict(ta.LEASE, review_pin=hashlib.sha256(raw).hexdigest()),
+               'backend_image': ta.BE_IMAGE, 'frontend_image': ta.FE_IMAGE,
+               'adopt': {'registration_sha256': reg_sha or hashlib.sha256(reg_raw).hexdigest()}}
+        (root / 'run-config.json').write_text(json.dumps(cfg))
+        return root
+
+    # 잠금 전 거절(직접 호출 — 감시기를 띄우기 전에 끝난다)
+    def refuse(self, root, expect, check=None):
+        with self.assertRaises(RuntimeError) as e:
+            cr.main(root, self.dir / 'blocks', self.dir / 'prev', self.dir)
+        self.assertEqual(str(e.exception), expect)
+        self.assert_no_control()
+        self.assertFalse((root / '01-DYNAMIC-94').exists())                  # 감시기·보조 감시를 띄우지 않았다
+        if check:
+            c = json.loads((root / 'history.json').read_text())['checks']
+            self.assertFalse(c[check], c)
+            self.assertEqual([k for k, v in c.items() if not v], [check])  # 정확히 그 조건만 실패
+        return e
+
+    def assert_no_control(self):
+        self.assertEqual(self.control_posts(), [])                          # 시작·정지·비상정지 0
+        self.assertEqual(self.lease_posts(), [])                            # 임대 부여 요청 0
+        self.assertFalse(self.lease.granted)
+
+    # 실제 러너 main → 감시기·보조 감시·keeper
+    def launch(self, root=None, watchdog='normal', seconds=500, until_observing=True):
+        root = root or self.make_root()
+        sim = ta.Sim(self.clock)
+        self.sim = sim
+        base.SLEEP = sim.sleep
+        self.procs = {}
+
+        def spawn(args, **kw):
+            path = args[-1]
+            if '--watchdog' in args:
+                fn = (lambda: None) if watchdog == 'dead' else (lambda: cm.watchdog(path, max_loops=self.WATCHDOG_LOOPS))
+                self.procs['watchdog'] = ta.FakeProc(sim, fn)
+                return self.procs['watchdog']
+            self.procs['observer'] = ta.FakeProc(sim, lambda: cm.main(path, max_loops=self.OBSERVER_LOOPS))
+            return self.procs['observer']
+        cr.SPAWN = spawn
+        self.root = root
+        self.folder = root / '01-DYNAMIC-94'
+        self.out = self.folder / 'observer-output'
+        self.runner = ta.FakeProc(sim, lambda: cr.main(root, self.dir / 'blocks', self.dir / 'prev', self.dir))
+        sim.run(until=lambda: self.runner.rc is not None or (until_observing and self.phase() == 'OBSERVING'), max_seconds=seconds)
+        return self.runner
+
+    def phase(self):
+        p = self.folder / 'phase.json'
+        return json.loads(p.read_text())['phase'] if p.is_file() else None
+
+    def proceed(self, seconds):
+        self.sim.run(until=lambda: self.procs['observer'].rc is not None, max_seconds=seconds)
+
+    def hold(self):
+        p = self.out / 'hold.json'
+        return json.loads(p.read_text()) if p.exists() else None
+
+    def all_posts_known(self):
+        return all(e.split(' ', 1)[1] in ALLOWED_POSTS for e in self.posts())
+
+
+# ── 1. 정상 인수 ─────────────────────────────────────────────────────────
+
+class AdoptNormal(AdoptBase):
+    def test_adopt_admitted_no_control_post_first_grant_then_periodic_renew(self):
+        self.launch()
+        self.assertEqual(self.phase(), 'OBSERVING', self.events)
+        self.assertEqual(self.control_posts(), [])                          # 시작·정지 0
+        self.assertTrue((self.out / 'lease-granted.json').exists())
+        armed = json.loads((self.out / 'armed.json').read_text())
+        self.assertEqual(armed['mode'], 'adopt')
+        self.assertEqual(armed['ctx']['adopted_started_epoch'], USER_STARTED)
+        self.assertEqual(json.loads((self.folder / 'observer-config.json').read_text())['baseline_started_epoch'], USER_STARTED)
+        lock = json.loads((self.dir / 'blocks' / 'RUN-LOCK').read_text())
+        self.assertEqual((pathlib.Path(lock['batch']).name, lock['mode'], lock['started_epoch']), (BATCH, 'adopt', USER_STARTED_TXT))
+        self.assertTrue((self.dir / 'blocks' / ('ADOPT-DYNAMIC-94-' + USER_STARTED_TXT)).exists())
+        self.assertFalse((self.dir / PRED / 'run-once').exists())           # 준비 배치에 손대지 않음
+        first = self.first('LEASE_POST')
+        self.assertGreater(first, json.loads((self.out / 'baseline.json').read_text())['db_now'])   # 기준점 대조 뒤 최초 부여
+        self.proceed(300)
+        posts = self.lease_posts()
+        self.assertGreaterEqual(len(posts), 9)
+        gaps = [b - a for a, b in zip(posts, posts[1:])]
+        self.assertTrue(all(30 <= g <= 35 for g in gaps), gaps)
+        self.assertEqual(self.control_posts(), [])
+        self.assertEqual(self.blocked(), [])
+        self.assertEqual(self.w.t['status'], 'RUNNING')
+
+    def test_live203_normal_activity_after_admission_not_foreign(self):
+        self.launch()
+        self.w.l['orders'].append(tc.order(300, 'BUY', 'KRW-BTC', '5000.00000000', '2.50000000', '0.00004000'))
+        self.w.krw['balance'] -= D('5002.50000000')
+        self.w.coins['BTC'] = D('0.00004000')
+        self.w.l['open_positions'] = [{'coin': 'KRW-BTC', 'status': 'OPEN', 'size': D('0.00004000')}]
+        self.proceed(200)
+        self.assertEqual(self.control_posts(), [])                          # #203 체결은 외부 이상이 아니다
+        self.assertIsNone(self.hold())
+        self.assertTrue(self.all_posts_known())                             # #203 제어 경로 POST 0
+
+
+# ── 2. 잠금 전 거절(등록·실제 불일치) ─────────────────────────────────────
+
+class AdoptRegistration(AdoptBase):
+    def test_registration_missing(self):
+        root = self.make_root()
+        (root / cr.REGISTRATION).unlink()
+        self.refuse(root, 'REGISTRATION_MISSING')
+
+    def test_registration_changed_after_pin(self):
+        root = self.make_root()
+        p = root / cr.REGISTRATION
+        p.write_text(p.read_text(encoding='utf-8').replace(USER_STARTED_TXT, '1796182999.000000'), encoding='utf-8')
+        self.refuse(root, 'REGISTRATION_HASH_MISMATCH')
+
+    def test_registration_placeholder_or_not_user_started(self):
+        self.refuse(self.make_root(reg=self.registration(product_boot_id='FILL')), 'REGISTRATION_PLACEHOLDER_UNFILLED')
+        shutil.rmtree(self.dir / BATCH)
+        self.refuse(self.make_root(reg=self.registration(user_started=False)), 'REGISTRATION_USER_START_NOT_STATED')
+
+    def test_registration_started_at_and_epoch_disagree(self):
+        self.refuse(self.make_root(reg=self.registration(started_at_kst='2026-12-02T12:42:48.594155+09:00')),
+                    'REGISTRATION_STARTED_AT_EPOCH_DIFFER')
+
+    def test_registration_pins_must_equal_run_config(self):
+        self.refuse(self.make_root(reg=self.registration(backend={'image': ta.BE_IMAGE, 'started_at': tc.BE_AT, 'restarts': 1})),
+                    'REGISTRATION_PIN_NOT_CONFIG')
+
+    def test_evidence_hash_mismatch(self):
+        reg = self.registration(evidence=[{'file': 'history-current.json', 'sha256': 'a' * 64}])
+        self.refuse(self.make_root(reg=reg), 'REGISTRATION_EVIDENCE_HASH_MISMATCH')
+
+    def test_user_restarted_again_started_epoch_differs(self):
+        self.w.t['started_epoch'] = USER_STARTED + 600                      # 등록 뒤 사용자가 다시 시작
+        self.refuse(self.make_root(), 'ADOPT_PRECONDITION_FAILED', 'dyn94_started_epoch_registered')
+
+    def test_new_order_since_registration(self):
+        self.w.t['orders'].append(tc.order(120, 'BUY', 'KRW-XRP', '5499.00000000', '2.74950000', '1.25000000'))
+        self.refuse(self.make_root(), 'ADOPT_PRECONDITION_FAILED', 'dyn94_no_order_since_registration')
+
+    def test_not_running(self):
+        self.w.t['status'] = 'STOPPED'
+        self.refuse(self.make_root(), 'ADOPT_PRECONDITION_FAILED', 'dyn94_running_real')
+
+
+class AdoptBootAndOthers(AdoptBase):
+    def test_kernel_boot_differs(self):
+        self.kboot = ta.NEW_BOOT.replace('9999', 'bbbb')
+        self.refuse(self.make_root(), 'ADOPT_PRECONDITION_FAILED', 'kernel_boot_registered')
+
+    def test_product_boot_differs(self):
+        self.lease.boot = ta.NEW_BOOT
+        self.refuse(self.make_root(), 'ADOPT_PRECONDITION_FAILED', 'product_boot_registered')
+
+    def test_other_control_monitor_alive(self):
+        self.others = [3812345]
+        self.refuse(self.make_root(), 'ADOPT_PRECONDITION_FAILED', 'no_other_control_process')
+
+    def test_valid_lease_already_held(self):
+        self.lease.get_shows_valid = True
+        self.refuse(self.make_root(), 'ADOPT_PRECONDITION_FAILED', 'no_valid_lease_held')
+
+    def test_existing_lock_not_taken_or_removed(self):
+        (self.dir / 'blocks' / 'RUN-LOCK').write_text('{"batch": "x", "pid": 1}\n')
+        self.refuse(self.make_root(), 'ADOPT_PRECONDITION_FAILED', 'continuous_lock_absent')
+        self.assertEqual((self.dir / 'blocks' / 'RUN-LOCK').read_text(), '{"batch": "x", "pid": 1}\n')
+
+    def test_previous_block_present(self):
+        (self.dir / 'prev' / 'BLOCKED-OLD.json').write_text('{}')
+        self.refuse(self.make_root(), 'ADOPT_PRECONDITION_FAILED', 'previous_blocks_clear')
+        self.assertTrue((self.dir / 'prev' / 'BLOCKED-OLD.json').exists())
+
+    def test_holding_or_unresolved_in_db(self):
+        for over, key in (({'open_positions': 1}, 'dyn94_flat_settled'), ({'active': 1}, 'dyn94_flat_settled'),
+                          ({'fill_pending': 1}, 'dyn94_flat_settled'), ({'cleanup_pending': 1}, 'dyn94_flat_settled')):
+            self.db_over = over
+            self.refuse(self.make_root(), 'ADOPT_PRECONDITION_FAILED', key)
+            shutil.rmtree(self.dir / BATCH)
+        self.db_over = {}
+
+
+# ── 3. 감시기 arm 단계 보류(러너 확인과 arm 사이 변화·대조) — 부여0·정지0 ─────────
+
+class AdoptArmHold(AdoptBase):
+    def assert_held(self, reason_part):
+        self.launch(seconds=900)
+        self.sim.run(until=lambda: self.procs.get('observer') is None or self.procs['observer'].rc is not None, max_seconds=900)
+        self.assert_no_control()
+        h = self.hold()
+        self.assertIsNotNone(h, self.events)
+        self.assertIn(reason_part, h['reason'])
+        self.assertTrue(self.blocked())
+        self.assertEqual(self.w.t['status'], 'RUNNING')
+        self.assertIsNotNone(self.runner.exc)
+
+    def race(self, fn, nth=1):
+        """러너의 DB 확인은 통과시키고, 감시기의 nth 번째 읽기부터 실제 상태가 바뀐 것으로 만든다."""
+        orig = self.w.read
+        state = {'n': 0}
+
+        def read(since):
+            if self.phase() is not None:
+                state['n'] += 1
+                if state['n'] == nth:
+                    fn()
+            return orig(since)
+        base.read = read
+
+    def test_open_position_appears(self):
+        self.race(lambda: self.w.dyn_buy())
+        self.assert_held('ADOPT_NOT_FLAT')               # 무보유 인수만
+        self.assertEqual(self.hold()['reason'], 'ADOPT_REFUSED:ADOPT_NOT_FLAT')
+
+    def test_open_position_appears_between_first_read_and_baseline(self):
+        self.race(lambda: self.w.dyn_buy(), nth=2)      # arm 첫 읽기 뒤, 대조 기준점 읽기 전에 매수 체결
+        self.assert_held('ADOPT_NOT_FLAT_AT_BASELINE')
+        self.assertEqual(self.hold()['reason'], 'ADOPT_REFUSED:ADOPT_NOT_FLAT_AT_BASELINE')
+
+    def test_user_restart_between_runner_check_and_arm(self):
+        self.race(lambda: self.w.t.update(started_epoch=self.clock.wall()))
+        self.assert_held('ADOPT_STARTED_NOT_REGISTERED')
+        self.assertEqual(self.hold()['reason'], 'ADOPT_REFUSED:ADOPT_STARTED_NOT_REGISTERED')
+
+    def test_user_restart_between_first_read_and_baseline(self):
+        self.race(lambda: self.w.t.update(started_epoch=self.clock.wall()), nth=2)
+        self.assert_held('ADOPT_STARTED_CHANGED_AT_BASELINE')
+
+    def test_unknown_order_state(self):
+        self.race(lambda: self.w.t['orders'].append(tc.order(150, 'BUY', 'KRW-XRP', None, None, None, state='WEIRD')))
+        self.assert_held('ORDER_UNKNOWN_BEFORE_ARM')
+
+    def test_active_order(self):
+        def f():
+            self.w.t['orders'].append(tc.order(151, 'BUY', 'KRW-XRP', None, None, None, state='SUBMITTED'))
+            self.w.t['active_orders'] = 1
+        self.race(f)
+        self.assert_held('ADOPT_UNRESOLVED_INTENT')
+
+    def test_baseline_not_quiescent_live203_in_progress(self):
+        self.w.l['active_orders'] = 1                   # #203 진행 중 — 조용하지 않음(외부 이상으로 정지하지 않고 보류)
+        self.assert_held('BASELINE_NOT_QUIESCENT')
+
+    def test_ledger_mismatch(self):
+        self.w.coins['BTC'] = D('0.001')                # #203 장부에 없는 BTC
+        self.assert_held('BASELINE_BTC_NOT_LIVE203_LEDGER')
+
+    def test_watchdog_not_ready(self):
+        self.launch(watchdog='dead', seconds=900)
+        self.assertEqual(str(self.runner.exc), 'WATCHDOG_NOT_READY')
+        self.sim.run(until=lambda: self.procs['observer'].rc is not None, max_seconds=900)
+        self.assert_no_control()
+        self.assertIn('ADOPT_NOT_ADMITTED', self.hold()['reason'])
+
+
+# ── 4. 임대 거절·기동 변경·시작 시각 변경 ──────────────────────────────────
+
+class AdoptLeaseAndChange(AdoptBase):
+    def test_lease_refused_admission_deadline_held(self):
+        self.lease.reject = 'SUPERVISION_LEASE_NOT_QUIET'
+        self.launch(seconds=900)
+        self.assertEqual(str(self.runner.exc), 'ADOPT_NOT_ADMITTED')
+        self.sim.run(until=lambda: self.procs['observer'].rc is not None, max_seconds=600)
+        self.assertEqual(self.control_posts(), [])
+        self.assertFalse(self.lease.granted)
+        self.assertFalse((self.out / 'lease-granted.json').exists())
+        self.assertEqual(self.hold()['reason'], 'ADOPT_LEASE_NOT_GRANTED')
+        self.assertTrue(self.blocked())
+
+    def test_product_boot_changes_after_runner_check_held(self):
+        orig = self.lease.request
+
+        def req(method, path, token, body=None, opener=None, parse_float=None):
+            if self.phase() is not None:
+                self.lease.boot = ta.NEW_BOOT           # 러너 확인 뒤 backend 재기동
+            return orig(method, path, token, body, opener, parse_float)
+        import lease_api
+        lease_api.request = req
+        self.launch(seconds=900)
+        self.sim.run(until=lambda: self.procs['observer'].rc is not None, max_seconds=600)
+        self.assert_no_control()
+        self.assertIn('PRODUCT_BOOT_NOT_ACCEPTED', self.hold()['reason'])
+
+    def test_user_restart_after_admission_held_not_stopped(self):
+        self.launch()
+        self.assertTrue(self.lease.granted)
+        self.w.t['started_epoch'] = self.clock.wall()   # 사용자가 정지·재시작 — 다른 실행
+        self.w.t['decision_count'] = 0
+        self.proceed(120)
+        self.assertEqual(self.control_posts(), [])      # 정지·청산 0
+        self.assertEqual(self.hold()['reason'], 'ADOPTED_START_CHANGED')
+        self.assertTrue(self.blocked())
+        n = len(self.lease_posts())
+        self.sim.run(until=lambda: False, max_seconds=120)
+        self.assertEqual(len(self.lease_posts()), n)    # 갱신 중단
+
+    def test_user_restart_before_grant_held(self):
+        self.lease.reject = 'SUPERVISION_LEASE_NOT_QUIET'
+        self.launch(seconds=90, until_observing=False)  # armed 뒤·부여 기한(300초) 전에 멈춘다
+        self.assertTrue((self.out / 'armed.json').exists())
+        # 부여 전 — 임대 거절 중 사용자 재시작
+        self.w.t['started_epoch'] = self.clock.wall()
+        self.sim.run(until=lambda: self.procs['observer'].rc is not None, max_seconds=600)
+        self.assertEqual(self.control_posts(), [])      # 시작·정지 0(거절된 갱신 요청은 부여가 아니다)
+        self.assertFalse(self.lease.granted)
+        self.assertEqual(self.hold()['reason'], 'ADOPTED_START_CHANGED')
+
+
+# ── 5. 중복 인수 ────────────────────────────────────────────────────────
+
+class AdoptDuplicate(AdoptBase):
+    def test_second_adoption_of_same_start_refused_even_if_lock_removed(self):
+        self.launch()
+        self.assertEqual(self.phase(), 'OBSERVING')
+        lock_before = (self.dir / 'blocks' / 'RUN-LOCK').read_text()
+        n_lease = len(self.lease_posts())
+        before = list(self.events)
+        root2 = self.make_root(name='pair94-cont-20261202-r3')
+        base.SLEEP = self.clock.sleep
+        with self.assertRaises(RuntimeError) as e:
+            cr.main(root2, self.dir / 'blocks', self.dir / 'prev', self.dir)
+        self.assertEqual(str(e.exception), 'ADOPT_PRECONDITION_FAILED')
+        c = json.loads((root2 / 'history.json').read_text())['checks']
+        self.assertFalse(c['continuous_lock_absent'])
+        self.assertFalse(c['session_not_adopted_before'])
+        self.assertFalse(c['no_valid_lease_held'])     # 첫 인수의 유효 임대
+        self.assertEqual((self.dir / 'blocks' / 'RUN-LOCK').read_text(), lock_before)
+        self.assertEqual(len(self.lease_posts()), n_lease)
+        self.assertEqual([e for e in self.events[len(before):] if e[1] != 'LEASE_GET' and not e[1].startswith('GET ')], [])
+        # 사람이 잠금만 지운 경우도 같은 사용자 시작은 다시 인수하지 않는다(표지는 남는다)
+        (self.dir / 'blocks' / 'RUN-LOCK').unlink()
+        root3 = self.make_root(name='pair94-cont-20261202-r4')
+        with self.assertRaises(RuntimeError):
+            cr.main(root3, self.dir / 'blocks', self.dir / 'prev', self.dir)
+        c = json.loads((root3 / 'history.json').read_text())['checks']
+        self.assertFalse(c['session_not_adopted_before'])
+        self.assertEqual(self.control_posts(), [])
+
+    def test_same_batch_cannot_run_twice(self):
+        root = self.make_root()
+        self.others = [1]
+        with self.assertRaises(RuntimeError):
+            cr.main(root, self.dir / 'blocks', self.dir / 'prev', self.dir)
+        self.others = []
+        with self.assertRaises(RuntimeError) as e:
+            cr.main(root, self.dir / 'blocks', self.dir / 'prev', self.dir)
+        self.assertEqual(str(e.exception), 'ALREADY_RAN')
+        self.assert_no_control()
+
+
+# ── 6. 부여 뒤 유지되는 기존 정책 ──────────────────────────────────────────
+
+class AdoptKeptPolicies(AdoptBase):
+    def test_operator_cancel_still_stops_once(self):
+        self.launch()
+        (self.root / 'CANCEL').write_text('x')
+        cm_here = cm.HERE
+        cm.HERE = self.root                              # 실행 폴더의 CANCEL 표지(시험: 감시기 HERE 를 배치 폴더로)
+        try:
+            self.proceed(200)
+        finally:
+            cm.HERE = cm_here
+        self.assertEqual(self.stops(), ['POST ' + base.STOP])
+
+    def test_confirmed_foreign_activity_still_stops(self):
+        self.launch()
+        self.w.foreign['foreign_active'] = 1
+        self.proceed(200)
+        self.assertEqual(self.stops(), ['POST ' + base.STOP])
+
+    def test_watchdog_lost_after_admission_still_stops(self):
+        self.launch()
+        self.procs['watchdog'].rc = 1                    # 표지만이 아니라 실제 보조 감시 스레드를 멈춘다
+        self.WATCHDOG_LOOPS = 0
+        stop_flag = {'v': True}
+        orig = base.record
+
+        def record(path, value):
+            if stop_flag['v'] and str(path).endswith('watchdog-heartbeat.json'):
+                return                                   # 보조 감시 heartbeat 끊김
+            orig(path, value)
+        base.record = record
+        self.proceed(300)
+        self.assertEqual(self.stops(), ['POST ' + base.STOP])
+
+    def test_lease_renew_failure_alone_never_stops(self):
+        self.launch()
+        self.lease.reject = 'SUPERVISION_LEASE_SETTLEMENT_STALE'
+        self.proceed(300)
+        self.assertEqual(self.stops(), [])
+        self.assertEqual(self.blocked(), [])
+
+
+# ── 7. 제어 프로세스 탐지(가짜 /proc) ───────────────────────────────────────
+
+class ControlProcs(unittest.TestCase):
+    def setUp(self):
+        import tempfile
+        self.tmp = tempfile.TemporaryDirectory()
+        self.proc = pathlib.Path(self.tmp.name)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def add(self, pid, ppid, cmd):
+        d = self.proc / str(pid)
+        d.mkdir()
+        (d / 'cmdline').write_bytes(cmd.replace(' ', '\0').encode() + b'\0')
+        (d / 'stat').write_text('%d (py thon) S %d 1 1 0' % (pid, ppid))
+
+    def test_wrapper_ancestors_excluded_other_monitor_found_observer_ignored(self):
+        self.add(1, 0, '/sbin/init')
+        self.add(100, 1, "sh -c python3 -I cont_runner.py; echo done")          # 이 러너의 실행 래퍼
+        self.add(200, 100, 'python3 -I cont_runner.py')                          # 이 러너
+        self.add(300, 1, 'python3 -I -u /home/x/cont_monitor.py /b/observer-config.json')   # 다른 배치 감시기
+        self.add(301, 1, 'python3 -I -u /home/x/pair_monitor.py cfg')            # 12-01 형 감시기
+        self.add(400, 1, 'python3 -I /home/x/dec-supervised-observe/observe.py')  # 읽기 관측
+        (self.proc / 'self').mkdir()
+        self.assertEqual(self.saved(200), [300, 301])
+
+    def test_nothing_else_alive(self):
+        self.add(1, 0, '/sbin/init')
+        self.add(200, 1, 'python3 -I cont_runner.py')
+        self.assertEqual(self.saved(200), [])
+
+    def test_proc_unreadable_is_refusal(self):
+        with self.assertRaises(RuntimeError):
+            self.saved(200, proc=self.proc / 'missing')
+
+    def saved(self, pid, proc=None):
+        return REAL_CONTROL_PROCS(pid, proc or self.proc)     # AdoptBase 가 대역으로 바꾸기 전의 실제 함수
+
+
+REAL_CONTROL_PROCS = cr.control_procs
+
+
+if __name__ == '__main__':
+    unittest.main(verbosity=2)

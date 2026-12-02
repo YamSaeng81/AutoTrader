@@ -1,0 +1,18 @@
+--- ../review-runner-lease-20261202/monitor-r2/test_lease_keeper.py	2026-12-02 10:56:48.229582000 +0900
++++ adopt-r1/test_lease_keeper.py	2026-12-02 13:17:02.472601700 +0900
+@@ -265,9 +265,13 @@
+     def test_watchdog_not_ready_no_renew_then_watchdog_lost_existing_stop(self):
+         k = self.keeper()
+         self.watchdog_alive = False
+-        self.run_with_keeper(40, k)
++        # adopt-r1 시험기 정정: monitor-r2 부터 최초 부여 전 감시 상실은 정지가 아니라 무임대 보류다(START_NOT_ADMITTED).
++        with self.assertRaises(cm.Hold) as h:
++            self.run_with_keeper(40, k)
++        self.assertEqual(str(h.exception), 'START_NOT_ADMITTED:WATCHDOG_LOST')
+         self.assertEqual(self.fake.posts(), [])                                # 보조 감시가 없으면 임대 0
+-        self.assertEqual(self.final()['reason'], 'WATCHDOG_LOST')              # 기존 감시 상실 정지는 그대로
++        self.assertNotIn(base.STOP, self.posts())                              # 부여 전 — 정지 0
++        self.assertTrue((self.out / 'hold.json').exists())
+         st = json.loads((self.out / 'lease-state.json').read_text())
+         self.assertEqual(st['last_code'], 'MONITOR_UNHEALTHY:watchdog_fresh')
+ 

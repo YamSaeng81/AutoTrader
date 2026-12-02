@@ -1,0 +1,101 @@
+
+Running 14 tests using 1 worker
+
+  x   1 e2e\session-lease.spec.ts:57:7 › 감시 임대 — 대상 DYNAMIC 회원 › 무임대(부여 기록 없음) — 실행 중이어도 신규 매수 차단, 시작/정지 버튼은 기존 그대로 (2.3s)
+  x   2 e2e\session-lease.spec.ts:73:7 › 감시 임대 — 대상 DYNAMIC 회원 › 유효 — 마지막 확인 시 유효, 보장 아님 문구, 남은 시간은 조회 시점 값(화면이 줄이지 않음) (5.6s)
+  ok  3 e2e\session-lease.spec.ts:87:7 › 감시 임대 — 대상 DYNAMIC 회원 › 만료 + 최근 갱신 실패 — 차단, 실패 횟수·코드 표시 (782ms)
+  ok  4 e2e\session-lease.spec.ts:95:7 › 감시 임대 — 대상 DYNAMIC 회원 › 관측 뒤 조회 시점 남은 시간이 지나면 유효로 계속 보이지 않음(현재 미확인) (6.1s)
+  ok  5 e2e\session-lease.spec.ts:103:7 › 감시 임대 — 대상 DYNAMIC 회원 › 첫 조회 뒤 갱신 실패 — 오래된 자료, 마지막 성공 값은 현재 값으로 표시하지 않음 (11.7s)
+  x   6 e2e\session-lease.spec.ts:115:7 › 감시 임대 — 설정·조회 실패 경계 › 부분/무효 설정 — 모든 REAL 신규 매수 차단(회원 판정 전) (435ms)
+  ok  7 e2e\session-lease.spec.ts:122:7 › 감시 임대 — 설정·조회 실패 경계 › 503 — 조회 실패, 허용·차단·비활성으로 바꾸지 않음 (2.1s)
+  ok  8 e2e\session-lease.spec.ts:131:7 › 감시 임대 — 설정·조회 실패 경계 › 구판 404 — 조회 실패(추정하지 않음) (2.0s)
+  ok  9 e2e\session-lease.spec.ts:139:7 › 감시 임대 — 설정·조회 실패 경계 › 형식 오류(valid 문자열) — 형식 불일치로 미확인 (1.9s)
+  ok 10 e2e\session-lease.spec.ts:147:7 › 감시 임대 — 설정·조회 실패 경계 › 비활성 설정(기본) — 기존 동작 표시 (729ms)
+  ok 11 e2e\session-lease.spec.ts:155:7 › 감시 임대 — 대상 아님 › PAPER — 실자금 보호 대상 아님(설정 무효여도) (834ms)
+  ok 12 e2e\session-lease.spec.ts:162:7 › 감시 임대 — 대상 아님 › LIVE 비회원(#203 형) — 유효 설정에서 대상 아님 (2.3s)
+  ok 13 e2e\session-lease.spec.ts:170:7 › 감시 임대 — 대상 아님 › LIVE 비회원도 설정 무효면 차단 (792ms)
+  ok 14 e2e\session-lease.spec.ts:176:7 › 감시 임대 — 대상 아님 › 모바일 390·밝은 테마 — 가로 넘침 없음 (744ms)
+
+
+  1) e2e\session-lease.spec.ts:57:7 › 감시 임대 — 대상 DYNAMIC 회원 › 무임대(부여 기록 없음) — 실행 중이어도 신규 매수 차단, 시작/정지 버튼은 기존 그대로 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('region', { name: '감시 임대 상태' }).getByText('부여 기록 없음')
+    Expected: visible
+    Error: strict mode violation: getByRole('region', { name: '감시 임대 상태' }).getByText('부여 기록 없음') resolved to 2 elements:
+        1) <div role="alert" class="rounded-r border border-l-4 border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 border-l-rose-500">…</div> aka getByText('감시 임대실행 중 · 임대 없음/만료 — 신규 매수 차단 — 현재 기동에서 부여 기록 없음 — 감시기가 연결되지 않았거나 최초 부여 전. 매도·')
+        2) <dd class="min-w-0 break-words text-slate-800 dark:text-slate-100">부여 기록 없음</dd> aka getByText('부여 기록 없음', { exact: true })
+
+    Call log:
+      - Expect "toBeVisible" with timeout 5000ms
+      - waiting for getByRole('region', { name: '감시 임대 상태' }).getByText('부여 기록 없음')
+
+
+      66 |     await expect(ctl.getByRole('button', { name: /시작|임대/ })).toHaveCount(0);       // 임대 부여·자동 시작 버튼 없음
+      67 |     await lease(page).getByText('임대 원천 값').click();
+    > 68 |     await expect(lease(page).getByText('부여 기록 없음')).toBeVisible();
+         |                                                     ^
+      69 |     await shot(page, 'lease-9350-blocked');
+      70 |     await s.verify('lease-9350');
+      71 |   });
+        at D:\Claude Code\projects\cat-ui-lease\crypto-trader-frontend\e2e\session-lease.spec.ts:68:53
+
+    Error Context: test-results\session-lease-감시-임대-—-대상-D-f8d4b-도-신규-매수-차단-시작-정지-버튼은-기존-그대로\error-context.md
+
+  2) e2e\session-lease.spec.ts:73:7 › 감시 임대 — 대상 DYNAMIC 회원 › 유효 — 마지막 확인 시 유효, 보장 아님 문구, 남은 시간은 조회 시점 값(화면이 줄이지 않음) 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('region', { name: '감시 임대 상태' }).getByText('80초', { exact: true })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" with timeout 5000ms
+      - waiting for getByRole('region', { name: '감시 임대 상태' }).getByText('80초', { exact: true })
+
+
+      77 |     await expect(lease(page).getByText(/매수 신호·누적 한도·기타 승인을 보장하지 않습니다/)).toBeVisible();
+      78 |     await lease(page).getByText('임대 원천 값').click();
+    > 79 |     await expect(lease(page).getByText('80초', { exact: true })).toBeVisible();
+         |                                                                 ^
+      80 |     await page.waitForTimeout(6_000);                                                  // 다음 화면 시계 틱(5초) 뒤에도
+      81 |     await expect(lease(page).getByText('80초', { exact: true })).toBeVisible();       // 카운트다운·연장 없음
+      82 |     await expect(lease(page).getByText('42회')).toBeVisible();
+        at D:\Claude Code\projects\cat-ui-lease\crypto-trader-frontend\e2e\session-lease.spec.ts:79:65
+
+    Error Context: test-results\session-lease-감시-임대-—-대상-D-0afe3--남은-시간은-조회-시점-값-화면이-줄이지-않음-\error-context.md
+
+  3) e2e\session-lease.spec.ts:115:7 › 감시 임대 — 설정·조회 실패 경계 › 부분/무효 설정 — 모든 REAL 신규 매수 차단(회원 판정 전) ──
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('region', { name: '감시 임대 상태' }).getByText(/review-pin 형식 오류/)
+    Expected: visible
+    Error: strict mode violation: getByRole('region', { name: '감시 임대 상태' }).getByText(/review-pin 형식 오류/) resolved to 2 elements:
+        1) <div role="alert" class="rounded-r border border-l-4 border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 border-l-rose-500">…</div> aka getByText('감시 임대실행 중 · 감시 임대 설정 무효 — 모든')
+        2) <dd class="min-w-0 break-words text-slate-800 dark:text-slate-100">설정 무효 · review-pin 형식 오류(소문자 16진 64자)</dd> aka getByText('설정 무효 · review-pin 형식 오류(소문자')
+
+    Call log:
+      - Expect "toBeVisible" with timeout 5000ms
+      - waiting for getByRole('region', { name: '감시 임대 상태' }).getByText(/review-pin 형식 오류/)
+
+
+      116 |     const s = await open(page, '/trading/dynamic/9353');
+      117 |     await expectState(page, 'config-invalid', /감시 임대 설정 무효 — 모든 REAL 신규 매수 차단/);
+    > 118 |     await expect(lease(page).getByText(/review-pin 형식 오류/)).toBeVisible();
+          |                                                             ^
+      119 |     await s.verify('lease-9353');
+      120 |   });
+      121 |
+        at D:\Claude Code\projects\cat-ui-lease\crypto-trader-frontend\e2e\session-lease.spec.ts:118:61
+
+    Error Context: test-results\session-lease-감시-임대-—-설정·조-7cfa3-—-모든-REAL-신규-매수-차단-회원-판정-전-\error-context.md
+
+  3 failed
+    e2e\session-lease.spec.ts:57:7 › 감시 임대 — 대상 DYNAMIC 회원 › 무임대(부여 기록 없음) — 실행 중이어도 신규 매수 차단, 시작/정지 버튼은 기존 그대로 
+    e2e\session-lease.spec.ts:73:7 › 감시 임대 — 대상 DYNAMIC 회원 › 유효 — 마지막 확인 시 유효, 보장 아님 문구, 남은 시간은 조회 시점 값(화면이 줄이지 않음) 
+    e2e\session-lease.spec.ts:115:7 › 감시 임대 — 설정·조회 실패 경계 › 부분/무효 설정 — 모든 REAL 신규 매수 차단(회원 판정 전) ───
+  11 passed (47.5s)

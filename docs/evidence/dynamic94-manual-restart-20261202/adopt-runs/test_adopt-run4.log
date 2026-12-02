@@ -1,0 +1,42 @@
+test_active_order (__main__.AdoptArmHold.test_active_order) ... ok
+test_baseline_not_quiescent_live203_in_progress (__main__.AdoptArmHold.test_baseline_not_quiescent_live203_in_progress) ... ok
+test_ledger_mismatch (__main__.AdoptArmHold.test_ledger_mismatch) ... ok
+test_open_position_appears (__main__.AdoptArmHold.test_open_position_appears) ... ok
+test_open_position_appears_between_first_read_and_baseline (__main__.AdoptArmHold.test_open_position_appears_between_first_read_and_baseline) ... ok
+test_unknown_order_state (__main__.AdoptArmHold.test_unknown_order_state) ... ok
+test_user_restart_between_first_read_and_baseline (__main__.AdoptArmHold.test_user_restart_between_first_read_and_baseline) ... ok
+test_user_restart_between_runner_check_and_arm (__main__.AdoptArmHold.test_user_restart_between_runner_check_and_arm) ... ok
+test_watchdog_not_ready (__main__.AdoptArmHold.test_watchdog_not_ready) ... ok
+test_existing_lock_not_taken_or_removed (__main__.AdoptBootAndOthers.test_existing_lock_not_taken_or_removed) ... ok
+test_holding_or_unresolved_in_db (__main__.AdoptBootAndOthers.test_holding_or_unresolved_in_db) ... ok
+test_kernel_boot_differs (__main__.AdoptBootAndOthers.test_kernel_boot_differs) ... ok
+test_other_control_monitor_alive (__main__.AdoptBootAndOthers.test_other_control_monitor_alive) ... ok
+test_previous_block_present (__main__.AdoptBootAndOthers.test_previous_block_present) ... ok
+test_product_boot_differs (__main__.AdoptBootAndOthers.test_product_boot_differs) ... ok
+test_valid_lease_already_held (__main__.AdoptBootAndOthers.test_valid_lease_already_held) ... ok
+test_same_batch_cannot_run_twice (__main__.AdoptDuplicate.test_same_batch_cannot_run_twice) ... ok
+test_second_adoption_of_same_start_refused_even_if_lock_removed (__main__.AdoptDuplicate.test_second_adoption_of_same_start_refused_even_if_lock_removed) ... ok
+test_confirmed_foreign_activity_still_stops (__main__.AdoptKeptPolicies.test_confirmed_foreign_activity_still_stops) ... ok
+test_lease_renew_failure_alone_never_stops (__main__.AdoptKeptPolicies.test_lease_renew_failure_alone_never_stops) ... ok
+test_operator_cancel_still_stops_once (__main__.AdoptKeptPolicies.test_operator_cancel_still_stops_once) ... ok
+test_watchdog_lost_after_admission_still_stops (__main__.AdoptKeptPolicies.test_watchdog_lost_after_admission_still_stops) ... ok
+test_lease_refused_admission_deadline_held (__main__.AdoptLeaseAndChange.test_lease_refused_admission_deadline_held) ... ok
+test_product_boot_changes_after_runner_check_held (__main__.AdoptLeaseAndChange.test_product_boot_changes_after_runner_check_held) ... ok
+test_user_restart_after_admission_held_not_stopped (__main__.AdoptLeaseAndChange.test_user_restart_after_admission_held_not_stopped) ... ok
+test_user_restart_before_grant_held (__main__.AdoptLeaseAndChange.test_user_restart_before_grant_held) ... ok
+test_adopt_admitted_no_control_post_first_grant_then_periodic_renew (__main__.AdoptNormal.test_adopt_admitted_no_control_post_first_grant_then_periodic_renew) ... ok
+test_live203_normal_activity_after_admission_not_foreign (__main__.AdoptNormal.test_live203_normal_activity_after_admission_not_foreign) ... ok
+test_evidence_hash_mismatch (__main__.AdoptRegistration.test_evidence_hash_mismatch) ... ok
+test_new_order_since_registration (__main__.AdoptRegistration.test_new_order_since_registration) ... ok
+test_not_running (__main__.AdoptRegistration.test_not_running) ... ok
+test_registration_changed_after_pin (__main__.AdoptRegistration.test_registration_changed_after_pin) ... ok
+test_registration_missing (__main__.AdoptRegistration.test_registration_missing) ... ok
+test_registration_pins_must_equal_run_config (__main__.AdoptRegistration.test_registration_pins_must_equal_run_config) ... ok
+test_registration_placeholder_or_not_user_started (__main__.AdoptRegistration.test_registration_placeholder_or_not_user_started) ... ok
+test_registration_started_at_and_epoch_disagree (__main__.AdoptRegistration.test_registration_started_at_and_epoch_disagree) ... ok
+test_user_restarted_again_started_epoch_differs (__main__.AdoptRegistration.test_user_restarted_again_started_epoch_differs) ... ok
+
+----------------------------------------------------------------------
+Ran 37 tests in 6.661s
+
+OK

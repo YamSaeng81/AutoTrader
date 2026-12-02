@@ -1,5 +1,13 @@
 # 최근 작업 이력
 
+**12-02 14:16 총괄 검토:** 제출65체크섬일치/추가반례4와UI모순3확인으로adopt/UI운영수용보류,F1~F3최소보완지정.404세건Catchup/task-1 ERROR→SignalQuality WARN→완료를고정구간읽기1회로확인/DB0.14:10양세션RUNNING·신규주문/보유0·무임대차단/기동한도불변. [검토](evidence/review-adopt-ui-20261202/REVIEW.md)
+
+**12-02 Claude 마켓404 출처 정적 추적(운영0, 제품변경0):** 48f44109 기준 기동 24~27초 뒤 BLAST/BONK/STORJ 각1 ERROR는 SignalQualityService 기동 Catchup의 과거 strategy_log 미평가 행 평가(fetchClosePrice→getCandles, 404 마켓 프로세스당1회)와 일치. 거래·감시·감시목록 경로 아님. 확정 읽기1회와 보완 A/B/C 제안, 상장 상태 추정0. [조사](evidence/market404-source-20261202/README.md)
+
+**12-02 Claude 화면 임대 상태 후보 제출(운영0, 미push):** `d73ea7e1`(48f44109 위 프런트9파일) LIVE/DYNAMIC 상세에 GET 임대 상태 줄—무임대 차단·마지막 확인 유효·조회실패/오래된 자료 미확인·설정무효 전체차단·비회원·PAPER 구분, 남은시간 연장0·POST0. 임대 e2e15/15·직접67/67·tsc0. 모의이력1280 표넘침은 기점도 간헐 재현(무관). [제출](evidence/dynamic94-manual-restart-20261202/UI_LEASE_RESULT.md)
+
+**12-02 Claude 수동RUNNING 인수 adopt-r1 제출(운영0, 검토 대기):** 기존start/takeover로 현재94 인수 불가를 반례5/5(기점·새사본 동일)로 고정. 새 adopt 모드는 사전등록 해시·실제 시작/핀/boot/주문ID 대조, 무보유·무미결만, 제어POST0, 실패 시 무임대 보류. 실제 main→감시기→보조감시→keeper 대역40/40·기존82건 통과·변이14/14 검출. 새 핀`2ecca985…`→설정 핀 변경·backend 재기동·새 boot 인수 필요. [제출](evidence/dynamic94-manual-restart-20261202/ADOPT_RESULT.md)
+
 **12-02 12:46 사용자94시작 후 확인:**94 RUNNING/시작12:42:47·신규주문/보유0,임대valid=false·감시run-once/pid없어새매수차단.203/한도/핀불변·읽기관측유지. 기존start/takeover는현재조건에부적합,수동시작세션 인수와UI임대상태를새Claude지시로작성. 운영제어0. [근거](evidence/dynamic94-manual-restart-20261202/README.md)
 
 **12-02 11:24 실제 반영 확인:** 검증된48f44109/BE f4ab5abf·FE43a1daa1 11:12기동·재시작0,임대94만/무임대·한도/cron/V96 유지. 인증GET6통과(기존BLAST/BONK/STORJ404각1경고 유지). 새 읽기관측3799800→내일08시,203 RUNNING0/94 STOPPED0·실매매제어0. 서버근거42/42 원문·로컬소스 대조. [결과](evidence/review-runner-lease-20261202/RESULT.md)

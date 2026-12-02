@@ -1,0 +1,5 @@
+run-config template rejected: CONFIG_PLACEHOLDER_UNFILLED
+run-config keys == ADOPT_RUN_KEYS: True
+registration keys == REG_KEYS: True
+registration template rejected: REGISTRATION_PLACEHOLDER_UNFILLED
+kst_epoch(12:42:47.594155+09:00) = 1796182967.594155

@@ -1,0 +1,332 @@
+{
+  "files": [
+    {
+      "manifest": "SHA256SUMS-adopt-r1",
+      "path": "ADOPT_RESULT.md",
+      "matches": true
+    },
+    {
+      "manifest": "SHA256SUMS-adopt-r1",
+      "path": "adopt-r1/cont_monitor.py",
+      "matches": true
+    },
+    {
+      "manifest": "SHA256SUMS-adopt-r1",
+      "path": "adopt-r1/cont_runner.py",
+      "matches": true
+    },
+    {
+      "manifest": "SHA256SUMS-adopt-r1",
+      "path": "adopt-r1/dyn_gate_check.py",
+      "matches": true
+    },
+    {
+      "manifest": "SHA256SUMS-adopt-r1",
+      "path": "adopt-r1/gate-dynamic.sql",
+      "matches": true
+    },
+    {
+      "manifest": "SHA256SUMS-adopt-r1",
+      "path": "adopt-r1/lease_api.py",
+      "matches": true
+    },
+    {
+      "manifest": "SHA256SUMS-adopt-r1",
+      "path": "adopt-r1/lease_keeper.py",
+      "matches": true
+    },
+    {
+      "manifest": "SHA256SUMS-adopt-r1",
+      "path": "adopt-r1/pair_ledger.py",
+      "matches": true
+    },
+    {
+      "manifest": "SHA256SUMS-adopt-r1",
+      "path": "adopt-r1/pair_monitor.py",
+      "matches": true
+    },
+    {
+      "manifest": "SHA256SUMS-adopt-r1",
+      "path": "adopt-r1/policy-manifest.json",
+      "matches": true
+    },
+    {
+      "manifest": "SHA256SUMS-adopt-r1",
+      "path": "adopt-r1/safe_api.py",
+      "matches": true
+    },
+    {
+      "manifest": "SHA256SUMS-adopt-r1",
+      "path": "adopt-r1/templates/adopt-registration.TEMPLATE.json",
+      "matches": true
+    },
+    {
+      "manifest": "SHA256SUMS-adopt-r1",
+      "path": "adopt-r1/templates/run-config.adopt.TEMPLATE.json",
+      "matches": true
+    },
+    {
+      "manifest": "SHA256SUMS-adopt-r1",
+      "path": "adopt-r1/test_admission.py",
+      "matches": true
+    },
+    {
+      "manifest": "SHA256SUMS-adopt-r1",
+      "path": "adopt-r1/test_adopt.py",
+      "matches": true
+    },
+    {
+      "manifest": "SHA256SUMS-adopt-r1",
+      "path": "adopt-r1/test_cont.py",
+      "matches": true
+    },
+    {
+      "manifest": "SHA256SUMS-adopt-r1",
+      "path": "adopt-r1/test_existing_refuse.py",
+      "matches": true
+    },
+    {
+      "manifest": "SHA256SUMS-adopt-r1",
+      "path": "adopt-r1/test_lease_keeper.py",
+      "matches": true
+    },
+    {
+      "manifest": "SHA256SUMS-adopt-r1",
+      "path": "adopt-r1/test_r1_quiescent.py",
+      "matches": true
+    },
+    {
+      "manifest": "SHA256SUMS-adopt-r1",
+      "path": "adopt-r1/test_start_pregrant.py",
+      "matches": true
+    },
+    {
+      "manifest": "SHA256SUMS-adopt-r1",
+      "path": "adopt-runs/base-r2-test_existing_refuse.log",
+      "matches": true
+    },
+    {
+      "manifest": "SHA256SUMS-adopt-r1",
+      "path": "adopt-runs/cont_monitor.diff",
+      "matches": true
+    },
+    {
+      "manifest": "SHA256SUMS-adopt-r1",
+      "path": "adopt-runs/cont_runner.diff",
+      "matches": true
+    },
+    {
+      "manifest": "SHA256SUMS-adopt-r1",
+      "path": "adopt-runs/final-test_admission.log",
+      "matches": true
+    },
+    {
+      "manifest": "SHA256SUMS-adopt-r1",
+      "path": "adopt-runs/final-test_adopt.log",
+      "matches": true
+    },
+    {
+      "manifest": "SHA256SUMS-adopt-r1",
+      "path": "adopt-runs/final-test_cont.log",
+      "matches": true
+    },
+    {
+      "manifest": "SHA256SUMS-adopt-r1",
+      "path": "adopt-runs/final-test_existing_refuse.log",
+      "matches": true
+    },
+    {
+      "manifest": "SHA256SUMS-adopt-r1",
+      "path": "adopt-runs/final-test_lease_keeper.log",
+      "matches": true
+    },
+    {
+      "manifest": "SHA256SUMS-adopt-r1",
+      "path": "adopt-runs/final-test_r1_quiescent.log",
+      "matches": true
+    },
+    {
+      "manifest": "SHA256SUMS-adopt-r1",
+      "path": "adopt-runs/final-test_start_pregrant.log",
+      "matches": true
+    },
+    {
+      "manifest": "SHA256SUMS-adopt-r1",
+      "path": "adopt-runs/mutation-check.txt",
+      "matches": true
+    },
+    {
+      "manifest": "SHA256SUMS-adopt-r1",
+      "path": "adopt-runs/template-rejection-check.txt",
+      "matches": true
+    },
+    {
+      "manifest": "SHA256SUMS-adopt-r1",
+      "path": "adopt-runs/test_adopt-run1-FAILED.log",
+      "matches": true
+    },
+    {
+      "manifest": "SHA256SUMS-adopt-r1",
+      "path": "adopt-runs/test_adopt-run2.log",
+      "matches": true
+    },
+    {
+      "manifest": "SHA256SUMS-adopt-r1",
+      "path": "adopt-runs/test_adopt-run3.log",
+      "matches": true
+    },
+    {
+      "manifest": "SHA256SUMS-adopt-r1",
+      "path": "adopt-runs/test_adopt-run4.log",
+      "matches": true
+    },
+    {
+      "manifest": "SHA256SUMS-adopt-r1",
+      "path": "adopt-runs/test_adopt-run5.log",
+      "matches": true
+    },
+    {
+      "manifest": "SHA256SUMS-adopt-r1",
+      "path": "adopt-runs/test_cont.diff",
+      "matches": true
+    },
+    {
+      "manifest": "SHA256SUMS-adopt-r1",
+      "path": "adopt-runs/test_lease_keeper.diff",
+      "matches": true
+    },
+    {
+      "manifest": "SHA256SUMS-adopt-r1",
+      "path": "base-r2-results/monitor-r2-SHA256SUMS",
+      "matches": true
+    },
+    {
+      "manifest": "SHA256SUMS-adopt-r1",
+      "path": "base-r2-results/test_admission.log",
+      "matches": true
+    },
+    {
+      "manifest": "SHA256SUMS-adopt-r1",
+      "path": "base-r2-results/test_cont.log",
+      "matches": true
+    },
+    {
+      "manifest": "SHA256SUMS-adopt-r1",
+      "path": "base-r2-results/test_lease_keeper.log",
+      "matches": true
+    },
+    {
+      "manifest": "SHA256SUMS-ui-lease",
+      "path": "UI_LEASE_RESULT.md",
+      "matches": true
+    },
+    {
+      "manifest": "SHA256SUMS-ui-lease",
+      "path": "ui-lease/runs/base-48f44109-paperhistory-1280-rep3.log",
+      "matches": true
+    },
+    {
+      "manifest": "SHA256SUMS-ui-lease",
+      "path": "ui-lease/runs/base-48f44109-paperhistory-1280.log",
+      "matches": true
+    },
+    {
+      "manifest": "SHA256SUMS-ui-lease",
+      "path": "ui-lease/runs/cand-paperhistory-1280-isolated.log",
+      "matches": true
+    },
+    {
+      "manifest": "SHA256SUMS-ui-lease",
+      "path": "ui-lease/runs/cand-paperhistory-1280-rep3.log",
+      "matches": true
+    },
+    {
+      "manifest": "SHA256SUMS-ui-lease",
+      "path": "ui-lease/runs/lint.log",
+      "matches": true
+    },
+    {
+      "manifest": "SHA256SUMS-ui-lease",
+      "path": "ui-lease/runs/run1-webserver-FAILED.log",
+      "matches": true
+    },
+    {
+      "manifest": "SHA256SUMS-ui-lease",
+      "path": "ui-lease/runs/run2-3selector-FAILED.log",
+      "matches": true
+    },
+    {
+      "manifest": "SHA256SUMS-ui-lease",
+      "path": "ui-lease/runs/run3.log",
+      "matches": true
+    },
+    {
+      "manifest": "SHA256SUMS-ui-lease",
+      "path": "ui-lease/runs/run4-session-config-all.log",
+      "matches": true
+    },
+    {
+      "manifest": "SHA256SUMS-ui-lease",
+      "path": "ui-lease/runs/run5-direct-specs.log",
+      "matches": true
+    },
+    {
+      "manifest": "SHA256SUMS-ui-lease",
+      "path": "ui-lease/runs/run6-direct-specs.log",
+      "matches": true
+    },
+    {
+      "manifest": "SHA256SUMS-ui-lease",
+      "path": "ui-lease/runs/run7-lease-final.log",
+      "matches": true
+    },
+    {
+      "manifest": "SHA256SUMS-ui-lease",
+      "path": "ui-lease/runs/tsc.log",
+      "matches": true
+    },
+    {
+      "manifest": "SHA256SUMS-ui-lease",
+      "path": "ui-lease/screens/lease-9350-blocked.png",
+      "matches": true
+    },
+    {
+      "manifest": "SHA256SUMS-ui-lease",
+      "path": "ui-lease/screens/lease-9350-mobile-light.png",
+      "matches": true
+    },
+    {
+      "manifest": "SHA256SUMS-ui-lease",
+      "path": "ui-lease/screens/lease-9351-valid.png",
+      "matches": true
+    },
+    {
+      "manifest": "SHA256SUMS-ui-lease",
+      "path": "ui-lease/screens/lease-9354-503.png",
+      "matches": true
+    },
+    {
+      "manifest": "SHA256SUMS-ui-lease",
+      "path": "ui-lease/screens/lease-live-9230-nonmember.png",
+      "matches": true
+    },
+    {
+      "manifest": "SHA256SUMS-ui-lease",
+      "path": "ui-lease/screens/requests.jsonl",
+      "matches": true
+    },
+    {
+      "manifest": "SHA256SUMS-ui-lease",
+      "path": "ui-lease/ui-lease-48f44109..d73ea7e1.patch",
+      "matches": true
+    },
+    {
+      "manifest": "SHA256SUMS",
+      "path": "README.md",
+      "matches": true
+    }
+  ],
+  "mismatches": [],
+  "ui_working_source_matches_candidate": true,
+  "candidate_parent": "48f441098fbb09ac4a0998113b5ff6cb4a9ce3cf"
+}

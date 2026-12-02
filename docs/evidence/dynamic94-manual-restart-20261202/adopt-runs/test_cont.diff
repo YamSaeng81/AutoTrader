@@ -1,0 +1,12 @@
+--- ../review-runner-lease-20261202/monitor-r2/test_cont.py	2026-12-02 10:56:48.229582000 +0900
++++ adopt-r1/test_cont.py	2026-12-02 13:17:02.243511200 +0900
+@@ -438,6 +438,9 @@
+         cfg, cv = self.arm()
+         self.w.api('POST', base.START)
+         base.beat(self.out)
++        # adopt-r1 시험기 정정: monitor-r2 부터 보조 감시는 최초 임대 부여 표지가 있을 때만 정지한다(부여 전은 보류).
++        # 이 시험은 '부여 뒤 감시기 정지 → 보조 감시 정지 1회'를 보므로 부여 표지를 둔다.
++        base.record(self.out / lease_keeper.GRANTED_FILE, {'at': self.clock.wall()})
+         self.clock.sleep(base.WATCHDOG_STALE_SECONDS + 5)       # 감시기 heartbeat 멈춤
+         self.assertEqual(cm.watchdog(str(self.cfg_path), max_loops=3), 'FIRED')
+         self.assertEqual(self.posts(), [base.START, base.STOP])

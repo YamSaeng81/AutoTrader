@@ -1,0 +1,55 @@
+
+Running 6 tests using 1 worker
+
+  ok 1 e2e\session-paperhistory.spec.ts:90:7 › 1280px light — 표: 상태·날짜·제어가 잘리지 않고 가로 스크롤 없음 (1.4s)
+  ok 2 e2e\session-paperhistory.spec.ts:90:7 › 1280px dark — 표: 상태·날짜·제어가 잘리지 않고 가로 스크롤 없음 (1.3s)
+  ok 3 e2e\session-paperhistory.spec.ts:90:7 › 1280px light — 표: 상태·날짜·제어가 잘리지 않고 가로 스크롤 없음 (1.4s)
+  x  4 e2e\session-paperhistory.spec.ts:90:7 › 1280px dark — 표: 상태·날짜·제어가 잘리지 않고 가로 스크롤 없음 (495ms)
+  ok 5 e2e\session-paperhistory.spec.ts:90:7 › 1280px light — 표: 상태·날짜·제어가 잘리지 않고 가로 스크롤 없음 (1.4s)
+  x  6 e2e\session-paperhistory.spec.ts:90:7 › 1280px dark — 표: 상태·날짜·제어가 잘리지 않고 가로 스크롤 없음 (494ms)
+
+
+  1) e2e\session-paperhistory.spec.ts:90:7 › 1280px dark — 표: 상태·날짜·제어가 잘리지 않고 가로 스크롤 없음 ───────────
+
+    Error: 표 가로 넘침 869>861
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 861
+    Received:    869
+
+       98 |     const sc = t.locator('div.overflow-x-auto');
+       99 |     const [sw, cw] = await sc.evaluate(e => [e.scrollWidth, e.clientWidth]);
+    > 100 |     expect(sw, `표 가로 넘침 ${sw}>${cw}`).toBeLessThanOrEqual(cw);
+          |                                       ^
+      101 |     // 날짜·시각은 한 줄씩(줄 안에서 줄바꿈 없음)
+      102 |     const dateLine = row(588).locator('td').nth(5).locator('> div').first();
+      103 |     expect(await dateLine.evaluate(e => e.getBoundingClientRect().height)).toBeLessThan(24);
+        at D:\Claude Code\projects\cat-ui-lease\crypto-trader-frontend\e2e\session-paperhistory.spec.ts:100:39
+
+    Error Context: test-results\session-paperhistory-1280p-2b140--상태·날짜·제어가-잘리지-않고-가로-스크롤-없음-repeat1\error-context.md
+
+  2) e2e\session-paperhistory.spec.ts:90:7 › 1280px dark — 표: 상태·날짜·제어가 잘리지 않고 가로 스크롤 없음 ───────────
+
+    Error: 표 가로 넘침 869>861
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 861
+    Received:    869
+
+       98 |     const sc = t.locator('div.overflow-x-auto');
+       99 |     const [sw, cw] = await sc.evaluate(e => [e.scrollWidth, e.clientWidth]);
+    > 100 |     expect(sw, `표 가로 넘침 ${sw}>${cw}`).toBeLessThanOrEqual(cw);
+          |                                       ^
+      101 |     // 날짜·시각은 한 줄씩(줄 안에서 줄바꿈 없음)
+      102 |     const dateLine = row(588).locator('td').nth(5).locator('> div').first();
+      103 |     expect(await dateLine.evaluate(e => e.getBoundingClientRect().height)).toBeLessThan(24);
+        at D:\Claude Code\projects\cat-ui-lease\crypto-trader-frontend\e2e\session-paperhistory.spec.ts:100:39
+
+    Error Context: test-results\session-paperhistory-1280p-2b140--상태·날짜·제어가-잘리지-않고-가로-스크롤-없음-repeat2\error-context.md
+
+  2 failed
+    e2e\session-paperhistory.spec.ts:90:7 › 1280px dark — 표: 상태·날짜·제어가 잘리지 않고 가로 스크롤 없음 ────────────
+    e2e\session-paperhistory.spec.ts:90:7 › 1280px dark — 표: 상태·날짜·제어가 잘리지 않고 가로 스크롤 없음 ────────────
+  4 passed (11.2s)

@@ -1,0 +1,152 @@
+--- ../review-runner-lease-20261202/monitor-r2/cont_monitor.py	2026-12-02 10:57:19.175154800 +0900
++++ adopt-r1/cont_monitor.py	2026-12-02 13:14:57.081358200 +0900
+@@ -31,6 +31,15 @@
+ - 유지: 정상 운용 중 확정된 외부 활동·한도·시계·감시 상실 등의 기존 정지, 명시 중단 정지, 임대 갱신 실패 자체의 정지 0.
+ - 배포 뒤에야 아는 값(이미지 ID·기동 시각)은 소스 상수가 아니라 실행 설정(배포 인수 기록에서 옮김)으로 받는다.
+ 
++12-02 adopt-r1 (dynamic94-manual-restart-20261202) — 사용자가 직접 시작한 RUNNING #94 의 명시 인수(adopt)
++- start(STOPPED 전용)·takeover(죽은 연속 감시의 이력 필요)의 조건은 바꾸지 않는다. adopt 는 별도 모드다.
++- adopt 는 시작/정지/비상정지 POST 0 으로 armed 한다. 조건: #94 RUNNING·started_epoch 가 사전 등록값과 정확히 같음,
++  OPEN/CLOSING 보유0·활성/UNKNOWN/상태불명 주문0·회계 대기0·매도 미반영0·정리 대기0(첫 버전은 무보유만), 외부 REAL 실행0,
++  #203 REAL, 한도 첫 주문 여유, 대조 기준점 조용함(ADOPT_QUIESCE_SECONDS 안). 하나라도 아니면 무임대 보류(정지0·부여0).
++- 최초 임대 부여 전의 모든 정지 사유·예외·ADOPT_ADMISSION_SECONDS 초과는 takeover 와 같은 무임대 보류다.
++- 인수한 세션의 started_epoch 가 바뀌면(사용자 재시작 등) ADOPTED_START_CHANGED — 부여 전후 모두 정지 없이 보류한다.
++- 부여 뒤의 기존 정지 정책(확정 외부 활동·감시 상실·명시 중단 등)은 takeover 와 같다.
++
+ 사용: python3 -I cont_monitor.py <config.json>             # 감시기
+       python3 -I cont_monitor.py --watchdog <config.json>  # 보조 감시(감시기 heartbeat 정지 → #94 정지 1회·차단)
+ """
+@@ -62,12 +71,17 @@
+ SETTLEMENT_GRACE_SECONDS = 900
+ WATCHDOG_START_GRACE = 60
+ STEP_CLOCK_TOLERANCE = 2
+-NEW_VIOLATIONS = {'WATCHDOG_LOST', 'PIN_CHANGED', 'SETTLEMENT_UNRESOLVED', 'RECONCILE_MISMATCH', 'TAKEOVER_REFUSED'}
++NEW_VIOLATIONS = {'WATCHDOG_LOST', 'PIN_CHANGED', 'SETTLEMENT_UNRESOLVED', 'RECONCILE_MISMATCH', 'TAKEOVER_REFUSED',
++                  'ADOPTED_START_CHANGED'}
+ base.VIOLATIONS |= NEW_VIOLATIONS    # finish() 의 reason_not_violation 판정에 반영(새 사유는 COMPLETE 가 아니다)
+ base.PRODUCT = PRODUCT               # final.json 기록용(옛 44ab 값 대신). 이미지는 load_config 에서 설정값으로 바꾼다
+ INF = float('inf')
+ TAKEOVER_ADMISSION_SECONDS = 300     # 인수 armed 뒤 이 안에 최초 임대 부여가 없으면 보류
+ KEEP_STOP_REASONS = {'OPERATOR_CANCEL'}   # 명시 중단 — 인수 승인 전·핀 불일치여도 기존대로 정지(보유 청산)
++MODES = ('start', 'takeover', 'adopt')
++ADOPT_ADMISSION_SECONDS = 300        # adopt armed 뒤 이 안에 최초 임대 부여가 없으면 보류
++ADOPT_QUIESCE_SECONDS = 120          # adopt 기준점 조용함 대기(#203 정상 체결 등). 넘으면 보류 — 대조 없이 부여하지 않는다
++HOLD_ALWAYS_REASONS = {'PIN_CHANGED', 'ADOPTED_START_CHANGED'}   # 부여 전후 모두 정지 없이 보류
+ 
+ 
+ # ── 핀 ───────────────────────────────────────────────────────────────
+@@ -120,7 +134,7 @@
+ def load_config(path):
+     cfg = json.loads(pathlib.Path(path).read_text())
+     # 'lease' 는 필수(12-02 r2) — 이번 운용 패키지는 임대 없이 돌지 않는다.
+-    if set(cfg) != CONFIG_KEYS or cfg['kind'] != 'DYNAMIC' or cfg['sid'] != SID or cfg['mode'] not in ('start', 'takeover'):
++    if set(cfg) != CONFIG_KEYS or cfg['kind'] != 'DYNAMIC' or cfg['sid'] != SID or cfg['mode'] not in MODES:
+         raise RuntimeError('CONFIG_REJECTED')
+     grace = cfg['no_decision_grace_seconds']
+     if type(grace) is not int or not 120 <= grace <= 7200:
+@@ -133,6 +147,8 @@
+         raise RuntimeError('BASELINE_REJECTED')
+     if cfg['mode'] == 'start' and be is None:
+         raise RuntimeError('BASELINE_REQUIRED_FOR_START')
++    if cfg['mode'] == 'adopt' and be is None:
++        raise RuntimeError('REGISTERED_START_REQUIRED_FOR_ADOPT')   # adopt: 사전 등록한 사용자 시작 epoch
+     validate_deploy(cfg)
+     if not isinstance(cfg['output'], str) or not isinstance(cfg['block_dir'], str) or type(cfg['allow_emergency_escalation']) is not bool:
+         raise RuntimeError('CONFIG_REJECTED')
+@@ -190,7 +206,7 @@
+ 
+ 
+ def conclude(out, cfg, ctx, reason, keeper):
+-    h = 'PIN_CHANGED' if reason == 'PIN_CHANGED' else hold_reason_before_stop(cfg, ctx, keeper, reason)
++    h = reason if reason in HOLD_ALWAYS_REASONS else hold_reason_before_stop(cfg, ctx, keeper, reason)
+     if h:
+         hold(cfg, out, h)
+         raise Hold(h)
+@@ -282,6 +298,19 @@
+             raise RuntimeError('BASELINE_STARTED_CHANGED')
+         if not isinstance(running, list) or any(not (x.get('kind') == 'LIVE' and x.get('id') == LIVE) for x in running):
+             raise RuntimeError('FOREIGN_REAL_RUNNING_BEFORE_START')
++    elif cfg['mode'] == 'adopt':
++        # 사용자가 직접 시작한 RUNNING #94 — 첫 버전은 무보유·무미결만. 시작 시각은 사전 등록값과 정확히 같아야 한다.
++        if t.get('status') != 'RUNNING' or t.get('started_epoch') is None:
++            raise RuntimeError('ADOPT_TARGET_NOT_RUNNING')
++        if float(t['started_epoch']) != float(cfg['baseline_started_epoch']):
++            raise RuntimeError('ADOPT_STARTED_NOT_REGISTERED')
++        if unsettled94(t):
++            raise RuntimeError('ADOPT_UNRESOLVED_INTENT')
++        if t.get('open_positions') or any((p.get('status') or 'UNKNOWN') != 'CLOSED' for p in t.get('positions') or []):
++            raise RuntimeError('ADOPT_NOT_FLAT')
++        allowed = {('DYNAMIC', SID), ('LIVE', LIVE)}
++        if not isinstance(running, list) or any((x.get('kind'), x.get('id')) not in allowed for x in running):
++            raise RuntimeError('FOREIGN_REAL_RUNNING_BEFORE_ADOPT')
+     else:
+         if t.get('status') != 'RUNNING' or t.get('started_epoch') is None:
+             raise RuntimeError('TAKEOVER_TARGET_NOT_RUNNING')
+@@ -296,19 +325,28 @@
+         raise RuntimeError('CAP_NOT_READY_' + problem)
+     nxt = pl.next_bound(usage['fee_rate'])
+     live_buys = [o for o in live['orders'] if o.get('side') == 'BUY']
+-    if cfg['mode'] == 'start' and usage['remaining'] < nxt + (reserve if not live_buys else D(0)):
++    if cfg['mode'] in ('start', 'adopt') and usage['remaining'] < nxt + (reserve if not live_buys else D(0)):
+         raise RuntimeError('CAP_REMAINING_BELOW_FIRST_ORDER')
+     try:
+         existing, _ = pl.session_bound(t.get('orders') or [], usage['fee_rate'])
+     except ValueError:
+         raise RuntimeError('ROW_UNJUDGEABLE_BEFORE_ARM')
+-    end = base.MONO() + (TAKEOVER_SETTLE_SECONDS if cfg['mode'] == 'takeover' else 0)
++    wait = {'takeover': TAKEOVER_SETTLE_SECONDS, 'adopt': ADOPT_QUIESCE_SECONDS}.get(cfg['mode'], 0)
++    end = base.MONO() + wait
+     bp = base.capture_point(since)
+     while not bp['quiescent'] and base.MONO() < end:
+         base.SLEEP(10)
+         bp = base.capture_point(since)
+     if not bp['quiescent']:
+         raise RuntimeError('BASELINE_NOT_QUIESCENT')
++    if cfg['mode'] == 'adopt':
++        # 기준점 시점에도 같은 세션·무보유·무미결인지 다시 본다(arm 첫 읽기와 기준점 사이의 변화).
++        bt = (bp.get('snapshot') or {}).get('target') or {}
++        if bt.get('status') != 'RUNNING' or bt.get('started_epoch') is None \
++                or float(bt['started_epoch']) != float(cfg['baseline_started_epoch']):
++            raise RuntimeError('ADOPT_STARTED_CHANGED_AT_BASELINE')
++        if unsettled94(bt) or bt.get('open_positions'):
++            raise RuntimeError('ADOPT_NOT_FLAT_AT_BASELINE')
+     bp = net_of_dyn94(bp)
+     if bp is None:
+         raise RuntimeError('BASELINE_DYN94_POSITION_UNKNOWN')
+@@ -321,6 +359,7 @@
+     # session_budget = 이 구간 전 #94 수명 상한 + 이 구간 허용분. r2 decide 는 수명 행으로 세므로 그 정의에 맞춘다.
+     ctx = {'mode': cfg['mode'], 'armed_wall': now, 'since_iso': since,
+            'armed_epoch': now if cfg['mode'] == 'start' else float(t['started_epoch']),
++           'adopted_started_epoch': float(t['started_epoch']) if cfg['mode'] == 'adopt' else None,
+            'deadline_epoch': INF, 'not_after_epoch': INF,
+            'baseline_started_epoch': cfg['baseline_started_epoch'] if cfg['mode'] == 'start' else None,
+            'no_decision_grace_seconds': cfg['no_decision_grace_seconds'],
+@@ -531,6 +570,9 @@
+             reason = 'WATCHDOG_LOST'
+         elif pin_bad:
+             reason = 'PIN_CHANGED'
++        elif ctx.get('adopted_started_epoch') is not None and (
++                t.get('started_epoch') is None or float(t['started_epoch']) != ctx['adopted_started_epoch']):
++            reason = 'ADOPTED_START_CHANGED'        # 인수한 사용자 시작과 다른 세션 실행 — 정지 없이 보류
+         elif unsettled_since is not None and now_m - unsettled_since > SETTLEMENT_GRACE_SECONDS:
+             reason = 'SETTLEMENT_UNRESOLVED'
+         elif (ctx['mode'] == 'start' and t.get('status') == 'RUNNING' and not t.get('decision_count')
+@@ -558,6 +600,9 @@
+             if ctx['mode'] == 'takeover' and not keeper.granted_once and base.MONO() - armed_m > TAKEOVER_ADMISSION_SECONDS:
+                 hold(cfg, out, 'TAKEOVER_LEASE_NOT_GRANTED')
+                 raise Hold('TAKEOVER_LEASE_NOT_GRANTED')
++            if ctx['mode'] == 'adopt' and not keeper.granted_once and base.MONO() - armed_m > ADOPT_ADMISSION_SECONDS:
++                hold(cfg, out, 'ADOPT_LEASE_NOT_GRANTED')
++                raise Hold('ADOPT_LEASE_NOT_GRANTED')
+         base.SLEEP(base.POLL_SECONDS)
+         if base.MONO() - last_db > base.STALE_SECONDS + base.POLL_SECONDS:
+             return conclude(out, cfg, ctx, 'OBSERVATION_STALE', keeper)
+@@ -575,6 +620,8 @@
+     except Exception as exc:
+         if cfg['mode'] == 'takeover':
+             takeover_refused(cfg, out, exc)          # 인수 실패 — 무임대 보류, 정지 0
++        elif cfg['mode'] == 'adopt':
++            hold(cfg, out, 'ADOPT_REFUSED:' + base.safe_reason(exc), status='ADOPT_REFUSED_HOLD_NO_LEASE')
+         else:
+             hold(cfg, out, 'START_ARM_REFUSED:' + base.safe_reason(exc), status='START_REFUSED_HOLD_NO_LEASE')
+         raise

@@ -1,0 +1,17 @@
+[
+  {
+    "case": "disabled_but_valid_target",
+    "accepted_shape": true,
+    "verdict": "disabled"
+  },
+  {
+    "case": "duplicate_conflicting_target",
+    "accepted_shape": true,
+    "verdict": "valid"
+  },
+  {
+    "case": "browser_clock_backwards",
+    "accepted_shape": true,
+    "verdict": "valid"
+  }
+]
