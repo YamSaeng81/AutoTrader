@@ -1,0 +1,133 @@
+diff --git a/../dynamic94-manual-restart-20261202/adopt-r1/cont_runner.py b/adopt-r2/cont_runner.py
+index c358642..76bd4f0 100644
+--- a/../dynamic94-manual-restart-20261202/adopt-r1/cont_runner.py
++++ b/adopt-r2/cont_runner.py
+@@ -29,6 +29,12 @@ adopt    : 이전 연속 감시가 없던 RUNNING #94 를, 사람이 미리 고
+            잠금: BLOCK_DIR/RUN-LOCK 새로 만들기(있으면 거절, 자동 해제 없음) + ADOPT-DYNAMIC-94-<started_epoch> 1회.
+            이후 감시기가 무보유·조용함·대조·한도 확인 → 주/보조 감시 건강일 때만 최초 임대를 요청한다. 실패는 무임대 보류.
+ 
++12-02 adopt-r2 (adopt-boundary-20261202, review-adopt-ui-20261202 F2·F3)
++- 제어 프로세스: 러너의 조상 전체를 빼지 않는다. 러너 자신과 조상 중 검증된 `sh|bash|dash -c` 래퍼(제어 표지가 cont_runner.py 뿐)만
++  뺀다. 사라진 PID 만 정상 부재이고 권한 오류 등 cmdline 읽기 실패는 확인 불가(거절)다.
++- 임대 GET: 제품 view() 형태(키 집합·형)와 정책 값(활성·유효 설정·holder·TTL 상한 90·유예 900)이 맞고, DYNAMIC:94 행이 정확히 하나·
++  대상 중복 없음·모든 행 valid=false(94 행 remainingMillis 0)일 때만 부여 전 조건을 통과한다. 빈 targets·중복·형식 충돌은 거절.
++
+ 사용: python3 -I cont_runner.py   (같은 폴더의 run-config.json·policy-manifest.json)
+ """
+ import hashlib
+@@ -230,21 +236,46 @@ def ancestors(pid, proc=pathlib.Path('/proc')):
+     return chain
+ 
+ 
++SHELLS = {b'sh', b'bash', b'dash'}
++RUNNER_MARKER = b'cont_runner.py'
++
++
++def shell_runner_wrapper(cmd):
++    """검증된 실행 래퍼인가: argv 가 `<sh|bash|dash> -c <명령>` 이고 명령의 제어 표지가 러너(cont_runner.py)뿐이다.
++
++    adopt-r2(F2): 조상 전체를 빼지 않는다 — 실제 감시기(python3 cont_monitor.py …)가 러너의 부모여도 제어 프로세스로 센다."""
++    argv = cmd.rstrip(b'\0').split(b'\0')
++    if len(argv) < 3 or argv[0].rsplit(b'/', 1)[-1] not in SHELLS or argv[1] != b'-c':
++        return False
++    rest = b'\0'.join(argv[2:])                     # 명령 문자열과 뒤따르는 $0 $1 … 전부에서 표지를 본다
++    marks = [m for m in CONTROL_MARKERS if m in rest]
++    return marks == [RUNNER_MARKER]
++
++
+ def control_procs(exclude_pid, proc=pathlib.Path('/proc')):
+-    """이 러너(와 그 조상) 밖에서 살아 있는 제어 감시·러너 프로세스(pid 목록). /proc 를 못 읽으면 확인 불가로 보고 거절한다."""
++    """이 러너 밖에서 살아 있는 제어 감시·러너 프로세스(pid 목록). 판단 불가는 거절(예외)이다.
++
++    제외: 러너 자신, 그리고 러너의 조상 중 검증된 쉘 실행 래퍼(shell_runner_wrapper)만. 다른 조상은 표지가 있으면 센다.
++    cmdline 읽기: 목록 뒤 사라진 PID(FileNotFoundError·ProcessLookupError)만 정상 부재로 건너뛴다. 권한 오류 등 다른 OSError 는
++    확인 불가(PROC_CMDLINE_UNREADABLE)로 올린다 — 제어 프로세스 0 으로 바꾸지 않는다."""
+     if not proc.is_dir():
+         raise RuntimeError('PROC_UNREADABLE')
+     mine = ancestors(exclude_pid, proc)
+     found = []
+     for d in proc.iterdir():
+-        if not d.name.isdigit() or int(d.name) in mine:
++        if not d.name.isdigit() or int(d.name) == exclude_pid:
+             continue
+         try:
+             cmd = (d / 'cmdline').read_bytes()
++        except (FileNotFoundError, ProcessLookupError):
++            continue                                # 목록 뒤 종료한 프로세스 — 정상 부재
+         except OSError:
++            raise RuntimeError('PROC_CMDLINE_UNREADABLE')
++        if not any(m in cmd for m in CONTROL_MARKERS):
+             continue
+-        if any(m in cmd for m in CONTROL_MARKERS):
+-            found.append(int(d.name))
++        if int(d.name) in mine and shell_runner_wrapper(cmd):
++            continue                                # 이 러너의 sh -c 래퍼
++        found.append(int(d.name))
+     return sorted(found)
+ 
+ 
+@@ -328,7 +359,7 @@ def check_adopt_history(root, cfg, reg, pred, prev_blocks, block_dir):
+         view = lease_api.request('GET', lease_api.GET_PATH, base.token(), parse_float=pl.D)
+     except Exception:
+         view = None
+-    targets = (view or {}).get('targets') if isinstance(view, dict) else None
++    lease_contract, lease_free = lease_view_checks(view)
+     try:
+         others = control_procs(os.getpid())
+     except Exception:
+@@ -345,7 +376,8 @@ def check_adopt_history(root, cfg, reg, pred, prev_blocks, block_dir):
+         'kernel_boot_registered': kboot == reg['kernel_boot_id'],
+         'product_lease_active': isinstance(view, dict) and view.get('enabled') is True and view.get('configValid') is True,
+         'product_boot_registered': isinstance(view, dict) and view.get('productBootId') == reg['product_boot_id'],
+-        'no_valid_lease_held': isinstance(targets, list) and not any(isinstance(x, dict) and x.get('valid') is not False for x in targets),
++        'lease_view_contract': lease_contract,
++        'no_valid_lease_held': lease_free,
+         'no_other_control_process': others == [],
+         'predecessor_closed': pred_ok,
+         'previous_blocks_clear': not any(prev_blocks.glob('BLOCKED-*')),
+@@ -358,6 +390,45 @@ def check_adopt_history(root, cfg, reg, pred, prev_blocks, block_dir):
+                                   'predecessor_state': pred_state, 'started_epoch': reg['started_epoch'], 'mode': 'adopt'}
+ 
+ 
++LEASE_VIEW_KEYS = {'enabled', 'configValid', 'configProblem', 'productBootId', 'ttlMaxSeconds', 'holder', 'settleGraceSeconds',
++                   'targets'}
++LEASE_ROW_KEYS = {'target', 'valid', 'leaseHolder', 'remainingMillis', 'renewCount', 'consecutiveFailures', 'lastFailureCode'}
++
++
++def _nat(v):
++    return type(v) is int and v >= 0
++
++
++def _str_or_none(v):
++    return v is None or isinstance(v, str)
++
++
++def lease_view_checks(view):
++    """adopt 부여 전 조건 — 제품 48f44109 SupervisionLease.view() 공개 GET 형태 그대로여야 한다(adopt-r2 F3).
++
++    (형식·정책 일치, 대상 94 의 유효 임대 없음) 두 값을 돌려준다. 대상 행 누락·중복·형식 충돌·정책 값 불일치는 형식 실패이고,
++    그때는 '유효 임대 없음'도 증명되지 않은 것으로 본다(빈 targets 는 무임대 근거가 아니다)."""
++    if not isinstance(view, dict) or set(view) != LEASE_VIEW_KEYS:
++        return False, False
++    policy = (view['enabled'] is True and view['configValid'] is True and view['configProblem'] is None
++              and isinstance(view['productBootId'], str)
++              and view['holder'] == LEASE_POLICY['holder'] and type(view['ttlMaxSeconds']) is int
++              and view['ttlMaxSeconds'] == lease_api.TTL_MAX and type(view['settleGraceSeconds']) is int
++              and view['settleGraceSeconds'] == LEASE_POLICY['settle_grace_seconds'])
++    rows = view['targets']
++    if not isinstance(rows, list) or not all(isinstance(r, dict) and set(r) == LEASE_ROW_KEYS for r in rows):
++        return False, False
++    shaped = all(isinstance(r['target'], str) and type(r['valid']) is bool and _str_or_none(r['leaseHolder'])
++                 and _nat(r['remainingMillis']) and (r['renewCount'] is None or _nat(r['renewCount']))
++                 and _nat(r['consecutiveFailures']) and _str_or_none(r['lastFailureCode'])
++                 and (r['valid'] or r['remainingMillis'] == 0) for r in rows)    # 무효 행의 남은 시간은 제품 정의상 0
++    names = [r['target'] for r in rows] if shaped else []
++    mine = [r for r in rows if r['target'] == lease_api.TARGET] if shaped else []
++    contract = policy and shaped and len(names) == len(set(names)) and len(mine) == 1
++    no_valid = contract and all(r['valid'] is False for r in rows) and mine[0]['remainingMillis'] == 0
++    return contract, no_valid
++
++
+ def adopt_marker(reg):
+     return 'ADOPT-DYNAMIC-94-' + reg['started_epoch']
+ 

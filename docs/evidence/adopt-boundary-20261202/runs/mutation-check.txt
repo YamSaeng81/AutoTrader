@@ -1,0 +1,10 @@
+M1 hold_reason_before_stop 실행 확인 제거: rc=1 DETECTED caught_by=test_fallback_exception_db_unreadable_held,test_fallback_exception_with_changed_start_held
+M2 반복 사유 우선순위 제거: rc=1 DETECTED caught_by=test_cap_stale_does_not_mask_changed_start,test_user_restart_after_admission_held_not_stopped,test_user_restart_before_grant_held
+M3 보조 감시 실행 확인 제거: rc=1 DETECTED caught_by=test_watchdog_holds_when_execution_unreadable,test_watchdog_holds_when_started_epoch_changed
+M4 읽기 실패를 같은 실행으로 봄: rc=1 DETECTED caught_by=test_fallback_exception_db_unreadable_held,test_watchdog_holds_when_execution_unreadable
+M5 조상 전체 제외(r1 방식): rc=1 DETECTED caught_by=test_real_monitor_parent_of_runner_is_counted,test_shell_ancestor_that_runs_a_monitor_is_counted
+M6 래퍼 표지 검증 제거: rc=1 DETECTED caught_by=test_shell_ancestor_that_runs_a_monitor_is_counted
+M7 권한 오류 무시: rc=1 DETECTED caught_by=test_cmdline_permission_error_is_refusal
+M8 94 행 정확히 하나 조건 제거: rc=1 DETECTED caught_by=test_duplicate_94_rows_refused,test_duplicate_identical_rows_refused,test_empty_targets_refused,test_target_94_missing_refused
+M9 무효 행 remainingMillis 0 조건 제거: rc=1 DETECTED caught_by=test_invalid_row_with_remaining_refused
+M10 정책 값(holder·TTL·유예) 제거: rc=1 DETECTED caught_by=test_holder_not_policy_refused,test_ttl_or_grace_not_policy_refused

@@ -1,0 +1,23 @@
+diff --git a/../dynamic94-manual-restart-20261202/adopt-r1/policy-manifest.json b/adopt-r2/policy-manifest.json
+index 8e3f8bd..6f9c43a 100644
+--- a/../dynamic94-manual-restart-20261202/adopt-r1/policy-manifest.json
++++ b/adopt-r2/policy-manifest.json
+@@ -4,6 +4,7 @@
+   "control_posts": 0,
+   "flat_only": true,
+   "hold_always_reasons": [
++   "ADOPTED_EXECUTION_UNCONFIRMED",
+    "ADOPTED_START_CHANGED",
+    "PIN_CHANGED"
+   ],
+@@ -29,8 +30,8 @@
+  "product_commit": "48f441098fbb09ac4a0998113b5ff6cb4a9ce3cf",
+  "schema": "pair94-supervised-dynamic-policy/2",
+  "sources": {
+-  "cont_monitor.py": "16bb33e0b3c6c5f25a4a1bf014badbea50a460992eb7879312756c148a5b79e6",
+-  "cont_runner.py": "cf6a275b8e05377e04f89a15b5ad1e19d1e9ae671d266848b9a03de639c2f496",
++  "cont_monitor.py": "d0dd2420305953abffe60cd848895d302024bdc3e0d050052c850205a7e60861",
++  "cont_runner.py": "73efd273f67be8a249a7c43b5230c1073d4882d774386de677933e5d264a59af",
+   "dyn_gate_check.py": "6498fe8ef87cc1b39a1a87682ccf82894938bdf16c7a569534a97d30e8978d89",
+   "gate-dynamic.sql": "8b0c7f98ac3c5d0bae974d2bfe56d7fce45344a32cb4ce8d5f96cc04636d6785",
+   "lease_api.py": "43c4c7ea91b2327f19f77a1b1a71be40c1731fbc1242ebf4e22621e40f201835",

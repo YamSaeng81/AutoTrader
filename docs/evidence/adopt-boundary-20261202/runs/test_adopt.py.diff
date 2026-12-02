@@ -1,0 +1,312 @@
+diff --git a/../dynamic94-manual-restart-20261202/adopt-r1/test_adopt.py b/adopt-r2/test_adopt.py
+index 0731b9d..919de13 100644
+--- a/../dynamic94-manual-restart-20261202/adopt-r1/test_adopt.py
++++ b/adopt-r2/test_adopt.py
+@@ -29,13 +29,28 @@ PRED = 'pair94-cont-20261202-r1'
+ ALLOWED_POSTS = {base.START, base.STOP, base.EMERGENCY}
+ 
+ 
++LEASE_MEMBERS = ('LIVE:203', 'LIVE:215', 'DYNAMIC:94')     # 합성 회원 3개(운영 설정 값 아님)
++
++
++def lease_row(target, valid=False, holder=None, remaining=0, renew=None, failures=0, code=None):
++    """제품 48f44109 SupervisionLease.view() 의 targets 행 모양 — 무효 행의 remainingMillis 는 None 이 아니라 0(long)."""
++    return {'target': target, 'valid': valid, 'leaseHolder': holder, 'remainingMillis': remaining if valid else 0,
++            'renewCount': renew, 'consecutiveFailures': failures, 'lastFailureCode': code}
++
++
+ class AdoptLease(ta.FakeLease):
+-    """GET 은 대상 94 의 유효 여부를 실제처럼 보인다(부여 전 valid=false)."""
++    """GET 은 48f44109 view() 공개 형태 그대로(adopt-r2): 8키, 회원마다 7키 행. 부여 전 94 는 valid=false·remainingMillis=0."""
+     def request(self, method, path, token, body=None, opener=None, parse_float=None):
+         out = super().request(method, path, token, body, opener, parse_float)
+         if method == 'GET':
+-            out['targets'] = [{'target': 'DYNAMIC:94', 'valid': bool(self.granted or self.get_shows_valid),
+-                               'remainingMillis': 80000 if (self.granted or self.get_shows_valid) else None}]
++            on = self.enabled
++            valid94 = bool(self.granted or self.get_shows_valid)
++            rows = [lease_row(m) for m in LEASE_MEMBERS if m != 'DYNAMIC:94']
++            rows.append(lease_row('DYNAMIC:94', valid=valid94, holder='pair94-cont' if valid94 else None,
++                                  remaining=80000, renew=0 if valid94 else None))
++            out = {'enabled': on, 'configValid': on, 'configProblem': None, 'productBootId': out['productBootId'],
++                   'ttlMaxSeconds': 90, 'holder': 'pair94-cont' if on else None, 'settleGraceSeconds': 900 if on else None,
++                   'targets': rows if on else []}
+         return out
+ 
+ 
+@@ -309,7 +324,9 @@ class AdoptArmHold(AdoptBase):
+         state = {'n': 0}
+ 
+         def read(since):
+-            if self.phase() is not None:
++            # adopt-r2: phase.json 조건을 뺐다. 러너는 base.read 를 부르지 않고(사전 확인은 sql_query 직접), 러너가 감시기를 띄운 뒤
++            # phase.json 을 쓰기 전에 감시기 첫 읽기가 먼저 일어나면 주입이 arm 뒤로 밀리는 시험기 경합이 있었다(1/5 전체 실행).
++            if True:
+                 state['n'] += 1
+                 if state['n'] == nth:
+                     fn()
+@@ -500,6 +517,200 @@ class AdoptKeptPolicies(AdoptBase):
+         self.assertEqual(self.blocked(), [])
+ 
+ 
++# ── 6b. adopt-r2 F1: 정지 직전 인수 실행 확인(보조 감시·사유 우선순위·fallback) ─────────────────
++
++class AdoptExecutionBoundary(AdoptBase):
++    """인수한 실행(DYNAMIC 94·started_epoch)과 다르거나 확인할 수 없으면 정지 POST 0·보류. 같은 실행이면 기존 정지 유지(대조군)."""
++
++    def watchdog_fire(self, change=None, read_fails=False):
++        self.launch()
++        self.assertTrue(self.lease.granted)
++        if change is not None:
++            self.w.t['started_epoch'] = change
++        if read_fails:
++            def fail(since):
++                raise RuntimeError('DB_READ_FAILED')
++            base.read = fail
++        base.SLEEP = self.clock.sleep
++        self.clock.sleep(base.WATCHDOG_STALE_SECONDS + 5)          # 주감시 heartbeat 오래됨
++        return cm.watchdog(str(self.folder / 'observer-config.json'), max_loops=1)
++
++    def test_watchdog_holds_when_started_epoch_changed(self):
++        self.assertEqual(self.watchdog_fire(change=USER_STARTED + 600), 'HELD')
++        self.assertEqual(self.control_posts(), [])
++        self.assertEqual(self.hold()['reason'], 'WATCHDOG_ADOPTED_START_CHANGED')
++        self.assertTrue(self.blocked())
++
++    def test_watchdog_holds_when_execution_unreadable(self):
++        self.assertEqual(self.watchdog_fire(read_fails=True), 'HELD')
++        self.assertEqual(self.control_posts(), [])
++        self.assertEqual(self.hold()['reason'], 'WATCHDOG_ADOPTED_EXECUTION_UNCONFIRMED')
++
++    def test_watchdog_same_execution_still_stops_control(self):
++        self.assertEqual(self.watchdog_fire(), 'FIRED')                # 대조군: 같은 실행의 감시 상실은 기존대로 정지
++        self.assertEqual(self.stops(), ['POST ' + base.STOP])
++
++    def armed_loop(self, change=None, cap_fail=False, slow=False, broken_state=False):
++        self.launch()
++        cfg = json.loads((self.folder / 'observer-config.json').read_text())
++        ctx = json.loads((self.out / 'armed.json').read_text())['ctx']
++        keeper = cm.make_keeper(cfg, self.out)
++        keeper.granted_once = True
++        if change is not None:
++            self.w.t['started_epoch'] = change
++        self.w.cap_fail = cap_fail
++        base.SLEEP = self.clock.sleep
++        if slow:
++            original = base.read
++
++            def slow_read(since):
++                r = original(since)
++                self.clock.sleep(base.STALE_SECONDS + 5)
++                return r
++            base.read = slow_read
++        if broken_state:
++            orig = base.record
++
++            def record(path, value):
++                if str(path).endswith('state.json'):
++                    raise OSError('DISK')                        # 반복 중 예외 → run_armed fallback 경로
++                orig(path, value)
++            base.record = record
++        try:
++            cm.run_armed(cfg, ctx, self.out, {}, keeper, max_loops=1)
++        except Exception as exc:                                       # noqa: BLE001 — 결과(보류·예외)를 돌려 단언한다
++            return exc
++        return None
++
++    def test_cap_stale_does_not_mask_changed_start(self):
++        exc = self.armed_loop(change=USER_STARTED + 600, cap_fail=True, slow=True)
++        self.assertIsInstance(exc, cm.Hold)
++        self.assertEqual(self.control_posts(), [])
++        self.assertEqual(self.hold()['reason'], 'ADOPTED_START_CHANGED')
++
++    def test_cap_stale_same_execution_still_stops_control(self):
++        self.armed_loop(cap_fail=True, slow=True)                      # 대조군: 같은 실행의 감시 공백은 기존대로 정지
++        self.assertEqual(self.stops(), ['POST ' + base.STOP])
++
++    def test_fallback_exception_with_changed_start_held(self):
++        exc = self.armed_loop(change=USER_STARTED + 600, broken_state=True)
++        self.assertIsInstance(exc, OSError)
++        self.assertEqual(self.control_posts(), [])
++        self.assertEqual(self.hold()['reason'], 'ADOPTED_START_CHANGED_BEFORE_STOP:OBSERVER_FAILURE_OSError')
++
++    def test_fallback_exception_db_unreadable_held(self):
++        self.launch()
++        cfg = json.loads((self.folder / 'observer-config.json').read_text())
++        ctx = json.loads((self.out / 'armed.json').read_text())['ctx']
++        keeper = cm.make_keeper(cfg, self.out)
++        keeper.granted_once = True
++
++        def fail(since):
++            raise RuntimeError('DB_READ_FAILED')
++        base.read = fail
++        base.SLEEP = self.clock.sleep
++        with self.assertRaises(RuntimeError):
++            cm.run_armed(cfg, ctx, self.out, {}, keeper, max_loops=1)
++        self.assertEqual(self.control_posts(), [])                     # 현재 실행을 확인할 수 없으면 정지하지 않는다
++        self.assertTrue(self.hold()['reason'].startswith('ADOPTED_EXECUTION_UNCONFIRMED_BEFORE_STOP:'))
++
++    def test_fallback_exception_same_execution_still_stops_control(self):
++        exc = self.armed_loop(broken_state=True)                       # 대조군: 같은 실행의 감시기 예외는 기존 fallback 정지
++        self.assertIsInstance(exc, OSError)
++        self.assertEqual(self.stops(), ['POST ' + base.STOP])
++
++    def test_execution_problem_unit(self):
++        ctx = {'mode': 'adopt', 'adopted_execution': {'kind': 'DYNAMIC', 'id': 94, 'started_epoch': USER_STARTED}}
++        same = {'id': 94, 'started_epoch': D(USER_STARTED_TXT)}
++        self.assertIsNone(cm.execution_problem(ctx, same))
++        self.assertEqual(cm.execution_problem(ctx, dict(same, started_epoch=D('1796183567.594155'))), cm.EXEC_CHANGED)
++        self.assertEqual(cm.execution_problem(ctx, dict(same, started_epoch=None)), cm.EXEC_CHANGED)
++        self.assertEqual(cm.execution_problem(ctx, dict(same, id=95)), cm.EXEC_CHANGED)
++        self.assertEqual(cm.execution_problem(ctx, {'status': 'RUNNING'}), cm.EXEC_UNCONFIRMED)
++        self.assertEqual(cm.execution_problem(ctx, None), cm.EXEC_UNCONFIRMED)
++        self.assertEqual(cm.execution_problem({'mode': 'adopt'}, same), cm.EXEC_UNCONFIRMED)   # 고정 실행 없음
++        self.assertIsNone(cm.execution_problem({'mode': 'takeover', 'adopted_execution': None}, None))   # start/takeover 불변
++
++
++# ── 6c. adopt-r2 F3: 임대 GET 형식·정책·대상 ─────────────────────────────────────
++
++class AdoptLeaseView(AdoptBase):
++    def view(self):
++        return {'enabled': True, 'configValid': True, 'configProblem': None, 'productBootId': ta.BOOT, 'ttlMaxSeconds': 90,
++                'holder': 'pair94-cont', 'settleGraceSeconds': 900,
++                'targets': [lease_row('LIVE:203'), lease_row('LIVE:215'), lease_row('DYNAMIC:94')]}
++
++    def refused_by_view(self, mutate):
++        import lease_api
++        orig = lease_api.request
++
++        def req(method, *a, **kw):
++            v = orig(method, *a, **kw)
++            if method == 'GET':
++                mutate(v)
++            return v
++        lease_api.request = req
++        root = self.make_root()
++        self.refuse(root, 'ADOPT_PRECONDITION_FAILED')
++        c = json.loads((root / 'history.json').read_text())['checks']
++        self.assertFalse(c['lease_view_contract'], c)
++        self.assertFalse(c['no_valid_lease_held'], c)                  # 형식 실패면 무임대도 증명되지 않는다
++        return c
++
++    def test_real_shape_valid_false_remaining_zero_accepted(self):
++        self.assertEqual(cr.lease_view_checks(self.view()), (True, True))
++
++    def test_empty_targets_refused(self):
++        self.refused_by_view(lambda v: v.update(targets=[]))
++
++    def test_target_94_missing_refused(self):
++        self.refused_by_view(lambda v: v.update(targets=[r for r in v['targets'] if r['target'] != 'DYNAMIC:94']))
++
++    def test_duplicate_94_rows_refused(self):
++        self.refused_by_view(lambda v: v['targets'].append(lease_row('DYNAMIC:94', valid=True, holder='x', remaining=5000, renew=1)))
++
++    def test_duplicate_identical_rows_refused(self):
++        self.refused_by_view(lambda v: v['targets'].append(dict(v['targets'][-1])))
++
++    def test_old_double_remaining_none_refused(self):
++        self.refused_by_view(lambda v: v['targets'][-1].update(remainingMillis=None))
++
++    def test_invalid_row_with_remaining_refused(self):
++        self.refused_by_view(lambda v: v['targets'][-1].update(remainingMillis=80000))
++
++    def test_valid_as_string_refused(self):
++        self.refused_by_view(lambda v: v['targets'][-1].update(valid='false'))
++
++    def test_row_missing_or_extra_key_refused(self):
++        self.refused_by_view(lambda v: v['targets'][-1].pop('lastFailureCode'))
++
++    def test_view_extra_key_refused(self):
++        self.refused_by_view(lambda v: v.update(extra=1))
++
++    def test_holder_not_policy_refused(self):
++        self.refused_by_view(lambda v: v.update(holder='other-holder'))
++
++    def test_ttl_or_grace_not_policy_refused(self):
++        self.refused_by_view(lambda v: v.update(settleGraceSeconds=600))
++        self.assertEqual(cr.lease_view_checks(dict(self.view(), ttlMaxSeconds=120)), (False, False))
++        self.assertEqual(cr.lease_view_checks(dict(self.view(), settleGraceSeconds=None)), (False, False))
++
++    def test_config_problem_present_refused(self):
++        self.refused_by_view(lambda v: v.update(configProblem='x'))
++
++    def test_disabled_view_refused(self):
++        self.lease.enabled = False                                      # 실제 비활성: targets [], holder/유예 null
++        root = self.make_root()
++        self.refuse(root, 'ADOPT_PRECONDITION_FAILED')
++        c = json.loads((root / 'history.json').read_text())['checks']
++        self.assertEqual(sorted(k for k, v in c.items() if not v), ['lease_view_contract', 'no_valid_lease_held', 'product_lease_active'])
++
++    def test_other_member_valid_refused_only_no_valid(self):
++        v = self.view()
++        v['targets'][0] = lease_row('LIVE:203', valid=True, holder='pair94-cont', remaining=5000, renew=0)
++        self.assertEqual(cr.lease_view_checks(v), (True, False))
++
++
+ # ── 7. 제어 프로세스 탐지(가짜 /proc) ───────────────────────────────────────
+ 
+ class ControlProcs(unittest.TestCase):
+@@ -536,6 +747,63 @@ class ControlProcs(unittest.TestCase):
+         with self.assertRaises(RuntimeError):
+             self.saved(200, proc=self.proc / 'missing')
+ 
++    # adopt-r2 F2 ─ 실제 /proc 형식(명령 문자열이 argv 하나) 기준
++    def add_raw(self, pid, ppid, argv):
++        d = self.proc / str(pid)
++        d.mkdir()
++        (d / 'cmdline').write_bytes(b'\0'.join(argv) + b'\0')
++        (d / 'stat').write_text('%d (py thon) S %d 1 1 0' % (pid, ppid))
++
++    def test_real_monitor_parent_of_runner_is_counted(self):
++        self.add(1, 0, '/sbin/init')
++        self.add_raw(100, 1, [b'python3', b'-I', b'-u', b'/b/cont_monitor.py', b'/b/observer-config.json'])
++        self.add_raw(200, 100, [b'python3', b'-I', b'cont_runner.py'])
++        self.assertEqual(self.saved(200), [100])
++
++    def test_real_format_sh_c_wrapper_excluded_control(self):
++        self.add(1, 0, '/sbin/init')
++        self.add_raw(90, 1, [b'sshd: u@notty'])
++        self.add_raw(100, 90, [b'bash', b'-c', b'cd ~/b && python3 -I cont_runner.py; echo rc=$?'])
++        self.add_raw(200, 100, [b'python3', b'-I', b'cont_runner.py'])
++        self.assertEqual(self.saved(200), [])
++
++    def test_shell_ancestor_that_runs_a_monitor_is_counted(self):
++        self.add(1, 0, '/sbin/init')
++        self.add_raw(100, 1, [b'/bin/sh', b'-c', b'python3 cont_monitor.py cfg & python3 -I cont_runner.py'])
++        self.add_raw(200, 100, [b'python3', b'-I', b'cont_runner.py'])
++        self.assertEqual(self.saved(200), [100])
++
++    def test_non_ancestor_shell_wrapper_is_counted(self):
++        self.add(1, 0, '/sbin/init')
++        self.add_raw(150, 1, [b'sh', b'-c', b'python3 -I cont_runner.py'])   # 다른 배치 러너의 래퍼(내 조상 아님)
++        self.add_raw(200, 1, [b'python3', b'-I', b'cont_runner.py'])
++        self.assertEqual(self.saved(200), [150])
++
++    def test_vanished_pid_is_normal_absence(self):
++        self.add(1, 0, '/sbin/init')
++        self.add_raw(200, 1, [b'python3', b'-I', b'cont_runner.py'])
++        (self.proc / '777').mkdir()                                      # 목록 뒤 종료: cmdline 없음(FileNotFoundError)
++        self.assertEqual(self.saved(200), [])
++
++    def test_cmdline_permission_error_is_refusal(self):
++        self.add(1, 0, '/sbin/init')
++        self.add_raw(200, 1, [b'python3', b'-I', b'cont_runner.py'])
++        self.add_raw(300, 1, [b'python3', b'cont_monitor.py'])
++        orig = pathlib.Path.read_bytes
++        target = self.proc / '300' / 'cmdline'
++
++        def read_bytes(p):
++            if p == target:
++                raise PermissionError(13, 'denied')
++            return orig(p)
++        pathlib.Path.read_bytes = read_bytes
++        try:
++            with self.assertRaises(RuntimeError) as e:
++                self.saved(200)
++        finally:
++            pathlib.Path.read_bytes = orig
++        self.assertEqual(str(e.exception), 'PROC_CMDLINE_UNREADABLE')
++
+     def saved(self, pid, proc=None):
+         return REAL_CONTROL_PROCS(pid, proc or self.proc)     # AdoptBase 가 대역으로 바꾸기 전의 실제 함수
+ 

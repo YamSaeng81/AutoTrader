@@ -1,5 +1,7 @@
 # 최근 작업 이력
 
+**12-02 Claude adopt 경계 F1~F3 보완 제출(운영0, 검토 대기):** 감시 adopt-r2(새 사본, 바뀐 원문은 cont_monitor·cont_runner뿐)와 UI `43e13c76`(d73ea7e1 위). 자동/비상 정지·fallback·보조 감시 직전 인수 실행(DYNAMIC94·started_epoch) 재확인(다름/확인 불가=무임대 보류, 실행 변경이 CAP stale 등보다 우선, CANCEL만 기존 정지), sh -c 래퍼만 조상 제외·권한 오류는 거절, 임대 GET은 48f44109 형태·정책값·94 단일 행만 통과. 총괄 반례 4/4·UI 3/3 해소, test_adopt 70/70·기존 87 통과·변이10/10, e2e 19/19(새 4건은 이전 코드에서 4/4 실패). 새 핀`3b5977e6…`→설정 핀·backend 재기동·새 boot 인수 필요. [제출](evidence/adopt-boundary-20261202/README.md)
+
 **12-02 14:16 총괄 검토:** 제출65체크섬일치/추가반례4와UI모순3확인으로adopt/UI운영수용보류,F1~F3최소보완지정.404세건Catchup/task-1 ERROR→SignalQuality WARN→완료를고정구간읽기1회로확인/DB0.14:10양세션RUNNING·신규주문/보유0·무임대차단/기동한도불변. [검토](evidence/review-adopt-ui-20261202/REVIEW.md)
 
 **12-02 Claude 마켓404 출처 정적 추적(운영0, 제품변경0):** 48f44109 기준 기동 24~27초 뒤 BLAST/BONK/STORJ 각1 ERROR는 SignalQualityService 기동 Catchup의 과거 strategy_log 미평가 행 평가(fetchClosePrice→getCandles, 404 마켓 프로세스당1회)와 일치. 거래·감시·감시목록 경로 아님. 확정 읽기1회와 보완 A/B/C 제안, 상장 상태 추정0. [조사](evidence/market404-source-20261202/README.md)

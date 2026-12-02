@@ -1,0 +1,57 @@
+[
+  {
+    "case": "actual_control_ancestor",
+    "found": [],
+    "expected": [
+      100
+    ]
+  },
+  {
+    "case": "__main__.RestartBoundaries.test_cap_stale_does_not_override_changed_start",
+    "control_posts": [
+      "POST /api/v1/dynamic-sessions/94/stop"
+    ],
+    "lease_posts": 1,
+    "status": "STOPPED",
+    "started_epoch": 1796183567.594155
+  },
+  {
+    "case": "empty_targets_preflight",
+    "accepted": true,
+    "checks": {
+      "dyn94_running_real": true,
+      "dyn94_started_epoch_registered": true,
+      "dyn94_flat_settled": true,
+      "dyn94_no_order_since_registration": true,
+      "live215_not_running": true,
+      "live203_real": true,
+      "kernel_boot_registered": true,
+      "product_lease_active": true,
+      "product_boot_registered": true,
+      "no_valid_lease_held": true,
+      "no_other_control_process": true,
+      "predecessor_closed": true,
+      "previous_blocks_clear": true,
+      "previous_lock_holder_dead": true,
+      "continuous_blocks_clear": true,
+      "continuous_lock_absent": true,
+      "session_not_adopted_before": true
+    }
+  },
+  {
+    "case": "__main__.RestartBoundaries.test_empty_lease_targets_are_not_admitted",
+    "control_posts": [],
+    "lease_posts": 0,
+    "status": "RUNNING",
+    "started_epoch": 1796182967.594155
+  },
+  {
+    "case": "__main__.RestartBoundaries.test_watchdog_does_not_stop_different_session_execution",
+    "control_posts": [
+      "POST /api/v1/dynamic-sessions/94/stop"
+    ],
+    "lease_posts": 1,
+    "status": "STOPPED",
+    "started_epoch": 1796183567.594155
+  }
+]

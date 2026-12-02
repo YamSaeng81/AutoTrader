@@ -1,0 +1,139 @@
+diff --git a/../dynamic94-manual-restart-20261202/adopt-r1/cont_monitor.py b/adopt-r2/cont_monitor.py
+index de3b64e..ff9784f 100644
+--- a/../dynamic94-manual-restart-20261202/adopt-r1/cont_monitor.py
++++ b/adopt-r2/cont_monitor.py
+@@ -40,6 +40,15 @@ r2 와 다른 점
+ - 인수한 세션의 started_epoch 가 바뀌면(사용자 재시작 등) ADOPTED_START_CHANGED — 부여 전후 모두 정지 없이 보류한다.
+ - 부여 뒤의 기존 정지 정책(확정 외부 활동·감시 상실·명시 중단 등)은 takeover 와 같다.
+ 
++12-02 adopt-r2 (adopt-boundary-20261202, review-adopt-ui-20261202 F1) — 인수 실행 확인 공통화
++- adopt 는 인수한 실행(종류 DYNAMIC·ID 94·started_epoch)을 ctx['adopted_execution'] 에 고정한다.
++- 자동 정지·비상 정지(conclude), 감시기 예외 fallback(run_armed), 보조 감시 정지(watchdog) 직전에 DB 를 새로 읽어
++  현재 실행이 그 실행과 같은지 확인한다. 다르면 ADOPTED_START_CHANGED, 읽기 실패·형식 불명이면 ADOPTED_EXECUTION_UNCONFIRMED
++  — 둘 다 무임대 보류(정지·청산 POST 0, 갱신 중단, 차단·경보).
++- 반복의 사유 우선순위: 스냅숏에서 실행 변경·확인 불가가 보이면 다른 사유(CAP_READ_STALE·CLOCK_MOVED·대조 불일치 등)보다 먼저 택한다.
++  명시 중단(CANCEL)만 기존 명시 정책대로 정지한다.
++- 같은 실행이 확인되면 정상 운용 중 확정된 외부 활동·감시 상실 등의 기존 정지는 그대로다. start/takeover 는 바뀌지 않는다.
++
+ 사용: python3 -I cont_monitor.py <config.json>             # 감시기
+       python3 -I cont_monitor.py --watchdog <config.json>  # 보조 감시(감시기 heartbeat 정지 → #94 정지 1회·차단)
+ """
+@@ -72,7 +81,7 @@ SETTLEMENT_GRACE_SECONDS = 900
+ WATCHDOG_START_GRACE = 60
+ STEP_CLOCK_TOLERANCE = 2
+ NEW_VIOLATIONS = {'WATCHDOG_LOST', 'PIN_CHANGED', 'SETTLEMENT_UNRESOLVED', 'RECONCILE_MISMATCH', 'TAKEOVER_REFUSED',
+-                  'ADOPTED_START_CHANGED'}
++                  'ADOPTED_START_CHANGED', 'ADOPTED_EXECUTION_UNCONFIRMED'}
+ base.VIOLATIONS |= NEW_VIOLATIONS    # finish() 의 reason_not_violation 판정에 반영(새 사유는 COMPLETE 가 아니다)
+ base.PRODUCT = PRODUCT               # final.json 기록용(옛 44ab 값 대신). 이미지는 load_config 에서 설정값으로 바꾼다
+ INF = float('inf')
+@@ -81,7 +90,8 @@ KEEP_STOP_REASONS = {'OPERATOR_CANCEL'}   # 명시 중단 — 인수 승인 전
+ MODES = ('start', 'takeover', 'adopt')
+ ADOPT_ADMISSION_SECONDS = 300        # adopt armed 뒤 이 안에 최초 임대 부여가 없으면 보류
+ ADOPT_QUIESCE_SECONDS = 120          # adopt 기준점 조용함 대기(#203 정상 체결 등). 넘으면 보류 — 대조 없이 부여하지 않는다
+-HOLD_ALWAYS_REASONS = {'PIN_CHANGED', 'ADOPTED_START_CHANGED'}   # 부여 전후 모두 정지 없이 보류
++HOLD_ALWAYS_REASONS = {'PIN_CHANGED', 'ADOPTED_START_CHANGED', 'ADOPTED_EXECUTION_UNCONFIRMED'}   # 부여 전후 모두 정지 없이 보류
++EXEC_CHANGED, EXEC_UNCONFIRMED = 'ADOPTED_START_CHANGED', 'ADOPTED_EXECUTION_UNCONFIRMED'
+ 
+ 
+ # ── 핀 ───────────────────────────────────────────────────────────────
+@@ -192,10 +202,44 @@ def admitted(keeper):
+     return keeper is None or keeper.granted_once
+ 
+ 
++def execution_problem(ctx, t):
++    """인수한 실행과 스냅숏의 #94 실행 비교. adopt 가 아니면 None. 다르면 EXEC_CHANGED, 판단 불가면 EXEC_UNCONFIRMED."""
++    exp = ctx.get('adopted_execution') if isinstance(ctx, dict) else None
++    if exp is None:
++        if isinstance(ctx, dict) and ctx.get('mode') == 'adopt':
++            return EXEC_UNCONFIRMED                 # adopt 인데 고정 실행이 없음 — 비교할 수 없다
++        return None
++    if not isinstance(t, dict) or 'id' not in t or 'started_epoch' not in t:
++        return EXEC_UNCONFIRMED
++    if exp.get('kind') != 'DYNAMIC' or t['id'] != exp.get('id'):
++        return EXEC_CHANGED
++    if t['started_epoch'] is None:
++        return EXEC_CHANGED
++    try:
++        same = float(t['started_epoch']) == float(exp['started_epoch'])
++    except (TypeError, ValueError, KeyError):
++        return EXEC_UNCONFIRMED
++    return None if same else EXEC_CHANGED
++
++
++def current_execution_problem(ctx):
++    """정지 직전 — DB 를 새로 읽어 확인한다. 읽기 실패는 같은 실행으로 보지 않는다(EXEC_UNCONFIRMED)."""
++    if execution_problem(ctx, None) is None:
++        return None                                 # adopt 아님(start/takeover 는 기존 정책 그대로)
++    try:
++        t = base.read(ctx['since_iso']).get('target')
++    except Exception:
++        return EXEC_UNCONFIRMED
++    return execution_problem(ctx, t)
++
++
+ def hold_reason_before_stop(cfg, ctx, keeper, reason):
+     """자동 정지(=보유 청산) 직전 확인. 보류해야 하면 사유, 아니면 None. 명시 중단은 기존대로 정지한다."""
+     if reason in KEEP_STOP_REASONS:
+         return None
++    e = current_execution_problem(ctx)
++    if e:
++        return e + '_BEFORE_STOP:' + reason        # 인수한 실행과 다르거나 확인 불가 — 그 실행을 청산하지 않는다
+     if ctx is not None and not admitted(keeper):
+         return ctx.get('mode', 'UNKNOWN').upper() + '_NOT_ADMITTED:' + reason
+     if keeper is not None and keeper.halted:
+@@ -360,6 +404,7 @@ def arm(cfg, budget, reserve, out):
+     ctx = {'mode': cfg['mode'], 'armed_wall': now, 'since_iso': since,
+            'armed_epoch': now if cfg['mode'] == 'start' else float(t['started_epoch']),
+            'adopted_started_epoch': float(t['started_epoch']) if cfg['mode'] == 'adopt' else None,
++           'adopted_execution': {'kind': 'DYNAMIC', 'id': SID, 'started_epoch': float(t['started_epoch'])} if cfg['mode'] == 'adopt' else None,
+            'deadline_epoch': INF, 'not_after_epoch': INF,
+            'baseline_started_epoch': cfg['baseline_started_epoch'] if cfg['mode'] == 'start' else None,
+            'no_decision_grace_seconds': cfg['no_decision_grace_seconds'],
+@@ -556,11 +601,16 @@ def loop(cfg, ctx, out, cap_view, max_loops=None, keeper=None):
+             last_db = base.MONO()       # 대조 읽기도 DB 읽기다
+             if verdict == pl.MISMATCH:
+                 reason = 'RECONCILE_MISMATCH'
+-        if reason:
++        cancel = (HERE / 'CANCEL').exists() or (out.parent / 'CANCEL').exists()
++        exec_bad = execution_problem(ctx, snap.get('target'))
++        if exec_bad:
++            # 인수한 실행과 다름·확인 불가 — 다른 실패(한도 공백·시계·대조 등)가 이 사유를 덮지 않는다. 명시 중단만 기존 정책.
++            reason = 'OPERATOR_CANCEL' if cancel else exec_bad
++        elif reason:
+             pass
+         elif (out / 'cancel-start.flag').exists():
+             reason = 'START_NOT_CONFIRMED'
+-        elif (HERE / 'CANCEL').exists() or (out.parent / 'CANCEL').exists():
++        elif cancel:
+             reason = 'OPERATOR_CANCEL'
+         elif clock_step > STEP_CLOCK_TOLERANCE:
+             reason = 'CLOCK_MOVED'
+@@ -570,9 +620,6 @@ def loop(cfg, ctx, out, cap_view, max_loops=None, keeper=None):
+             reason = 'WATCHDOG_LOST'
+         elif pin_bad:
+             reason = 'PIN_CHANGED'
+-        elif ctx.get('adopted_started_epoch') is not None and (
+-                t.get('started_epoch') is None or float(t['started_epoch']) != ctx['adopted_started_epoch']):
+-            reason = 'ADOPTED_START_CHANGED'        # 인수한 사용자 시작과 다른 세션 실행 — 정지 없이 보류
+         elif unsettled_since is not None and now_m - unsettled_since > SETTLEMENT_GRACE_SECONDS:
+             reason = 'SETTLEMENT_UNRESOLVED'
+         elif (ctx['mode'] == 'start' and t.get('status') == 'RUNNING' and not t.get('decision_count')
+@@ -671,9 +718,15 @@ def watchdog(config_path, max_loops=None):
+         last = hb if hb.exists() else armed
+         if armed.exists() and base.WALL() - last.stat().st_mtime > base.WATCHDOG_STALE_SECONDS:
+             # 우회 청산 차단 — 인수 승인 전(임대 부여 표지 없음)이거나 기동·핀이 바뀌었으면 정지하지 않고 보류한다.
++            # 인수(adopt)한 실행과 현재 실행이 같은지도 정지 직전에 새로 읽어 확인한다(다름·확인 불가 = 보류).
+             h = None
+-            if not (out / lease_keeper.GRANTED_FILE).exists():
+-                h = 'WATCHDOG_' + str(json.loads(armed.read_text()).get('mode', 'UNKNOWN')).upper() + '_NOT_ADMITTED'
++            armed_doc = json.loads(armed.read_text())
++            actx = armed_doc.get('ctx') if isinstance(armed_doc.get('ctx'), dict) else {}
++            e = current_execution_problem(dict(actx, mode=armed_doc.get('mode')))   # adopt 인데 ctx 불명 = 확인 불가
++            if e:
++                h = 'WATCHDOG_' + e
++            elif not (out / lease_keeper.GRANTED_FILE).exists():
++                h = 'WATCHDOG_' + str(armed_doc.get('mode', 'UNKNOWN')).upper() + '_NOT_ADMITTED'
+             elif not pins_ok(cfg):
+                 h = 'WATCHDOG_PIN_CHANGED'
+             if h:

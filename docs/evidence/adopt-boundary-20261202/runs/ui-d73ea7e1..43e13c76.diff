@@ -1,0 +1,219 @@
+diff --git a/crypto-trader-frontend/e2e/session-lease.spec.ts b/crypto-trader-frontend/e2e/session-lease.spec.ts
+index db98b0d6..ab410b84 100644
+--- a/crypto-trader-frontend/e2e/session-lease.spec.ts
++++ b/crypto-trader-frontend/e2e/session-lease.spec.ts
+@@ -190,3 +190,31 @@ test.describe('감시 임대 — 대상 아님', () => {
+     await s.verify('lease-9350-mobile');
+   });
+ });
++
++test.describe('감시 임대 — 서버 정의와 모순·시계 후퇴(12-02 후속)', () => {
++  const cases = [
++    [9360, '비활성인데 유효 대상 행'],
++    [9361, '같은 대상이 유효/무효 두 번'],
++    [9362, '유효 설정인데 holder 결측'],
++  ] as const;
++  for (const [id, what] of cases) {
++    test(`${what} — 형식 실패로 현재 미확인(유효·비활성으로 고르지 않음)`, async ({ page }) => {
++      const s = await open(page, `/trading/dynamic/${id}`);
++      await expectState(page, 'unknown', /감시 임대 조회 실패 — 현재 미확인/);
++      await expect(lease(page).getByText(/응답 형식 불일치/)).toBeVisible();
++      await expectNot(page, /임대 유효/, /관문 비활성/, /신규 매수 차단/);
++      await s.verify(`lease-${id}`);
++    });
++  }
++
++  test('브라우저 시계 후퇴 — 유효 표시를 연장하지 않고 현재 미확인', async ({ page }) => {
++    await page.clock.install({ time: new Date('2026-12-02T05:00:00Z') });
++    const s = await open(page, '/trading/dynamic/9363');
++    await expectState(page, 'valid', /마지막 확인 시 임대 유효/);
++    await page.clock.setSystemTime(new Date('2026-12-02T04:58:00Z'));             // 벽시계만 2분 뒤로
++    await expectState(page, 'unknown', /브라우저 시계 후퇴·불연속 — 현재 미확인/);
++    await expectNot(page, /실행 중 · 마지막 확인 시 임대 유효$/);
++    await shot(page, 'lease-9363-clock-back');
++    await s.verify('lease-9363-clock-back');
++  });
++});
+diff --git a/crypto-trader-frontend/src/components/session-detail/SupervisionLeaseStatus.tsx b/crypto-trader-frontend/src/components/session-detail/SupervisionLeaseStatus.tsx
+index 01973fbb..75715a3e 100644
+--- a/crypto-trader-frontend/src/components/session-detail/SupervisionLeaseStatus.tsx
++++ b/crypto-trader-frontend/src/components/session-detail/SupervisionLeaseStatus.tsx
+@@ -5,17 +5,50 @@
+  * 시작·정지 버튼 동작은 바꾸지 않고, 임대 부여·갱신 POST 나 자동 시작을 만들지 않는다.
+  * 판정 규칙은 @/lib/sessionDetail/lease 에 있다.
+  */
++import { useEffect, useRef, useState } from 'react';
+ import type { SupervisionLeaseView } from '@/lib/types';
+ import type { Detail } from '@/lib/sessionDetail/query';
+ import { leaseVerdict, type LeaseSubject } from '@/lib/sessionDetail/lease';
+ import { fmtAgo, fmtKstFull } from '@/lib/sessionDetail/format';
+ import { Badge, KV, Notice, Unknown } from './ui';
+ 
++type ObservedClock = { u: number | null; wall: number; monoElapsed: number | null };
++
++/**
++ * 같은 응답(updatedAt)을 처음 본 순간부터의 단조 시계(performance.now) 경과 + 그때의 수신 지연.
++ * 벽시계가 뒤로 가도 이 값은 줄지 않는다. 판정은 그 응답에 대한 값일 때만 쓴다(u 대조) — 새 응답 직후 한 틱은 벽시계만 본다.
++ */
++function useObservedClock(updatedAt: number | null, tickMs = 1000): ObservedClock {
++  const anchor = useRef<{ u: number; mono0: number; lag: number } | null>(null);
++  const [c, setC] = useState<ObservedClock>({ u: null, wall: 0, monoElapsed: null });
++  useEffect(() => {
++    const tick = () => {
++      const wall = Date.now();
++      const mono = performance.now();
++      if (updatedAt === null) {
++        anchor.current = null;
++        setC({ u: null, wall, monoElapsed: null });
++        return;
++      }
++      if (!anchor.current || anchor.current.u !== updatedAt) anchor.current = { u: updatedAt, mono0: mono, lag: wall - updatedAt };
++      setC({ u: updatedAt, wall, monoElapsed: anchor.current.lag + (mono - anchor.current.mono0) });
++    };
++    const first = setTimeout(tick, 0);
++    const t = setInterval(tick, tickMs);
++    return () => { clearTimeout(first); clearInterval(t); };
++  }, [updatedAt, tickMs]);
++  return c;
++}
++
+ export function SupervisionLeaseStatus({ d, now, who }: { d: Detail<SupervisionLeaseView>; now: number; who: LeaseSubject }) {
+-  const v = leaseVerdict(d, who, now);
++  const clock = useObservedClock(d.state === 'ok' ? d.updatedAt : null);
++  const mine = d.state === 'ok' && clock.u === d.updatedAt;
++  // 판정 시각: 이 응답에 맞춘 시계 틱이 있으면 그 벽시계·단조 경과, 아니면 화면 시계(벽시계만 — 음수면 미확인).
++  const v = leaseVerdict(d, who, mine ? clock.wall : now, mine ? clock.monoElapsed : null);
++  const at = mine ? clock.wall : now;
+   const data = d.state === 'ok' ? d.data : null;
+   const me = v.me ?? null;
+-  const observed = d.state === 'ok' ? `${fmtKstFull(d.updatedAt)?.slice(11) ?? '?'} KST 수신 · ${fmtAgo(now - d.updatedAt)}` : null;
++  const observed = d.state === 'ok' ? `${fmtKstFull(d.updatedAt)?.slice(11) ?? '?'} KST 수신 · ${fmtAgo(Math.max(0, at - d.updatedAt))}` : null;
+   return (
+     <section aria-label="감시 임대 상태" data-lease-state={v.state} className="space-y-1">
+       <Notice tone={v.tone}>
+diff --git a/crypto-trader-frontend/src/lib/sessionDetail/lease.ts b/crypto-trader-frontend/src/lib/sessionDetail/lease.ts
+index ce77db90..1224bdc1 100644
+--- a/crypto-trader-frontend/src/lib/sessionDetail/lease.ts
++++ b/crypto-trader-frontend/src/lib/sessionDetail/lease.ts
+@@ -10,6 +10,8 @@
+  *   - remainingMillis 는 서버 조회 시점 값이다. 화면 시계로 늘리거나 줄여 '지금 남은 시간'처럼 보이지 않는다.
+  *     관측 뒤 그 시간이 지나면 '마지막 확인 시 유효 / 현재 미확인'으로 낮춘다(연장 0).
+  *   - 임대 유효는 매수 신호·누적 한도·기타 승인을 보장하지 않는다.
++ *   - (12-02 후속) 서버 정의와 모순인 응답(비활성/무효인데 대상 행, 같은 대상 중복, 유효 설정의 필수 값 결측)은 형식 실패 = 현재 미확인.
++ *     브라우저 벽시계가 관측 시각보다 뒤로 가거나 단조 시계 경과와 어긋나면 경과를 믿지 않고 현재 미확인으로 낮춘다.
+  */
+ import type { SupervisionLeaseTarget, SupervisionLeaseView } from '@/lib/types';
+ import type { Detail } from './query';
+@@ -25,17 +27,46 @@ function isTarget(t: unknown): t is SupervisionLeaseTarget {
+     && isStrOrNull(t.lastFailureCode) && (t.valid || t.remainingMillis === 0);
+ }
+ 
+-/** 엄격 형식 검사 — 하나라도 어긋나면 조회 실패(형식)로 본다. 빈 값을 채워 넣지 않는다. */
++/**
++ * 엄격 형식 검사 — 하나라도 어긋나면 조회 실패(형식)로 본다. 빈 값을 채워 넣지 않는다.
++ * 서버 정의(48f44109 view): 비활성·무효 설정은 회원 0(targets 빈 배열)·holder/유예 null, 유효 설정은 holder·유예·회원 1개 이상.
++ * 그와 어긋나는 응답(비활성인데 대상 있음, 같은 대상 중복, 유효 설정의 필수 값 결측)은 상태를 고르지 않고 형식 실패다.
++ */
+ export function isLeaseView(d: unknown): d is SupervisionLeaseView {
+   if (!isObj(d) || typeof d.enabled !== 'boolean' || typeof d.configValid !== 'boolean') return false;
+   if (d.configValid && !d.enabled) return false;                          // 비활성인데 유효 — 서버 정의와 모순
+   if (!isStrOrNull(d.configProblem) || !isStrOrNull(d.productBootId) || !isStrOrNull(d.holder)) return false;
+-  if (!isNat(d.ttlMaxSeconds) || !(d.settleGraceSeconds === null || isNat(d.settleGraceSeconds))) return false;
++  if (!isNat(d.ttlMaxSeconds) || d.ttlMaxSeconds === 0 || !(d.settleGraceSeconds === null || isNat(d.settleGraceSeconds))) return false;
+   if (!Array.isArray(d.targets) || !d.targets.every(isTarget)) return false;
+   if (d.enabled && !d.configValid && d.configProblem === null) return false;   // 무효 사유 누락
++  const names = d.targets.map(t => t.target);
++  if (new Set(names).size !== names.length) return false;                // 같은 대상 중복(유효/무효 상충 포함)
++  if (!d.configValid) {
++    // 비활성·무효: 회원이 없고 holder·유예도 없다. 대상 행이 있으면 어느 쪽도 믿을 수 없다.
++    if (d.targets.length > 0 || d.holder !== null || d.settleGraceSeconds !== null) return false;
++    if (!d.enabled && d.configProblem !== null) return false;
++  } else {
++    // 유효 설정의 필수 값: 사유 없음, holder·productBootId·유예 값, 회원 1개 이상.
++    if (d.configProblem !== null || !d.holder || !d.productBootId || d.settleGraceSeconds === null || d.targets.length === 0) return false;
++  }
+   return true;
+ }
+ 
++/** 관측 경과 허용 오차 — 벽시계 경과와 단조 경과가 이보다 다르면 시계 불연속으로 본다. */
++export const CLOCK_JUMP_TOLERANCE_MS = 2000;
++
++/**
++ * 관측 뒤 경과(ms). 벽시계가 뒤로 가면(음수) 또는 단조 경과와 어긋나면 null(판정 불가) — 경과를 늘려 잡지 않는다.
++ * monoElapsed 가 있으면 둘 중 큰 값을 쓴다(벽시계 후퇴로 유효 표시가 연장되지 않게).
++ */
++export function observedElapsed(now: number, updatedAt: number, monoElapsed?: number | null): number | null {
++  const wall = now - updatedAt;
++  if (!Number.isFinite(wall) || wall < 0) return null;
++  if (monoElapsed === undefined || monoElapsed === null) return wall;
++  if (!Number.isFinite(monoElapsed) || monoElapsed < 0 || Math.abs(wall - monoElapsed) > CLOCK_JUMP_TOLERANCE_MS) return null;
++  return Math.max(wall, monoElapsed);
++}
++
+ export type LeaseSubject = { kind: 'LIVE' | 'DYNAMIC'; id: number; mode: 'REAL' | 'PAPER' | null; status: unknown };
+ 
+ export type LeaseState =
+@@ -54,8 +85,11 @@ export type LeaseVerdict = {
+ const BLOCKED_NOTE = '매도·보호 청산·정지는 임대와 무관합니다.';
+ const NO_GUARANTEE = '임대가 유효해도 매수 신호·누적 한도·기타 승인을 보장하지 않습니다.';
+ 
+-/** 세션 한 개 기준 판정. now·updatedAt 은 브라우저 시계(ms) — 관측 경과 판단에만 쓴다. */
+-export function leaseVerdict(d: Detail<SupervisionLeaseView>, who: LeaseSubject, now: number): LeaseVerdict {
++/**
++ * 세션 한 개 기준 판정. now·updatedAt 은 브라우저 시계(ms) — 관측 경과 판단에만 쓴다.
++ * monoElapsed: 같은 응답을 처음 본 뒤의 단조 시계 경과(+수신 지연). 주어지면 벽시계 후퇴·불연속을 '현재 미확인'으로 낮춘다.
++ */
++export function leaseVerdict(d: Detail<SupervisionLeaseView>, who: LeaseSubject, now: number, monoElapsed?: number | null): LeaseVerdict {
+   const running = who.status === 'RUNNING';
+   const prefix = running ? '실행 중 · ' : '';
+   // PAPER 는 임대 판정 밖 — 조회 결과와 무관하게 대상 아님이다(실자금 아님).
+@@ -73,6 +107,11 @@ export function leaseVerdict(d: Detail<SupervisionLeaseView>, who: LeaseSubject,
+       detail: `${why}. 아래는 마지막 성공 응답 값이며 현재 상태가 아닙니다.`, lastSeen: v, me: findMe(v, who) };
+   }
+   if (who.mode === null) return { state: 'mode-unknown', tone: 'warn', label: '임대 판정 보류 — REAL/PAPER 구분 불명', detail: '세션 자금 모드를 몰라 임대 대상 여부를 판정하지 않습니다.' };
++  const elapsed = observedElapsed(now, d.updatedAt, monoElapsed);
++  if (elapsed === null) {
++    return { state: 'unknown', tone: 'warn', label: `${prefix}브라우저 시계 후퇴·불연속 — 현재 미확인`,
++      detail: '관측 뒤 경과 시간을 믿을 수 없어 판정하지 않습니다. 아래는 마지막 성공 응답 값이며 현재 상태가 아닙니다.', lastSeen: v, me: findMe(v, who) };
++  }
+   if (!v.enabled) return { state: 'disabled', tone: 'neutral', label: '감시 임대 관문 비활성(기존 동작)', detail: '임대 설정이 비어 있어 이 관문은 신규 매수를 막지 않습니다(다른 검사는 별개).' };
+   if (!v.configValid) {
+     return { state: 'config-invalid', tone: 'danger', label: `${prefix}감시 임대 설정 무효 — 모든 REAL 신규 매수 차단`,
+@@ -90,7 +129,7 @@ export function leaseVerdict(d: Detail<SupervisionLeaseView>, who: LeaseSubject,
+     return { state: 'blocked', tone: 'danger', label: `${prefix}임대 없음/만료 — 신규 매수 차단`, detail: `${why}.${fails} ${BLOCKED_NOTE}`, me };
+   }
+   // 유효: 서버 조회 시점 남은 시간이 관측 뒤 이미 지났으면 현재는 모른다(시계로 연장하지 않음).
+-  if (now - d.updatedAt >= me.remainingMillis) {
++  if (elapsed >= me.remainingMillis) {
+     return { state: 'unknown', tone: 'warn', label: `${prefix}마지막 확인 시 임대 유효 — 현재 미확인`,
+       detail: '관측 때 남은 시간이 이미 지났습니다. 다음 조회 결과를 기다립니다.', lastSeen: v, me };
+   }
+diff --git a/crypto-trader-frontend/src/mocks/sessionDetailScenarios.ts b/crypto-trader-frontend/src/mocks/sessionDetailScenarios.ts
+index a50d5903..fb53077c 100644
+--- a/crypto-trader-frontend/src/mocks/sessionDetailScenarios.ts
++++ b/crypto-trader-frontend/src/mocks/sessionDetailScenarios.ts
+@@ -515,6 +515,15 @@ const LEASE: Record<string, () => Response> = {
+   'LIVE:9230': () => ok(leaseOn([leaseT('DYNAMIC:9350')])),
+   // LIVE 비회원이지만 설정 무효 → 차단
+   'LIVE:9231': () => ok({ ...LEASE_OFF, enabled: true, configValid: false, configProblem: 'settle-grace-seconds 범위 밖', targets: [] }),
++  // (12-02 후속) 서버 정의와 모순 — 상태를 고르지 않고 형식 실패(현재 미확인)
++  // 비활성인데 유효 대상 행
++  'DYNAMIC:9360': () => ok({ ...LEASE_OFF, targets: [leaseT('DYNAMIC:9360', { valid: true, leaseHolder: 'pair94-cont', remainingMillis: 90000, renewCount: 1 })] }),
++  // 같은 대상이 유효/무효 두 번
++  'DYNAMIC:9361': () => ok(leaseOn([leaseT('DYNAMIC:9361', { valid: true, leaseHolder: 'pair94-cont', remainingMillis: 90000, renewCount: 1 }), leaseT('DYNAMIC:9361')])),
++  // 유효 설정인데 holder 결측
++  'DYNAMIC:9362': () => ok(leaseOn([leaseT('DYNAMIC:9362', { valid: true, leaseHolder: 'pair94-cont', remainingMillis: 90000, renewCount: 1 })], { holder: null })),
++  // 유효(조회 시점 90초) — 브라우저 시계 후퇴 시험용
++  'DYNAMIC:9363': () => ok(leaseOn([leaseT('DYNAMIC:9363', { valid: true, leaseHolder: 'pair94-cont', remainingMillis: 90000, renewCount: 3 })])),
+ };
+ function leaseFor(referrer: string): Response {
+   const path = (() => { try { return new URL(referrer).pathname; } catch { return ''; } })();
+@@ -523,7 +532,7 @@ function leaseFor(referrer: string): Response {
+   const k = dyn ? `DYNAMIC:${dyn[1]}` : live ? `LIVE:${live[1]}` : '';
+   return (LEASE[k] ?? (() => ok(LEASE_OFF)))();
+ }
+-const LEASE_DYN_IDS = [9350, 9351, 9352, 9353, 9354, 9355, 9356, 9357, 9358, 9359];
++const LEASE_DYN_IDS = [9350, 9351, 9352, 9353, 9354, 9355, 9356, 9357, 9358, 9359, 9360, 9361, 9362, 9363];
+ for (const id of LEASE_DYN_IDS) {
+   DYN[id] = {
+     session: () => ok(dynBase(id, id === 9359 ? { tradingMode: 'PAPER' } : {})),
