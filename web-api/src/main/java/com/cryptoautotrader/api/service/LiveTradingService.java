@@ -513,6 +513,10 @@ public class LiveTradingService {
         // 🔴 삭제 보호(2026-12-01, review-delete-guard §2): DELETED(보존 이력)는 다시 시작하지 않는다. 거래소 동기화·계좌 잠금·
         //    배정 검사·상태 변경 전에 잠금 없는 상태 읽기로 먼저 거절하고(엔티티는 아직 읽지 않는다), 삭제와 엇갈린 경우는
         //    아래 세션 행 잠금 뒤 다시 본다. 삭제도 같은 행을 잠그므로 둘은 직렬화된다. 잠금 순서(계좌 → 세션)는 그대로다.
+        // 🔴 세션 실행 잠금 (12-02 야간 §1): 새 실행(started_at)을 만들기 전, 다른 어떤 잠금보다 먼저 잡는다 — 기대값 있는 정지가 확인부터
+        //    커밋까지 쥔 잠금이다. 기다리는 동안 다른 잠금을 쥐지 않으므로 순환이 없다. 계좌 동기화(외부 호출) 동안에도 쥐지만 막는 것은
+        //    같은 세션의 기대값 있는 정지뿐이다. {@link SessionExecutionGuard} 참조.
+        lockExecution(sessionId);
         requireNotDeleted(sessionRepository.readStatus(sessionId).orElse(null), sessionId);
         if (portfolioSyncService != null) {
             portfolioSyncService.syncBalance();
@@ -554,6 +558,7 @@ public class LiveTradingService {
      */
     @Transactional
     public LiveTradingSessionEntity restartAfterExchangeRecovery(Long sessionId) {
+        lockExecution(sessionId);   // 세션 실행 잠금 — startSession 과 같은 위치·이유 (12-02 야간 §1)
         if (portfolioSyncService != null) {
             portfolioSyncService.syncBalance();
         }
@@ -616,6 +621,43 @@ public class LiveTradingService {
     }
 
     // -- 세션 정지 -----------------------------------------------
+
+    /** 세션 실행 잠금·기대 실행 확인 (12-02 야간 §1) — 없으면(수동 조립 시험) 기대값 있는 정지는 거절한다. */
+    @Autowired(required = false)
+    private SessionExecutionGuard executionGuard;
+
+    /**
+     * 기대 실행 식별자가 있는 정지 — 기대값이 지금 RUNNING 실행의 started_at 과 같을 때만 기존 정지를 한다. 다르면 취소·청산·상태 전이 없이
+     * {@link com.cryptoautotrader.api.exception.ExecutionChangedException}(409). {@code null} 이면 기존 {@link #stopSession(Long)} 그대로다.
+     * 확인과 본체가 같은 세션 실행 잠금 안에 있다 — {@link SessionExecutionGuard} 참조.
+     */
+    @Transactional
+    public LiveTradingSessionEntity stopSession(Long sessionId, Instant expectedStartedAt) {
+        requireExpectedExecution(sessionId, expectedStartedAt);
+        return stopSession(sessionId);
+    }
+
+    /** 기대 실행 식별자가 있는 비상 정지 — 계약은 {@link #stopSession(Long, Instant)} 와 같다. */
+    @Transactional
+    public LiveTradingSessionEntity emergencyStopSession(Long sessionId, Instant expectedStartedAt) {
+        requireExpectedExecution(sessionId, expectedStartedAt);
+        return emergencyStopSession(sessionId);
+    }
+
+    /** 새 실행을 만드는 시작·복구 재시작의 세션 실행 잠금 — 구성 요소가 없는 수동 조립 시험에서는 잡지 않는다(기존 동작). */
+    private void lockExecution(Long sessionId) {
+        if (executionGuard != null) {
+            executionGuard.lockExecution(SessionExecutionGuard.Table.LIVE, sessionId);
+        }
+    }
+
+    private void requireExpectedExecution(Long sessionId, Instant expectedStartedAt) {
+        if (expectedStartedAt == null) return;
+        if (executionGuard == null) {
+            throw new IllegalStateException("기대 실행 확인 수단이 없다 — 정지하지 않는다: id=" + sessionId);
+        }
+        executionGuard.requireExpectedExecution(SessionExecutionGuard.Table.LIVE, sessionId, expectedStartedAt);
+    }
 
     /**
      * 세션 정지 -- 해당 세션의 열린 포지션을 청산하고 STOPPED로 전환

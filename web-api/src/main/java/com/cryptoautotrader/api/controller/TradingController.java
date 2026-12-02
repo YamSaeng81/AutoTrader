@@ -113,14 +113,24 @@ public class TradingController {
 
     /** 세션 정지 */
     @PostMapping("/sessions/{id}/stop")
-    public ApiResponse<LiveTradingSessionEntity> stopSession(@PathVariable Long id) {
-        return ApiResponse.ok(liveTradingService.stopSession(id));
+    public ApiResponse<LiveTradingSessionEntity> stopSession(
+            @PathVariable Long id,
+            @RequestParam(name = ExpectedExecutionParam.NAME, required = false) String expectedStartedAt) {
+        java.time.Instant expected = ExpectedExecutionParam.parse(expectedStartedAt);
+        return ApiResponse.ok(expected == null
+                ? liveTradingService.stopSession(id)
+                : liveTradingService.stopSession(id, expected));
     }
 
-    /** 세션 비상 정지 */
+    /** 세션 비상 정지 — {@code expectedStartedAt} 이 있으면 그 실행이 지금 RUNNING 일 때만(아니면 409 EXECUTION_CHANGED, 변경 없음). */
     @PostMapping("/sessions/{id}/emergency-stop")
-    public ApiResponse<LiveTradingSessionEntity> emergencyStopSession(@PathVariable Long id) {
-        return ApiResponse.ok(liveTradingService.emergencyStopSession(id));
+    public ApiResponse<LiveTradingSessionEntity> emergencyStopSession(
+            @PathVariable Long id,
+            @RequestParam(name = ExpectedExecutionParam.NAME, required = false) String expectedStartedAt) {
+        java.time.Instant expected = ExpectedExecutionParam.parse(expectedStartedAt);
+        return ApiResponse.ok(expected == null
+                ? liveTradingService.emergencyStopSession(id)
+                : liveTradingService.emergencyStopSession(id, expected));
     }
 
     /** 장기 UNKNOWN 수동 조정 요청 — 책임자·근거·미해결 위험은 필수, 금액은 세션에 돌려줄 원화(0 이면 기록만). */

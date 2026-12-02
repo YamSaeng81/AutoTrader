@@ -77,9 +77,15 @@ public class DynamicSessionController {
 
     /** 세션 정지 */
     @PostMapping("/{id}/stop")
-    public ApiResponse<Map<String, Object>> stop(@PathVariable Long id) {
+    public ApiResponse<Map<String, Object>> stop(
+            @PathVariable Long id,
+            @RequestParam(name = ExpectedExecutionParam.NAME, required = false) String expectedStartedAt) {
+        // 형식 오류(400)·기대 실행 불일치(409 EXECUTION_CHANGED)는 아래 catch 에 잡히지 않는다 — 공통 처리기가 상태 코드로 응답한다.
+        java.time.Instant expected = ExpectedExecutionParam.parse(expectedStartedAt);
         try {
-            DynamicSessionEntity session = dynamicTradingService.stopSession(id);
+            DynamicSessionEntity session = expected == null
+                    ? dynamicTradingService.stopSession(id)
+                    : dynamicTradingService.stopSession(id, expected);
             return ApiResponse.ok(toMap(session));
         } catch (IllegalArgumentException | IllegalStateException e) {
             return ApiResponse.error("INVALID_REQUEST", e.getMessage());
@@ -88,9 +94,14 @@ public class DynamicSessionController {
 
     /** 비상 정지 */
     @PostMapping("/{id}/emergency-stop")
-    public ApiResponse<Map<String, Object>> emergencyStop(@PathVariable Long id) {
+    public ApiResponse<Map<String, Object>> emergencyStop(
+            @PathVariable Long id,
+            @RequestParam(name = ExpectedExecutionParam.NAME, required = false) String expectedStartedAt) {
+        java.time.Instant expected = ExpectedExecutionParam.parse(expectedStartedAt);
         try {
-            DynamicSessionEntity session = dynamicTradingService.emergencyStop(id);
+            DynamicSessionEntity session = expected == null
+                    ? dynamicTradingService.emergencyStop(id)
+                    : dynamicTradingService.emergencyStop(id, expected);
             return ApiResponse.ok(toMap(session));
         } catch (IllegalArgumentException e) {
             return ApiResponse.error("NOT_FOUND", e.getMessage());

@@ -35,6 +35,14 @@ public class GlobalExceptionHandler {
         return ApiResponse.error("CONFLICT", e.getMessage());
     }
 
+    /** 기대 실행 식별자 불일치 — 취소·청산·상태 전이 전에 거절했다 (12-02 야간 §1). */
+    @ExceptionHandler(com.cryptoautotrader.api.exception.ExecutionChangedException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public ApiResponse<Void> handleExecutionChanged(com.cryptoautotrader.api.exception.ExecutionChangedException e) {
+        log.warn("기대 실행 불일치: {}", e.getMessage());
+        return ApiResponse.error("EXECUTION_CHANGED", e.getMessage());
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public ApiResponse<Void> handleValidation(MethodArgumentNotValidException e) {

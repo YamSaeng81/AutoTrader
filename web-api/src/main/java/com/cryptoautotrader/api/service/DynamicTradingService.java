@@ -647,6 +647,10 @@ public class DynamicTradingService {
 
     @Transactional
     public DynamicSessionEntity startSession(Long sessionId) {
+        // 🔴 세션 실행 잠금 (12-02 야간 §1): 새 실행(started_at)을 만들기 전, 엔티티 조회·계좌·세션 잠금보다 먼저 — LIVE startSession 과 같다.
+        if (executionGuard != null) {
+            executionGuard.lockExecution(SessionExecutionGuard.Table.DYNAMIC, sessionId);
+        }
         DynamicSessionEntity session = getOrThrow(sessionId);
         // 🔴 삭제 보호(2026-12-01, review-delete-guard §2): DELETED(보존 이력)는 다시 시작하지 않는다 — 계좌 동기화·잠금·
         //    배정 검사·상태 변경 전에 거절한다. 삭제와 엇갈린 경우는 세션 행 잠금 뒤 다시 본다(실자금은 requireAllocation 안,
@@ -684,6 +688,35 @@ public class DynamicTradingService {
     }
 
     // ── 세션 정지 ──────────────────────────────────────────────────
+
+    /** 세션 실행 잠금·기대 실행 확인 (12-02 야간 §1) — 없으면(수동 조립 시험) 기대값 있는 정지는 거절한다. */
+    @Autowired(required = false)
+    private SessionExecutionGuard executionGuard;
+
+    /**
+     * 기대 실행 식별자가 있는 정지 — 기대값이 지금 RUNNING 실행의 started_at 과 같을 때만 기존 정지를 한다. 다르면 취소·청산·상태 전이 없이
+     * {@link com.cryptoautotrader.api.exception.ExecutionChangedException}(409). {@code null} 이면 기존 {@link #stopSession(Long)} 그대로다.
+     */
+    @Transactional
+    public DynamicSessionEntity stopSession(Long sessionId, Instant expectedStartedAt) {
+        requireExpectedExecution(sessionId, expectedStartedAt);
+        return stopSession(sessionId);
+    }
+
+    /** 기대 실행 식별자가 있는 비상 정지 — 계약은 {@link #stopSession(Long, Instant)} 와 같다. */
+    @Transactional
+    public DynamicSessionEntity emergencyStop(Long sessionId, Instant expectedStartedAt) {
+        requireExpectedExecution(sessionId, expectedStartedAt);
+        return emergencyStop(sessionId);
+    }
+
+    private void requireExpectedExecution(Long sessionId, Instant expectedStartedAt) {
+        if (expectedStartedAt == null) return;
+        if (executionGuard == null) {
+            throw new IllegalStateException("기대 실행 확인 수단이 없다 — 정지하지 않는다: id=" + sessionId);
+        }
+        executionGuard.requireExpectedExecution(SessionExecutionGuard.Table.DYNAMIC, sessionId, expectedStartedAt);
+    }
 
     @Transactional
     public DynamicSessionEntity stopSession(Long sessionId) {
