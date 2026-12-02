@@ -237,7 +237,9 @@ public class StrategyController {
         Map<String, Object> map = new HashMap<>();
         map.put("name", name);
         map.put("minimumCandleCount", strategy.getMinimumCandleCount());
-        map.put("status", isImplemented ? "AVAILABLE" : "SKELETON");
+        map.put("status", listStatus(name, isImplemented));
+        // 구현 여부와 목록 상태를 분리한다(2026-12-02, 전략 검토 M1) — 제한 시험·시험 도구는 구현됐어도 일반 생성 목록(AVAILABLE)에 넣지 않는다.
+        map.put("implemented", !"SKELETON".equals(listStatus(name, isImplemented)));
         map.put("description", getDescription(name));
         map.put("isActive", isActive);
         map.put("isComposite", isCompositeStrategy(name));
@@ -262,6 +264,24 @@ public class StrategyController {
                  "MACD_STOCH_BB" -> true;
             default -> false;
         };
+    }
+
+    /** 목록 상태 — 구현됐지만 일반 생성 목록에 두지 않는 전략. 프런트 생성 화면은 {@code status === 'AVAILABLE'} 만 고른다. */
+    static final String LIMITED_TEST = "LIMITED_TEST";
+    static final String TEST_TOOL = "TEST_TOOL";
+
+    /**
+     * AVAILABLE(일반 생성 목록) / LIMITED_TEST(등록된 제한 시험 전용, 예: DAILY_SMA20 — LIVE 생성 계약은 LiveTradingService 가 정한다) /
+     * TEST_TOOL(실전매매 동작 확인용, 수익 전략 아님) / SKELETON(구현 예정).
+     */
+    static String listStatus(String name, boolean implemented) {
+        if (com.cryptoautotrader.api.service.LiveTradingService.LIMITED_TEST_STRATEGIES.contains(name)) {
+            return LIMITED_TEST;
+        }
+        if ("TEST_TIMED".equals(name)) {
+            return TEST_TOOL;
+        }
+        return implemented ? "AVAILABLE" : "SKELETON";
     }
 
     /**
