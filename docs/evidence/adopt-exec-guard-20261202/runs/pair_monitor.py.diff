@@ -1,0 +1,98 @@
+diff --git a/../adopt-boundary-20261202/adopt-r2/pair_monitor.py b/adopt-r3/pair_monitor.py
+index f8bf132..fb7eb93 100644
+--- a/../adopt-boundary-20261202/adopt-r2/pair_monitor.py
++++ b/adopt-r3/pair_monitor.py
+@@ -4,6 +4,10 @@
+ 이 프로세스가 보내는 것은 #94 정지 1회(필요 시 비상 정지 1회)뿐이며 재전송하지 않는다. #94 정지는 #94 보유를 청산할 수 있다.
+ #203 의 정상 BTC 매수·매도·보유는 이상이 아니다. #94 종료는 #94 의 주문·보유·정산·정리 대기로만 판정한다.
+ 
++12-02 adopt-r3 (adopt-exec-guard-20261202) — r2 원문(f08ce224…)에서 바꾼 것은 제어 경계 한 가지뿐이다.
++stop_once·finish·fallback 이 선택 인자 guard 를 받아 정지·비상 정지 POST 각각의 직전에 호출한다. 보류면 ControlHold(POST 0).
++guard 를 넘기지 않으면(이 파일 자체의 main·watchdog 포함) 동작은 r2 와 같다. 전역 교체 없이 호출자가 명시적으로 넘긴다.
++
+ 사용: python3 -I pair_monitor.py <config.json>            # 감시기
+       python3 -I pair_monitor.py --watchdog <config.json>  # heartbeat 정지 시 #94 정지 1회만 하는 보조 감시
+ """
+@@ -435,10 +439,35 @@ def wait_status(since_iso, out, seconds):
+         SLEEP(5)
+ 
+ 
+-def stop_once(since_iso, out, status, allow_emergency, tag=''):
+-    """#94 정지 1회, 확인 실패 시 비상 정지 1회. 둘 다 재전송하지 않는다. 최종 상태를 돌려준다."""
++class ControlHold(RuntimeError):
++    """guard 가 자동 제어 POST 직전에 보류를 요구했다(그 POST 는 보내지 않았다). 보류 기록은 호출자가 남긴다.
++
++    fallback 의 catch-all 이 이 예외를 삼켜 정지/비상 정지 시도로 이어지지 않게 별도 형으로 둔다."""
++
++    def __init__(self, reason, point):
++        super().__init__(reason + '_BEFORE_' + point)
++        self.reason, self.point = reason, point
++
++
++def check_guard(guard, point):
++    """adopt-r3: 제어 POST 직전 확인. guard 는 호출자가 명시적으로 넘기며(없으면 기존 동작 그대로), 보류 사유 또는 None 을 돌려준다.
++    guard 자체의 예외도 보류다(확인 실패를 같은 실행으로 보지 않는다)."""
++    if guard is None:
++        return
++    try:
++        problem = guard()
++    except Exception as exc:
++        problem = 'GUARD_FAILED_' + type(exc).__name__
++    if problem:
++        raise ControlHold(problem, point)
++
++
++def stop_once(since_iso, out, status, allow_emergency, tag='', guard=None):
++    """#94 정지 1회, 확인 실패 시 비상 정지 1회. 둘 다 재전송하지 않는다. 최종 상태를 돌려준다.
++    guard 가 있으면 정지·비상 정지 POST 각각의 직전에 다시 확인하고, 보류면 ControlHold(POST 0)."""
+     if status not in ('RUNNING', 'PAUSED'):
+         return status
++    check_guard(guard, 'STOP')
+     if mark_once(out / 'sent-stop', utc() + tag):
+         try:
+             record(out / 'stop-response.json', api('POST', STOP))
+@@ -446,6 +475,7 @@ def stop_once(since_iso, out, status, allow_emergency, tag=''):
+             record(out / 'stop-error.json', {'category': type(exc).__name__, 'reason': safe_reason(exc)})
+     status = wait_status(since_iso, out, STOP_CONFIRM_SECONDS)
+     if status in ('RUNNING', 'PAUSED') and allow_emergency:
++        check_guard(guard, 'EMERGENCY_STOP')     # 정지 확인 대기(최대 60초) 뒤 — 그동안 바뀐 실행을 비상 정지하지 않는다
+         if mark_once(out / 'sent-emergency-stop', utc() + tag):
+             try:
+                 record(out / 'emergency-stop-response.json', api('POST', EMERGENCY))
+@@ -466,11 +496,11 @@ def run_gate(out):
+     return p.returncode == 0 and not p.stderr and verdict == 'PASS', verdict
+ 
+ 
+-def finish(out, cfg, ctx, reason):
++def finish(out, cfg, ctx, reason, guard=None):
+     since = ctx['since_iso']
+     before = read(since)
+     record(out / 'stop-reason.json', {'reason': reason, 'before': before})
+-    status = stop_once(since, out, before['target']['status'], cfg.get('allow_emergency_escalation') is True)
++    status = stop_once(since, out, before['target']['status'], cfg.get('allow_emergency_escalation') is True, guard=guard)
+     if status in ('RUNNING', 'PAUSED'):
+         raise RuntimeError('STOP_UNCONFIRMED')
+     t0 = read(since)['target']
+@@ -678,15 +708,19 @@ def main(config_path):
+         raise
+ 
+ 
+-def fallback(cfg, ctx, out, block_reason, exc):
+-    """armed 뒤 읽기·기록·정지 실패 — #94 를 실행 중으로 남기지 않도록 정지 1회(+비상 1회)만 시도하고 미완료로 둔다."""
++def fallback(cfg, ctx, out, block_reason, exc, guard=None):
++    """armed 뒤 읽기·기록·정지 실패 — #94 를 실행 중으로 남기지 않도록 정지 1회(+비상 1회)만 시도하고 미완료로 둔다.
++    guard 의 보류(ControlHold)는 삼키지 않고 호출자에게 넘긴다(보류 기록·차단은 호출자가 남긴다)."""
+     try:
+         if ctx is not None:
+             try:
+                 status = read(ctx['since_iso'])['target']['status']
+             except Exception:
+                 status = 'RUNNING'   # 읽을 수 없으면 실행 중으로 보고 정지를 시도한다
+-            stop_once(ctx['since_iso'], out, status, cfg.get('allow_emergency_escalation') is True, ' observer failure fallback')
++            stop_once(ctx['since_iso'], out, status, cfg.get('allow_emergency_escalation') is True, ' observer failure fallback',
++                      guard=guard)
++    except ControlHold:
++        raise
+     except Exception:
+         pass   # 실패·불확실한 정지를 성공으로 해석하거나 재전송하지 않는다
+     block_entries(cfg['block_dir'], block_reason)

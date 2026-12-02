@@ -1,0 +1,16 @@
+{
+ "schema": "pair94-user-start-adoption/1",
+ "user_started": true,
+ "user_statement": "FILL_사용자가 직접 #94 를 시작했다는 사실·알린 시각·경로(화면 등)",
+ "session": {"kind": "DYNAMIC", "id": 94, "trading_mode": "REAL"},
+ "started_at_kst": "FILL_dynamic_session.started_at, 예 2026-12-02T12:42:47.594155+09:00",
+ "started_epoch": "FILL_extract(epoch from started_at) 문자열, 예 1796182967.594155",
+ "product_commit": "48f441098fbb09ac4a0998113b5ff6cb4a9ce3cf",
+ "backend": {"image": "FILL", "started_at": "FILL", "restarts": 0},
+ "frontend": {"image": "FILL", "started_at": "FILL", "restarts": 0},
+ "product_boot_id": "FILL",
+ "kernel_boot_id": "FILL",
+ "dyn94_order_ids": ["FILL_등록 시점 #94 order id 오름차순 정수 목록"],
+ "observed_at_kst": "FILL_위 값을 읽은 시각(+09:00)",
+ "evidence": [{"file": "FILL_adopt-evidence/ 안 파일 이름", "sha256": "FILL"}]
+}

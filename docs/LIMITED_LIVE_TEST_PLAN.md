@@ -1,5 +1,7 @@
 # 12월 제한 실거래 시험 — 현재 계획
 
+**12-02 15시 Claude adopt-r3 제출(검토 대기):** 각 자동 stop/emergency POST 직전 인수 실행 재확인(다름·읽기불명=무청산 HOLD, fallback/비상정지로 안 바뀜), `pair_monitor` 최소 수정. 총괄 반례 수정 전 FAIL→후 OK, 새 경계14·기존 70+87 통과. 새 핀`d57aa6b1…`, 운영 미적용. [제출](evidence/adopt-exec-guard-20261202/README.md)
+
 **12-02 15시 adopt-r2 검토:** 제출57/57·총괄 기존반례4/4 해소·UI43e13c76 최종build1회rc0 수용. 정지 확인 대기 중 사용자 재시작 뒤 새 실행에 emergency-stop을 보내는 합성 반례1건 재현,감시 운영반영보류·제어 POST 직전 실행확인 후속지정.14:56실제203/94 RUNNING·새주문/보유0·94무임대신규매수차단,읽기관측44/실패0.핀/기동/한도불변. [검토·Claude 후속](evidence/review-adopt-r2-20261202/REVIEW.md)
 
 **12-02 14:16 adopt/UI 검토:** 제출65항목 일치·방향개발수용/운영수용보류. 총괄 새반례4건: 실행시작변경+watchdog/cap stale에서stop발생,실제제어조상누락,빈lease대상사전통과. UI모순/중복응답·시계후퇴보완필요.404세건은같은task-1 Catchup흐름로그로출처확인·현행유지/DB추가조회0.14:10 203/94RUNNING·새주문/보유0/무임대매수차단·관측35/실패0. [검토·다음지시](evidence/review-adopt-ui-20261202/REVIEW.md)

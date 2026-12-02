@@ -1,5 +1,7 @@
 # 최근 작업 이력
 
+**12-02 Claude adopt-r3 제어 POST 직전 실행 확인 제출(운영0, 검토 대기):** 총괄 반례(정지 확인 대기 뒤 새 실행 비상정지)를 복사 직후 그대로 FAIL로 고정→수정 후 OK(stop1·비상0·보류). `pair_monitor` 변경(선택 guard: stop/emergency POST 각각 직전 확인, ControlHold는 fallback catch-all이 삼키지 않음)·cont_monitor가 adopt의 주감시/fallback/보조감시에 명시 전달, CANCEL·start/takeover 불변. 새 경계14(거절 시 새 실행 stop/비상0·HOLD, 같은 실행 정지·비상 대조군 유지)·test_adopt 84/84·기존87/87·변이8/8. 새 핀`d57aa6b1…`(3b5977e6 대체). 읽기/POST 경합은 서버 잠금 비교 API 설계만. [제출](evidence/adopt-exec-guard-20261202/README.md)
+
 **12-02 adopt-r2 총괄 검토:** 근거57/57·기존 Python반례4/4 해소,UI43e13c76 모순/시계보완·최종build1회rc0 수용. 정지 확인 대기 중 새 실행에 비상정지를 보내는 반례1건 재현,감시 운영반영보류·최소 후속지정.14:56실제203/94 RUNNING·새주문/보유0·무임대차단/읽기관측44·실패0,운영변경0. [검토](evidence/review-adopt-r2-20261202/REVIEW.md)
 
 **12-02 Claude adopt 경계 F1~F3 보완 제출(운영0, 검토 대기):** 감시 adopt-r2(새 사본, 바뀐 원문은 cont_monitor·cont_runner뿐)와 UI `43e13c76`(d73ea7e1 위). 자동/비상 정지·fallback·보조 감시 직전 인수 실행(DYNAMIC94·started_epoch) 재확인(다름/확인 불가=무임대 보류, 실행 변경이 CAP stale 등보다 우선, CANCEL만 기존 정지), sh -c 래퍼만 조상 제외·권한 오류는 거절, 임대 GET은 48f44109 형태·정책값·94 단일 행만 통과. 총괄 반례 4/4·UI 3/3 해소, test_adopt 70/70·기존 87 통과·변이10/10, e2e 19/19(새 4건은 이전 코드에서 4/4 실패). 새 핀`3b5977e6…`→설정 핀·backend 재기동·새 boot 인수 필요. [제출](evidence/adopt-boundary-20261202/README.md)

@@ -1,0 +1,2 @@
+check_manifest(adopt-r3, d57aa6b1) OK
+old pin 3b5977e6 -> REVIEW_PIN_NOT_MANIFEST_HASH

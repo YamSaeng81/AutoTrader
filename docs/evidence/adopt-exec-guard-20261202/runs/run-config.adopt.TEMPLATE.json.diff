@@ -1,0 +1,13 @@
+diff --git a/../adopt-boundary-20261202/adopt-r2/templates/run-config.adopt.TEMPLATE.json b/adopt-r3/templates/run-config.adopt.TEMPLATE.json
+index ba84bab..4210900 100644
+--- a/../adopt-boundary-20261202/adopt-r2/templates/run-config.adopt.TEMPLATE.json
++++ b/adopt-r3/templates/run-config.adopt.TEMPLATE.json
+@@ -12,7 +12,7 @@
+  "frontend_started_at": "FILL_.State.StartedAt",
+  "lease": {
+   "holder": "pair94-cont",
+-  "review_pin": "3b5977e6103e365dfb2633aeb6e140f8dce098d74aabd6bf1a9cb011e23dbb69",
++  "review_pin": "d57aa6b1cd0173cc6247546091f9e99139ef107d0a4422935dbce9e5f6e520b7",
+   "accepted_product_boot_id": "FILL_새 기동의 GET supervision-lease productBootId",
+   "accepted_kernel_boot_id": "FILL_/proc/sys/kernel/random/boot_id"
+  },

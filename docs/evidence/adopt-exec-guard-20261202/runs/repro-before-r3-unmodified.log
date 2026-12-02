@@ -1,0 +1,28 @@
+Manifest files matched: 57 source: D:\Claude Code\projects\crypto-auto-trader\docs\evidence\adopt-exec-guard-20261202\adopt-r3
+F
+======================================================================
+FAIL: test_restart_during_stop_confirmation_must_not_emergency_stop_new_execution (__main__.Escalation.test_restart_during_stop_confirmation_must_not_emergency_stop_new_execution)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\adopt-exec-guard-20261202\repro\check_r3.py", line 50, in test_restart_during_stop_confirmation_must_not_emergency_stop_new_execution
+    self.assertEqual([r['path'] for r in calls],[a.base.STOP], 'New execution must not receive emergency-stop')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['/ap[14 chars]essions/94/stop', '/api/v1/dynamic-sessions/94/emergency-stop'] != ['/ap[14 chars]essions/94/stop']
+
+First list contains 1 additional elements.
+First extra element 1:
+'/api/v1/dynamic-sessions/94/emergency-stop'
+
+- ['/api/v1/dynamic-sessions/94/stop',
+?                                    ^
+
++ ['/api/v1/dynamic-sessions/94/stop']
+?                                    ^
+
+-  '/api/v1/dynamic-sessions/94/emergency-stop'] : New execution must not receive emergency-stop
+
+----------------------------------------------------------------------
+Ran 1 test in 0.030s
+
+FAILED (failures=1)
+rc=1

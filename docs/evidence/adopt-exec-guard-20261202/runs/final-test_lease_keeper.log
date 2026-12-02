@@ -1,0 +1,19 @@
+test_allowlist_only_two_paths_and_strict_body (__main__.Adapter.test_allowlist_only_two_paths_and_strict_body) ... ok
+test_config_validation (__main__.Adapter.test_config_validation) ... ok
+test_http_409_maps_to_product_code_and_success_parses (__main__.Adapter.test_http_409_maps_to_product_code_and_success_parses) ... ok
+test_boot_not_accepted_never_adopted (__main__.KeeperUnit.test_boot_not_accepted_never_adopted) ... ok
+test_failure_once_recorded_keeps_last_success_expiry_no_control (__main__.KeeperUnit.test_failure_once_recorded_keeps_last_success_expiry_no_control) ... ok
+test_first_grant_then_every_30s_and_expiry_from_send_time (__main__.KeeperUnit.test_first_grant_then_every_30s_and_expiry_from_send_time) ... ok
+test_unhealthy_monitor_calls_no_api (__main__.KeeperUnit.test_unhealthy_monitor_calls_no_api) ... ok
+test_view_failure_and_inactive_product_and_unexpected_response (__main__.KeeperUnit.test_view_failure_and_inactive_product_and_unexpected_response) ... ok
+test_config_with_lease_loads_and_without_lease_rejected (__main__.LoopIntegration.test_config_with_lease_loads_and_without_lease_rejected) ... ok
+test_product_restart_boot_not_accepted_no_post_no_stop_hold (__main__.LoopIntegration.test_product_restart_boot_not_accepted_no_post_no_stop_hold) ... ok
+test_renew_failures_recorded_never_stop (__main__.LoopIntegration.test_renew_failures_recorded_never_stop) ... ok
+test_renews_every_30s_while_healthy_no_control_posts (__main__.LoopIntegration.test_renews_every_30s_while_healthy_no_control_posts) ... ok
+test_watchdog_not_ready_no_renew_then_watchdog_lost_existing_stop (__main__.LoopIntegration.test_watchdog_not_ready_no_renew_then_watchdog_lost_existing_stop) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 1.323s
+
+OK
+rc=0

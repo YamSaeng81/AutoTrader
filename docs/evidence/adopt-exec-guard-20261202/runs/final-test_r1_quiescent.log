@@ -1,0 +1,15 @@
+test_never_quiet_within_window_stays_deferred_not_match (__main__.MidnightLoop.test_never_quiet_within_window_stays_deferred_not_match)
+정산이 오지 않으면 대조는 보류로 남는다(일치로 채우지 않음). 장기 미정산은 별도 SETTLEMENT_UNRESOLVED 가 맡는다. ... ok
+test_quiet_external_sol_residue_is_mismatch_stop_once (__main__.MidnightLoop.test_quiet_external_sol_residue_is_mismatch_stop_once) ... ok
+test_transient_sol_arrival_across_midnight_defers_then_recovers_match_no_stop (__main__.MidnightLoop.test_transient_sol_arrival_across_midnight_defers_then_recovers_match_no_stop) ... ok
+test_quiescent_missing_is_not_treated_as_quiet (__main__.RotationRepro.test_quiescent_missing_is_not_treated_as_quiet) ... ok
+test_quiescent_truthy_non_bool_is_not_quiet (__main__.RotationRepro.test_quiescent_truthy_non_bool_is_not_quiet) ... ok
+test_quiet_unledgered_sol_is_mismatch (__main__.RotationRepro.test_quiet_unledgered_sol_is_mismatch) ... ok
+test_sol_arrived_db_not_settled_is_full_deferred (__main__.RotationRepro.test_sol_arrived_db_not_settled_is_full_deferred) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 2.190s
+
+OK
+R1_SRC=.(fixed copy)
+rc=0

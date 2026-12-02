@@ -1,0 +1,23 @@
+[
+  {
+    "case": "restart_during_stop_confirmation",
+    "source": "adopt-r3",
+    "ended": "ABORT_ON_UNEXPECTED_POST",
+    "posts": [
+      {
+        "method": "POST",
+        "path": "/api/v1/dynamic-sessions/94/stop",
+        "started_epoch": 1796182967.594155
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/dynamic-sessions/94/emergency-stop",
+        "started_epoch": 1796183567.594155
+      }
+    ],
+    "hold_reason": null,
+    "stop_sent_by_this_monitor": null,
+    "blocked": [],
+    "synthetic_only": true
+  }
+]

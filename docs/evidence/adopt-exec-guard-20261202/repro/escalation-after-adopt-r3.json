@@ -1,0 +1,18 @@
+[
+  {
+    "case": "restart_during_stop_confirmation",
+    "source": "adopt-r3",
+    "ended": "HOLD:ADOPTED_START_CHANGED_BEFORE_EMERGENCY_STOP:WATCHDOG_LOST",
+    "posts": [
+      {
+        "method": "POST",
+        "path": "/api/v1/dynamic-sessions/94/stop",
+        "started_epoch": 1796182967.594155
+      }
+    ],
+    "hold_reason": "ADOPTED_START_CHANGED_BEFORE_EMERGENCY_STOP:WATCHDOG_LOST",
+    "stop_sent_by_this_monitor": true,
+    "blocked": true,
+    "synthetic_only": true
+  }
+]

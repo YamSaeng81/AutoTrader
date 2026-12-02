@@ -1,0 +1,9 @@
+M1 check_guard 무효화 | pair_monitor.py | new tests rc=1 Ran 14 tests in 2.579s FAILED (failures=11) | reviewer repro rc=1 Ran 1 test in 0.030s FAILED (failures=1) | CAUGHT
+M2 정지 직전 확인 제거 | pair_monitor.py | new tests rc=1 Ran 14 tests in 2.430s FAILED (failures=4) | reviewer repro rc=0 Ran 1 test in 0.041s OK | CAUGHT
+M3 비상 정지 직전 확인 제거 | pair_monitor.py | new tests rc=1 Ran 14 tests in 2.410s FAILED (failures=7) | reviewer repro rc=1 Ran 1 test in 0.031s FAILED (failures=1) | CAUGHT
+M4 fallback 이 ControlHold 를 삼킴 | pair_monitor.py | new tests rc=1 Ran 14 tests in 2.438s FAILED (errors=3) | reviewer repro rc=0 Ran 1 test in 0.043s OK | CAUGHT
+M5 conclude 가 guard 를 넘기지 않음 | cont_monitor.py | new tests rc=1 Ran 14 tests in 2.405s FAILED (failures=4) | reviewer repro rc=1 Ran 1 test in 0.029s FAILED (failures=1) | CAUGHT
+M6 run_armed fallback 이 guard 를 넘기지 않음 | cont_monitor.py | new tests rc=1 Ran 14 tests in 2.386s FAILED (failures=3) | reviewer repro rc=0 Ran 1 test in 0.044s OK | CAUGHT
+M7 watchdog 이 guard 를 넘기지 않음 | cont_monitor.py | new tests rc=1 Ran 14 tests in 3.054s FAILED (failures=3) | reviewer repro rc=0 Ran 1 test in 0.060s OK | CAUGHT
+M8 conclude 가 ControlHold 를 Hold 로 바꾸지 않음 | cont_monitor.py | new tests rc=1 Ran 14 tests in 2.375s FAILED (failures=4) | reviewer repro rc=1 Ran 1 test in 0.028s FAILED (errors=1) | CAUGHT
+ALL CAUGHT

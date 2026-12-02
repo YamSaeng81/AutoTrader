@@ -1,0 +1,131 @@
+diff --git a/../adopt-boundary-20261202/adopt-r2/cont_monitor.py b/adopt-r3/cont_monitor.py
+index ff9784f..ca11560 100644
+--- a/../adopt-boundary-20261202/adopt-r2/cont_monitor.py
++++ b/adopt-r3/cont_monitor.py
+@@ -1,6 +1,6 @@
+ """DYNAMIC#94 연속 운용 감시기 후보 — 관측 기한으로 정상 보유를 청산하지 않는다. #203 은 읽기만 한다.
+ 
+-검토·실행된 r2 감시기 pair_monitor.py(f08ce224…, 바이트 불변)의 읽기·판정·정지·종료 대조 함수를 그대로 쓰고,
++검토·실행된 r2 감시기 pair_monitor.py 의 읽기·판정·정지·종료 대조 함수를 그대로 쓰고(adopt-r3 에서 제어 POST 직전 guard 인자만 추가),
+ 연속 운용에 필요한 부분만 이 파일에 둔다.
+ 
+ r2 와 다른 점
+@@ -49,6 +49,14 @@ r2 와 다른 점
+   명시 중단(CANCEL)만 기존 명시 정책대로 정지한다.
+ - 같은 실행이 확인되면 정상 운용 중 확정된 외부 활동·감시 상실 등의 기존 정지는 그대로다. start/takeover 는 바뀌지 않는다.
+ 
++12-02 adopt-r3 (adopt-exec-guard-20261202, review-adopt-r2-20261202 F1 잔여) — 각 자동 제어 POST 직전 확인
++- adopt 의 자동 정지 경로(conclude→finish, 감시기 예외 fallback, 보조 감시)는 execution_guard(ctx) 를 pair_monitor 에 명시적으로
++  넘긴다. 최초 stop POST 직전과, 정지 확인 대기(최대 60초) 뒤 emergency-stop POST 직전에 DB 를 새로 읽어 인수한 실행과 비교한다.
++- 다르면 ADOPTED_START_CHANGED_BEFORE_<STOP|EMERGENCY_STOP>, 읽기 실패·형식 불명이면 ADOPTED_EXECUTION_UNCONFIRMED_BEFORE_…
++  — 무임대 보류(그 POST 0, 갱신 중단, 차단·경보). 보류는 Hold 로 끝나며 fallback·비상 정지로 바뀌지 않는다.
++- 명시 중단(OPERATOR_CANCEL) 정책과 start/takeover 는 guard 를 넘기지 않는다(기존과 같음).
++- 한계: DB 읽기와 POST 사이의 짧은 경합은 클라이언트 확인으로 원자적으로 없어지지 않는다(README §5).
++
+ 사용: python3 -I cont_monitor.py <config.json>             # 감시기
+       python3 -I cont_monitor.py --watchdog <config.json>  # 보조 감시(감시기 heartbeat 정지 → #94 정지 1회·차단)
+ """
+@@ -62,7 +70,7 @@ import sys
+ HERE = pathlib.Path(__file__).resolve().parent
+ sys.path.insert(0, str(HERE))
+ import pair_ledger as pl  # noqa: E402
+-import pair_monitor as base  # noqa: E402   # r2 검토본, 바이트 불변
++import pair_monitor as base  # noqa: E402   # r2 검토본 + adopt-r3 제어 POST 직전 guard 인자
+ import lease_api  # noqa: E402     # 12-02 감시 임대 경로 전용(safe_api 는 바이트 불변)
+ import lease_keeper  # noqa: E402
+ import re  # noqa: E402
+@@ -233,6 +241,18 @@ def current_execution_problem(ctx):
+     return execution_problem(ctx, t)
+ 
+ 
++def execution_guard(ctx):
++    """pair_monitor 의 제어 POST 직전 확인 함수. adopt 가 아니면 None(start/takeover 는 기존 정책 그대로)."""
++    if execution_problem(ctx, None) is None:
++        return None
++    return lambda: current_execution_problem(ctx)
++
++
++def control_hold_reason(ch, reason=None):
++    """ControlHold → 보류 사유 문자열. 예: ADOPTED_START_CHANGED_BEFORE_EMERGENCY_STOP:WATCHDOG_LOST"""
++    return str(ch) + (':' + reason if reason else '')
++
++
+ def hold_reason_before_stop(cfg, ctx, keeper, reason):
+     """자동 정지(=보유 청산) 직전 확인. 보류해야 하면 사유, 아니면 None. 명시 중단은 기존대로 정지한다."""
+     if reason in KEEP_STOP_REASONS:
+@@ -254,7 +274,13 @@ def conclude(out, cfg, ctx, reason, keeper):
+     if h:
+         hold(cfg, out, h)
+         raise Hold(h)
+-    return finish(out, cfg, ctx, reason)
++    guard = None if reason in KEEP_STOP_REASONS else execution_guard(ctx)   # 명시 중단은 기존 정책 그대로
++    try:
++        return finish(out, cfg, ctx, reason, guard)
++    except base.ControlHold as ch:
++        h = control_hold_reason(ch, reason)         # 정지 직전·정지 확인 대기 뒤 실행 변경/확인 불가 — 그 POST 0
++        hold(cfg, out, h)
++        raise Hold(h) from None
+ 
+ 
+ # ── 준비(armed) ───────────────────────────────────────────────────────
+@@ -292,7 +318,7 @@ def wait_takeover_settled(since):
+         base.SLEEP(10)
+ 
+ 
+-def finish(out, cfg, ctx, reason):
++def finish(out, cfg, ctx, reason, guard=None):
+     """시작이 이 구간에서 관측되지 않았으면 #94 의 '새' 주문만 보고 NOT_STARTED 로 닫는다(12-01 과거 행 제외).
+     그 밖은 r2 finish 그대로(정지 1회·정리·게이트·대조)."""
+     t = base.read(ctx['since_iso'])['target']
+@@ -303,7 +329,7 @@ def finish(out, cfg, ctx, reason):
+         base.record(out / 'final.json', {'status': 'NOT_STARTED', 'reason': reason, 'sid': SID, 'new_orders': 0,
+                                          'note': 'start not observed in this interval; no stop sent', 'at': base.utc()})
+         return 'NOT_STARTED'
+-    return base.finish(out, cfg, ctx, reason)
++    return base.finish(out, cfg, ctx, reason, guard=guard)
+ 
+ def unsettled94(t):
+     return any(t.get(k) for k in ('active_orders', 'fill_pending', 'sell_unapplied', 'cleanup_pending'))
+@@ -682,11 +708,15 @@ def run_armed(cfg, ctx, out, view, keeper, max_loops=None):
+     except Hold:
+         raise
+     except Exception as exc:
+-        h = hold_reason_before_stop(cfg, ctx, keeper, 'OBSERVER_FAILURE_' + type(exc).__name__)
++        reason = 'OBSERVER_FAILURE_' + type(exc).__name__
++        h = hold_reason_before_stop(cfg, ctx, keeper, reason)
++        if not h:
++            try:
++                base.fallback(cfg, ctx, out, 'OBSERVER_FAILURE:' + type(exc).__name__, exc, guard=execution_guard(ctx))
++            except base.ControlHold as ch:
++                h = control_hold_reason(ch, reason)  # fallback 의 정지·비상 정지 직전 실행 변경/확인 불가 — 그 POST 0
+         if h:
+             hold(cfg, out, h)
+-        else:
+-            base.fallback(cfg, ctx, out, 'OBSERVER_FAILURE:' + type(exc).__name__, exc)
+         raise
+ 
+ 
+@@ -738,11 +768,20 @@ def watchdog(config_path, max_loops=None):
+                 status = base.read(since)['target']['status']
+             except Exception:
+                 status = 'RUNNING'
++            guard = execution_guard(dict(actx, mode=armed_doc.get('mode')))
++            held = None
+             try:
+-                base.stop_once(since, out, status, cfg['allow_emergency_escalation'], ' watchdog')
++                base.stop_once(since, out, status, cfg['allow_emergency_escalation'], ' watchdog', guard=guard)
++            except base.ControlHold as ch:
++                held = 'WATCHDOG_' + control_hold_reason(ch)   # 정지·비상 정지 직전 실행 변경/확인 불가 — 그 POST 0
+             finally:
+-                base.block_entries(cfg['block_dir'], 'WATCHDOG_HEARTBEAT_STALE')
+-                base.record(out / 'watchdog-fired.json', {'at': base.WALL(), 'status_before': status})
++                if held is None:
++                    base.block_entries(cfg['block_dir'], 'WATCHDOG_HEARTBEAT_STALE')
++                    base.record(out / 'watchdog-fired.json', {'at': base.WALL(), 'status_before': status})
++            if held:
++                hold(cfg, out, held)
++                base.record(out / 'watchdog-held.json', {'at': base.WALL(), 'reason': held})
++                return 'HELD'
+             return 'FIRED'
+         base.SLEEP(10)
+     return 'LOOP_LIMIT'

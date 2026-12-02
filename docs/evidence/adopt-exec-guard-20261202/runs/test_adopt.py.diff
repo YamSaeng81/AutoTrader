@@ -1,0 +1,249 @@
+diff --git a/../adopt-boundary-20261202/adopt-r2/test_adopt.py b/adopt-r3/test_adopt.py
+index 919de13..bb98e75 100644
+--- a/../adopt-boundary-20261202/adopt-r2/test_adopt.py
++++ b/adopt-r3/test_adopt.py
+@@ -632,6 +632,244 @@ class AdoptExecutionBoundary(AdoptBase):
+         self.assertIsNone(cm.execution_problem({'mode': 'takeover', 'adopted_execution': None}, None))   # start/takeover 불변
+ 
+ 
++# ── 6d. adopt-r3: 각 자동 제어 POST(정지·비상 정지) 직전 인수 실행 확인 ─────────────────────────
++
++NEW_START = USER_STARTED + 600          # 사용자가 같은 세션을 새로 시작한 실행(합성)
++
++
++class AdoptControlGuard(AdoptBase):
++    """최초 확인 뒤·정지 확인 대기 중 실행이 바뀌거나 DB 를 읽을 수 없으면 그 POST 0·무임대 보류. 같은 실행은 기존 정지·비상 정지 유지."""
++
++    # 공통 주입
++    def restart(self):
++        self.w.t.update(status='RUNNING', started_epoch=NEW_START, stopped_epoch=None)
++
++    def after_stop(self, effect):
++        """첫 stop 응답 직후(정지 확인 대기 전)에 effect 를 실행한다."""
++        orig = base.api
++
++        def api(method, path):
++            r = orig(method, path)
++            if path == base.STOP:
++                effect()
++            return r
++        base.api = api
++
++    def change_after_first_check(self):
++        """hold_reason_before_stop(최초 확인)이 '같은 실행'으로 통과한 직후 실행을 바꾼다 — 실제 stop POST 직전 변경."""
++        orig = cm.hold_reason_before_stop
++        seen = []
++
++        def wrapped(*a, **kw):
++            r = orig(*a, **kw)
++            seen.append(r)
++            if r is None:
++                self.restart()
++            return r
++        self.addCleanup(setattr, cm, 'hold_reason_before_stop', orig)
++        cm.hold_reason_before_stop = wrapped
++        return seen
++
++    def read_fails_after_stop(self):
++        """stop 뒤 정지 확인 대기는 RUNNING 으로 끝나고, 다음 DB 읽기(비상 정지 직전 확인)는 실패한다."""
++        orig_wait = base.wait_status
++        self.addCleanup(setattr, base, 'wait_status', orig_wait)
++        base.wait_status = lambda since, out, seconds: 'RUNNING'
++        self.w.stop_effect = False
++        self.after_stop(lambda: setattr(self.w, 'read_fail', True))
++
++    def armed(self):
++        self.launch()
++        cfg = json.loads((self.folder / 'observer-config.json').read_text())
++        ctx = json.loads((self.out / 'armed.json').read_text())['ctx']
++        keeper = cm.make_keeper(cfg, self.out)
++        keeper.granted_once = True
++        base.SLEEP = self.clock.sleep
++        return cfg, ctx, keeper
++
++    def run_guarded(self, cfg, ctx, keeper):
++        try:
++            cm.run_armed(cfg, ctx, self.out, {}, keeper, max_loops=1)
++        except Exception as exc:                                       # noqa: BLE001
++            return exc
++        return None
++
++    def cap_stale(self):
++        """conclude 경로: 한도 GET 공백 → CAP_READ_STALE(정지 사유)."""
++        self.w.cap_fail = True
++        original = base.read
++
++        def slow_read(since):
++            r = original(since)
++            self.clock.sleep(base.STALE_SECONDS + 5)
++            return r
++        base.read = slow_read
++
++    def broken_state(self):
++        """fallback 경로: 반복 중 기록 예외 → run_armed 의 감시기 예외 처리."""
++        orig = base.record
++
++        def record(path, value):
++            if str(path).endswith('state.json'):
++                raise OSError('DISK')
++            orig(path, value)
++        base.record = record
++
++    def assert_held_no_post(self, reason, posts=()):
++        self.assertEqual(self.control_posts(), ['POST ' + p for p in posts])
++        self.assertEqual(self.hold()['reason'], reason)
++        self.assertEqual(self.hold()['stop_sent_by_this_monitor'], bool(posts))
++        txt = self.block_text()
++        self.assertIn('HOLD_NO_LEASE:' + reason, txt)
++        self.assertNotIn('OBSERVER_FAILURE:', txt)                  # fallback 차단 사유로 바뀌지 않았다
++        self.assertNotIn('WATCHDOG_HEARTBEAT_STALE', txt)
++        self.assertFalse((self.out / 'watchdog-fired.json').exists())
++        self.assertFalse((self.out / 'sent-emergency-stop').exists())
++
++    # ── 주감시(conclude → finish → stop_once) ──
++    def test_conclude_change_after_first_check_before_stop_held(self):
++        cfg, ctx, keeper = self.armed()
++        self.cap_stale()
++        seen = self.change_after_first_check()
++        exc = self.run_guarded(cfg, ctx, keeper)
++        self.assertEqual(seen, [None])                                 # 최초 확인은 같은 실행으로 통과했다
++        self.assertIsInstance(exc, cm.Hold)
++        self.assert_held_no_post('ADOPTED_START_CHANGED_BEFORE_STOP:CAP_READ_STALE')
++        self.assertFalse((self.out / 'sent-stop').exists())
++
++    def test_conclude_restart_during_stop_confirmation_no_emergency(self):
++        cfg, ctx, keeper = self.armed()
++        self.cap_stale()
++        self.after_stop(self.restart)                                  # 실제 wait_status(60초) 동안 새 실행 RUNNING
++        exc = self.run_guarded(cfg, ctx, keeper)
++        self.assertIsInstance(exc, cm.Hold)
++        self.assert_held_no_post('ADOPTED_START_CHANGED_BEFORE_EMERGENCY_STOP:CAP_READ_STALE', posts=[base.STOP])
++
++    def test_conclude_db_unreadable_before_emergency_held(self):
++        cfg, ctx, keeper = self.armed()
++        self.cap_stale()
++        self.read_fails_after_stop()
++        exc = self.run_guarded(cfg, ctx, keeper)
++        self.assertIsInstance(exc, cm.Hold)
++        self.assert_held_no_post('ADOPTED_EXECUTION_UNCONFIRMED_BEFORE_EMERGENCY_STOP:CAP_READ_STALE', posts=[base.STOP])
++
++    def test_conclude_same_execution_stop_and_emergency_control(self):
++        cfg, ctx, keeper = self.armed()
++        self.cap_stale()
++        self.w.stop_effect = False                                     # 같은 실행이 정지 확인 대기 뒤에도 RUNNING
++        self.run_guarded(cfg, ctx, keeper)
++        self.assertEqual(self.stops(), ['POST ' + base.STOP, 'POST ' + base.EMERGENCY])   # 기존 비상 정지 유지, 재전송 0
++        self.assertIsNone(self.hold())
++
++    def test_real_loop_restart_during_confirmation_held_and_lease_not_renewed(self):
++        self.launch()
++        self.assertTrue(self.lease.granted)
++        self.w.foreign['foreign_active'] = 1                           # 확정 외부 활동 → 기존 정책상 정지
++        self.after_stop(self.restart)
++        self.proceed(400)
++        self.assertEqual(self.stops(), ['POST ' + base.STOP])
++        self.assertTrue(self.hold()['reason'].startswith('ADOPTED_START_CHANGED_BEFORE_EMERGENCY_STOP:'), self.hold())
++        t_stop = [t for t, e in self.events if e == 'POST ' + base.STOP][0]
++        self.assertEqual([t for t, e in self.events if e == 'LEASE_POST' and t > t_stop], [])   # 보류 뒤 갱신 0
++        self.assertFalse((self.out / 'watchdog-fired.json').exists())
++
++    # ── 감시기 예외 fallback(run_armed → pair_monitor.fallback) ──
++    def test_fallback_change_after_first_check_before_stop_held(self):
++        cfg, ctx, keeper = self.armed()
++        self.broken_state()
++        seen = self.change_after_first_check()
++        exc = self.run_guarded(cfg, ctx, keeper)
++        self.assertEqual(seen, [None])
++        self.assertIsInstance(exc, OSError)                            # 원래 예외는 그대로 올라가고, 정지 대신 보류
++        self.assert_held_no_post('ADOPTED_START_CHANGED_BEFORE_STOP:OBSERVER_FAILURE_OSError')
++
++    def test_fallback_restart_during_stop_confirmation_no_emergency(self):
++        cfg, ctx, keeper = self.armed()
++        self.broken_state()
++        self.after_stop(self.restart)
++        exc = self.run_guarded(cfg, ctx, keeper)
++        self.assertIsInstance(exc, OSError)
++        self.assert_held_no_post('ADOPTED_START_CHANGED_BEFORE_EMERGENCY_STOP:OBSERVER_FAILURE_OSError', posts=[base.STOP])
++
++    def test_fallback_db_unreadable_before_emergency_held(self):
++        cfg, ctx, keeper = self.armed()
++        self.broken_state()
++        self.read_fails_after_stop()
++        exc = self.run_guarded(cfg, ctx, keeper)
++        self.assertIsInstance(exc, OSError)
++        self.assert_held_no_post('ADOPTED_EXECUTION_UNCONFIRMED_BEFORE_EMERGENCY_STOP:OBSERVER_FAILURE_OSError',
++                                 posts=[base.STOP])
++
++    def test_fallback_same_execution_stop_and_emergency_control(self):
++        cfg, ctx, keeper = self.armed()
++        self.broken_state()
++        self.w.stop_effect = False
++        exc = self.run_guarded(cfg, ctx, keeper)
++        self.assertIsInstance(exc, OSError)
++        self.assertEqual(self.stops(), ['POST ' + base.STOP, 'POST ' + base.EMERGENCY])
++        self.assertIsNone(self.hold())
++
++    # ── 보조 감시(watchdog → stop_once) ──
++    def watchdog_fire(self, before=None):
++        self.launch()
++        self.assertTrue(self.lease.granted)
++        base.SLEEP = self.clock.sleep
++        if before:
++            before()
++        self.clock.sleep(base.WATCHDOG_STALE_SECONDS + 5)               # 주감시 heartbeat 오래됨
++        return cm.watchdog(str(self.folder / 'observer-config.json'), max_loops=1)
++
++    def test_watchdog_change_after_first_check_before_stop_held(self):
++        n = {'reads': 0}
++
++        def on_read():
++            n['reads'] += 1
++            if n['reads'] == 2:                                        # 1: 보조 감시 최초 확인, 2: 상태 읽기(그 직전 변경)
++                self.restart()
++
++        def before():
++            self.w.on_read = on_read
++        self.assertEqual(self.watchdog_fire(before), 'HELD')
++        self.assertEqual(n['reads'], 3)                                # 3: 정지 POST 직전 확인
++        self.assert_held_no_post('WATCHDOG_ADOPTED_START_CHANGED_BEFORE_STOP')
++
++    def test_watchdog_restart_during_stop_confirmation_no_emergency(self):
++        self.assertEqual(self.watchdog_fire(lambda: self.after_stop(self.restart)), 'HELD')
++        self.assert_held_no_post('WATCHDOG_ADOPTED_START_CHANGED_BEFORE_EMERGENCY_STOP', posts=[base.STOP])
++        self.assertTrue((self.out / 'watchdog-held.json').exists())
++
++    def test_watchdog_db_unreadable_before_emergency_held(self):
++        self.assertEqual(self.watchdog_fire(self.read_fails_after_stop), 'HELD')
++        self.assert_held_no_post('WATCHDOG_ADOPTED_EXECUTION_UNCONFIRMED_BEFORE_EMERGENCY_STOP', posts=[base.STOP])
++
++    def test_watchdog_same_execution_stop_and_emergency_control(self):
++        self.assertEqual(self.watchdog_fire(lambda: setattr(self.w, 'stop_effect', False)), 'FIRED')
++        self.assertEqual(self.stops(), ['POST ' + base.STOP, 'POST ' + base.EMERGENCY])
++        self.assertTrue((self.out / 'watchdog-fired.json').exists())
++        self.assertIsNone(self.hold())
++
++    # ── 단위: 명시 전달·기본값 불변 ──
++    def test_guard_unit_explicit_and_default_unchanged(self):
++        out = self.dir / 'u'
++        out.mkdir()
++        self.w.stop_effect = False
++        with self.assertRaises(base.ControlHold) as e:                 # guard 자체 예외도 보류(POST 0)
++            base.stop_once('x', out, 'RUNNING', True, guard=lambda: 1 / 0)
++        self.assertEqual(str(e.exception), 'GUARD_FAILED_ZeroDivisionError_BEFORE_STOP')
++        self.assertEqual(self.stops(), [])
++        self.assertIsNone(base.check_guard(None, 'STOP'))
++        self.assertIsNone(base.check_guard(lambda: None, 'STOP'))
++        base.SLEEP = self.clock.sleep
++        self.restart()                                                 # guard 를 넘기지 않으면 r2 동작 그대로(pair_monitor 자체 경로)
++        self.assertEqual(base.stop_once('x', out, 'RUNNING', True), 'RUNNING')
++        self.assertEqual(self.stops(), ['POST ' + base.STOP, 'POST ' + base.EMERGENCY])
++        adopt = {'mode': 'adopt', 'adopted_execution': {'kind': 'DYNAMIC', 'id': 94, 'started_epoch': USER_STARTED}}
++        self.assertIsNotNone(cm.execution_guard(adopt))
++        self.assertIsNotNone(cm.execution_guard({'mode': 'adopt'}))    # adopt 인데 고정 실행 없음 = 확인 불가 쪽
++        self.assertIsNone(cm.execution_guard({'mode': 'takeover'}))    # start/takeover 는 guard 없음(기존 정책)
++        self.assertIsNone(cm.execution_guard({'mode': 'start', 'adopted_execution': None}))
++
++
+ # ── 6c. adopt-r2 F3: 임대 GET 형식·정책·대상 ─────────────────────────────────────
+ 
+ class AdoptLeaseView(AdoptBase):

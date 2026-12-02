@@ -1,0 +1,9 @@
+test_observer_exception_before_first_grant_is_held (__main__.StartNotAdmitted.test_observer_exception_before_first_grant_is_held) ... ok
+test_running_target_between_history_and_arm_is_held (__main__.StartNotAdmitted.test_running_target_between_history_and_arm_is_held) ... ok
+test_watchdog_before_first_grant_is_held (__main__.StartNotAdmitted.test_watchdog_before_first_grant_is_held) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.090s
+
+OK
+rc=0

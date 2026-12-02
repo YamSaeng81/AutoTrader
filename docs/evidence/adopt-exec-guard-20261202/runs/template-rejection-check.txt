@@ -1,0 +1,3 @@
+run-config template: CONFIG_PLACEHOLDER_UNFILLED
+template review_pin == manifest sha256: True
+registration template: REGISTRATION_PLACEHOLDER_UNFILLED
