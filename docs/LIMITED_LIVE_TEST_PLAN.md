@@ -1,5 +1,7 @@
 # 12월 제한 실거래 시험 — 현재 계획
 
+**12-02 09:34 통합 검토:** 제출70/70 대조, 제품 lease/HISTORY 방향 수용·미배포. runner lease 설정 전달과 최초 부여 후 시작, 인수/기동 변경 시 무임대·자동 청산0, ID 범위 파서 보완 뒤 최종 통합 검증. compose4줄/grace900/정책 manifest 핀 채택. 203 RUNNING 주문0·94 STOPPED 보유0/핀·한도 불변. [검토](evidence/review-lease-integration-20261202/REVIEW.md) · [Claude 지시](evidence/review-lease-integration-20261202/CLAUDE.md)
+
 **12-02 08:57 후속 검토:** 제출55/55 작업·블롭 일치, R1/R4·복합GRID/STRICT 개발 수용·미배포. #203 RUNNING 주문0/#94 STOPPED 보유0·한도/이미지 불변, 아침 관측 생존. 다음은 HISTORY NULL 차단·제품 lease(TTL90초/새기동 무임대) 구현→통합 후보 직접 검증→총괄 전체검증·배포·94재개 인수. GRID 후보의 의도적 실패 시험은 통합 전 특성 회귀로 정리. [판정](evidence/review-claude-followup-20261202/REVIEW.md) · [다음 Claude 지시](evidence/review-claude-followup-20261202/CLAUDE.md)
 
 **12-02 아침 회수·후속:** 야간 179회 관측·읽기 실패 0, 00:01 health DEGRADED 1회 후 다음 시료 UP. 22시 N03는 배포 전 로그 공백으로 ⚪ 유지. 08:09 #203 RUNNING/#94 STOPPED·보유/미결 0·한도/이미지 불변. 서버 PID3700058로 10:30까지 관측하고 10:14 보고·장부 보존. 후보 근거59/59 확인, API dea4/화면 cdd 개발 수용·미배포. 자정 대조의 정상 진행 중 오청산 반례·재부팅 공백·GRID 영향·집계 결측을 보완한 뒤94 재개 판정. [검토·다음 지시](evidence/review-claude-overnight-20261202/REVIEW.md)

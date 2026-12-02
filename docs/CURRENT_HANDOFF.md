@@ -1,5 +1,7 @@
 # 현재 인계
 
+**12-02 09:34 통합 검토:** 제출70/70 작업·블롭 일치. 제품 방향 개발 수용/미배포. 실제 runner의 lease 키 거절·자식 미전달, 인수 실패/기동 변경 시 자동 청산 경로, ID 범위 초과 파서 보완 후 최종 검증. compose4줄/grace900/정책 manifest 해시 채택. 203 RUNNING 주문0/94 STOPPED 보유0·기존 핀/한도 불변. [판정](evidence/review-lease-integration-20261202/REVIEW.md) · [Claude 후속](evidence/review-lease-integration-20261202/CLAUDE.md)
+
 **12-02 Claude 감시 보호·통합 제출(운영0, 검토 대기):** 통합 후보 `db064fbd`(origin `integration/supervised-dynamic-46e78907`)·lease `edfbc512`(origin `candidate/supervision-lease-46e78907`). 다음은 Codex 검토 → 전체 회귀·jar·FE build 1묶음. lease 활성화에는 compose 4줄·review-pin·grace 결정과 감시 사본 핀/manifest 재고정·수용 boot ID 기록이 필요. [제출·결정점](evidence/claude-lease-integration-20261202/README.md)
 
 **12-02 08:57 총괄 검토·실측:** #203 RUNNING/주문0, #94 STOPPED/보유0·잔여34,532.06789625원·기존 이미지/재시작0. 아침관측3700058 생존/10시보고 미래. 후속55/55 대조, R1/R4·GRID/STRICT 개발 수용·운영미반영. HISTORY NULL 및 제품lease 구현·통합 직접검증을 Claude 다음 범위로 지정. [판정·R2 정책](evidence/review-claude-followup-20261202/REVIEW.md) · [Claude 지시](evidence/review-claude-followup-20261202/CLAUDE.md)
