@@ -1,0 +1,1078 @@
+diff --git a/web-api/src/main/java/com/cryptoautotrader/api/controller/DynamicSessionController.java b/web-api/src/main/java/com/cryptoautotrader/api/controller/DynamicSessionController.java
+index 2898aebab..550024dc6 100644
+--- a/web-api/src/main/java/com/cryptoautotrader/api/controller/DynamicSessionController.java
++++ b/web-api/src/main/java/com/cryptoautotrader/api/controller/DynamicSessionController.java
+@@ -77,9 +77,15 @@ public class DynamicSessionController {
+ 
+     /** 세션 정지 */
+     @PostMapping("/{id}/stop")
+-    public ApiResponse<Map<String, Object>> stop(@PathVariable Long id) {
++    public ApiResponse<Map<String, Object>> stop(
++            @PathVariable Long id,
++            @RequestParam(name = ExpectedExecutionParam.NAME, required = false) String expectedStartedAt) {
++        // 형식 오류(400)·기대 실행 불일치(409 EXECUTION_CHANGED)는 아래 catch 에 잡히지 않는다 — 공통 처리기가 상태 코드로 응답한다.
++        java.time.Instant expected = ExpectedExecutionParam.parse(expectedStartedAt);
+         try {
+-            DynamicSessionEntity session = dynamicTradingService.stopSession(id);
++            DynamicSessionEntity session = expected == null
++                    ? dynamicTradingService.stopSession(id)
++                    : dynamicTradingService.stopSession(id, expected);
+             return ApiResponse.ok(toMap(session));
+         } catch (IllegalArgumentException | IllegalStateException e) {
+             return ApiResponse.error("INVALID_REQUEST", e.getMessage());
+@@ -88,9 +94,14 @@ public class DynamicSessionController {
+ 
+     /** 비상 정지 */
+     @PostMapping("/{id}/emergency-stop")
+-    public ApiResponse<Map<String, Object>> emergencyStop(@PathVariable Long id) {
++    public ApiResponse<Map<String, Object>> emergencyStop(
++            @PathVariable Long id,
++            @RequestParam(name = ExpectedExecutionParam.NAME, required = false) String expectedStartedAt) {
++        java.time.Instant expected = ExpectedExecutionParam.parse(expectedStartedAt);
+         try {
+-            DynamicSessionEntity session = dynamicTradingService.emergencyStop(id);
++            DynamicSessionEntity session = expected == null
++                    ? dynamicTradingService.emergencyStop(id)
++                    : dynamicTradingService.emergencyStop(id, expected);
+             return ApiResponse.ok(toMap(session));
+         } catch (IllegalArgumentException e) {
+             return ApiResponse.error("NOT_FOUND", e.getMessage());
+diff --git a/web-api/src/main/java/com/cryptoautotrader/api/controller/ExpectedExecutionParam.java b/web-api/src/main/java/com/cryptoautotrader/api/controller/ExpectedExecutionParam.java
+new file mode 100644
+index 000000000..21914e85f
+--- /dev/null
++++ b/web-api/src/main/java/com/cryptoautotrader/api/controller/ExpectedExecutionParam.java
+@@ -0,0 +1,36 @@
++package com.cryptoautotrader.api.controller;
++
++import org.springframework.http.HttpStatus;
++import org.springframework.web.server.ResponseStatusException;
++
++import java.time.Instant;
++import java.time.format.DateTimeParseException;
++
++/**
++ * stop·emergency-stop 의 선택 파라미터 {@code expectedStartedAt} 해석 (12-02 야간 §1).
++ *
++ * <p>파라미터가 <b>없을 때만</b> 기대값 없음(기존 수동 계약)이다. 있는데 비었거나 ISO-8601 Instant 가 아니면 400 — 빈 값이 "기대값 없음" 으로
++ * 바뀌어 기존 정지가 실행되면 안 되기 때문이다. 문자열로 받아 여기서 직접 해석한다(프레임워크 변환은 빈 값을 {@code null} 로 바꾼다).</p>
++ */
++final class ExpectedExecutionParam {
++
++    static final String NAME = "expectedStartedAt";
++
++    private ExpectedExecutionParam() {
++    }
++
++    static Instant parse(String raw) {
++        if (raw == null) {
++            return null;
++        }
++        if (raw.isBlank()) {
++            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, NAME + " 값이 비었습니다 — 생략하거나 ISO-8601 Instant 를 주세요.");
++        }
++        try {
++            return Instant.parse(raw.trim());
++        } catch (DateTimeParseException e) {
++            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
++                    NAME + " 형식이 올바르지 않습니다 — ISO-8601 Instant(예: 2026-12-02T07:29:27.594155Z)여야 합니다.");
++        }
++    }
++}
+diff --git a/web-api/src/main/java/com/cryptoautotrader/api/controller/GlobalExceptionHandler.java b/web-api/src/main/java/com/cryptoautotrader/api/controller/GlobalExceptionHandler.java
+index 14c5affc0..8f89e10c7 100644
+--- a/web-api/src/main/java/com/cryptoautotrader/api/controller/GlobalExceptionHandler.java
++++ b/web-api/src/main/java/com/cryptoautotrader/api/controller/GlobalExceptionHandler.java
+@@ -35,6 +35,14 @@ public class GlobalExceptionHandler {
+         return ApiResponse.error("CONFLICT", e.getMessage());
+     }
+ 
++    /** 기대 실행 식별자 불일치 — 취소·청산·상태 전이 전에 거절했다 (12-02 야간 §1). */
++    @ExceptionHandler(com.cryptoautotrader.api.exception.ExecutionChangedException.class)
++    @ResponseStatus(HttpStatus.CONFLICT)
++    public ApiResponse<Void> handleExecutionChanged(com.cryptoautotrader.api.exception.ExecutionChangedException e) {
++        log.warn("기대 실행 불일치: {}", e.getMessage());
++        return ApiResponse.error("EXECUTION_CHANGED", e.getMessage());
++    }
++
+     @ExceptionHandler(MethodArgumentNotValidException.class)
+     @ResponseStatus(HttpStatus.BAD_REQUEST)
+     public ApiResponse<Void> handleValidation(MethodArgumentNotValidException e) {
+diff --git a/web-api/src/main/java/com/cryptoautotrader/api/controller/TradingController.java b/web-api/src/main/java/com/cryptoautotrader/api/controller/TradingController.java
+index bf39dd7bc..90b6ff8d4 100644
+--- a/web-api/src/main/java/com/cryptoautotrader/api/controller/TradingController.java
++++ b/web-api/src/main/java/com/cryptoautotrader/api/controller/TradingController.java
+@@ -113,14 +113,24 @@ public class TradingController {
+ 
+     /** 세션 정지 */
+     @PostMapping("/sessions/{id}/stop")
+-    public ApiResponse<LiveTradingSessionEntity> stopSession(@PathVariable Long id) {
+-        return ApiResponse.ok(liveTradingService.stopSession(id));
++    public ApiResponse<LiveTradingSessionEntity> stopSession(
++            @PathVariable Long id,
++            @RequestParam(name = ExpectedExecutionParam.NAME, required = false) String expectedStartedAt) {
++        java.time.Instant expected = ExpectedExecutionParam.parse(expectedStartedAt);
++        return ApiResponse.ok(expected == null
++                ? liveTradingService.stopSession(id)
++                : liveTradingService.stopSession(id, expected));
+     }
+ 
+-    /** 세션 비상 정지 */
++    /** 세션 비상 정지 — {@code expectedStartedAt} 이 있으면 그 실행이 지금 RUNNING 일 때만(아니면 409 EXECUTION_CHANGED, 변경 없음). */
+     @PostMapping("/sessions/{id}/emergency-stop")
+-    public ApiResponse<LiveTradingSessionEntity> emergencyStopSession(@PathVariable Long id) {
+-        return ApiResponse.ok(liveTradingService.emergencyStopSession(id));
++    public ApiResponse<LiveTradingSessionEntity> emergencyStopSession(
++            @PathVariable Long id,
++            @RequestParam(name = ExpectedExecutionParam.NAME, required = false) String expectedStartedAt) {
++        java.time.Instant expected = ExpectedExecutionParam.parse(expectedStartedAt);
++        return ApiResponse.ok(expected == null
++                ? liveTradingService.emergencyStopSession(id)
++                : liveTradingService.emergencyStopSession(id, expected));
+     }
+ 
+     /** 장기 UNKNOWN 수동 조정 요청 — 책임자·근거·미해결 위험은 필수, 금액은 세션에 돌려줄 원화(0 이면 기록만). */
+diff --git a/web-api/src/main/java/com/cryptoautotrader/api/exception/ExecutionChangedException.java b/web-api/src/main/java/com/cryptoautotrader/api/exception/ExecutionChangedException.java
+new file mode 100644
+index 000000000..d2864974a
+--- /dev/null
++++ b/web-api/src/main/java/com/cryptoautotrader/api/exception/ExecutionChangedException.java
+@@ -0,0 +1,29 @@
++package com.cryptoautotrader.api.exception;
++
++import java.time.Instant;
++
++/**
++ * 기대 실행 식별자 불일치 — 정지 요청이 기대한 실행(started_at)이 서버의 현재 RUNNING 실행이 아니다 (409 {@code EXECUTION_CHANGED}).
++ *
++ * <p>🔴 이 예외는 취소·청산·상태 전이 <b>전에</b> 던진다. 거절된 요청은 아무것도 바꾸지 않는다. {@link IllegalStateException} 을 상속하지
++ * 않는다 — DYNAMIC 컨트롤러가 그 계열을 200+본문 오류로 바꾸므로, 409 를 지키려고 별도 계열로 둔다.</p>
++ */
++public class ExecutionChangedException extends RuntimeException {
++
++    private final String currentStatus;
++    private final Instant currentStartedAt;
++
++    public ExecutionChangedException(String message, String currentStatus, Instant currentStartedAt) {
++        super(message);
++        this.currentStatus = currentStatus;
++        this.currentStartedAt = currentStartedAt;
++    }
++
++    public String getCurrentStatus() {
++        return currentStatus;
++    }
++
++    public Instant getCurrentStartedAt() {
++        return currentStartedAt;
++    }
++}
+diff --git a/web-api/src/main/java/com/cryptoautotrader/api/service/DynamicTradingService.java b/web-api/src/main/java/com/cryptoautotrader/api/service/DynamicTradingService.java
+index 9bf10ebfc..115b49c55 100644
+--- a/web-api/src/main/java/com/cryptoautotrader/api/service/DynamicTradingService.java
++++ b/web-api/src/main/java/com/cryptoautotrader/api/service/DynamicTradingService.java
+@@ -647,6 +647,10 @@ public class DynamicTradingService {
+ 
+     @Transactional
+     public DynamicSessionEntity startSession(Long sessionId) {
++        // 🔴 세션 실행 잠금 (12-02 야간 §1): 새 실행(started_at)을 만들기 전, 엔티티 조회·계좌·세션 잠금보다 먼저 — LIVE startSession 과 같다.
++        if (executionGuard != null) {
++            executionGuard.lockExecution(SessionExecutionGuard.Table.DYNAMIC, sessionId);
++        }
+         DynamicSessionEntity session = getOrThrow(sessionId);
+         // 🔴 삭제 보호(2026-12-01, review-delete-guard §2): DELETED(보존 이력)는 다시 시작하지 않는다 — 계좌 동기화·잠금·
+         //    배정 검사·상태 변경 전에 거절한다. 삭제와 엇갈린 경우는 세션 행 잠금 뒤 다시 본다(실자금은 requireAllocation 안,
+@@ -685,6 +689,35 @@ public class DynamicTradingService {
+ 
+     // ── 세션 정지 ──────────────────────────────────────────────────
+ 
++    /** 세션 실행 잠금·기대 실행 확인 (12-02 야간 §1) — 없으면(수동 조립 시험) 기대값 있는 정지는 거절한다. */
++    @Autowired(required = false)
++    private SessionExecutionGuard executionGuard;
++
++    /**
++     * 기대 실행 식별자가 있는 정지 — 기대값이 지금 RUNNING 실행의 started_at 과 같을 때만 기존 정지를 한다. 다르면 취소·청산·상태 전이 없이
++     * {@link com.cryptoautotrader.api.exception.ExecutionChangedException}(409). {@code null} 이면 기존 {@link #stopSession(Long)} 그대로다.
++     */
++    @Transactional
++    public DynamicSessionEntity stopSession(Long sessionId, Instant expectedStartedAt) {
++        requireExpectedExecution(sessionId, expectedStartedAt);
++        return stopSession(sessionId);
++    }
++
++    /** 기대 실행 식별자가 있는 비상 정지 — 계약은 {@link #stopSession(Long, Instant)} 와 같다. */
++    @Transactional
++    public DynamicSessionEntity emergencyStop(Long sessionId, Instant expectedStartedAt) {
++        requireExpectedExecution(sessionId, expectedStartedAt);
++        return emergencyStop(sessionId);
++    }
++
++    private void requireExpectedExecution(Long sessionId, Instant expectedStartedAt) {
++        if (expectedStartedAt == null) return;
++        if (executionGuard == null) {
++            throw new IllegalStateException("기대 실행 확인 수단이 없다 — 정지하지 않는다: id=" + sessionId);
++        }
++        executionGuard.requireExpectedExecution(SessionExecutionGuard.Table.DYNAMIC, sessionId, expectedStartedAt);
++    }
++
+     @Transactional
+     public DynamicSessionEntity stopSession(Long sessionId) {
+         DynamicSessionEntity session = getOrThrow(sessionId);
+diff --git a/web-api/src/main/java/com/cryptoautotrader/api/service/LiveTradingService.java b/web-api/src/main/java/com/cryptoautotrader/api/service/LiveTradingService.java
+index 23139c2c3..b54ea9ddf 100644
+--- a/web-api/src/main/java/com/cryptoautotrader/api/service/LiveTradingService.java
++++ b/web-api/src/main/java/com/cryptoautotrader/api/service/LiveTradingService.java
+@@ -513,6 +513,10 @@ public class LiveTradingService {
+         // 🔴 삭제 보호(2026-12-01, review-delete-guard §2): DELETED(보존 이력)는 다시 시작하지 않는다. 거래소 동기화·계좌 잠금·
+         //    배정 검사·상태 변경 전에 잠금 없는 상태 읽기로 먼저 거절하고(엔티티는 아직 읽지 않는다), 삭제와 엇갈린 경우는
+         //    아래 세션 행 잠금 뒤 다시 본다. 삭제도 같은 행을 잠그므로 둘은 직렬화된다. 잠금 순서(계좌 → 세션)는 그대로다.
++        // 🔴 세션 실행 잠금 (12-02 야간 §1): 새 실행(started_at)을 만들기 전, 다른 어떤 잠금보다 먼저 잡는다 — 기대값 있는 정지가 확인부터
++        //    커밋까지 쥔 잠금이다. 기다리는 동안 다른 잠금을 쥐지 않으므로 순환이 없다. 계좌 동기화(외부 호출) 동안에도 쥐지만 막는 것은
++        //    같은 세션의 기대값 있는 정지뿐이다. {@link SessionExecutionGuard} 참조.
++        lockExecution(sessionId);
+         requireNotDeleted(sessionRepository.readStatus(sessionId).orElse(null), sessionId);
+         if (portfolioSyncService != null) {
+             portfolioSyncService.syncBalance();
+@@ -554,6 +558,7 @@ public class LiveTradingService {
+      */
+     @Transactional
+     public LiveTradingSessionEntity restartAfterExchangeRecovery(Long sessionId) {
++        lockExecution(sessionId);   // 세션 실행 잠금 — startSession 과 같은 위치·이유 (12-02 야간 §1)
+         if (portfolioSyncService != null) {
+             portfolioSyncService.syncBalance();
+         }
+@@ -617,6 +622,43 @@ public class LiveTradingService {
+ 
+     // -- 세션 정지 -----------------------------------------------
+ 
++    /** 세션 실행 잠금·기대 실행 확인 (12-02 야간 §1) — 없으면(수동 조립 시험) 기대값 있는 정지는 거절한다. */
++    @Autowired(required = false)
++    private SessionExecutionGuard executionGuard;
++
++    /**
++     * 기대 실행 식별자가 있는 정지 — 기대값이 지금 RUNNING 실행의 started_at 과 같을 때만 기존 정지를 한다. 다르면 취소·청산·상태 전이 없이
++     * {@link com.cryptoautotrader.api.exception.ExecutionChangedException}(409). {@code null} 이면 기존 {@link #stopSession(Long)} 그대로다.
++     * 확인과 본체가 같은 세션 실행 잠금 안에 있다 — {@link SessionExecutionGuard} 참조.
++     */
++    @Transactional
++    public LiveTradingSessionEntity stopSession(Long sessionId, Instant expectedStartedAt) {
++        requireExpectedExecution(sessionId, expectedStartedAt);
++        return stopSession(sessionId);
++    }
++
++    /** 기대 실행 식별자가 있는 비상 정지 — 계약은 {@link #stopSession(Long, Instant)} 와 같다. */
++    @Transactional
++    public LiveTradingSessionEntity emergencyStopSession(Long sessionId, Instant expectedStartedAt) {
++        requireExpectedExecution(sessionId, expectedStartedAt);
++        return emergencyStopSession(sessionId);
++    }
++
++    /** 새 실행을 만드는 시작·복구 재시작의 세션 실행 잠금 — 구성 요소가 없는 수동 조립 시험에서는 잡지 않는다(기존 동작). */
++    private void lockExecution(Long sessionId) {
++        if (executionGuard != null) {
++            executionGuard.lockExecution(SessionExecutionGuard.Table.LIVE, sessionId);
++        }
++    }
++
++    private void requireExpectedExecution(Long sessionId, Instant expectedStartedAt) {
++        if (expectedStartedAt == null) return;
++        if (executionGuard == null) {
++            throw new IllegalStateException("기대 실행 확인 수단이 없다 — 정지하지 않는다: id=" + sessionId);
++        }
++        executionGuard.requireExpectedExecution(SessionExecutionGuard.Table.LIVE, sessionId, expectedStartedAt);
++    }
++
+     /**
+      * 세션 정지 -- 해당 세션의 열린 포지션을 청산하고 STOPPED로 전환
+      */
+diff --git a/web-api/src/main/java/com/cryptoautotrader/api/service/SessionExecutionGuard.java b/web-api/src/main/java/com/cryptoautotrader/api/service/SessionExecutionGuard.java
+new file mode 100644
+index 000000000..4c8e40000
+--- /dev/null
++++ b/web-api/src/main/java/com/cryptoautotrader/api/service/SessionExecutionGuard.java
+@@ -0,0 +1,140 @@
++package com.cryptoautotrader.api.service;
++
++import com.cryptoautotrader.api.exception.ExecutionChangedException;
++import jakarta.persistence.EntityManager;
++import jakarta.persistence.PersistenceContext;
++import lombok.extern.slf4j.Slf4j;
++import org.springframework.beans.factory.annotation.Autowired;
++import org.springframework.jdbc.core.JdbcTemplate;
++import org.springframework.stereotype.Component;
++import org.springframework.transaction.support.TransactionSynchronization;
++import org.springframework.transaction.support.TransactionSynchronizationManager;
++
++import java.time.Instant;
++import java.time.temporal.ChronoUnit;
++import java.util.List;
++import java.util.Locale;
++import java.util.concurrent.ConcurrentHashMap;
++import java.util.concurrent.TimeUnit;
++import java.util.concurrent.locks.ReentrantLock;
++
++/**
++ * <b>세션 실행 잠금과 기대 실행 확인</b> (12-02 야간 §1, 기점 43e13c76).
++ *
++ * <p>실행 식별자는 {@code started_at} 이다 — 이 값은 시작({@code LiveTradingService.startLocked}: 수동 시작·거래소 복구 재시작 공용,
++ * {@code DynamicTradingService.startSession})에서만 쓰인다. 정지·비상정지는 바꾸지 않는다.</p>
++ *
++ * <h3>왜 세션 행 잠금이 아니라 권고 잠금인가</h3>
++ * <p>정지·비상정지의 상태 전이는 {@code balanceUpdater.apply}(REQUIRES_NEW, 같은 스레드의 다른 연결)가 세션 행을 UPDATE 한다. 바깥 정지
++ * 트랜잭션이 확인할 때 세션 행을 {@code FOR UPDATE} 로 쥐면 안쪽 갱신이 바깥을 기다리고 바깥은 안쪽이 끝나기를 기다린다 — 2026-08-25
++ * DYNAMIC 자기 교착(16세션 29시간 무응답)과 같은 형태다. 계좌 잠금({@code account_capital_lock})은 모든 세션의 매수 예약을 막으므로
++ * 정지 본체(취소 요청 등 외부 호출 포함) 동안 쥐지 않는다.</p>
++ *
++ * <p>그래서 <b>세션별 트랜잭션 수명 권고 잠금</b>을 쓴다 — {@code pg_advisory_xact_lock(class, id)}. 이 잠금을 잡는 곳은 셋뿐이다:
++ * ① 새 실행을 만드는 시작·복구 재시작(트랜잭션 맨 앞, 계좌·세션 잠금보다 먼저) ② 기대값이 있는 정지 ③ 기대값이 있는 비상정지(둘 다
++ * 확인 직전). 정지 본체 안쪽의 REQUIRES_NEW 트랜잭션·체결 반영·평가 루프는 이 잠금을 잡지 않으므로 자기 교착이 없고, 시작은 이 잠금을
++ * 기다리는 동안 다른 잠금을 쥐지 않으므로 순환이 없다. 기대값 없는 기존 수동 정지는 잡지 않는다(기존 계약).</p>
++ *
++ * <p>확인 뒤 커밋까지 같은 세션에 새 실행(새 started_at)이 커밋될 수 없다. 사람의 기대값 없는 정지는 그 사이에도 들어올 수 있지만 새 실행을
++ * 만들지 않는다 — 정지 본체의 기존 상태 검사가 다룬다.</p>
++ *
++ * <p>시험 기반(H2)은 같은 수명의 JVM 잠금이다(단일 인스턴스는 기동 시 강제된다) — {@code OrderExecutionEngine.lockSellSubmission} 과 같은 방식.</p>
++ */
++@Slf4j
++@Component
++public class SessionExecutionGuard {
++
++    /** 세션 표 — 번호는 표마다 따로 매긴다. */
++    public enum Table {
++        LIVE(0x45584C56, "LiveTradingSessionEntity"),      // "EXLV"
++        DYNAMIC(0x45584459, "DynamicSessionEntity");        // "EXDY"
++
++        final int lockClass;
++        final String entity;
++
++        Table(int lockClass, String entity) {
++            this.lockClass = lockClass;
++            this.entity = entity;
++        }
++    }
++
++    @PersistenceContext
++    private EntityManager em;
++
++    @Autowired(required = false)
++    private JdbcTemplate jdbcTemplate;
++
++    private volatile Boolean postgres;
++    private final ConcurrentHashMap<String, ReentrantLock> jvmLocks = new ConcurrentHashMap<>();
++
++    /** 호출자 트랜잭션이 끝날 때까지 이 세션의 실행 잠금을 쥔다. */
++    public void lockExecution(Table table, Long sessionId) {
++        if (!TransactionSynchronizationManager.isActualTransactionActive()) {
++            throw new IllegalStateException("세션 실행 잠금은 트랜잭션 안에서만 잡는다 (" + table + " #" + sessionId + ")");
++        }
++        int objid = (int) (sessionId ^ (sessionId >>> 32));
++        if (isPostgres()) {
++            jdbcTemplate.query("SELECT pg_advisory_xact_lock(?, ?)", rs -> null, table.lockClass, objid);
++            return;
++        }
++        ReentrantLock l = jvmLocks.computeIfAbsent(table + ":" + sessionId, k -> new ReentrantLock());
++        try {
++            if (!l.tryLock(30, TimeUnit.SECONDS)) {
++                throw new IllegalStateException("세션 실행 잠금 대기 시간 초과 (" + table + " #" + sessionId + ")");
++            }
++        } catch (InterruptedException e) {
++            Thread.currentThread().interrupt();
++            throw new IllegalStateException("세션 실행 잠금 대기 중단 (" + table + " #" + sessionId + ")", e);
++        }
++        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
++            @Override
++            public void afterCompletion(int status) {
++                l.unlock();
++            }
++        });
++    }
++
++    /**
++     * 실행 잠금을 쥔 뒤, 기대한 실행이 지금 RUNNING 인 실행인지 확인한다. 아니면 {@link ExecutionChangedException} — 호출자는 아무것도
++     * 바꾸기 전에 이 메서드를 부른다. 세션이 없으면 아무것도 하지 않는다(호출자의 기존 없음 처리가 그대로 응답한다).
++     *
++     * <p>비교는 마이크로초 단위(PostgreSQL {@code timestamp} 정밀도)다. 기대값은 서버가 읽어 보여 준 값을 그대로 보내야 한다 — 정밀도를 줄인
++     * 값은 다른 실행으로 거절된다(안전 쪽 실패).</p>
++     */
++    public void requireExpectedExecution(Table table, Long sessionId, Instant expectedStartedAt) {
++        if (expectedStartedAt == null) {
++            throw new IllegalArgumentException("기대 실행 식별자가 없다");
++        }
++        lockExecution(table, sessionId);
++        // 잠금 뒤 DB 에서 다시 읽는다 — JPQL 스칼라 조회는 영속성 컨텍스트가 아니라 DB 를 읽는다(READ COMMITTED: 잠금 전에 커밋된 시작이 보인다).
++        List<Object[]> rows = em.createQuery("SELECT s.status, s.startedAt FROM " + table.entity + " s WHERE s.id = :id", Object[].class)
++                .setParameter("id", sessionId)
++                .getResultList();
++        if (rows.isEmpty()) {
++            return;
++        }
++        String status = (String) rows.get(0)[0];
++        Instant current = (Instant) rows.get(0)[1];
++        Instant expected = expectedStartedAt.truncatedTo(ChronoUnit.MICROS);
++        boolean sameRun = current != null && current.truncatedTo(ChronoUnit.MICROS).equals(expected);
++        if (sameRun && "RUNNING".equals(status)) {
++            return;
++        }
++        String why = !sameRun
++                ? String.format("다른 실행이다 — 기대 started_at %s, 현재 %s (상태 %s)", expectedStartedAt, current, status)
++                : String.format("기대한 실행(started_at %s)이 이미 끝났다 — 현재 상태 %s", current, status);
++        log.warn("기대 실행 확인 거절 {} #{}: {} — 취소·청산·상태 전이 없음", table, sessionId, why);
++        throw new ExecutionChangedException(table + " 세션 #" + sessionId + " " + why, status, current);
++    }
++
++    private boolean isPostgres() {
++        Boolean v = postgres;
++        if (v == null) {
++            v = jdbcTemplate != null && Boolean.TRUE.equals(jdbcTemplate.execute(
++                    (org.springframework.jdbc.core.ConnectionCallback<Boolean>) c ->
++                            c.getMetaData().getDatabaseProductName().toLowerCase(Locale.ROOT).contains("postgres")));
++            postgres = v;
++        }
++        return v;
++    }
++}
+diff --git a/web-api/src/test/java/com/cryptoautotrader/api/service/ExpectedExecutionStopPgTest.java b/web-api/src/test/java/com/cryptoautotrader/api/service/ExpectedExecutionStopPgTest.java
+new file mode 100644
+index 000000000..a4cc73070
+--- /dev/null
++++ b/web-api/src/test/java/com/cryptoautotrader/api/service/ExpectedExecutionStopPgTest.java
+@@ -0,0 +1,392 @@
++package com.cryptoautotrader.api.service;
++
++import com.cryptoautotrader.api.exception.ExecutionChangedException;
++import com.cryptoautotrader.api.exception.SessionStateException;
++import com.cryptoautotrader.api.repository.DynamicSessionRepository;
++import com.cryptoautotrader.api.repository.LiveTradingSessionRepository;
++import com.cryptoautotrader.api.support.TestRedisConfig;
++import com.cryptoautotrader.exchange.upbit.UpbitOrderClient;
++import com.cryptoautotrader.exchange.upbit.UpbitWebSocketClient;
++import org.junit.jupiter.api.AfterEach;
++import org.junit.jupiter.api.BeforeEach;
++import org.junit.jupiter.api.DisplayName;
++import org.junit.jupiter.api.Test;
++import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
++import org.mockito.Mockito;
++import org.springframework.beans.factory.annotation.Autowired;
++import org.springframework.boot.test.context.SpringBootTest;
++import org.springframework.boot.test.mock.mockito.MockBean;
++import org.springframework.boot.test.mock.mockito.SpyBean;
++import org.springframework.context.annotation.Import;
++import org.springframework.jdbc.core.JdbcTemplate;
++import org.springframework.test.context.ActiveProfiles;
++
++import java.math.BigDecimal;
++import java.sql.Timestamp;
++import java.time.Instant;
++import java.util.concurrent.CompletableFuture;
++import java.util.concurrent.CountDownLatch;
++import java.util.concurrent.ExecutorService;
++import java.util.concurrent.Executors;
++import java.util.concurrent.TimeUnit;
++import java.util.concurrent.atomic.AtomicInteger;
++import java.util.function.Supplier;
++
++import static org.assertj.core.api.Assertions.assertThat;
++import static org.mockito.ArgumentMatchers.any;
++import static org.mockito.ArgumentMatchers.anyLong;
++
++/**
++ * 기대 실행 식별자 정지 — <b>격리 로컬 PostgreSQL</b>(새 임시 DB, Flyway)에서 실제 권고 잠금 경합 (12-02 야간 §1, 기점 43e13c76).
++ * 환경 변수 {@code EX_PG_URL}(localhost 만)이 있을 때만 돈다.
++ *
++ * <p>위험한 끼어들기: 자동 정지가 기대 실행 E1 을 확인한 직후, 취소·청산 전에 사람이 정지하고 다시 시작해 새 실행 E2 가 생긴다. 그러면
++ * 자동 정지의 취소·청산·상태 전이가 E2 에 적용된다. 계약: 확인과 정지 본체가 같은 세션 실행 잠금 안에 있고, 새 실행을 만드는
++ * 시작·복구 재시작도 같은 잠금을 먼저 잡으므로 E2 는 자동 정지 트랜잭션이 끝날 때까지 만들어지지 않는다(PG 대기로 확인).</p>
++ *
++ * <p>멈춤 지점은 {@link SessionExecutionGuard} 의 실제 확인을 마친 직후(자동 정지)와 실제 잠금을 잡은 직후(시작)에 둔다. 거래소 주문·계좌
++ * 동기화·알림은 대역이다. 행은 이 클래스가 만든 합성 행뿐이다.</p>
++ */
++@EnabledIfEnvironmentVariable(named = "EX_PG_URL", matches = "jdbc:postgresql://(localhost|127\\.0\\.0\\.1):\\d+/.+")
++@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE, properties = {
++        "spring.datasource.url=${EX_PG_URL}",
++        "spring.datasource.driver-class-name=org.postgresql.Driver",
++        "spring.datasource.username=${EX_PG_USER:trader}",
++        "spring.datasource.password=",
++        "spring.datasource.hikari.connection-init-sql=SET lock_timeout = '20s'",
++        "spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.PostgreSQLDialect",
++        "spring.sql.init.mode=never",
++        "spring.flyway.enabled=true",
++})
++@ActiveProfiles("test")
++@Import(TestRedisConfig.class)
++@DisplayName("기대 실행 식별자 정지 PG — 확인 뒤 끼어든 정지·시작, 시작·복구 재시작 중 자동 정지, 같은/다른 실행")
++class ExpectedExecutionStopPgTest {
++
++    @Autowired private JdbcTemplate jdbc;
++    @Autowired private LiveTradingService liveTradingService;
++    @Autowired private DynamicTradingService dynamicTradingService;
++    @Autowired private LiveTradingSessionRepository liveRepo;
++    @Autowired private DynamicSessionRepository dynRepo;
++    @Autowired(required = false) private com.cryptoautotrader.core.portfolio.PortfolioManager portfolioManager;
++    @SpyBean private SessionExecutionGuard guard;
++    @MockBean private UpbitOrderClient upbitOrderClient;
++    @MockBean private UpbitWebSocketClient upbitWebSocketClient;
++    @MockBean private PortfolioSyncService portfolioSyncService;
++    @MockBean private TelegramNotificationService telegramService;
++
++    private static final String IDS = "9500 AND 9599";
++    private ExecutorService pool;
++    private final AtomicInteger n = new AtomicInteger();
++
++    @BeforeEach
++    void setUp() {
++        wipe();
++        if (portfolioManager != null) portfolioManager.syncTotalCapital(new BigDecimal("1000000000000"));
++        pool = Executors.newCachedThreadPool(r -> new Thread(r, "ex-" + n.incrementAndGet()));
++    }
++
++    @AfterEach
++    void tearDown() {
++        pool.shutdownNow();
++        Mockito.reset(guard);
++        wipe();
++    }
++
++    private void wipe() {
++        jdbc.update("DELETE FROM \"order\" WHERE session_id BETWEEN " + IDS);
++        jdbc.update("DELETE FROM position WHERE session_id BETWEEN " + IDS);
++        jdbc.update("DELETE FROM live_trading_session WHERE id BETWEEN " + IDS);
++        jdbc.update("DELETE FROM dynamic_session WHERE id BETWEEN " + IDS);
++    }
++
++    private void out(String s) { System.out.println("[EXSTOP] " + s); }
++
++    // ── 합성 행 ───────────────────────────────────────────────────
++
++    private static final Timestamp E1_TS = Timestamp.from(Instant.parse("2026-12-02T06:00:00.123456Z"));
++
++    private void live(long id, String status) {
++        jdbc.update("INSERT INTO live_trading_session(id,strategy_type,coin_pair,timeframe,initial_capital,available_krw,total_asset_krw,status,session_type,started_at)"
++                + " VALUES (?,'COMPOSITE_BREAKOUT','KRW-DOGE','H1',20000,20000,20000,?,'REAL',?)", id, status, E1_TS);
++    }
++
++    private void dyn(long id, String status) {
++        jdbc.update("INSERT INTO dynamic_session(id,strategy_type,timeframe,initial_capital,available_krw,total_asset_krw,status,trading_mode,started_at)"
++                + " VALUES (?,'COMPOSITE_MOMENTUM_ICHIMOKU_V2','H1',10000,10000,10000,?,'PAPER',?)", id, status, E1_TS);
++    }
++
++    private Instant liveE(long id) { return liveRepo.findById(id).orElseThrow().getStartedAt(); }
++    private Instant dynE(long id) { return dynRepo.findById(id).orElseThrow().getStartedAt(); }
++
++    private String row(String table, long id) {
++        return jdbc.queryForList("SELECT status,started_at,stopped_at,version FROM " + table + " WHERE id = ?", id).toString();
++    }
++
++    // ── 대기 확인: 시간이 아니라 PG 상태 ─────────────────────────
++
++    private int advisoryWaiters() {
++        return jdbc.queryForObject("SELECT count(*) FROM pg_stat_activity WHERE datname = current_database() "
++                + "AND wait_event_type = 'Lock' AND wait_event = 'advisory'", Integer.class);
++    }
++
++    private void awaitAdvisoryWaiters(int k) throws InterruptedException {
++        long until = System.currentTimeMillis() + 10_000;
++        while (advisoryWaiters() < k) {
++            if (System.currentTimeMillis() > until) {
++                throw new AssertionError("세션 실행 잠금(권고 잠금) 대기 연결이 " + k + "개가 되지 않음 (현재 " + advisoryWaiters() + ")");
++            }
++            Thread.sleep(50);
++        }
++    }
++
++    // ── 멈춤 지점 ────────────────────────────────────────────────
++
++    /** 이 스레드 이름으로 들어온 호출만 실제 처리 뒤 멈춘다. */
++    private static final class Pause {
++        final CountDownLatch reached = new CountDownLatch(1);
++        final CountDownLatch release = new CountDownLatch(1);
++        volatile String thread;
++
++        Object hold(org.mockito.invocation.InvocationOnMock inv) throws Throwable {
++            Object r = inv.callRealMethod();
++            if (Thread.currentThread().getName().equals(thread)) {
++                reached.countDown();
++                if (!release.await(30, TimeUnit.SECONDS)) throw new AssertionError("멈춤 해제 없음");
++            }
++            return r;
++        }
++    }
++
++    private Pause pauseAfterCheck() {
++        Pause p = new Pause();
++        Mockito.doAnswer(p::hold).when(guard).requireExpectedExecution(any(), anyLong(), any());
++        return p;
++    }
++
++    private Pause pauseAfterStartLock() {
++        Pause p = new Pause();
++        Mockito.doAnswer(p::hold).when(guard).lockExecution(any(), anyLong());
++        return p;
++    }
++
++    /** 이름 있는 스레드에서 실행 — 결과는 "통과" 또는 거절 예외 이름·문구. */
++    private CompletableFuture<String> run(String[] nameOut, Supplier<Object> call) {
++        CountDownLatch named = new CountDownLatch(1);
++        CompletableFuture<String> f = CompletableFuture.supplyAsync(() -> {
++            nameOut[0] = Thread.currentThread().getName();
++            named.countDown();
++            try {
++                call.get();
++                return "통과";
++            } catch (ExecutionChangedException | SessionStateException | IllegalStateException | IllegalArgumentException e) {
++                return "거절(" + e.getClass().getSimpleName() + "): " + e.getMessage();
++            }
++        }, pool);
++        try {
++            named.await(5, TimeUnit.SECONDS);
++        } catch (InterruptedException e) {
++            Thread.currentThread().interrupt();
++        }
++        return f;
++    }
++
++    /** 앞 작업의 스레드 이름을 멈춤 대상으로 정한 뒤 실행 — 이름이 정해지기 전에 멈춤 지점에 닿지 않도록 래치로 늦춘다. */
++    private CompletableFuture<String> runPaused(Pause p, Supplier<Object> call) throws InterruptedException {
++        CountDownLatch go = new CountDownLatch(1);
++        String[] name = new String[1];
++        CompletableFuture<String> f = run(name, () -> {
++            try {
++                go.await(5, TimeUnit.SECONDS);
++            } catch (InterruptedException e) {
++                Thread.currentThread().interrupt();
++            }
++            return call.get();
++        });
++        p.thread = name[0];
++        go.countDown();
++        assertThat(p.reached.await(15, TimeUnit.SECONDS)).as("멈춤 지점 도달").isTrue();
++        return f;
++    }
++
++    // ── ① 확인 뒤 끼어든 사람의 정지·시작 ────────────────────────
++
++    @Test
++    @DisplayName("① LIVE stop(E1) 확인 직후 사람이 정지·시작 — 시작은 권고 잠금 대기, 자동 정지는 E2 를 건드리지 않고 끝난 뒤 E2 RUNNING")
++    void liveStopCheckedThenHumanStopStart() throws Exception {
++        live(9501, "RUNNING");
++        Instant e1 = liveE(9501);
++        Pause p = pauseAfterCheck();
++        CompletableFuture<String> auto = runPaused(p, () -> liveTradingService.stopSession(9501L, e1));
++
++        liveTradingService.stopSession(9501L);   // 사람: 기대값 없는 기존 정지는 잠금을 기다리지 않는다
++        assertThat(liveRepo.findById(9501L).orElseThrow().getStatus()).isEqualTo("STOPPED");
++        CompletableFuture<String> start = run(new String[1], () -> liveTradingService.startSession(9501L));
++        awaitAdvisoryWaiters(1);
++        assertThat(start).as("자동 정지 트랜잭션이 끝나기 전에는 새 실행이 생기지 않는다").isNotDone();
++        out("① 대기 확인 advisoryWaiters=" + advisoryWaiters() + " 행=" + row("live_trading_session", 9501));
++
++        p.release.countDown();
++        String a = auto.get(20, TimeUnit.SECONDS);
++        String s = start.get(20, TimeUnit.SECONDS);
++        out("① 자동=" + a + " / 시작=" + s + " / 최종=" + row("live_trading_session", 9501));
++        assertThat(a).startsWith("거절(SessionStateException)");
++        assertThat(s).isEqualTo("통과");
++        var fin = liveRepo.findById(9501L).orElseThrow();
++        assertThat(fin.getStatus()).isEqualTo("RUNNING");
++        assertThat(fin.getStartedAt()).isNotEqualTo(e1);
++    }
++
++    @Test
++    @DisplayName("① DYNAMIC stop(E1) 확인 직후 사람이 정지·시작 — 같은 계약")
++    void dynamicStopCheckedThenHumanStopStart() throws Exception {
++        dyn(9502, "RUNNING");
++        Instant e1 = dynE(9502);
++        Pause p = pauseAfterCheck();
++        CompletableFuture<String> auto = runPaused(p, () -> dynamicTradingService.stopSession(9502L, e1));
++
++        dynamicTradingService.stopSession(9502L);
++        CompletableFuture<String> start = run(new String[1], () -> dynamicTradingService.startSession(9502L));
++        awaitAdvisoryWaiters(1);
++        assertThat(start).isNotDone();
++
++        p.release.countDown();
++        String a = auto.get(20, TimeUnit.SECONDS);
++        String s = start.get(20, TimeUnit.SECONDS);
++        out("① DYN 자동=" + a + " / 시작=" + s + " / 최종=" + row("dynamic_session", 9502));
++        assertThat(a).startsWith("거절(IllegalStateException)");
++        assertThat(s).isEqualTo("통과");
++        var fin = dynRepo.findById(9502L).orElseThrow();
++        assertThat(fin.getStatus()).isEqualTo("RUNNING");
++        assertThat(fin.getStartedAt()).isNotEqualTo(e1);
++    }
++
++    @Test
++    @DisplayName("① LIVE·DYNAMIC emergency-stop(E1) 확인 직후 사람이 정지·시작 — 비상정지는 E1 에만 적용되고 E2 는 그 뒤 RUNNING")
++    void emergencyCheckedThenHumanStopStart() throws Exception {
++        live(9503, "RUNNING");
++        dyn(9503, "RUNNING");
++        Instant le = liveE(9503);
++        Instant de = dynE(9503);
++
++        Pause p = pauseAfterCheck();
++        CompletableFuture<String> auto = runPaused(p, () -> liveTradingService.emergencyStopSession(9503L, le));
++        liveTradingService.stopSession(9503L);
++        CompletableFuture<String> start = run(new String[1], () -> liveTradingService.startSession(9503L));
++        awaitAdvisoryWaiters(1);
++        assertThat(start).isNotDone();
++        p.release.countDown();
++        String a = auto.get(20, TimeUnit.SECONDS);
++        String s = start.get(20, TimeUnit.SECONDS);
++        out("① LIVE 비상 자동=" + a + " / 시작=" + s + " / 최종=" + row("live_trading_session", 9503));
++        assertThat(s).isEqualTo("통과");
++        assertThat(liveRepo.findById(9503L).orElseThrow().getStatus()).isEqualTo("RUNNING");
++        assertThat(liveRepo.findById(9503L).orElseThrow().getStartedAt()).isNotEqualTo(le);
++
++        Mockito.reset(guard);
++        Pause q = pauseAfterCheck();
++        CompletableFuture<String> auto2 = runPaused(q, () -> dynamicTradingService.emergencyStop(9503L, de));
++        dynamicTradingService.stopSession(9503L);
++        CompletableFuture<String> start2 = run(new String[1], () -> dynamicTradingService.startSession(9503L));
++        awaitAdvisoryWaiters(1);
++        assertThat(start2).isNotDone();
++        q.release.countDown();
++        String a2 = auto2.get(20, TimeUnit.SECONDS);
++        String s2 = start2.get(20, TimeUnit.SECONDS);
++        out("① DYN 비상 자동=" + a2 + " / 시작=" + s2 + " / 최종=" + row("dynamic_session", 9503));
++        assertThat(s2).isEqualTo("통과");
++        assertThat(dynRepo.findById(9503L).orElseThrow().getStatus()).isEqualTo("RUNNING");
++        assertThat(dynRepo.findById(9503L).orElseThrow().getStartedAt()).isNotEqualTo(de);
++    }
++
++    // ── ② 시작·복구 재시작이 잠금을 쥔 동안 들어온 자동 정지 ────────
++
++    @Test
++    @DisplayName("② LIVE 시작이 잠금을 쥔 동안 stop(E1) — 권고 잠금 대기 뒤 409 EXECUTION_CHANGED, E2 RUNNING 불변")
++    void liveStartHoldsLockAutoStopWaitsThenRejected() throws Exception {
++        live(9511, "STOPPED");
++        Instant e1 = liveE(9511);
++        Pause p = pauseAfterStartLock();
++        CompletableFuture<String> start = runPaused(p, () -> liveTradingService.startSession(9511L));
++
++        CompletableFuture<String> auto = run(new String[1], () -> liveTradingService.stopSession(9511L, e1));
++        awaitAdvisoryWaiters(1);
++        assertThat(auto).isNotDone();
++        p.release.countDown();
++        String s = start.get(20, TimeUnit.SECONDS);
++        String a = auto.get(20, TimeUnit.SECONDS);
++        String after = row("live_trading_session", 9511);
++        out("② LIVE 시작=" + s + " / 자동=" + a + " / 최종=" + after);
++        assertThat(s).isEqualTo("통과");
++        assertThat(a).startsWith("거절(ExecutionChangedException)");
++        var fin = liveRepo.findById(9511L).orElseThrow();
++        assertThat(fin.getStatus()).isEqualTo("RUNNING");
++        assertThat(fin.getStartedAt()).isNotEqualTo(e1);
++        Mockito.verifyNoInteractions(upbitOrderClient);
++    }
++
++    @Test
++    @DisplayName("② LIVE 거래소 복구 재시작이 잠금을 쥔 동안 emergency-stop(E1) — 대기 뒤 409, 재시작된 E2 RUNNING 불변")
++    void liveRestartHoldsLockAutoEmergencyWaitsThenRejected() throws Exception {
++        live(9512, "EMERGENCY_STOPPED");
++        Instant e1 = liveE(9512);
++        Pause p = pauseAfterStartLock();
++        CompletableFuture<String> restart = runPaused(p, () -> liveTradingService.restartAfterExchangeRecovery(9512L));
++
++        CompletableFuture<String> auto = run(new String[1], () -> liveTradingService.emergencyStopSession(9512L, e1));
++        awaitAdvisoryWaiters(1);
++        assertThat(auto).isNotDone();
++        p.release.countDown();
++        String r = restart.get(20, TimeUnit.SECONDS);
++        String a = auto.get(20, TimeUnit.SECONDS);
++        out("② LIVE 복구 재시작=" + r + " / 자동 비상=" + a + " / 최종=" + row("live_trading_session", 9512));
++        assertThat(r).isEqualTo("통과");
++        assertThat(a).startsWith("거절(ExecutionChangedException)");
++        var fin = liveRepo.findById(9512L).orElseThrow();
++        assertThat(fin.getStatus()).isEqualTo("RUNNING");
++        assertThat(fin.getStartedAt()).isNotEqualTo(e1);
++    }
++
++    @Test
++    @DisplayName("② DYNAMIC 시작이 잠금을 쥔 동안 emergency-stop(E1) — 대기 뒤 409, E2 RUNNING 불변")
++    void dynamicStartHoldsLockAutoEmergencyWaitsThenRejected() throws Exception {
++        dyn(9513, "STOPPED");
++        Instant e1 = dynE(9513);
++        Pause p = pauseAfterStartLock();
++        CompletableFuture<String> start = runPaused(p, () -> dynamicTradingService.startSession(9513L));
++
++        CompletableFuture<String> auto = run(new String[1], () -> dynamicTradingService.emergencyStop(9513L, e1));
++        awaitAdvisoryWaiters(1);
++        assertThat(auto).isNotDone();
++        p.release.countDown();
++        String s = start.get(20, TimeUnit.SECONDS);
++        String a = auto.get(20, TimeUnit.SECONDS);
++        out("② DYN 시작=" + s + " / 자동 비상=" + a + " / 최종=" + row("dynamic_session", 9513));
++        assertThat(s).isEqualTo("통과");
++        assertThat(a).startsWith("거절(ExecutionChangedException)");
++        assertThat(dynRepo.findById(9513L).orElseThrow().getStatus()).isEqualTo("RUNNING");
++    }
++
++    // ── ③ 경합 없는 같은/다른 실행 (PG 시간 정밀도) ─────────────────
++
++    @Test
++    @DisplayName("③ PG 마이크로초 started_at — 같은 값은 정지, 1µs 다른 값은 409 변경 0, 잠금이 남지 않는다")
++    void exactMatchOnPg() {
++        live(9521, "RUNNING");
++        dyn(9521, "RUNNING");
++        Instant le = liveE(9521);
++        Instant de = dynE(9521);
++        String beforeL = row("live_trading_session", 9521);
++        String beforeD = row("dynamic_session", 9521);
++        org.assertj.core.api.Assertions.assertThatThrownBy(() -> liveTradingService.stopSession(9521L, le.plusNanos(1000)))
++                .isInstanceOf(ExecutionChangedException.class);
++        org.assertj.core.api.Assertions.assertThatThrownBy(() -> dynamicTradingService.emergencyStop(9521L, de.minusNanos(1000)))
++                .isInstanceOf(ExecutionChangedException.class);
++        assertThat(row("live_trading_session", 9521)).isEqualTo(beforeL);
++        assertThat(row("dynamic_session", 9521)).isEqualTo(beforeD);
++        assertThat(liveTradingService.stopSession(9521L, le).getStatus()).isEqualTo("STOPPED");
++        assertThat(dynamicTradingService.emergencyStop(9521L, de).getStatus()).isEqualTo("EMERGENCY_STOPPED");
++        assertThat(jdbc.queryForObject("SELECT count(*) FROM pg_locks WHERE locktype = 'advisory'", Integer.class))
++                .as("트랜잭션 수명 잠금 — 끝난 뒤 남지 않는다").isZero();
++    }
++}
+diff --git a/web-api/src/test/java/com/cryptoautotrader/api/service/ExpectedExecutionStopTest.java b/web-api/src/test/java/com/cryptoautotrader/api/service/ExpectedExecutionStopTest.java
+new file mode 100644
+index 000000000..ed7a3a072
+--- /dev/null
++++ b/web-api/src/test/java/com/cryptoautotrader/api/service/ExpectedExecutionStopTest.java
+@@ -0,0 +1,241 @@
++package com.cryptoautotrader.api.service;
++
++import com.cryptoautotrader.api.repository.DynamicSessionRepository;
++import com.cryptoautotrader.api.repository.LiveTradingSessionRepository;
++import com.cryptoautotrader.api.support.IntegrationTestBase;
++import com.cryptoautotrader.exchange.upbit.UpbitOrderClient;
++import com.cryptoautotrader.exchange.upbit.UpbitRestClient;
++import com.cryptoautotrader.exchange.upbit.UpbitWebSocketClient;
++import org.junit.jupiter.api.AfterEach;
++import org.junit.jupiter.api.BeforeEach;
++import org.junit.jupiter.api.DisplayName;
++import org.junit.jupiter.api.Test;
++import org.mockito.Mockito;
++import org.springframework.beans.factory.annotation.Autowired;
++import org.springframework.boot.test.mock.mockito.MockBean;
++import org.springframework.jdbc.core.JdbcTemplate;
++import org.springframework.test.web.servlet.MvcResult;
++
++import java.sql.Timestamp;
++import java.time.Instant;
++import java.time.temporal.ChronoUnit;
++
++import static org.assertj.core.api.Assertions.assertThat;
++import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
++
++/**
++ * 기대 실행 식별자 정지 계약 (12-02 야간 §1, 기점 43e13c76) — HTTP 경계의 합성 시험(H2).
++ *
++ * <p>stop·emergency-stop 은 선택 파라미터 {@code expectedStartedAt}(ISO-8601 Instant)를 받는다. 주면 세션의 현재 실행(started_at)과
++ * 마이크로초 단위로 같고 상태가 RUNNING 일 때만 기존 정지를 한다. 다르면 <b>취소·청산·상태 전이 없이</b> 409
++ * {@code EXECUTION_CHANGED}. 잘못된 형식은 400 이고 역시 변경이 없다. 파라미터가 없으면 기존 계약 그대로다.</p>
++ *
++ * <p>잠금 경합(시작·재시작과 정지의 직렬화)은 실제 PostgreSQL 권고 잠금이 필요하므로 {@code ExpectedExecutionStopPgTest} 가 본다.</p>
++ */
++@DisplayName("기대 실행 식별자 정지 — 같은 실행 정지 / 다른 실행 409 변경0 / 잘못된 값 400 / 기대값 없는 기존 동작 (H2)")
++class ExpectedExecutionStopTest extends IntegrationTestBase {
++
++    @Autowired private JdbcTemplate jdbc;
++    @Autowired private LiveTradingSessionRepository liveRepo;
++    @Autowired private DynamicSessionRepository dynRepo;
++    @MockBean private UpbitOrderClient upbitOrderClient;
++    @MockBean private UpbitRestClient upbitRestClient;
++    @MockBean private UpbitWebSocketClient upbitWebSocketClient;
++    @MockBean private TelegramNotificationService telegramService;
++
++    private static final String IDS = "9400 AND 9499";
++
++    @BeforeEach
++    @AfterEach
++    void wipe() {
++        jdbc.update("DELETE FROM \"order\" WHERE session_id BETWEEN " + IDS);
++        jdbc.update("DELETE FROM position WHERE session_id BETWEEN " + IDS);
++        jdbc.update("DELETE FROM live_trading_session WHERE id BETWEEN " + IDS);
++        jdbc.update("DELETE FROM dynamic_session WHERE id BETWEEN " + IDS);
++        Mockito.clearInvocations(upbitOrderClient);
++    }
++
++    private static final Instant T0 = Instant.parse("2026-12-02T07:29:27.594155Z");
++
++    private void live(long id, String status) {
++        jdbc.update("INSERT INTO live_trading_session(id,strategy_type,coin_pair,timeframe,initial_capital,available_krw,total_asset_krw,status,session_type,started_at)"
++                + " VALUES (?,'COMPOSITE_BREAKOUT','KRW-DOGE','H1',20000,20000,20000,?,'REAL',?)", id, status, Timestamp.from(T0));
++    }
++
++    private void dyn(long id, String mode, String status) {
++        jdbc.update("INSERT INTO dynamic_session(id,strategy_type,timeframe,initial_capital,available_krw,total_asset_krw,status,trading_mode,started_at)"
++                + " VALUES (?,'COMPOSITE_MOMENTUM_ICHIMOKU_V2','H1',10000,10000,10000,?,?,?)", id, status, mode, Timestamp.from(T0));
++    }
++
++    /** 취소·청산이 실행되면 바뀌는 행 — 보유 포지션과 거래소에 나간 매수. */
++    private void exposure(long sid, String kind) {
++        jdbc.update("INSERT INTO position(coin_pair,side,entry_price,avg_price,size,session_id,session_kind,status,invested_krw)"
++                + " VALUES ('KRW-DOGE','BUY',100,100,10,?,?,'OPEN',1000)", sid, kind);
++        jdbc.update("INSERT INTO \"order\"(session_id,session_kind,coin_pair,side,order_type,price,quantity,state,exchange_order_id)"
++                + " VALUES (?,?,'KRW-DOGE','BUY','LIMIT',100,10,'SUBMITTED','ex-uuid-" + sid + "')", sid, kind);
++    }
++
++    /** API 가 보여 주는 실행 식별자 — 엔티티로 읽은 started_at(합성 행의 시간대 변환과 무관하게 서버가 보는 값). */
++    private Instant liveStartedAt(long id) {
++        return liveRepo.findById(id).orElseThrow().getStartedAt();
++    }
++
++    private Instant dynStartedAt(long id) {
++        return dynRepo.findById(id).orElseThrow().getStartedAt();
++    }
++
++    private String snapshot(long id) {
++        return String.join("\n",
++                jdbc.queryForList("SELECT id,status,started_at,stopped_at,version,available_krw FROM live_trading_session WHERE id = ?", id).toString(),
++                jdbc.queryForList("SELECT id,status,started_at,stopped_at,version,available_krw,scan_state FROM dynamic_session WHERE id = ?", id).toString(),
++                jdbc.queryForList("SELECT id,status,size,closing_at,closed_at FROM position WHERE session_id = ? ORDER BY id", id).toString(),
++                jdbc.queryForList("SELECT id,state,cancelled_at FROM \"order\" WHERE session_id = ? ORDER BY id", id).toString());
++    }
++
++    private MvcResult call(String url) throws Exception {
++        return mockMvc.perform(post(url)).andReturn();
++    }
++
++    private static String body(MvcResult r) throws Exception {
++        return r.getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
++    }
++
++    private static String liveUrl(long id, String action, Object expected) {
++        return "/api/v1/trading/sessions/" + id + "/" + action + (expected == null ? "" : "?expectedStartedAt=" + expected);
++    }
++
++    private static String dynUrl(long id, String action, Object expected) {
++        return "/api/v1/dynamic-sessions/" + id + "/" + action + (expected == null ? "" : "?expectedStartedAt=" + expected);
++    }
++
++    // ── 같은 실행 ────────────────────────────────────────────────
++
++    @Test
++    @DisplayName("같은 실행 — LIVE stop·emergency-stop, DYNAMIC stop·emergency-stop 이 기존대로 정지한다")
++    void sameExecutionStops() throws Exception {
++        live(9401, "RUNNING");
++        live(9402, "RUNNING");
++        dyn(9401, "PAPER", "RUNNING");
++        dyn(9402, "PAPER", "RUNNING");
++
++        MvcResult a = call(liveUrl(9401, "stop", liveStartedAt(9401)));
++        MvcResult b = call(liveUrl(9402, "emergency-stop", liveStartedAt(9402)));
++        MvcResult c = call(dynUrl(9401, "stop", dynStartedAt(9401)));
++        MvcResult d = call(dynUrl(9402, "emergency-stop", dynStartedAt(9402)));
++
++        assertThat(a.getResponse().getStatus()).as(body(a)).isEqualTo(200);
++        assertThat(b.getResponse().getStatus()).as(body(b)).isEqualTo(200);
++        assertThat(c.getResponse().getStatus()).as(body(c)).isEqualTo(200);
++        assertThat(d.getResponse().getStatus()).as(body(d)).isEqualTo(200);
++        assertThat(body(c)).contains("\"success\":true");
++        assertThat(body(d)).contains("\"success\":true");
++        assertThat(liveRepo.findById(9401L).orElseThrow().getStatus()).isEqualTo("STOPPED");
++        assertThat(liveRepo.findById(9402L).orElseThrow().getStatus()).isEqualTo("EMERGENCY_STOPPED");
++        assertThat(dynRepo.findById(9401L).orElseThrow().getStatus()).isEqualTo("STOPPED");
++        assertThat(dynRepo.findById(9402L).orElseThrow().getStatus()).isEqualTo("EMERGENCY_STOPPED");
++    }
++
++    // ── 다른 실행 ────────────────────────────────────────────────
++
++    @Test
++    @DisplayName("다른 실행 — 409 EXECUTION_CHANGED, 보유·주문·세션 행 변경 0, 거래소 호출 0 (LIVE·DYNAMIC × stop·emergency-stop)")
++    void differentExecutionRejectedWithoutChange() throws Exception {
++        live(9411, "RUNNING");
++        exposure(9411, "LIVE");
++        dyn(9411, "REAL", "RUNNING");
++        exposure(9411, "DYNAMIC");
++        Instant liveOther = liveStartedAt(9411).minusSeconds(3600);
++        Instant dynOther = dynStartedAt(9411).plus(1, ChronoUnit.MICROS);   // 1µs 차이도 다른 실행이다
++        String before = snapshot(9411);
++
++        for (String url : new String[]{
++                liveUrl(9411, "stop", liveOther), liveUrl(9411, "emergency-stop", liveOther),
++                dynUrl(9411, "stop", dynOther), dynUrl(9411, "emergency-stop", dynOther)}) {
++            MvcResult r = call(url);
++            assertThat(r.getResponse().getStatus()).as(url + " " + body(r)).isEqualTo(409);
++            assertThat(body(r)).as(url).contains("EXECUTION_CHANGED");
++            assertThat(snapshot(9411)).as(url + " 뒤 변경 없음").isEqualTo(before);
++        }
++        Mockito.verifyNoInteractions(upbitOrderClient);
++    }
++
++    @Test
++    @DisplayName("같은 started_at 이지만 이미 끝난 실행(STOPPED) — 기대값이 있으면 stop·emergency-stop 모두 409, 변경 0")
++    void endedExecutionRejected() throws Exception {
++        live(9421, "STOPPED");
++        exposure(9421, "LIVE");
++        dyn(9421, "REAL", "EMERGENCY_STOPPED");
++        Instant le = liveStartedAt(9421);
++        Instant de = dynStartedAt(9421);
++        String before = snapshot(9421);
++
++        for (String url : new String[]{
++                liveUrl(9421, "stop", le), liveUrl(9421, "emergency-stop", le),
++                dynUrl(9421, "stop", de), dynUrl(9421, "emergency-stop", de)}) {
++            MvcResult r = call(url);
++            assertThat(r.getResponse().getStatus()).as(url + " " + body(r)).isEqualTo(409);
++            assertThat(body(r)).as(url).contains("EXECUTION_CHANGED");
++            assertThat(snapshot(9421)).as(url).isEqualTo(before);
++        }
++        Mockito.verifyNoInteractions(upbitOrderClient);
++    }
++
++    // ── 잘못된 기대값 ────────────────────────────────────────────
++
++    @Test
++    @DisplayName("잘못된 기대값(형식 오류·빈 값·시간대 없는 값) — 400, 변경 0")
++    void malformedExpectedRejected() throws Exception {
++        live(9431, "RUNNING");
++        exposure(9431, "LIVE");
++        dyn(9431, "REAL", "RUNNING");
++        String before = snapshot(9431);
++
++        for (String bad : new String[]{"abc", "2026-12-02T07:29:27", "1796182967"}) {
++            for (String url : new String[]{
++                    liveUrl(9431, "stop", bad), liveUrl(9431, "emergency-stop", bad),
++                    dynUrl(9431, "stop", bad), dynUrl(9431, "emergency-stop", bad)}) {
++                MvcResult r = call(url);
++                assertThat(r.getResponse().getStatus()).as(url + " " + body(r)).isEqualTo(400);
++                assertThat(snapshot(9431)).as(url).isEqualTo(before);
++            }
++        }
++        // 빈 값은 "기대값 없음" 으로 바뀌어 정지되면 안 된다 — 거절.
++        for (String url : new String[]{
++                "/api/v1/trading/sessions/9431/stop?expectedStartedAt=",
++                "/api/v1/dynamic-sessions/9431/emergency-stop?expectedStartedAt="}) {
++            MvcResult r = call(url);
++            assertThat(r.getResponse().getStatus()).as(url + " " + body(r)).isEqualTo(400);
++            assertThat(snapshot(9431)).as(url).isEqualTo(before);
++        }
++        Mockito.verifyNoInteractions(upbitOrderClient);
++    }
++
++    // ── 기대값 없는 기존 수동 동작 ───────────────────────────────
++
++    @Test
++    @DisplayName("기대값 없음 — 기존 계약: RUNNING 은 정지, LIVE 비실행 stop 은 409 CONFLICT, DYNAMIC 비실행 stop 은 200+INVALID_REQUEST")
++    void withoutExpectedKeepsExistingContract() throws Exception {
++        live(9441, "RUNNING");
++        live(9442, "STOPPED");
++        dyn(9441, "PAPER", "RUNNING");
++        dyn(9442, "PAPER", "STOPPED");
++        dyn(9443, "PAPER", "RUNNING");
++
++        MvcResult a = call(liveUrl(9441, "stop", null));
++        MvcResult b = call(liveUrl(9442, "stop", null));
++        MvcResult c = call(dynUrl(9441, "stop", null));
++        MvcResult d = call(dynUrl(9442, "stop", null));
++        MvcResult e = call(dynUrl(9443, "emergency-stop", null));
++
++        assertThat(a.getResponse().getStatus()).isEqualTo(200);
++        assertThat(liveRepo.findById(9441L).orElseThrow().getStatus()).isEqualTo("STOPPED");
++        assertThat(b.getResponse().getStatus()).as(body(b)).isEqualTo(409);
++        assertThat(body(b)).contains("\"code\":\"CONFLICT\"");
++        assertThat(c.getResponse().getStatus()).isEqualTo(200);
++        assertThat(dynRepo.findById(9441L).orElseThrow().getStatus()).isEqualTo("STOPPED");
++        assertThat(d.getResponse().getStatus()).as(body(d)).isEqualTo(200);
++        assertThat(body(d)).contains("INVALID_REQUEST");
++        assertThat(e.getResponse().getStatus()).isEqualTo(200);
++        assertThat(dynRepo.findById(9443L).orElseThrow().getStatus()).isEqualTo("EMERGENCY_STOPPED");
++    }
++}

@@ -1,0 +1,31 @@
+{
+ "day": "20261201",
+ "base": "../..",
+ "inputs": [
+  {
+   "label": "DYNAMIC94",
+   "adapter": "pair_server_status",
+   "path": "pair94-complete-20261201/server-status.json",
+   "sha256": "6d563e350723b96776ee037198475af66fc552c406239c2b16045016371e4ef4"
+  },
+  {
+   "label": "LIVE203",
+   "adapter": "live_points",
+   "picks": [
+    "pair_prestart",
+    "pair_status",
+    "deploy_sample"
+   ],
+   "paths": [
+    "review-pair-monitor-r2-20261201/prestart-read.json",
+    "pair94-complete-20261201/server-status.json",
+    "deleteguard-deploy-20261201/capture-20261201T080708585294Z/files/observation/sample-0001.json"
+   ],
+   "sha256": [
+    "f729760f1294f0772fdef6960a5cb320d211aedbf91b594f3f4e2999c833022c",
+    "6d563e350723b96776ee037198475af66fc552c406239c2b16045016371e4ef4",
+    "a3d6126276a025ae43ed55877a332a9f6ef1d4159932bf4aae8d3fe26f8dca2d"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,362 @@
+{
+ "day": "20261202",
+ "inputs": [
+  {
+   "path": "pair94-complete-20261201/server-status.json",
+   "sha256": "6d563e350723b96776ee037198475af66fc552c406239c2b16045016371e4ef4"
+  },
+  {
+   "path": "ui-adopt-rollout-20261202/candle-alert-073624932379Z.json",
+   "sha256": "4c23225496dcd162d8648076a6d44d3dc73d01a5e0722cb775c26d31ae32aee0"
+  },
+  {
+   "path": "ui-adopt-rollout-20261202/current-073928421821Z.json",
+   "sha256": "5afb06c8bbe8fbd7dc3c441ed94a1d7ace76da71d7921987b976b0adedfe70aa"
+  },
+  {
+   "path": "ui-adopt-rollout-20261202/current-073928421821Z.json",
+   "sha256": "5afb06c8bbe8fbd7dc3c441ed94a1d7ace76da71d7921987b976b0adedfe70aa"
+  }
+ ],
+ "sessions": [
+  {
+   "session": "DYNAMIC94 12-01 실행(관측 기한 종료)",
+   "kind": "DYNAMIC",
+   "evaluation_unit": "COIN_H1_DECISION",
+   "strategy": "COMPOSITE_MOMENTUM_ICHIMOKU_V2",
+   "timeframe": "H1",
+   "interval": {
+    "start_epoch": "1796088784.369889",
+    "stop_request_at": "미수집",
+    "liquidation_order_created_at": "2026-12-01T07:34:07.762753+00:00",
+    "final_at": "2026-12-01T07:34:50.531017+00:00",
+    "effective_seconds": "미확정",
+    "monitor_coverage": "heartbeat·final COMPLETE 기록 있음(연속성은 감시기 계약), 시장 입력 공백은 미수집"
+   },
+   "input": {
+    "missing_intervals": "미수집",
+    "last_candle_times": "미수집",
+    "ws_rest_state": "미수집"
+   },
+   "selection": {
+    "candidates": "미수집",
+    "watchlist": "미수집",
+    "filter_exclusions": "미수집",
+    "coins_evaluated": 10,
+    "ruleset_hashes": [
+     "477f0dc364be"
+    ]
+   },
+   "evaluations": {
+    "total": 25,
+    "coins_evaluated": 10,
+    "BUY": 3,
+    "SELL": 0,
+    "HOLD": 22
+   },
+   "approval": {
+    "approval_gate": 0,
+    "normal_protective": 2,
+    "other": 0,
+    "executed": 1,
+    "detail": [
+     {
+      "n": 1,
+      "reason_head": "BLACK_SWAN_GUARD 발동 — 거래량 급증 254.5배 + 1시",
+      "class": "normal_protective"
+     },
+     {
+      "n": 1,
+      "reason_head": "BLACK_SWAN_GUARD 발동 — 거래량 급증 98.0배 + 1시간",
+      "class": "normal_protective"
+     }
+    ],
+    "buy_signal_accounted": true
+   },
+   "orders": {
+    "rows": 2,
+    "duplicate_rows_collapsed": 0,
+    "buy": 1,
+    "sell": 1,
+    "filled": 2,
+    "unknown": 0,
+    "unsettled": 0,
+    "failed_or_cancelled": 0,
+    "fees": {
+     "buy": "2.74999961",
+     "sell": "2.72087708"
+    }
+   },
+   "exits": {
+    "natural": 0,
+    "forced_operational": 1,
+    "forced_safety": 0,
+    "forced_unknown_reason": 0,
+    "open": 0,
+    "unclassified": 0,
+    "entry_rejected": 0,
+    "stop_reason": "OBSERVATION_DEADLINE"
+   },
+   "money": {
+    "stored_realized_pnl": "-60.96595208",
+    "cash_delta_incl_fees": "-63.71595169",
+    "note": "두 값은 정의가 다르다(현금 변화에는 매수 수수료가 들어간다). 합산·대체하지 않는다."
+   },
+   "final_status": "COMPLETE",
+   "gate": "PASS"
+  },
+  {
+   "session": "DYNAMIC94 12-02 실행(12:42:47 사용자 시작)",
+   "kind": "DYNAMIC",
+   "evaluation_unit": "COIN_H1_DECISION",
+   "strategy": "미수집",
+   "timeframe": "미수집",
+   "interval": {
+    "start_epoch": "1796182967.594155",
+    "observed_running_points": [
+     "2026-12-02T07:36:24.790277+00:00",
+     "2026-12-02T07:39:28.207054+00:00"
+    ],
+    "effective_seconds": "미확정",
+    "new_buy_gate": {
+     "class": "APPROVAL_GATE_NO_LEASE",
+     "label": "승인 관문(감시 임대 없음)에 따른 신규 매수 차단",
+     "observed_points": [
+      "2026-12-02T07:39:28.207054+00:00"
+     ],
+     "note": "전략 무신호·수익성 실패로 분류하지 않는다. 시점 관측 사이 구간은 확인하지 않았다"
+    },
+    "lease_target": "DYNAMIC:94"
+   },
+   "input": {
+    "missing_intervals": "미수집",
+    "last_candle_times": "미수집",
+    "ws_rest_state": "미수집",
+    "candle_guard_blocks": [
+     {
+      "key": "KRW-BLEND:H1",
+      "engine": "DYNAMIC",
+      "missing": 3,
+      "allowed": 2,
+      "closed": 496,
+      "expected": 499,
+      "window": [
+       "2026-11-11T12:00:00Z",
+       "2026-12-02T06:00:00Z"
+      ],
+      "logged_at": "2026-12-02T07:33:26.160421063Z",
+      "class": "INPUT_BLOCK_COIN_EXCLUDED",
+      "state": "OPEN(로그 시점) — 이후 회복/지속은 이 원천으로 모름",
+      "cause": "미확정 — 거래소 무체결인지 수집 실패인지 이 로그로 구분 불가"
+     }
+    ]
+   },
+   "selection": {
+    "candidates": "미수집",
+    "watchlist": "미수집",
+    "filter_exclusions": "미수집"
+   },
+   "evaluations": {
+    "total": "미수집",
+    "BUY": "미수집",
+    "SELL": "미수집",
+    "HOLD": "미수집",
+    "coins_evaluated": "미수집"
+   },
+   "approval": {
+    "approval_gate": "미수집",
+    "normal_protective": "미수집",
+    "other": "미수집",
+    "executed": "미수집",
+    "detail": []
+   },
+   "orders": {
+    "rows": "미수집",
+    "buy": "미수집",
+    "sell": "미수집",
+    "filled": "미수집",
+    "unknown": "미수집",
+    "unsettled": "미수집",
+    "failed_or_cancelled": "미수집",
+    "fees": "미수집",
+    "note": "이 실행 범위의 주문 행 원천 없음. db.dyn_orders 는 세션 수명 누계(이전 실행 포함)라 넣지 않는다"
+   },
+   "exits": {
+    "natural": "미수집",
+    "forced_operational": "미수집",
+    "forced_safety": "미수집",
+    "open": "미수집",
+    "unclassified": "미수집"
+   },
+   "money": {
+    "stored_realized_pnl": "미수집",
+    "cash_delta_incl_fees": "미수집",
+    "note": "두 값은 정의가 다르다(현금 변화에는 매수 수수료가 들어간다). 합산·대체하지 않는다."
+   },
+   "final_status": "RUNNING"
+  },
+  {
+   "session": "LIVE203 12-02",
+   "kind": "LIVE",
+   "evaluation_unit": "DAILY_CLOSE",
+   "strategy": "미수집",
+   "timeframe": "미수집",
+   "interval": {
+    "start_epoch": "미수집",
+    "observed_running_points": [
+     "2026-12-02T07:39:28.207054+00:00"
+    ],
+    "effective_seconds": "미확정",
+    "note": "시점 관측만 있다 — 사이 구간의 연속 운용은 확인하지 않는다",
+    "new_buy_gate": "해당 없음(감시 임대 대상 아님)"
+   },
+   "input": {
+    "missing_intervals": "미수집",
+    "last_candle_times": "미수집",
+    "ws_rest_state": "미수집"
+   },
+   "selection": {
+    "candidates": "해당 없음",
+    "watchlist": "해당 없음",
+    "filter_exclusions": "해당 없음",
+    "note": "LIVE 세션은 코인 1개 고정 — 코인 선정 단계가 없다"
+   },
+   "evaluations": {
+    "total": "미수집",
+    "BUY": "미수집",
+    "SELL": "미수집",
+    "HOLD": "미수집",
+    "coins_evaluated": "미수집"
+   },
+   "approval": {
+    "approval_gate": "미수집",
+    "normal_protective": "미수집",
+    "other": "미수집",
+    "executed": "미수집",
+    "detail": []
+   },
+   "orders": {
+    "rows": 0,
+    "duplicate_rows_collapsed": 0,
+    "buy": 0,
+    "sell": 0,
+    "filled": 0,
+    "unknown": 0,
+    "unsettled": 0,
+    "failed_or_cancelled": 0,
+    "fees": {},
+    "note": "시점 관측의 수명 주문 수 0"
+   },
+   "exits": {
+    "natural": "해당 없음(주문 0 관측)",
+    "forced_operational": "해당 없음(주문 0 관측)",
+    "forced_safety": "해당 없음(주문 0 관측)",
+    "open": "해당 없음(주문 0 관측)",
+    "unclassified": "해당 없음(주문 0 관측)"
+   },
+   "money": {
+    "stored_realized_pnl": "해당 없음(주문 0 관측)",
+    "cash_delta_incl_fees": "해당 없음(주문 0 관측)",
+    "note": "체결이 관측되지 않았다. 계좌 현금 변화는 측정하지 않았으므로 0 으로 쓰지 않는다."
+   },
+   "final_status": "미수집"
+  }
+ ],
+ "combined": {
+  "evaluations": "합산하지 않음 — 평가 단위가 다르다(COIN_H1_DECISION, DAILY_CLOSE)"
+ },
+ "calendar_month": "미확정 — 월초 경계 원천 없음",
+ "additional_sources_needed": [
+  {
+   "session": "DYNAMIC94 12-01 실행(관측 기한 종료)",
+   "stage": "selection",
+   "field": "candidates"
+  },
+  {
+   "session": "DYNAMIC94 12-01 실행(관측 기한 종료)",
+   "stage": "selection",
+   "field": "watchlist"
+  },
+  {
+   "session": "DYNAMIC94 12-01 실행(관측 기한 종료)",
+   "stage": "selection",
+   "field": "filter_exclusions"
+  },
+  {
+   "session": "DYNAMIC94 12-01 실행(관측 기한 종료)",
+   "stage": "input",
+   "field": "missing_intervals"
+  },
+  {
+   "session": "DYNAMIC94 12-01 실행(관측 기한 종료)",
+   "stage": "input",
+   "field": "last_candle_times"
+  },
+  {
+   "session": "DYNAMIC94 12-01 실행(관측 기한 종료)",
+   "stage": "input",
+   "field": "ws_rest_state"
+  },
+  {
+   "session": "DYNAMIC94 12-02 실행(12:42:47 사용자 시작)",
+   "stage": "selection",
+   "field": "candidates"
+  },
+  {
+   "session": "DYNAMIC94 12-02 실행(12:42:47 사용자 시작)",
+   "stage": "selection",
+   "field": "watchlist"
+  },
+  {
+   "session": "DYNAMIC94 12-02 실행(12:42:47 사용자 시작)",
+   "stage": "selection",
+   "field": "filter_exclusions"
+  },
+  {
+   "session": "DYNAMIC94 12-02 실행(12:42:47 사용자 시작)",
+   "stage": "input",
+   "field": "missing_intervals"
+  },
+  {
+   "session": "DYNAMIC94 12-02 실행(12:42:47 사용자 시작)",
+   "stage": "input",
+   "field": "last_candle_times"
+  },
+  {
+   "session": "DYNAMIC94 12-02 실행(12:42:47 사용자 시작)",
+   "stage": "input",
+   "field": "ws_rest_state"
+  },
+  {
+   "session": "DYNAMIC94 12-02 실행(12:42:47 사용자 시작)",
+   "stage": "strategy",
+   "field": "decisions(strategy_log)"
+  },
+  {
+   "session": "LIVE203 12-02",
+   "stage": "input",
+   "field": "missing_intervals"
+  },
+  {
+   "session": "LIVE203 12-02",
+   "stage": "input",
+   "field": "last_candle_times"
+  },
+  {
+   "session": "LIVE203 12-02",
+   "stage": "input",
+   "field": "ws_rest_state"
+  },
+  {
+   "session": "LIVE203 12-02",
+   "stage": "strategy",
+   "field": "decisions(strategy_log)"
+  },
+  {
+   "session": "LIVE203 12-02",
+   "stage": "interval",
+   "field": "started_at"
+  }
+ ],
+ "synthetic": false
+}

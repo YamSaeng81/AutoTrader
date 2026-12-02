@@ -1,0 +1,11 @@
+ .../api/controller/DynamicSessionController.java   |  19 +-
+ .../api/controller/ExpectedExecutionParam.java     |  36 ++
+ .../api/controller/GlobalExceptionHandler.java     |   8 +
+ .../api/controller/TradingController.java          |  20 +-
+ .../api/exception/ExecutionChangedException.java   |  29 ++
+ .../api/service/DynamicTradingService.java         |  33 ++
+ .../api/service/LiveTradingService.java            |  42 +++
+ .../api/service/SessionExecutionGuard.java         | 140 ++++++++
+ .../api/service/ExpectedExecutionStopPgTest.java   | 392 +++++++++++++++++++++
+ .../api/service/ExpectedExecutionStopTest.java     | 241 +++++++++++++
+ 10 files changed, 951 insertions(+), 9 deletions(-)

@@ -1,0 +1,55 @@
+{
+ "module": "cause_summary.py",
+ "module_sha256": "63baf9b46de6ef0833a282645c0cbb276b8a402df7450e6a783b099ae54715e7",
+ "case1_blocks": {
+  "approval_gate": 2,
+  "normal_protective": 1,
+  "other": 0,
+  "executed": 0,
+  "detail": [
+   {
+    "n": 2,
+    "reason_head": "공유 풀 예약 거절(SUPERVISION_LEASE_ABSENT): 감시",
+    "class": "approval_gate"
+   },
+   {
+    "n": 1,
+    "reason_head": "공유 풀 예약 거절(TRIAL_COST_CAP): 시험 누적 매수 한도 ",
+    "class": "normal_protective"
+   }
+  ],
+  "buy_signal_accounted": true
+ },
+ "case2_source_sha256": "5afb06c8bbe8fbd7dc3c441ed94a1d7ace76da71d7921987b976b0adedfe70aa",
+ "case2_session": {
+  "interval": {
+   "start_epoch": "미수집",
+   "effective_seconds": "미확정"
+  },
+  "evaluations": {
+   "total": "미수집",
+   "BUY": "미수집",
+   "SELL": "미수집",
+   "HOLD": "미수집",
+   "coins_evaluated": "미수집"
+  },
+  "approval": {
+   "approval_gate": "미수집",
+   "normal_protective": "미수집",
+   "other": "미수집",
+   "executed": "미수집",
+   "detail": []
+  },
+  "orders": {
+   "rows": "미수집",
+   "buy": "미수집",
+   "sell": "미수집",
+   "filled": "미수집",
+   "unknown": "미수집",
+   "unsettled": "미수집",
+   "failed_or_cancelled": "미수집",
+   "fees": "미수집"
+  }
+ },
+ "case2_has_gate_field": false
+}

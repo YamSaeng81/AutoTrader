@@ -1,0 +1,54 @@
+> Task :strategy-lib:compileJava UP-TO-DATE
+> Task :strategy-lib:processResources NO-SOURCE
+> Task :strategy-lib:classes UP-TO-DATE
+> Task :strategy-lib:jar UP-TO-DATE
+> Task :core-engine:compileJava UP-TO-DATE
+> Task :core-engine:processResources NO-SOURCE
+> Task :core-engine:classes UP-TO-DATE
+> Task :core-engine:jar UP-TO-DATE
+> Task :exchange-adapter:compileJava UP-TO-DATE
+> Task :exchange-adapter:processResources NO-SOURCE
+> Task :exchange-adapter:classes UP-TO-DATE
+> Task :exchange-adapter:jar UP-TO-DATE
+> Task :web-api:compileJava UP-TO-DATE
+> Task :web-api:processResources UP-TO-DATE
+> Task :web-api:classes UP-TO-DATE
+> Task :web-api:compileTestJava
+> Task :web-api:processTestResources UP-TO-DATE
+> Task :web-api:testClasses
+WARNING: A terminally deprecated method in java.lang.System has been called
+WARNING: System::setSecurityManager has been called by com.cryptoautotrader.api.support.NetworkIsolationGuard (file:/D:/tmp/execstop-43e13c76/web-api/build/classes/java/test/)
+WARNING: Please consider reporting this to the maintainers of com.cryptoautotrader.api.support.NetworkIsolationGuard
+WARNING: System::setSecurityManager will be removed in a future release
+Java HotSpot(TM) 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+
+> Task :web-api:test
+
+[임시 반례] 기대 실행 식별자 정지 PG ? 확인 뒤 끼어든 정지·시작, 시작·복구 재시작 중 자동 정지, 같은/다른 실행 > ② LIVE 거래소 복구 재시작이 잠금을 쥔 동안 emergency-stop(E1) ? 대기 뒤 409, 재시작된 E2 RUNNING 불변 FAILED
+    org.opentest4j.AssertionFailedError at ExpectedExecutionStopCounterexamplePgTest.java:208
+
+[임시 반례] 기대 실행 식별자 정지 PG ? 확인 뒤 끼어든 정지·시작, 시작·복구 재시작 중 자동 정지, 같은/다른 실행 > ② LIVE 시작이 잠금을 쥔 동안 stop(E1) ? 권고 잠금 대기 뒤 409 EXECUTION_CHANGED, E2 RUNNING 불변 FAILED
+    org.opentest4j.AssertionFailedError at ExpectedExecutionStopCounterexamplePgTest.java:208
+
+[임시 반례] 기대 실행 식별자 정지 PG ? 확인 뒤 끼어든 정지·시작, 시작·복구 재시작 중 자동 정지, 같은/다른 실행 > ② DYNAMIC 시작이 잠금을 쥔 동안 emergency-stop(E1) ? 대기 뒤 409, E2 RUNNING 불변 FAILED
+    org.opentest4j.AssertionFailedError at ExpectedExecutionStopCounterexamplePgTest.java:208
+
+16:57:20.065 [SpringApplicationShutdownHook] INFO  o.s.o.j.LocalContainerEntityManagerFactoryBean - Closing JPA EntityManagerFactory for persistence unit 'default'
+16:57:20.066 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown initiated...
+16:57:20.068 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown completed.
+
+> Task :web-api:test FAILED
+
+7 tests completed, 3 failed
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':web-api:test'.
+> There were failing tests. See the report at: file:///D:/tmp/execstop-43e13c76/web-api/build/reports/tests/test/index.html
+
+* Try:
+> Run with --scan to get full insights.
+
+BUILD FAILED in 1m 8s
+11 actionable tasks: 2 executed, 9 up-to-date
