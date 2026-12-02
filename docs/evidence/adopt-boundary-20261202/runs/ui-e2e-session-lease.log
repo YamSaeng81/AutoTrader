@@ -1,0 +1,24 @@
+
+Running 19 tests using 1 worker
+
+  ok  1 e2e\session-lease.spec.ts:57:7 › 감시 임대 — 대상 DYNAMIC 회원 › 무임대(부여 기록 없음) — 실행 중이어도 신규 매수 차단, 시작/정지 버튼은 기존 그대로 (1.9s)
+  ok  2 e2e\session-lease.spec.ts:73:7 › 감시 임대 — 대상 DYNAMIC 회원 › 유효 — 마지막 확인 시 유효, 보장 아님 문구, 남은 시간은 조회 시점 값(화면이 줄이지 않음) (6.9s)
+  ok  3 e2e\session-lease.spec.ts:88:7 › 감시 임대 — 대상 DYNAMIC 회원 › 만료 + 최근 갱신 실패 — 차단, 실패 횟수·코드 표시 (835ms)
+  ok  4 e2e\session-lease.spec.ts:96:7 › 감시 임대 — 대상 DYNAMIC 회원 › 관측 뒤 조회 시점 남은 시간이 지나면 유효로 계속 보이지 않음(현재 미확인) (2.0s)
+  ok  5 e2e\session-lease.spec.ts:104:7 › 감시 임대 — 대상 DYNAMIC 회원 › 첫 조회 뒤 갱신 실패 — 오래된 자료, 마지막 성공 값은 현재 값으로 표시하지 않음 (11.8s)
+  ok  6 e2e\session-lease.spec.ts:116:7 › 감시 임대 — 설정·조회 실패 경계 › 부분/무효 설정 — 모든 REAL 신규 매수 차단(회원 판정 전) (836ms)
+  ok  7 e2e\session-lease.spec.ts:123:7 › 감시 임대 — 설정·조회 실패 경계 › 503 — 조회 실패, 허용·차단·비활성으로 바꾸지 않음 (2.0s)
+  ok  8 e2e\session-lease.spec.ts:132:7 › 감시 임대 — 설정·조회 실패 경계 › 구판 404 — 조회 실패(추정하지 않음) (1.9s)
+  ok  9 e2e\session-lease.spec.ts:140:7 › 감시 임대 — 설정·조회 실패 경계 › 형식 오류(valid 문자열) — 형식 불일치로 미확인 (1.9s)
+  ok 10 e2e\session-lease.spec.ts:148:7 › 감시 임대 — 설정·조회 실패 경계 › 비활성 설정(기본) — 기존 동작 표시 (822ms)
+  ok 11 e2e\session-lease.spec.ts:156:7 › 감시 임대 — 대상 아님 › PAPER — 실자금 보호 대상 아님(설정 무효여도) (711ms)
+  ok 12 e2e\session-lease.spec.ts:163:7 › 감시 임대 — 대상 아님 › LIVE 비회원(#203 형) — 유효 설정에서 대상 아님 (1.5s)
+  ok 13 e2e\session-lease.spec.ts:171:7 › 감시 임대 — 대상 아님 › LIVE 비회원도 설정 무효면 차단 (809ms)
+  ok 14 e2e\session-lease.spec.ts:177:7 › 감시 임대 — 대상 아님 › 자금 모드 불명 — 임대 판정 보류(허용·차단으로 단정하지 않음) (852ms)
+  ok 15 e2e\session-lease.spec.ts:184:7 › 감시 임대 — 대상 아님 › 모바일 390·밝은 테마 — 가로 넘침 없음 (867ms)
+  ok 16 e2e\session-lease.spec.ts:201:9 › 감시 임대 — 서버 정의와 모순·시계 후퇴(12-02 후속) › 비활성인데 유효 대상 행 — 형식 실패로 현재 미확인(유효·비활성으로 고르지 않음) (2.0s)
+  ok 17 e2e\session-lease.spec.ts:201:9 › 감시 임대 — 서버 정의와 모순·시계 후퇴(12-02 후속) › 같은 대상이 유효/무효 두 번 — 형식 실패로 현재 미확인(유효·비활성으로 고르지 않음) (1.9s)
+  ok 18 e2e\session-lease.spec.ts:201:9 › 감시 임대 — 서버 정의와 모순·시계 후퇴(12-02 후속) › 유효 설정인데 holder 결측 — 형식 실패로 현재 미확인(유효·비활성으로 고르지 않음) (1.9s)
+  ok 19 e2e\session-lease.spec.ts:210:7 › 감시 임대 — 서버 정의와 모순·시계 후퇴(12-02 후속) › 브라우저 시계 후퇴 — 유효 표시를 연장하지 않고 현재 미확인 (2.3s)
+
+  19 passed (51.5s)

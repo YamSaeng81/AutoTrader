@@ -1,0 +1,39 @@
+test_cap_get_stale_stops (__main__.CapSettlement.test_cap_get_stale_stops) ... ok
+test_cap_members_changed_stops (__main__.CapSettlement.test_cap_members_changed_stops) ... ok
+test_live203_reserve_and_interval_budget_kept (__main__.CapSettlement.test_live203_reserve_and_interval_budget_kept) ... ok
+test_settlement_pending_beyond_grace_stops_and_blocks (__main__.CapSettlement.test_settlement_pending_beyond_grace_stops_and_blocks) ... ok
+test_settlement_pending_within_grace_continues (__main__.CapSettlement.test_settlement_pending_within_grace_continues) ... ok
+test_no_recent_decision_is_alert_only (__main__.Clocks.test_no_recent_decision_is_alert_only) ... ok
+test_single_step_jump_is_clock_moved (__main__.Clocks.test_single_step_jump_is_clock_moved) ... ok
+test_slow_cumulative_drift_does_not_stop (__main__.Clocks.test_slow_cumulative_drift_does_not_stop) ... ok
+test_pin_change_while_running_holds_without_stop_and_blocks (__main__.Pins.test_pin_change_while_running_holds_without_stop_and_blocks) ... ok
+test_pin_read_failure_is_not_ok (__main__.Pins.test_pin_read_failure_is_not_ok) ... ok
+test_start_pin_mismatch_before_arm_no_control (__main__.Pins.test_start_pin_mismatch_before_arm_no_control) ... ok
+test_started_at_and_images_must_be_deploy_record_format (__main__.Pins.test_started_at_and_images_must_be_deploy_record_format) ... ok
+test_deferred_rotation_rechecked_later_without_gap (__main__.Rotation.test_deferred_rotation_rechecked_later_without_gap) ... ok
+test_external_cash_change_at_rotation_is_mismatch_stop (__main__.Rotation.test_external_cash_change_at_rotation_is_mismatch_stop) ... ok
+test_rotation_deferred_when_not_quiescent_is_recorded_not_stopped (__main__.Rotation.test_rotation_deferred_when_not_quiescent_is_recorded_not_stopped) ... ok
+test_start_mode_holding_across_kst_midnight_not_liquidated (__main__.Rotation.test_start_mode_holding_across_kst_midnight_not_liquidated) ... ok
+test_blocked_marker_refuses (__main__.Runner.test_blocked_marker_refuses) ... ok
+test_run_config_validation (__main__.Runner.test_run_config_validation) ... ok
+test_safe_api_scope_unchanged (__main__.Runner.test_safe_api_scope_unchanged) ... ok
+test_start_lock_single (__main__.Runner.test_start_lock_single) ... ok
+test_takeover_history_ok_when_all_dead_no_markers (__main__.Runner.test_takeover_history_ok_when_all_dead_no_markers) ... ok
+test_takeover_history_refuses_alive_or_markers_or_final (__main__.Runner.test_takeover_history_refuses_alive_or_markers_or_final) ... ok
+test_takeover_history_refuses_missing_pid_record (__main__.Runner.test_takeover_history_refuses_missing_pid_record) ... ok
+test_takeover_requires_dead_holder_and_only_once (__main__.Runner.test_takeover_requires_dead_holder_and_only_once) ... ok
+test_external_stop_detected_no_post (__main__.StopAndLoss.test_external_stop_detected_no_post) ... ok
+test_monitor_heartbeat_stale_watchdog_stops_once_never_resends (__main__.StopAndLoss.test_monitor_heartbeat_stale_watchdog_stops_once_never_resends) ... ok
+test_operator_cancel_stops_once_with_liquidation_effect (__main__.StopAndLoss.test_operator_cancel_stops_once_with_liquidation_effect) ... ok
+test_watchdog_has_no_deadline_and_ends_on_final (__main__.StopAndLoss.test_watchdog_has_no_deadline_and_ends_on_final) ... ok
+test_watchdog_lost_stops_and_blocks (__main__.StopAndLoss.test_watchdog_lost_stops_and_blocks) ... ok
+test_takeover_pin_mismatch_no_control (__main__.TakeoverRotation.test_takeover_pin_mismatch_no_control) ... ok
+test_takeover_refused_on_unresolved_intent_holds_without_stop_and_blocks (__main__.TakeoverRotation.test_takeover_refused_on_unresolved_intent_holds_without_stop_and_blocks) ... ok
+test_takeover_running_with_open_holding_sends_nothing_and_rotates (__main__.TakeoverRotation.test_takeover_running_with_open_holding_sends_nothing_and_rotates) ... ok
+test_unknown_start_but_actually_running_stops_once (__main__.UnknownStart.test_unknown_start_but_actually_running_stops_once) ... ok
+test_unknown_start_not_applied_closes_not_started_without_stop (__main__.UnknownStart.test_unknown_start_not_applied_closes_not_started_without_stop) ... ok
+
+----------------------------------------------------------------------
+Ran 34 tests in 11.328s
+
+OK

@@ -1,0 +1,126 @@
+
+Running 4 tests using 1 worker
+
+  x  1 e2e\session-lease.spec.ts:201:9 › 감시 임대 — 서버 정의와 모순·시계 후퇴(12-02 후속) › 비활성인데 유효 대상 행 — 형식 실패로 현재 미확인(유효·비활성으로 고르지 않음) (15.9s)
+  x  2 e2e\session-lease.spec.ts:201:9 › 감시 임대 — 서버 정의와 모순·시계 후퇴(12-02 후속) › 같은 대상이 유효/무효 두 번 — 형식 실패로 현재 미확인(유효·비활성으로 고르지 않음) (15.3s)
+  x  3 e2e\session-lease.spec.ts:201:9 › 감시 임대 — 서버 정의와 모순·시계 후퇴(12-02 후속) › 유효 설정인데 holder 결측 — 형식 실패로 현재 미확인(유효·비활성으로 고르지 않음) (15.3s)
+  x  4 e2e\session-lease.spec.ts:210:7 › 감시 임대 — 서버 정의와 모순·시계 후퇴(12-02 후속) › 브라우저 시계 후퇴 — 유효 표시를 연장하지 않고 현재 미확인 (15.5s)
+
+
+  1) e2e\session-lease.spec.ts:201:9 › 감시 임대 — 서버 정의와 모순·시계 후퇴(12-02 후속) › 비활성인데 유효 대상 행 — 형식 실패로 현재 미확인(유효·비활성으로 고르지 않음) 
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator:  getByRole('region', { name: '감시 임대 상태' })
+    Expected: "unknown"
+    Received: "disabled"
+    Timeout:  15000ms
+
+    Call log:
+      - Expect "toHaveAttribute" with timeout 15000ms
+      - waiting for getByRole('region', { name: '감시 임대 상태' })
+        31 × locator resolved to <section class="space-y-1" aria-label="감시 임대 상태" data-lease-state="disabled">…</section>
+           - unexpected value "disabled"
+
+
+      47 | const shot = (page: Page, name: string) => page.screenshot({ path: path.join(OUT, `${name}.png`), fullPage: true });
+      48 | async function expectState(page: Page, state: string, label: RegExp) {
+    > 49 |   await expect(lease(page)).toHaveAttribute('data-lease-state', state, { timeout: 15_000 });
+         |                             ^
+      50 |   await expect(lease(page).getByText(label)).toBeVisible();
+      51 | }
+      52 | async function expectNot(page: Page, ...labels: RegExp[]) {
+        at expectState (D:\Claude Code\projects\cat-ui-lease\crypto-trader-frontend\e2e\session-lease.spec.ts:49:29)
+        at D:\Claude Code\projects\cat-ui-lease\crypto-trader-frontend\e2e\session-lease.spec.ts:203:13
+
+    Error Context: test-results\session-lease-감시-임대-—-서버-정-fffaf-실패로-현재-미확인-유효·비활성으로-고르지-않음-\error-context.md
+
+  2) e2e\session-lease.spec.ts:201:9 › 감시 임대 — 서버 정의와 모순·시계 후퇴(12-02 후속) › 같은 대상이 유효/무효 두 번 — 형식 실패로 현재 미확인(유효·비활성으로 고르지 않음) 
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator:  getByRole('region', { name: '감시 임대 상태' })
+    Expected: "unknown"
+    Received: "valid"
+    Timeout:  15000ms
+
+    Call log:
+      - Expect "toHaveAttribute" with timeout 15000ms
+      - waiting for getByRole('region', { name: '감시 임대 상태' })
+        31 × locator resolved to <section class="space-y-1" aria-label="감시 임대 상태" data-lease-state="valid">…</section>
+           - unexpected value "valid"
+
+
+      47 | const shot = (page: Page, name: string) => page.screenshot({ path: path.join(OUT, `${name}.png`), fullPage: true });
+      48 | async function expectState(page: Page, state: string, label: RegExp) {
+    > 49 |   await expect(lease(page)).toHaveAttribute('data-lease-state', state, { timeout: 15_000 });
+         |                             ^
+      50 |   await expect(lease(page).getByText(label)).toBeVisible();
+      51 | }
+      52 | async function expectNot(page: Page, ...labels: RegExp[]) {
+        at expectState (D:\Claude Code\projects\cat-ui-lease\crypto-trader-frontend\e2e\session-lease.spec.ts:49:29)
+        at D:\Claude Code\projects\cat-ui-lease\crypto-trader-frontend\e2e\session-lease.spec.ts:203:13
+
+    Error Context: test-results\session-lease-감시-임대-—-서버-정-58162-실패로-현재-미확인-유효·비활성으로-고르지-않음-\error-context.md
+
+  3) e2e\session-lease.spec.ts:201:9 › 감시 임대 — 서버 정의와 모순·시계 후퇴(12-02 후속) › 유효 설정인데 holder 결측 — 형식 실패로 현재 미확인(유효·비활성으로 고르지 않음) 
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator:  getByRole('region', { name: '감시 임대 상태' })
+    Expected: "unknown"
+    Received: "valid"
+    Timeout:  15000ms
+
+    Call log:
+      - Expect "toHaveAttribute" with timeout 15000ms
+      - waiting for getByRole('region', { name: '감시 임대 상태' })
+        31 × locator resolved to <section class="space-y-1" aria-label="감시 임대 상태" data-lease-state="valid">…</section>
+           - unexpected value "valid"
+
+
+      47 | const shot = (page: Page, name: string) => page.screenshot({ path: path.join(OUT, `${name}.png`), fullPage: true });
+      48 | async function expectState(page: Page, state: string, label: RegExp) {
+    > 49 |   await expect(lease(page)).toHaveAttribute('data-lease-state', state, { timeout: 15_000 });
+         |                             ^
+      50 |   await expect(lease(page).getByText(label)).toBeVisible();
+      51 | }
+      52 | async function expectNot(page: Page, ...labels: RegExp[]) {
+        at expectState (D:\Claude Code\projects\cat-ui-lease\crypto-trader-frontend\e2e\session-lease.spec.ts:49:29)
+        at D:\Claude Code\projects\cat-ui-lease\crypto-trader-frontend\e2e\session-lease.spec.ts:203:13
+
+    Error Context: test-results\session-lease-감시-임대-—-서버-정-222a6-실패로-현재-미확인-유효·비활성으로-고르지-않음-\error-context.md
+
+  4) e2e\session-lease.spec.ts:210:7 › 감시 임대 — 서버 정의와 모순·시계 후퇴(12-02 후속) › 브라우저 시계 후퇴 — 유효 표시를 연장하지 않고 현재 미확인 
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator:  getByRole('region', { name: '감시 임대 상태' })
+    Expected: "unknown"
+    Received: "valid"
+    Timeout:  15000ms
+
+    Call log:
+      - Expect "toHaveAttribute" with timeout 15000ms
+      - waiting for getByRole('region', { name: '감시 임대 상태' })
+        33 × locator resolved to <section class="space-y-1" aria-label="감시 임대 상태" data-lease-state="valid">…</section>
+           - unexpected value "valid"
+
+
+      47 | const shot = (page: Page, name: string) => page.screenshot({ path: path.join(OUT, `${name}.png`), fullPage: true });
+      48 | async function expectState(page: Page, state: string, label: RegExp) {
+    > 49 |   await expect(lease(page)).toHaveAttribute('data-lease-state', state, { timeout: 15_000 });
+         |                             ^
+      50 |   await expect(lease(page).getByText(label)).toBeVisible();
+      51 | }
+      52 | async function expectNot(page: Page, ...labels: RegExp[]) {
+        at expectState (D:\Claude Code\projects\cat-ui-lease\crypto-trader-frontend\e2e\session-lease.spec.ts:49:29)
+        at D:\Claude Code\projects\cat-ui-lease\crypto-trader-frontend\e2e\session-lease.spec.ts:215:11
+
+    Error Context: test-results\session-lease-감시-임대-—-서버-정-aea69--후퇴-—-유효-표시를-연장하지-않고-현재-미확인\error-context.md
+
+  4 failed
+    e2e\session-lease.spec.ts:201:9 › 감시 임대 — 서버 정의와 모순·시계 후퇴(12-02 후속) › 비활성인데 유효 대상 행 — 형식 실패로 현재 미확인(유효·비활성으로 고르지 않음) 
+    e2e\session-lease.spec.ts:201:9 › 감시 임대 — 서버 정의와 모순·시계 후퇴(12-02 후속) › 같은 대상이 유효/무효 두 번 — 형식 실패로 현재 미확인(유효·비활성으로 고르지 않음) 
+    e2e\session-lease.spec.ts:201:9 › 감시 임대 — 서버 정의와 모순·시계 후퇴(12-02 후속) › 유효 설정인데 holder 결측 — 형식 실패로 현재 미확인(유효·비활성으로 고르지 않음) 
+    e2e\session-lease.spec.ts:210:7 › 감시 임대 — 서버 정의와 모순·시계 후퇴(12-02 후속) › 브라우저 시계 후퇴 — 유효 표시를 연장하지 않고 현재 미확인 
