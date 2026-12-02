@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="시험 누적 매수 원가 한도 — 비활성 불변·LIVE/DYNAMIC 누적·매도 비복원·미확정 상한·무체결 입증·정정·동시·조회 실패·설정 누락/변경·재기동" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-02T00:24:05" hostname="DESKTOP-SF1KUQ5" time="2.773">
+  <properties/>
+  <testcase name="⑤ 동시 승인 — 서로 다른 회원(LIVE·DYNAMIC) 두 예약이 마지막 1건 여유를 다툼: 둘째가 실제 계좌 잠금을 기다린 뒤 거절, 의도 합 1" classname="com.cryptoautotrader.api.service.TrialCostCapPgTest" time="0.188"/>
+  <testcase name="① 비활성(설정 없음) — 기존 동작 그대로: 같은 세션 6회 매수·정산 반복 승인(상한 개념 없음), strategy_params 불변" classname="com.cryptoautotrader.api.service.TrialCostCapPgTest" time="0.224"/>
+  <testcase name="② LIVE+DYNAMIC 회원 누적 — 선행9,954.18+매수 상한 10,025×3 통과, 4번째(50,054.18&gt;50,000) 거절. 매도대금 비복원·재기동(재설정) 뒤 같은 판정" classname="com.cryptoautotrader.api.service.TrialCostCapPgTest" time="0.15"/>
+  <testcase name="⑦ 설정 누락·형식·회원 불일치는 모든 실자금 매수 거절, 회원 밖은 ALLOW 통과/REJECT 거절, 판단 불가 행 거절" classname="com.cryptoautotrader.api.service.TrialCostCapPgTest" time="0.104"/>
+  <testcase name="⑥ 조회 실패는 허용이 아니다 — order 표 잠금으로 시험 한도 조회가 시간 초과하면 승인·의도·차감 없음" classname="com.cryptoautotrader.api.service.TrialCostCapPgTest" time="1.701"/>
+  <testcase name="③ 미확정·무체결 입증 — UNKNOWN·진행·회계대기·입증 없는 FAILED·부분체결 취소는 상한 유지, 철회·확인된 0체결 취소만 0" classname="com.cryptoautotrader.api.service.TrialCostCapPgTest" time="0.336"/>
+  <testcase name="④ 정정 — FILLED 반영값이 약정 상한을 넘게 정정되면 큰 값을 센다(반영 20,000+10 → 9,954.18+20,010+20,050&gt;50,000 거절)" classname="com.cryptoautotrader.api.service.TrialCostCapPgTest" time="0.068"/>
+  <system-out><![CDATA[09:24:05.165 [Test worker] INFO  o.s.b.t.c.SpringBootTestContextBootstrapper - Found @SpringBootConfiguration com.cryptoautotrader.api.CryptoAutoTraderApplication for test class com.cryptoautotrader.api.service.TrialCostCapPgTest
+09:24:05.337 [pool-6-thread-2] WARN  c.c.a.s.CapitalReservationService - [공유 풀] 승인하지 않는다 (sessionId=65, 사유=TRIAL_COST_CAP_REACHED): 시험 tc-pg: 선행 9954.18210375 + 회원 매수 1행 상한 = 30004.182103750000 (확정 9954.18210375, 미확정 1행) + 신규 상한 20050.0000 > 50000 ? 새 예약·매수 의도 없음 ? ? 거래소 거절을 기다리지 않는다
+[TCPG] candidate c5 waiting=1 a=R[orderId=43, code=null] b=R[orderId=null, code=TRIAL_COST_CAP_REACHED]
+[TCPG] candidate c1 [ok, ok, ok, ok, ok, ok]
+09:24:05.696 [Test worker] WARN  c.c.a.s.CapitalReservationService - [공유 풀] 승인하지 않는다 (sessionId=9, 사유=TRIAL_COST_CAP_REACHED): 시험 tc-pg: 선행 9954.18210375 + 회원 매수 3행 상한 = 40029.182103750000 (확정 39968.67210375, 미확정 0행) + 신규 상한 10025.0000 > 50000 ? 새 예약·매수 의도 없음 ? ? 거래소 거절을 기다리지 않는다
+[TCPG] candidate c2 [L1 ok, D1 ok, D2 ok, L2 TRIAL_COST_CAP_REACHED, D3small ok]
+09:24:05.746 [Test worker] WARN  c.c.a.s.CapitalReservationService - [공유 풀] 승인하지 않는다 (sessionId=10, 사유=TRIAL_COST_CAP_INVALID): 시험 누적 원가 한도 설정 무효(설정 누락 [non-members]) ? 새 실자금 예약·매수 의도 없음 ? ? 거래소 거절을 기다리지 않는다
+09:24:05.748 [Test worker] WARN  c.c.a.s.CapitalReservationService - [공유 풀] 승인하지 않는다 (sessionId=11, 사유=TRIAL_COST_CAP_INVALID): 시험 누적 원가 한도 설정 무효(설정 누락 [non-members]) ? 새 실자금 예약·매수 의도 없음 ? ? 거래소 거절을 기다리지 않는다
+09:24:05.751 [Test worker] WARN  c.c.a.s.CapitalReservationService - [공유 풀] 승인하지 않는다 (sessionId=10, 사유=TRIAL_COST_CAP_INVALID): 시험 누적 원가 한도 설정 무효(cap-krw 는 양수) ? 새 실자금 예약·매수 의도 없음 ? ? 거래소 거절을 기다리지 않는다
+09:24:05.754 [Test worker] WARN  c.c.a.s.CapitalReservationService - [공유 풀] 승인하지 않는다 (sessionId=10, 사유=TRIAL_COST_CAP_INVALID): 시험 누적 원가 한도 설정 무효(fee-rate 는 0.0005~0.05) ? 새 실자금 예약·매수 의도 없음 ? ? 거래소 거절을 기다리지 않는다
+09:24:05.756 [Test worker] WARN  c.c.a.s.CapitalReservationService - [공유 풀] 승인하지 않는다 (sessionId=10, 사유=TRIAL_COST_CAP_INVALID): 시험 누적 원가 한도 설정 무효(members 중복 LIVE:10) ? 새 실자금 예약·매수 의도 없음 ? ? 거래소 거절을 기다리지 않는다
+09:24:05.760 [Test worker] WARN  c.c.a.s.CapitalReservationService - [공유 풀] 승인하지 않는다 (sessionId=10, 사유=TRIAL_COST_CAP_MEMBER_INVALID): 시험 tc-pg 회원 등록 불일치: LIVE#999999999 없음 ? 새 예약·매수 의도 없음 ? ? 거래소 거절을 기다리지 않는다
+09:24:05.765 [Test worker] WARN  c.c.a.s.CapitalReservationService - [공유 풀] 승인하지 않는다 (sessionId=10, 사유=TRIAL_COST_CAP_MEMBER_INVALID): 시험 tc-pg 회원 등록 불일치: DYNAMIC#67 실자금 아님(PAPER) ? 새 예약·매수 의도 없음 ? ? 거래소 거절을 기다리지 않는다
+09:24:05.769 [Test worker] WARN  c.c.a.s.CapitalReservationService - [공유 풀] 승인하지 않는다 (sessionId=10, 사유=TRIAL_COST_CAP_MEMBER_INVALID): 시험 tc-pg 회원 등록 불일치: LIVE#10 기준 시각 전 생성(2026-12-02T00:24:05.734288Z) ? 새 예약·매수 의도 없음 ? ? 거래소 거절을 기다리지 않는다
+09:24:05.789 [Test worker] WARN  c.c.a.s.CapitalReservationService - [공유 풀] 승인하지 않는다 (sessionId=11, 사유=TRIAL_COST_CAP_NON_MEMBER): 시험 tc-pg 회원이 아닌 실자금 세션(LIVE#11) ? non-members=REJECT, 새 예약·매수 의도 없음 ? ? 거래소 거절을 기다리지 않는다
+09:24:05.817 [Test worker] WARN  c.c.a.s.CapitalReservationService - [공유 풀] 승인하지 않는다 (sessionId=10, 사유=TRIAL_COST_CAP_ROW_INVALID): 시험 tc-pg 매수 행 원가 판단 불가: 매수 약정액을 알 수 없다 ? 수량 없음/0 이하 (orderId=64) ? 새 예약·매수 의도 없음 ? ? 거래소 거절을 기다리지 않는다
+[TCPG] candidate c7 {missing-member=TRIAL_COST_CAP_INVALID, missing-other=TRIAL_COST_CAP_INVALID, bad-cap=TRIAL_COST_CAP_INVALID, fee-too-low=TRIAL_COST_CAP_INVALID, dup-member=TRIAL_COST_CAP_INVALID, member-missing=TRIAL_COST_CAP_MEMBER_INVALID, member-paper=TRIAL_COST_CAP_MEMBER_INVALID, member-before-epoch=TRIAL_COST_CAP_MEMBER_INVALID, nonmember-allow=ok, nonmember-reject=TRIAL_COST_CAP_NON_MEMBER, member-ok=ok, row-invalid=TRIAL_COST_CAP_ROW_INVALID}
+09:24:07.517 [Test worker] WARN  o.h.e.jdbc.spi.SqlExceptionHelper - SQL Error: 0, SQLState: 55P03
+09:24:07.517 [Test worker] ERROR o.h.e.jdbc.spi.SqlExceptionHelper - ERROR: canceling statement due to lock timeout
+[TCPG] candidate c6 r=null thrown=jakarta.persistence.PessimisticLockException inTrialCap=true lockTimeout=true
+09:24:07.574 [Test worker] WARN  c.c.a.s.CapitalReservationService - [공유 풀] 승인하지 않는다 (sessionId=13, 사유=TRIAL_COST_CAP_REACHED): 시험 tc-pg: 선행 9954.18210375 + 회원 매수 1행 상한 = 19979.182103750000 (확정 9954.18210375, 미확정 1행) + 신규 상한 30075.0000 > 50000 ? 새 예약·매수 의도 없음 ? ? 거래소 거절을 기다리지 않는다
+09:24:07.604 [Test worker] WARN  c.c.a.s.CapitalReservationService - [공유 풀] 승인하지 않는다 (sessionId=14, 사유=TRIAL_COST_CAP_REACHED): 시험 tc-pg: 선행 9954.18210375 + 회원 매수 1행 상한 = 19979.182103750000 (확정 9954.18210375, 미확정 1행) + 신규 상한 30075.0000 > 50000 ? 새 예약·매수 의도 없음 ? ? 거래소 거절을 기다리지 않는다
+09:24:07.634 [Test worker] WARN  c.c.a.s.CapitalReservationService - [공유 풀] 승인하지 않는다 (sessionId=15, 사유=TRIAL_COST_CAP_REACHED): 시험 tc-pg: 선행 9954.18210375 + 회원 매수 1행 상한 = 19979.182103750000 (확정 9954.18210375, 미확정 1행) + 신규 상한 30075.0000 > 50000 ? 새 예약·매수 의도 없음 ? ? 거래소 거절을 기다리지 않는다
+09:24:07.663 [Test worker] WARN  c.c.a.s.CapitalReservationService - [공유 풀] 승인하지 않는다 (sessionId=16, 사유=TRIAL_COST_CAP_REACHED): 시험 tc-pg: 선행 9954.18210375 + 회원 매수 1행 상한 = 19979.182103750000 (확정 9954.18210375, 미확정 1행) + 신규 상한 30075.0000 > 50000 ? 새 예약·매수 의도 없음 ? ? 거래소 거절을 기다리지 않는다
+09:24:07.700 [Test worker] WARN  c.c.a.s.CapitalReservationService - [공유 풀] 승인하지 않는다 (sessionId=17, 사유=TRIAL_COST_CAP_REACHED): 시험 tc-pg: 선행 9954.18210375 + 회원 매수 1행 상한 = 19979.182103750000 (확정 9954.18210375, 미확정 1행) + 신규 상한 30075.0000 > 50000 ? 새 예약·매수 의도 없음 ? ? 거래소 거절을 기다리지 않는다
+09:24:07.733 [Test worker] WARN  c.c.a.s.CapitalReservationService - [공유 풀] 승인하지 않는다 (sessionId=18, 사유=TRIAL_COST_CAP_REACHED): 시험 tc-pg: 선행 9954.18210375 + 회원 매수 1행 상한 = 19979.182103750000 (확정 9954.18210375, 미확정 1행) + 신규 상한 30075.0000 > 50000 ? 새 예약·매수 의도 없음 ? ? 거래소 거절을 기다리지 않는다
+09:24:07.805 [Test worker] WARN  c.c.api.service.OrderExecutionEngine - 의도를 철회했다 ? 외부에 나간 적이 없다 (orderId=73, 사유=WITHDRAWN_DISPATCH_LOST: PG 시험 철회). ? 예약 해제는 고아 매수 정리가 담당한다(FAILED 매수 + size=0 포지션).
+[TCPG] candidate c3 {UNKNOWN=TRIAL_COST_CAP_REACHED, SUBMITTED=TRIAL_COST_CAP_REACHED, FILLED_PENDING=TRIAL_COST_CAP_REACHED, FAILED_NOPROOF=TRIAL_COST_CAP_REACHED, CANCELLED_PARTIAL=TRIAL_COST_CAP_REACHED, CANCELLED_VOL_NULL=TRIAL_COST_CAP_REACHED, CANCELLED_ZERO=OK, WITHDRAWN=OK}
+[TCPG] candidate c4 before-correction R[orderId=77, code=null]
+09:24:07.932 [Test worker] WARN  c.c.a.s.CapitalReservationService - [공유 풀] 승인하지 않는다 (sessionId=21, 사유=TRIAL_COST_CAP_REACHED): 시험 tc-pg: 선행 9954.18210375 + 회원 매수 1행 상한 = 29964.18210375 (확정 29964.18210375, 미확정 0행) + 신규 상한 20050.0000 > 50000 ? 새 예약·매수 의도 없음 ? ? 거래소 거절을 기다리지 않는다
+[TCPG] candidate c4 after-correction R[orderId=null, code=TRIAL_COST_CAP_REACHED]
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

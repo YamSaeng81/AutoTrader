@@ -1,5 +1,7 @@
 # 최근 작업 이력
 
+**12-02 Claude 감시 보호·통합 제출(운영0, 검토 대기):** HISTORY_SQL NULL 안전 종결 목록(격리V96 새 1묶음 12/12, 수정 전 잘못된 상태 6건 통과) · 제품 lease `edfbc512`(메모리·기동 UUID·단조 TTL90, ①-5/④-0 판정, 회원만 지문 `entry.supervisionLease`, H2 7/7·격리PG 실제 예약 경로12/12, 제품 결함 1건 `make_interval`→DB 시각 파라미터) · 감시 사본 임대 갱신(건강할 때만·자동 수용0·실패 정지0, 13/13·기존34/34·7/7) · 통합 `db064fbd`(5후보 블롭27/27 일치, 단독GRID 특성 시험화·지문 고정은 GRID 한 줄 차이로 증명, backend 20클래스·GRID48/48·FE tsc0·화면48/48). 원격 후보 가지 push. 전체 회귀·jar·FE build 미실행. [제출](evidence/claude-lease-integration-20261202/README.md)
+
 **12-02 후속 총괄 검토:** 근거55/55 작업/블롭 일치, R1/R4·복합GRID/STRICT 개발 수용. 후보 내 의도적 실패 회귀 확인, HISTORY NULL/제품lease·통합 후속 지정. 08:57 서버 읽기1회/#203 RUNNING 주문0/#94 STOPPED 보유0/아침관측 생존·운영변경0. [검토·다음 지시](evidence/review-claude-followup-20261202/REVIEW.md)
 
 **12-02 Claude 후속 제출(운영0, 검토 대기):** R1 자정 대조 새 사본(조용하지 않으면 전체 보류, 수정 전 5/7 실패→7/7, 일시 구간 정지0·외부 잔량 정지1) · R2 재부팅 공백 lease 설계+모형20/20, HISTORY_SQL 격리V96 1묶음(NULL 포지션 상태·목록 밖 주문 상태 미결0 통과 결함후보2) · R3 실제 CMI_V2 GRID 영향 재현1de7de28(200시드 27분기, 24건은 최종HOLD 투표가 레벨 점유)+성분 무상태 후보56af1fe6(분기0, #203 지문도 바뀜) · R4 집계 결측 미확정화·제출 수 분리(15/17 실패→17/17, 12-01 수치 불변) · STRICT 신규 REAL 거절·목록 LIMITED_TEST/TEST_TOOL 후보248e44a6(6/6·관련27/27). push·배포0. [제출](evidence/claude-followup-20261202/README.md)

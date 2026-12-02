@@ -1,0 +1,2 @@
+MIGRATION_FAILED V1__create_candle_data.sql psql: error: connection to server on socket "/var/run/postgresql/.s.PGSQL.5432" failed: FATAL:  the database system is shutting down
+

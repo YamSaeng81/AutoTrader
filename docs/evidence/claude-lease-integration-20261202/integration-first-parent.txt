@@ -1,0 +1,7 @@
+db064fbd fcf7740f Integration: fingerprint pin shows the only change is the GRID component key
+fcf7740f 6ec7a16a Integration: standalone GRID restart test as passing characterization (continuous HOLD / new instance 
+6ec7a16a f383c1a6 edfbc512 Integrate edfbc512: Candidate: lease entry rule in ruleset fingerprint (members only, stab
+f383c1a6 2d3e82d6 56af1fe6 Integrate 56af1fe6: Candidate: GRID as composite vote component without level state (stand
+2d3e82d6 b4775af6 248e44a6 Integrate 248e44a6: Candidate: block COMPOSITE_MTF_BTC_STRICT for new real LIVE/DYNAMIC; l
+b4775af6 3f97e149 cdd901f8 Integrate cdd901f8: DYNAMIC detail: show a stopped session's CLOSED pointer as a past posi
+3f97e149 46e78907 dea4d141 Integrate dea4d141: Preserve declared status for ResponseStatusException and type mismatch

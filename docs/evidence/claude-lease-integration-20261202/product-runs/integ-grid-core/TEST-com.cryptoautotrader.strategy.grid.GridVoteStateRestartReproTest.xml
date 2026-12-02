@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="GRID 투표 상태 — 단독 GRID 재기동 의존 특성(지속 HOLD/새 BUY)·성분 GRID 재기동 무관·dedup 끔 대조" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-02T00:22:19" hostname="DESKTOP-SF1KUQ5" time="0.002">
+  <properties/>
+  <testcase name="단독 GRID 특성 — 다음 시간 같은 레벨 창에서 계속 돈 인스턴스는 HOLD(레벨 점유), 재기동 직후 새 인스턴스는 BUY (의도된 계약)" classname="com.cryptoautotrader.strategy.grid.GridVoteStateRestartReproTest" time="0.001"/>
+  <testcase name="복합 투표 성분 GRID(voteComponent) — 같은 창에서 계속/재기동 신호가 같다" classname="com.cryptoautotrader.strategy.grid.GridVoteStateRestartReproTest" time="0.0"/>
+  <testcase name="대조 — 중복 방지를 끄면(levelDedupEnabled=false) 재기동 전후 신호가 같다" classname="com.cryptoautotrader.strategy.grid.GridVoteStateRestartReproTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

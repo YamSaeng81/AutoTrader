@@ -1,0 +1,104 @@
+--- ../../claude-followup-20261202/r1-rotation-quiescent/cont_monitor.py	2026-12-02 08:16:53.872169800 +0900
++++ cont_monitor.py	2026-12-02 09:18:02.049169500 +0900
+@@ -34,6 +34,8 @@
+ sys.path.insert(0, str(HERE))
+ import pair_ledger as pl  # noqa: E402
+ import pair_monitor as base  # noqa: E402   # r2 검토본, 바이트 불변
++import lease_api  # noqa: E402     # 12-02 감시 임대 경로 전용(safe_api 는 바이트 불변)
++import lease_keeper  # noqa: E402
+ 
+ D = base.D
+ SID, LIVE = base.SID, base.LIVE
+@@ -100,7 +102,8 @@
+ 
+ def load_config(path):
+     cfg = json.loads(pathlib.Path(path).read_text())
+-    if set(cfg) != CONFIG_KEYS or cfg['kind'] != 'DYNAMIC' or cfg['sid'] != SID or cfg['mode'] not in ('start', 'takeover'):
++    # 'lease' 는 선택 키(12-02). 없으면 임대 갱신을 하지 않는다 — 제품 임대가 켜져 있으면 #94 신규 매수가 막힌 채로 남는다(안전 쪽).
++    if set(cfg) not in (CONFIG_KEYS, CONFIG_KEYS | {'lease'}) or cfg['kind'] != 'DYNAMIC' or cfg['sid'] != SID or cfg['mode'] not in ('start', 'takeover'):
+         raise RuntimeError('CONFIG_REJECTED')
+     grace = cfg['no_decision_grace_seconds']
+     if type(grace) is not int or not 120 <= grace <= 7200:
+@@ -116,6 +119,8 @@
+     validate_started_at(cfg)
+     if not isinstance(cfg['output'], str) or not isinstance(cfg['block_dir'], str) or type(cfg['allow_emergency_escalation']) is not bool:
+         raise RuntimeError('CONFIG_REJECTED')
++    if 'lease' in cfg:
++        lease_keeper.validate(cfg['lease'])
+     return cfg, budget, reserve
+ 
+ 
+@@ -367,9 +372,18 @@
+     return now - last.stat().st_mtime > base.WATCHDOG_STALE_SECONDS
+ 
+ 
++def watchdog_fresh(out, now):
++    """임대 갱신용 — 보조 감시가 준비됐고 heartbeat 가 lease_keeper.WATCHDOG_FRESH_SECONDS 안인가(시작 유예 없음)."""
++    ready = pathlib.Path(str(out) + '.watchdog-ready.json')
++    hb = out / 'watchdog-heartbeat.json'
++    if not ready.exists() or not hb.exists():
++        return False
++    return now - hb.stat().st_mtime <= lease_keeper.WATCHDOG_FRESH_SECONDS
++
++
+ # ── 반복 ─────────────────────────────────────────────────────────────
+ 
+-def loop(cfg, ctx, out, cap_view, max_loops=None):
++def loop(cfg, ctx, out, cap_view, max_loops=None, keeper=None):
+     last_m, last_w = base.MONO(), base.WALL()
+     last_db = last_cap = last_m
+     last_pin = last_sample = -INF
+@@ -377,6 +391,7 @@
+     day = kst_day(last_w)
+     seg = new_segment(last_w)
+     recheck = None          # 보류된 전날 대조 — {'day','seg','until','attempts','next'}
++    last_pin_ok = False
+     loops = 0
+     while max_loops is None or loops < max_loops:
+         loops += 1
+@@ -400,6 +415,7 @@
+         if now_m - last_pin >= PIN_CHECK_SECONDS:
+             last_pin = now_m
+             pin_bad = not pins_ok(cfg)
++            last_pin_ok = not pin_bad
+         if now - last_sample >= SAMPLE_SECONDS:
+             last_sample = now
+             seg['samples'] += 1
+@@ -452,6 +468,13 @@
+         if reason:
+             base.record(out / 'segments' / day / 'summary-open.json', dict(seg, day=day, ended_by=reason))
+             return finish(out, cfg, ctx, reason)
++        if keeper is not None:
++            # 정지 사유가 없는 반복에서만. 갱신 실패는 기록만 하고 정지·청산하지 않는다.
++            keeper.tick(base.MONO(), now, {'watchdog_fresh': watchdog_fresh(out, base.WALL()),
++                                           'db_fresh': base.MONO() - last_db <= base.STALE_SECONDS,
++                                           'cap_fresh': base.MONO() - last_cap <= base.STALE_SECONDS,
++                                           'pins_recent_ok': last_pin_ok and base.MONO() - last_pin <= PIN_CHECK_SECONDS + base.POLL_SECONDS,
++                                           'armed': ctx is not None}, day)
+         base.SLEEP(base.POLL_SECONDS)
+         if base.MONO() - last_db > base.STALE_SECONDS + base.POLL_SECONDS:
+             return finish(out, cfg, ctx, 'OBSERVATION_STALE')
+@@ -467,7 +490,7 @@
+     ctx = None
+     try:
+         ctx, view = arm(cfg, budget, reserve, out)
+-        return loop(cfg, ctx, out, view, max_loops)
++        return loop(cfg, ctx, out, view, max_loops, make_keeper(cfg, out))
+     except Exception as exc:
+         if ctx is None and cfg['mode'] == 'takeover':
+             # 인수 실패 — 실행 중인 #94 를 감시 없이 남기지 않는다. 핀 불일치는 위에서 먼저 끝나 여기 오지 않는다.
+@@ -477,6 +500,14 @@
+         raise
+ 
+ 
++def make_keeper(cfg, out):
++    if 'lease' not in cfg:
++        return None
++    return lease_keeper.Keeper(cfg['lease'], out,
++                               lambda method, path, body=None: lease_api.request(method, path, base.token(), body, parse_float=D),
++                               base.record, append_line)
++
++
+ def takeover_refused(cfg, out, exc):
+     since = base.utc()
+     try:

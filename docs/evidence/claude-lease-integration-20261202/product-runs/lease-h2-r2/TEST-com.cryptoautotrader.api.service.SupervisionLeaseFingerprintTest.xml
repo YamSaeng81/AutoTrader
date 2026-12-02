@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="감시 임대 지문 — 회원 REQUIRED·회원 밖/비활성 불변·설정 무효 CONFIG_INVALID·임대 부여/holder/기동 ID 무관·PAPER 무관" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-02T00:21:23" hostname="DESKTOP-SF1KUQ5" time="0.064">
+  <properties/>
+  <testcase name="회원만 REQUIRED — 비활성·회원 밖은 키 없음·해시 불변, 임대 부여·실패는 해시 불변, 설정 무효는 CONFIG_INVALID, PAPER 는 키 없음" classname="com.cryptoautotrader.api.service.SupervisionLeaseFingerprintTest" time="0.064"/>
+  <system-out><![CDATA[09:21:23.043 [Test worker] INFO  o.s.b.t.c.SpringBootTestContextBootstrapper - Found @SpringBootConfiguration com.cryptoautotrader.api.CryptoAutoTraderApplication for test class com.cryptoautotrader.api.service.SupervisionLeaseFingerprintTest
+09:21:23.050 [Test worker] INFO  o.a.c.c.C.[Tomcat].[localhost].[/] - Initializing Spring TestDispatcherServlet ''
+09:21:23.092 [Test worker] WARN  c.c.api.service.SupervisionLease - ? 감시 임대 부여·갱신 거절 1회 연속 (DYNAMIC:5): SUPERVISION_LEASE_HOLDER_MISMATCH ? holder 불일치 (기존 기한 유지·연장 없음)
+[SLFP] memberOff=8c7fcf451150 memberOn=74e9155306a2 leased=74e9155306a2 afterFail=74e9155306a2 otherOff=6cb19f87f13a otherOn=6cb19f87f13a paper=77e39117b2c1/77e39117b2c1 invalid=07e9ed0c47ff/d5400aa6bcbc
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,14 @@
+--- ../../claude-followup-20261202/r1-rotation-quiescent/cont_runner.py	2026-12-02 08:16:41.847789400 +0900
++++ cont_runner.py	2026-12-02 09:02:59.561273300 +0900
+@@ -42,9 +42,9 @@
+ HISTORY_SQL = r"""
+ SELECT json_build_object(
+  'dyn94',(SELECT json_build_object('status',status,'mode',trading_mode,'started_epoch',extract(epoch from started_at),
+-   'active',(SELECT count(*) FROM "order" WHERE session_kind='DYNAMIC' AND session_id=94 AND state IN ('PENDING','INTENT_READY','SUBMITTING','UNKNOWN','SUBMITTED','PARTIAL_FILLED')),
++   'active',(SELECT count(*) FROM "order" WHERE session_kind='DYNAMIC' AND session_id=94 AND (state IN ('FILLED','CANCELLED','FAILED')) IS NOT TRUE),
+    'fill_pending',(SELECT count(*) FROM "order" WHERE session_kind='DYNAMIC' AND session_id=94 AND fill_accounting_pending),
+-   'open_positions',(SELECT count(*) FROM position WHERE session_kind='DYNAMIC' AND session_id=94 AND status IN ('OPEN','CLOSING')),
++   'open_positions',(SELECT count(*) FROM position WHERE session_kind='DYNAMIC' AND session_id=94 AND (status = 'CLOSED') IS NOT TRUE),
+    'cleanup_pending',(SELECT count(*) FROM position_cleanup WHERE session_kind='DYNAMIC' AND session_id=94 AND done_at IS NULL))
+    FROM dynamic_session WHERE id=94),
+  'live215',(SELECT json_build_object('status',status,'mode',session_type) FROM live_trading_session WHERE id=215),

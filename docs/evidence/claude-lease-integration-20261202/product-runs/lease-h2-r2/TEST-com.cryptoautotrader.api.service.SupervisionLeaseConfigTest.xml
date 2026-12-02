@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="감시 임대 설정 해석 — 비활성·부분 설정·형식 오류·정상, 기동 ID 는 인스턴스마다 다름" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-02T00:21:23" hostname="DESKTOP-SF1KUQ5" time="0.021">
+  <properties/>
+  <testcase name="전부 비면 비활성, 부분·형식 오류는 무효(문제 문구에 핀 값 없음), 정상 해석" classname="com.cryptoautotrader.api.service.SupervisionLeaseConfigTest" time="0.02"/>
+  <testcase name="기동 ID — 인스턴스(기동)마다 새 UUID, 설정 재해석으로 바뀌지 않음" classname="com.cryptoautotrader.api.service.SupervisionLeaseConfigTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

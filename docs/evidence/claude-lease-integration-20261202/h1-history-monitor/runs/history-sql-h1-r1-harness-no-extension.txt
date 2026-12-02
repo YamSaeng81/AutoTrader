@@ -1,0 +1,7 @@
+MIGRATION_FAILED V1__create_candle_data.sql ERROR:  function create_hypertable(unknown, unknown) does not exist
+LINE 1: SELECT create_hypertable('candle_data', 'time');
+               ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+
+
+# 앞선 시도: git archive 가 autocrlf 로 CRLF 변환 → MIGRATION_HASH_MISMATCH(컨테이너 생성 전 중단). core.autocrlf=false 로 다시 꺼내 95/95 해시 일치 후 이 실패.

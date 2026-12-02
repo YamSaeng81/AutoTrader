@@ -1,0 +1,63 @@
+{
+"normal_empty_session": {
+"old": true,
+"new": true,
+"ok": true
+},
+"normal_closed_positive_size": {
+"old": true,
+"new": true,
+"ok": true
+},
+"terminal_cancelled_failed_orders": {
+"old": true,
+"new": true,
+"ok": true
+},
+"null_position_status": {
+"old": true,
+"new": false,
+"ok": true
+},
+"unlisted_position_status": {
+"old": true,
+"new": false,
+"ok": true
+},
+"unlisted_order_state_partially": {
+"old": true,
+"new": false,
+"ok": true
+},
+"unlisted_order_state_lowercase": {
+"old": true,
+"new": false,
+"ok": true
+},
+"null_order_state_v96_insert": {
+"old": "INSERT_REJECTED",
+"new": "INSERT_REJECTED",
+"ok": true
+},
+"null_order_state_schema_relaxed": {
+"old": true,
+"new": false,
+"ok": true
+},
+"kept_listed_active_submitted": {
+"old": false,
+"new": false,
+"ok": true
+},
+"kept_fill_pending_on_filled": {
+"old": false,
+"new": false,
+"ok": true
+},
+"kept_cleanup_pending_on_closed": {
+"old": false,
+"new": false,
+"ok": true
+}
+}
+all_new_match True removed_rc 0

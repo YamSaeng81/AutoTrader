@@ -1,0 +1,501 @@
+{
+ "image": "timescale/timescaledb:latest-pg15",
+ "image_id": "sha256:b26180320dea45a27190318903f63cc2839f190315663a53b6429a937dd02196",
+ "container": "claude-histsql-h1-20261202",
+ "network": "none",
+ "schema": "46e78907 V1..V96 (95 files)",
+ "migrations_hash_match": true,
+ "migrations_applied_errors": 0,
+ "old_source": "../../../claude-followup-20261202/r1-rotation-quiescent/cont_runner.py",
+ "old_source_sha256": "392651255a4cdd2a7dbba7a95d31fb85806996d872bfe656f21edd270860fd37",
+ "old_sql_sha256": "e6f05477ff37e20c7704d003723d92cf9f0116345b77fd5f42eaf7699721f10c",
+ "new_source": "../cont_runner.py",
+ "new_source_sha256": "67f915489a8b3733081596e33dd3fcd3e97bc516f0089582cc9394c1bc5b9b86",
+ "new_sql_sha256": "c42783dfbadc5fc31c522c7fecde739a5b838307828bc350e6a98aaf891a76ee",
+ "cases": {
+  "normal_empty_session": {
+   "expect_new": true,
+   "old_sql": {
+    "rc": 0,
+    "dyn94": {
+     "status": "STOPPED",
+     "mode": "REAL",
+     "started_epoch": 1796088784.0,
+     "active": 0,
+     "fill_pending": 0,
+     "open_positions": 0,
+     "cleanup_pending": 0
+    },
+    "checks": {
+     "dyn94_stopped_real_settled": true,
+     "live215_not_running": true,
+     "live203_real": true
+    },
+    "result": true,
+    "stderr": ""
+   },
+   "new_sql": {
+    "rc": 0,
+    "dyn94": {
+     "status": "STOPPED",
+     "mode": "REAL",
+     "started_epoch": 1796088784.0,
+     "active": 0,
+     "fill_pending": 0,
+     "open_positions": 0,
+     "cleanup_pending": 0
+    },
+    "checks": {
+     "dyn94_stopped_real_settled": true,
+     "live215_not_running": true,
+     "live203_real": true
+    },
+    "result": true,
+    "stderr": ""
+   },
+   "new_matches_expect": true
+  },
+  "normal_closed_positive_size": {
+   "expect_new": true,
+   "old_sql": {
+    "rc": 0,
+    "dyn94": {
+     "status": "STOPPED",
+     "mode": "REAL",
+     "started_epoch": 1796088784.0,
+     "active": 0,
+     "fill_pending": 0,
+     "open_positions": 0,
+     "cleanup_pending": 0
+    },
+    "checks": {
+     "dyn94_stopped_real_settled": true,
+     "live215_not_running": true,
+     "live203_real": true
+    },
+    "result": true,
+    "stderr": ""
+   },
+   "new_sql": {
+    "rc": 0,
+    "dyn94": {
+     "status": "STOPPED",
+     "mode": "REAL",
+     "started_epoch": 1796088784.0,
+     "active": 0,
+     "fill_pending": 0,
+     "open_positions": 0,
+     "cleanup_pending": 0
+    },
+    "checks": {
+     "dyn94_stopped_real_settled": true,
+     "live215_not_running": true,
+     "live203_real": true
+    },
+    "result": true,
+    "stderr": ""
+   },
+   "new_matches_expect": true
+  },
+  "terminal_cancelled_failed_orders": {
+   "expect_new": true,
+   "old_sql": {
+    "rc": 0,
+    "dyn94": {
+     "status": "STOPPED",
+     "mode": "REAL",
+     "started_epoch": 1796088784.0,
+     "active": 0,
+     "fill_pending": 0,
+     "open_positions": 0,
+     "cleanup_pending": 0
+    },
+    "checks": {
+     "dyn94_stopped_real_settled": true,
+     "live215_not_running": true,
+     "live203_real": true
+    },
+    "result": true,
+    "stderr": ""
+   },
+   "new_sql": {
+    "rc": 0,
+    "dyn94": {
+     "status": "STOPPED",
+     "mode": "REAL",
+     "started_epoch": 1796088784.0,
+     "active": 0,
+     "fill_pending": 0,
+     "open_positions": 0,
+     "cleanup_pending": 0
+    },
+    "checks": {
+     "dyn94_stopped_real_settled": true,
+     "live215_not_running": true,
+     "live203_real": true
+    },
+    "result": true,
+    "stderr": ""
+   },
+   "new_matches_expect": true
+  },
+  "null_position_status": {
+   "expect_new": false,
+   "old_sql": {
+    "rc": 0,
+    "dyn94": {
+     "status": "STOPPED",
+     "mode": "REAL",
+     "started_epoch": 1796088784.0,
+     "active": 0,
+     "fill_pending": 0,
+     "open_positions": 0,
+     "cleanup_pending": 0
+    },
+    "checks": {
+     "dyn94_stopped_real_settled": true,
+     "live215_not_running": true,
+     "live203_real": true
+    },
+    "result": true,
+    "stderr": ""
+   },
+   "new_sql": {
+    "rc": 0,
+    "dyn94": {
+     "status": "STOPPED",
+     "mode": "REAL",
+     "started_epoch": 1796088784.0,
+     "active": 0,
+     "fill_pending": 0,
+     "open_positions": 1,
+     "cleanup_pending": 0
+    },
+    "checks": {
+     "dyn94_stopped_real_settled": false,
+     "live215_not_running": true,
+     "live203_real": true
+    },
+    "result": false,
+    "stderr": ""
+   },
+   "new_matches_expect": true
+  },
+  "unlisted_position_status": {
+   "expect_new": false,
+   "old_sql": {
+    "rc": 0,
+    "dyn94": {
+     "status": "STOPPED",
+     "mode": "REAL",
+     "started_epoch": 1796088784.0,
+     "active": 0,
+     "fill_pending": 0,
+     "open_positions": 0,
+     "cleanup_pending": 0
+    },
+    "checks": {
+     "dyn94_stopped_real_settled": true,
+     "live215_not_running": true,
+     "live203_real": true
+    },
+    "result": true,
+    "stderr": ""
+   },
+   "new_sql": {
+    "rc": 0,
+    "dyn94": {
+     "status": "STOPPED",
+     "mode": "REAL",
+     "started_epoch": 1796088784.0,
+     "active": 0,
+     "fill_pending": 0,
+     "open_positions": 1,
+     "cleanup_pending": 0
+    },
+    "checks": {
+     "dyn94_stopped_real_settled": false,
+     "live215_not_running": true,
+     "live203_real": true
+    },
+    "result": false,
+    "stderr": ""
+   },
+   "new_matches_expect": true
+  },
+  "unlisted_order_state_partially": {
+   "expect_new": false,
+   "old_sql": {
+    "rc": 0,
+    "dyn94": {
+     "status": "STOPPED",
+     "mode": "REAL",
+     "started_epoch": 1796088784.0,
+     "active": 0,
+     "fill_pending": 0,
+     "open_positions": 0,
+     "cleanup_pending": 0
+    },
+    "checks": {
+     "dyn94_stopped_real_settled": true,
+     "live215_not_running": true,
+     "live203_real": true
+    },
+    "result": true,
+    "stderr": ""
+   },
+   "new_sql": {
+    "rc": 0,
+    "dyn94": {
+     "status": "STOPPED",
+     "mode": "REAL",
+     "started_epoch": 1796088784.0,
+     "active": 1,
+     "fill_pending": 0,
+     "open_positions": 0,
+     "cleanup_pending": 0
+    },
+    "checks": {
+     "dyn94_stopped_real_settled": false,
+     "live215_not_running": true,
+     "live203_real": true
+    },
+    "result": false,
+    "stderr": ""
+   },
+   "new_matches_expect": true
+  },
+  "unlisted_order_state_lowercase": {
+   "expect_new": false,
+   "old_sql": {
+    "rc": 0,
+    "dyn94": {
+     "status": "STOPPED",
+     "mode": "REAL",
+     "started_epoch": 1796088784.0,
+     "active": 0,
+     "fill_pending": 0,
+     "open_positions": 0,
+     "cleanup_pending": 0
+    },
+    "checks": {
+     "dyn94_stopped_real_settled": true,
+     "live215_not_running": true,
+     "live203_real": true
+    },
+    "result": true,
+    "stderr": ""
+   },
+   "new_sql": {
+    "rc": 0,
+    "dyn94": {
+     "status": "STOPPED",
+     "mode": "REAL",
+     "started_epoch": 1796088784.0,
+     "active": 1,
+     "fill_pending": 0,
+     "open_positions": 0,
+     "cleanup_pending": 0
+    },
+    "checks": {
+     "dyn94_stopped_real_settled": false,
+     "live215_not_running": true,
+     "live203_real": true
+    },
+    "result": false,
+    "stderr": ""
+   },
+   "new_matches_expect": true
+  },
+  "null_order_state_v96_insert": {
+   "expect_new": "INSERT_REJECTED",
+   "old_sql": {
+    "rc": 3,
+    "result": "INSERT_REJECTED",
+    "stderr": "ERROR:  null value in column \"state\" of relation \"order\" violates not-null constraint\nDETAIL:  Failing row contains (11, null, KRW-SOL, BUY, MARKET, null, 1.00000000, null, null, 0.00000000, null, 2026-12-02 00:04:47.707255+00, null, null, null, null, 94, null, null, DYNAMIC, null, null, null, null, null, null, 0, f, null, 0, null, null, null, f, null, null, null, 0, null, null, null, null, null, null, null, null, null, null)."
+   },
+   "new_sql": {
+    "rc": 3,
+    "result": "INSERT_REJECTED",
+    "stderr": "ERROR:  null value in column \"state\" of relation \"order\" violates not-null constraint\nDETAIL:  Failing row contains (12, null, KRW-SOL, BUY, MARKET, null, 1.00000000, null, null, 0.00000000, null, 2026-12-02 00:04:47.807235+00, null, null, null, null, 94, null, null, DYNAMIC, null, null, null, null, null, null, 0, f, null, 0, null, null, null, f, null, null, null, 0, null, null, null, null, null, null, null, null, null, null)."
+   },
+   "new_matches_expect": true
+  },
+  "null_order_state_schema_relaxed": {
+   "expect_new": false,
+   "old_sql": {
+    "rc": 0,
+    "dyn94": {
+     "status": "STOPPED",
+     "mode": "REAL",
+     "started_epoch": 1796088784.0,
+     "active": 0,
+     "fill_pending": 0,
+     "open_positions": 0,
+     "cleanup_pending": 0
+    },
+    "checks": {
+     "dyn94_stopped_real_settled": true,
+     "live215_not_running": true,
+     "live203_real": true
+    },
+    "result": true,
+    "stderr": ""
+   },
+   "new_sql": {
+    "rc": 0,
+    "dyn94": {
+     "status": "STOPPED",
+     "mode": "REAL",
+     "started_epoch": 1796088784.0,
+     "active": 1,
+     "fill_pending": 0,
+     "open_positions": 0,
+     "cleanup_pending": 0
+    },
+    "checks": {
+     "dyn94_stopped_real_settled": false,
+     "live215_not_running": true,
+     "live203_real": true
+    },
+    "result": false,
+    "stderr": ""
+   },
+   "new_matches_expect": true
+  },
+  "kept_listed_active_submitted": {
+   "expect_new": false,
+   "old_sql": {
+    "rc": 0,
+    "dyn94": {
+     "status": "STOPPED",
+     "mode": "REAL",
+     "started_epoch": 1796088784.0,
+     "active": 1,
+     "fill_pending": 0,
+     "open_positions": 0,
+     "cleanup_pending": 0
+    },
+    "checks": {
+     "dyn94_stopped_real_settled": false,
+     "live215_not_running": true,
+     "live203_real": true
+    },
+    "result": false,
+    "stderr": ""
+   },
+   "new_sql": {
+    "rc": 0,
+    "dyn94": {
+     "status": "STOPPED",
+     "mode": "REAL",
+     "started_epoch": 1796088784.0,
+     "active": 1,
+     "fill_pending": 0,
+     "open_positions": 0,
+     "cleanup_pending": 0
+    },
+    "checks": {
+     "dyn94_stopped_real_settled": false,
+     "live215_not_running": true,
+     "live203_real": true
+    },
+    "result": false,
+    "stderr": ""
+   },
+   "new_matches_expect": true
+  },
+  "kept_fill_pending_on_filled": {
+   "expect_new": false,
+   "old_sql": {
+    "rc": 0,
+    "dyn94": {
+     "status": "STOPPED",
+     "mode": "REAL",
+     "started_epoch": 1796088784.0,
+     "active": 0,
+     "fill_pending": 1,
+     "open_positions": 0,
+     "cleanup_pending": 0
+    },
+    "checks": {
+     "dyn94_stopped_real_settled": false,
+     "live215_not_running": true,
+     "live203_real": true
+    },
+    "result": false,
+    "stderr": ""
+   },
+   "new_sql": {
+    "rc": 0,
+    "dyn94": {
+     "status": "STOPPED",
+     "mode": "REAL",
+     "started_epoch": 1796088784.0,
+     "active": 0,
+     "fill_pending": 1,
+     "open_positions": 0,
+     "cleanup_pending": 0
+    },
+    "checks": {
+     "dyn94_stopped_real_settled": false,
+     "live215_not_running": true,
+     "live203_real": true
+    },
+    "result": false,
+    "stderr": ""
+   },
+   "new_matches_expect": true
+  },
+  "kept_cleanup_pending_on_closed": {
+   "expect_new": false,
+   "old_sql": {
+    "rc": 0,
+    "dyn94": {
+     "status": "STOPPED",
+     "mode": "REAL",
+     "started_epoch": 1796088784.0,
+     "active": 0,
+     "fill_pending": 0,
+     "open_positions": 0,
+     "cleanup_pending": 1
+    },
+    "checks": {
+     "dyn94_stopped_real_settled": false,
+     "live215_not_running": true,
+     "live203_real": true
+    },
+    "result": false,
+    "stderr": ""
+   },
+   "new_sql": {
+    "rc": 0,
+    "dyn94": {
+     "status": "STOPPED",
+     "mode": "REAL",
+     "started_epoch": 1796088784.0,
+     "active": 0,
+     "fill_pending": 0,
+     "open_positions": 0,
+     "cleanup_pending": 1
+    },
+    "checks": {
+     "dyn94_stopped_real_settled": false,
+     "live215_not_running": true,
+     "live203_real": true
+    },
+    "result": false,
+    "stderr": ""
+   },
+   "new_matches_expect": true
+  }
+ },
+ "after_rollback_counts_and_state_nullable": [
+  "0",
+  "0",
+  "0",
+  "NO",
+  "NO"
+ ],
+ "container_removed_rc": 0
+}

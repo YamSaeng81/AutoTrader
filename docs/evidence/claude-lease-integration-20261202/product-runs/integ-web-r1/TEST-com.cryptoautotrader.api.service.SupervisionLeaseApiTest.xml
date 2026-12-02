@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="감시 임대 API — 인증 필수·GET 은 임대를 만들지 않고 핀 미노출·본문 형 검사(boolean/실수/문자열 TTL)·TTL 범위·비활성 거절·정상 부여" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-02T00:24:01" hostname="DESKTOP-SF1KUQ5" time="0.273">
+  <properties/>
+  <testcase name="인증 없음 — GET·POST 모두 2xx 아님, 임대 0" classname="com.cryptoautotrader.api.service.SupervisionLeaseApiTest" time="0.166"/>
+  <testcase name="GET — 활성·설정 유효·기동 ID·대상 유효 상태, 핀 미노출, 반복 GET 이 임대를 만들지 않음" classname="com.cryptoautotrader.api.service.SupervisionLeaseApiTest" time="0.029"/>
+  <testcase name="비활성이면 409 DISABLED, 활성·조용한 대상의 정상 요청은 200 최초 부여 → 다음은 갱신" classname="com.cryptoautotrader.api.service.SupervisionLeaseApiTest" time="0.021"/>
+  <testcase name="본문 형 — TTL boolean/실수/문자열/null·키 누락/추가·문자열 아닌 대상은 400 BAD_REQUEST, TTL 0/음수/91 은 400 TTL_INVALID, 임대 0" classname="com.cryptoautotrader.api.service.SupervisionLeaseApiTest" time="0.055"/>
+  <system-out><![CDATA[09:24:01.692 [Test worker] INFO  o.s.b.t.c.SpringBootTestContextBootstrapper - Found @SpringBootConfiguration com.cryptoautotrader.api.CryptoAutoTraderApplication for test class com.cryptoautotrader.api.service.SupervisionLeaseApiTest
+09:24:01.695 [Test worker] INFO  o.a.c.c.C.[Tomcat-1].[localhost].[/] - Initializing Spring TestDispatcherServlet ''
+09:24:01.803 [http-nio-auto-2-exec-1] INFO  o.a.c.c.C.[Tomcat-1].[localhost].[/] - Initializing Spring DispatcherServlet 'dispatcherServlet'
+[SLAPI] unauth get=401 UNAUTHORIZED post=401 UNAUTHORIZED
+09:24:01.863 [Test worker] INFO  o.a.c.c.C.[Tomcat-1].[localhost].[/] - Initializing Spring TestDispatcherServlet ''
+[SLAPI] get {"success":true,"data":{"enabled":true,"configValid":true,"configProblem":null,"productBootId":"69fcc674-deee-4eae-bde3-5b004564011b","ttlMaxSeconds":90,"holder":"pair-cont-api","settleGraceSeconds":900,"targets":[{"target":"DYNAMIC:24","valid":false,"leaseHolder":null,"remainingMillis":0,"renewCount":null,"consecutiveFailures":0,"lastFailureCode":null}]}}
+09:24:01.891 [Test worker] INFO  o.a.c.c.C.[Tomcat-1].[localhost].[/] - Initializing Spring TestDispatcherServlet ''
+[SLAPI] off=409 CONFLICT {"success":false,"error":{"code":"SUPERVISION_LEASE_DISABLED","message":"감시 임대 비활성"}} first={"success":true,"data":{"target":"DYNAMIC:25","firstGrant":true,"remainingMillis":90000,"productBootId":"69fcc674-deee-4eae-bde3-5b004564011b"}} second={"success":true,"data":{"target":"DYNAMIC:25","firstGrant":false,"remainingMillis":90000,"productBootId":"69fcc674-deee-4eae-bde3-5b004564011b"}}
+09:24:01.913 [Test worker] INFO  o.a.c.c.C.[Tomcat-1].[localhost].[/] - Initializing Spring TestDispatcherServlet ''
+09:24:01.957 [http-nio-auto-2-exec-8] WARN  c.c.api.service.SupervisionLease - ? 감시 임대 부여·갱신 거절 1회 연속 (DYNAMIC:26): SUPERVISION_LEASE_TTL_INVALID ? TTL 은 1~90초 정수 (기존 기한 유지·연장 없음)
+09:24:01.960 [http-nio-auto-2-exec-9] WARN  c.c.api.service.SupervisionLease - ? 감시 임대 부여·갱신 거절 2회 연속 (DYNAMIC:26): SUPERVISION_LEASE_TTL_INVALID ? TTL 은 1~90초 정수 (기존 기한 유지·연장 없음)
+09:24:01.963 [http-nio-auto-2-exec-10] WARN  c.c.api.service.SupervisionLease - ? 감시 임대 부여·갱신 거절 3회 연속 (DYNAMIC:26): SUPERVISION_LEASE_TTL_INVALID ? TTL 은 1~90초 정수 (기존 기한 유지·연장 없음)
+[SLAPI] types {ttl-true=400 SUPERVISION_LEASE_BAD_REQUEST, ttl-90.0=400 SUPERVISION_LEASE_BAD_REQUEST, ttl-string=400 SUPERVISION_LEASE_BAD_REQUEST, ttl-null=400 SUPERVISION_LEASE_BAD_REQUEST, ttl-huge=400 SUPERVISION_LEASE_BAD_REQUEST, missing-key=400 SUPERVISION_LEASE_BAD_REQUEST, extra-key=400 SUPERVISION_LEASE_BAD_REQUEST, target-number=400 SUPERVISION_LEASE_BAD_REQUEST, array=400 SUPERVISION_LEASE_BAD_REQUEST, ttl-0=400 SUPERVISION_LEASE_TTL_INVALID, ttl-neg=400 SUPERVISION_LEASE_TTL_INVALID, ttl-91=400 SUPERVISION_LEASE_TTL_INVALID}
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
