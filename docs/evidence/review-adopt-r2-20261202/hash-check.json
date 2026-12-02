@@ -1,0 +1,230 @@
+[
+  {
+    "file": ".gitattributes",
+    "match": true
+  },
+  {
+    "file": "README.md",
+    "match": true
+  },
+  {
+    "file": "adopt-r2/cont_monitor.py",
+    "match": true
+  },
+  {
+    "file": "adopt-r2/cont_runner.py",
+    "match": true
+  },
+  {
+    "file": "adopt-r2/dyn_gate_check.py",
+    "match": true
+  },
+  {
+    "file": "adopt-r2/gate-dynamic.sql",
+    "match": true
+  },
+  {
+    "file": "adopt-r2/lease_api.py",
+    "match": true
+  },
+  {
+    "file": "adopt-r2/lease_keeper.py",
+    "match": true
+  },
+  {
+    "file": "adopt-r2/pair_ledger.py",
+    "match": true
+  },
+  {
+    "file": "adopt-r2/pair_monitor.py",
+    "match": true
+  },
+  {
+    "file": "adopt-r2/policy-manifest.json",
+    "match": true
+  },
+  {
+    "file": "adopt-r2/safe_api.py",
+    "match": true
+  },
+  {
+    "file": "adopt-r2/templates/adopt-registration.TEMPLATE.json",
+    "match": true
+  },
+  {
+    "file": "adopt-r2/templates/run-config.adopt.TEMPLATE.json",
+    "match": true
+  },
+  {
+    "file": "adopt-r2/test_admission.py",
+    "match": true
+  },
+  {
+    "file": "adopt-r2/test_adopt.py",
+    "match": true
+  },
+  {
+    "file": "adopt-r2/test_cont.py",
+    "match": true
+  },
+  {
+    "file": "adopt-r2/test_existing_refuse.py",
+    "match": true
+  },
+  {
+    "file": "adopt-r2/test_lease_keeper.py",
+    "match": true
+  },
+  {
+    "file": "adopt-r2/test_r1_quiescent.py",
+    "match": true
+  },
+  {
+    "file": "adopt-r2/test_start_pregrant.py",
+    "match": true
+  },
+  {
+    "file": "repro/adopt-counterexamples-after-adopt-r2.json",
+    "match": true
+  },
+  {
+    "file": "repro/adopt-counterexamples-before-adopt-r1.json",
+    "match": true
+  },
+  {
+    "file": "repro/repro_adopt.py",
+    "match": true
+  },
+  {
+    "file": "repro/repro_ui.cjs",
+    "match": true
+  },
+  {
+    "file": "repro/ui-counterexamples-after-working.json",
+    "match": true
+  },
+  {
+    "file": "repro/ui-counterexamples-before-d73ea7e1.json",
+    "match": true
+  },
+  {
+    "file": "runs/cont_monitor.py.diff",
+    "match": true
+  },
+  {
+    "file": "runs/cont_runner.py.diff",
+    "match": true
+  },
+  {
+    "file": "runs/final-test_admission.log",
+    "match": true
+  },
+  {
+    "file": "runs/final-test_adopt.log",
+    "match": true
+  },
+  {
+    "file": "runs/final-test_cont.log",
+    "match": true
+  },
+  {
+    "file": "runs/final-test_existing_refuse.log",
+    "match": true
+  },
+  {
+    "file": "runs/final-test_lease_keeper.log",
+    "match": true
+  },
+  {
+    "file": "runs/final-test_r1_quiescent.log",
+    "match": true
+  },
+  {
+    "file": "runs/final-test_start_pregrant.log",
+    "match": true
+  },
+  {
+    "file": "runs/mutate.py",
+    "match": true
+  },
+  {
+    "file": "runs/mutation-check.txt",
+    "match": true
+  },
+  {
+    "file": "runs/patch_repro_ui.py",
+    "match": true
+  },
+  {
+    "file": "runs/policy-manifest.json.diff",
+    "match": true
+  },
+  {
+    "file": "runs/repro-adopt-after-adopt-r2.log",
+    "match": true
+  },
+  {
+    "file": "runs/repro-adopt-before-adopt-r1.log",
+    "match": true
+  },
+  {
+    "file": "runs/repro-ui-after-working.log",
+    "match": true
+  },
+  {
+    "file": "runs/repro-ui-before-d73ea7e1.log",
+    "match": true
+  },
+  {
+    "file": "runs/run-config.adopt.TEMPLATE.json.diff",
+    "match": true
+  },
+  {
+    "file": "runs/template-rejection-check.txt",
+    "match": true
+  },
+  {
+    "file": "runs/test_adopt.py.diff",
+    "match": true
+  },
+  {
+    "file": "runs/ui-d73ea7e1..43e13c76.diff",
+    "match": true
+  },
+  {
+    "file": "runs/ui-e2e-new-cases-on-d73ea7e1-FAILED-EXPECTED.log",
+    "match": true
+  },
+  {
+    "file": "runs/ui-e2e-session-lease.log",
+    "match": true
+  },
+  {
+    "file": "runs/ui-e2e/lease-9350-blocked.png",
+    "match": true
+  },
+  {
+    "file": "runs/ui-e2e/lease-9350-mobile-light.png",
+    "match": true
+  },
+  {
+    "file": "runs/ui-e2e/lease-9351-valid.png",
+    "match": true
+  },
+  {
+    "file": "runs/ui-e2e/lease-9354-503.png",
+    "match": true
+  },
+  {
+    "file": "runs/ui-e2e/lease-9363-clock-back.png",
+    "match": true
+  },
+  {
+    "file": "runs/ui-e2e/lease-live-9230-nonmember.png",
+    "match": true
+  },
+  {
+    "file": "runs/ui-e2e/requests.jsonl",
+    "match": true
+  }
+]

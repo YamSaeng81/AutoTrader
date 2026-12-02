@@ -1,5 +1,7 @@
 # 현재 인계
 
+**12-02 15시 총괄 검토:** adopt-r2 기존반례4/4 해소·근거57일치,UI43e13c76 최종build1회rc0 수용. 정지 확인 대기 뒤 다른 실행에 비상 정지를 보내는 반례1건 재현으로 감시 수용보류. 다음 Claude는 [단일 경계 후속](evidence/review-adopt-r2-20261202/CLAUDE.md),기존UI/PG/전체회귀/jar반복불필요.14:56실제94무임대·새매수차단/203 RUNNING 주문0·읽기관측생존,운영변경0. [검토](evidence/review-adopt-r2-20261202/REVIEW.md)
+
 **12-02 Claude adopt 경계 F1~F3 제출:** 감시 `adopt-r2`·새 manifest/핀`3b5977e6…`(adopt-r1 `2ecca985…` 대체)·빈 템플릿, UI `candidate/ui-supervision-lease-48f44109`=`43e13c76`(push, 미배포). 운영 읽기·제어·임대0. 다음: 총괄 판정 → UI build 1회(Codex) → 수용 시 핀 설정·backend 재기동·새 boot 인수→등록 작성→사용자 1회 실행. [제출](evidence/adopt-boundary-20261202/README.md)
 
 **12-02 14:16 최신 검토:** adopt-r1/UI d73ea7e1 근거65일치. 운영반영보류: 새실행자동청산우회·실제제어조상누락·빈임대대상통과/화면모순·시계보완. 원문대역반례4/화면출력3 보존,운영제어0.404는Catchup동일스레드표지로이번세건출처확인/별도SQL0.14:10실제203/94RUNNING·주문증가/보유0,임대0·신규매수차단/관측생존. [새 Claude 지시](evidence/review-adopt-ui-20261202/CLAUDE.md)
@@ -15,10 +17,10 @@
 | 현재 접점 | 기준·다음 행동 |
 |---|---|
 | 서버 소스 | detached48f44109. main은 근거 보존이며 임의git pull로 제품을 바꾸지 않는다 |
-| 최신 실제 읽기 | 12-02 11:24:13 KST, 다음 작업 중 `evidence/review-runner-lease-20261202/read_final.py`로 즉시 확인 가능 |
+| 최신 실제 읽기 | 12-02 14:56:39 KST, 다음 작업 중 `evidence/review-runner-lease-20261202/read_final.py`로 즉시 확인 가능 |
 | 다음 보고 | 서버 관측이12-02 22:14에기존22시보고보존. 새 예약/재생성/재전송 없음 |
 | #94 | 사용자가 RUNNING으로 시작했으나 pair94-cont-20261202-r1은 STAGED_NOT_STARTED/임대없음·신규매수차단. 기존start/takeover 우회·구배치 재실행 금지 |
-| Claude 재개 | [최신 보완 지시](evidence/review-adopt-ui-20261202/CLAUDE.md)의 F1~F3 제출 완료([제출](evidence/adopt-boundary-20261202/README.md)), 총괄 판정 대기. 이전전체회귀·jar·새404조사반복0 |
+| Claude 재개 | [최신 후속](evidence/review-adopt-r2-20261202/CLAUDE.md): adopt-r3에서 각 제어POST 직전 실행확인,정지 대기 뒤 비상정지 경계 보완. UIbuild수용/이전전체회귀·jar·404조사반복0 |
 
 **12-02 Codex 인수:** Claude 중단 중 미커밋53항목 검토·원문 보존,48f44109(백테스트v5) 전체2025=1890성공/skip135/실패0·LFjar/FEbuild 통과. 최종감시 monitor-r2/정책핀0cd03c4a. 배포 원문 커밋 뒤 반영·인증GET·무임대·관측 인수 예정,94 시작/주문 실행0. 기존 읽기 관측dec-day-20261202-r1 PID3776214 실제 실행/내일08시까지. [상세](evidence/review-runner-lease-20261202/REVIEW.md) · [Claude 중복 방지](evidence/review-runner-lease-20261202/CLAUDE.md)
 

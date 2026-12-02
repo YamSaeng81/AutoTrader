@@ -1,0 +1,13 @@
+{
+  "candidate": "43e13c76",
+  "directory": "D:/Claude Code/projects/cat-ui-lease/crypto-trader-frontend",
+  "command": "node node_modules/next/dist/bin/next build",
+  "runs": 1,
+  "exit_code": 0,
+  "next": "16.1.6",
+  "compiled": true,
+  "typescript": "passed",
+  "static_pages": 35,
+  "production_deployed": false,
+  "record_type": "summary of observed tool output; not raw process log"
+}

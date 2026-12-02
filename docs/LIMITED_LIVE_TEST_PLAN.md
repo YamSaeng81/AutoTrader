@@ -1,5 +1,7 @@
 # 12월 제한 실거래 시험 — 현재 계획
 
+**12-02 15시 adopt-r2 검토:** 제출57/57·총괄 기존반례4/4 해소·UI43e13c76 최종build1회rc0 수용. 정지 확인 대기 중 사용자 재시작 뒤 새 실행에 emergency-stop을 보내는 합성 반례1건 재현,감시 운영반영보류·제어 POST 직전 실행확인 후속지정.14:56실제203/94 RUNNING·새주문/보유0·94무임대신규매수차단,읽기관측44/실패0.핀/기동/한도불변. [검토·Claude 후속](evidence/review-adopt-r2-20261202/REVIEW.md)
+
 **12-02 14:16 adopt/UI 검토:** 제출65항목 일치·방향개발수용/운영수용보류. 총괄 새반례4건: 실행시작변경+watchdog/cap stale에서stop발생,실제제어조상누락,빈lease대상사전통과. UI모순/중복응답·시계후퇴보완필요.404세건은같은task-1 Catchup흐름로그로출처확인·현행유지/DB추가조회0.14:10 203/94RUNNING·새주문/보유0/무임대매수차단·관측35/실패0. [검토·다음지시](evidence/review-adopt-ui-20261202/REVIEW.md)
 
 **12-02 12:46 사용자94재시작 확인:** 94 REAL/RUNNING 시작12:42:47·신규주문/보유/미결0,203 RUNNING0·한도/기동불변. 임대valid=false/갱신0,준비된감시run-once/pid없음→신규매수차단. 기존start/takeover를우회하지 않고 사용자시작세션 인수경로→UI임대상태표시를Claude 새우선으로지정. 서버읽기관측3799800유지,제어/임대부여0. [근거·새지시](evidence/dynamic94-manual-restart-20261202/README.md)

@@ -1,0 +1,9 @@
+test_control_process_ancestor_is_not_a_shell_wrapper (__main__.ProcessOwnership.test_control_process_ancestor_is_not_a_shell_wrapper) ... ok
+test_cap_stale_does_not_override_changed_start (__main__.RestartBoundaries.test_cap_stale_does_not_override_changed_start) ... ok
+test_empty_lease_targets_are_not_admitted (__main__.RestartBoundaries.test_empty_lease_targets_are_not_admitted) ... ok
+test_watchdog_does_not_stop_different_session_execution (__main__.RestartBoundaries.test_watchdog_does_not_stop_different_session_execution) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.372s
+
+OK
