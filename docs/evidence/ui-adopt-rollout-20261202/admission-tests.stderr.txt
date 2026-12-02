@@ -1,0 +1,12 @@
+test_different_gap_rejected (__main__.Admission.test_different_gap_rejected) ... ok
+test_different_market_rejected (__main__.Admission.test_different_market_rejected) ... ok
+test_duplicate_input_error_rejected (__main__.Admission.test_duplicate_input_error_rejected) ... ok
+test_exact_alert_remains_open (__main__.Admission.test_exact_alert_remains_open) ... ok
+test_missing_alert_not_silently_accepted (__main__.Admission.test_missing_alert_not_silently_accepted) ... ok
+test_other_freshness_reason_rejected (__main__.Admission.test_other_freshness_reason_rejected) ... ok
+test_unknown_error_rejected (__main__.Admission.test_unknown_error_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.002s
+
+OK

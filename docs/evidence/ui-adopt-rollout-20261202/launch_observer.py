@@ -7,6 +7,20 @@ changes={"/'work-batches/supervised-rollout-20261202-r1'":"/'work-batches/ui-ado
          'import rollout_worker as w':'import ui_worker as w',
          'END=dt.datetime(2026,12,2,23,0':'END=dt.datetime(2026,12,2,23,40'}
 for a,b in changes.items():assert src.count(a)==1,a;src=src.replace(a,b)
+needle="    lease=w.get('trading/supervision-lease')"
+assert src.count(needle)==1
+src=src.replace(needle,"""    p=subprocess.run(['docker','logs','--since',be['started'],'--tail','20000','autotrader-backend-1'],capture_output=True,timeout=30)
+    if p.returncode:raise RuntimeError('INPUT_GUARD_LOG_READ_FAILED')
+    loglines=(p.stdout+p.stderr).decode('utf-8','replace').splitlines()
+    events=[s for s in loglines if 'CandleFreshnessGuard - ' in s and 'KRW-BLEND:H1' in s]
+    input_guard={'market':'KRW-BLEND','timeframe':'H1','status':'UNKNOWN','log_tail_limit':20000,'tail_may_be_truncated':len(loglines)>=20000}
+    if events and len(loglines)<20000:
+        input_guard['status']='RECOVERED' if '판정 재개' in events[-1] else 'OPEN' if '판정 불가' in events[-1] else 'UNKNOWN'
+    if input_guard['status']!='RECOVERED':alerts.append('BLEND_H1_INPUT_GUARD_'+input_guard['status'])
+    lease=w.get('trading/supervision-lease')""")
+needle="alerts=alerts,live203_trading_is_expected=True)"
+assert src.count(needle)==1
+src=src.replace(needle,"alerts=alerts,input_guard=input_guard,live203_trading_is_expected=True)")
 ast.parse(src);source=src.encode('utf-8')
 if __name__=='__main__':
     (ROOT/'night-observe.py').write_bytes(source)
