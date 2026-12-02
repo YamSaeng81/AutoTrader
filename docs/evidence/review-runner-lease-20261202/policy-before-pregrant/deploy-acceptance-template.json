@@ -1,0 +1,45 @@
+{
+ "_note": "배포 뒤에만 알 수 있는 값. 이 파일은 빈 템플릿이며 manifest/review-pin 에 들어가지 않는다. 채운 사본은 배포 인수 기록으로 따로 보존한다.",
+ "expected_before_deploy": {
+  "product_commit": "48f441098fbb09ac4a0998113b5ff6cb4a9ce3cf",
+  "review_pin": "34c12c8bab2e8cc6db7ea7626f750034ad498aa9eed2ea83e09911f7e065240e",
+  "policy_manifest_sha256": "34c12c8bab2e8cc6db7ea7626f750034ad498aa9eed2ea83e09911f7e065240e",
+  "env": {
+   "SUPERVISION_LEASE_MEMBERS": "DYNAMIC:94",
+   "SUPERVISION_LEASE_HOLDER": "pair94-cont",
+   "SUPERVISION_LEASE_REVIEW_PIN": "34c12c8bab2e8cc6db7ea7626f750034ad498aa9eed2ea83e09911f7e065240e",
+   "SUPERVISION_LEASE_SETTLE_GRACE_SECONDS": "900"
+  }
+ },
+ "observed_after_deploy": {
+  "observed_at_kst": "",
+  "operator": "",
+  "server_git_head": "",
+  "backend_image": "",
+  "frontend_image": "",
+  "backend_started_at_ns": "",
+  "frontend_started_at_ns": "",
+  "backend_restart_count": null,
+  "frontend_restart_count": null,
+  "backend_instances": null,
+  "startup_log_lease_line": "",
+  "lease_get_immediately_after_boot": {
+   "enabled": null,
+   "configValid": null,
+   "members": [],
+   "holder": "",
+   "productBootId": "",
+   "target_DYNAMIC_94_valid": null
+  },
+  "kernel_boot_id": ""
+ },
+ "acceptance_checks": [
+  "server_git_head == product_commit",
+  "backend_instances == 1",
+  "restart counts == 0",
+  "GET enabled=true, configValid=true, members=[DYNAMIC:94], holder=pair94-cont",
+  "GET right after boot shows no valid lease for DYNAMIC:94",
+  "startup log has the \"감시 임대 관문:\" active line",
+  "run-config values below are copied from this record, never auto-adopted by the monitor"
+ ]
+}

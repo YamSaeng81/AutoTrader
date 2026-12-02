@@ -1,5 +1,9 @@
 # 최근 작업 이력
 
+**12-02 Codex 최종 검증:** 중단된 Claude 미커밋53항목을 인수, 감시 직접79건·시작 승인 전 반례3건 보완/통과. GRID 변경7개에 백테스트v5 구분48f44109: 전체2025=1890성공/skip135/실패0·외부차단0,LFjar146cf773/JARMb9bb53b4/JARN927·FEbuild 성공. 운영 반영 전,읽기 관측 내일08시까지 실제 시작/94 STOPPED 유지. [검토](evidence/review-runner-lease-20261202/REVIEW.md)
+
+**12-02 Claude 러너 임대 연결·인수 보류·출처 고정 제출(운영0, 검토 대기):** 단일 통합 `434aba54`(db064fbd 위 1커밋: parse Long 범위 초과→CONFIG_INVALID, compose 임대 env 4줄, 직접 시험 4/4·lease H2 9/9) · 감시 사본 러너 lease 필수·동일 전달·최초 부여 POST 확인 뒤 start1회, 인수 실패·승인 전 문제·기동/핀 변경(우회 경로 포함)은 정지0 무임대 보류·차단(반례 수정 전 23실패→25/25, 기존34/13/7 통과) · review-pin `c6ae0074…`=정책 manifest 바이트 해시, 배포 뒤 값은 빈 인수 템플릿. 전체 회귀·jar·FE build 미실행. [제출](evidence/claude-runner-lease-20261202/README.md)
+
 **12-02 통합 총괄 검토:** 근거70/70 일치, HISTORY/제품 lease 방향 수용. 실제 runner lease 미전달·인수 불확실성 자동 청산·설정 ID 범위 보완 지정. 09:34 읽기1회/203 RUNNING 주문0·94 STOPPED 보유0/관측17표본 경보0. 배포·재기동0. [판정·후속](evidence/review-lease-integration-20261202/REVIEW.md)
 
 **12-02 Claude 감시 보호·통합 제출(운영0, 검토 대기):** HISTORY_SQL NULL 안전 종결 목록(격리V96 새 1묶음 12/12, 수정 전 잘못된 상태 6건 통과) · 제품 lease `edfbc512`(메모리·기동 UUID·단조 TTL90, ①-5/④-0 판정, 회원만 지문 `entry.supervisionLease`, H2 7/7·격리PG 실제 예약 경로12/12, 제품 결함 1건 `make_interval`→DB 시각 파라미터) · 감시 사본 임대 갱신(건강할 때만·자동 수용0·실패 정지0, 13/13·기존34/34·7/7) · 통합 `db064fbd`(5후보 블롭27/27 일치, 단독GRID 특성 시험화·지문 고정은 GRID 한 줄 차이로 증명, backend 20클래스·GRID48/48·FE tsc0·화면48/48). 원격 후보 가지 push. 전체 회귀·jar·FE build 미실행. [제출](evidence/claude-lease-integration-20261202/README.md)

@@ -1,0 +1,293 @@
+--- claude-lease-integration-20261202/h1-history-monitor/cont_monitor.py	2026-12-02 09:18:02.049169500 +0900
++++ claude-runner-lease-20261202/monitor/cont_monitor.py	2026-12-02 09:54:16.252223500 +0900
+@@ -20,6 +20,17 @@
+   start/stop 을 보내지 않고 시작) 두 가지. 인수 조건은 cont_runner.py 가 먼저 확인하고, 여기서는 실제 DB 상태만 다시 본다.
+ - 판단 공백(NO_RECENT_DECISION)은 정지하지 않고 alerts.jsonl 에 남긴다 — 입력 공백을 청산 사유로 쓰지 않는다.
+ 
++12-02 r2 (review-lease-integration-20261202) — 감시 임대 필수, 불확실은 '무임대 보류'
++- 설정 lease 는 필수다. 감시기가 건강할 때만 30초마다 갱신하고, 최초 부여 성공 표지(lease-granted.json)를 남긴다.
++- 보류(HOLD): 정지·청산 POST 0, 임대 갱신 중단(감시기 종료), BLOCKED 표지, hold.json·error.json·경보. 제품은 임대가 없으면
++  #94 신규 매수만 거절하고 매도·보호 청산은 허용한다. 다음 가동은 사람이 확인하고 차단을 풀 때까지 막힌다.
++    · 인수(takeover) 실패: arm 실패(미결·조용함 미확정·대조 불일치 등), 최초 임대 부여 전의 모든 정지 사유·예외,
++      TAKEOVER_ADMISSION_SECONDS 안에 부여 없음. (명시 중단 OPERATOR_CANCEL 만 기존대로 정지)
++    · 기동·핀 변경: PIN_CHANGED, keeper 의 boot/설정 불일치(halted), 그리고 다른 정지 사유·예외·보조 감시 발동 직전의
++      핀 재확인이 불일치일 때(재기동 중 API·DB 공백이 CAP_READ_STALE·OBSERVATION_STALE·예외로 먼저 보이는 우회 경로).
++- 유지: 정상 운용 중 확정된 외부 활동·한도·시계·감시 상실 등의 기존 정지, 명시 중단 정지, 임대 갱신 실패 자체의 정지 0.
++- 배포 뒤에야 아는 값(이미지 ID·기동 시각)은 소스 상수가 아니라 실행 설정(배포 인수 기록에서 옮김)으로 받는다.
++
+ 사용: python3 -I cont_monitor.py <config.json>             # 감시기
+       python3 -I cont_monitor.py --watchdog <config.json>  # 보조 감시(감시기 heartbeat 정지 → #94 정지 1회·차단)
+ """
+@@ -36,16 +47,15 @@
+ import pair_monitor as base  # noqa: E402   # r2 검토본, 바이트 불변
+ import lease_api  # noqa: E402     # 12-02 감시 임대 경로 전용(safe_api 는 바이트 불변)
+ import lease_keeper  # noqa: E402
++import re  # noqa: E402
+ 
+ D = base.D
+ SID, LIVE = base.SID, base.LIVE
+-# 12-01 17:04 운영 반영 기록(deleteguard-deploy-20261201/RESULT.md)의 고정값. 기동 시각은 실제 docker 값(나노초)을
+-# 러너 설정으로 받고, 기록의 마이크로초 접두와 맞는지 확인한다(없는 자리를 지어내지 않는다).
+-PRODUCT = '46e78907884d3664c40094f86e05764f942711c9'
+-BACKEND_IMAGE = 'sha256:1c25538fc21c418a1a9127676ee5dd07dd93449daa56e7146bfc47803d432277'
+-FRONTEND_IMAGE = 'sha256:caadedb6ece7ff54baacb2618df8c1c65e36fe88befed5296f51e5714669499e'
+-BACKEND_STARTED_PREFIX = '2026-12-01T08:04:03.280601'
+-FRONTEND_STARTED_PREFIX = '2026-12-01T08:04:22.937081'
++# 검토한 제품 출처(integration/supervised-dynamic-r2-db064fbd). 정책 manifest 에 함께 묶인다.
++# 이미지 ID·기동 시각은 배포 뒤에야 알 수 있어 소스에 두지 않는다 — 배포 인수 기록의 값을 실행 설정으로 받는다.
++PRODUCT = '434aba54e0812b4b64d541a8a2359539cc0cbccb'
++_IMAGE = re.compile(r'sha256:[0-9a-f]{64}')
++_STARTED = re.compile(r'[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]{9}Z')
+ KST = datetime.timezone(datetime.timedelta(hours=9))
+ PIN_CHECK_SECONDS = 300
+ SAMPLE_SECONDS = 60
+@@ -54,8 +64,10 @@
+ STEP_CLOCK_TOLERANCE = 2
+ NEW_VIOLATIONS = {'WATCHDOG_LOST', 'PIN_CHANGED', 'SETTLEMENT_UNRESOLVED', 'RECONCILE_MISMATCH', 'TAKEOVER_REFUSED'}
+ base.VIOLATIONS |= NEW_VIOLATIONS    # finish() 의 reason_not_violation 판정에 반영(새 사유는 COMPLETE 가 아니다)
+-base.PRODUCT, base.IMAGE = PRODUCT, BACKEND_IMAGE   # final.json 기록용 고정값(옛 44ab 값 대신)
++base.PRODUCT = PRODUCT               # final.json 기록용(옛 44ab 값 대신). 이미지는 load_config 에서 설정값으로 바꾼다
+ INF = float('inf')
++TAKEOVER_ADMISSION_SECONDS = 300     # 인수 armed 뒤 이 안에 최초 임대 부여가 없으면 보류
++KEEP_STOP_REASONS = {'OPERATOR_CANCEL'}   # 명시 중단 — 인수 승인 전·핀 불일치여도 기존대로 정지(보유 청산)
+ 
+ 
+ # ── 핀 ───────────────────────────────────────────────────────────────
+@@ -76,14 +88,18 @@
+ 
+ def expected_pins(cfg):
+     return {'git': PRODUCT,
+-            'backend': {'image': BACKEND_IMAGE, 'started_at': cfg['backend_started_at'], 'running': True, 'restarts': 0},
+-            'frontend': {'image': FRONTEND_IMAGE, 'started_at': cfg['frontend_started_at'], 'running': True, 'restarts': 0}}
++            'backend': {'image': cfg['backend_image'], 'started_at': cfg['backend_started_at'], 'running': True, 'restarts': 0},
++            'frontend': {'image': cfg['frontend_image'], 'started_at': cfg['frontend_started_at'], 'running': True, 'restarts': 0}}
+ 
+ 
+-def validate_started_at(cfg):
+-    if not (isinstance(cfg.get('backend_started_at'), str) and cfg['backend_started_at'].startswith(BACKEND_STARTED_PREFIX)
+-            and isinstance(cfg.get('frontend_started_at'), str) and cfg['frontend_started_at'].startswith(FRONTEND_STARTED_PREFIX)):
+-        raise RuntimeError('STARTED_AT_NOT_DEPLOY_RECORD')
++def validate_deploy(cfg):
++    """배포 인수 기록에서 옮긴 값의 형식만 본다(docker 의 나노초 RFC3339·이미지 ID). 실제 일치는 pins_ok 가 docker 로 확인한다."""
++    for k in ('backend_started_at', 'frontend_started_at'):
++        if not (isinstance(cfg.get(k), str) and _STARTED.fullmatch(cfg[k])):
++            raise RuntimeError('STARTED_AT_NOT_DEPLOY_RECORD')
++    for k in ('backend_image', 'frontend_image'):
++        if not (isinstance(cfg.get(k), str) and _IMAGE.fullmatch(cfg[k])):
++            raise RuntimeError('IMAGE_NOT_DEPLOY_RECORD')
+ 
+ 
+ def pins_ok(cfg):
+@@ -97,13 +113,14 @@
+ # ── 설정 ─────────────────────────────────────────────────────────────
+ 
+ CONFIG_KEYS = {'kind', 'sid', 'mode', 'interval_budget', 'live203_reserve', 'no_decision_grace_seconds', 'baseline_started_epoch',
+-               'backend_started_at', 'frontend_started_at', 'output', 'block_dir', 'allow_emergency_escalation'}
++               'backend_started_at', 'frontend_started_at', 'backend_image', 'frontend_image', 'output', 'block_dir',
++               'allow_emergency_escalation', 'lease'}
+ 
+ 
+ def load_config(path):
+     cfg = json.loads(pathlib.Path(path).read_text())
+-    # 'lease' 는 선택 키(12-02). 없으면 임대 갱신을 하지 않는다 — 제품 임대가 켜져 있으면 #94 신규 매수가 막힌 채로 남는다(안전 쪽).
+-    if set(cfg) not in (CONFIG_KEYS, CONFIG_KEYS | {'lease'}) or cfg['kind'] != 'DYNAMIC' or cfg['sid'] != SID or cfg['mode'] not in ('start', 'takeover'):
++    # 'lease' 는 필수(12-02 r2) — 이번 운용 패키지는 임대 없이 돌지 않는다.
++    if set(cfg) != CONFIG_KEYS or cfg['kind'] != 'DYNAMIC' or cfg['sid'] != SID or cfg['mode'] not in ('start', 'takeover'):
+         raise RuntimeError('CONFIG_REJECTED')
+     grace = cfg['no_decision_grace_seconds']
+     if type(grace) is not int or not 120 <= grace <= 7200:
+@@ -116,14 +133,70 @@
+         raise RuntimeError('BASELINE_REJECTED')
+     if cfg['mode'] == 'start' and be is None:
+         raise RuntimeError('BASELINE_REQUIRED_FOR_START')
+-    validate_started_at(cfg)
++    validate_deploy(cfg)
+     if not isinstance(cfg['output'], str) or not isinstance(cfg['block_dir'], str) or type(cfg['allow_emergency_escalation']) is not bool:
+         raise RuntimeError('CONFIG_REJECTED')
+-    if 'lease' in cfg:
+-        lease_keeper.validate(cfg['lease'])
++    lease_keeper.validate(cfg['lease'])
++    base.IMAGE = cfg['backend_image']       # final.json 기록용
+     return cfg, budget, reserve
+ 
+ 
++# ── 보류(무임대·차단·사람 확인) ─────────────────────────────────────────
++
++class Hold(RuntimeError):
++    """정지·청산 POST 없이 끝내는 사유. 기록은 hold() 가 이미 남겼다."""
++
++
++HOLD_STATUS = 'HOLD_NO_LEASE_OPERATOR_REVIEW'
++
++
++def hold(cfg, out, reason, status=HOLD_STATUS):
++    """정지 POST 0. 순서: hold.json(보조 감시가 먼저 본다) → 차단 표지 → 경보 → error.json. 각 단계 실패는 다음 단계를 막지 않는다."""
++    rec = {'status': status, 'reason': reason, 'sid': SID, 'stop_sent_by_this_monitor': (out / 'sent-stop').exists(),
++           'lease_renewal': 'STOPPED', 'note': 'no stop/liquidation POST; product rejects #94 new buys without a lease, '
++                                               'sells/protective exits allowed; operator review required', 'at': base.utc()}
++    try:
++        base.mark_once(out / 'hold.json', json.dumps(rec, sort_keys=True))
++    except Exception:
++        pass
++    base.block_entries(cfg['block_dir'], 'HOLD_NO_LEASE:' + reason)
++    try:
++        append_line(out / 'alerts.jsonl', {'at': base.WALL(), 'alert': 'HOLD_NO_LEASE', 'reason': reason, 'action': 'OPERATOR_REVIEW'})
++    except Exception:
++        pass
++    try:
++        base.record(out / 'error.json', rec)
++    except Exception:
++        pass
++    return rec
++
++
++def admitted(keeper):
++    """인수·시작 승인 = 이 감시기의 최초 임대 부여 성공. keeper 가 없으면(기존 대역 시험의 직접 loop 호출) 승인으로 본다."""
++    return keeper is None or keeper.granted_once
++
++
++def hold_reason_before_stop(cfg, ctx, keeper, reason):
++    """자동 정지(=보유 청산) 직전 확인. 보류해야 하면 사유, 아니면 None. 명시 중단은 기존대로 정지한다."""
++    if reason in KEEP_STOP_REASONS:
++        return None
++    if ctx is not None and ctx.get('mode') == 'takeover' and not admitted(keeper):
++        return 'TAKEOVER_NOT_ADMITTED:' + reason
++    if keeper is not None and keeper.halted:
++        return 'LEASE_HALTED_' + keeper.halted + ':' + reason
++    if not pins_ok(cfg):
++        return 'PIN_CHANGED_BEFORE_STOP:' + reason
++    return None
++
++
++def conclude(out, cfg, ctx, reason, keeper):
++    h = 'PIN_CHANGED' if reason == 'PIN_CHANGED' else hold_reason_before_stop(cfg, ctx, keeper, reason)
++    if h:
++        hold(cfg, out, h)
++        raise Hold(h)
++    return finish(out, cfg, ctx, reason)
++
++
+ # ── 준비(armed) ───────────────────────────────────────────────────────
+ 
+ TAKEOVER_SETTLE_SECONDS = 600
+@@ -385,6 +458,7 @@
+ 
+ def loop(cfg, ctx, out, cap_view, max_loops=None, keeper=None):
+     last_m, last_w = base.MONO(), base.WALL()
++    armed_m = last_m
+     last_db = last_cap = last_m
+     last_pin = last_sample = -INF
+     unsettled_since = None
+@@ -467,7 +541,9 @@
+             reason = base.decide(snap, cap_view, ctx, now)
+         if reason:
+             base.record(out / 'segments' / day / 'summary-open.json', dict(seg, day=day, ended_by=reason))
+-            return finish(out, cfg, ctx, reason)
++            return conclude(out, cfg, ctx, reason, keeper)
++        if (out / 'hold.json').exists():
++            raise Hold('HOLD_MARKER_PRESENT')       # 보조 감시가 보류를 기록했다 — 갱신하지 않고 끝낸다
+         if keeper is not None:
+             # 정지 사유가 없는 반복에서만. 갱신 실패는 기록만 하고 정지·청산하지 않는다.
+             keeper.tick(base.MONO(), now, {'watchdog_fresh': watchdog_fresh(out, base.WALL()),
+@@ -475,9 +551,16 @@
+                                            'cap_fresh': base.MONO() - last_cap <= base.STALE_SECONDS,
+                                            'pins_recent_ok': last_pin_ok and base.MONO() - last_pin <= PIN_CHECK_SECONDS + base.POLL_SECONDS,
+                                            'armed': ctx is not None}, day)
++            if keeper.halted:
++                h = 'LEASE_HALTED_' + keeper.halted
++                hold(cfg, out, h)
++                raise Hold(h)
++            if ctx['mode'] == 'takeover' and not keeper.granted_once and base.MONO() - armed_m > TAKEOVER_ADMISSION_SECONDS:
++                hold(cfg, out, 'TAKEOVER_LEASE_NOT_GRANTED')
++                raise Hold('TAKEOVER_LEASE_NOT_GRANTED')
+         base.SLEEP(base.POLL_SECONDS)
+         if base.MONO() - last_db > base.STALE_SECONDS + base.POLL_SECONDS:
+-            return finish(out, cfg, ctx, 'OBSERVATION_STALE')
++            return conclude(out, cfg, ctx, 'OBSERVATION_STALE', keeper)
+     return 'LOOP_LIMIT'
+ 
+ 
+@@ -487,39 +570,41 @@
+         raise RuntimeError('RUNTIME_PIN_MISMATCH')   # 준비 전 — 제어 없음
+     out = pathlib.Path(cfg['output'])
+     out.mkdir(mode=0o700)
+-    ctx = None
+     try:
+         ctx, view = arm(cfg, budget, reserve, out)
+-        return loop(cfg, ctx, out, view, max_loops, make_keeper(cfg, out))
+     except Exception as exc:
+-        if ctx is None and cfg['mode'] == 'takeover':
+-            # 인수 실패 — 실행 중인 #94 를 감시 없이 남기지 않는다. 핀 불일치는 위에서 먼저 끝나 여기 오지 않는다.
+-            takeover_refused(cfg, out, exc)
++        if cfg['mode'] == 'takeover':
++            takeover_refused(cfg, out, exc)          # 인수 실패 — 무임대 보류, 정지 0
++        else:
++            base.fallback(cfg, None, out, 'OBSERVER_FAILURE:' + type(exc).__name__, exc)   # 시작 전(STOPPED) — 정지 0
++        raise
++    return run_armed(cfg, ctx, out, view, make_keeper(cfg, out), max_loops)
++
++
++def run_armed(cfg, ctx, out, view, keeper, max_loops=None):
++    """armed 뒤. 보류는 이미 기록됐다. 그 밖의 예외는 자동 정지(fallback) 전에 인수 승인·임대 중단·핀을 다시 본다."""
++    try:
++        return loop(cfg, ctx, out, view, max_loops, keeper)
++    except Hold:
++        raise
++    except Exception as exc:
++        h = hold_reason_before_stop(cfg, ctx, keeper, 'OBSERVER_FAILURE_' + type(exc).__name__)
++        if h:
++            hold(cfg, out, h)
+         else:
+             base.fallback(cfg, ctx, out, 'OBSERVER_FAILURE:' + type(exc).__name__, exc)
+         raise
+ 
+ 
+ def make_keeper(cfg, out):
+-    if 'lease' not in cfg:
+-        return None
+     return lease_keeper.Keeper(cfg['lease'], out,
+                                lambda method, path, body=None: lease_api.request(method, path, base.token(), body, parse_float=D),
+                                base.record, append_line)
+ 
+ 
+ def takeover_refused(cfg, out, exc):
+-    since = base.utc()
+-    try:
+-        try:
+-            status = base.read(since)['target']['status']
+-        except Exception:
+-            status = 'RUNNING'
+-        base.stop_once(since, out, status, cfg['allow_emergency_escalation'], ' takeover refused')
+-    finally:
+-        base.block_entries(cfg['block_dir'], 'TAKEOVER_REFUSED:' + base.safe_reason(exc))
+-        base.record(out / 'error.json', {'status': 'TAKEOVER_REFUSED_STOP_SENT', 'reason': base.safe_reason(exc),
+-                                         'note': 'stop liquidates #94 holdings (product behavior)'})
++    """인수 실패 — 정지·청산 POST 0, 임대 부여 0(keeper 를 만들기 전). 차단·경보·미완료 기록만 남긴다."""
++    hold(cfg, out, 'TAKEOVER_REFUSED:' + base.safe_reason(exc), status='TAKEOVER_REFUSED_HOLD_NO_LEASE')
+ 
+ 
+ # ── 보조 감시(연속) ────────────────────────────────────────────────────
+@@ -532,12 +617,22 @@
+     loops = 0
+     while max_loops is None or loops < max_loops:
+         loops += 1
+-        if (out / 'final.json').exists() or (out / 'error.json').exists():
++        if (out / 'final.json').exists() or (out / 'error.json').exists() or (out / 'hold.json').exists():
+             return 'OBSERVER_DONE'
+         base.record(out / 'watchdog-heartbeat.json', {'at': base.WALL(), 'pid': os.getpid()})
+         armed, hb = out / 'armed.json', out / 'heartbeat.json'
+         last = hb if hb.exists() else armed
+         if armed.exists() and base.WALL() - last.stat().st_mtime > base.WATCHDOG_STALE_SECONDS:
++            # 우회 청산 차단 — 인수 승인 전(임대 부여 표지 없음)이거나 기동·핀이 바뀌었으면 정지하지 않고 보류한다.
++            h = None
++            if json.loads(armed.read_text()).get('mode') == 'takeover' and not (out / lease_keeper.GRANTED_FILE).exists():
++                h = 'WATCHDOG_TAKEOVER_NOT_ADMITTED'
++            elif not pins_ok(cfg):
++                h = 'WATCHDOG_PIN_CHANGED'
++            if h:
++                hold(cfg, out, h)
++                base.record(out / 'watchdog-held.json', {'at': base.WALL(), 'reason': h})
++                return 'HELD'
+             since = json.loads(armed.read_text())['ctx']['since_iso']
+             try:
+                 status = base.read(since)['target']['status']

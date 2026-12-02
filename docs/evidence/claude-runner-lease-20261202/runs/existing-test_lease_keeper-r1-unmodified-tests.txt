@@ -1,0 +1,112 @@
+test_allowlist_only_two_paths_and_strict_body (__main__.Adapter.test_allowlist_only_two_paths_and_strict_body) ... ok
+test_config_validation (__main__.Adapter.test_config_validation) ... ok
+test_http_409_maps_to_product_code_and_success_parses (__main__.Adapter.test_http_409_maps_to_product_code_and_success_parses) ... ok
+test_boot_not_accepted_never_adopted (__main__.KeeperUnit.test_boot_not_accepted_never_adopted) ... ERROR
+test_failure_once_recorded_keeps_last_success_expiry_no_control (__main__.KeeperUnit.test_failure_once_recorded_keeps_last_success_expiry_no_control) ... ok
+test_first_grant_then_every_30s_and_expiry_from_send_time (__main__.KeeperUnit.test_first_grant_then_every_30s_and_expiry_from_send_time) ... ok
+test_unhealthy_monitor_calls_no_api (__main__.KeeperUnit.test_unhealthy_monitor_calls_no_api) ... ok
+test_view_failure_and_inactive_product_and_unexpected_response (__main__.KeeperUnit.test_view_failure_and_inactive_product_and_unexpected_response) ... ERROR
+test_config_with_lease_loads_and_without_lease_unchanged (__main__.LoopIntegration.test_config_with_lease_loads_and_without_lease_unchanged) ... ERROR
+test_product_restart_boot_not_accepted_no_post_no_stop (__main__.LoopIntegration.test_product_restart_boot_not_accepted_no_post_no_stop) ... ERROR
+test_renew_failures_recorded_never_stop (__main__.LoopIntegration.test_renew_failures_recorded_never_stop) ... ERROR
+test_renews_every_30s_while_healthy_no_control_posts (__main__.LoopIntegration.test_renews_every_30s_while_healthy_no_control_posts) ... ERROR
+test_watchdog_not_ready_no_renew_then_watchdog_lost_existing_stop (__main__.LoopIntegration.test_watchdog_not_ready_no_renew_then_watchdog_lost_existing_stop) ... ERROR
+
+======================================================================
+ERROR: test_boot_not_accepted_never_adopted (__main__.KeeperUnit.test_boot_not_accepted_never_adopted)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-runner-lease-20261202\monitor\test_lease_keeper.py", line 181, in test_boot_not_accepted_never_adopted
+    self.assertEqual(r2['code'], 'KERNEL_BOOT_NOT_ACCEPTED')
+                     ~~^^^^^^^^
+TypeError: 'NoneType' object is not subscriptable
+
+======================================================================
+ERROR: test_view_failure_and_inactive_product_and_unexpected_response (__main__.KeeperUnit.test_view_failure_and_inactive_product_and_unexpected_response)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-runner-lease-20261202\monitor\test_lease_keeper.py", line 200, in test_view_failure_and_inactive_product_and_unexpected_response
+    self.assertEqual(self.k.tick(1060.0, 3.0, self.healthy, 'd')['code'], 'RENEW_RESPONSE_UNEXPECTED')
+                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^
+TypeError: 'NoneType' object is not subscriptable
+
+======================================================================
+ERROR: test_config_with_lease_loads_and_without_lease_unchanged (__main__.LoopIntegration.test_config_with_lease_loads_and_without_lease_unchanged)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-runner-lease-20261202\monitor\test_lease_keeper.py", line 208, in setUp
+    super().setUp()
+    ~~~~~~~~~~~~~^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-runner-lease-20261202\monitor\test_cont.py", line 218, in setUp
+    self.pins = cm.expected_pins(self.cfg_obj)
+                ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-runner-lease-20261202\monitor\cont_monitor.py", line 91, in expected_pins
+    'backend': {'image': cfg['backend_image'], 'started_at': cfg['backend_started_at'], 'running': True, 'restarts': 0},
+                         ~~~^^^^^^^^^^^^^^^^^
+KeyError: 'backend_image'
+
+======================================================================
+ERROR: test_product_restart_boot_not_accepted_no_post_no_stop (__main__.LoopIntegration.test_product_restart_boot_not_accepted_no_post_no_stop)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-runner-lease-20261202\monitor\test_lease_keeper.py", line 208, in setUp
+    super().setUp()
+    ~~~~~~~~~~~~~^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-runner-lease-20261202\monitor\test_cont.py", line 218, in setUp
+    self.pins = cm.expected_pins(self.cfg_obj)
+                ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-runner-lease-20261202\monitor\cont_monitor.py", line 91, in expected_pins
+    'backend': {'image': cfg['backend_image'], 'started_at': cfg['backend_started_at'], 'running': True, 'restarts': 0},
+                         ~~~^^^^^^^^^^^^^^^^^
+KeyError: 'backend_image'
+
+======================================================================
+ERROR: test_renew_failures_recorded_never_stop (__main__.LoopIntegration.test_renew_failures_recorded_never_stop)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-runner-lease-20261202\monitor\test_lease_keeper.py", line 208, in setUp
+    super().setUp()
+    ~~~~~~~~~~~~~^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-runner-lease-20261202\monitor\test_cont.py", line 218, in setUp
+    self.pins = cm.expected_pins(self.cfg_obj)
+                ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-runner-lease-20261202\monitor\cont_monitor.py", line 91, in expected_pins
+    'backend': {'image': cfg['backend_image'], 'started_at': cfg['backend_started_at'], 'running': True, 'restarts': 0},
+                         ~~~^^^^^^^^^^^^^^^^^
+KeyError: 'backend_image'
+
+======================================================================
+ERROR: test_renews_every_30s_while_healthy_no_control_posts (__main__.LoopIntegration.test_renews_every_30s_while_healthy_no_control_posts)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-runner-lease-20261202\monitor\test_lease_keeper.py", line 208, in setUp
+    super().setUp()
+    ~~~~~~~~~~~~~^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-runner-lease-20261202\monitor\test_cont.py", line 218, in setUp
+    self.pins = cm.expected_pins(self.cfg_obj)
+                ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-runner-lease-20261202\monitor\cont_monitor.py", line 91, in expected_pins
+    'backend': {'image': cfg['backend_image'], 'started_at': cfg['backend_started_at'], 'running': True, 'restarts': 0},
+                         ~~~^^^^^^^^^^^^^^^^^
+KeyError: 'backend_image'
+
+======================================================================
+ERROR: test_watchdog_not_ready_no_renew_then_watchdog_lost_existing_stop (__main__.LoopIntegration.test_watchdog_not_ready_no_renew_then_watchdog_lost_existing_stop)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-runner-lease-20261202\monitor\test_lease_keeper.py", line 208, in setUp
+    super().setUp()
+    ~~~~~~~~~~~~~^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-runner-lease-20261202\monitor\test_cont.py", line 218, in setUp
+    self.pins = cm.expected_pins(self.cfg_obj)
+                ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-runner-lease-20261202\monitor\cont_monitor.py", line 91, in expected_pins
+    'backend': {'image': cfg['backend_image'], 'started_at': cfg['backend_started_at'], 'running': True, 'restarts': 0},
+                         ~~~^^^^^^^^^^^^^^^^^
+KeyError: 'backend_image'
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.010s
+
+FAILED (errors=7)
+rc=1

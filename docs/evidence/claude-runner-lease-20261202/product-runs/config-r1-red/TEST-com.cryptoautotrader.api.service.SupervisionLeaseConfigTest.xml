@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="감시 임대 설정 해석 — 비활성·부분 설정·형식 오류·정상, 기동 ID 는 인스턴스마다 다름" tests="3" skipped="0" failures="1" errors="0" timestamp="2026-12-02T00:40:38" hostname="DESKTOP-SF1KUQ5" time="0.102">
+  <properties/>
+  <testcase name="회원 ID Long 범위 — 19자리 범위 초과는 예외 없이 CONFIG_INVALID, Long 최대·94 정상, 부분 설정은 부분 설정으로 무효" classname="com.cryptoautotrader.api.service.SupervisionLeaseConfigTest" time="0.056">
+    <failure message="java.lang.NumberFormatException: For input string: &quot;9999999999999999999&quot;" type="java.lang.NumberFormatException">java.lang.NumberFormatException: For input string: &quot;9999999999999999999&quot;
+	at java.base/java.lang.NumberFormatException.forInputString(NumberFormatException.java:67)
+	at java.base/java.lang.Long.parseLong(Long.java:711)
+	at java.base/java.lang.Long.parseLong(Long.java:836)
+	at com.cryptoautotrader.api.service.SupervisionLease.parse(SupervisionLease.java:207)
+	at com.cryptoautotrader.api.service.SupervisionLeaseConfigTest.memberIdLongRange(SupervisionLeaseConfigTest.java:51)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:568)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+</failure>
+  </testcase>
+  <testcase name="전부 비면 비활성, 부분·형식 오류는 무효(문제 문구에 핀 값 없음), 정상 해석" classname="com.cryptoautotrader.api.service.SupervisionLeaseConfigTest" time="0.043"/>
+  <testcase name="기동 ID — 인스턴스(기동)마다 새 UUID, 설정 재해석으로 바뀌지 않음" classname="com.cryptoautotrader.api.service.SupervisionLeaseConfigTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

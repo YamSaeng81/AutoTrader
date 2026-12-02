@@ -1,0 +1,10 @@
+[
+  {
+    "test": "test_start_pregrant.py",
+    "rc": 0
+  },
+  {
+    "test": "test_admission.py",
+    "rc": 0
+  }
+]

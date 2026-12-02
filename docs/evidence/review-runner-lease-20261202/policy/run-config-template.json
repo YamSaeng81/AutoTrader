@@ -1,0 +1,19 @@
+{
+ "batch_name": "pair94-cont-2026MMDD-rN FILL",
+ "mode": "start",
+ "predecessor": "FILL",
+ "interval_budget": "FILL",
+ "live203_reserve": "FILL",
+ "no_decision_grace_seconds": "FILL",
+ "backend_started_at": "FILL from acceptance backend_started_at_ns",
+ "frontend_started_at": "FILL from acceptance frontend_started_at_ns",
+ "backend_image": "FILL from acceptance backend_image",
+ "frontend_image": "FILL from acceptance frontend_image",
+ "allow_emergency_escalation": "FILL",
+ "lease": {
+  "holder": "pair94-cont",
+  "review_pin": "0cd03c4ac156384bff020c8b84d81ee7726d0585b3a9a551b5ea298e6bf62368",
+  "accepted_product_boot_id": "FILL from acceptance lease_get productBootId",
+  "accepted_kernel_boot_id": "FILL from acceptance kernel_boot_id"
+ }
+}

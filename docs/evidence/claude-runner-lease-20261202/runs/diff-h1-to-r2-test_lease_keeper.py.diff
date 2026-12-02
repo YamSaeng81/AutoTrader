@@ -1,0 +1,91 @@
+--- claude-lease-integration-20261202/h1-history-monitor/test_lease_keeper.py	2026-12-02 09:19:04.989186900 +0900
++++ claude-runner-lease-20261202/monitor/test_lease_keeper.py	2026-12-02 09:54:16.253218400 +0900
+@@ -173,18 +173,23 @@
+         self.assertEqual(r['code'], 'PRODUCT_BOOT_NOT_ACCEPTED')
+         self.assertEqual(self.fake.posts(), [])
+         self.assertEqual(self.k.cfg['accepted_product_boot_id'], BOOT)    # 자동 수용 0
+-        self.k.tick(1030.0, 2.0, self.healthy, 'd')
+-        self.assertEqual(self.fake.posts(), [])
+-        self.fake.boot = BOOT
++        self.assertEqual(self.k.halted, 'PRODUCT_BOOT_NOT_ACCEPTED')        # 12-02 r2: 갱신 영구 중단
++        n = len(self.fake.calls)
++        self.fake.boot = BOOT                                              # 원래 값으로 돌아와도 이 감시기는 다시 부르지 않는다
++        self.assertIsNone(self.k.tick(1030.0, 2.0, self.healthy, 'd'))
++        self.assertEqual(len(self.fake.calls), n)
++        self.setUp()
+         self.kboot = 'bbbbbbbb-bbbb-4ccc-8ddd-eeeeeeeeeeee'                 # OS 재부팅
+         r2 = self.k.tick(1060.0, 3.0, self.healthy, 'd')
+-        self.assertEqual(r2['code'], 'KERNEL_BOOT_NOT_ACCEPTED')
+-        self.assertEqual(self.fake.calls[-1][0], 'GET')                    # 커널 불일치면 GET 도 하지 않는다
++        self.assertEqual((r2['code'], self.k.halted), ('KERNEL_BOOT_NOT_ACCEPTED', 'KERNEL_BOOT_NOT_ACCEPTED'))
++        self.assertEqual(self.fake.calls, [])                              # 커널 불일치면 GET 도 하지 않는다
++        self.setUp()
+ 
+         def boom():
+             raise OSError('no proc')
+         self.k.kernel_boot = boom
+-        self.assertEqual(self.k.tick(1090.0, 4.0, self.healthy, 'd')['code'], 'KERNEL_BOOT_READ_FAILED')
++        r3 = self.k.tick(1090.0, 4.0, self.healthy, 'd')
++        self.assertEqual((r3['code'], self.k.halted), ('KERNEL_BOOT_READ_FAILED', None))   # 읽기 실패는 일시 실패(정지·중단 0)
+         self.assertEqual(self.fake.posts(), [])
+ 
+     def test_view_failure_and_inactive_product_and_unexpected_response(self):
+@@ -192,6 +197,8 @@
+         self.assertEqual(self.k.tick(1000.0, 1.0, self.healthy, 'd')['code'], 'LEASE_VIEW_READ_FAILED')
+         self.fake.view_fail, self.fake.enabled = False, False
+         self.assertEqual(self.k.tick(1030.0, 2.0, self.healthy, 'd')['code'], 'PRODUCT_LEASE_NOT_ACTIVE')
++        self.assertEqual(self.k.halted, 'PRODUCT_LEASE_NOT_ACTIVE')       # 12-02 r2: 설정 불일치 — 중단
++        self.k.halted = None                                               # (아래 응답 형식 검사를 이어서 보려고 해제)
+         self.fake.enabled = True
+         orig = self.fake.api
+         self.fake.api = None
+@@ -209,6 +216,7 @@
+         self.cfg_obj['lease'] = dict(LCFG)
+         self.cfg_path.write_text(json.dumps(self.cfg_obj))
+         self.fake = FakeLease()
++        self.keepers = []
+ 
+     def keeper(self):
+         return lk.Keeper(self.cfg_obj['lease'], self.out, self.fake.api, base.record, cm.append_line, kernel_boot=lambda: KBOOT)
+@@ -220,7 +228,8 @@
+         ctx, view = ctxview
+         return cm.loop(cfg, ctx, self.out, view, max_loops=loops, keeper=keeper)
+ 
+-    def test_config_with_lease_loads_and_without_lease_unchanged(self):
++    def test_config_with_lease_loads_and_without_lease_rejected(self):
++        # 12-02 r2: 이번 운용 패키지는 lease 필수 — 없으면 감시기 설정을 거절한다(수정 전: 선택 키, 없으면 갱신 없이 운용).
+         cfg, _, _ = cm.load_config(self.cfg_path)
+         self.assertEqual(cfg['lease']['holder'], 'pair94-cont')
+         self.assertIsNotNone(cm.make_keeper(cfg, self.out))
+@@ -230,8 +239,8 @@
+             cm.load_config(self.cfg_path)
+         plain = {k: v for k, v in self.cfg_obj.items() if k != 'lease'}
+         self.cfg_path.write_text(json.dumps(plain))
+-        cfg2, _, _ = cm.load_config(self.cfg_path)
+-        self.assertIsNone(cm.make_keeper(cfg2, self.out))
++        with self.assertRaises(RuntimeError):
++            cm.load_config(self.cfg_path)
+ 
+     def test_renews_every_30s_while_healthy_no_control_posts(self):
+         k = self.keeper()
+@@ -262,13 +271,17 @@
+         st = json.loads((self.out / 'lease-state.json').read_text())
+         self.assertEqual(st['last_code'], 'MONITOR_UNHEALTHY:watchdog_fresh')
+ 
+-    def test_product_restart_boot_not_accepted_no_post_no_stop(self):
++    def test_product_restart_boot_not_accepted_no_post_no_stop_hold(self):
++        # 12-02 r2: 수용하지 않은 boot 는 갱신 영구 중단 + 무임대 보류(차단·사람 확인). 정지 POST 0 은 그대로.
+         k = self.keeper()
+         self.fake.boot = '99999999-2222-4333-8444-555555555555'
+-        self.assertEqual(self.run_with_keeper(20, k), 'LOOP_LIMIT')
++        with self.assertRaises(cm.Hold):
++            self.run_with_keeper(20, k)
+         self.assertEqual(self.fake.posts(), [])
+         self.assertEqual(self.posts(), [base.START])
+-        self.assertEqual(json.loads((self.out / 'lease-state.json').read_text())['last_code'], 'PRODUCT_BOOT_NOT_ACCEPTED')
++        st = json.loads((self.out / 'lease-state.json').read_text())
++        self.assertEqual((st['last_code'], st['halted']), ('PRODUCT_BOOT_NOT_ACCEPTED', 'PRODUCT_BOOT_NOT_ACCEPTED'))
++        self.assertTrue(self.blocked())
+ 
+ 
+ if __name__ == '__main__':

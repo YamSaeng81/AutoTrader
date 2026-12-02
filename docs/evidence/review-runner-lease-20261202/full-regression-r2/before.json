@@ -1,0 +1,16 @@
+{
+  "head": "48f441098fbb09ac4a0998113b5ff6cb4a9ce3cf",
+  "at": "2026-12-02T01:44:26.491881+00:00",
+  "command": [
+    "C:\\Program Files\\Git\\bin\\bash.exe",
+    "./gradlew",
+    "--offline",
+    "-I",
+    "D:\\Claude Code\\projects\\crypto-auto-trader\\docs\\evidence\\review-trialcap-20261129\\binding.init.gradle",
+    "cleanTest",
+    "test",
+    "--continue"
+  ],
+  "extra_test_source": "D:\\Claude Code\\projects\\crypto-auto-trader\\docs\\evidence\\review-trialcap-20261129\\java",
+  "removed_pg_env": true
+}

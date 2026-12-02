@@ -1,0 +1,33 @@
+{
+  "rc": 0,
+  "suites": [
+    {
+      "name": "com.cryptoautotrader.core.backtest.BacktestExitRuleParityTest",
+      "tests": "7",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.cryptoautotrader.core.StrategyBehaviourFingerprintTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.cryptoautotrader.api.service.WalkForwardGateEnabledSessionCreationTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.cryptoautotrader.api.service.WalkForwardGateTimeframeTest",
+      "tests": "9",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    }
+  ]
+}

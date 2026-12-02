@@ -1,5 +1,7 @@
 # 현재 인계
 
+**12-02 Codex 인수:** Claude 중단 중 미커밋53항목 검토·원문 보존,48f44109(백테스트v5) 전체2025=1890성공/skip135/실패0·LFjar/FEbuild 통과. 최종감시 monitor-r2/정책핀0cd03c4a. 배포 원문 커밋 뒤 반영·인증GET·무임대·관측 인수 예정,94 시작/주문 실행0. 기존 읽기 관측dec-day-20261202-r1 PID3776214 실제 실행/내일08시까지. [상세](evidence/review-runner-lease-20261202/REVIEW.md) · [Claude 중복 방지](evidence/review-runner-lease-20261202/CLAUDE.md)
+
 **12-02 09:34 통합 검토:** 제출70/70 작업·블롭 일치. 제품 방향 개발 수용/미배포. 실제 runner의 lease 키 거절·자식 미전달, 인수 실패/기동 변경 시 자동 청산 경로, ID 범위 초과 파서 보완 후 최종 검증. compose4줄/grace900/정책 manifest 해시 채택. 203 RUNNING 주문0/94 STOPPED 보유0·기존 핀/한도 불변. [판정](evidence/review-lease-integration-20261202/REVIEW.md) · [Claude 후속](evidence/review-lease-integration-20261202/CLAUDE.md)
 
 **12-02 Claude 감시 보호·통합 제출(운영0, 검토 대기):** 통합 후보 `db064fbd`(origin `integration/supervised-dynamic-46e78907`)·lease `edfbc512`(origin `candidate/supervision-lease-46e78907`). 다음은 Codex 검토 → 전체 회귀·jar·FE build 1묶음. lease 활성화에는 compose 4줄·review-pin·grace 결정과 감시 사본 핀/manifest 재고정·수용 boot ID 기록이 필요. [제출·결정점](evidence/claude-lease-integration-20261202/README.md)

@@ -1,0 +1,7 @@
+{
+ "manifest": "policy/policy-manifest.json",
+ "bytes": 1267,
+ "review_pin": "c6ae0074d56887fc641539ee872a54960af068336756196f950edbdc295b7ef8",
+ "product_commit": "434aba54e0812b4b64d541a8a2359539cc0cbccb",
+ "sources": 9
+}

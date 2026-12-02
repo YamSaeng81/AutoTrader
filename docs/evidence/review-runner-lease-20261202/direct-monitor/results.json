@@ -1,0 +1,18 @@
+[
+  {
+    "test": "test_admission.py",
+    "rc": 0
+  },
+  {
+    "test": "test_lease_keeper.py",
+    "rc": 0
+  },
+  {
+    "test": "test_cont.py",
+    "rc": 0
+  },
+  {
+    "test": "test_r1_quiescent.py",
+    "rc": 0
+  }
+]

@@ -1,0 +1,21 @@
+변경 BOOT-INF/classes/com/cryptoautotrader/api/controller/GlobalExceptionHandler.class
+변경 BOOT-INF/classes/com/cryptoautotrader/api/controller/StrategyController.class
+추가 BOOT-INF/classes/com/cryptoautotrader/api/controller/SupervisionLeaseController.class
+변경 BOOT-INF/classes/com/cryptoautotrader/api/service/BacktestService.class
+변경 BOOT-INF/classes/com/cryptoautotrader/api/service/CapitalReservationService.class
+변경 BOOT-INF/classes/com/cryptoautotrader/api/service/LiveTradingService.class
+변경 BOOT-INF/classes/com/cryptoautotrader/api/service/RulesetRegistry.class
+변경 BOOT-INF/classes/com/cryptoautotrader/api/service/StrategyLiveStatusRegistry.class
+추가 BOOT-INF/classes/com/cryptoautotrader/api/service/SupervisionLease$Config.class
+추가 BOOT-INF/classes/com/cryptoautotrader/api/service/SupervisionLease$Lease.class
+추가 BOOT-INF/classes/com/cryptoautotrader/api/service/SupervisionLease$RenewRequest.class
+추가 BOOT-INF/classes/com/cryptoautotrader/api/service/SupervisionLease$RenewResult.class
+추가 BOOT-INF/classes/com/cryptoautotrader/api/service/SupervisionLease.class
+변경 BOOT-INF/classes/com/cryptoautotrader/api/service/WalkForwardValidationGate.class
+변경 BOOT-INF/lib/core-engine.jar!com/cryptoautotrader/core/risk/ExitRuleFormula.class
+변경 BOOT-INF/lib/core-engine.jar!com/cryptoautotrader/core/selector/CompositePresets.class
+변경 BOOT-INF/lib/core-engine.jar!com/cryptoautotrader/core/selector/CompositeRegimeRouter.class
+변경 BOOT-INF/lib/core-engine.jar!com/cryptoautotrader/core/selector/CompositeStrategy$1.class
+변경 BOOT-INF/lib/core-engine.jar!com/cryptoautotrader/core/selector/CompositeStrategy.class
+변경 BOOT-INF/lib/strategy-lib.jar!com/cryptoautotrader/strategy/grid/GridStrategy.class
+(끝) 921 927

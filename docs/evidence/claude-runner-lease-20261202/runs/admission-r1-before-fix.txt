@@ -1,0 +1,431 @@
+test_backend_down_cap_stale_while_pins_changed_held_not_liquidated (__main__.KeptPolicies.test_backend_down_cap_stale_while_pins_changed_held_not_liquidated) ... FAIL
+test_backend_restart_pin_and_boot_changed_held_not_liquidated (__main__.KeptPolicies.test_backend_restart_pin_and_boot_changed_held_not_liquidated) ... FAIL
+test_confirmed_foreign_activity_still_stops (__main__.KeptPolicies.test_confirmed_foreign_activity_still_stops) ... ok
+test_kernel_boot_changed_held (__main__.KeptPolicies.test_kernel_boot_changed_held) ... FAIL
+test_lease_renew_failure_alone_never_stops (__main__.KeptPolicies.test_lease_renew_failure_alone_never_stops) ... ok
+test_observer_read_failure_with_pin_change_not_fallback_stopped (__main__.KeptPolicies.test_observer_read_failure_with_pin_change_not_fallback_stopped) ... FAIL
+test_operator_cancel_still_stops_once (__main__.KeptPolicies.test_operator_cancel_still_stops_once) ... ok
+test_product_boot_changed_seen_by_keeper_held (__main__.KeptPolicies.test_product_boot_changed_seen_by_keeper_held) ... FAIL
+test_watchdog_after_hold_or_with_pin_change_never_stops (__main__.KeptPolicies.test_watchdog_after_hold_or_with_pin_change_never_stops) ... FAIL
+test_watchdog_lost_after_admission_still_stops (__main__.KeptPolicies.test_watchdog_lost_after_admission_still_stops) ... ok
+test_manifest_product_and_sources_checked (__main__.PolicyManifest.test_manifest_product_and_sources_checked) ... FAIL
+test_review_pin_must_be_manifest_hash (__main__.PolicyManifest.test_review_pin_must_be_manifest_hash) ... FAIL
+test_runner_accepts_valid_lease_and_rejects_missing_or_bad_before_any_post (__main__.RunnerConfig.test_runner_accepts_valid_lease_and_rejects_missing_or_bad_before_any_post) ... ERROR
+test_backend_down_cap_stale_while_pins_changed_held_not_liquidated (__main__.RunningBootChange.test_backend_down_cap_stale_while_pins_changed_held_not_liquidated) ... FAIL
+test_backend_restart_pin_and_boot_changed_held_not_liquidated (__main__.RunningBootChange.test_backend_restart_pin_and_boot_changed_held_not_liquidated) ... FAIL
+test_kernel_boot_changed_held (__main__.RunningBootChange.test_kernel_boot_changed_held) ... FAIL
+test_observer_read_failure_with_pin_change_not_fallback_stopped (__main__.RunningBootChange.test_observer_read_failure_with_pin_change_not_fallback_stopped) ... FAIL
+test_product_boot_changed_seen_by_keeper_held (__main__.RunningBootChange.test_product_boot_changed_seen_by_keeper_held) ... FAIL
+test_watchdog_after_hold_or_with_pin_change_never_stops (__main__.RunningBootChange.test_watchdog_after_hold_or_with_pin_change_never_stops) ... FAIL
+test_grant_refused_or_get_only_never_starts (__main__.StartIntegration.test_grant_refused_or_get_only_never_starts) ... FAIL
+test_lease_passed_identically_then_first_grant_then_single_start_then_periodic_renew (__main__.StartIntegration.test_lease_passed_identically_then_first_grant_then_single_start_then_periodic_renew) ... FAIL
+test_new_product_boot_at_start_no_grant_no_start_hold (__main__.StartIntegration.test_new_product_boot_at_start_no_grant_no_start_hold) ... FAIL
+test_watchdog_not_ready_no_lease_no_start (__main__.StartIntegration.test_watchdog_not_ready_no_lease_no_start) ... ok
+test_baseline_not_quiescent_refused_without_stop (__main__.TakeoverRefusal.test_baseline_not_quiescent_refused_without_stop) ... FAIL
+test_boot_not_accepted_after_arm_held_without_stop (__main__.TakeoverRefusal.test_boot_not_accepted_after_arm_held_without_stop) ... FAIL
+test_grant_never_obtained_admission_deadline_held_without_stop (__main__.TakeoverRefusal.test_grant_never_obtained_admission_deadline_held_without_stop) ... FAIL
+test_ledger_mismatch_refused_without_stop (__main__.TakeoverRefusal.test_ledger_mismatch_refused_without_stop) ... FAIL
+test_unresolved_intent_refused_without_stop (__main__.TakeoverRefusal.test_unresolved_intent_refused_without_stop) ... FAIL
+test_watchdog_not_ready_during_admission_held_without_stop (__main__.TakeoverRefusal.test_watchdog_not_ready_during_admission_held_without_stop) ... FAIL
+
+======================================================================
+ERROR: test_runner_accepts_valid_lease_and_rejects_missing_or_bad_before_any_post (__main__.RunnerConfig.test_runner_accepts_valid_lease_and_rejects_missing_or_bad_before_any_post)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-runner-lease-20261202\monitor\test_admission.py", line 275, in test_runner_accepts_valid_lease_and_rejects_missing_or_bad_before_any_post
+    cr.validate_run_config(cfg)                                     # 수정 전: lease 키를 CONFIG_KEYS_REJECTED 로 거절
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-runner-lease-20261202\monitor\cont_runner.py", line 71, in validate_run_config
+    raise RuntimeError('CONFIG_KEYS_REJECTED')
+RuntimeError: CONFIG_KEYS_REJECTED
+
+======================================================================
+FAIL: test_backend_down_cap_stale_while_pins_changed_held_not_liquidated (__main__.KeptPolicies.test_backend_down_cap_stale_while_pins_changed_held_not_liquidated)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-runner-lease-20261202\monitor\test_admission.py", line 486, in test_backend_down_cap_stale_while_pins_changed_held_not_liquidated
+    self.assert_held_running(n)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-runner-lease-20261202\monitor\test_admission.py", line 464, in assert_held_running
+    self.assertEqual(self.stops(), [])                      # 수정 전: PIN_CHANGED·CAP_READ_STALE 등으로 정지(보유 청산)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['POST /api/v1/dynamic-sessions/94/stop'] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+'POST /api/v1/dynamic-sessions/94/stop'
+
+- ['POST /api/v1/dynamic-sessions/94/stop']
++ []
+
+======================================================================
+FAIL: test_backend_restart_pin_and_boot_changed_held_not_liquidated (__main__.KeptPolicies.test_backend_restart_pin_and_boot_changed_held_not_liquidated)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-runner-lease-20261202\monitor\test_admission.py", line 477, in test_backend_restart_pin_and_boot_changed_held_not_liquidated
+    self.assert_held_running(n)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-runner-lease-20261202\monitor\test_admission.py", line 464, in assert_held_running
+    self.assertEqual(self.stops(), [])                      # 수정 전: PIN_CHANGED·CAP_READ_STALE 등으로 정지(보유 청산)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['POST /api/v1/dynamic-sessions/94/stop'] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+'POST /api/v1/dynamic-sessions/94/stop'
+
+- ['POST /api/v1/dynamic-sessions/94/stop']
++ []
+
+======================================================================
+FAIL: test_kernel_boot_changed_held (__main__.KeptPolicies.test_kernel_boot_changed_held)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-runner-lease-20261202\monitor\test_admission.py", line 500, in test_kernel_boot_changed_held
+    self.assert_held_running(n)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-runner-lease-20261202\monitor\test_admission.py", line 465, in assert_held_running
+    self.assertTrue(self.blocked())
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+AssertionError: [] is not true
+
+======================================================================
+FAIL: test_observer_read_failure_with_pin_change_not_fallback_stopped (__main__.KeptPolicies.test_observer_read_failure_with_pin_change_not_fallback_stopped)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-runner-lease-20261202\monitor\test_admission.py", line 513, in test_observer_read_failure_with_pin_change_not_fallback_stopped
+    self.assert_held_running(n)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-runner-lease-20261202\monitor\test_admission.py", line 464, in assert_held_running
+    self.assertEqual(self.stops(), [])                      # 수정 전: PIN_CHANGED·CAP_READ_STALE 등으로 정지(보유 청산)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['POST /api/v1/dynamic-sessions/94/stop'] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+'POST /api/v1/dynamic-sessions/94/stop'
+
+- ['POST /api/v1/dynamic-sessions/94/stop']
++ []
+
+======================================================================
+FAIL: test_product_boot_changed_seen_by_keeper_held (__main__.KeptPolicies.test_product_boot_changed_seen_by_keeper_held)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-runner-lease-20261202\monitor\test_admission.py", line 493, in test_product_boot_changed_seen_by_keeper_held
+    self.assert_held_running(n)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-runner-lease-20261202\monitor\test_admission.py", line 465, in assert_held_running
+    self.assertTrue(self.blocked())
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+AssertionError: [] is not true
+
+======================================================================
+FAIL: test_watchdog_after_hold_or_with_pin_change_never_stops (__main__.KeptPolicies.test_watchdog_after_hold_or_with_pin_change_never_stops)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-runner-lease-20261202\monitor\test_admission.py", line 530, in test_watchdog_after_hold_or_with_pin_change_never_stops
+    self.assertNotEqual(r, 'FIRED')
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: 'FIRED' == 'FIRED'
+
+======================================================================
+FAIL: test_manifest_product_and_sources_checked (__main__.PolicyManifest.test_manifest_product_and_sources_checked)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-runner-lease-20261202\monitor\test_admission.py", line 600, in test_manifest_product_and_sources_checked
+    self.assertEqual(self.run_main(self.make_root(product='1' * 40)), 'MANIFEST_PRODUCT_MISMATCH')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'CONFIG_KEYS_REJECTED' != 'MANIFEST_PRODUCT_MISMATCH'
+- CONFIG_KEYS_REJECTED
++ MANIFEST_PRODUCT_MISMATCH
+
+
+======================================================================
+FAIL: test_review_pin_must_be_manifest_hash (__main__.PolicyManifest.test_review_pin_must_be_manifest_hash)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-runner-lease-20261202\monitor\test_admission.py", line 596, in test_review_pin_must_be_manifest_hash
+    self.assertEqual(self.run_main(self.make_root()), 'RUNTIME_PIN_MISMATCH')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'CONFIG_KEYS_REJECTED' != 'RUNTIME_PIN_MISMATCH'
+- CONFIG_KEYS_REJECTED
++ RUNTIME_PIN_MISMATCH
+
+
+======================================================================
+FAIL: test_backend_down_cap_stale_while_pins_changed_held_not_liquidated (__main__.RunningBootChange.test_backend_down_cap_stale_while_pins_changed_held_not_liquidated)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-runner-lease-20261202\monitor\test_admission.py", line 486, in test_backend_down_cap_stale_while_pins_changed_held_not_liquidated
+    self.assert_held_running(n)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-runner-lease-20261202\monitor\test_admission.py", line 464, in assert_held_running
+    self.assertEqual(self.stops(), [])                      # 수정 전: PIN_CHANGED·CAP_READ_STALE 등으로 정지(보유 청산)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['POST /api/v1/dynamic-sessions/94/stop'] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+'POST /api/v1/dynamic-sessions/94/stop'
+
+- ['POST /api/v1/dynamic-sessions/94/stop']
++ []
+
+======================================================================
+FAIL: test_backend_restart_pin_and_boot_changed_held_not_liquidated (__main__.RunningBootChange.test_backend_restart_pin_and_boot_changed_held_not_liquidated)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-runner-lease-20261202\monitor\test_admission.py", line 477, in test_backend_restart_pin_and_boot_changed_held_not_liquidated
+    self.assert_held_running(n)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-runner-lease-20261202\monitor\test_admission.py", line 464, in assert_held_running
+    self.assertEqual(self.stops(), [])                      # 수정 전: PIN_CHANGED·CAP_READ_STALE 등으로 정지(보유 청산)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['POST /api/v1/dynamic-sessions/94/stop'] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+'POST /api/v1/dynamic-sessions/94/stop'
+
+- ['POST /api/v1/dynamic-sessions/94/stop']
++ []
+
+======================================================================
+FAIL: test_kernel_boot_changed_held (__main__.RunningBootChange.test_kernel_boot_changed_held)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-runner-lease-20261202\monitor\test_admission.py", line 500, in test_kernel_boot_changed_held
+    self.assert_held_running(n)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-runner-lease-20261202\monitor\test_admission.py", line 465, in assert_held_running
+    self.assertTrue(self.blocked())
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+AssertionError: [] is not true
+
+======================================================================
+FAIL: test_observer_read_failure_with_pin_change_not_fallback_stopped (__main__.RunningBootChange.test_observer_read_failure_with_pin_change_not_fallback_stopped)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-runner-lease-20261202\monitor\test_admission.py", line 513, in test_observer_read_failure_with_pin_change_not_fallback_stopped
+    self.assert_held_running(n)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-runner-lease-20261202\monitor\test_admission.py", line 464, in assert_held_running
+    self.assertEqual(self.stops(), [])                      # 수정 전: PIN_CHANGED·CAP_READ_STALE 등으로 정지(보유 청산)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['POST /api/v1/dynamic-sessions/94/stop'] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+'POST /api/v1/dynamic-sessions/94/stop'
+
+- ['POST /api/v1/dynamic-sessions/94/stop']
++ []
+
+======================================================================
+FAIL: test_product_boot_changed_seen_by_keeper_held (__main__.RunningBootChange.test_product_boot_changed_seen_by_keeper_held)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-runner-lease-20261202\monitor\test_admission.py", line 493, in test_product_boot_changed_seen_by_keeper_held
+    self.assert_held_running(n)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-runner-lease-20261202\monitor\test_admission.py", line 465, in assert_held_running
+    self.assertTrue(self.blocked())
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+AssertionError: [] is not true
+
+======================================================================
+FAIL: test_watchdog_after_hold_or_with_pin_change_never_stops (__main__.RunningBootChange.test_watchdog_after_hold_or_with_pin_change_never_stops)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-runner-lease-20261202\monitor\test_admission.py", line 530, in test_watchdog_after_hold_or_with_pin_change_never_stops
+    self.assertNotEqual(r, 'FIRED')
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: 'FIRED' == 'FIRED'
+
+======================================================================
+FAIL: test_grant_refused_or_get_only_never_starts (__main__.StartIntegration.test_grant_refused_or_get_only_never_starts)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-runner-lease-20261202\monitor\test_admission.py", line 358, in test_grant_refused_or_get_only_never_starts
+    self.assertEqual(self.control_posts(), [])                              # 수정 전: 시작 POST 가 나간다
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['POST /api/v1/dynamic-sessions/94/start'] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+'POST /api/v1/dynamic-sessions/94/start'
+
+- ['POST /api/v1/dynamic-sessions/94/start']
++ []
+
+======================================================================
+FAIL: test_lease_passed_identically_then_first_grant_then_single_start_then_periodic_renew (__main__.StartIntegration.test_lease_passed_identically_then_first_grant_then_single_start_then_periodic_renew)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-runner-lease-20261202\monitor\test_admission.py", line 332, in test_lease_passed_identically_then_first_grant_then_single_start_then_periodic_renew
+    self.assertEqual(self.observer_config().get('lease'), LEASE)            # 설정 동일 전달
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: None != {'holder': 'pair94-cont', 'review_pin': '[196 chars]eee'}
+
+======================================================================
+FAIL: test_new_product_boot_at_start_no_grant_no_start_hold (__main__.StartIntegration.test_new_product_boot_at_start_no_grant_no_start_hold)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-runner-lease-20261202\monitor\test_admission.py", line 366, in test_new_product_boot_at_start_no_grant_no_start_hold
+    self.assertEqual(self.control_posts(), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['POST /api/v1/dynamic-sessions/94/start'] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+'POST /api/v1/dynamic-sessions/94/start'
+
+- ['POST /api/v1/dynamic-sessions/94/start']
++ []
+
+======================================================================
+FAIL: test_baseline_not_quiescent_refused_without_stop (__main__.TakeoverRefusal.test_baseline_not_quiescent_refused_without_stop)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-runner-lease-20261202\monitor\test_admission.py", line 403, in test_baseline_not_quiescent_refused_without_stop
+    self.assert_held()
+    ~~~~~~~~~~~~~~~~^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-runner-lease-20261202\monitor\test_admission.py", line 383, in assert_held
+    self.assertEqual(self.stops(), [])                      # 정지·비상정지 POST 0
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['POST /api/v1/dynamic-sessions/94/stop'] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+'POST /api/v1/dynamic-sessions/94/stop'
+
+- ['POST /api/v1/dynamic-sessions/94/stop']
++ []
+
+======================================================================
+FAIL: test_boot_not_accepted_after_arm_held_without_stop (__main__.TakeoverRefusal.test_boot_not_accepted_after_arm_held_without_stop)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-runner-lease-20261202\monitor\test_admission.py", line 417, in test_boot_not_accepted_after_arm_held_without_stop
+    self.assert_held()
+    ~~~~~~~~~~~~~~~~^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-runner-lease-20261202\monitor\test_admission.py", line 385, in assert_held
+    self.assertTrue(self.blocked())
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+AssertionError: [] is not true
+
+======================================================================
+FAIL: test_grant_never_obtained_admission_deadline_held_without_stop (__main__.TakeoverRefusal.test_grant_never_obtained_admission_deadline_held_without_stop)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-runner-lease-20261202\monitor\test_admission.py", line 433, in test_grant_never_obtained_admission_deadline_held_without_stop
+    self.assert_held()
+    ~~~~~~~~~~~~~~~~^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-runner-lease-20261202\monitor\test_admission.py", line 384, in assert_held
+    self.assertEqual(self.lease_posts(), [])                # 임대 부여 0
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [1796216370.0, 1796216400.0, 1796216430.0,[429 chars]60.0] != []
+
+First list contains 34 additional elements.
+First extra element 0:
+1796216370.0
+
++ []
+- [1796216370.0,
+-  1796216400.0,
+-  1796216430.0,
+-  1796216460.0,
+-  1796216490.0,
+-  1796216520.0,
+-  1796216550.0,
+-  1796216580.0,
+-  1796216610.0,
+-  1796216640.0,
+-  1796216670.0,
+-  1796216700.0,
+-  1796216730.0,
+-  1796216760.0,
+-  1796216790.0,
+-  1796216820.0,
+-  1796216850.0,
+-  1796216880.0,
+-  1796216910.0,
+-  1796216940.0,
+-  1796216970.0,
+-  1796217000.0,
+-  1796217030.0,
+-  1796217060.0,
+-  1796217090.0,
+-  1796217120.0,
+-  1796217150.0,
+-  1796217180.0,
+-  1796217210.0,
+-  1796217240.0,
+-  1796217270.0,
+-  1796217300.0,
+-  1796217330.0,
+-  1796217360.0]
+
+======================================================================
+FAIL: test_ledger_mismatch_refused_without_stop (__main__.TakeoverRefusal.test_ledger_mismatch_refused_without_stop)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-runner-lease-20261202\monitor\test_admission.py", line 409, in test_ledger_mismatch_refused_without_stop
+    self.assert_held()
+    ~~~~~~~~~~~~~~~~^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-runner-lease-20261202\monitor\test_admission.py", line 383, in assert_held
+    self.assertEqual(self.stops(), [])                      # 정지·비상정지 POST 0
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['POST /api/v1/dynamic-sessions/94/stop'] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+'POST /api/v1/dynamic-sessions/94/stop'
+
+- ['POST /api/v1/dynamic-sessions/94/stop']
++ []
+
+======================================================================
+FAIL: test_unresolved_intent_refused_without_stop (__main__.TakeoverRefusal.test_unresolved_intent_refused_without_stop)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-runner-lease-20261202\monitor\test_admission.py", line 397, in test_unresolved_intent_refused_without_stop
+    self.assert_held()
+    ~~~~~~~~~~~~~~~~^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-runner-lease-20261202\monitor\test_admission.py", line 383, in assert_held
+    self.assertEqual(self.stops(), [])                      # 정지·비상정지 POST 0
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['POST /api/v1/dynamic-sessions/94/stop'] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+'POST /api/v1/dynamic-sessions/94/stop'
+
+- ['POST /api/v1/dynamic-sessions/94/stop']
++ []
+
+======================================================================
+FAIL: test_watchdog_not_ready_during_admission_held_without_stop (__main__.TakeoverRefusal.test_watchdog_not_ready_during_admission_held_without_stop)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-runner-lease-20261202\monitor\test_admission.py", line 425, in test_watchdog_not_ready_during_admission_held_without_stop
+    self.assert_held()
+    ~~~~~~~~~~~~~~~~^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-runner-lease-20261202\monitor\test_admission.py", line 383, in assert_held
+    self.assertEqual(self.stops(), [])                      # 정지·비상정지 POST 0
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['POST /api/v1/dynamic-sessions/94/stop'] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+'POST /api/v1/dynamic-sessions/94/stop'
+
+- ['POST /api/v1/dynamic-sessions/94/stop']
++ []
+
+----------------------------------------------------------------------
+Ran 29 tests in 11.757s
+
+FAILED (failures=23, errors=1)
+rc=1

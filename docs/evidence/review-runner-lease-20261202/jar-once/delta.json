@@ -1,0 +1,27 @@
+{
+  "changed": [
+    "BOOT-INF/classes/com/cryptoautotrader/api/controller/GlobalExceptionHandler.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/controller/StrategyController.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/BacktestService.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/CapitalReservationService.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/LiveTradingService.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/RulesetRegistry.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/StrategyLiveStatusRegistry.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/WalkForwardValidationGate.class",
+    "BOOT-INF/lib/core-engine.jar!com/cryptoautotrader/core/risk/ExitRuleFormula.class",
+    "BOOT-INF/lib/core-engine.jar!com/cryptoautotrader/core/selector/CompositePresets.class",
+    "BOOT-INF/lib/core-engine.jar!com/cryptoautotrader/core/selector/CompositeRegimeRouter.class",
+    "BOOT-INF/lib/core-engine.jar!com/cryptoautotrader/core/selector/CompositeStrategy$1.class",
+    "BOOT-INF/lib/core-engine.jar!com/cryptoautotrader/core/selector/CompositeStrategy.class",
+    "BOOT-INF/lib/strategy-lib.jar!com/cryptoautotrader/strategy/grid/GridStrategy.class"
+  ],
+  "added": [
+    "BOOT-INF/classes/com/cryptoautotrader/api/controller/SupervisionLeaseController.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/SupervisionLease$Config.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/SupervisionLease$Lease.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/SupervisionLease$RenewRequest.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/SupervisionLease$RenewResult.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/SupervisionLease.class"
+  ],
+  "deleted": []
+}

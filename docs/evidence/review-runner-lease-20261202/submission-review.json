@@ -1,0 +1,221 @@
+{
+  "source": "434aba54e0812b4b64d541a8a2359539cc0cbccb",
+  "submitted_files": [
+    {
+      "path": ".gitattributes",
+      "matches": true
+    },
+    {
+      "path": "check.py",
+      "matches": true
+    },
+    {
+      "path": "make_policy_manifest.py",
+      "matches": true
+    },
+    {
+      "path": "monitor/cont_monitor.py",
+      "matches": true
+    },
+    {
+      "path": "monitor/cont_runner.py",
+      "matches": true
+    },
+    {
+      "path": "monitor/dyn_gate_check.py",
+      "matches": true
+    },
+    {
+      "path": "monitor/gate-dynamic.sql",
+      "matches": true
+    },
+    {
+      "path": "monitor/lease_api.py",
+      "matches": true
+    },
+    {
+      "path": "monitor/lease_keeper.py",
+      "matches": true
+    },
+    {
+      "path": "monitor/pair_ledger.py",
+      "matches": true
+    },
+    {
+      "path": "monitor/pair_monitor.py",
+      "matches": true
+    },
+    {
+      "path": "monitor/safe_api.py",
+      "matches": true
+    },
+    {
+      "path": "monitor/test_admission.py",
+      "matches": true
+    },
+    {
+      "path": "monitor/test_cont.py",
+      "matches": true
+    },
+    {
+      "path": "monitor/test_lease_keeper.py",
+      "matches": true
+    },
+    {
+      "path": "monitor/test_r1_quiescent.py",
+      "matches": true
+    },
+    {
+      "path": "policy/deploy-acceptance-template.json",
+      "matches": true
+    },
+    {
+      "path": "policy/policy-manifest.json",
+      "matches": true
+    },
+    {
+      "path": "policy/run-config-template.json",
+      "matches": true
+    },
+    {
+      "path": "product-db064fbd..434aba54.patch",
+      "matches": true
+    },
+    {
+      "path": "product-runs/config-r1-red/TEST-com.cryptoautotrader.api.service.SupervisionLeaseConfigTest.xml",
+      "matches": true
+    },
+    {
+      "path": "product-runs/config-r1-red.txt",
+      "matches": true
+    },
+    {
+      "path": "product-runs/config-r2-harness/TEST-com.cryptoautotrader.api.service.SupervisionLeaseConfigTest.xml",
+      "matches": true
+    },
+    {
+      "path": "product-runs/config-r2.txt",
+      "matches": true
+    },
+    {
+      "path": "product-runs/config-r3.txt",
+      "matches": true
+    },
+    {
+      "path": "product-runs/lease3-r1/TEST-com.cryptoautotrader.api.service.SupervisionLeaseApiTest.xml",
+      "matches": true
+    },
+    {
+      "path": "product-runs/lease3-r1/TEST-com.cryptoautotrader.api.service.SupervisionLeaseConfigTest.xml",
+      "matches": true
+    },
+    {
+      "path": "product-runs/lease3-r1/TEST-com.cryptoautotrader.api.service.SupervisionLeaseFingerprintTest.xml",
+      "matches": true
+    },
+    {
+      "path": "product-runs/lease3-r1.txt",
+      "matches": true
+    },
+    {
+      "path": "README.md",
+      "matches": true
+    },
+    {
+      "path": "runs/admission-r1-before-fix.txt",
+      "matches": true
+    },
+    {
+      "path": "runs/admission-r2.txt",
+      "matches": true
+    },
+    {
+      "path": "runs/copied-from-h1-sha256.txt",
+      "matches": true
+    },
+    {
+      "path": "runs/diff-h1-to-r2-cont_monitor.py.diff",
+      "matches": true
+    },
+    {
+      "path": "runs/diff-h1-to-r2-cont_runner.py.diff",
+      "matches": true
+    },
+    {
+      "path": "runs/diff-h1-to-r2-lease_keeper.py.diff",
+      "matches": true
+    },
+    {
+      "path": "runs/diff-h1-to-r2-test_cont.py.diff",
+      "matches": true
+    },
+    {
+      "path": "runs/diff-h1-to-r2-test_lease_keeper.py.diff",
+      "matches": true
+    },
+    {
+      "path": "runs/existing-test_cont-r1-unmodified-tests.txt",
+      "matches": true
+    },
+    {
+      "path": "runs/existing-test_lease_keeper-r1-unmodified-tests.txt",
+      "matches": true
+    },
+    {
+      "path": "runs/existing-test_r1_quiescent-r1-unmodified-tests.txt",
+      "matches": true
+    },
+    {
+      "path": "runs/final-test_admission.txt",
+      "matches": true
+    },
+    {
+      "path": "runs/final-test_cont.txt",
+      "matches": true
+    },
+    {
+      "path": "runs/final-test_lease_keeper.txt",
+      "matches": true
+    },
+    {
+      "path": "runs/final-test_r1_quiescent.txt",
+      "matches": true
+    },
+    {
+      "path": "runs/make-policy-manifest.txt",
+      "matches": true
+    },
+    {
+      "path": "runs/test_admission-r1.py",
+      "matches": true
+    },
+    {
+      "path": "runs/test_admission-r2.txt",
+      "matches": true
+    },
+    {
+      "path": "runs/test_admission-r3.txt",
+      "matches": true
+    },
+    {
+      "path": "runs/test_cont-r2.txt",
+      "matches": true
+    },
+    {
+      "path": "runs/test_lease_keeper-r2.txt",
+      "matches": true
+    },
+    {
+      "path": "runs/test_r1_quiescent-r2.txt",
+      "matches": true
+    },
+    {
+      "path": "source-check.json",
+      "matches": true
+    }
+  ],
+  "review_pin": "c6ae0074d56887fc641539ee872a54960af068336756196f950edbdc295b7ef8",
+  "manifest_matches": true,
+  "candidate_diff": "docker-compose.prod.yml                            |  7 +++\n .../api/service/SupervisionLease.java              |  8 ++-\n .../api/service/SupervisionLeaseConfigTest.java    | 61 ++++++++++++++++++++++\n 3 files changed, 75 insertions(+), 1 deletion(-)",
+  "submission_was_uncommitted": true
+}

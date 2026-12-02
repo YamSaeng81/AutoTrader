@@ -1,0 +1,139 @@
+From 434aba54e0812b4b64d541a8a2359539cc0cbccb Mon Sep 17 00:00:00 2001
+From: YamSaeng81 <manicstr81@gmail.com>
+Date: Wed, 2 Dec 2026 09:44:46 +0900
+Subject: [PATCH] Lease config: member ID beyond Long range is CONFIG_INVALID;
+ compose passes 4 lease env vars
+
+- SupervisionLease.parse: the MEMBER regex admits 19 digits, so DYNAMIC:9999999999999999999
+  threw NumberFormatException during initialization. Now returns CONFIG_INVALID (all real-money
+  new buys rejected, sells/protective exits allowed), same as other malformed settings.
+- docker-compose.prod.yml: TRADING_SUPERVISIONLEASE_{MEMBERS,HOLDER,REVIEWPIN,SETTLEGRACESECONDS}
+  from SUPERVISION_LEASE_* with empty defaults (empty = disabled, partial = rejected).
+- Direct tests: overflow / Long.MAX / usual 94 / partial, and compose names bind to the @Value keys.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ docker-compose.prod.yml                       |  7 +++
+ .../api/service/SupervisionLease.java         |  8 ++-
+ .../service/SupervisionLeaseConfigTest.java   | 61 +++++++++++++++++++
+ 3 files changed, 75 insertions(+), 1 deletion(-)
+
+diff --git a/docker-compose.prod.yml b/docker-compose.prod.yml
+index a3dc62a5..31cc9c0d 100644
+--- a/docker-compose.prod.yml
++++ b/docker-compose.prod.yml
+@@ -69,6 +69,13 @@ services:
+       TRADING_TRIALCOSTCAP_FEERATE: ${TRIAL_COST_CAP_FEE_RATE:-}
+       TRADING_TRIALCOSTCAP_MEMBERS: ${TRIAL_COST_CAP_MEMBERS:-}
+       TRADING_TRIALCOSTCAP_NONMEMBERS: ${TRIAL_COST_CAP_NON_MEMBERS:-}
++      # 감시 임대 관문 (SupervisionLease, 2026-12-02). 🔴 전부 빈 값 = 비활성(기존 동작). 하나라도 있으면 전부 필요 — 부분·형식 오류는
++      #    실자금 신규 매수 예약 전부 거절(매도·보호 청산은 허용). 정책: 대상 DYNAMIC:94, 정산 유예 900초(감시기 TTL 90초·갱신 30초).
++      #    review-pin = 수용한 감시 정책 manifest JSON 파일 바이트의 SHA-256(인증 토큰 아님). 기동 로그 '감시 임대 관문:' 줄과 GET 으로 확인한다.
++      TRADING_SUPERVISIONLEASE_MEMBERS: ${SUPERVISION_LEASE_MEMBERS:-}
++      TRADING_SUPERVISIONLEASE_HOLDER: ${SUPERVISION_LEASE_HOLDER:-}
++      TRADING_SUPERVISIONLEASE_REVIEWPIN: ${SUPERVISION_LEASE_REVIEW_PIN:-}
++      TRADING_SUPERVISIONLEASE_SETTLEGRACESECONDS: ${SUPERVISION_LEASE_SETTLE_GRACE_SECONDS:-}
+       # 16GB 서버: Java 6GB / 32GB 업그레이드 후 -Xmx12g 로 변경
+       JAVA_OPTS: "-XX:-OmitStackTraceInFastThrow -Xms1g -Xmx6g -XX:+UseG1GC -XX:MaxGCPauseMillis=200"
+     ports:
+diff --git a/web-api/src/main/java/com/cryptoautotrader/api/service/SupervisionLease.java b/web-api/src/main/java/com/cryptoautotrader/api/service/SupervisionLease.java
+index e216ef1a..b87d34f8 100644
+--- a/web-api/src/main/java/com/cryptoautotrader/api/service/SupervisionLease.java
++++ b/web-api/src/main/java/com/cryptoautotrader/api/service/SupervisionLease.java
+@@ -204,7 +204,13 @@ public class SupervisionLease {
+             if (!mm.matches()) {
+                 return Config.invalid("회원 형식 오류(KIND:id)");
+             }
+-            if (!list.add(mm.group(1) + ":" + Long.parseLong(mm.group(2)))) {
++            long id;
++            try {
++                id = Long.parseLong(mm.group(2));
++            } catch (NumberFormatException e) {      // 정규식은 19자리까지 허용 — Long 범위 초과는 초기화 예외가 아니라 무효 설정
++                return Config.invalid("회원 ID 범위 초과(Long)");
++            }
++            if (!list.add(mm.group(1) + ":" + id)) {
+                 return Config.invalid("회원 중복");
+             }
+         }
+diff --git a/web-api/src/test/java/com/cryptoautotrader/api/service/SupervisionLeaseConfigTest.java b/web-api/src/test/java/com/cryptoautotrader/api/service/SupervisionLeaseConfigTest.java
+index cca9879a..bfcc6a12 100644
+--- a/web-api/src/test/java/com/cryptoautotrader/api/service/SupervisionLeaseConfigTest.java
++++ b/web-api/src/test/java/com/cryptoautotrader/api/service/SupervisionLeaseConfigTest.java
+@@ -3,6 +3,12 @@ package com.cryptoautotrader.api.service;
+ import org.junit.jupiter.api.DisplayName;
+ import org.junit.jupiter.api.Test;
+ 
++import org.springframework.boot.context.properties.source.ConfigurationPropertySources;
++import org.springframework.core.env.StandardEnvironment;
++import org.springframework.core.env.SystemEnvironmentPropertySource;
++
++import java.nio.file.Files;
++import java.nio.file.Path;
+ import java.util.LinkedHashMap;
+ import java.util.Map;
+ 
+@@ -44,6 +50,61 @@ class SupervisionLeaseConfigTest {
+         assertThat(ok.graceSeconds()).isEqualTo(900);
+     }
+ 
++    @Test
++    @DisplayName("회원 ID Long 범위 — 19자리 범위 초과는 예외 없이 CONFIG_INVALID, Long 최대·94 정상, 부분 설정은 부분 설정으로 무효")
++    void memberIdLongRange() {
++        for (String m : new String[]{"DYNAMIC:9999999999999999999", "DYNAMIC:9223372036854775808", "DYNAMIC:94,DYNAMIC:9223372036854775808"}) {
++            SupervisionLease.Config c = SupervisionLease.parse(m, "h", PIN, "900");
++            assertThat(c.enabled()).as(m).isTrue();
++            assertThat(c.problem()).as(m).isNotNull().doesNotContain(PIN);
++            assertThat(c.members()).as(m).isEmpty();
++        }
++        SupervisionLease.Config max = SupervisionLease.parse("DYNAMIC:9223372036854775807", "h", PIN, "900");
++        assertThat(max.problem()).isNull();
++        assertThat(max.members()).containsExactly("DYNAMIC:9223372036854775807");
++        SupervisionLease.Config usual = SupervisionLease.parse("DYNAMIC:94", "pair94-cont", PIN, "900");
++        assertThat(usual.problem()).isNull();
++        assertThat(usual.members()).containsExactly("DYNAMIC:94");
++        SupervisionLease.Config partial = SupervisionLease.parse("DYNAMIC:9999999999999999999", "h", "", "");
++        assertThat(partial.enabled()).isTrue();
++        assertThat(partial.problem()).startsWith("부분 설정");
++
++        SupervisionLease lease = new SupervisionLease();
++        lease.configure("DYNAMIC:9999999999999999999", "h", PIN, "900");     // 기동 대역 — 초기화 예외 없이 무효 설정
++        assertThat(lease.config().problem()).isNotNull();
++        assertThat(lease.check("LIVE", 203L, "①-5").code()).isEqualTo(SupervisionLease.CONFIG_INVALID);
++        assertThat(lease.fingerprintRule("LIVE", 203L)).isEqualTo("CONFIG_INVALID");
++    }
++
++    @Test
++    @DisplayName("compose 환경변수 4줄 — 운영 compose 에 정확히 있고, 그 이름이 @Value 키(trading.supervision-lease.*)로 묶인다")
++    void composeEnvNamesBind() throws Exception {
++        String compose = Files.readString(Path.of("..", "docker-compose.prod.yml")).replace("\r", "");   // 작업 사본 autocrlf
++        String[][] rows = {
++                {"TRADING_SUPERVISIONLEASE_MEMBERS", "SUPERVISION_LEASE_MEMBERS", "trading.supervision-lease.members", "DYNAMIC:94"},
++                {"TRADING_SUPERVISIONLEASE_HOLDER", "SUPERVISION_LEASE_HOLDER", "trading.supervision-lease.holder", "pair94-cont"},
++                {"TRADING_SUPERVISIONLEASE_REVIEWPIN", "SUPERVISION_LEASE_REVIEW_PIN", "trading.supervision-lease.review-pin", PIN},
++                {"TRADING_SUPERVISIONLEASE_SETTLEGRACESECONDS", "SUPERVISION_LEASE_SETTLE_GRACE_SECONDS",
++                        "trading.supervision-lease.settle-grace-seconds", "900"}};
++        Map<String, Object> env = new LinkedHashMap<>();
++        for (String[] r : rows) {
++            assertThat(compose).contains("      " + r[0] + ": ${" + r[1] + ":-}\n");
++            env.put(r[0], r[3]);
++        }
++        StandardEnvironment e = new StandardEnvironment();
++        e.getPropertySources().replace(StandardEnvironment.SYSTEM_ENVIRONMENT_PROPERTY_SOURCE_NAME,
++                new SystemEnvironmentPropertySource(StandardEnvironment.SYSTEM_ENVIRONMENT_PROPERTY_SOURCE_NAME, env));   // 실제 기동의 환경변수 출처 이름
++        ConfigurationPropertySources.attach(e);
++        for (String[] r : rows) {
++            assertThat(e.resolvePlaceholders("${" + r[2] + ":}")).as(r[2]).isEqualTo(r[3]);
++        }
++        StandardEnvironment empty = new StandardEnvironment();
++        empty.getPropertySources().replace(StandardEnvironment.SYSTEM_ENVIRONMENT_PROPERTY_SOURCE_NAME,
++                new SystemEnvironmentPropertySource(StandardEnvironment.SYSTEM_ENVIRONMENT_PROPERTY_SOURCE_NAME, Map.of()));
++        ConfigurationPropertySources.attach(empty);
++        assertThat(SupervisionLease.parse(empty.resolvePlaceholders("${trading.supervision-lease.members:}"), "", "", "").enabled()).isFalse();
++    }
++
+     @Test
+     @DisplayName("기동 ID — 인스턴스(기동)마다 새 UUID, 설정 재해석으로 바뀌지 않음")
+     void bootIdPerInstance() {
+-- 
+2.51.1.windows.1
+

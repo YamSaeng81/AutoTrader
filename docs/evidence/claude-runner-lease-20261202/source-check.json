@@ -1,0 +1,49 @@
+{
+ "ast": {
+  "runner_accepts_lease": true,
+  "child_config_contains_lease": true,
+  "child_config_contains_images": true,
+  "monitor_requires_lease": true,
+  "child_config_keys_equal_monitor_keys": true
+ },
+ "manifest": {
+  "review_pin": "c6ae0074d56887fc641539ee872a54960af068336756196f950edbdc295b7ef8",
+  "bytes": 1267,
+  "product_is_monitor_pin": true,
+  "equals_policy_manifest_rebuilt": true,
+  "sources_match_monitor_files": true,
+  "no_self_reference": true,
+  "no_post_deploy_values": true
+ },
+ "templates": {
+  "run_config_template_rejected_until_filled": "CONFIG_PLACEHOLDER_UNFILLED",
+  "run_config_template_pin_matches": true,
+  "acceptance_template_pin_matches": true
+ },
+ "monitor_copy_vs_h1": {
+  "cont_monitor.py": "CHANGED",
+  "cont_runner.py": "CHANGED",
+  "dyn_gate_check.py": "UNCHANGED",
+  "gate-dynamic.sql": "UNCHANGED",
+  "lease_api.py": "UNCHANGED",
+  "lease_keeper.py": "CHANGED",
+  "pair_ledger.py": "UNCHANGED",
+  "pair_monitor.py": "UNCHANGED",
+  "safe_api.py": "UNCHANGED",
+  "test_admission.py": "NEW",
+  "test_cont.py": "CHANGED",
+  "test_lease_keeper.py": "CHANGED",
+  "test_r1_quiescent.py": "UNCHANGED"
+ },
+ "product": {
+  "branch": "integration/supervised-dynamic-r2-db064fbd",
+  "remote_sha": "434aba54e0812b4b64d541a8a2359539cc0cbccb",
+  "is_monitor_pin": true,
+  "parent": "db064fbdc0eae9cf192a8cb5dd736a7cbe2c0b9f",
+  "files": {
+   "docker-compose.prod.yml": "04a72a3fcd15132e6da4914955c8699a58e78712f39d2889f528af4616d42fa0",
+   "web-api/src/main/java/com/cryptoautotrader/api/service/SupervisionLease.java": "a2040d32e5dd494e77ce6d26772b9108cf5e7ce2945835552130b49cb06b8412",
+   "web-api/src/test/java/com/cryptoautotrader/api/service/SupervisionLeaseConfigTest.java": "bcc5b9eb9d3b3258add30eb0648dc2ee1ab3d749a00338b007714f755398b246"
+  }
+ }
+}

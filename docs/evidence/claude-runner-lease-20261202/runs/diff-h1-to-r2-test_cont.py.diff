@@ -1,0 +1,142 @@
+--- claude-lease-integration-20261202/h1-history-monitor/test_cont.py	2026-12-02 08:16:41.856593700 +0900
++++ claude-runner-lease-20261202/monitor/test_cont.py	2026-12-02 09:54:16.253218400 +0900
+@@ -32,6 +32,8 @@
+ import cont_monitor as cm  # noqa: E402
+ import cont_runner as cr  # noqa: E402
+ import safe_api  # noqa: E402
++import lease_api  # noqa: E402
++import lease_keeper  # noqa: E402
+ 
+ FEE = D('0.0025')
+ PREV_STARTED = 1796088784.369889          # 12-01 10:33:04 KST 시작(pair94-complete server-status started_epoch)
+@@ -39,6 +41,28 @@
+ NEAR_MIDNIGHT = datetime.datetime(2026, 12, 2, 23, 59, 30, tzinfo=KST).timestamp()   # 12-03 00:00 KST 30초 전
+ BE_AT = '2026-12-01T08:04:03.280601123Z'   # 합성 나노초 자리(실제 값은 Codex 가 docker 에서 읽어 넣는다)
+ FE_AT = '2026-12-01T08:04:22.937081456Z'
++# 12-02 r2: 배포 값·임대 설정은 실행 설정 필수 키다(합성 값). 임대 API 는 아래 GrantingLease 대역이 부여한다.
++BE_IMAGE = 'sha256:1c25538fc21c418a1a9127676ee5dd07dd93449daa56e7146bfc47803d432277'
++FE_IMAGE = 'sha256:caadedb6ece7ff54baacb2618df8c1c65e36fe88befed5296f51e5714669499e'
++LEASE_BOOT = '11111111-2222-4333-8444-555555555555'
++LEASE_KBOOT = 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee'
++LEASE_CFG = {'holder': 'pair94-cont', 'review_pin': 'f' * 64, 'accepted_product_boot_id': LEASE_BOOT,
++             'accepted_kernel_boot_id': LEASE_KBOOT}
++
++
++class GrantingLease:
++    """제품 임대 최소 대역 — 항상 부여. 임대 규칙 자체는 test_lease_keeper·test_admission 이 본다."""
++
++    def __init__(self):
++        self.posts = 0
++
++    def request(self, method, path, token, body=None, opener=None, parse_float=None):
++        if not lease_api.allowed(method, path, body):
++            raise ValueError('PATH_METHOD_OR_BODY_REJECTED')
++        if method == 'GET':
++            return {'enabled': True, 'configValid': True, 'productBootId': LEASE_BOOT, 'targets': []}
++        self.posts += 1
++        return {'target': 'DYNAMIC:94', 'firstGrant': self.posts == 1, 'remainingMillis': 90000, 'productBootId': LEASE_BOOT}
+ 
+ 
+ def order(oid, side, coin, funds, fee, volume, state='FILLED', pending=False, requested=None, **kw):
+@@ -197,6 +221,11 @@
+         self.w = World(self.clock, self.mode)
+         self.saved = {k: getattr(base, k) for k in ('read', 'api', 'read_cap', 'SLEEP', 'MONO', 'WALL', 'run_gate', 'sql_query', 'record')}
+         self.saved_cm = {k: getattr(cm, k) for k in ('read_pins',)}
++        self.saved_lease = (lease_api.request, lease_keeper.read_kernel_boot_id, base.token)
++        self.lease = GrantingLease()
++        lease_api.request = self.lease.request
++        lease_keeper.read_kernel_boot_id = lambda: LEASE_KBOOT
++        base.token = lambda: 'tok'
+         orig_record = base.record
+         clock = self.clock
+ 
+@@ -213,7 +242,8 @@
+         self.cfg_obj = {'kind': 'DYNAMIC', 'sid': 94, 'mode': self.mode, 'interval_budget': '11027.50', 'live203_reserve': '20050',
+                         'no_decision_grace_seconds': 4200, 'baseline_started_epoch': PREV_STARTED if self.mode == 'start' else None,
+                         'backend_started_at': BE_AT, 'frontend_started_at': FE_AT, 'output': str(self.dir / 'observer-output'),
+-                        'block_dir': str(self.dir / 'blocks'), 'allow_emergency_escalation': True}
++                        'block_dir': str(self.dir / 'blocks'), 'allow_emergency_escalation': True,
++                        'backend_image': BE_IMAGE, 'frontend_image': FE_IMAGE, 'lease': dict(LEASE_CFG)}
+         (self.dir / 'blocks').mkdir()
+         self.pins = cm.expected_pins(self.cfg_obj)
+         cm.read_pins = lambda: copy.deepcopy(self.pins)
+@@ -228,6 +258,7 @@
+             setattr(base, k, v)
+         for k, v in self.saved_cm.items():
+             setattr(cm, k, v)
++        lease_api.request, lease_keeper.read_kernel_boot_id, base.token = self.saved_lease
+         self.tmp.cleanup()
+ 
+     def watchdog_tick(self):
+@@ -355,14 +386,16 @@
+         s = json.loads((self.out / 'segments' / '20261202' / 'summary.json').read_text())
+         self.assertEqual(s['reconcile']['cash'], 'MATCH')
+ 
+-    def test_takeover_refused_on_unresolved_intent_stops_once_and_blocks(self):
++    def test_takeover_refused_on_unresolved_intent_holds_without_stop_and_blocks(self):
++        # 12-02 r2 정책 변경(review-lease-integration §2): 인수 실패는 정지(보유 청산) 대신 무임대 보류·차단·미완료.
+         self.w.t['orders'].append(order(150, 'BUY', 'KRW-XRP', None, None, None, state='SUBMITTED'))
+         self.w.t['active_orders'] = 1
+         with self.assertRaises(RuntimeError):
+             cm.main(str(self.cfg_path))
+-        self.assertEqual(self.posts(), [base.STOP])
++        self.assertEqual(self.posts(), [])
++        self.assertEqual(self.lease.posts, 0)
+         self.assertTrue(any('TAKEOVER_REFUSED' in (self.dir / 'blocks' / b).read_text() for b in self.blocked()))
+-        self.assertEqual(json.loads((self.out / 'error.json').read_text())['status'], 'TAKEOVER_REFUSED_STOP_SENT')
++        self.assertEqual(json.loads((self.out / 'error.json').read_text())['status'], 'TAKEOVER_REFUSED_HOLD_NO_LEASE')
+ 
+     def test_takeover_pin_mismatch_no_control(self):
+         self.pins['backend']['started_at'] = '2026-12-03T00:00:00.000000000Z'     # 재부팅 뒤 기동 시각이 바뀜
+@@ -507,15 +540,18 @@
+ # ── 5. 핀 변경 ────────────────────────────────────────────────────────
+ 
+ class Pins(Base):
+-    def test_pin_change_while_running_stops_and_blocks(self):
++    def test_pin_change_while_running_holds_without_stop_and_blocks(self):
++        # 12-02 r2 정책 변경: 기동·핀 변경은 정지(보유 청산) 대신 무임대 보류·차단·사람 확인.
+         cfg, cv = self.arm()
+         self.w.api('POST', base.START)
+         self.w.decide_now()
+         self.w.dyn_buy()
+         self.pins['backend']['restarts'] = 1
+-        self.run_loop(5, cfg, cv)
+-        self.assertEqual(self.final()['reason'], 'PIN_CHANGED')
+-        self.assertEqual(self.final()['status'], 'REVIEW_REQUIRED')
++        with self.assertRaises(cm.Hold):
++            self.run_loop(5, cfg, cv)
++        self.assertEqual(self.posts(), [base.START])
++        self.assertFalse((self.out / 'final.json').exists())
++        self.assertEqual(json.loads((self.out / 'hold.json').read_text())['reason'], 'PIN_CHANGED')
+         self.assertTrue(self.blocked())
+ 
+     def test_pin_read_failure_is_not_ok(self):
+@@ -531,11 +567,14 @@
+         self.assertEqual(self.posts(), [])
+         self.assertEqual(self.blocked(), [])
+ 
+-    def test_started_at_must_match_deploy_record_prefix(self):
+-        bad = dict(self.cfg_obj, backend_started_at='2026-12-01T08:04:03.999999000Z')
+-        self.cfg_path.write_text(json.dumps(bad))
+-        with self.assertRaises(RuntimeError):
+-            cm.load_config(self.cfg_path)
++    def test_started_at_and_images_must_be_deploy_record_format(self):
++        # 12-02 r2: 배포 값은 소스 상수(접두) 대신 배포 인수 기록에서 옮긴 실행 설정 — 형식만 보고 일치는 pins_ok 가 본다.
++        for bad in (dict(self.cfg_obj, backend_started_at='2026-12-01T08:04:03.280601Z'),
++                    dict(self.cfg_obj, frontend_started_at=None),
++                    dict(self.cfg_obj, backend_image='sha256:' + 'F' * 64), dict(self.cfg_obj, frontend_image='caadedb6')):
++            self.cfg_path.write_text(json.dumps(bad))
++            with self.assertRaises(RuntimeError):
++                cm.load_config(self.cfg_path)
+ 
+ 
+ # ── 6. 한도·정산 불명 ─────────────────────────────────────────────────
+@@ -617,7 +656,7 @@
+     def cfg(self, mode='start', pred='pair94-20261201-r1', name='pair94-cont-20261202-r1'):
+         return {'batch_name': name, 'mode': mode, 'predecessor': pred, 'interval_budget': '11027.50', 'live203_reserve': '20050',
+                 'no_decision_grace_seconds': 4200, 'backend_started_at': BE_AT, 'frontend_started_at': FE_AT,
+-                'allow_emergency_escalation': True}
++                'allow_emergency_escalation': True, 'backend_image': BE_IMAGE, 'frontend_image': FE_IMAGE, 'lease': dict(LEASE_CFG)}
+ 
+     def test_start_lock_single(self):
+         cr.acquire(self.cfg(), self.d / 'a', self.blocks)

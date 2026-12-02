@@ -1,0 +1,41 @@
+[
+  {
+    "case": "fresh boot",
+    "accepted": true
+  },
+  {
+    "case": "enabled",
+    "accepted": false,
+    "reason": "LEASE_SETTINGS_NOT_ACCEPTED"
+  },
+  {
+    "case": "configValid",
+    "accepted": false,
+    "reason": "LEASE_SETTINGS_NOT_ACCEPTED"
+  },
+  {
+    "case": "holder",
+    "accepted": false,
+    "reason": "LEASE_SETTINGS_NOT_ACCEPTED"
+  },
+  {
+    "case": "settleGraceSeconds",
+    "accepted": false,
+    "reason": "LEASE_SETTINGS_NOT_ACCEPTED"
+  },
+  {
+    "case": "productBootId",
+    "accepted": false,
+    "reason": "LEASE_BOOT_INVALID"
+  },
+  {
+    "case": "targets",
+    "accepted": false,
+    "reason": "LEASE_NOT_ABSENT_AFTER_BOOT"
+  },
+  {
+    "case": "targets",
+    "accepted": false,
+    "reason": "LEASE_NOT_ABSENT_AFTER_BOOT"
+  }
+]

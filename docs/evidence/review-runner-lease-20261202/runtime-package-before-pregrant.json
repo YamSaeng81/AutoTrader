@@ -1,0 +1,11 @@
+{
+  "product": "48f441098fbb09ac4a0998113b5ff6cb4a9ce3cf",
+  "review_pin": "34c12c8bab2e8cc6db7ea7626f750034ad498aa9eed2ea83e09911f7e065240e",
+  "previous_product": "434aba54e0812b4b64d541a8a2359539cc0cbccb",
+  "changes_to_monitor": [
+    "cont_monitor.py PRODUCT only"
+  ],
+  "manifest_checks_passed": true,
+  "backtest_ruleset_version": 5,
+  "server_runtime_values_not_filled": true
+}
