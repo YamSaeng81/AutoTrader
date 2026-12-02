@@ -43,6 +43,18 @@ public class GlobalExceptionHandler {
         return ApiResponse.error("EXECUTION_CHANGED", e.getMessage());
     }
 
+    /**
+     * 기대 실행 확인 불가 — 잠금 대기 제한·확인 읽기 실패 (12-03 §1). 성공도 실행 변경도 아니다. 응답은 고정 문구이며 원인(SQL·잠금 원문)은
+     * 서버 로그에만 남긴다. 이 예외는 기대값 있는 정지·비상정지의 확인 단계에서만 나오므로 다른 경로의 일반 예외 처리는 바뀌지 않는다.
+     */
+    @ExceptionHandler(com.cryptoautotrader.api.exception.ExecutionCheckUnavailableException.class)
+    @ResponseStatus(HttpStatus.SERVICE_UNAVAILABLE)
+    public ApiResponse<Void> handleExecutionCheckUnavailable(com.cryptoautotrader.api.exception.ExecutionCheckUnavailableException e) {
+        log.warn("기대 실행 확인 불가: {}", e.getMessage(), e);
+        return ApiResponse.error("EXECUTION_CHECK_UNAVAILABLE",
+                "기대 실행을 지금 확인할 수 없습니다 — 정지·취소·청산을 하지 않았습니다. 현재 실행을 다시 읽은 뒤 판단하세요.");
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public ApiResponse<Void> handleValidation(MethodArgumentNotValidException e) {

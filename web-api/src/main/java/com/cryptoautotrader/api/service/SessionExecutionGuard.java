@@ -1,7 +1,10 @@
 package com.cryptoautotrader.api.service;
 
 import com.cryptoautotrader.api.exception.ExecutionChangedException;
+import com.cryptoautotrader.api.exception.ExecutionCheckUnavailableException;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceException;
+import org.springframework.dao.DataAccessException;
 import jakarta.persistence.PersistenceContext;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -105,11 +108,19 @@ public class SessionExecutionGuard {
         if (expectedStartedAt == null) {
             throw new IllegalArgumentException("기대 실행 식별자가 없다");
         }
-        lockExecution(table, sessionId);
-        // 잠금 뒤 DB 에서 다시 읽는다 — JPQL 스칼라 조회는 영속성 컨텍스트가 아니라 DB 를 읽는다(READ COMMITTED: 잠금 전에 커밋된 시작이 보인다).
-        List<Object[]> rows = em.createQuery("SELECT s.status, s.startedAt FROM " + table.entity + " s WHERE s.id = :id", Object[].class)
-                .setParameter("id", sessionId)
-                .getResultList();
+        List<Object[]> rows;
+        try {
+            lockExecution(table, sessionId);
+            // 잠금 뒤 DB 에서 다시 읽는다 — JPQL 스칼라 조회는 영속성 컨텍스트가 아니라 DB 를 읽는다(READ COMMITTED: 잠금 전에 커밋된 시작이 보인다).
+            rows = em.createQuery("SELECT s.status, s.startedAt FROM " + table.entity + " s WHERE s.id = :id", Object[].class)
+                    .setParameter("id", sessionId)
+                    .getResultList();
+        } catch (DataAccessException | PersistenceException e) {
+            // 🔴 12-03 §1: 잠금 대기 제한(PG lock_timeout, 운영 기본 10s)·확인 읽기 실패는 '확인 불가'다 — 성공도 실행 변경도 아니다.
+            //    아무것도 바꾸기 전이며 호출자 트랜잭션은 롤백된다. 원인 원문은 응답이 아니라 서버 로그에만 남긴다(처리기 참조).
+            log.warn("기대 실행 확인 불가 {} #{} — 취소·청산·상태 전이 없음: {}", table, sessionId, e.getClass().getSimpleName());
+            throw new ExecutionCheckUnavailableException(table + " 세션 #" + sessionId + " 기대 실행 확인 불가", e);
+        }
         if (rows.isEmpty()) {
             return;
         }
