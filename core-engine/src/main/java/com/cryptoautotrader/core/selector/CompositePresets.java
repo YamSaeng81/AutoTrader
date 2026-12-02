@@ -79,12 +79,19 @@ public final class CompositePresets {
                 ), true, true));  // emaFilter=ON, adxFilter=ON
     }
 
-    /** CMI_V1 코어: MACD(0.5) + VWAP(0.3) + GRID(0.2), EMA 방향 필터 ON. GRID가 stateful. */
+    /**
+     * 복합 투표 성분 GRID 의 레벨 dedup 기본값 — 규칙 지문(composite.gridComponentLevelDedup)에 실린다.
+     * false: {@link GridStrategy#voteComponent()} (R3, 2026-12-02). 이전 값(true, 투표만으로 레벨 점유)으로 되돌리려면
+     * 세 생성 지점(momentumCore·momentumV2Core·CompositeRegimeRouter)을 {@code new GridStrategy()} 로 되돌리고 이 값을 true 로 둔다.
+     */
+    public static final boolean GRID_COMPONENT_LEVEL_DEDUP = false;
+
+    /** CMI_V1 코어: MACD(0.5) + VWAP(0.3) + GRID(0.2), EMA 방향 필터 ON. GRID 는 투표 성분(레벨 상태 없음). */
     private static CompositeStrategy momentumCore(String name) {
         return new CompositeStrategy(name, List.of(
                 new WeightedStrategy(new MacdStrategy(), 0.5),
                 new WeightedStrategy(new VwapStrategy(), 0.3),
-                new WeightedStrategy(new GridStrategy(), 0.2)
+                new WeightedStrategy(GridStrategy.voteComponent(), 0.2)
         ), true);
     }
 
@@ -93,7 +100,7 @@ public final class CompositePresets {
         return new CompositeStrategy(name, List.of(
                 new WeightedStrategy(new MacdStrategy(),       0.5),
                 new WeightedStrategy(new SupertrendStrategy(), 0.3),
-                new WeightedStrategy(new GridStrategy(),       0.2)
+                new WeightedStrategy(GridStrategy.voteComponent(), 0.2)
         ), true);
     }
 

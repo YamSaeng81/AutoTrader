@@ -91,7 +91,7 @@ public class CompositeRegimeRouter implements Strategy {
                 new CompositeStrategy(NAME + "_V1_BASE", List.of(
                         new WeightedStrategy(new MacdStrategy(),  0.5),
                         new WeightedStrategy(new VwapStrategy(),  0.3),
-                        new WeightedStrategy(new GridStrategy(),  0.2)
+                        new WeightedStrategy(GridStrategy.voteComponent(),  0.2)
                 ), true));  // emaFilter=ON
     }
 
