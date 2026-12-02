@@ -96,6 +96,11 @@ class ExpectedExecutionStopTest extends IntegrationTestBase {
         return mockMvc.perform(post(url)).andReturn();
     }
 
+    /** 이미 인코딩된 URI 를 다시 인코딩하지 않고 보낸다(감시기가 보내는 바이트 그대로). */
+    private MvcResult callRaw(String encoded) throws Exception {
+        return mockMvc.perform(post(java.net.URI.create(encoded))).andReturn();
+    }
+
     private static String body(MvcResult r) throws Exception {
         return r.getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
     }
@@ -208,6 +213,31 @@ class ExpectedExecutionStopTest extends IntegrationTestBase {
             assertThat(snapshot(9431)).as(url).isEqualTo(before);
         }
         Mockito.verifyNoInteractions(upbitOrderClient);
+    }
+
+    // ── 감시기가 보내는 등록 원문 형식(12-03 §2) ─────────────────────
+
+    @Test
+    @DisplayName("등록 원문 +09:00 시각(%2B 인코딩, 감시기 전송 형식) — 1µs 다른 값은 409 변경 0, 같은 값은 정지")
+    void registeredKstOffsetForm() throws Exception {
+        dyn(9451, "REAL", "RUNNING");
+        exposure(9451, "DYNAMIC");
+        dyn(9452, "PAPER", "RUNNING");
+        // T0 = 2026-12-02T07:29:27.594155Z = 16:29:27.594155+09:00 — 감시 등록의 started_at_kst 형식 그대로.
+        // 인코딩 없는 '+' 는 실제 서블릿 컨테이너에서 공백이 된다(그러면 400). MockMvc 는 그 변환을 흉내 내지 않으므로 여기서 보지 않는다 —
+        // 감시기는 %2B 로만 보내고 safe_api 가 그 형식만 허용한다.
+        String before = snapshot(9451);
+
+        MvcResult other = callRaw("/api/v1/dynamic-sessions/9451/emergency-stop?expectedStartedAt=2026-12-02T16%3A29%3A27.594156%2B09%3A00");
+        assertThat(other.getResponse().getStatus()).as(body(other)).isEqualTo(409);
+        assertThat(body(other)).contains("EXECUTION_CHANGED");
+        assertThat(snapshot(9451)).isEqualTo(before);
+        Mockito.verifyNoInteractions(upbitOrderClient);
+
+        MvcResult ok = callRaw("/api/v1/dynamic-sessions/9452/emergency-stop?expectedStartedAt=2026-12-02T16%3A29%3A27.594155%2B09%3A00");
+        assertThat(ok.getResponse().getStatus()).as(body(ok)).isEqualTo(200);
+        assertThat(body(ok)).contains("\"success\":true");
+        assertThat(dynRepo.findById(9452L).orElseThrow().getStatus()).isEqualTo("EMERGENCY_STOPPED");
     }
 
     // ── 기대값 없는 기존 수동 동작 ───────────────────────────────
