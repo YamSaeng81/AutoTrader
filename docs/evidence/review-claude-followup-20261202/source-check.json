@@ -1,0 +1,282 @@
+{
+  "source": "fd58187d",
+  "files": 55,
+  "mismatches": [],
+  "rows": [
+    {
+      "path": ".gitattributes",
+      "work": true,
+      "blob": true
+    },
+    {
+      "path": "README.md",
+      "work": true,
+      "blob": true
+    },
+    {
+      "path": "r1-rotation-quiescent/README.md",
+      "work": true,
+      "blob": true
+    },
+    {
+      "path": "r1-rotation-quiescent/cont_monitor.py",
+      "work": true,
+      "blob": true
+    },
+    {
+      "path": "r1-rotation-quiescent/cont_runner.py",
+      "work": true,
+      "blob": true
+    },
+    {
+      "path": "r1-rotation-quiescent/dyn_gate_check.py",
+      "work": true,
+      "blob": true
+    },
+    {
+      "path": "r1-rotation-quiescent/gate-dynamic.sql",
+      "work": true,
+      "blob": true
+    },
+    {
+      "path": "r1-rotation-quiescent/pair_ledger.py",
+      "work": true,
+      "blob": true
+    },
+    {
+      "path": "r1-rotation-quiescent/pair_monitor.py",
+      "work": true,
+      "blob": true
+    },
+    {
+      "path": "r1-rotation-quiescent/runs/cont_monitor-original-to-r1.diff",
+      "work": true,
+      "blob": true
+    },
+    {
+      "path": "r1-rotation-quiescent/runs/copied-sha256.txt",
+      "work": true,
+      "blob": true
+    },
+    {
+      "path": "r1-rotation-quiescent/runs/probe_before_posts.py",
+      "work": true,
+      "blob": true
+    },
+    {
+      "path": "r1-rotation-quiescent/runs/r1-after-fixed-copy.txt",
+      "work": true,
+      "blob": true
+    },
+    {
+      "path": "r1-rotation-quiescent/runs/r1-before-original-candidate.txt",
+      "work": true,
+      "blob": true
+    },
+    {
+      "path": "r1-rotation-quiescent/runs/r1-before-posts-probe.json",
+      "work": true,
+      "blob": true
+    },
+    {
+      "path": "r1-rotation-quiescent/runs/r1-existing-rotation-classes-r1-harness-import-defect.txt",
+      "work": true,
+      "blob": true
+    },
+    {
+      "path": "r1-rotation-quiescent/runs/r1-existing-rotation-classes-r2-fixed-copy.txt",
+      "work": true,
+      "blob": true
+    },
+    {
+      "path": "r1-rotation-quiescent/safe_api.py",
+      "work": true,
+      "blob": true
+    },
+    {
+      "path": "r1-rotation-quiescent/test_cont.py",
+      "work": true,
+      "blob": true
+    },
+    {
+      "path": "r1-rotation-quiescent/test_r1_quiescent.py",
+      "work": true,
+      "blob": true
+    },
+    {
+      "path": "r2-reboot-gap/README.md",
+      "work": true,
+      "blob": true
+    },
+    {
+      "path": "r2-reboot-gap/history-sql-pg/history-sql-r1.json",
+      "work": true,
+      "blob": true
+    },
+    {
+      "path": "r2-reboot-gap/history-sql-pg/migrations-46e78907.sha256",
+      "work": true,
+      "blob": true
+    },
+    {
+      "path": "r2-reboot-gap/history-sql-pg/run_history_sql.py",
+      "work": true,
+      "blob": true
+    },
+    {
+      "path": "r2-reboot-gap/lease_model.py",
+      "work": true,
+      "blob": true
+    },
+    {
+      "path": "r2-reboot-gap/runs/lease-model-r1.txt",
+      "work": true,
+      "blob": true
+    },
+    {
+      "path": "r2-reboot-gap/runs/lease-model-r2.txt",
+      "work": true,
+      "blob": true
+    },
+    {
+      "path": "r2-reboot-gap/test_lease_model.py",
+      "work": true,
+      "blob": true
+    },
+    {
+      "path": "r3-grid-composite/46e78907-to-56af1fe6-main.diff",
+      "work": true,
+      "blob": true
+    },
+    {
+      "path": "r3-grid-composite/README.md",
+      "work": true,
+      "blob": true
+    },
+    {
+      "path": "r3-grid-composite/runs/TEST-CmiV2GridCompositeImpactTest-46e78907-behavior.xml",
+      "work": true,
+      "blob": true
+    },
+    {
+      "path": "r3-grid-composite/runs/candidate/TEST-com.cryptoautotrader.core.selector.CmiV2GridCompositeImpactTest.xml",
+      "work": true,
+      "blob": true
+    },
+    {
+      "path": "r3-grid-composite/runs/candidate/TEST-com.cryptoautotrader.core.selector.CompositePresetParityTest.xml",
+      "work": true,
+      "blob": true
+    },
+    {
+      "path": "r3-grid-composite/runs/candidate/TEST-com.cryptoautotrader.core.selector.CompositeStrategyEmaDeadbandTest.xml",
+      "work": true,
+      "blob": true
+    },
+    {
+      "path": "r3-grid-composite/runs/candidate/TEST-com.cryptoautotrader.core.selector.CompositeStrategyTest.xml",
+      "work": true,
+      "blob": true
+    },
+    {
+      "path": "r3-grid-composite/runs/candidate/TEST-com.cryptoautotrader.core.selector.StrategySelectorTest.xml",
+      "work": true,
+      "blob": true
+    },
+    {
+      "path": "r3-grid-composite/runs/candidate/TEST-com.cryptoautotrader.strategy.grid.GridStrategyLevelReleaseTest.xml",
+      "work": true,
+      "blob": true
+    },
+    {
+      "path": "r3-grid-composite/runs/candidate/TEST-com.cryptoautotrader.strategy.grid.GridVoteStateRestartReproTest.xml",
+      "work": true,
+      "blob": true
+    },
+    {
+      "path": "r3-grid-composite/runs/candidate/r3-probe-candidate.tsv",
+      "work": true,
+      "blob": true
+    },
+    {
+      "path": "r3-grid-composite/runs/r3-probe-46e78907-behavior.tsv",
+      "work": true,
+      "blob": true
+    },
+    {
+      "path": "r4-cause-summary/README.md",
+      "work": true,
+      "blob": true
+    },
+    {
+      "path": "r4-cause-summary/cause_summary.py",
+      "work": true,
+      "blob": true
+    },
+    {
+      "path": "r4-cause-summary/runs/cause_summary-original-to-r4.diff",
+      "work": true,
+      "blob": true
+    },
+    {
+      "path": "r4-cause-summary/runs/r4-after-fixed-copy.txt",
+      "work": true,
+      "blob": true
+    },
+    {
+      "path": "r4-cause-summary/runs/r4-before-original.txt",
+      "work": true,
+      "blob": true
+    },
+    {
+      "path": "r4-cause-summary/runs/summary-20261201-r4/summary-20261201.json",
+      "work": true,
+      "blob": true
+    },
+    {
+      "path": "r4-cause-summary/runs/summary-20261201-r4/summary-20261201.md",
+      "work": true,
+      "blob": true
+    },
+    {
+      "path": "r4-cause-summary/test_r4.py",
+      "work": true,
+      "blob": true
+    },
+    {
+      "path": "r5-strict-metadata/46e78907-to-248e44a6-main.diff",
+      "work": true,
+      "blob": true
+    },
+    {
+      "path": "r5-strict-metadata/README.md",
+      "work": true,
+      "blob": true
+    },
+    {
+      "path": "r5-strict-metadata/runs/TEST-com.cryptoautotrader.api.controller.StrategyControllerIntegrationTest.xml",
+      "work": true,
+      "blob": true
+    },
+    {
+      "path": "r5-strict-metadata/runs/TEST-com.cryptoautotrader.api.service.StrategyEnablementGateTest.xml",
+      "work": true,
+      "blob": true
+    },
+    {
+      "path": "r5-strict-metadata/runs/TEST-com.cryptoautotrader.api.service.StrategyLiveStatusRegistryTest.xml",
+      "work": true,
+      "blob": true
+    },
+    {
+      "path": "r5-strict-metadata/runs/TEST-com.cryptoautotrader.api.service.StrategyStrictDeprecatedAndListStatusTest.xml",
+      "work": true,
+      "blob": true
+    },
+    {
+      "path": "r5-strict-metadata/runs/TEST-com.cryptoautotrader.api.service.WalkForwardGateDisabledSessionCreationTest.xml",
+      "work": true,
+      "blob": true
+    }
+  ]
+}

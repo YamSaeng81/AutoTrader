@@ -1,5 +1,7 @@
 # 현재 인계
 
+**12-02 08:57 총괄 검토·실측:** #203 RUNNING/주문0, #94 STOPPED/보유0·잔여34,532.06789625원·기존 이미지/재시작0. 아침관측3700058 생존/10시보고 미래. 후속55/55 대조, R1/R4·GRID/STRICT 개발 수용·운영미반영. HISTORY NULL 및 제품lease 구현·통합 직접검증을 Claude 다음 범위로 지정. [판정·R2 정책](evidence/review-claude-followup-20261202/REVIEW.md) · [Claude 지시](evidence/review-claude-followup-20261202/CLAUDE.md)
+
 **12-02 Claude 후속 제출(운영0, 검토 대기):** R1 자정 대조 새 사본(조용하지 않으면 전체 보류, 수정 전 5/7 실패→7/7, 일시 구간 정지0·외부 잔량 정지1) · R2 재부팅 공백 lease 설계+모형20/20, HISTORY_SQL 격리V96 1묶음(NULL 포지션 상태·목록 밖 주문 상태 미결0 통과 결함후보2) · R3 실제 CMI_V2 GRID 영향 재현1de7de28(200시드 27분기, 24건은 최종HOLD 투표가 레벨 점유)+성분 무상태 후보56af1fe6(분기0, #203 지문도 바뀜) · R4 집계 결측 미확정화·제출 수 분리(15/17 실패→17/17, 12-01 수치 불변) · STRICT 신규 REAL 거절·목록 LIMITED_TEST/TEST_TOOL 후보248e44a6(6/6·관련27/27). push·배포0. [제출](evidence/claude-followup-20261202/README.md)
 
 **12-02 08:09 실제 운영·검토:** #203 RUNNING/주문0, #94 STOPPED/기존2주문·보유/미결0. backend1c25538f/frontendcaadedb6 재시작0·누적 한도 불변. 야간 08:00 종료, 179시료·읽기 실패0/health 경보1·22시⚪. 새 서버 dec-morning-20261202-r1(PID3700058)은10:30까지 관측하고10:14 보고·장부를 보존한다. [검토](evidence/review-claude-overnight-20261202/REVIEW.md) · [Claude 후속](evidence/review-claude-overnight-20261202/CLAUDE.md). API/화면 개발 수용·통합 배포0.94 재개는 자정 대조·재부팅 공백·GRID 영향 확인이 선행한다.
