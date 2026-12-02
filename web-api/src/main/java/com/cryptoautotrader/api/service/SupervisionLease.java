@@ -260,6 +260,17 @@ public class SupervisionLease {
         return null;
     }
 
+    /**
+     * 규칙 지문용 안정 값 — 회원이면 {@code "REQUIRED"}, 설정 무효면 {@code "CONFIG_INVALID"}, 비활성·회원 밖은 {@code null}(키 없음).
+     * 임대 상태·holder·기동 ID 는 넣지 않는다.
+     */
+    public String fingerprintRule(String kind, Long sessionId) {
+        Config c = config();
+        if (!c.enabled()) return null;
+        if (c.problem() != null) return "CONFIG_INVALID";
+        return c.members().contains(kind + ":" + sessionId) ? "REQUIRED" : null;
+    }
+
     // ── 부여·갱신 ─────────────────────────────────────────────────────────────
 
     public RenewResult renew(RenewRequest r) {
