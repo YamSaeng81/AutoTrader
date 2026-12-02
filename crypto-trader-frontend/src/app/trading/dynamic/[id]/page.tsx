@@ -13,7 +13,7 @@ import { use, useState } from 'react';
 import Link from 'next/link';
 import { useQueryClient } from '@tanstack/react-query';
 import { dynamicSessionApi, logApi, tradingApi } from '@/lib/api';
-import type { StrategyLogEntry, PageResponse, DynamicOrderPage, TrialCostCapView } from '@/lib/types';
+import type { StrategyLogEntry, PageResponse, DynamicOrderPage, TrialCostCapView, SupervisionLeaseView } from '@/lib/types';
 import { useStartDynamicSession, useStopDynamicSession, useEmergencyStopDynamicSession } from '@/hooks';
 import { num, numOrNull, str, coinLabel, fmtPctValue, fmtMinutes, toDate } from '@/lib/sessionDetail/format';
 import { strict, isArr, isObj, isPage, hasIdStatus, useDetailQuery, useNow, dataOf, isFresh } from '@/lib/sessionDetail/query';
@@ -26,6 +26,8 @@ import {
 import { DecisionTable, latestDecisionLine } from '@/components/session-detail/DecisionLog';
 import { OrderTable, OrderPager } from '@/components/session-detail/SessionOrders';
 import { TrialCostCapPanel } from '@/components/session-detail/TrialCostCapPanel';
+import { SupervisionLeaseStatus } from '@/components/session-detail/SupervisionLeaseStatus';
+import { isLeaseView } from '@/lib/sessionDetail/lease';
 
 type Row = Record<string, unknown>;
 type TabKey = 'summary' | 'positions' | 'decisions' | 'settings';
@@ -75,6 +77,11 @@ export default function DynamicSessionDetailPage({ params }: { params: Promise<{
   const cap = useDetailQuery<TrialCostCapView>({
     key: ['session-detail', 'trial-cost-cap'], now, intervalMs: 30000, enabled: validId && tab === 'settings',
     fetch: () => strict(tradingApi.getTrialCostCap(), d => isObj(d) && typeof d.enabled === 'boolean'),
+  });
+  // 감시 임대 — 전역 GET(회원만 대상). 상단 상태 줄에 쓰므로 탭과 무관하게 10초마다 읽는다. 쓰기 0.
+  const lease = useDetailQuery<SupervisionLeaseView>({
+    key: ['session-detail', 'supervision-lease'], now, intervalMs: 10000, enabled: validId,
+    fetch: () => strict(tradingApi.getSupervisionLease(), isLeaseView),
   });
 
   const startM = useStartDynamicSession();
@@ -176,6 +183,8 @@ export default function DynamicSessionDetailPage({ params }: { params: Promise<{
         )}
       </header>
       {(startM.isError || stopM.isError || emergencyM.isError) && <Notice tone="danger">운영 요청이 실패했습니다. 세션 상태를 다시 확인하세요.</Notice>}
+
+      <SupervisionLeaseStatus d={lease} now={now} who={{ kind: 'DYNAMIC', id: sid, mode: mode.mode, status: s.status }} />
 
       <MetricRow>
         <Metric label="세션 장부 자산" value={<Val raw={s.totalAssetKrw} />}

@@ -476,6 +476,65 @@ function capFor(referrer: string): Response {
   return (CAP[k] ?? (() => ok(capOk())))();
 }
 
+// ── 감시 임대(전역 GET) ──────────────────────────────────────────────────────
+// backend 48f44109 SupervisionLease.view 모양. 회원만 targets 에 온다. 세션은 화면 주소(referrer)로 고른다.
+// 기본값은 '비활성'(기존 동작) — 다른 시험 화면의 판정을 바꾸지 않는다. 값은 합성이다.
+const BOOT = '0f0e0d0c-1111-4222-8333-944455556666';
+const leaseT = (target: string, over: Record<string, unknown> = {}) => ({
+  target, valid: false, leaseHolder: null, remainingMillis: 0, renewCount: null, consecutiveFailures: 0, lastFailureCode: null, ...over,
+});
+const leaseOn = (targets: Record<string, unknown>[], over: Record<string, unknown> = {}) => ({
+  enabled: true, configValid: true, configProblem: null, productBootId: BOOT, ttlMaxSeconds: 90, holder: 'pair94-cont',
+  settleGraceSeconds: 900, targets, ...over,
+});
+const LEASE_OFF = { enabled: false, configValid: false, configProblem: null, productBootId: BOOT, ttlMaxSeconds: 90, holder: null,
+  settleGraceSeconds: null, targets: [] };
+let leaseStale9358 = 0;
+const LEASE: Record<string, () => Response> = {
+  // 대상 회원 — 사용자 직접 시작 뒤 감시 미연결: 부여 기록 없음 → 신규 매수 차단
+  'DYNAMIC:9350': () => ok(leaseOn([leaseT('DYNAMIC:9350')])),
+  // 대상 회원 — 유효(조회 시점 80초)
+  'DYNAMIC:9351': () => ok(leaseOn([leaseT('DYNAMIC:9351', { valid: true, leaseHolder: 'pair94-cont', remainingMillis: 80000, renewCount: 42 })])),
+  // 대상 회원 — 만료 + 최근 갱신 실패
+  'DYNAMIC:9352': () => ok(leaseOn([leaseT('DYNAMIC:9352', { leaseHolder: 'pair94-cont', renewCount: 17, consecutiveFailures: 3, lastFailureCode: 'SUPERVISION_LEASE_NOT_QUIET' })])),
+  // 부분/무효 설정 — 회원이어도 아니어도 모든 REAL 신규 매수 차단
+  'DYNAMIC:9353': () => ok({ ...LEASE_OFF, enabled: true, configValid: false, configProblem: 'review-pin 형식 오류(소문자 16진 64자)', targets: [] }),
+  'DYNAMIC:9354': () => HttpResponse.json({ success: false, data: null, error: { code: 'SERVICE_UNAVAILABLE', message: LEAK } }, { status: 503 }),
+  'DYNAMIC:9355': () => HttpResponse.json({ success: false, data: null, error: { code: 'NOT_FOUND', message: LEAK } }, { status: 404 }),   // 구판(경로 없음)
+  // 형식 오류 — valid 가 문자열(0·허용으로 바꾸지 않아야 함)
+  'DYNAMIC:9356': () => ok(leaseOn([{ ...leaseT('DYNAMIC:9356'), valid: 'true' }])),
+  // 유효지만 조회 시점 남은 시간이 1초 — 관측 뒤 지나면 현재 미확인
+  'DYNAMIC:9357': () => ok(leaseOn([leaseT('DYNAMIC:9357', { valid: true, leaseHolder: 'pair94-cont', remainingMillis: 1000, renewCount: 5 })])),
+  // 첫 조회만 유효, 이후 갱신 실패 → 오래된 자료
+  'DYNAMIC:9358': () => (leaseStale9358++ === 0
+    ? ok(leaseOn([leaseT('DYNAMIC:9358', { valid: true, leaseHolder: 'pair94-cont', remainingMillis: 85000, renewCount: 9 })]))
+    : HttpResponse.json({ success: false, data: null, error: { code: 'SERVICE_UNAVAILABLE', message: LEAK } }, { status: 503 })),
+  // PAPER — 임대 회원이 아니며 실자금 보호 대상도 아님(설정 무효여도 PAPER 는 대상 아님)
+  'DYNAMIC:9359': () => ok({ ...LEASE_OFF, enabled: true, configValid: false, configProblem: 'members 형식 오류', targets: [] }),
+  // 비회원 #203 형 LIVE — 유효 설정, 회원은 DYNAMIC 만
+  'LIVE:9230': () => ok(leaseOn([leaseT('DYNAMIC:9350')])),
+  // LIVE 비회원이지만 설정 무효 → 차단
+  'LIVE:9231': () => ok({ ...LEASE_OFF, enabled: true, configValid: false, configProblem: 'settle-grace-seconds 범위 밖', targets: [] }),
+};
+function leaseFor(referrer: string): Response {
+  const path = (() => { try { return new URL(referrer).pathname; } catch { return ''; } })();
+  const dyn = path.match(/^\/trading\/dynamic\/(\d+)/);
+  const live = path.match(/^\/trading\/(\d+)/);
+  const k = dyn ? `DYNAMIC:${dyn[1]}` : live ? `LIVE:${live[1]}` : '';
+  return (LEASE[k] ?? (() => ok(LEASE_OFF)))();
+}
+const LEASE_DYN_IDS = [9350, 9351, 9352, 9353, 9354, 9355, 9356, 9357, 9358, 9359];
+for (const id of LEASE_DYN_IDS) {
+  DYN[id] = {
+    session: () => ok(dynBase(id, id === 9359 ? { tradingMode: 'PAPER' } : {})),
+    positions: () => ok([]), orders: () => [], logs: () => ok(page([])),
+  };
+}
+DYN_PAPER_IDS.add(9359);
+for (const id of [9230, 9231]) {
+  LIVE[id] = { session: () => ok(liveBase(id)), positions: () => ok([]), orders: () => [], logs: () => ok(page([])), chart: () => ok({ candles: [], orders: [] }) };
+}
+
 // ── 공통 읽기 ────────────────────────────────────────────────────────────────
 
 const ACCOUNT = { apiKeyConfigured: true, availableKrw: 123456, lockedKrw: 0, fetchedAt: iso(0.5) };
@@ -514,6 +573,7 @@ export const sessionDetailHandlers = [
       page: { number: p.page, size: p.size, totalElements: p.totalElements, totalPages: p.totalPages }, content: p.content, ...spec.envelope });
   }),
   http.get('/api/proxy/api/v1/trading/trial-cost-cap', ({ request }) => capFor(request.referrer)),
+  http.get('/api/proxy/api/v1/trading/supervision-lease', ({ request }) => leaseFor(request.referrer)),
   http.get('/api/proxy/api/v1/logs/strategy', ({ request }) => {
     const u = new URL(request.url);
     const id = Number(u.searchParams.get('sessionId'));

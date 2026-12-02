@@ -147,6 +147,9 @@ export const tradingApi = {
     /** 등록 시험 누적 매수 원가 한도(읽기 전용, 실패=503 TRIAL_COST_CAP_READ_FAILED). */
     getTrialCostCap: () =>
         api.get<ApiResponse<import('./types').TrialCostCapView>>('/api/v1/trading/trial-cost-cap').then(r => r.data),
+    /** 감시 임대 상태(읽기 전용 GET). 부여·갱신 POST 는 화면에 두지 않는다 — 외부 감시기만 보낸다. */
+    getSupervisionLease: () =>
+        api.get<ApiResponse<import('./types').SupervisionLeaseView>>('/api/v1/trading/supervision-lease').then(r => r.data),
     getSessionChart: (id: number) =>
         api.get<ApiResponse<{ candles: unknown[]; orders: unknown[] }>>(`/api/v1/trading/sessions/${id}/chart`).then(r => r.data),
 

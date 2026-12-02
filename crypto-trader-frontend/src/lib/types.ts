@@ -862,6 +862,30 @@ export interface DynamicOrderPage {
   content: SessionOrderView[];
 }
 
+/**
+ * GET /trading/supervision-lease — 감시 임대 관문 상태(backend 48f44109 SupervisionLease.view, 읽기 전용).
+ * targets 에는 설정한 회원만 온다. remainingMillis 는 **서버 조회 시점** 값이다(화면이 시계로 늘리지 않는다).
+ */
+export interface SupervisionLeaseTarget {
+  target: string;
+  valid: boolean;
+  leaseHolder: string | null;
+  remainingMillis: number;
+  renewCount: number | null;
+  consecutiveFailures: number;
+  lastFailureCode: string | null;
+}
+export interface SupervisionLeaseView {
+  enabled: boolean;
+  configValid: boolean;
+  configProblem: string | null;
+  productBootId: string | null;
+  ttlMaxSeconds: number;
+  holder: string | null;
+  settleGraceSeconds: number | null;
+  targets: SupervisionLeaseTarget[];
+}
+
 /** GET /trading/trial-cost-cap — 등록 시험 전체의 누적 매수 원가 한도(계좌 잔고·월 손실 한도 아님). */
 export interface TrialCostCapView {
   asOf: string;
