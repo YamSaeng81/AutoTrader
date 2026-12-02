@@ -515,6 +515,15 @@ const LEASE: Record<string, () => Response> = {
   'LIVE:9230': () => ok(leaseOn([leaseT('DYNAMIC:9350')])),
   // LIVE 비회원이지만 설정 무효 → 차단
   'LIVE:9231': () => ok({ ...LEASE_OFF, enabled: true, configValid: false, configProblem: 'settle-grace-seconds 범위 밖', targets: [] }),
+  // (12-02 후속) 서버 정의와 모순 — 상태를 고르지 않고 형식 실패(현재 미확인)
+  // 비활성인데 유효 대상 행
+  'DYNAMIC:9360': () => ok({ ...LEASE_OFF, targets: [leaseT('DYNAMIC:9360', { valid: true, leaseHolder: 'pair94-cont', remainingMillis: 90000, renewCount: 1 })] }),
+  // 같은 대상이 유효/무효 두 번
+  'DYNAMIC:9361': () => ok(leaseOn([leaseT('DYNAMIC:9361', { valid: true, leaseHolder: 'pair94-cont', remainingMillis: 90000, renewCount: 1 }), leaseT('DYNAMIC:9361')])),
+  // 유효 설정인데 holder 결측
+  'DYNAMIC:9362': () => ok(leaseOn([leaseT('DYNAMIC:9362', { valid: true, leaseHolder: 'pair94-cont', remainingMillis: 90000, renewCount: 1 })], { holder: null })),
+  // 유효(조회 시점 90초) — 브라우저 시계 후퇴 시험용
+  'DYNAMIC:9363': () => ok(leaseOn([leaseT('DYNAMIC:9363', { valid: true, leaseHolder: 'pair94-cont', remainingMillis: 90000, renewCount: 3 })])),
 };
 function leaseFor(referrer: string): Response {
   const path = (() => { try { return new URL(referrer).pathname; } catch { return ''; } })();
@@ -523,7 +532,7 @@ function leaseFor(referrer: string): Response {
   const k = dyn ? `DYNAMIC:${dyn[1]}` : live ? `LIVE:${live[1]}` : '';
   return (LEASE[k] ?? (() => ok(LEASE_OFF)))();
 }
-const LEASE_DYN_IDS = [9350, 9351, 9352, 9353, 9354, 9355, 9356, 9357, 9358, 9359];
+const LEASE_DYN_IDS = [9350, 9351, 9352, 9353, 9354, 9355, 9356, 9357, 9358, 9359, 9360, 9361, 9362, 9363];
 for (const id of LEASE_DYN_IDS) {
   DYN[id] = {
     session: () => ok(dynBase(id, id === 9359 ? { tradingMode: 'PAPER' } : {})),

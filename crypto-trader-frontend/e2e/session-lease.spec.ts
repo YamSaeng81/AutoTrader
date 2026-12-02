@@ -190,3 +190,31 @@ test.describe('감시 임대 — 대상 아님', () => {
     await s.verify('lease-9350-mobile');
   });
 });
+
+test.describe('감시 임대 — 서버 정의와 모순·시계 후퇴(12-02 후속)', () => {
+  const cases = [
+    [9360, '비활성인데 유효 대상 행'],
+    [9361, '같은 대상이 유효/무효 두 번'],
+    [9362, '유효 설정인데 holder 결측'],
+  ] as const;
+  for (const [id, what] of cases) {
+    test(`${what} — 형식 실패로 현재 미확인(유효·비활성으로 고르지 않음)`, async ({ page }) => {
+      const s = await open(page, `/trading/dynamic/${id}`);
+      await expectState(page, 'unknown', /감시 임대 조회 실패 — 현재 미확인/);
+      await expect(lease(page).getByText(/응답 형식 불일치/)).toBeVisible();
+      await expectNot(page, /임대 유효/, /관문 비활성/, /신규 매수 차단/);
+      await s.verify(`lease-${id}`);
+    });
+  }
+
+  test('브라우저 시계 후퇴 — 유효 표시를 연장하지 않고 현재 미확인', async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-12-02T05:00:00Z') });
+    const s = await open(page, '/trading/dynamic/9363');
+    await expectState(page, 'valid', /마지막 확인 시 임대 유효/);
+    await page.clock.setSystemTime(new Date('2026-12-02T04:58:00Z'));             // 벽시계만 2분 뒤로
+    await expectState(page, 'unknown', /브라우저 시계 후퇴·불연속 — 현재 미확인/);
+    await expectNot(page, /실행 중 · 마지막 확인 시 임대 유효$/);
+    await shot(page, 'lease-9363-clock-back');
+    await s.verify('lease-9363-clock-back');
+  });
+});
