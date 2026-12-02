@@ -1,0 +1,12 @@
+test_crlf_preserved (__main__.Boundaries.test_crlf_preserved) ... ok
+test_duplicate_rejected (__main__.Boundaries.test_duplicate_rejected) ... ok
+test_missing_or_wrong_pin_rejected (__main__.Boundaries.test_missing_or_wrong_pin_rejected) ... ok
+test_only_pin_changes (__main__.Boundaries.test_only_pin_changes) ... ok
+test_safe_also_checks_cap_and_lease (__main__.Boundaries.test_safe_also_checks_cap_and_lease) ... ok
+test_state_change_blocks_before_get (__main__.Boundaries.test_state_change_blocks_before_get) ... ok
+test_unrelated_compose_preserved_and_detected (__main__.Boundaries.test_unrelated_compose_preserved_and_detected) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.000s
+
+OK
