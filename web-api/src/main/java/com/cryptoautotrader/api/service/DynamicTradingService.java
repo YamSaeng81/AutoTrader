@@ -514,9 +514,14 @@ public class DynamicTradingService {
                     + (mode == null ? "없음" : "'" + mode + "'") + ")");
         }
 
-        StrategyRegistry.get(req.getStrategyType()); // 유효성 검증
-
         boolean isPaper = "PAPER".equals(mode);
+        // 2026-12-03 최소안A — 실자금(REAL) 생성 요청에서는 서버가 채우는 입력 키(호가·세션 문맥)를 받지 않는다.
+        //   모드 검사 바로 뒤, 금액 정규화·계좌 동기화·배정·저장보다 먼저. PAPER 는 기존 입력을 그대로 받는다.
+        if (!isPaper) {
+            ReservedStrategyInputs.rejectOnRealCreate(req.getStrategyParams(), "DYNAMIC REAL");
+        }
+
+        StrategyRegistry.get(req.getStrategyType()); // 유효성 검증
 
         // 금액/BTC 후보 (총괄 v1.187 §3-4): maxOrderKrw·excludeCoins 는 새 세션에서만, 둘 다 명시해야 하고 저장 전에 검사한다.
         //   상한 기준 — 실자금은 공유 풀 포지션당 상한, 모의는 초기 자본. 두 키가 없으면 strategy_params 를 그대로 둔다(기존 계약·지문 불변).
