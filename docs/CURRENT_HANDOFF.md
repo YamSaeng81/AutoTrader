@@ -1,5 +1,7 @@
 # 현재 인계
 
+**12-03 인계 설계 총괄 검토:** 808579a5 체크섬8/8·직접반례4/모형30 통과. 새 반례3건(215 불명 상태/started_at-epoch 충돌/bool 건수) 잘못 수용→r7 구현 전 보완 지시. D1기존러너handover/D2최대60분/D3정확HOLD4종/D4단일인계/D5무보유/D6구현수용뒤배포 채택. 이번 운영조회·제어0, 마지막 실제09:50 상태와 구분. [검토·Claude 다음 지시](evidence/review-handover-gap-20261203/REVIEW.md)
+
 **12-03 Claude 계획배포 인계 제출(운영0, 검토 대기):** 현행 r6로 r3 생존·계획재기동 HOLD(boot먼저=LEASE_HALTED_PRODUCT_BOOT_NOT_ACCEPTED/핀먼저=PIN_CHANGED) 뒤 adopt·takeover·start 모두 거절 반례4/4(잠금·표지 해시 불변, POST0; Ctrl+C 러너는 루트 final/error 없어 predecessor_closed도 실패). 새 handover 모드 판정 설계·모형30/30(계획 HOLD 사유 4종만, 무보유만, 기존 RUN-LOCK/BLOCKED/ADOPT 보존+O_EXCL 인계·승인 표지, 동시2회 1회만), 미구현·제품/운영변경0. 정책결정 D1~D6 남음. [제출](evidence/handover-gap-20261203/README.md)
 
 **12-03 09:50 최신:** b2 전체회귀2,043(성공1,896/실패·오류0/skip147)·LFjar1회 a8214eb1/JARN933·예상외차이0 완료/미배포. 감시r6 핀362267c9 검증 완료, 현재운영r3/a1d5895c 유지·갱신173·실패0·추가주문보유0. 서버읽기관측374380은 내일08:40까지, 오늘10:14/22:14 보고보존. [Claude 인계 검증](evidence/execguard-final-20261203/CLAUDE_NEXT.md) · [결과](evidence/execguard-final-20261203/RESULT.md)

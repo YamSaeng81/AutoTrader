@@ -1,0 +1,57 @@
+{
+  "source_manifest": [
+    {
+      "file": "README.md",
+      "matches": true
+    },
+    {
+      "file": "handover_model.py",
+      "matches": true
+    },
+    {
+      "file": "test_handover_model.py",
+      "matches": true
+    },
+    {
+      "file": "test_handover_gap.py",
+      "matches": true
+    },
+    {
+      "file": "gap-tests.stdout.txt",
+      "matches": true
+    },
+    {
+      "file": "gap-tests.stderr.txt",
+      "matches": true
+    },
+    {
+      "file": "model-tests.stdout.txt",
+      "matches": true
+    },
+    {
+      "file": "model-tests.stderr.txt",
+      "matches": true
+    }
+  ],
+  "counterexamples": [
+    {
+      "case": "unknown_live215_status",
+      "expected": "REJECT",
+      "actual": "ACCEPT",
+      "failed_conditions": []
+    },
+    {
+      "case": "conflicting_started_at",
+      "expected": "REJECT",
+      "actual": "ACCEPT",
+      "failed_conditions": []
+    },
+    {
+      "case": "boolean_active_count",
+      "expected": "REJECT",
+      "actual": "ACCEPT",
+      "failed_conditions": []
+    }
+  ],
+  "production_calls": 0
+}
