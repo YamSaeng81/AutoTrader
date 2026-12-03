@@ -1,0 +1,32 @@
+FAIL: test_chain_handover_refused_and_existing_modes_still_refused (__main__.RaceAndRepeat.test_chain_handover_refused_and_existing_modes_still_refused)
+    raise AssertionError('SIM_STALL')
+AssertionError: SIM_STALL
+FAIL: test_two_concurrent_runs_at_most_one_reaches_first_lease_path (__main__.RaceAndRepeat.test_two_concurrent_runs_at_most_one_reaches_first_lease_path)
+AssertionError: 0 != 1 : ([], ['HANDOVER_PRECONDITION_FAILED', 'HANDOVER_PRECONDITION_FAILED'])
+FAIL: test_count_types (__main__.Unknown.test_count_types) (k='cleanup_pending', v='True')
+AssertionError: Lists differ: ['approval_unexpired', 'flat_settled_strict'] != ['flat_settled_strict']
+FAIL: test_count_types (__main__.Unknown.test_count_types) (k='active', v='-1')
+AssertionError: Lists differ: ['approval_unexpired', 'flat_settled_strict'] != ['flat_settled_strict']
+FAIL: test_count_types (__main__.Unknown.test_count_types) (k='fill_pending', v='-1')
+AssertionError: Lists differ: ['approval_unexpired', 'flat_settled_strict'] != ['flat_settled_strict']
+FAIL: test_count_types (__main__.Unknown.test_count_types) (k='open_positions', v='-1')
+AssertionError: Lists differ: ['approval_unexpired', 'flat_settled_strict'] != ['flat_settled_strict']
+FAIL: test_count_types (__main__.Unknown.test_count_types) (k='cleanup_pending', v='-1')
+AssertionError: Lists differ: ['approval_unexpired', 'flat_settled_strict'] != ['flat_settled_strict']
+FAIL: test_count_types (__main__.Unknown.test_count_types) (k='active', v="'0'")
+AssertionError: Lists differ: ['approval_unexpired', 'flat_settled_strict'] != ['flat_settled_strict']
+FAIL: test_count_types (__main__.Unknown.test_count_types) (k='fill_pending', v="'0'")
+AssertionError: Lists differ: ['approval_unexpired', 'flat_settled_strict'] != ['flat_settled_strict']
+FAIL: test_count_types (__main__.Unknown.test_count_types) (k='open_positions', v="'0'")
+AssertionError: Lists differ: ['approval_unexpired', 'flat_settled_strict'] != ['flat_settled_strict']
+FAIL: test_count_types (__main__.Unknown.test_count_types) (k='cleanup_pending', v="'0'")
+AssertionError: Lists differ: ['approval_unexpired', 'flat_settled_strict'] != ['flat_settled_strict']
+FAIL: test_count_types (__main__.Unknown.test_count_types) (k='active', v="Decimal('0.0')")
+AssertionError: Lists differ: ['approval_unexpired', 'flat_settled_strict'] != ['flat_settled_strict']
+FAIL: test_count_types (__main__.Unknown.test_count_types) (k='fill_pending', v="Decimal('0.0')")
+AssertionError: Lists differ: ['approval_unexpired', 'flat_settled_strict'] != ['flat_settled_strict']
+FAIL: test_count_types (__main__.Unknown.test_count_types) (k='open_positions', v="Decimal('0.0')")
+AssertionError: Lists differ: ['approval_unexpired', 'flat_settled_strict'] != ['flat_settled_strict']
+FAIL: test_count_types (__main__.Unknown.test_count_types) (k='cleanup_pending', v="Decimal('0.0')")
+
+[exited with code 0]

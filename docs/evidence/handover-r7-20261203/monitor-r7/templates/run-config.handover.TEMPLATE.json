@@ -1,0 +1,22 @@
+{
+ "batch_name": "FILL_pair94-cont-YYYYMMDD-rN (폴더 이름과 같아야 함)",
+ "mode": "handover",
+ "predecessor": "FILL_이전 adopt 배치 이름",
+ "interval_budget": "11027.50",
+ "live203_reserve": "20050",
+ "no_decision_grace_seconds": 4200,
+ "allow_emergency_escalation": true,
+ "backend_image": "FILL_배포 뒤 docker inspect autotrader-backend-1 .Image",
+ "backend_started_at": "FILL_배포 뒤 .State.StartedAt(나노초 RFC3339)",
+ "frontend_image": "FILL_docker inspect autotrader-frontend-1 .Image",
+ "frontend_started_at": "FILL_.State.StartedAt",
+ "lease": {
+  "holder": "pair94-cont",
+  "review_pin": "FILL_r7 policy-manifest.json SHA-256",
+  "accepted_product_boot_id": "FILL_배포 뒤 GET supervision-lease productBootId",
+  "accepted_kernel_boot_id": "FILL_/proc/sys/kernel/random/boot_id"
+ },
+ "handover": {
+  "record_sha256": "FILL_총괄이 확인한 handover-record.json 바이트 SHA-256"
+ }
+}

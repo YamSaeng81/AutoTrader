@@ -1,0 +1,2245 @@
+diff --git a/../execguard-final-20261203/monitor-r6/cont_monitor.py b/monitor-r7/cont_monitor.py
+index fb69074..afa6fe6 100644
+--- a/../execguard-final-20261203/monitor-r6/cont_monitor.py
++++ b/monitor-r7/cont_monitor.py
+@@ -68,6 +68,13 @@ r2 와 다른 점
+ - PRODUCT 는 기대값 API 가 있는 제품으로 바꿨다 — 핀(git HEAD)이 다르면 감시기가 돌지 않으므로, 쿼리를 모르는 제품(43e13c76 등이
+   쿼리를 무시하고 정지하는 경우)에 보내지 않는다.
+ 
++12-03 monitor-r7 (handover-r7-20261203, review-handover-gap-20261203 D1~D6) — 계획 배포 인계
++- 러너 handover 모드는 감시기를 mode=adopt 그대로 띄우고 설정에 'handover'(인계 사양)만 더한다. 이 키는 adopt 에서만 받고
++  다른 모드·형식 불일치는 CONFIG_REJECTED. 키가 없으면 기존 start/takeover/adopt 와 바이트 단위로 같은 설정이다.
++- adopt 의 armed 조건(RUNNING·등록 epoch·무보유·무미결·조용함·대조·한도), 실행 확인 guard·기대 started_at 원문,
++  409/503 보류, 기록 실패 보호(r6)는 그대로 쓴다. 바꾼 것은 최초 임대 POST 직전 handover.pregrant 확인 하나다
++  (lease_keeper.pregrant). 실패는 LEASE_HALTED_HANDOVER_PREGRANT_REFUSED 무임대 보류(정지 0).
++
+ 사용: python3 -I cont_monitor.py <config.json>             # 감시기
+       python3 -I cont_monitor.py --watchdog <config.json>  # 보조 감시(감시기 heartbeat 정지 → #94 정지 1회·차단)
+ """
+@@ -84,6 +91,7 @@ import pair_ledger as pl  # noqa: E402
+ import pair_monitor as base  # noqa: E402   # r2 검토본 + adopt-r3 제어 POST 직전 guard 인자
+ import lease_api  # noqa: E402     # 12-02 감시 임대 경로 전용(safe_api 는 바이트 불변)
+ import lease_keeper  # noqa: E402
++import handover  # noqa: E402     # monitor-r7: 계획 배포 인계의 최초 부여 직전 확인
+ import re  # noqa: E402
+ 
+ D = base.D
+@@ -170,8 +178,12 @@ def kst_epoch_exact(text):
+ 
+ def load_config(path):
+     cfg = json.loads(pathlib.Path(path).read_text())
++    if isinstance(cfg, dict) and 'handover' in cfg:
++        # monitor-r7: 인계 사양은 adopt 에서만, 형식이 정확할 때만. 그 밖의 키 집합은 기존과 같다.
++        if cfg.get('mode') != 'adopt' or not handover.valid_spec(cfg['handover']):
++            raise RuntimeError('CONFIG_REJECTED')
+     # 'lease' 는 필수(12-02 r2) — 이번 운용 패키지는 임대 없이 돌지 않는다.
+-    if set(cfg) != CONFIG_KEYS or cfg['kind'] != 'DYNAMIC' or cfg['sid'] != SID or cfg['mode'] not in MODES:
++    if set(cfg) - {'handover'} != CONFIG_KEYS or cfg['kind'] != 'DYNAMIC' or cfg['sid'] != SID or cfg['mode'] not in MODES:
+         raise RuntimeError('CONFIG_REJECTED')
+     grace = cfg['no_decision_grace_seconds']
+     if type(grace) is not int or not 120 <= grace <= 7200:
+@@ -743,7 +755,10 @@ def main(config_path, max_loops=None):
+         else:
+             hold(cfg, out, 'START_ARM_REFUSED:' + base.safe_reason(exc), status='START_REFUSED_HOLD_NO_LEASE')
+         raise
+-    return run_armed(cfg, ctx, out, view, make_keeper(cfg, out), max_loops)
++    keeper = make_keeper(cfg, out)
++    if cfg.get('handover') is not None:
++        keeper.pregrant = lambda: handover.pregrant(cfg, out, config_path)   # 최초 부여 POST 직전에만 불린다
++    return run_armed(cfg, ctx, out, view, keeper, max_loops)
+ 
+ 
+ def run_armed(cfg, ctx, out, view, keeper, max_loops=None):
+diff --git a/../execguard-final-20261203/monitor-r6/cont_runner.py b/monitor-r7/cont_runner.py
+index e764354..6b35825 100644
+--- a/../execguard-final-20261203/monitor-r6/cont_runner.py
++++ b/monitor-r7/cont_runner.py
+@@ -35,7 +35,17 @@ adopt    : 이전 연속 감시가 없던 RUNNING #94 를, 사람이 미리 고
+ - 임대 GET: 제품 view() 형태(키 집합·형)와 정책 값(활성·유효 설정·holder·TTL 상한 90·유예 900)이 맞고, DYNAMIC:94 행이 정확히 하나·
+   대상 중복 없음·모든 행 valid=false(94 행 remainingMillis 0)일 때만 부여 전 조건을 통과한다. 빈 targets·중복·형식 충돌은 거절.
+ 
++12-03 monitor-r7 — 계획 배포 인계(handover). start/adopt/takeover 조건·경로·전역 차단 디렉터리는 그대로다.
++handover : adopt 로 인수된 이전 연속 감시가 계획된 핀/boot 전환 HOLD(정확히 4종) 로 끝나고 모든 프로세스가 죽은 뒤, 같은 #94 실행을
++           한 번 이어받는다. 입력: 총괄이 고정한 handover-record.json(해시는 run-config handover.record_sha256)과 사용자의 승인 파일
++           (명령줄 --handover-approval <파일>, 기록 바이트 해시에 결합·최대 60분). 판정은 handover.check_runner 가 실제 파일·DB·임대·
++           /proc 을 읽어 한다. 기존 RUN-LOCK·BLOCKED-*·ADOPT-* 는 읽기만 하고 바이트를 바꾸지 않는다. 수용 뒤 HANDOVER-<이전 배치>-
++           DYNAMIC-94-<epoch> → HANDOVER-APPROVAL-<승인 해시> 를 O_EXCL 로 만든다(실패 = 임대 0, 표지 삭제·자동 재시도 0).
++           감시기는 mode=adopt + 인계 사양으로 띄우며 최초 임대 POST 직전에 다시 확인한다. 시작/정지/비상정지 POST 0.
++           연쇄 인계(이전 배치가 handover)·보유 중 인계·파생 HOLD 사유는 거절한다.
++
+ 사용: python3 -I cont_runner.py   (같은 폴더의 run-config.json·policy-manifest.json)
++      python3 -I cont_runner.py --handover-approval <승인 파일>   (mode=handover 일 때만, 사용자 직접 1회)
+ """
+ import hashlib
+ import json
+@@ -52,6 +62,7 @@ import pair_monitor as base  # noqa: E402
+ import cont_monitor as cm  # noqa: E402
+ import lease_api  # noqa: E402
+ import lease_keeper as lk  # noqa: E402
++import handover  # noqa: E402      # monitor-r7
+ 
+ HOME = pathlib.Path.home()
+ BATCHES = HOME / 'work-batches'
+@@ -70,11 +81,13 @@ RUN_KEYS = {'batch_name', 'mode', 'predecessor', 'interval_budget', 'live203_res
+             'backend_started_at', 'frontend_started_at', 'backend_image', 'frontend_image', 'allow_emergency_escalation', 'lease'}
+ # 실행 폴더에 두고 policy-manifest 로 해시를 묶는 파일(시험 파일 제외).
+ SOURCES = ('cont_runner.py', 'cont_monitor.py', 'pair_monitor.py', 'pair_ledger.py', 'safe_api.py', 'lease_api.py',
+-           'lease_keeper.py', 'dyn_gate_check.py', 'gate-dynamic.sql')
++           'lease_keeper.py', 'dyn_gate_check.py', 'gate-dynamic.sql', 'handover.py')
+ MANIFEST = 'policy-manifest.json'
+-MANIFEST_SCHEMA = 'pair94-supervised-dynamic-policy/2'      # /2: adopt 정책 항목 추가(adopt-r1)
++MANIFEST_SCHEMA = 'pair94-supervised-dynamic-policy/3'      # /2: adopt 정책 항목 추가(adopt-r1), /3: handover(monitor-r7)
+ ADOPT_RUN_KEYS = RUN_KEYS | {'adopt'}
+ ADOPT_CFG_KEYS = {'registration_sha256'}
++HANDOVER_RUN_KEYS = RUN_KEYS | {'handover'}
++HANDOVER_CFG_KEYS = {'record_sha256'}
+ REGISTRATION = 'adopt-registration.json'
+ REGISTRATION_SCHEMA = 'pair94-user-start-adoption/1'
+ EVIDENCE_DIR = 'adopt-evidence'
+@@ -116,7 +129,13 @@ def load_json(p):
+ def validate_run_config(cfg):
+     if 'FILL' in json.dumps(cfg):
+         raise RuntimeError('CONFIG_PLACEHOLDER_UNFILLED')
+-    if cfg.get('mode') == 'adopt':
++    if cfg.get('mode') == 'handover':
++        if set(cfg) != HANDOVER_RUN_KEYS or not isinstance(cfg['handover'], dict) or set(cfg['handover']) != HANDOVER_CFG_KEYS \
++                or not isinstance(cfg['handover']['record_sha256'], str) or not _SHA.fullmatch(cfg['handover']['record_sha256']):
++            raise RuntimeError('CONFIG_KEYS_REJECTED')
++        if not str(cfg['predecessor']).startswith('pair94-cont-'):
++            raise RuntimeError('HANDOVER_ONLY_FROM_CONTINUOUS_BATCH')
++    elif cfg.get('mode') == 'adopt':
+         if set(cfg) != ADOPT_RUN_KEYS or not isinstance(cfg['adopt'], dict) or set(cfg['adopt']) != ADOPT_CFG_KEYS \
+                 or not isinstance(cfg['adopt']['registration_sha256'], str) or not _SHA.fullmatch(cfg['adopt']['registration_sha256']):
+             raise RuntimeError('CONFIG_KEYS_REJECTED')
+@@ -142,6 +161,12 @@ def policy_manifest(product, sources):
+                       'flat_only': True, 'control_posts': 0, 'registration_schema': REGISTRATION_SCHEMA,
+                       'hold_always_reasons': sorted(cm.HOLD_ALWAYS_REASONS),
+                       'control_expected_started_at': 'registration.started_at_kst'},    # adopt-r4
++            'handover': {'record_schema': handover.RECORD_SCHEMA, 'approval_schema': handover.APPROVAL_SCHEMA,
++                         'approval_max_seconds': handover.APPROVAL_MAX_SECONDS,
++                         'server_clock_tolerance_seconds': handover.SERVER_CLOCK_TOLERANCE_SECONDS,
++                         'planned_hold_reasons': sorted(handover.PLANNED_HOLD_REASONS), 'predecessor_mode': 'adopt',
++                         'flat_only': True, 'control_posts': 0, 'monitor_mode': 'adopt', 'pregrant_recheck': True,
++                         'control_expected_started_at': 'record.execution.started_at_kst'},   # monitor-r7
+             'sources': dict(sorted(sources.items()))}
+ 
+ 
+@@ -470,15 +495,18 @@ def spawn(args, log_path):
+         return SPAWN([sys.executable, '-I', '-u'] + args, stdin=subprocess.DEVNULL, stdout=log, stderr=log, start_new_session=True)
+ 
+ 
+-def run(cfg, folder, block_dir, baseline_started_epoch, expected_started_at=None):
++def run(cfg, folder, block_dir, baseline_started_epoch, expected_started_at=None, handover_spec=None):
+     out = folder / 'observer-output'
+-    mcfg = {'kind': 'DYNAMIC', 'sid': pl.DYN_SID, 'mode': cfg['mode'], 'interval_budget': cfg['interval_budget'],
++    # monitor-r7: handover 는 감시기를 adopt 그대로 띄우고 인계 사양만 더한다(최초 부여 직전 재확인).
++    mcfg = {'kind': 'DYNAMIC', 'sid': pl.DYN_SID, 'mode': 'adopt' if cfg['mode'] == 'handover' else cfg['mode'], 'interval_budget': cfg['interval_budget'],
+             'live203_reserve': cfg['live203_reserve'], 'no_decision_grace_seconds': cfg['no_decision_grace_seconds'],
+             'baseline_started_epoch': baseline_started_epoch, 'backend_started_at': cfg['backend_started_at'],
+             'frontend_started_at': cfg['frontend_started_at'], 'backend_image': cfg['backend_image'],
+             'frontend_image': cfg['frontend_image'], 'output': str(out), 'block_dir': str(block_dir),
+             'allow_emergency_escalation': cfg['allow_emergency_escalation'], 'lease': cfg['lease'],
+             'adopt_expected_started_at': expected_started_at}     # adopt-r4: 등록 started_at_kst 원문 그대로(adopt 만)
++    if cfg['mode'] == 'handover':
++        mcfg['handover'] = handover_spec                         # 검증된 기록의 started_at_kst 원문이 expected_started_at
+     base.record(folder / 'observer-config.json', mcfg)
+     child = spawn([str(ROOT / 'cont_monitor.py'), str(folder / 'observer-config.json')], folder / 'observer.log')
+     base.record(folder / 'phase.json', {'phase': 'ARMING', 'observer_pid': child.pid, 'watchdog_pid': None})
+@@ -536,11 +564,12 @@ def run(cfg, folder, block_dir, baseline_started_epoch, expected_started_at=None
+         # 인수: 러너는 아무 요청도 보내지 않는다. 부여 여부만 기록한다(부여가 없으면 감시기가 스스로 보류한다).
+         # adopt 도 같다 — 러너는 시작/정지/비상정지를 보내지 않는다.
+         base.record(folder / 'phase.json', {'phase': 'ADMITTING', 'observer_pid': child.pid, 'watchdog_pid': dog.pid})
+-        wait = ADOPT_ADMIT_WAIT_SECONDS if cfg['mode'] == 'adopt' else TAKEOVER_ADMIT_WAIT_SECONDS
++        wait = ADOPT_ADMIT_WAIT_SECONDS if cfg['mode'] in ('adopt', 'handover') else TAKEOVER_ADMIT_WAIT_SECONDS
+         until = base.MONO() + wait
+         while not granted.is_file():
+             if child.poll() is not None or base.MONO() >= until:
+-                raise RuntimeError('ADOPT_NOT_ADMITTED' if cfg['mode'] == 'adopt' else 'TAKEOVER_NOT_ADMITTED')
++                raise RuntimeError({'adopt': 'ADOPT_NOT_ADMITTED', 'handover': 'HANDOVER_NOT_ADMITTED'}.get(cfg['mode'],
++                                                                                                'TAKEOVER_NOT_ADMITTED'))
+             base.SLEEP(1)
+     base.record(folder / 'phase.json', {'phase': 'OBSERVING', 'observer_pid': child.pid, 'watchdog_pid': dog.pid})
+     rc = child.wait()       # 연속 운용 — 기한 없음. 러너가 죽어도 감시기·보조 감시는 계속된다(start_new_session).
+@@ -549,10 +578,12 @@ def run(cfg, folder, block_dir, baseline_started_epoch, expected_started_at=None
+     return json.loads((out / 'final.json').read_text(), parse_float=pl.D)
+ 
+ 
+-def main(root=ROOT, block_dir=BLOCK_DIR, prev_blocks=PREV_BLOCK_DIR, batches=BATCHES):
++def main(root=ROOT, block_dir=BLOCK_DIR, prev_blocks=PREV_BLOCK_DIR, batches=BATCHES, approval=None):
+     os.umask(0o077)
+     cfg = json.loads((root / 'run-config.json').read_text())
+     validate_run_config(cfg)
++    if (cfg['mode'] == 'handover') != (approval is not None):
++        raise RuntimeError('HANDOVER_APPROVAL_ARGUMENT_REJECTED')   # 승인 파일은 handover 의 명시 입력으로만
+     if root.name != cfg['batch_name']:
+         raise RuntimeError('BATCH_FOLDER_MISMATCH')
+     check_manifest(root, cfg)
+@@ -563,8 +594,13 @@ def main(root=ROOT, block_dir=BLOCK_DIR, prev_blocks=PREV_BLOCK_DIR, batches=BAT
+         raise RuntimeError('RUNTIME_PIN_MISMATCH')     # 잠금 전 — 제어·차단 표지 없음
+     pred = batches / cfg['predecessor']
+     reg = None
++    ho = None
+     if cfg['mode'] == 'start':
+         ok, hist = check_start_history(pred, prev_blocks)
++    elif cfg['mode'] == 'handover':
++        ok, hist, ho = handover.check_runner(
++            root, cfg, pathlib.Path(approval), pred, block_dir, control_procs, lease_view_checks, lk.read_kernel_boot_id,
++            lambda: lease_api.request('GET', lease_api.GET_PATH, base.token(), parse_float=pl.D), base.WALL)
+     elif cfg['mode'] == 'adopt':
+         reg = load_registration(root, cfg)          # 등록 불일치는 잠금 전 거절(차단 표지 없음)
+         ok, hist = check_adopt_history(root, cfg, reg, pred, prev_blocks, block_dir)
+@@ -572,13 +608,22 @@ def main(root=ROOT, block_dir=BLOCK_DIR, prev_blocks=PREV_BLOCK_DIR, batches=BAT
+         ok, hist = check_takeover_history(pred)
+     base.record(root / 'history.json', hist)
+     if not ok:
+-        raise RuntimeError({'start': 'HISTORY_NOT_CLOSED', 'adopt': 'ADOPT_PRECONDITION_FAILED'}.get(cfg['mode'],
++        raise RuntimeError({'start': 'HISTORY_NOT_CLOSED', 'adopt': 'ADOPT_PRECONDITION_FAILED',
++                            'handover': 'HANDOVER_PRECONDITION_FAILED'}.get(cfg['mode'],
+                                                                                                  'TAKEOVER_PRECONDITION_FAILED'))
+-    acquire(cfg, root, block_dir, reg)  # 이 뒤 실패만 차단 표지를 남긴다
++    spec = None
++    if cfg['mode'] == 'handover':
++        # 기존 RUN-LOCK·BLOCKED·ADOPT 는 그대로 — 인계·승인 소비 표지만 새로 만든다. 표지를 실제로 만든 뒤에만 lock_owned.
++        spec = handover.consume(root, cfg, ho, block_dir, pred, STATE)
++    else:
++        acquire(cfg, root, block_dir, reg)  # 이 뒤 실패만 차단 표지를 남긴다
+     folder = root / '01-DYNAMIC-94'
+     folder.mkdir(mode=0o700)
+-    baseline = {'start': lambda: float(hist['started_epoch']), 'adopt': lambda: float(reg['started_epoch'])}.get(cfg['mode'], lambda: None)()
+-    final = run(cfg, folder, block_dir, baseline, reg['started_at_kst'] if cfg['mode'] == 'adopt' else None)
++    baseline = {'start': lambda: float(hist['started_epoch']), 'adopt': lambda: float(reg['started_epoch']),
++                'handover': lambda: float(ho['record']['execution']['started_epoch'])}.get(cfg['mode'], lambda: None)()
++    expected = {'adopt': lambda: reg['started_at_kst'],
++                'handover': lambda: ho['record']['execution']['started_at_kst']}.get(cfg['mode'], lambda: None)()
++    final = run(cfg, folder, block_dir, baseline, expected, spec)
+     base.record(root / 'final.json', {'status': final.get('status'), 'reason': final.get('reason'), 'gate': final.get('gate'),
+                                       'checks': final.get('checks'), 'buy_count': final.get('buy_count'),
+                                       'sell_count': final.get('sell_count'), 'mode': cfg['mode'], 'live203_controlled': False,
+@@ -586,9 +631,18 @@ def main(root=ROOT, block_dir=BLOCK_DIR, prev_blocks=PREV_BLOCK_DIR, batches=BAT
+     return final
+ 
+ 
++def parse_argv(argv):
++    """[] 또는 ['--handover-approval', 파일]만. 그 밖은 USAGE."""
++    if argv == []:
++        return None
++    if len(argv) == 2 and argv[0] == '--handover-approval' and argv[1]:
++        return argv[1]
++    raise RuntimeError('USAGE')
++
++
+ if __name__ == '__main__':
+     try:
+-        main()
++        main(approval=parse_argv(sys.argv[1:]))
+     except Exception as exc:
+         try:
+             if STATE['lock_owned'] and BLOCK_DIR.is_dir():
+diff --git a/monitor-r7/handover.py b/monitor-r7/handover.py
+new file mode 100644
+index 0000000..34a89e1
+--- /dev/null
++++ b/monitor-r7/handover.py
+@@ -0,0 +1,684 @@
++"""계획 배포 인계(handover) — monitor-r7. adopt 출신 연속 감시가 계획된 핀/boot 전환 HOLD 로 끝난 뒤 같은 #94 실행을 한 번 이어받는다.
++
++판정 원칙(review-handover-gap-20261203 D1~D6)
++- 근거는 실제로 읽은 파일 바이트와 실제 DB·임대·/proc 읽기다. 인계 기록(handover-record.json)은 '기대값'일 뿐이며, 관측 객체의
++  true/해시 문자열을 믿지 않는다. hold/error/잠금/표지 해시·HOLD 사유·시각은 이 모듈이 파일에서 직접 계산한다.
++- 값 누락·중복 키·잘못된 형(bool 을 정수로, 문자열 개수, 음수 등)·상태 불명(NULL·UNKNOWN·목록 밖 값)은 모두 거절이다.
++- 이전 HOLD 는 정확히 4종(PLANNED_HOLD_REASONS)만. 접두·접미 파생 사유·CANCEL·정지 요청·기타 HOLD 는 거절(D3).
++- 이전 배치는 adopt 출신만(D4: 연쇄 인계 거절). 무보유·무미결·회계/정리 대기 0 만(D5).
++- 승인: 기록 바이트 해시에 결합된 사용자 승인 파일을 명시 입력으로 받는다. 승인 시각은 HOLD 이후, 지금(로컬·DB 둘 다) 이전,
++  유효 최대 60분(D2), 만료 전. DB 시각을 읽지 못하거나 로컬과 5초 넘게 다르면 거절. 승인 문구는 인증 수단이 아니다.
++- 소비: 같은 (이전 배치, 실행)의 HANDOVER 표지 → 승인 소비 표지 순서로 O_EXCL 생성·fsync·재검증. 실패는 임대 0 으로 끝나며
++  일부 생긴 표지는 지우거나 자동 재시도하지 않는다. 기존 RUN-LOCK·BLOCKED-*·ADOPT-* 는 읽기만 한다.
++- 최초 임대 POST 직전(감시기 프로세스, lease_keeper.pregrant)에 승인 만료·현재 실행·새 주문·새 차단·다른 제어 프로세스·
++  임대를 다시 본다. 이 확인과 POST 사이, 그리고 서버 계좌 잠금 밖의 사용자 동시 조작 경합은 남는다(README §한계).
++"""
++import datetime
++import hashlib
++import json
++import os
++import pathlib
++import re
++from decimal import Decimal
++
++import lease_api
++import pair_monitor as base
++
++SID = 94
++RECORD = 'handover-record.json'
++APPROVAL_COPY = 'handover-approval.used.json'
++CONSUMED = 'handover-consumed.json'
++RECORD_SCHEMA = 'pair94-planned-handover/2'
++APPROVAL_SCHEMA = 'pair94-handover-operator-approval/1'
++APPROVAL_MAX_SECONDS = 3600
++SERVER_CLOCK_TOLERANCE_SECONDS = 5
++PLANNED_HOLD_REASONS = frozenset({
++    'PIN_CHANGED', 'WATCHDOG_PIN_CHANGED',
++    'LEASE_HALTED_PRODUCT_BOOT_NOT_ACCEPTED', 'LEASE_HALTED_SUPERVISION_LEASE_BOOT_MISMATCH'})
++HOLD_STATUS = 'HOLD_NO_LEASE_OPERATOR_REVIEW'
++HOLD_KEYS = {'status', 'reason', 'sid', 'stop_sent_by_this_monitor', 'lease_renewal', 'note', 'at'}
++RUNNER_BLOCK_REASON = 'RuntimeError:OBSERVER_UNCONFIRMED_FINAL'
++RUNNER_ERROR = {'status': 'INCOMPLETE_NO_RETRY', 'category': 'RuntimeError', 'reason': 'OBSERVER_UNCONFIRMED_FINAL'}
++# 이전 감시 출력 폴더에 있어도 되는 이름(이 밖의 파일은 정지·정산·미확인 기록일 수 있으므로 거절).
++PRED_OUTPUT_ALLOWED = {'armed.json', 'baseline.json', 'state.json', 'heartbeat.json', 'watchdog-heartbeat.json',
++                       'lease-granted.json', 'lease.jsonl', 'lease-state.json', 'hold.json', 'error.json', 'alerts.jsonl',
++                       'segments', 'watchdog-held.json'}
++LIVE215_NOT_RUNNING = frozenset({'CREATED', 'STOPPED', 'EMERGENCY_STOPPED', 'DELETED'})
++LIVE203_KNOWN = frozenset({'CREATED', 'RUNNING', 'PAUSED', 'STOPPED', 'EMERGENCY_STOPPED'})
++CONTROL_MARKERS = (b'cont_monitor.py', b'cont_runner.py', b'pair_monitor.py', b'pair_runner.py')
++
++_SHA = re.compile(r'[0-9a-f]{64}')
++_EPOCH = re.compile(r'[0-9]{10}\.[0-9]{1,6}')
++_KST_TS = re.compile(r'[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]{1,6})?\+09:00')
++_BATCH = re.compile(r'pair94-cont-2026[0-9]{4}-r[0-9]{1,2}')
++_NONCE = re.compile(r'[A-Za-z0-9_-]{8,64}')
++_BLOCKED94 = re.compile(r'BLOCKED-DYNAMIC-94-[0-9]{8}T[0-9]{12}Z\.json')
++
++HANDOVER_SQL = r"""
++SELECT json_build_object(
++ 'db_now_epoch',extract(epoch from clock_timestamp()),
++ 'dyn94',(SELECT json_build_object('id',id,'status',status,'mode',trading_mode,'started_epoch',extract(epoch from started_at),
++   'active',(SELECT count(*) FROM "order" WHERE session_kind='DYNAMIC' AND session_id=94 AND (state IN ('FILLED','CANCELLED','FAILED')) IS NOT TRUE),
++   'fill_pending',(SELECT count(*) FROM "order" WHERE session_kind='DYNAMIC' AND session_id=94 AND fill_accounting_pending),
++   'open_positions',(SELECT count(*) FROM position WHERE session_kind='DYNAMIC' AND session_id=94 AND (status = 'CLOSED') IS NOT TRUE),
++   'cleanup_pending',(SELECT count(*) FROM position_cleanup WHERE session_kind='DYNAMIC' AND session_id=94 AND done_at IS NULL),
++   'order_ids',(SELECT coalesce(json_agg(id ORDER BY id),'[]'::json) FROM "order" WHERE session_kind='DYNAMIC' AND session_id=94))
++   FROM dynamic_session WHERE id=94),
++ 'live215',(SELECT json_build_object('id',id,'status',status,'mode',session_type) FROM live_trading_session WHERE id=215),
++ 'live203',(SELECT json_build_object('id',id,'status',status,'mode',session_type) FROM live_trading_session WHERE id=203));
++"""
++
++
++# ── 엄격 읽기 ─────────────────────────────────────────────────────────
++
++def sha(b):
++    return hashlib.sha256(b).hexdigest()
++
++
++def _pairs(pairs):
++    d = {}
++    for k, v in pairs:
++        if k in d:
++            raise ValueError('DUPLICATE_KEY')
++        d[k] = v
++    return d
++
++
++def _no_const(x):
++    raise ValueError('JSON_CONSTANT_REJECTED')
++
++
++def strict_json(raw):
++    """중복 키·NaN/Infinity 거절, 소수는 Decimal(부동소수 반올림 없음)."""
++    if isinstance(raw, bytes):
++        raw = raw.decode('utf-8')
++    return json.loads(raw, object_pairs_hook=_pairs, parse_float=Decimal, parse_constant=_no_const)
++
++
++def read_file(p):
++    """일반 파일만(심볼릭 링크·디렉터리 거절). 읽기 실패는 예외 그대로 — 호출자가 거절로 바꾼다."""
++    p = pathlib.Path(p)
++    if p.is_symlink() or not p.is_file():
++        raise RuntimeError('NOT_REGULAR_FILE')
++    return p.read_bytes()
++
++
++def nat(v):
++    return type(v) is int and v >= 0
++
++
++def zero(v):
++    return type(v) is int and v == 0
++
++
++def is_sha(v):
++    return isinstance(v, str) and bool(_SHA.fullmatch(v))
++
++
++def exact_epoch(v):
++    """DB/기록 epoch → Decimal. 정수·Decimal·형식 맞는 문자열만. bool·float 거절(부동소수 비교 금지)."""
++    if type(v) is int:
++        return Decimal(v)
++    if isinstance(v, Decimal) and v.is_finite():
++        return v
++    if isinstance(v, str) and _EPOCH.fullmatch(v):
++        return Decimal(v)
++    raise ValueError('EPOCH_REJECTED')
++
++
++def kst_exact(text):
++    """'+09:00' ISO → 정확한 Decimal epoch(마이크로초 정수 연산)."""
++    if not isinstance(text, str) or not _KST_TS.fullmatch(text):
++        raise ValueError('KST_REJECTED')
++    dt = datetime.datetime.fromisoformat(text)
++    delta = dt - datetime.datetime(1970, 1, 1, tzinfo=datetime.timezone.utc)
++    return Decimal(delta.days * 86400 + delta.seconds) + Decimal(delta.microseconds) / Decimal(1000000)
++
++
++def aware_epoch(text):
++    """hold.json 'at'(base.utc() 의 tz 포함 ISO) → Decimal epoch. tz 없는 값 거절."""
++    if not isinstance(text, str):
++        raise ValueError('TIME_REJECTED')
++    dt = datetime.datetime.fromisoformat(text)
++    if dt.tzinfo is None:
++        raise ValueError('TIME_NAIVE')
++    delta = dt - datetime.datetime(1970, 1, 1, tzinfo=datetime.timezone.utc)
++    return Decimal(delta.days * 86400 + delta.seconds) + Decimal(delta.microseconds) / Decimal(1000000)
++
++
++def listing(d):
++    """폴더 직계 항목 {이름: sha256}. 일반 파일이 아닌 항목(디렉터리·링크)이 있으면 거절."""
++    out = {}
++    for p in sorted(pathlib.Path(d).iterdir()):
++        out[p.name] = sha(read_file(p))
++    return out
++
++
++# ── 형식 ─────────────────────────────────────────────────────────────
++
++REC_KEYS = {'schema', 'predecessor', 'execution', 'deploy', 'hold', 'block_dir', 'successor'}
++PRED_KEYS = {'batch', 'runner_pid', 'observer_pid', 'watchdog_pid', 'run_config_sha256', 'observer_config_sha256'}
++EXEC_KEYS = {'session', 'started_at_kst', 'started_epoch', 'dyn94_order_ids'}
++HOLD_REC_KEYS = {'reason', 'at', 'hold_sha256', 'error_sha256', 'watchdog_held_sha256', 'root_error_sha256'}
++APPROVAL_KEYS = {'schema', 'handover_record_sha256', 'successor_batch', 'approver_statement', 'approved_at_kst',
++                 'expires_at_kst', 'nonce'}
++
++
++def _pid(v):
++    return type(v) is int and v > 1
++
++
++def _sha_or_none(v):
++    return v is None or is_sha(v)
++
++
++def order_ids_ok(ids):
++    return isinstance(ids, list) and all(type(i) is int and i > 0 for i in ids) and ids == sorted(set(ids))
++
++
++def validate_record(rec):
++    """기록 형식. 실패는 RuntimeError(RECORD_*)."""
++    if not isinstance(rec, dict) or set(rec) != REC_KEYS or rec['schema'] != RECORD_SCHEMA:
++        raise RuntimeError('RECORD_KEYS_REJECTED')
++    p, e, d, h, b, s = (rec[k] for k in ('predecessor', 'execution', 'deploy', 'hold', 'block_dir', 'successor'))
++    if not (isinstance(p, dict) and set(p) == PRED_KEYS and isinstance(p['batch'], str) and _BATCH.fullmatch(p['batch'])
++            and all(_pid(p[k]) for k in ('runner_pid', 'observer_pid', 'watchdog_pid'))
++            and len({p['runner_pid'], p['observer_pid'], p['watchdog_pid']}) == 3
++            and is_sha(p['run_config_sha256']) and is_sha(p['observer_config_sha256'])):
++        raise RuntimeError('RECORD_PREDECESSOR_REJECTED')
++    if not (isinstance(e, dict) and set(e) == EXEC_KEYS and e['session'] == {'kind': 'DYNAMIC', 'id': SID, 'trading_mode': 'REAL'}
++            and type(e['session']['id']) is int and isinstance(e['started_epoch'], str) and _EPOCH.fullmatch(e['started_epoch'])
++            and isinstance(e['started_at_kst'], str) and _KST_TS.fullmatch(e['started_at_kst'])
++            and order_ids_ok(e['dyn94_order_ids'])):
++        raise RuntimeError('RECORD_EXECUTION_REJECTED')
++    # started_at 원문과 epoch 은 같은 마이크로초여야 한다(부동소수 반올림 없음). 원문은 그대로 서버 기대값이 된다.
++    if kst_exact(e['started_at_kst']) != Decimal(e['started_epoch']):
++        raise RuntimeError('RECORD_STARTED_AT_EPOCH_DIFFER')
++    w = d.get('window') if isinstance(d, dict) else None
++    if not (isinstance(d, dict) and set(d) == {'window'} and isinstance(w, dict) and set(w) == {'begin_kst', 'end_kst'}
++            and kst_exact(w['begin_kst']) < kst_exact(w['end_kst'])):
++        raise RuntimeError('RECORD_DEPLOY_REJECTED')
++    if not (isinstance(h, dict) and set(h) == HOLD_REC_KEYS and h['reason'] in PLANNED_HOLD_REASONS and isinstance(h['at'], str)
++            and is_sha(h['hold_sha256']) and is_sha(h['error_sha256'])
++            and _sha_or_none(h['watchdog_held_sha256']) and _sha_or_none(h['root_error_sha256'])):
++        raise RuntimeError('RECORD_HOLD_REJECTED')
++    aware_epoch(h['at'])
++    if not (isinstance(b, dict) and b and all(isinstance(k, str) and is_sha(v) for k, v in b.items())):
++        raise RuntimeError('RECORD_BLOCK_DIR_REJECTED')
++    for name in b:
++        if not (name in ('RUN-LOCK', 'ADOPT-DYNAMIC-94-' + e['started_epoch'], 'BLOCKED-RUNNER-%d.json' % p['runner_pid'])
++                or _BLOCKED94.fullmatch(name)):
++            raise RuntimeError('RECORD_BLOCK_NAME_REJECTED')
++    if not (isinstance(s, dict) and set(s) == {'batch', 'review_pin'} and isinstance(s['batch'], str) and _BATCH.fullmatch(s['batch'])
++            and is_sha(s['review_pin']) and s['batch'] != p['batch']):
++        raise RuntimeError('RECORD_SUCCESSOR_REJECTED')
++    return rec
++
++
++def validate_approval(ap):
++    if not (isinstance(ap, dict) and set(ap) == APPROVAL_KEYS and ap['schema'] == APPROVAL_SCHEMA
++            and is_sha(ap['handover_record_sha256']) and isinstance(ap['successor_batch'], str)
++            and isinstance(ap['approver_statement'], str) and ap['approver_statement'].strip()
++            and isinstance(ap['nonce'], str) and _NONCE.fullmatch(ap['nonce'])):
++        raise RuntimeError('APPROVAL_KEYS_REJECTED')
++    kst_exact(ap['approved_at_kst'])
++    kst_exact(ap['expires_at_kst'])
++    return ap
++
++
++# ── DB·시각 ──────────────────────────────────────────────────────────
++
++def read_db():
++    return strict_json(base.sql_query(HANDOVER_SQL))
++
++
++def db_checks(db, rec):
++    """실제 DB 읽기 판정(엄격). 반환 {조건: bool}."""
++    ex = rec['execution']
++    out = {}
++
++    def check(name, fn):
++        try:
++            out[name] = fn() is True
++        except Exception:
++            out[name] = False
++    d = db.get('dyn94') if isinstance(db, dict) else None
++    l215 = db.get('live215') if isinstance(db, dict) else None
++    l203 = db.get('live203') if isinstance(db, dict) else None
++    keys94 = {'id', 'status', 'mode', 'started_epoch', 'active', 'fill_pending', 'open_positions', 'cleanup_pending', 'order_ids'}
++    check('dyn94_shape', lambda: isinstance(d, dict) and set(d) == keys94 and type(d['id']) is int and d['id'] == SID)
++    check('same_execution_running_real', lambda: d['status'] == 'RUNNING' and d['mode'] == 'REAL'
++          and exact_epoch(d['started_epoch']) == Decimal(ex['started_epoch']) == kst_exact(ex['started_at_kst']))
++    check('flat_settled_strict', lambda: all(zero(d[k]) for k in ('active', 'fill_pending', 'open_positions', 'cleanup_pending')))
++    check('no_order_since_record', lambda: order_ids_ok(d['order_ids']) and d['order_ids'] == ex['dyn94_order_ids'])
++    check('live215_known_not_running', lambda: isinstance(l215, dict) and set(l215) == {'id', 'status', 'mode'}
++          and type(l215['id']) is int and l215['id'] == 215 and l215['mode'] == 'REAL'
++          and isinstance(l215['status'], str) and l215['status'] in LIVE215_NOT_RUNNING)
++    check('live203_known_real', lambda: isinstance(l203, dict) and set(l203) == {'id', 'status', 'mode'}
++          and type(l203['id']) is int and l203['id'] == 203 and l203['mode'] == 'REAL'
++          and isinstance(l203['status'], str) and l203['status'] in LIVE203_KNOWN)
++    return out
++
++
++def time_checks(local_now, db, rec, ap, hold_at):
++    """승인 시각 판정. local_now: 로컬 epoch(float), db['db_now_epoch']: 서버 epoch. hold_at: hold.json 에서 읽은 시각."""
++    out = {}
++
++    def check(name, fn):
++        try:
++            out[name] = fn() is True
++        except Exception:
++            out[name] = False
++    w = rec['deploy']['window']
++
++    def server_now():
++        v = exact_epoch(db['db_now_epoch'])
++        if abs(float(v) - float(local_now)) > SERVER_CLOCK_TOLERANCE_SECONDS:
++            raise ValueError('SERVER_CLOCK_UNCONFIRMED')
++        return v
++    check('server_time_confirmed', lambda: server_now() is not None)
++    check('hold_in_deploy_window', lambda: kst_exact(w['begin_kst']) <= hold_at <= kst_exact(w['end_kst']))
++    check('approval_after_hold', lambda: hold_at <= kst_exact(ap['approved_at_kst']))
++    check('approval_not_future', lambda: kst_exact(ap['approved_at_kst']) <= min(Decimal(repr(float(local_now))), server_now()))
++    check('approval_lifetime_max_60m', lambda: 0 < kst_exact(ap['expires_at_kst']) - kst_exact(ap['approved_at_kst'])
++          <= APPROVAL_MAX_SECONDS)
++    check('approval_unexpired', lambda: max(Decimal(repr(float(local_now))), server_now()) <= kst_exact(ap['expires_at_kst']))
++    return out
++
++
++# ── 프로세스 ─────────────────────────────────────────────────────────
++
++def pid_state(pid, proc=pathlib.Path('/proc')):
++    """'dead'(없음) | 'control'(제어 표지 있는 프로세스 — 같은 PID 의 다른 실행일 수도 있으므로 생존으로 본다) |
++    'other'(PID 재사용된 비제어 프로세스). 권한 오류 등은 예외(거절)."""
++    try:
++        cmd = (proc / str(int(pid)) / 'cmdline').read_bytes()
++    except (FileNotFoundError, ProcessLookupError):
++        return 'dead'
++    return 'control' if any(m in cmd for m in CONTROL_MARKERS) else 'other'
++
++
++def scan_control(allowed, proc=pathlib.Path('/proc')):
++    """살아 있는 제어 프로세스 중 allowed(pid, cmdline)->bool 가 아닌 pid 목록. 사라진 PID 만 정상 부재, 그 밖 읽기 실패는 예외."""
++    if not proc.is_dir():
++        raise RuntimeError('PROC_UNREADABLE')
++    found = []
++    for d in proc.iterdir():
++        if not d.name.isdigit():
++            continue
++        try:
++            cmd = (d / 'cmdline').read_bytes()
++        except (FileNotFoundError, ProcessLookupError):
++            continue
++        except OSError:
++            raise RuntimeError('PROC_CMDLINE_UNREADABLE')
++        if any(m in cmd for m in CONTROL_MARKERS) and not allowed(int(d.name), cmd):
++            found.append(int(d.name))
++    return sorted(found)
++
++
++def proc_cmdline(pid, proc=pathlib.Path('/proc')):
++    try:
++        return (proc / str(int(pid)) / 'cmdline').read_bytes()
++    except (FileNotFoundError, ProcessLookupError):
++        return None
++
++
++# ── 이전 배치 파일 판정(실제 바이트) ─────────────────────────────────────
++
++def predecessor_checks(rec, pred, block_dir, new_cfg):
++    """이전 adopt 배치의 실제 파일·잠금·차단 판정. 반환 ({조건: bool}, hold_at Decimal|None)."""
++    p, ex, h = rec['predecessor'], rec['execution'], rec['hold']
++    folder, out = pred / '01-DYNAMIC-94', pred / '01-DYNAMIC-94' / 'observer-output'
++    res = {}
++    state = {'hold_at': None}
++
++    def check(name, fn):
++        try:
++            res[name] = fn() is True
++        except Exception:
++            res[name] = False
++
++    def adopt_origin():
++        raw = read_file(pred / 'run-config.json')
++        cfg = strict_json(raw)
++        return sha(raw) == p['run_config_sha256'] and cfg.get('mode') == 'adopt' and cfg.get('batch_name') == p['batch']
++
++    def hold_planned():
++        raw = read_file(out / 'hold.json')
++        doc = strict_json(raw)
++        ok = (sha(raw) == h['hold_sha256'] and isinstance(doc, dict) and set(doc) == HOLD_KEYS and doc['status'] == HOLD_STATUS
++              and doc['reason'] == h['reason'] and doc['reason'] in PLANNED_HOLD_REASONS and doc['sid'] == SID
++              and type(doc['sid']) is int and doc['stop_sent_by_this_monitor'] is False and doc['lease_renewal'] == 'STOPPED'
++              and doc['at'] == h['at'])
++        if ok:
++            state['hold_at'] = aware_epoch(doc['at'])        # 시각은 실제 hold.json 에서
++        return ok
++
++    def error_is_same_hold():
++        raw = read_file(out / 'error.json')
++        return sha(raw) == h['error_sha256'] and strict_json(raw) == strict_json(read_file(out / 'hold.json'))
++
++    def watchdog_held():
++        f = out / 'watchdog-held.json'
++        if not f.exists() and not f.is_symlink():
++            return h['watchdog_held_sha256'] is None
++        raw = read_file(f)
++        doc = strict_json(raw)
++        return (sha(raw) == h['watchdog_held_sha256'] and h['reason'] == 'WATCHDOG_PIN_CHANGED'
++                and isinstance(doc, dict) and set(doc) == {'at', 'reason'} and doc['reason'] == h['reason'])
++
++    def output_known():
++        names = {x.name for x in out.iterdir()}
++        if not names <= PRED_OUTPUT_ALLOWED or not {'armed.json', 'lease-granted.json', 'hold.json', 'error.json'} <= names:
++            return False
++        return all((out / n).is_file() and not (out / n).is_symlink() for n in names - {'segments'})
++
++    def root_not_final():
++        if (pred / 'final.json').exists() or (pred / 'final.json').is_symlink():
++            return False
++        f = pred / 'error.json'
++        if not f.exists() and not f.is_symlink():
++            return h['root_error_sha256'] is None          # Ctrl+C 로 끝난 러너 — 루트 종료 기록 없음(새로 만들지 않는다)
++        raw = read_file(f)
++        return sha(raw) == h['root_error_sha256'] and strict_json(raw) == RUNNER_ERROR
++
++    def folder_no_start():
++        return not any((folder / n).exists() for n in ('sent-start', 'start-response.json')) \
++            and not (pred / 'CANCEL').exists() and not (folder / 'CANCEL').exists()
++
++    def pids_recorded():
++        pid_txt = read_file(pred / 'pid.txt').decode('ascii')
++        phase = strict_json(read_file(folder / 'phase.json'))
++        # 러너는 text 모드로 쓴다(운영 Linux '\n', 로컬 Windows 시험 '\r\n'). 숫자 한 줄만 받는다.
++        return (re.fullmatch(r'[0-9]+\r?\n', pid_txt) is not None and int(pid_txt) == p['runner_pid']
++                and isinstance(phase, dict) and set(phase) == {'phase', 'observer_pid', 'watchdog_pid'} and phase['phase'] == 'OBSERVING'
++                and phase['observer_pid'] == p['observer_pid'] and phase['watchdog_pid'] == p['watchdog_pid'])
++
++    def old_config_and_planned_change():
++        raw = read_file(folder / 'observer-config.json')
++        oc = strict_json(raw)
++        if sha(raw) != p['observer_config_sha256'] or oc.get('mode') != 'adopt':
++            return False
++        if oc.get('adopt_expected_started_at') != ex['started_at_kst'] \
++                or exact_epoch(oc.get('baseline_started_epoch')) != Decimal(ex['started_epoch']):
++            return False
++        ol, nl = oc['lease'], new_cfg['lease']
++        backend_changed = (oc['backend_image'], oc['backend_started_at']) != (new_cfg['backend_image'], new_cfg['backend_started_at'])
++        return (backend_changed and ol['accepted_product_boot_id'] != nl['accepted_product_boot_id']
++                and ol['accepted_kernel_boot_id'] == nl['accepted_kernel_boot_id'] and ol['holder'] == nl['holder'])
++
++    def processes_dead():
++        return all(pid_state(x) != 'control' for x in (p['runner_pid'], p['observer_pid'], p['watchdog_pid']))
++
++    def block_dir_exact():
++        return listing(block_dir) == rec['block_dir']
++
++    def run_lock_predecessor():
++        lock = strict_json(read_file(block_dir / 'RUN-LOCK'))
++        return (isinstance(lock, dict) and set(lock) == {'batch', 'pid', 'at', 'mode', 'started_epoch'}
++                and pathlib.PurePosixPath(str(lock['batch']).replace('\\', '/')).name == p['batch'] and lock['mode'] == 'adopt'
++                and lock['started_epoch'] == ex['started_epoch'] and lock['pid'] == p['runner_pid'])
++
++    def adopt_marker():
++        return (block_dir / ('ADOPT-DYNAMIC-94-' + ex['started_epoch'])).is_file()
++
++    def blocked_planned():
++        hold_blocks = 0
++        for name in rec['block_dir']:
++            if not name.startswith('BLOCKED-'):
++                continue
++            doc = strict_json(read_file(block_dir / name))
++            if _BLOCKED94.fullmatch(name):
++                if not (isinstance(doc, dict) and set(doc) == {'sid', 'reason', 'at'} and doc['sid'] == SID
++                        and doc['reason'] == 'HOLD_NO_LEASE:' + h['reason']):
++                    return False
++                hold_blocks += 1
++            elif name == 'BLOCKED-RUNNER-%d.json' % p['runner_pid']:
++                if not (isinstance(doc, dict) and set(doc) == {'reason'} and doc['reason'] == RUNNER_BLOCK_REASON):
++                    return False
++            else:
++                return False
++        return hold_blocks == 1
++
++    def not_handed_over_before():
++        return not any(x.name.startswith('HANDOVER-') for x in block_dir.iterdir())
++
++    check('predecessor_adopt_origin', adopt_origin)
++    check('predecessor_hold_planned', hold_planned)
++    check('predecessor_error_is_same_hold', error_is_same_hold)
++    check('predecessor_watchdog_held_consistent', watchdog_held)
++    check('predecessor_output_known_no_stop_or_final', output_known)
++    check('predecessor_root_not_final', root_not_final)
++    check('predecessor_no_start_or_cancel', folder_no_start)
++    check('predecessor_pids_recorded', pids_recorded)
++    check('predecessor_config_and_planned_change', old_config_and_planned_change)
++    check('predecessor_processes_dead', processes_dead)
++    check('block_dir_exactly_recorded', block_dir_exact)
++    check('run_lock_is_predecessor_adopt', run_lock_predecessor)
++    check('adopt_marker_is_execution', adopt_marker)
++    check('blocked_reasons_planned', blocked_planned)
++    check('not_handed_over_before', not_handed_over_before)
++    return res, state['hold_at']
++
++
++def marker_names(rec, approval_sha):
++    return ('HANDOVER-%s-DYNAMIC-94-%s' % (rec['predecessor']['batch'], rec['execution']['started_epoch']),
++            'HANDOVER-APPROVAL-' + approval_sha)
++
++
++# ── 러너: 판정 ───────────────────────────────────────────────────────
++
++def check_runner(root, cfg, approval_path, pred, block_dir, control_procs, lease_checks, kernel_boot, lease_get, now):
++    """잠금·표지 전 판정(읽기만). 반환 (ok, history, ctx). ctx 는 수용 때만 소비에 쓴다."""
++    checks = {}
++    info = {'mode': 'handover'}
++    ctx = {}
++
++    def check(name, fn):
++        try:
++            checks[name] = fn() is True
++        except Exception:
++            checks[name] = False
++
++    rec_raw = ap_raw = None
++    rec = ap = None
++    try:
++        rec_raw = read_file(root / RECORD)
++        rec = validate_record(strict_json(rec_raw))
++    except Exception as e:
++        info['record_problem'] = base.safe_reason(e)
++    try:
++        ap_raw = read_file(approval_path)
++        ap = validate_approval(strict_json(ap_raw))
++    except Exception as e:
++        info['approval_problem'] = base.safe_reason(e)
++    check('record_file_is_config_hash', lambda: rec_raw is not None and sha(rec_raw) == cfg['handover']['record_sha256'])
++    check('record_shape', lambda: rec is not None)
++    check('approval_shape', lambda: ap is not None)
++    check('approval_bound_to_record', lambda: ap['handover_record_sha256'] == sha(rec_raw) and ap['successor_batch'] == cfg['batch_name'])
++    check('record_matches_config', lambda: rec['predecessor']['batch'] == cfg['predecessor'] and rec['successor']['batch'] == cfg['batch_name']
++          and rec['successor']['review_pin'] == cfg['lease']['review_pin'])
++    if rec is None or ap is None:
++        return False, {'checks': checks, **info}, None
++    pchecks, hold_at = predecessor_checks(rec, pred, block_dir, cfg)
++    checks.update(pchecks)
++    try:
++        db = read_db()
++    except Exception:
++        db = None
++    checks.update(db_checks(db if db is not None else {}, rec))
++    local = now()
++    if hold_at is None:
++        checks.update({k: False for k in ('server_time_confirmed', 'hold_in_deploy_window', 'approval_after_hold', 'approval_not_future',
++                                          'approval_lifetime_max_60m', 'approval_unexpired')})
++    else:
++        checks.update(time_checks(local, db if db is not None else {}, rec, ap, hold_at))
++    try:
++        kb = kernel_boot()
++    except Exception:
++        kb = None
++    try:
++        view = lease_get()
++    except Exception:
++        view = None
++    contract, free = lease_checks(view)
++    try:
++        others = control_procs(os.getpid())
++    except Exception:
++        others = None
++    check('kernel_boot_config', lambda: kb == cfg['lease']['accepted_kernel_boot_id'])
++    check('product_boot_config', lambda: isinstance(view, dict) and view.get('productBootId') == cfg['lease']['accepted_product_boot_id'])
++    check('lease_view_contract', lambda: contract)
++    check('no_valid_lease_held', lambda: free)
++    check('no_other_control_process', lambda: others == [])
++    ap_sha = sha(ap_raw)
++    names = marker_names(rec, ap_sha)
++    check('approval_not_consumed', lambda: not (block_dir / names[1]).exists() and not (block_dir / names[1]).is_symlink())
++    ok = all(checks.values())
++    hist = {'checks': checks, 'db': db, 'kernel_boot': kb, 'lease_view': view, 'other_control_pids': others,
++            'record_sha256': sha(rec_raw), 'approval_sha256': ap_sha, 'hold_at_epoch': None if hold_at is None else str(hold_at),
++            'local_now': local, 'started_epoch': rec['execution']['started_epoch'], **info}
++    if ok:
++        ctx = {'record': rec, 'record_sha256': sha(rec_raw), 'approval_raw': ap_raw, 'approval_sha256': ap_sha, 'markers': names}
++    return ok, hist, ctx if ok else None
++
++
++# ── 러너: 소비(1회) ───────────────────────────────────────────────────
++
++def _write_excl(path, data):
++    """O_EXCL 생성 → 쓰기 → flush/fsync → 다시 읽어 바이트 검증. 이미 있으면 FileExistsError."""
++    fd = os.open(str(path), os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, 'O_BINARY', 0), 0o600)
++    with os.fdopen(fd, 'wb') as f:
++        f.write(data)
++        f.flush()
++        os.fsync(f.fileno())
++    if read_file(path) != data:
++        raise RuntimeError('MARKER_VERIFY_FAILED')
++
++
++def consume(root, cfg, ctx, block_dir, pred, state):
++    """수용 뒤 1회. 순서: 승인 원문 사본(배치 안) → HANDOVER 표지 → 승인 소비 표지 → 결과 기록. 어느 단계든 실패하면 예외 —
++    감시기를 띄우지 않으므로 임대 0. 생긴 표지는 지우지 않고 자동 재시도하지 않는다(같은 인계는 이후 영구 거절, 별도 검토).
++    state['lock_owned'] 는 이 실행이 HANDOVER 표지를 실제로 만든 뒤에만 True(경쟁에서 진 실행은 차단 표지를 남기지 않는다)."""
++    h_name, a_name = ctx['markers']
++    _write_excl(root / APPROVAL_COPY, ctx['approval_raw'])
++    body = (json.dumps({'batch': cfg['batch_name'], 'pid': os.getpid(), 'at': base.utc(), 'mode': 'handover',
++                        'from_batch': ctx['record']['predecessor']['batch'], 'started_epoch': ctx['record']['execution']['started_epoch'],
++                        'from_run_lock_sha256': ctx['record']['block_dir']['RUN-LOCK'], 'record_sha256': ctx['record_sha256'],
++                        'approval_sha256': ctx['approval_sha256']}, sort_keys=True) + '\n').encode('ascii')
++    hp, ap = block_dir / h_name, block_dir / a_name
++    try:
++        fd = os.open(str(hp), os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, 'O_BINARY', 0), 0o600)
++    except FileExistsError:
++        raise RuntimeError('HANDOVER_ALREADY_CONSUMED')
++    state['lock_owned'] = True                       # 이 표지는 이 실행이 만들었다 — 이후 실패는 차단 표지를 남긴다
++    with os.fdopen(fd, 'wb') as f:
++        f.write(body)
++        f.flush()
++        os.fsync(f.fileno())
++    if read_file(hp) != body:
++        raise RuntimeError('HANDOVER_MARKER_VERIFY_FAILED')
++    try:
++        _write_excl(ap, body)
++    except FileExistsError:
++        raise RuntimeError('APPROVAL_ALREADY_CONSUMED')
++    expected = dict(ctx['record']['block_dir'])
++    expected[h_name] = sha(body)
++    expected[a_name] = sha(body)
++    if listing(block_dir) != expected:
++        raise RuntimeError('BLOCK_DIR_CHANGED_DURING_CONSUME')
++    spec = {'batch_root': str(root), 'record_sha256': ctx['record_sha256'], 'approval_sha256': ctx['approval_sha256'],
++            'block_dir_expected': expected, 'predecessor_root': str(pred)}
++    base.record(root / CONSUMED, {'markers': [h_name, a_name], 'marker_sha256': sha(body), 'spec': spec, 'at': base.utc()})
++    return spec
++
++
++# ── 감시기: 최초 임대 POST 직전 재확인 ─────────────────────────────────
++
++SPEC_KEYS = {'batch_root', 'record_sha256', 'approval_sha256', 'block_dir_expected', 'predecessor_root'}
++
++
++def valid_spec(spec):
++    return (isinstance(spec, dict) and set(spec) == SPEC_KEYS and isinstance(spec['batch_root'], str)
++            and is_sha(spec['record_sha256']) and is_sha(spec['approval_sha256'])
++            and isinstance(spec['block_dir_expected'], dict) and all(is_sha(v) for v in spec['block_dir_expected'].values())
++            and isinstance(spec['predecessor_root'], str) and _BATCH.fullmatch(pathlib.Path(spec['predecessor_root']).name) is not None)
++
++
++def allowed_monitor_procs(out, config_path):
++    """이 배치의 감시기 자신·부모 러너·이 설정의 보조 감시만 허용. PID 만으로 보지 않고 명령줄·부모 관계·phase 기록을 함께 본다."""
++    me, parent = os.getpid(), os.getppid()
++    try:
++        phase = strict_json(read_file(out.parent / 'phase.json'))
++        dog = phase.get('watchdog_pid') if isinstance(phase, dict) else None
++    except Exception:
++        dog = None
++    cfg_b = str(config_path).encode()
++
++    def ok(pid, cmd):
++        if pid == me:
++            return b'cont_monitor.py' in cmd and cfg_b in cmd and b'--watchdog' not in cmd
++        if pid == parent:
++            return b'cont_runner.py' in cmd and not any(m in cmd for m in CONTROL_MARKERS if m != b'cont_runner.py')
++        if type(dog) is int and pid == dog:
++            return b'cont_monitor.py' in cmd and b'--watchdog' in cmd and cfg_b in cmd
++        return False
++    return ok
++
++
++def pregrant(cfg, out, config_path, lease_checks_fn=None, now=None):
++    """None = 통과, 문자열 = 실패 조건 목록(최초 부여를 하지 않는다 → 감시기가 무임대 보류)."""
++    spec = cfg['handover']
++    root = pathlib.Path(spec['batch_root'])
++    failed = []
++
++    def check(name, fn):
++        try:
++            ok = fn() is True
++        except Exception:
++            ok = False
++        if not ok:
++            failed.append(name)
++    rec = ap = None
++    try:
++        rec_raw = read_file(root / RECORD)
++        ap_raw = read_file(root / APPROVAL_COPY)
++        if sha(rec_raw) != spec['record_sha256'] or sha(ap_raw) != spec['approval_sha256']:
++            raise RuntimeError('INPUT_CHANGED')
++        rec, ap = validate_record(strict_json(rec_raw)), validate_approval(strict_json(ap_raw))
++    except Exception:
++        return 'inputs_unchanged'
++    pred = pathlib.Path(spec['predecessor_root'])
++    if pred.name != rec['predecessor']['batch']:
++        return 'predecessor_root_mismatch'
++    out_pred = pred / '01-DYNAMIC-94' / 'observer-output'
++    hold_at = None
++    try:
++        doc = strict_json(read_file(out_pred / 'hold.json'))
++        if sha(read_file(out_pred / 'hold.json')) == rec['hold']['hold_sha256'] \
++                and sha(read_file(out_pred / 'error.json')) == rec['hold']['error_sha256']:
++            hold_at = aware_epoch(doc['at'])
++    except Exception:
++        hold_at = None
++    check('predecessor_hold_unchanged', lambda: hold_at is not None)
++    try:
++        db = read_db()
++    except Exception:
++        db = {}
++    failed += [k for k, v in db_checks(db, rec).items() if not v]
++    local = (now or base.WALL)()
++    if hold_at is not None:
++        failed += [k for k, v in time_checks(local, db, rec, ap, hold_at).items() if not v]
++    check('block_dir_exactly_expected', lambda: listing(cfg['block_dir']) == spec['block_dir_expected'])
++    check('no_other_control_process', lambda: scan_control(allowed_monitor_procs(out, config_path)) == [])
++    if lease_checks_fn is None:
++        import cont_runner                                  # 같은 형식 판정(adopt-r2 F3)을 다시 쓴다
++        lease_checks_fn = cont_runner.lease_view_checks
++
++    def lease_free():
++        view = lease_api.request('GET', lease_api.GET_PATH, base.token(), parse_float=Decimal)
++        contract, free = lease_checks_fn(view)
++        return contract and free
++    check('no_valid_lease_held', lease_free)
++    return ','.join(failed) if failed else None
+diff --git a/../execguard-final-20261203/monitor-r6/lease_keeper.py b/monitor-r7/lease_keeper.py
+index 2da58a6..d724f57 100644
+--- a/../execguard-final-20261203/monitor-r6/lease_keeper.py
++++ b/monitor-r7/lease_keeper.py
+@@ -11,6 +11,8 @@
+   halted 로 표시하고 이 감시기에서는 다시 부르지 않는다 — 감시기가 무임대 보류(차단·사람 확인)로 끝낸다. 새 값 자동 수용 0.
+ - 최초 부여 전 API 를 부르지 않은 실패(감시 건강 미확인)는 다음 반복에 다시 본다(보조 감시 준비 직후 바로 부여 — 시작 대기 60초 안).
+ - 최초 성공 1회에 lease-granted.json 을 남긴다(POST 성공 응답 검증 뒤만, GET 으로는 남기지 않음). 러너는 이 표지 뒤에만 시작한다.
++- (12-03 monitor-r7) pregrant: 감시기가 붙이는 선택 확인 함수(handover 만). 최초 부여 POST 바로 전에만 부르며, 실패·예외는
++  HANDOVER_PREGRANT_REFUSED 로 halted — POST 0, 감시기가 무임대 보류로 끝낸다. 부여 뒤 갱신에는 부르지 않는다.
+ """
+ import json
+ import re
+@@ -50,6 +52,8 @@ def read_kernel_boot_id():
+ 
+ 
+ class Keeper:
++    pregrant = None                 # monitor-r7: handover 의 최초 부여 직전 확인(None=없음). 생성자 인자는 바꾸지 않는다.
++
+     def __init__(self, lcfg, out, api, record, append_line, kernel_boot=None):
+         self.cfg = validate(lcfg)
+         self.out = out
+@@ -92,6 +96,14 @@ class Keeper:
+             return self._fail(now_m, wall, day, 'PRODUCT_LEASE_NOT_ACTIVE', called=False)
+         if view.get('productBootId') != self.cfg['accepted_product_boot_id']:
+             return self._fail(now_m, wall, day, 'PRODUCT_BOOT_NOT_ACCEPTED', called=False)
++        if not self.granted_once and self.pregrant is not None:
++            try:
++                problem = self.pregrant()
++            except Exception:
++                problem = 'PREGRANT_CHECK_FAILED'
++            if problem:
++                self.halted = 'HANDOVER_PREGRANT_REFUSED'
++                return self._fail(now_m, wall, day, 'HANDOVER_PREGRANT_REFUSED:' + str(problem), called=False)
+         body = {'target': lease_api.TARGET, 'holder': self.cfg['holder'], 'productBootId': self.cfg['accepted_product_boot_id'],
+                 'pin': self.cfg['review_pin'], 'ttlSeconds': TTL_SECONDS}
+         sent = now_m
+diff --git a/../execguard-final-20261203/monitor-r6/policy-manifest.json b/monitor-r7/policy-manifest.json
+index ae74870..7e05956 100644
+--- a/../execguard-final-20261203/monitor-r6/policy-manifest.json
++++ b/monitor-r7/policy-manifest.json
+@@ -12,6 +12,24 @@
+   "quiesce_seconds": 120,
+   "registration_schema": "pair94-user-start-adoption/1"
+  },
++ "handover": {
++  "approval_max_seconds": 3600,
++  "approval_schema": "pair94-handover-operator-approval/1",
++  "control_expected_started_at": "record.execution.started_at_kst",
++  "control_posts": 0,
++  "flat_only": true,
++  "monitor_mode": "adopt",
++  "planned_hold_reasons": [
++   "LEASE_HALTED_PRODUCT_BOOT_NOT_ACCEPTED",
++   "LEASE_HALTED_SUPERVISION_LEASE_BOOT_MISMATCH",
++   "PIN_CHANGED",
++   "WATCHDOG_PIN_CHANGED"
++  ],
++  "predecessor_mode": "adopt",
++  "pregrant_recheck": true,
++  "record_schema": "pair94-planned-handover/2",
++  "server_clock_tolerance_seconds": 5
++ },
+  "lease": {
+   "holder": "pair94-cont",
+   "members": "DYNAMIC:94",
+@@ -29,14 +47,15 @@
+   "takeover_admission_seconds": 300
+  },
+  "product_commit": "b2da889cdabef3cc068e87b8db08f6eb3745f2dd",
+- "schema": "pair94-supervised-dynamic-policy/2",
++ "schema": "pair94-supervised-dynamic-policy/3",
+  "sources": {
+-  "cont_monitor.py": "81163951bcabffbb800b8a2426de4177f7e0e47908adb211c0b6454f33a32872",
+-  "cont_runner.py": "bb5cc95f14a081dda683fcc68af9bae279193f55e8e2d4997e7183e67a596c98",
++  "cont_monitor.py": "22e8a651b0fc85f801f41ff8eb4481287675ba8e31e46052569a648c45d3ff64",
++  "cont_runner.py": "484d6b74553d67671042969338e35cca4e09cd8d5915241a8f58ea3ff72df57b",
+   "dyn_gate_check.py": "6498fe8ef87cc1b39a1a87682ccf82894938bdf16c7a569534a97d30e8978d89",
+   "gate-dynamic.sql": "8b0c7f98ac3c5d0bae974d2bfe56d7fce45344a32cb4ce8d5f96cc04636d6785",
++  "handover.py": "d32142b1f0d5b70f975206f934a946061904dae1c4ff1c6ea210fd21249fc6db",
+   "lease_api.py": "43c4c7ea91b2327f19f77a1b1a71be40c1731fbc1242ebf4e22621e40f201835",
+-  "lease_keeper.py": "3a7dfe32299784e9a1e11bd19f3e9cf6bf031219a802adca1a5c2b4705510e4f",
++  "lease_keeper.py": "1678be4ea26c16f53383b3d25c5c153de31c0148dae71c7aefa424a99293c9a1",
+   "pair_ledger.py": "4822992b3dbcb02104fc62617e432833598e4433915bc8e70fe6c21b17982b00",
+   "pair_monitor.py": "0c2997c3a0f70702280e86a30fafbaa04c6c3960c3c116642d38ae68d7dea220",
+   "safe_api.py": "d13a740a8c82b78aa00a4b49124ad289d90a03a3966229f72d2e1c9f9e35544a"
+diff --git a/monitor-r7/templates/handover-approval.TEMPLATE.json b/monitor-r7/templates/handover-approval.TEMPLATE.json
+new file mode 100644
+index 0000000..9d045de
+--- /dev/null
++++ b/monitor-r7/templates/handover-approval.TEMPLATE.json
+@@ -0,0 +1,9 @@
++{
++ "schema": "pair94-handover-operator-approval/1",
++ "handover_record_sha256": "FILL_총괄이 확인한 handover-record.json 바이트 SHA-256(run-config 의 값과 같음)",
++ "successor_batch": "FILL_이 인계 배치 이름",
++ "approver_statement": "FILL_사용자가 기록을 확인하고 1회 승계를 승인한다는 문장(인증 수단 아님)",
++ "approved_at_kst": "FILL_HOLD 이후·지금 이전(+09:00)",
++ "expires_at_kst": "FILL_승인 시각 + 최대 60분(+09:00)",
++ "nonce": "FILL_8~64자 [A-Za-z0-9_-]"
++}
+diff --git a/monitor-r7/templates/handover-record.TEMPLATE.json b/monitor-r7/templates/handover-record.TEMPLATE.json
+new file mode 100644
+index 0000000..626fa72
+--- /dev/null
++++ b/monitor-r7/templates/handover-record.TEMPLATE.json
+@@ -0,0 +1,9 @@
++{
++ "schema": "pair94-planned-handover/2",
++ "predecessor": {"batch": "FILL_이전 adopt 배치 이름(예 pair94-cont-20261202-r2)", "runner_pid": "FILL_pid.txt 정수", "observer_pid": "FILL_phase.json observer_pid 정수", "watchdog_pid": "FILL_phase.json watchdog_pid 정수", "run_config_sha256": "FILL_이전 배치 run-config.json 바이트 SHA-256", "observer_config_sha256": "FILL_01-DYNAMIC-94/observer-config.json 바이트 SHA-256"},
++ "execution": {"session": {"kind": "DYNAMIC", "id": 94, "trading_mode": "REAL"}, "started_at_kst": "FILL_dynamic_session.started_at 원문(+09:00, epoch 과 같은 마이크로초)", "started_epoch": "FILL_extract(epoch) 문자열", "dyn94_order_ids": ["FILL_#94 order id 오름차순 정수"]},
++ "deploy": {"window": {"begin_kst": "FILL_배포 창 시작(+09:00)", "end_kst": "FILL_배포 창 끝(+09:00)"}},
++ "hold": {"reason": "FILL_hold.json reason(정확히 4종 중 하나)", "at": "FILL_hold.json at 원문", "hold_sha256": "FILL", "error_sha256": "FILL_observer-output/error.json", "watchdog_held_sha256": "FILL_또는 null", "root_error_sha256": "FILL_이전 배치 루트 error.json 또는 null(Ctrl+C)"},
++ "block_dir": {"FILL_pair94-continuous-blocks 의 모든 파일 이름": "FILL_각 바이트 SHA-256"},
++ "successor": {"batch": "FILL_이 인계 배치 이름", "review_pin": "FILL_r7 policy-manifest.json SHA-256"}
++}
+diff --git a/../execguard-final-20261203/monitor-r6/templates/run-config.adopt.TEMPLATE.json b/monitor-r7/templates/run-config.adopt.TEMPLATE.json
+index 99ae508..ed1df40 100644
+--- a/../execguard-final-20261203/monitor-r6/templates/run-config.adopt.TEMPLATE.json
++++ b/monitor-r7/templates/run-config.adopt.TEMPLATE.json
+@@ -12,7 +12,7 @@
+  "frontend_started_at": "FILL_.State.StartedAt",
+  "lease": {
+   "holder": "pair94-cont",
+-  "review_pin": "362267c9142fdd2af404fe5d41de1e4aceda5cdf44b2bd343a6fc802856f9b0c",
++  "review_pin": "FILL_r7 policy-manifest.json SHA-256",
+   "accepted_product_boot_id": "FILL_새 기동의 GET supervision-lease productBootId",
+   "accepted_kernel_boot_id": "FILL_/proc/sys/kernel/random/boot_id"
+  },
+diff --git a/monitor-r7/templates/run-config.handover.TEMPLATE.json b/monitor-r7/templates/run-config.handover.TEMPLATE.json
+new file mode 100644
+index 0000000..d51b691
+--- /dev/null
++++ b/monitor-r7/templates/run-config.handover.TEMPLATE.json
+@@ -0,0 +1,22 @@
++{
++ "batch_name": "FILL_pair94-cont-YYYYMMDD-rN (폴더 이름과 같아야 함)",
++ "mode": "handover",
++ "predecessor": "FILL_이전 adopt 배치 이름",
++ "interval_budget": "11027.50",
++ "live203_reserve": "20050",
++ "no_decision_grace_seconds": 4200,
++ "allow_emergency_escalation": true,
++ "backend_image": "FILL_배포 뒤 docker inspect autotrader-backend-1 .Image",
++ "backend_started_at": "FILL_배포 뒤 .State.StartedAt(나노초 RFC3339)",
++ "frontend_image": "FILL_docker inspect autotrader-frontend-1 .Image",
++ "frontend_started_at": "FILL_.State.StartedAt",
++ "lease": {
++  "holder": "pair94-cont",
++  "review_pin": "FILL_r7 policy-manifest.json SHA-256",
++  "accepted_product_boot_id": "FILL_배포 뒤 GET supervision-lease productBootId",
++  "accepted_kernel_boot_id": "FILL_/proc/sys/kernel/random/boot_id"
++ },
++ "handover": {
++  "record_sha256": "FILL_총괄이 확인한 handover-record.json 바이트 SHA-256"
++ }
++}
+diff --git a/monitor-r7/test_handover.py b/monitor-r7/test_handover.py
+new file mode 100644
+index 0000000..0a439e8
+--- /dev/null
++++ b/monitor-r7/test_handover.py
+@@ -0,0 +1,1155 @@
++"""monitor-r7 계획 배포 인계(handover) 시험 — 외부 호출 0. python -I -B test_handover.py
++
++실제 cr.main(설정·manifest·run-once·핀·인계 판정·소비 표지) → cr.run → cm.main(감시기, mode=adopt+인계 사양) /
++cm.watchdog(보조 감시) → lease_keeper(최초 부여 직전 handover.pregrant) 를 test_admission 의 결정적 시뮬레이터로 연결한다.
++이전 배치(현재 실제 r3 모양)도 같은 대역에서 실제 adopt 로 인수·OBSERVING 한 뒤 계획 재기동으로 HOLD 시켜 만든다 — 인계 기록은
++그 실제 파일을 읽어 만든다(총괄 역할). DB·계좌·임대 API·docker 핀·/proc 은 대역이며 값은 합성이다.
++거절 시험은 실패 조건 목록이 정확히 그 항목인지, 임대·제어 POST 0 인지, 기존 잠금·차단·이전 배치 파일 바이트가 그대로인지 본다.
++"""
++import copy
++import datetime
++import hashlib
++import json
++import os
++import pathlib
++import re
++import sys
++import tempfile
++import threading
++import unittest
++from decimal import Decimal as D
++from unittest.mock import patch
++
++sys.dont_write_bytecode = True
++HERE = pathlib.Path(__file__).resolve().parent
++sys.path.insert(0, str(HERE))
++
++import test_admission as ta  # noqa: E402
++import test_cont as tc  # noqa: E402   # subprocess/urlopen 차단
++import test_adopt as tadopt  # noqa: E402
++import pair_monitor as base  # noqa: E402
++import cont_monitor as cm  # noqa: E402
++import cont_runner as cr  # noqa: E402
++import handover as ho  # noqa: E402
++import lease_keeper as lk  # noqa: E402
++
++CUR = 'pair94-cont-20261202-r2'          # 현재 실제 r3 감시 배치 이름(adopt)
++NEXT, NEXT2, NEXT3 = 'pair94-cont-20261203-r1', 'pair94-cont-20261203-r2', 'pair94-cont-20261203-r3'
++NEW_BE_IMAGE = 'sha256:' + 'b2' * 32
++NEW_BE_AT = '2026-12-03T03:00:00.123456789Z'
++NEW2_BE_IMAGE = 'sha256:' + 'c3' * 32
++NEW2_BE_AT = '2026-12-03T05:00:00.123456789Z'
++NEW2_BOOT = '77777777-2222-4333-8444-555555555555'
++KST = datetime.timezone(datetime.timedelta(hours=9))
++DROP = object()
++
++
++def kst(epoch):
++    return datetime.datetime.fromtimestamp(int(epoch), KST).isoformat()
++
++
++def dumps_db(obj):
++    """Decimal 을 JSON 숫자 원문으로(운영 psql json 과 같은 모양). parse_float=Decimal 로 다시 읽으면 정확히 같다."""
++    s = json.dumps(obj, default=lambda d: '__D__%s__' % d if isinstance(d, D) else str(d))
++    return re.sub(r'"__D__([-0-9.]+)__"', r'\1', s).encode()
++
++
++def canonical(obj):
++    return (json.dumps(obj, ensure_ascii=False, sort_keys=True, indent=1) + '\n').encode('utf-8')
++
++
++def sha(b):
++    return hashlib.sha256(b).hexdigest()
++
++
++class HandoverBase(tadopt.AdoptBase):
++    OBSERVER_LOOPS = 400
++
++    def setUp(self):
++        super().setUp()
++        self.alive = set()
++        self.monitor_others = []
++        self.db_skew = 0
++        self.db_over = {}
++        self.top_over = {}
++        self.db_raw = None
++        self.saved_ho = {k: getattr(ho, k) for k in ('pid_state', 'scan_control')}
++        self.saved_utc = base.utc
++        ho.pid_state = lambda pid, proc=None: 'control' if pid in self.alive else 'dead'
++        self.saved_alive = cr.pid_alive
++        cr.pid_alive = lambda pid, marker: pid is not None and int(pid) in self.alive   # Windows 에 /proc 없음 — 생존만 대역
++        ho.scan_control = lambda allowed, proc=None: list(self.monitor_others)
++        base.utc = lambda: datetime.datetime.fromtimestamp(self.clock.wall(), datetime.timezone.utc).isoformat()
++        base.sql_query = lambda sql, sid=None, tabular=False: self.db_raw if self.db_raw is not None else dumps_db(self.db())
++        (self.dir / 'approvals').mkdir()
++
++    def tearDown(self):
++        for k, v in self.saved_ho.items():
++            setattr(ho, k, v)
++        base.utc = self.saved_utc
++        cr.pid_alive = self.saved_alive
++        cr.STATE['lock_owned'] = False
++        super().tearDown()
++
++    # DB 대역: HANDOVER_SQL·ADOPT_SQL 공통 모양(추가 키는 ADOPT 판정에 영향 없음)
++    def db(self):
++        t = self.w.t
++        d = {'id': 94, 'status': t['status'], 'mode': 'REAL', 'started_epoch': D(repr(t['started_epoch'])),
++             'active': t['active_orders'], 'fill_pending': t['fill_pending'], 'open_positions': t['open_positions'],
++             'cleanup_pending': t['cleanup_pending'], 'order_ids': sorted(o['id'] for o in t['orders'])}
++        for k, v in self.db_over.items():
++            if v is DROP:
++                d.pop(k, None)
++            else:
++                d[k] = v
++        out = {'db_now_epoch': D(repr(float(self.clock.wall() + self.db_skew))), 'dyn94': d,
++               'live215': {'id': 215, 'status': 'STOPPED', 'mode': 'REAL'},
++               'live203': {'id': 203, 'status': self.w.l['status'], 'mode': 'REAL'}}
++        for k, v in self.top_over.items():
++            if v is DROP:
++                out.pop(k, None)
++            elif isinstance(v, dict) and isinstance(out.get(k), dict):
++                out[k] = dict(out[k], **v)
++            else:
++                out[k] = v
++        return out
++
++    # ── 이전 배치: 실제 adopt 인수 → OBSERVING → 계획 재기동 HOLD ─────────────
++    def prepare(self, pins_only=False, runner_records=False):
++        root = self.make_root(name=CUR)
++        self.launch(root)
++        self.assertEqual(self.phase(), 'OBSERVING', self.events[-10:])
++        ph = json.loads((self.folder / 'phase.json').read_text())
++        self.alive = {int((root / 'pid.txt').read_text()), ph['observer_pid'], ph['watchdog_pid']}
++        self.pins['backend'] = dict(self.pins['backend'], image=NEW_BE_IMAGE, started_at=NEW_BE_AT)
++        if not pins_only:
++            self.lease.boot, self.lease.granted = ta.NEW_BOOT, False
++        self.sim.run(until=lambda: all(p.rc is not None for p in self.procs.values()) and self.runner.rc is not None,
++                     max_seconds=1800)
++        self.lease.boot, self.lease.granted = ta.NEW_BOOT, False        # 재기동 완료(제품 메모리 임대 소실)
++        self.alive = set()                                              # 러너·주감시·보조 감시 모두 종료
++        h = self.hold()
++        self.assertIsNotNone(h)
++        self.assertEqual(self.control_posts(), [])
++        if runner_records:      # 러너가 살아 있다가 감시기 HOLD 를 본 경우(__main__ 처리와 같은 기록)
++            pid = int((root / 'pid.txt').read_text())
++            base.record(self.dir / 'blocks' / ('BLOCKED-RUNNER-%d.json' % pid), {'reason': ho.RUNNER_BLOCK_REASON})
++            base.record(root / 'error.json', dict(ho.RUNNER_ERROR))
++        self.clock.t += 120                                             # 총괄이 기록을 고정하고 사용자가 확인하는 시간
++        self.cur = root
++        self.cur_out = self.out
++        cr.STATE['lock_owned'] = False                               # 이전 러너 프로세스는 끝났다
++        self.base_events = len(self.events)
++        return h
++
++    def rewrite_hold(self, reason, stop_sent=False, watchdog_held=False):
++        """이전 감시의 HOLD 기록을 같은 형식으로 다시 쓴다(사유 행렬 시험용 — hold/error/차단 표지를 일관되게)."""
++        out = self.cur_out
++        rec = json.loads((out / 'hold.json').read_text())
++        rec.update(reason=reason, stop_sent_by_this_monitor=stop_sent)
++        (out / 'hold.json').write_text(json.dumps(rec, sort_keys=True) + '\n')
++        (out / 'error.json').write_text(json.dumps(rec, ensure_ascii=True, default=str, sort_keys=True) + '\n')
++        for b in (self.dir / 'blocks').glob('BLOCKED-DYNAMIC-94-*'):
++            doc = json.loads(b.read_text())
++            doc['reason'] = 'HOLD_NO_LEASE:' + reason
++            b.write_text(json.dumps(doc, sort_keys=True) + '\n')
++        if watchdog_held:
++            base.record(out / 'watchdog-held.json', {'at': self.clock.wall(), 'reason': reason})
++
++    def build_record(self, succ, review_pin, pred=None, epoch_txt=tadopt.USER_STARTED_TXT, started=tadopt.USER_STARTED_KST,
++                     block_listing=None):
++        pred = pred or self.cur
++        folder = pred / '01-DYNAMIC-94'
++        out = folder / 'observer-output'
++        hold = json.loads((out / 'hold.json').read_text())
++        hold_at = datetime.datetime.fromisoformat(hold['at']).timestamp()
++        ph = json.loads((folder / 'phase.json').read_text())
++        opt = lambda p: sha(p.read_bytes()) if p.exists() else None   # noqa: E731
++        return {'schema': ho.RECORD_SCHEMA,
++                'predecessor': {'batch': pred.name, 'runner_pid': int((pred / 'pid.txt').read_text()),
++                                'observer_pid': ph['observer_pid'], 'watchdog_pid': ph['watchdog_pid'],
++                                'run_config_sha256': sha((pred / 'run-config.json').read_bytes()),
++                                'observer_config_sha256': sha((folder / 'observer-config.json').read_bytes())},
++                'execution': {'session': {'kind': 'DYNAMIC', 'id': 94, 'trading_mode': 'REAL'}, 'started_at_kst': started,
++                              'started_epoch': epoch_txt, 'dyn94_order_ids': sorted(o['id'] for o in self.w.t['orders'])},
++                'deploy': {'window': {'begin_kst': kst(hold_at - 600), 'end_kst': kst(hold_at + 600)}},
++                'hold': {'reason': hold['reason'], 'at': hold['at'], 'hold_sha256': sha((out / 'hold.json').read_bytes()),
++                         'error_sha256': sha((out / 'error.json').read_bytes()), 'watchdog_held_sha256': opt(out / 'watchdog-held.json'),
++                         'root_error_sha256': opt(pred / 'error.json')},
++                'block_dir': block_listing if block_listing is not None else ho.listing(self.dir / 'blocks'),
++                'successor': {'batch': succ, 'review_pin': review_pin}}
++
++    def make_succ(self, name, rec_mut=None, ap_mut=None, pred=None, be=(NEW_BE_IMAGE, NEW_BE_AT), boot=ta.NEW_BOOT,
++                  block_listing=None, record_sha=None, raw_approval=None):
++        pred = pred or self.cur
++        root = self.dir / name
++        root.mkdir()
++        for n in cr.SOURCES:
++            (root / n).write_bytes((HERE / n).read_bytes())
++        raw = cr.manifest_bytes(cr.policy_manifest(cm.PRODUCT, {n: sha((HERE / n).read_bytes()) for n in cr.SOURCES}))
++        (root / cr.MANIFEST).write_bytes(raw)
++        pin = sha(raw)
++        rec = self.build_record(name, pin, pred=pred, block_listing=block_listing)
++        if rec_mut:
++            rec_mut(rec)
++        rec_raw = canonical(rec)
++        (root / ho.RECORD).write_bytes(rec_raw)
++        cfg = {'batch_name': name, 'mode': 'handover', 'predecessor': pred.name, 'interval_budget': '11027.50',
++               'live203_reserve': '20050', 'no_decision_grace_seconds': 4200, 'backend_started_at': be[1],
++               'frontend_started_at': tc.FE_AT, 'allow_emergency_escalation': True,
++               'lease': dict(ta.LEASE, accepted_product_boot_id=boot, review_pin=pin),
++               'backend_image': be[0], 'frontend_image': ta.FE_IMAGE, 'handover': {'record_sha256': record_sha or sha(rec_raw)}}
++        (root / 'run-config.json').write_text(json.dumps(cfg))
++        now = self.clock.wall()
++        ap = {'schema': ho.APPROVAL_SCHEMA, 'handover_record_sha256': sha(rec_raw), 'successor_batch': name,
++              'approver_statement': '계획 배포 뒤 인계 기록을 확인하고 1회 승계를 승인(합성 시험값)',
++              'approved_at_kst': kst(now - 60), 'expires_at_kst': kst(now + 1800), 'nonce': 'nonce-' + name[-2:] + '-0001'}
++        if ap_mut:
++            ap_mut(ap, rec)
++        ap_path = self.dir / 'approvals' / (name + '.json')
++        ap_path.write_bytes(raw_approval if raw_approval is not None else canonical(ap))
++        return root, ap_path
++
++    # ── 실행·관측 ─────────────────────────────────────────────────────
++    def snapshot(self):
++        out = {}
++        for top in (self.dir / 'blocks', self.cur):
++            for p in sorted(top.rglob('*')):
++                if p.is_file():
++                    out[str(p.relative_to(self.dir))] = sha(p.read_bytes())
++        return out
++
++    def new_posts(self):
++        return [e for _, e in self.events[self.base_events:] if not e.startswith('GET ') and e != 'LEASE_GET']
++
++    def refuse(self, root, ap, expect, msg='HANDOVER_PRECONDITION_FAILED'):
++        snap = self.snapshot()
++        base.SLEEP = self.clock.sleep
++        cr.STATE['lock_owned'] = False                               # 새 러너 프로세스의 초기값
++        with self.assertRaises(RuntimeError) as e:
++            cr.main(root, self.dir / 'blocks', self.dir / 'prev', self.dir, approval=str(ap))
++        self.assertEqual(str(e.exception), msg)
++        self.assertEqual(self.new_posts(), [])                       # 임대·제어 POST 0
++        self.assertEqual(self.snapshot(), snap)                      # 잠금·차단·이전 배치 파일 불변
++        self.assertFalse((root / '01-DYNAMIC-94').exists())          # 감시기를 띄우지 않았다
++        self.assertFalse(cr.STATE['lock_owned'])                     # 거절 실행은 차단 표지를 남길 자격이 없다
++        if expect is not None:
++            hist = json.loads((root / 'history.json').read_text())
++            self.assertEqual(sorted(k for k, v in hist['checks'].items() if not v), sorted(expect), hist.get('record_problem'))
++            return hist
++
++    def launch_handover(self, root, ap, seconds=900, until_observing=True):
++        sim = ta.Sim(self.clock)
++        self.sim = sim
++        base.SLEEP = sim.sleep
++        self.procs = {}
++
++        def spawn(args, **kw):
++            path = args[-1]
++            if '--watchdog' in args:
++                self.procs['watchdog'] = ta.FakeProc(sim, lambda: cm.watchdog(path, max_loops=self.WATCHDOG_LOOPS))
++                return self.procs['watchdog']
++            self.procs['observer'] = ta.FakeProc(sim, lambda: cm.main(path, max_loops=self.OBSERVER_LOOPS))
++            return self.procs['observer']
++        cr.SPAWN = spawn
++        self.root, self.folder = root, root / '01-DYNAMIC-94'
++        self.out = self.folder / 'observer-output'
++        self.runner = ta.FakeProc(sim, lambda: cr.main(root, self.dir / 'blocks', self.dir / 'prev', self.dir, approval=str(ap)))
++        sim.run(until=lambda: self.runner.rc is not None or (until_observing and self.phase() == 'OBSERVING'), max_seconds=seconds)
++        return self.runner
++
++    def assert_pregrant_hold(self, check_names):
++        self.sim.run(until=lambda: all(p.rc is not None for p in self.procs.values()) and self.runner.rc is not None,
++                     max_seconds=900)
++        h = self.hold()
++        self.assertIsNotNone(h, self.events[-12:])
++        self.assertEqual(h['reason'], 'LEASE_HALTED_HANDOVER_PREGRANT_REFUSED')
++        self.assertEqual(self.new_posts(), [])                       # 최초 부여 POST 0, 제어 POST 0
++        self.assertFalse(self.lease.granted)
++        self.assertFalse((self.out / lk.GRANTED_FILE).exists())
++        codes = [json.loads(x).get('code') for x in (self.out / 'lease.jsonl').read_text().splitlines()]
++        refused = [c for c in codes if c and c.startswith('HANDOVER_PREGRANT_REFUSED:')]
++        self.assertEqual(len(refused), 1, codes)
++        self.assertEqual(sorted(refused[0].split(':', 1)[1].split(',')), sorted(check_names))
++        self.assertEqual(str(self.runner.exc), 'HANDOVER_NOT_ADMITTED')
++
++
++# ── 1. 정상 단일 인계 ──────────────────────────────────────────────────
++
++class Normal(HandoverBase):
++    def check_accept(self, runner_records=False, pins_only=False):
++        self.prepare(pins_only=pins_only, runner_records=runner_records)
++        blocks_before = ho.listing(self.dir / 'blocks')
++        cur_before = {k: v for k, v in self.snapshot().items() if not k.startswith('blocks')}
++        root, ap = self.make_succ(NEXT)
++        self.launch_handover(root, ap)
++        self.assertEqual(self.phase(), 'OBSERVING', self.events[-12:])
++        posts = self.new_posts()
++        self.assertEqual(posts, ['LEASE_POST'])                      # 최초 부여 1회, 제어 POST 0
++        self.assertTrue((self.out / lk.GRANTED_FILE).is_file())
++        self.assertTrue(json.loads((self.out / lk.GRANTED_FILE).read_text())['first_grant'])
++        after = ho.listing(self.dir / 'blocks')
++        for k, v in blocks_before.items():
++            self.assertEqual(after[k], v)                            # 기존 RUN-LOCK·BLOCKED·ADOPT 바이트 그대로
++        new = sorted(set(after) - set(blocks_before))
++        self.assertEqual([n.split('-')[0] + '-' + n.split('-')[1] for n in new], ['HANDOVER-APPROVAL', 'HANDOVER-pair94'])
++        self.assertEqual({k: v for k, v in self.snapshot().items() if not k.startswith('blocks')}, cur_before)
++        mcfg = json.loads((self.folder / 'observer-config.json').read_text())
++        self.assertEqual(mcfg['mode'], 'adopt')
++        self.assertEqual(mcfg['adopt_expected_started_at'], tadopt.USER_STARTED_KST)   # 검증된 기록 원문 그대로
++        self.assertEqual(mcfg['baseline_started_epoch'], tadopt.USER_STARTED)
++        self.assertEqual(set(mcfg['handover']), ho.SPEC_KEYS)
++        self.assertTrue((root / ho.APPROVAL_COPY).read_bytes() == ap.read_bytes())
++        n = len(self.lease_posts())
++        self.proceed(300)                                            # 이후 정상 갱신
++        self.assertGreaterEqual(len(self.lease_posts()) - n, 8)
++        self.assertEqual(self.control_posts(), [])
++        self.assertIsNone(self.hold())
++        return root
++
++    def test_single_handover_ctrl_c_runner_no_root_records(self):
++        self.assertEqual(self.prepare_reason(), 'LEASE_HALTED_PRODUCT_BOOT_NOT_ACCEPTED')
++
++    def prepare_reason(self):
++        self.check_accept()
++        return json.loads((self.cur_out / 'hold.json').read_text())['reason']
++
++    def test_single_handover_runner_alive_records_accepted_when_recorded(self):
++        self.check_accept(runner_records=True)
++
++    def test_single_handover_pin_changed_first(self):
++        self.check_accept(pins_only=True)
++        self.assertEqual(json.loads((self.cur_out / 'hold.json').read_text())['reason'], 'PIN_CHANGED')
++
++    def test_after_handover_guard_sends_recorded_started_at(self):
++        self.check_accept()
++        self.w.foreign['foreign_active'] = 1                        # 확정 외부 활동 — 기존 정지 정책은 유지
++        self.proceed(200)
++        self.assertEqual(self.raw_control_posts()[:1], ['POST ' + base.STOP + '?expectedStartedAt=2026-12-02T12%3A42%3A47.594155%2B09%3A00'])
++
++
++class PlannedReasons(HandoverBase):
++    """사유 4종만 수용 — 실제 파일 판정(check_runner 단독, 잠금 전 읽기만)."""
++    def precheck(self, reason, watchdog_held=False, stop_sent=False):
++        self.rewrite_hold(reason, stop_sent=stop_sent, watchdog_held=watchdog_held)
++        root, ap = self.make_succ(NEXT)
++        cfg = json.loads((root / 'run-config.json').read_text())
++        ok, hist, _ = ho.check_runner(root, cfg, ap, self.cur, self.dir / 'blocks', lambda pid: list(self.others),
++                                      cr.lease_view_checks, lambda: self.kboot,
++                                      lambda: self.lease.request('GET', cr.lease_api.GET_PATH, 'tok'), base.WALL)
++        return ok, sorted(k for k, v in hist['checks'].items() if not v), hist
++
++    def test_each_planned_reason_accepted(self):
++        self.prepare()
++        for r in sorted(ho.PLANNED_HOLD_REASONS):
++            with self.subTest(r):
++                ok, failed, _ = self.precheck(r, watchdog_held=(r == 'WATCHDOG_PIN_CHANGED'))
++                self.assertEqual(failed, [])
++                self.assertTrue(ok)
++                for p in self.dir.glob('pair94-cont-20261203-*'):
++                    import shutil
++                    shutil.rmtree(p)
++                if (self.cur_out / 'watchdog-held.json').exists():
++                    (self.cur_out / 'watchdog-held.json').unlink()
++        self.assertEqual(self.new_posts(), [])                      # 판정(미리보기)만으로 임대 0
++
++    def test_derived_and_other_hold_reasons_refused(self):
++        self.prepare()
++        for r in ('PIN_CHANGED_BEFORE_STOP:CAP_READ_STALE', 'LEASE_HALTED_PRODUCT_BOOT_NOT_ACCEPTED:X', 'X:PIN_CHANGED',
++                  'OPERATOR_CANCEL', 'ADOPT_LEASE_NOT_GRANTED', 'ADOPTED_START_CHANGED', 'ADOPTED_EXECUTION_UNCONFIRMED',
++                  'LEASE_HALTED_SUPERVISION_LEASE_HELD_BY_OTHER', 'LEASE_HALTED_HANDOVER_PREGRANT_REFUSED',
++                  'SERVER_CONFLICT_UNCONFIRMED', 'WATCHDOG_ADOPT_NOT_ADMITTED', 'HOLD_MARKER_PRESENT', 'pin_changed'):
++            with self.subTest(r):
++                self.rewrite_hold(r)
++                self.n_derived = getattr(self, 'n_derived', 9) + 1
++                name = 'pair94-cont-20261203-r%d' % self.n_derived
++                root, ap = self.make_succ(name)
++                self.refuse(root, ap, ['record_matches_config', 'record_shape'])
++                self.assertIn(json.loads((root / 'history.json').read_text())['record_problem'], ('RECORD_HOLD_REJECTED',))
++
++    def test_planned_record_but_file_says_derived_refused(self):
++        self.prepare()
++        root, ap = self.make_succ(NEXT)
++        rec = json.loads((self.cur_out / 'hold.json').read_text())
++        rec['reason'] = 'PIN_CHANGED_BEFORE_STOP:CAP_READ_STALE'
++        (self.cur_out / 'hold.json').write_text(json.dumps(rec, sort_keys=True) + '\n')
++        self.refuse(root, ap, ['predecessor_error_is_same_hold', 'predecessor_hold_planned'] + TIME_CHECKS)
++
++    def test_stop_sent_in_hold_refused(self):
++        self.prepare()
++        self.rewrite_hold('PIN_CHANGED', stop_sent=True)
++        root, ap = self.make_succ(NEXT)
++        self.refuse(root, ap, ['predecessor_hold_planned'] + TIME_CHECKS)
++
++    def test_watchdog_held_with_other_reason_refused(self):
++        self.prepare()
++        self.rewrite_hold('PIN_CHANGED', watchdog_held=True)
++        root, ap = self.make_succ(NEXT)
++        self.refuse(root, ap, ['predecessor_watchdog_held_consistent'])
++
++
++TIME_CHECKS = ['approval_after_hold', 'approval_lifetime_max_60m', 'approval_not_future', 'approval_unexpired',
++               'hold_in_deploy_window', 'server_time_confirmed']
++
++
++# ── 2. 이전 감시 생존·유효 임대·다른 실행 ────────────────────────────────
++
++class LiveOrOther(HandoverBase):
++    def test_predecessor_process_alive(self):
++        self.prepare()
++        ph = json.loads((self.cur / '01-DYNAMIC-94' / 'phase.json').read_text())
++        for pid in (int((self.cur / 'pid.txt').read_text()), ph['observer_pid'], ph['watchdog_pid']):
++            with self.subTest(pid=pid):
++                self.alive = {pid}
++                root, ap = self.make_succ('pair94-cont-20261203-r%d' % (pid % 50 + 10))
++                self.refuse(root, ap, ['predecessor_processes_dead'])
++        self.alive = set()
++
++    def test_pid_state_unreadable_refused(self):
++        self.prepare()
++        def boom(pid, proc=None):
++            raise PermissionError('denied')
++        ho.pid_state = boom
++        root, ap = self.make_succ(NEXT)
++        self.refuse(root, ap, ['predecessor_processes_dead'])
++
++    def test_other_control_process_alive(self):
++        self.prepare()
++        self.others = [282399]
++        root, ap = self.make_succ(NEXT)
++        self.refuse(root, ap, ['no_other_control_process'])
++
++    def test_valid_lease_already_held(self):
++        self.prepare()
++        self.lease.get_shows_valid = True
++        root, ap = self.make_succ(NEXT)
++        self.refuse(root, ap, ['no_valid_lease_held'])
++
++    def test_lease_view_unreadable_refused(self):
++        self.prepare()
++        self.lease.enabled = False
++        root, ap = self.make_succ(NEXT)
++        self.refuse(root, ap, ['lease_view_contract', 'no_valid_lease_held'])
++
++    def test_user_restarted_execution_differs(self):
++        self.prepare()
++        self.w.t['started_epoch'] = tadopt.USER_STARTED + 600
++        root, ap = self.make_succ(NEXT)
++        self.refuse(root, ap, ['same_execution_running_real'])
++
++    def test_epoch_one_microsecond_off_refused(self):
++        self.prepare()
++        self.db_over = {'started_epoch': D('1796182967.594156')}
++        root, ap = self.make_succ(NEXT)
++        self.refuse(root, ap, ['same_execution_running_real'])
++
++    def test_record_for_other_predecessor_refused(self):
++        self.prepare()
++        root, ap = self.make_succ(NEXT, rec_mut=lambda r: r['predecessor'].update(batch='pair94-cont-20261202-r9'))
++        self.refuse(root, ap, ['predecessor_adopt_origin', 'record_matches_config', 'run_lock_is_predecessor_adopt'])
++
++    def test_kernel_reboot_refused(self):
++        self.prepare()
++        self.kboot = 'bbbbbbbb-bbbb-4ccc-8ddd-eeeeeeeeeeee'
++        root, ap = self.make_succ(NEXT)
++        self.refuse(root, ap, ['kernel_boot_config'])
++
++    def test_unchanged_backend_or_boot_is_not_planned_deploy(self):
++        self.prepare()
++        root, ap = self.make_succ(NEXT, boot=ta.BOOT)
++        self.lease.boot = ta.BOOT
++        self.refuse(root, ap, ['predecessor_config_and_planned_change'])
++
++
++# ── 3. 상태 불명·형식(총괄 반례 3건 포함) ────────────────────────────────
++
++class Unknown(HandoverBase):
++    def setUp(self):
++        super().setUp()
++        self.prepare()
++
++    def one(self, expect, i, **kw):
++        root, ap = self.make_succ('pair94-cont-20261203-r%d' % (10 + i), **kw.pop('succ', {}))
++        for k, v in kw.items():
++            setattr(self, k, v)
++        try:
++            self.refuse(root, ap, expect)
++        finally:
++            self.db_over, self.top_over, self.db_raw, self.db_skew = {}, {}, None, 0
++
++    def test_counterexample_live215_null_status(self):
++        self.one(['live215_known_not_running'], 0, top_over={'live215': {'status': None}})
++
++    def test_counterexample_started_at_2020_rebound(self):
++        self.one(['record_matches_config', 'record_shape'], 1,
++                 succ={'rec_mut': lambda r: r['execution'].update(started_at_kst='2020-01-01T00:00:00+09:00')})
++
++    def test_counterexample_boolean_active_count(self):
++        self.one(['flat_settled_strict'], 2, db_over={'active': False})
++
++    def test_live215_unknown_values(self):
++        cases = [{'live215': {'status': 'UNKNOWN'}}, {'live215': {'status': 'RUNNING'}}, {'live215': {'status': 'PAUSED'}},
++                 {'live215': None}, {'live215': DROP}, {'live215': {'mode': 'PAPER'}}, {'live215': {'mode': None}},
++                 {'live215': {'id': 216}}, {'live215': {'id': True}}, {'live215': {'extra': 1}}]
++        for i, c in enumerate(cases):
++            with self.subTest(c=str(c)):
++                self.one(['live215_known_not_running'], 20 + i, top_over=c)
++
++    def test_live203_unknown_values(self):
++        cases = [{'live203': {'status': None}}, {'live203': {'status': 'UNKNOWN'}}, {'live203': {'mode': None}},
++                 {'live203': {'mode': 'PAPER'}}, {'live203': None}, {'live203': {'id': 204}}]
++        for i, c in enumerate(cases):
++            with self.subTest(c=str(c)):
++                self.one(['live203_known_real'], 40 + i, top_over=c)
++
++    def test_count_types(self):
++        for i, v in enumerate((False, True, -1, '0', D('0.0'), None, 1)):
++            for j, k in enumerate(('active', 'fill_pending', 'open_positions', 'cleanup_pending')):
++                with self.subTest(k=k, v=repr(v)):
++                    self.one(['flat_settled_strict'], 50 + i * 4 + j - 40, db_over={k: v})
++
++    def test_missing_key_and_status_unknown(self):
++        self.one(['dyn94_shape', 'flat_settled_strict'], 1, db_over={'cleanup_pending': DROP})
++        self.one(['same_execution_running_real'], 2, db_over={'status': 'UNKNOWN'})
++        self.one(['same_execution_running_real'], 3, db_over={'status': None})
++        self.one(['same_execution_running_real'], 4, db_over={'mode': None})
++        self.one(['dyn94_shape'], 5, db_over={'id': True})
++        self.one(['no_order_since_record'], 6, db_over={'order_ids': [2, 1]})
++        self.one(['no_order_since_record'], 7, db_over={'order_ids': [1, 2, 100]})
++
++    def test_duplicate_key_or_nan_in_db_json(self):
++        good = dumps_db(self.db()).decode()
++        dup = good.replace('"active": 0', '"active": 0, "active": 0', 1)
++        self.assertNotEqual(dup, good)
++        all_db = sorted(['dyn94_shape', 'same_execution_running_real', 'flat_settled_strict', 'no_order_since_record',
++                         'live215_known_not_running', 'live203_known_real', 'server_time_confirmed', 'approval_not_future',
++                         'approval_unexpired'])
++        self.one(all_db, 1, db_raw=dup.encode())
++        self.one(all_db, 2, db_raw=good.replace('"active": 0', '"active": NaN', 1).encode())
++
++    def test_server_time_unconfirmed(self):
++        for i, kw in enumerate(({'top_over': {'db_now_epoch': DROP}}, {'top_over': {'db_now_epoch': None}},
++                                {'db_skew': 10}, {'db_skew': -10}, {'top_over': {'db_now_epoch': True}})):
++            with self.subTest(kw=str(kw)):
++                self.one(['approval_not_future', 'approval_unexpired', 'server_time_confirmed'], 60 + i, **kw)
++
++
++# ── 4. 보유·미결 ─────────────────────────────────────────────────────
++
++class Holding(HandoverBase):
++    def test_holding_or_unresolved_refused(self):
++        self.prepare()
++        for i, k in enumerate(('open_positions', 'active', 'fill_pending', 'cleanup_pending')):
++            with self.subTest(k=k):
++                self.db_over = {k: 1}
++                root, ap = self.make_succ('pair94-cont-20261203-r%d' % (10 + i))
++                self.refuse(root, ap, ['flat_settled_strict'])
++        self.db_over = {}
++
++    def test_new_order_since_record_refused(self):
++        self.prepare()
++        root, ap = self.make_succ(NEXT)
++        self.w.t['orders'].append(tc.order(300, 'BUY', 'KRW-XRP', '5499.00000000', '2.74950000', '1.25000000', state='CANCELLED'))
++        self.refuse(root, ap, ['no_order_since_record'])
++
++
++# ── 5. 표지·파일 변경·추가·손상 ─────────────────────────────────────────
++
++class Markers(HandoverBase):
++    def setUp(self):
++        super().setUp()
++        self.prepare()
++        self.blocks = self.dir / 'blocks'
++
++    def bl(self):
++        return sorted(self.blocks.glob('BLOCKED-DYNAMIC-94-*'))[0]
++
++    def after_record(self, mutate, expect):
++        root, ap = self.make_succ(NEXT)
++        mutate()
++        self.refuse(root, ap, expect)
++
++    def test_blocked_bytes_changed(self):
++        def m():
++            doc = json.loads(self.bl().read_text())
++            doc['at'] = doc['at'] + ' '
++            self.bl().write_text(json.dumps(doc, sort_keys=True) + '\n')
++        self.after_record(m, ['block_dir_exactly_recorded'])
++
++    def test_blocked_reason_changed(self):
++        def m():
++            doc = json.loads(self.bl().read_text())
++            doc['reason'] = 'HOLD_NO_LEASE:OPERATOR_CANCEL'
++            self.bl().write_text(json.dumps(doc, sort_keys=True) + '\n')
++        self.after_record(m, ['block_dir_exactly_recorded', 'blocked_reasons_planned'])
++
++    def test_new_block_added(self):
++        self.after_record(lambda: base.record(self.blocks / 'BLOCKED-DYNAMIC-94-20261203T090000000000Z.json',
++                                              {'sid': 94, 'reason': 'HOLD_NO_LEASE:PIN_CHANGED', 'at': 'x'}),
++                          ['block_dir_exactly_recorded'])
++
++    def test_unknown_or_uncommitted_file_added(self):
++        self.after_record(lambda: (self.blocks / 'RUN-LOCK.uncommitted').write_text('{}'), ['block_dir_exactly_recorded'])
++
++    def test_block_removed(self):
++        self.after_record(lambda: self.bl().unlink(), ['block_dir_exactly_recorded', 'blocked_reasons_planned'])
++
++    def test_run_lock_changed(self):
++        def m():
++            lock = json.loads((self.blocks / 'RUN-LOCK').read_text())
++            lock['pid'] = 1234
++            (self.blocks / 'RUN-LOCK').write_text(json.dumps(lock))
++        self.after_record(m, ['block_dir_exactly_recorded', 'run_lock_is_predecessor_adopt'])
++
++    def test_adopt_marker_removed(self):
++        self.after_record(lambda: (self.blocks / ('ADOPT-DYNAMIC-94-' + tadopt.USER_STARTED_TXT)).unlink(),
++                          ['adopt_marker_is_execution', 'block_dir_exactly_recorded'])
++
++    def test_previous_handover_marker_present(self):
++        self.after_record(lambda: (self.blocks / ('HANDOVER-%s-DYNAMIC-94-%s' % (CUR, tadopt.USER_STARTED_TXT))).write_text('x\n'),
++                          ['block_dir_exactly_recorded', 'not_handed_over_before'])
++
++    def test_record_lists_handover_marker_rejected(self):
++        (self.blocks / ('HANDOVER-%s-DYNAMIC-94-%s' % (CUR, tadopt.USER_STARTED_TXT))).write_text('x\n')
++        root, ap = self.make_succ(NEXT)
++        self.refuse(root, ap, ['record_matches_config', 'record_shape'])
++
++    def test_hold_file_corrupt(self):
++        self.after_record(lambda: (self.cur_out / 'hold.json').write_bytes(b'{"status":'),
++                          ['predecessor_error_is_same_hold', 'predecessor_hold_planned'] + TIME_CHECKS)
++
++    def test_error_file_changed(self):
++        self.after_record(lambda: (self.cur_out / 'error.json').write_text('{}\n'), ['predecessor_error_is_same_hold'])
++
++    def test_stop_or_final_markers_in_output(self):
++        for i, n in enumerate(('sent-stop', 'sent-emergency-stop', 'cancel-start.flag', 'watchdog-fired.json', 'final.json',
++                               'stop-response.json', 'stop-error.json', 'settled-state.json', 'unknown.json')):
++            with self.subTest(n=n):
++                root, ap = self.make_succ('pair94-cont-20261203-r%d' % (10 + i))
++                (self.cur_out / n).write_text('{}\n')
++                try:
++                    self.refuse(root, ap, ['predecessor_output_known_no_stop_or_final'])
++                finally:
++                    (self.cur_out / n).unlink()
++
++    def test_root_final_or_other_root_error(self):
++        root, ap = self.make_succ(NEXT)
++        (self.cur / 'final.json').write_text('{"status": "COMPLETE"}\n')
++        self.refuse(root, ap, ['predecessor_root_not_final'])
++        (self.cur / 'final.json').unlink()
++        root, ap = self.make_succ(NEXT2)
++        base.record(self.cur / 'error.json', {'status': 'INCOMPLETE_NO_RETRY', 'category': 'RuntimeError', 'reason': 'X'})
++        self.refuse(root, ap, ['predecessor_root_not_final'])
++
++    def test_record_hash_not_config(self):
++        root, ap = self.make_succ(NEXT, record_sha='0' * 64)
++        self.refuse(root, ap, ['record_file_is_config_hash'])
++
++    def test_record_bytes_changed_after_config(self):
++        root, ap = self.make_succ(NEXT)
++        (root / ho.RECORD).write_bytes((root / ho.RECORD).read_bytes() + b' ')
++        self.refuse(root, ap, ['approval_bound_to_record', 'record_file_is_config_hash'])
++
++    def test_record_duplicate_key_rejected(self):
++        root, ap = self.make_succ(NEXT)
++        raw = (root / ho.RECORD).read_bytes().replace(b'"schema":', b'"schema": "x",\n "schema":', 1)
++        (root / ho.RECORD).write_bytes(raw)
++        cfg = json.loads((root / 'run-config.json').read_text())
++        cfg['handover']['record_sha256'] = sha(raw)
++        (root / 'run-config.json').write_text(json.dumps(cfg))
++        self.refuse(root, ap, ['approval_bound_to_record', 'record_matches_config', 'record_shape'])
++
++
++# ── 6. 승인 ──────────────────────────────────────────────────────────
++
++class Approval(HandoverBase):
++    def setUp(self):
++        super().setUp()
++        self.prepare()
++        self.now = self.clock.wall()
++        self.hold_at = datetime.datetime.fromisoformat(json.loads((self.cur_out / 'hold.json').read_text())['at']).timestamp()
++
++    def ap(self, i, mut, expect):
++        root, ap = self.make_succ('pair94-cont-20261203-r%d' % (10 + i), ap_mut=mut)
++        self.refuse(root, ap, expect)
++
++    def test_expired(self):
++        self.ap(0, lambda a, r: a.update(approved_at_kst=kst(self.hold_at + 1), expires_at_kst=kst(self.now - 10)), ['approval_unexpired'])
++
++    def test_future(self):
++        self.ap(1, lambda a, r: a.update(approved_at_kst=kst(self.now + 100), expires_at_kst=kst(self.now + 1000)), ['approval_not_future'])
++
++    def test_lifetime_over_60m_or_inverted(self):
++        self.ap(2, lambda a, r: a.update(approved_at_kst=kst(self.now - 60), expires_at_kst=kst(self.now - 60 + 3601)),
++                ['approval_lifetime_max_60m'])
++        self.ap(3, lambda a, r: a.update(approved_at_kst=kst(self.now - 60), expires_at_kst=kst(self.now - 60)),
++                ['approval_lifetime_max_60m', 'approval_unexpired'])
++
++    def test_before_hold(self):
++        self.ap(4, lambda a, r: a.update(approved_at_kst=kst(self.hold_at - 10), expires_at_kst=kst(self.hold_at + 1800)),
++                ['approval_after_hold'])
++
++    def test_bound_to_other_record_or_successor(self):
++        self.ap(5, lambda a, r: a.update(handover_record_sha256='1' * 64), ['approval_bound_to_record'])
++        self.ap(6, lambda a, r: a.update(successor_batch=NEXT3), ['approval_bound_to_record'])
++
++    def test_shape(self):
++        for i, mut in enumerate((lambda a, r: a.pop('nonce'), lambda a, r: a.update(extra=1), lambda a, r: a.update(approver_statement=' '),
++                                 lambda a, r: a.update(approved_at_kst='2026-12-03T00:00:00Z'), lambda a, r: a.update(schema='x'),
++                                 lambda a, r: a.update(nonce='short'))):
++            with self.subTest(i=i):
++                self.ap(20 + i, mut, ['approval_bound_to_record', 'approval_shape'])
++
++    def test_missing_or_misused_argument(self):
++        root, ap = self.make_succ(NEXT)
++        with self.assertRaises(RuntimeError) as e:
++            cr.main(root, self.dir / 'blocks', self.dir / 'prev', self.dir)
++        self.assertEqual(str(e.exception), 'HANDOVER_APPROVAL_ARGUMENT_REJECTED')
++        with self.assertRaises(RuntimeError) as e:
++            cr.main(root, self.dir / 'blocks', self.dir / 'prev', self.dir, approval=str(self.dir / 'approvals' / 'missing.json'))
++        self.assertEqual(str(e.exception), 'HANDOVER_PRECONDITION_FAILED')
++        adopt_root = self.make_root(name=NEXT2)
++        with self.assertRaises(RuntimeError) as e:
++            cr.main(adopt_root, self.dir / 'blocks', self.dir / 'prev', self.dir, approval=str(ap))
++        self.assertEqual(str(e.exception), 'HANDOVER_APPROVAL_ARGUMENT_REJECTED')
++        self.assertEqual(self.new_posts(), [])
++        self.assertEqual(cr.parse_argv([]), None)
++        self.assertEqual(cr.parse_argv(['--handover-approval', 'a.json']), 'a.json')
++        for bad in (['--handover-approval'], ['a.json'], ['--x', 'a'], ['--handover-approval', '']):
++            with self.assertRaises(RuntimeError):
++                cr.parse_argv(bad)
++
++    def test_expires_right_before_first_grant(self):
++        """러너 판정 때는 유효(2초 남음), 최초 부여 POST 직전에는 만료 → 부여 0·무임대 보류."""
++        root, ap = self.make_succ(NEXT, ap_mut=lambda a, r: a.update(approved_at_kst=kst(self.now - 100), expires_at_kst=kst(self.now + 2)))
++        self.launch_handover(root, ap, until_observing=False)
++        self.assertTrue(json.loads((root / 'history.json').read_text())['checks']['approval_unexpired'])
++        self.assert_pregrant_hold(['approval_unexpired'])
++
++
++# ── 7. 소비 도중 기록 실패 ────────────────────────────────────────────
++
++class ConsumeFailure(HandoverBase):
++    def setUp(self):
++        super().setUp()
++        self.prepare()
++        self.listing0 = ho.listing(self.dir / 'blocks')
++
++    def fail_run(self, ctx_patch, expect_msg, markers, owned):
++        root, ap = self.make_succ(NEXT)
++        base.SLEEP = self.clock.sleep
++        with ctx_patch:
++            with self.assertRaises(Exception) as e:
++                cr.main(root, self.dir / 'blocks', self.dir / 'prev', self.dir, approval=str(ap))
++        self.assertIn(expect_msg, str(e.exception))
++        self.assertEqual(self.new_posts(), [])                       # 감시기 미기동 — 임대·제어 0
++        self.assertFalse((root / '01-DYNAMIC-94').exists())
++        names = sorted(n for n in os.listdir(self.dir / 'blocks') if n.startswith('HANDOVER-'))
++        self.assertEqual([n.split('-')[1] for n in names], markers)  # 생긴 표지는 지우지 않는다
++        self.assertEqual(cr.STATE['lock_owned'], owned)              # __main__ 의 BLOCKED-RUNNER 기록 여부
++        for k, v in self.listing0.items():
++            self.assertEqual(ho.listing(self.dir / 'blocks')[k], v)  # 기존 표지 바이트 그대로
++        # 다시 실행: 같은 배치는 run-once, 새 배치·새 승인은 표지가 남아 있으면 거절(자동 재시도 0)
++        with self.assertRaises(RuntimeError) as e2:
++            cr.main(root, self.dir / 'blocks', self.dir / 'prev', self.dir, approval=str(ap))
++        self.assertEqual(str(e2.exception), 'ALREADY_RAN')
++        cr.STATE['lock_owned'] = False
++        root2, ap2 = self.make_succ(NEXT2, block_listing=self.listing0)
++        if markers:
++            self.refuse(root2, ap2, ['block_dir_exactly_recorded', 'not_handed_over_before'])
++        return root2, ap2
++
++    def nth_fsync(self, n):
++        """consume 안의 n 번째 fsync 만 실패(1=승인 사본, 2=HANDOVER 표지, 3=승인 소비 표지). history.json 등 앞선 기록은 세지 않는다."""
++        import contextlib
++        calls = {'n': 0, 'on': False}
++        real_fsync, real_consume = os.fsync, ho.consume
++
++        def f(fd):
++            if calls['on']:
++                calls['n'] += 1
++                if calls['n'] == n:
++                    raise OSError('SYNTHETIC_FSYNC_FAILURE')
++            return real_fsync(fd)
++
++        def consume(*a, **k):
++            calls['on'] = True
++            try:
++                return real_consume(*a, **k)
++            finally:
++                calls['on'] = False
++        stack = contextlib.ExitStack()
++        stack.enter_context(patch.object(ho.os, 'fsync', f))
++        stack.enter_context(patch.object(ho, 'consume', consume))
++        return stack
++
++    def test_approval_copy_write_fails_nothing_consumed(self):
++        root2, ap2 = self.fail_run(self.nth_fsync(1), 'SYNTHETIC_FSYNC_FAILURE', [], False)
++        self.launch_handover(root2, ap2)                             # 표지가 없으므로 새 배치·새 승인은 진행 가능
++        self.assertEqual(self.phase(), 'OBSERVING')
++
++    def test_handover_marker_fsync_fails(self):
++        self.fail_run(self.nth_fsync(2), 'SYNTHETIC_FSYNC_FAILURE', ['pair94'], True)
++
++    def test_approval_marker_fsync_fails(self):
++        self.fail_run(self.nth_fsync(3), 'SYNTHETIC_FSYNC_FAILURE', ['APPROVAL', 'pair94'], True)
++
++    def test_handover_marker_verify_fails(self):
++        real = ho.read_file
++
++        def rf(p):
++            b = real(p)
++            return b + b'x' if pathlib.Path(p).name.startswith('HANDOVER-pair94') else b
++        self.fail_run(patch.object(ho, 'read_file', rf), 'HANDOVER_MARKER_VERIFY_FAILED', ['pair94'], True)
++
++    def test_block_dir_changed_during_consume(self):
++        real = ho._write_excl
++
++        def we(path, data):
++            real(path, data)
++            if pathlib.Path(path).name.startswith('HANDOVER-APPROVAL-'):
++                (self.dir / 'blocks' / 'BLOCKED-DYNAMIC-94-20261203T090000000000Z.json').write_text('{}\n')
++        self.fail_run(patch.object(ho, '_write_excl', we), 'BLOCK_DIR_CHANGED_DURING_CONSUME', ['APPROVAL', 'pair94'], True)
++
++    def test_consumed_result_record_fails(self):
++        real = base.record
++
++        def rec(p, v):
++            if pathlib.Path(p).name == ho.CONSUMED:
++                raise OSError('SYNTHETIC_RECORD_FAILURE')
++            return real(p, v)
++        self.fail_run(patch.object(base, 'record', rec), 'SYNTHETIC_RECORD_FAILURE', ['APPROVAL', 'pair94'], True)
++
++
++# ── 8. 경쟁·재실행·연쇄 ──────────────────────────────────────────────
++
++class RaceAndRepeat(HandoverBase):
++    def test_two_concurrent_runs_at_most_one_reaches_first_lease_path(self):
++        self.prepare()
++        r1, a1 = self.make_succ(NEXT)
++        r2, a2 = self.make_succ(NEXT2)
++        barrier = threading.Barrier(2, timeout=30)
++        real = ho.consume
++        reached, errors = [], []
++
++        def consume(*a, **k):
++            barrier.wait()                                          # 두 실행 모두 판정을 통과한 뒤 동시에 소비
++            return real(*a, **k)
++
++        def stub_run(cfg, folder, block_dir, baseline, expected, spec):
++            reached.append(cfg['batch_name'])
++            return {}
++        base.SLEEP = self.clock.sleep
++
++        def go(root, ap):
++            try:
++                cr.main(root, self.dir / 'blocks', self.dir / 'prev', self.dir, approval=str(ap))
++            except Exception as e:  # noqa: BLE001
++                errors.append(str(e))
++        with patch.object(ho, 'consume', consume), patch.object(cr, 'run', stub_run):
++            ts = [threading.Thread(target=go, args=x) for x in ((r1, a1), (r2, a2))]
++            [t.start() for t in ts]
++            [t.join(60) for t in ts]
++        self.assertEqual(len(reached), 1, (reached, errors))
++        self.assertEqual(errors, ['HANDOVER_ALREADY_CONSUMED'])
++        names = sorted(n for n in os.listdir(self.dir / 'blocks') if n.startswith('HANDOVER-'))
++        self.assertEqual(len(names), 2)                             # 이긴 실행의 인계·승인 표지만
++        self.assertEqual(self.new_posts(), [])
++
++    def test_second_approval_same_handover_refused(self):
++        self.prepare()
++        listing0 = ho.listing(self.dir / 'blocks')
++        root, ap = self.make_succ(NEXT)
++        self.launch_handover(root, ap)
++        self.assertEqual(self.phase(), 'OBSERVING')
++        n = len(self.events)
++        self.base_events = n
++        ph = json.loads((self.folder / 'phase.json').read_text())
++        self.others = [ph['observer_pid'], ph['watchdog_pid']]       # 인계 배치 감시가 살아 있다
++        self.lease.granted = False                                   # 가정: 임대가 끊긴 상태에서도
++        self.lease.get_shows_valid = False
++        root2, ap2 = self.make_succ(NEXT2, block_listing=listing0)   # 같은 이전 배치·실행, 새 승인
++        snap_lock = (self.dir / 'blocks' / 'RUN-LOCK').read_bytes()
++        base.SLEEP = self.clock.sleep
++        with self.assertRaises(RuntimeError) as e:
++            cr.main(root2, self.dir / 'blocks', self.dir / 'prev', self.dir, approval=str(ap2))
++        self.assertEqual(str(e.exception), 'HANDOVER_PRECONDITION_FAILED')
++        failed = sorted(k for k, v in json.loads((root2 / 'history.json').read_text())['checks'].items() if not v)
++        self.assertEqual(failed, ['block_dir_exactly_recorded', 'no_other_control_process', 'not_handed_over_before'])
++        self.assertEqual((self.dir / 'blocks' / 'RUN-LOCK').read_bytes(), snap_lock)
++        self.assertFalse((root2 / '01-DYNAMIC-94').exists())
++
++    def test_same_approval_reused_for_other_batch_refused(self):
++        self.prepare()
++        root, ap = self.make_succ(NEXT)
++        root2, _ = self.make_succ(NEXT2)
++        self.refuse(root2, ap, ['approval_bound_to_record'])        # 다른 기록·다른 배치에 같은 승인 파일
++
++    def test_chain_handover_refused_and_existing_modes_still_refused(self):
++        self.prepare()
++        root, ap = self.make_succ(NEXT)
++        self.launch_handover(root, ap)
++        self.assertEqual(self.phase(), 'OBSERVING')
++        nxt = root
++        ph = json.loads((nxt / '01-DYNAMIC-94' / 'phase.json').read_text())
++        self.alive = {int((nxt / 'pid.txt').read_text()), ph['observer_pid'], ph['watchdog_pid']}
++        self.others = [ph['observer_pid'], ph['watchdog_pid']]
++        # 인계 뒤 기존 모드: 여전히 거절(잠금·차단·표지 그대로)
++        self.base_events = len(self.events)
++        for name, mode, pred, expect in ((NEXT2, 'adopt', NEXT, 'ADOPT_PRECONDITION_FAILED'),
++                                         (NEXT3, 'takeover', NEXT, 'TAKEOVER_PRECONDITION_FAILED'),
++                                         ('pair94-cont-20261203-r4', 'start', NEXT, 'HISTORY_NOT_CLOSED')):
++            r = self.mode_root(name, mode, pred)
++            base.SLEEP = self.clock.sleep
++            with self.assertRaises(RuntimeError) as e:
++                cr.main(r, self.dir / 'blocks', self.dir / 'prev', self.dir)
++            self.assertEqual(str(e.exception), expect, name)
++        self.assertEqual(self.new_posts(), [])
++        base.SLEEP = self.sim.sleep                                  # 살아 있는 인계 배치 스레드는 시뮬레이터 시계로 되돌린다
++        # 두 번째 계획 재기동 → 인계 배치도 계획 HOLD, 모두 종료
++        ph = json.loads((nxt / '01-DYNAMIC-94' / 'phase.json').read_text())
++        self.alive = {int((nxt / 'pid.txt').read_text()), ph['observer_pid'], ph['watchdog_pid']}
++        self.pins['backend'] = dict(self.pins['backend'], image=NEW2_BE_IMAGE, started_at=NEW2_BE_AT)
++        self.lease.boot, self.lease.granted = NEW2_BOOT, False
++        self.sim.run(until=lambda: all(p.rc is not None for p in self.procs.values()) and self.runner.rc is not None, max_seconds=1800)
++        self.alive, self.others = set(), []
++        self.assertIn(json.loads((nxt / '01-DYNAMIC-94' / 'observer-output' / 'hold.json').read_text())['reason'],
++                      ho.PLANNED_HOLD_REASONS)
++        self.clock.t += 120
++        self.base_events = len(self.events)
++        self.cur = nxt
++        snap = self.snapshot()
++        r5, a5 = self.make_succ('pair94-cont-20261203-r5', pred=nxt, be=(NEW2_BE_IMAGE, NEW2_BE_AT), boot=NEW2_BOOT)
++        self.refuse(r5, a5, ['record_matches_config', 'record_shape'])   # 기록에 HANDOVER 표지가 있어 형식부터 거절
++        self.assertEqual(self.snapshot(), snap)
++        # 기록 형식을 건너뛰어도 이전 배치가 handover(=adopt 출신 아님)라 거절된다
++        rec = self.build_record('pair94-cont-20261203-r6', 'f' * 64, pred=nxt)
++        cfg = json.loads((r5 / 'run-config.json').read_text())
++        res, _ = ho.predecessor_checks(rec, nxt, self.dir / 'blocks', cfg)
++        self.assertFalse(res['predecessor_adopt_origin'])
++        self.assertFalse(res['run_lock_is_predecessor_adopt'])
++        self.assertFalse(res['not_handed_over_before'])
++
++    def mode_root(self, name, mode, pred):
++        root = self.dir / name
++        root.mkdir()
++        for n in cr.SOURCES:
++            (root / n).write_bytes((HERE / n).read_bytes())
++        raw = cr.manifest_bytes(cr.policy_manifest(cm.PRODUCT, {n: sha((HERE / n).read_bytes()) for n in cr.SOURCES}))
++        (root / cr.MANIFEST).write_bytes(raw)
++        cfg = {'batch_name': name, 'mode': mode, 'predecessor': pred, 'interval_budget': '11027.50', 'live203_reserve': '20050',
++               'no_decision_grace_seconds': 4200, 'backend_started_at': NEW_BE_AT, 'frontend_started_at': tc.FE_AT,
++               'allow_emergency_escalation': True, 'lease': dict(ta.LEASE, accepted_product_boot_id=ta.NEW_BOOT, review_pin=sha(raw)),
++               'backend_image': NEW_BE_IMAGE, 'frontend_image': ta.FE_IMAGE}
++        if mode == 'adopt':
++            ev = b'{"synthetic": true}\n'
++            (root / cr.EVIDENCE_DIR).mkdir()
++            (root / cr.EVIDENCE_DIR / 'history-current.json').write_bytes(ev)
++            reg = self.registration(backend={'image': NEW_BE_IMAGE, 'started_at': NEW_BE_AT, 'restarts': 0}, product_boot_id=ta.NEW_BOOT,
++                                    evidence=[{'file': 'history-current.json', 'sha256': sha(ev)}])
++            reg_raw = (json.dumps(reg, ensure_ascii=False, sort_keys=True, indent=1) + '\n').encode()
++            (root / cr.REGISTRATION).write_bytes(reg_raw)
++            cfg['adopt'] = {'registration_sha256': sha(reg_raw)}
++        (root / 'run-config.json').write_text(json.dumps(cfg))
++        return root
++
++
++# ── 9. 최초 준비 뒤 상태 변경(최초 부여 POST 직전 재확인) ───────────────────
++
++class AfterPrep(HandoverBase):
++    def run_with(self, mutate, expect):
++        self.prepare()
++        root, ap = self.make_succ(NEXT)
++        real = cm.arm
++
++        def arm(*a, **k):
++            r = real(*a, **k)
++            mutate()
++            return r
++        with patch.object(cm, 'arm', arm):
++            self.launch_handover(root, ap, until_observing=False)
++            self.assertTrue(all(json.loads((root / 'history.json').read_text())['checks'].values()))
++            self.assert_pregrant_hold(expect)
++
++    def test_new_block_after_prep(self):
++        self.run_with(lambda: base.record(self.dir / 'blocks' / 'BLOCKED-DYNAMIC-94-20261203T090000000000Z.json',
++                                          {'sid': 94, 'reason': 'X', 'at': 'x'}), ['block_dir_exactly_expected'])
++
++    def test_other_process_after_prep(self):
++        self.run_with(lambda: self.monitor_others.append(424242), ['no_other_control_process'])
++
++    def test_lease_taken_after_prep(self):
++        self.run_with(lambda: setattr(self.lease, 'get_shows_valid', True), ['no_valid_lease_held'])
++
++    def test_new_order_after_prep(self):
++        self.run_with(lambda: self.w.t['orders'].append(tc.order(301, 'SELL', 'KRW-XRP', '5499.00000000', '2.74950000', '1.25000000',
++                                                                 state='CANCELLED')), ['no_order_since_record'])
++
++    def test_live215_started_after_prep(self):
++        self.run_with(lambda: self.top_over.update(live215={'status': 'RUNNING'}), ['live215_known_not_running'])
++
++    def test_record_or_approval_copy_changed_after_prep(self):
++        self.run_with(lambda: (self.dir / NEXT / ho.APPROVAL_COPY).write_bytes(b'{}'), ['inputs_unchanged'])
++
++    def test_server_clock_lost_after_prep(self):
++        self.run_with(lambda: setattr(self, 'db_skew', 30), ['approval_not_future', 'approval_unexpired', 'server_time_confirmed'])
++
++    def test_user_restart_after_prep_is_held_without_grant(self):
++        """실행 변경은 감시기의 기존 adopt 실행 확인이 먼저 잡을 수 있다 — 어느 쪽이든 부여·정지 0."""
++        self.prepare()
++        root, ap = self.make_succ(NEXT)
++        real = cm.arm
++
++        def arm(*a, **k):
++            r = real(*a, **k)
++            self.w.t['started_epoch'] = tadopt.USER_STARTED + 600
++            return r
++        with patch.object(cm, 'arm', arm):
++            self.launch_handover(root, ap, until_observing=False)
++            self.sim.run(until=lambda: all(p.rc is not None for p in self.procs.values()) and self.runner.rc is not None,
++                         max_seconds=900)
++        self.assertIsNotNone(self.hold())
++        self.assertEqual(self.new_posts(), [])
++        self.assertFalse(self.lease.granted)
++
++
++# ── 10. 단위: /proc 판정·keeper 훅·감시기 설정 ────────────────────────────
++
++class Units(unittest.TestCase):
++    def setUp(self):
++        self.tmp = tempfile.TemporaryDirectory()
++        self.proc = pathlib.Path(self.tmp.name) / 'proc'
++        self.proc.mkdir()
++
++    def tearDown(self):
++        self.tmp.cleanup()
++
++    def add(self, pid, argv):
++        d = self.proc / str(pid)
++        d.mkdir()
++        (d / 'cmdline').write_bytes(b'\0'.join(argv) + b'\0')
++
++    def test_pid_state(self):
++        self.add(10, [b'python3', b'-I', b'/x/cont_monitor.py', b'/x/c.json'])
++        self.add(11, [b'bash'])
++        self.assertEqual(ho.pid_state(10, self.proc), 'control')
++        self.assertEqual(ho.pid_state(11, self.proc), 'other')       # PID 재사용된 비제어 프로세스
++        self.assertEqual(ho.pid_state(12, self.proc), 'dead')
++        real = pathlib.Path.read_bytes
++
++        def rb(p):
++            if p.parent.name == '11':
++                raise PermissionError('denied')
++            return real(p)
++        with patch.object(pathlib.Path, 'read_bytes', rb):
++            with self.assertRaises(PermissionError):
++                ho.pid_state(11, self.proc)
++
++    def test_allowed_monitor_procs_identity_not_pid_only(self):
++        out = pathlib.Path(self.tmp.name) / 'batch' / '01-DYNAMIC-94' / 'observer-output'
++        out.mkdir(parents=True)
++        cfgp = out.parent / 'observer-config.json'
++        (out.parent / 'phase.json').write_text(json.dumps({'phase': 'ADMITTING', 'observer_pid': os.getpid(), 'watchdog_pid': 777}))
++        me, parent = os.getpid(), os.getppid()
++        self.add(me, [b'python3', b'-I', b'-u', b'/b/cont_monitor.py', str(cfgp).encode()])
++        self.add(parent, [b'python3', b'-I', b'cont_runner.py', b'--handover-approval', b'a.json'])
++        self.add(777, [b'python3', b'-I', b'-u', b'/b/cont_monitor.py', b'--watchdog', str(cfgp).encode()])
++        self.add(888, [b'python3', b'/old/cont_monitor.py', b'/old/observer-config.json'])
++        self.add(889, [b'python3', b'-I', b'/x/pair_runner.py'])
++        self.add(890, [b'vim', b'notes.txt'])
++        allowed = ho.allowed_monitor_procs(out, cfgp)
++        self.assertEqual(ho.scan_control(allowed, self.proc), [888, 889])
++        # 보조 감시 PID 가 다른 설정의 감시기로 재사용되면 허용하지 않는다
++        (self.proc / '777' / 'cmdline').write_bytes(b'python3\0/b/cont_monitor.py\0--watchdog\0/other/observer-config.json\0')
++        self.assertEqual(ho.scan_control(allowed, self.proc), [777, 888, 889])
++        real = pathlib.Path.read_bytes
++
++        def rb(p):
++            if p.parent.name == '890':
++                raise PermissionError('denied')
++            return real(p)
++        with patch.object(pathlib.Path, 'read_bytes', rb):
++            with self.assertRaises(RuntimeError):
++                ho.scan_control(allowed, self.proc)
++
++    def test_keeper_pregrant_only_before_first_grant(self):
++        calls, posts = [], []
++
++        def api(method, path, body=None):
++            if method == 'GET':
++                return {'enabled': True, 'configValid': True, 'productBootId': ta.BOOT}
++            posts.append(body)
++            return {'target': 'DYNAMIC:94', 'productBootId': ta.BOOT, 'remainingMillis': 90000, 'firstGrant': not posts[:-1]}
++        lines = []
++        k = lk.Keeper(dict(ta.LEASE), pathlib.Path(self.tmp.name), api, lambda p, v: None, lambda p, v: lines.append(v),
++                      kernel_boot=lambda: ta.KBOOT)
++        k.pregrant = lambda: calls.append(1)
++        health = {'ok': True}
++        k.tick(0, 0, health, 'd')
++        k.tick(31, 31, health, 'd')
++        self.assertEqual((len(calls), len(posts), k.granted_once, k.halted), (1, 2, True, None))
++        k2 = lk.Keeper(dict(ta.LEASE), pathlib.Path(self.tmp.name), api, lambda p, v: None, lambda p, v: lines.append(v),
++                       kernel_boot=lambda: ta.KBOOT)
++        k2.pregrant = lambda: 'approval_unexpired'
++        posts.clear()
++        e = k2.tick(0, 0, health, 'd')
++        self.assertEqual((posts, k2.halted, e['api_post_called'], e['code']),
++                         ([], 'HANDOVER_PREGRANT_REFUSED', False, 'HANDOVER_PREGRANT_REFUSED:approval_unexpired'))
++        self.assertIsNone(k2.tick(100, 100, health, 'd'))           # halted — 다시 부르지 않는다
++        k3 = lk.Keeper(dict(ta.LEASE), pathlib.Path(self.tmp.name), api, lambda p, v: None, lambda p, v: lines.append(v),
++                       kernel_boot=lambda: ta.KBOOT)
++
++        def boom():
++            raise OSError('x')
++        k3.pregrant = boom
++        k3.tick(0, 0, health, 'd')
++        self.assertEqual((posts, k3.halted), ([], 'HANDOVER_PREGRANT_REFUSED'))
++        self.assertIsNone(lk.Keeper.pregrant)                       # 기본은 없음(start/takeover/adopt 불변)
++
++    def test_monitor_config_handover_key_only_for_adopt(self):
++        cfgd = {'kind': 'DYNAMIC', 'sid': 94, 'mode': 'start', 'interval_budget': '11027.50', 'live203_reserve': '20050',
++                'no_decision_grace_seconds': 4200, 'baseline_started_epoch': tc.PREV_STARTED, 'backend_started_at': tc.BE_AT,
++                'frontend_started_at': tc.FE_AT, 'output': 'o', 'block_dir': 'b', 'allow_emergency_escalation': True,
++                'lease': dict(ta.LEASE), 'backend_image': ta.BE_IMAGE, 'frontend_image': ta.FE_IMAGE, 'adopt_expected_started_at': None}
++        spec = {'batch_root': '/r', 'record_sha256': 'a' * 64, 'approval_sha256': 'b' * 64, 'block_dir_expected': {'RUN-LOCK': 'c' * 64},
++                'predecessor_root': '/w/' + CUR}
++        p = pathlib.Path(self.tmp.name) / 'c.json'
++        for mode, sp, ok in (('start', spec, False), ('adopt', dict(spec, extra=1), False), ('adopt', None, False),
++                             ('adopt', dict(spec, predecessor_root='/w/x'), False)):
++            c = dict(cfgd, mode=mode, handover=sp)
++            if mode == 'adopt':
++                c.update(baseline_started_epoch=tadopt.USER_STARTED, adopt_expected_started_at=tadopt.USER_STARTED_KST)
++            p.write_text(json.dumps(c))
++            with self.assertRaises(RuntimeError):
++                cm.load_config(p)
++        c = dict(cfgd, mode='adopt', handover=spec, baseline_started_epoch=tadopt.USER_STARTED,
++                 adopt_expected_started_at=tadopt.USER_STARTED_KST)
++        p.write_text(json.dumps(c))
++        self.assertEqual(cm.load_config(p)[0]['handover'], spec)
++
++    def test_record_started_at_exact_microsecond(self):
++        self.assertEqual(ho.kst_exact('2026-12-02T12:42:47.594155+09:00'), D('1796182967.594155'))
++        self.assertEqual(ho.kst_exact('2026-12-02T12:42:47.5+09:00'), D('1796182967.5'))
++        for bad in ('2026-12-02T12:42:47.594155Z', '2026-12-02 12:42:47+09:00', 1796182967.594155, None):
++            with self.assertRaises(Exception):
++                ho.kst_exact(bad)
++        for bad in (True, 1796182967.594155, '1796182967.5941551', 'x'):
++            with self.assertRaises(Exception):
++                ho.exact_epoch(bad)
++
++    def test_run_config_handover_keys(self):
++        good = {'batch_name': NEXT, 'mode': 'handover', 'predecessor': CUR, 'interval_budget': '11027.50', 'live203_reserve': '20050',
++                'no_decision_grace_seconds': 4200, 'backend_started_at': NEW_BE_AT, 'frontend_started_at': tc.FE_AT,
++                'allow_emergency_escalation': True, 'lease': dict(ta.LEASE), 'backend_image': NEW_BE_IMAGE,
++                'frontend_image': ta.FE_IMAGE, 'handover': {'record_sha256': 'a' * 64}}
++        cr.validate_run_config(copy.deepcopy(good))
++        for mut in (lambda c: c.pop('handover'), lambda c: c['handover'].update(x=1), lambda c: c['handover'].update(record_sha256='A' * 64),
++                    lambda c: c.update(predecessor='pair94-20261201-r1'), lambda c: c.update(adopt={'registration_sha256': 'a' * 64})):
++            c = copy.deepcopy(good)
++            mut(c)
++            with self.assertRaises(RuntimeError):
++                cr.validate_run_config(c)
++
++
++if __name__ == '__main__':
++    unittest.main(verbosity=2)

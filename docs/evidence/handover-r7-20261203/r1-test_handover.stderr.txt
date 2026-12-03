@@ -1,0 +1,85 @@
+test_lease_taken_after_prep (__main__.AfterPrep.test_lease_taken_after_prep) ... ok
+test_live215_started_after_prep (__main__.AfterPrep.test_live215_started_after_prep) ... ok
+test_new_block_after_prep (__main__.AfterPrep.test_new_block_after_prep) ... ok
+test_new_order_after_prep (__main__.AfterPrep.test_new_order_after_prep) ... ok
+test_other_process_after_prep (__main__.AfterPrep.test_other_process_after_prep) ... ok
+test_record_or_approval_copy_changed_after_prep (__main__.AfterPrep.test_record_or_approval_copy_changed_after_prep) ... ok
+test_server_clock_lost_after_prep (__main__.AfterPrep.test_server_clock_lost_after_prep) ... ok
+test_user_restart_after_prep_is_held_without_grant (__main__.AfterPrep.test_user_restart_after_prep_is_held_without_grant)
+실행 변경은 감시기의 기존 adopt 실행 확인이 먼저 잡을 수 있다 — 어느 쪽이든 부여·정지 0. ... ok
+test_before_hold (__main__.Approval.test_before_hold) ... ok
+test_bound_to_other_record_or_successor (__main__.Approval.test_bound_to_other_record_or_successor) ... ok
+test_expired (__main__.Approval.test_expired) ... ok
+test_expires_right_before_first_grant (__main__.Approval.test_expires_right_before_first_grant)
+러너 판정 때는 유효(2초 남음), 최초 부여 POST 직전에는 만료 → 부여 0·무임대 보류. ... ok
+test_future (__main__.Approval.test_future) ... ok
+test_lifetime_over_60m_or_inverted (__main__.Approval.test_lifetime_over_60m_or_inverted) ... ok
+test_missing_or_misused_argument (__main__.Approval.test_missing_or_misused_argument) ... ok
+test_shape (__main__.Approval.test_shape) ... ok
+test_approval_copy_write_fails_nothing_consumed (__main__.ConsumeFailure.test_approval_copy_write_fails_nothing_consumed) ... ok
+test_approval_marker_fsync_fails (__main__.ConsumeFailure.test_approval_marker_fsync_fails) ... ok
+test_block_dir_changed_during_consume (__main__.ConsumeFailure.test_block_dir_changed_during_consume) ... ok
+test_consumed_result_record_fails (__main__.ConsumeFailure.test_consumed_result_record_fails) ... ok
+test_handover_marker_fsync_fails (__main__.ConsumeFailure.test_handover_marker_fsync_fails) ... ok
+test_handover_marker_verify_fails (__main__.ConsumeFailure.test_handover_marker_verify_fails) ... ok
+test_holding_or_unresolved_refused (__main__.Holding.test_holding_or_unresolved_refused) ... ok
+test_new_order_since_record_refused (__main__.Holding.test_new_order_since_record_refused) ... ok
+test_epoch_one_microsecond_off_refused (__main__.LiveOrOther.test_epoch_one_microsecond_off_refused) ... ok
+test_kernel_reboot_refused (__main__.LiveOrOther.test_kernel_reboot_refused) ... ok
+test_lease_view_unreadable_refused (__main__.LiveOrOther.test_lease_view_unreadable_refused) ... ok
+test_other_control_process_alive (__main__.LiveOrOther.test_other_control_process_alive) ... ok
+test_pid_state_unreadable_refused (__main__.LiveOrOther.test_pid_state_unreadable_refused) ... ok
+test_predecessor_process_alive (__main__.LiveOrOther.test_predecessor_process_alive) ... ok
+test_record_for_other_predecessor_refused (__main__.LiveOrOther.test_record_for_other_predecessor_refused) ... ok
+test_unchanged_backend_or_boot_is_not_planned_deploy (__main__.LiveOrOther.test_unchanged_backend_or_boot_is_not_planned_deploy) ... ok
+test_user_restarted_execution_differs (__main__.LiveOrOther.test_user_restarted_execution_differs) ... ok
+test_valid_lease_already_held (__main__.LiveOrOther.test_valid_lease_already_held) ... ok
+test_adopt_marker_removed (__main__.Markers.test_adopt_marker_removed) ... ok
+test_block_removed (__main__.Markers.test_block_removed) ... ok
+test_blocked_bytes_changed (__main__.Markers.test_blocked_bytes_changed) ... ok
+test_blocked_reason_changed (__main__.Markers.test_blocked_reason_changed) ... ok
+test_error_file_changed (__main__.Markers.test_error_file_changed) ... ok
+test_hold_file_corrupt (__main__.Markers.test_hold_file_corrupt) ... ok
+test_new_block_added (__main__.Markers.test_new_block_added) ... ok
+test_previous_handover_marker_present (__main__.Markers.test_previous_handover_marker_present) ... ok
+test_record_bytes_changed_after_config (__main__.Markers.test_record_bytes_changed_after_config) ... ok
+test_record_duplicate_key_rejected (__main__.Markers.test_record_duplicate_key_rejected) ... ok
+test_record_hash_not_config (__main__.Markers.test_record_hash_not_config) ... ok
+test_record_lists_handover_marker_rejected (__main__.Markers.test_record_lists_handover_marker_rejected) ... ok
+test_root_final_or_other_root_error (__main__.Markers.test_root_final_or_other_root_error) ... ok
+test_run_lock_changed (__main__.Markers.test_run_lock_changed) ... ok
+test_stop_or_final_markers_in_output (__main__.Markers.test_stop_or_final_markers_in_output) ... ok
+test_unknown_or_uncommitted_file_added (__main__.Markers.test_unknown_or_uncommitted_file_added) ... ok
+test_after_handover_guard_sends_recorded_started_at (__main__.Normal.test_after_handover_guard_sends_recorded_started_at) ... ok
+test_single_handover_ctrl_c_runner_no_root_records (__main__.Normal.test_single_handover_ctrl_c_runner_no_root_records) ... ok
+test_single_handover_pin_changed_first (__main__.Normal.test_single_handover_pin_changed_first) ... ok
+test_single_handover_runner_alive_records_accepted_when_recorded (__main__.Normal.test_single_handover_runner_alive_records_accepted_when_recorded) ... ok
+test_derived_and_other_hold_reasons_refused (__main__.PlannedReasons.test_derived_and_other_hold_reasons_refused) ... ok
+test_each_planned_reason_accepted (__main__.PlannedReasons.test_each_planned_reason_accepted) ... ok
+test_planned_record_but_file_says_derived_refused (__main__.PlannedReasons.test_planned_record_but_file_says_derived_refused) ... ok
+test_stop_sent_in_hold_refused (__main__.PlannedReasons.test_stop_sent_in_hold_refused) ... ok
+test_watchdog_held_with_other_reason_refused (__main__.PlannedReasons.test_watchdog_held_with_other_reason_refused) ... ok
+test_chain_handover_refused_and_existing_modes_still_refused (__main__.RaceAndRepeat.test_chain_handover_refused_and_existing_modes_still_refused) ... ok
+test_same_approval_reused_for_other_batch_refused (__main__.RaceAndRepeat.test_same_approval_reused_for_other_batch_refused) ... ok
+test_second_approval_same_handover_refused (__main__.RaceAndRepeat.test_second_approval_same_handover_refused) ... ok
+test_two_concurrent_runs_at_most_one_reaches_first_lease_path (__main__.RaceAndRepeat.test_two_concurrent_runs_at_most_one_reaches_first_lease_path) ... ok
+test_allowed_monitor_procs_identity_not_pid_only (__main__.Units.test_allowed_monitor_procs_identity_not_pid_only) ... ok
+test_keeper_pregrant_only_before_first_grant (__main__.Units.test_keeper_pregrant_only_before_first_grant) ... ok
+test_monitor_config_handover_key_only_for_adopt (__main__.Units.test_monitor_config_handover_key_only_for_adopt) ... ok
+test_pid_state (__main__.Units.test_pid_state) ... ok
+test_record_started_at_exact_microsecond (__main__.Units.test_record_started_at_exact_microsecond) ... ok
+test_run_config_handover_keys (__main__.Units.test_run_config_handover_keys) ... ok
+test_count_types (__main__.Unknown.test_count_types) ... ok
+test_counterexample_boolean_active_count (__main__.Unknown.test_counterexample_boolean_active_count) ... ok
+test_counterexample_live215_null_status (__main__.Unknown.test_counterexample_live215_null_status) ... ok
+test_counterexample_started_at_2020_rebound (__main__.Unknown.test_counterexample_started_at_2020_rebound) ... ok
+test_duplicate_key_or_nan_in_db_json (__main__.Unknown.test_duplicate_key_or_nan_in_db_json) ... ok
+test_live203_unknown_values (__main__.Unknown.test_live203_unknown_values) ... ok
+test_live215_unknown_values (__main__.Unknown.test_live215_unknown_values) ... ok
+test_missing_key_and_status_unknown (__main__.Unknown.test_missing_key_and_status_unknown) ... ok
+test_server_time_unconfirmed (__main__.Unknown.test_server_time_unconfirmed) ... ok
+
+----------------------------------------------------------------------
+Ran 78 tests in 40.459s
+
+OK

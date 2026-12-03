@@ -1,5 +1,7 @@
 # 최근 작업 이력
 
+**12-03 Claude 계획배포 인계 r7 제출(운영0, 검토 대기):** monitor-r6 사본 r7에 러너 handover 모드·handover.py(실제 파일/DB/임대/proc 엄격판정·O_EXCL 인계/승인 소비표지·최초부여직전 재확인). 감시기는 adopt 그대로+인계사양. 총괄반례3 모형 잘못수용→r7 거절, 새78+기존198+r6기록실패4=280/280. 새핀`2b3d34d1…`·빈템플릿3, 운영등록·배포0. [제출](evidence/handover-r7-20261203/README.md)
+
 **12-03 인계 설계 검토:** 제출8/8·기존34시험 직접 통과, 불명 상태/실행시각 충돌/bool 건수 추가3반례 발견. 최소 1회·무보유 handover r7 구현 지시, b2 최종검증 재사용·운영변경0. [판정·다음 지시](evidence/review-handover-gap-20261203/REVIEW.md)
 
 **12-03 Claude 계획배포 인계 제출(운영0, 검토 대기):** 현행 r6로 r3 생존·계획재기동 HOLD(boot먼저=LEASE_HALTED_PRODUCT_BOOT_NOT_ACCEPTED/핀먼저=PIN_CHANGED) 뒤 adopt·takeover·start 모두 거절 반례4/4(잠금·표지 해시 불변, POST0; Ctrl+C 러너는 루트 final/error 없어 predecessor_closed도 실패). 새 handover 모드 판정 설계·모형30/30(계획 HOLD 사유 4종만, 무보유만, 기존 RUN-LOCK/BLOCKED/ADOPT 보존+O_EXCL 인계·승인 표지, 동시2회 1회만), 미구현·제품/운영변경0. 정책결정 D1~D6 남음. [제출](evidence/handover-gap-20261203/README.md)

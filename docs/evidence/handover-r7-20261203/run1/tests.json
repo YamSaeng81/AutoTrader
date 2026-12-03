@@ -1,0 +1,52 @@
+[
+ {
+  "name": "test_handover",
+  "rc": 0,
+  "ran": 78
+ },
+ {
+  "name": "test_cont",
+  "rc": 0,
+  "ran": 34
+ },
+ {
+  "name": "test_admission",
+  "rc": 0,
+  "ran": 25
+ },
+ {
+  "name": "test_adopt",
+  "rc": 0,
+  "ran": 84
+ },
+ {
+  "name": "test_expected",
+  "rc": 0,
+  "ran": 27
+ },
+ {
+  "name": "test_existing_refuse",
+  "rc": 0,
+  "ran": 5
+ },
+ {
+  "name": "test_lease_keeper",
+  "rc": 0,
+  "ran": 13
+ },
+ {
+  "name": "test_r1_quiescent",
+  "rc": 0,
+  "ran": 7
+ },
+ {
+  "name": "test_start_pregrant",
+  "rc": 0,
+  "ran": 3
+ },
+ {
+  "name": "record-r6-protection-on-r7",
+  "rc": 0,
+  "ran": 4
+ }
+]

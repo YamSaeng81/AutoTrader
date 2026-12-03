@@ -1,0 +1,26 @@
+{
+  "counterexamples": [
+    {
+      "case": "unknown_live215_status",
+      "before_808579a5_model": "ACCEPT",
+      "r7_runner_test": "Unknown.test_counterexample_live215_null_status",
+      "r7_result": "REJECT_ASSERTED",
+      "r7_tail": "OK"
+    },
+    {
+      "case": "conflicting_started_at",
+      "before_808579a5_model": "ACCEPT",
+      "r7_runner_test": "Unknown.test_counterexample_started_at_2020_rebound",
+      "r7_result": "REJECT_ASSERTED",
+      "r7_tail": "OK"
+    },
+    {
+      "case": "boolean_active_count",
+      "before_808579a5_model": "ACCEPT",
+      "r7_runner_test": "Unknown.test_counterexample_boolean_active_count",
+      "r7_result": "REJECT_ASSERTED",
+      "r7_tail": "OK"
+    }
+  ],
+  "production_calls": 0
+}
