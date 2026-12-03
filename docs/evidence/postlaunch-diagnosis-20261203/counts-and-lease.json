@@ -1,0 +1,1048 @@
+{
+  "at": "2026-12-03T05:15:26.256294+00:00",
+  "db": {
+    "snapshot_at": "2026-12-03T05:15:26.24574+00:00",
+    "decisions": [
+      {
+        "session_type": "DYNAMIC",
+        "session_id": 94,
+        "signal": "HOLD",
+        "rows": 122,
+        "first_at": "2026-12-02T15:00:19.71349+00:00",
+        "last_at": "2026-12-03T05:01:04.634795+00:00",
+        "marked_executed": 0,
+        "has_block_reason": 0
+      },
+      {
+        "session_type": "DYNAMIC",
+        "session_id": 94,
+        "signal": "SELL",
+        "rows": 1,
+        "first_at": "2026-12-02T19:00:57.296212+00:00",
+        "last_at": "2026-12-02T19:00:57.296212+00:00",
+        "marked_executed": 0,
+        "has_block_reason": 1
+      },
+      {
+        "session_type": "LIVE",
+        "session_id": 203,
+        "signal": "HOLD",
+        "rows": 16,
+        "first_at": "2026-12-02T15:00:19.05256+00:00",
+        "last_at": "2026-12-03T05:00:19.159927+00:00",
+        "marked_executed": 0,
+        "has_block_reason": 0
+      },
+      {
+        "session_type": "LIVE",
+        "session_id": 203,
+        "signal": "SELL",
+        "rows": 1,
+        "first_at": "2026-12-03T00:00:26.732322+00:00",
+        "last_at": "2026-12-03T00:00:26.732322+00:00",
+        "marked_executed": 0,
+        "has_block_reason": 1
+      }
+    ],
+    "blocks": [
+      {
+        "session_type": "DYNAMIC",
+        "session_id": 94,
+        "bucket": "OTHER_REQUIRES_REVIEW",
+        "rows": 1
+      },
+      {
+        "session_type": "LIVE",
+        "session_id": 203,
+        "bucket": "OTHER_REQUIRES_REVIEW",
+        "rows": 1
+      }
+    ],
+    "new_orders": [],
+    "strategy_usage": []
+  },
+  "lease_records": {
+    "pair94-cont-20261202-r2": {
+      "rows": [
+        {
+          "at": 1796269705.3592584,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796269737.126034,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796269769.0660408,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796269800.8670814,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796269832.6562371,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796269864.4839292,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796269896.3734844,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796269928.1354134,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796269960.0538647,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796269991.8754432,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796270023.6793919,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796270055.571876,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796270087.2828012,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796270119.0939417,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796270150.936098,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796270182.8181407,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796270214.6313248,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796270246.4714952,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796270278.3111892,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796270310.0766144,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796270341.8578906,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796270373.6507115,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796270405.4109147,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796270437.2427566,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        }
+      ],
+      "whole_file_sha256": "665e67f50c2019b0db9c8fd5259f9968f99f536d8b1036722b1c9148c8807a0a"
+    },
+    "pair94-cont-20261203-r1": {
+      "rows": [
+        {
+          "at": 1796271614.3595924,
+          "ok": true,
+          "first_grant": true,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796271646.6204286,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796271678.4519315,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796271710.2205596,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796271742.0617027,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796271773.9245965,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796271805.7724025,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796271837.6007822,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796271869.4220474,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796271901.2146575,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796271933.2104487,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796271965.0693555,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796271996.9412827,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796272028.7966921,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796272060.591071,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796272092.4147475,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796272124.3529968,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796272156.1884723,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796272188.0051498,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796272219.8118799,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796272251.7343354,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796272283.5558295,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796272315.440969,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796272347.2324517,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796272379.0563838,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796272410.912009,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796272442.7557678,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796272474.5398662,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796272506.4363344,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796272538.320512,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796272570.1147165,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796272602.0626416,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796272633.8899872,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796272665.710596,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796272697.5730402,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796272729.423297,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796272761.2098682,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796272793.0915112,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796272824.9634156,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796272856.826615,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796272888.6671689,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796272920.4642649,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796272952.3003402,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796272984.1382163,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796273015.8834589,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796273047.7640333,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796273079.6005933,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796273111.4275193,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796273143.2889621,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796273175.1195478,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796273206.9754136,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796273238.7885568,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796273270.6616337,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796273302.4902027,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796273334.3151252,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796273366.125469,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796273397.9566987,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796273429.766892,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796273461.6351247,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796273493.4074383,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796273525.1875203,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796273557.0119014,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796273588.8096368,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796273620.6563723,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796273652.472213,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796273684.3120964,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796273716.1119003,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796273747.9667053,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796273779.7533271,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796273811.5466592,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796273843.379141,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796273875.266918,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796273907.0254846,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796273938.8782473,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796273970.7134752,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796274002.527055,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796274034.3501515,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796274066.2712226,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796274097.9978838,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796274129.8105454,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796274161.6148708,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796274193.4001932,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796274225.1967285,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796274257.0452964,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796274288.8276188,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796274320.6292293,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796274352.5217905,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796274384.3414023,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796274416.1337183,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796274447.9754834,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796274479.781952,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796274511.6151252,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796274543.4829366,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796274575.2635686,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796274607.0481367,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796274638.861596,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796274670.8190944,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796274702.6221964,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796274734.4338653,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796274766.2320697,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796274798.0387788,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796274829.8624804,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796274861.5992627,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796274893.408882,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        },
+        {
+          "at": 1796274925.2292812,
+          "ok": true,
+          "first_grant": false,
+          "code": null,
+          "remaining_seconds": 90.0
+        }
+      ],
+      "whole_file_sha256": "00a308801ccde03dbd7980a13895ae34bb2fbefdafed33b89440176c5d92dd7a"
+    }
+  },
+  "hold": {
+    "pair94-cont-20261202-r2": {
+      "at": "2026-12-03T04:01:09.052994+00:00",
+      "reason": "PIN_CHANGED"
+    }
+  },
+  "day_state": {
+    "at": "2026-12-03T05:15:23.451924+00:00",
+    "pid": 374380,
+    "samples": 57,
+    "read_errors": 0,
+    "alert_samples": 57,
+    "report_attempted": [
+      "20261203-1000"
+    ],
+    "end_utc": "2026-12-03T23:40:00+00:00",
+    "read_only": true,
+    "reboot_resume": false
+  },
+  "report_capture": {
+    "status": "CAPTURED_REQUIRES_REVIEW",
+    "at": "2026-12-03T01:14:07.637032+00:00",
+    "files": {
+      "20261203-1000.txt": {
+        "bytes": 1965,
+        "sha256": "ae5afa7bf11c21c54a7dd5181eed0a7fd1f32f67464183295873989e90f154c8"
+      },
+      "20261203-1000.txt.msg": {
+        "bytes": 1899,
+        "sha256": "b87ad7c4baa34e0499b38d0c4c16fe0a19b251abdc72ee38dd6c0f63fcf943cf"
+      },
+      "20261203-1000.txt.raw": {
+        "bytes": 1789,
+        "sha256": "0da67c8f18f78cd385878300d549ed3b0d03634a555d218fbc1c24030614c052"
+      },
+      "last_send": {
+        "bytes": 65,
+        "sha256": "de50f22ec719056ce44af4beb7a65d4395e9b5bfd2b985abeae3cd0ee086a3ce"
+      },
+      "sid203-ledger-20261203.txt": {
+        "bytes": 4400,
+        "sha256": "4352ab0c08684b24008130a65a55c1b24b328b0bc57767f49d00a20212764fbb"
+      }
+    },
+    "regenerated": false,
+    "resent": false
+  },
+  "reports": {
+    "20261203-1000.txt": {
+      "sha256": "ae5afa7bf11c21c54a7dd5181eed0a7fd1f32f67464183295873989e90f154c8",
+      "bytes": 1965
+    },
+    "20261203-1000.txt.msg": {
+      "sha256": "b87ad7c4baa34e0499b38d0c4c16fe0a19b251abdc72ee38dd6c0f63fcf943cf",
+      "bytes": 1899
+    },
+    "20261203-1000.txt.raw": {
+      "sha256": "0da67c8f18f78cd385878300d549ed3b0d03634a555d218fbc1c24030614c052",
+      "bytes": 1789
+    },
+    "last_send": {
+      "sha256": "de50f22ec719056ce44af4beb7a65d4395e9b5bfd2b985abeae3cd0ee086a3ce",
+      "bytes": 65
+    },
+    "sid203-ledger-20261203.txt": {
+      "sha256": "4352ab0c08684b24008130a65a55c1b24b328b0bc57767f49d00a20212764fbb",
+      "bytes": 4400
+    }
+  }
+}

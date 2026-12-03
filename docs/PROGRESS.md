@@ -1,5 +1,7 @@
 # 최근 작업 이력
 
+**12-03 14:16 Codex 실제진단:** 보고·장부해시일치회수,오늘BUY/신규주문0·보유없는SELL2/인수뒤94 HOLD8,임대JSONL성공기록회수.10시N03🔴는손절시세보완REST timeout1로원문유지,현재healthUP/WS연결과과거영향분리.운영변경0. [근거·Claude입력](evidence/postlaunch-diagnosis-20261203/README.md)
+
 **12-03 Claude 운용 후속 제출(운영0, 검토 대기):** ①집계r4 실제구간(08:19~10:49·13:20~13:22 임대입증, 13:01/13:10 계획재생성2, #94 같은실행승계·새주문0)19+22통과 ②캔들부족 원인3분리 로그후보`87f9aaad` 26통과·미반영 ③호가전략 실자금신규제외후보·BREAKOUT_ICHIMOKU 동일주장 반례(62/4123) 7통과, 코드변경0 ④CLI OBSERVING 1회안내 후보(r8a사본·핀d2d37f86) 5+196통과. [제출](evidence/claude-postlaunch-20261203/README.md)
 
 **12-03 운용 후속 지시:** 실제감시·체결/정산은Codex,Claude는원인집계/입력진단/전략검토로진행.운영규칙·한도유지,후보는분리. [오늘 업무](evidence/post-launch-order-20261203/TODAY.md)

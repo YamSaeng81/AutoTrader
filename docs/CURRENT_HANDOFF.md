@@ -1,5 +1,7 @@
 # 현재 인계
 
+**12-03 14:16 운영 원인 확인:** 오늘203 HOLD16/SELL1·94 HOLD122/SELL1,BUY·새주문0;두SELL은보유없음.인수13:20이후94 HOLD8/BUY0.10시N03원문🔴(REST ticker fallback timeout1)·USDS입력경보별도유지.기존/신규임대JSONL회수·호가검토전략LIVE/DYNAMIC0(보호PAPER제외). [실제원천·다음검토](evidence/postlaunch-diagnosis-20261203/README.md)
+
 **12-03 Claude 후속 1~3 제출(운영0):** 집계r4·입력진단후보`87f9aaad`·전략2차 반례`ed0e30f4`. 결정점: 추가원천6(lease.jsonl 등)·후보반영여부·호가전략 신규선택제한방식/사용조회Q1~Q4. 4번 CLI안내 독립후보(핀d2d37f86, 운영r8a 불변)도 제출. [제출](evidence/claude-postlaunch-20261203/README.md)
 
 **12-03 오늘 업무 확정:** 운영은Codex(감시/주문·정산/한도/N03/입력경보),Claude는구간별원인집계→입력차단진단후보→전략2차검토,CLI는후순위독립후보.현재핀/세션/5만원유지,새정기배포없음.마지막실제확인은13:21. [담당표·지시](evidence/post-launch-order-20261203/TODAY.md)
