@@ -1,0 +1,10 @@
+test_btc_guard_separate (__main__.Day.test_btc_guard_separate) ... ok
+test_missing_history_is_explicit (__main__.Day.test_missing_history_is_explicit) ... ok
+test_multi_market_recovery_kept_separate (__main__.Day.test_multi_market_recovery_kept_separate) ... ok
+test_nanosecond_timestamp (__main__.Day.test_nanosecond_timestamp) ... ok
+test_read_failure_is_not_zero (__main__.Day.test_read_failure_is_not_zero) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.001s
+
+OK
