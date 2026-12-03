@@ -1,0 +1,10 @@
+test_20261201_and_20261202_identical_to_r3 (test_segments.R3Parity.test_20261201_and_20261202_identical_to_r3) ... ok
+test_evaluations_stay_uncollected_and_not_combined (test_segments.RealFiles.test_evaluations_stay_uncollected_and_not_combined) ... ok
+test_gaps_and_no_lease_not_counted_or_called_strategy (test_segments.RealFiles.test_gaps_and_no_lease_not_counted_or_called_strategy) ... ok
+test_handover_same_execution_no_new_orders (test_segments.RealFiles.test_handover_same_execution_no_new_orders) ... ok
+test_two_planned_recreations_and_lease_proof (test_segments.RealFiles.test_two_planned_recreations_and_lease_proof) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.748s
+
+OK

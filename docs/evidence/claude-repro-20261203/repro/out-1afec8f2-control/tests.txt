@@ -1,0 +1,30 @@
+test_20261201_and_20261202_identical_to_r3 (test_segments.R3Parity.test_20261201_and_20261202_identical_to_r3) ... ok
+setUpClass (test_segments.RealFiles) ... ERROR
+
+======================================================================
+ERROR: setUpClass (test_segments.RealFiles)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\tmp\rp0\docs\evidence\claude-postlaunch-20261203\cause-r4\test_segments.py", line 203, in setUpClass
+    cls.r = cs.build(sources, (src.parent / sources['base']).resolve())
+            ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\tmp\rp0\docs\evidence\claude-postlaunch-20261203\cause-r4\cause_summary.py", line 347, in build
+    result['timeline'] = _segments().build_timeline(sources['timeline'], base_dir)
+                         ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\tmp\rp0\docs\evidence\claude-postlaunch-20261203\cause-r4\segments.py", line 325, in build_timeline
+    points, events, inputs = load_timeline(tl, base_dir, tl['target'])
+                             ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\tmp\rp0\docs\evidence\claude-postlaunch-20261203\cause-r4\segments.py", line 212, in load_timeline
+    raw = (base_dir / item['path']).read_bytes()
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_abc.py", line 625, in read_bytes
+    with self.open(mode='rb') as f:
+         ~~~~~~~~~^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\pathlib\_local.py", line 537, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'D:\\tmp\\rp0\\docs\\evidence\\adopt-user-execution-20261203\\read-233913785198Z.json'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.033s
+
+FAILED (errors=1)

@@ -24,7 +24,7 @@
 
 13:06 읽기는 근거로만 연결했다. `sources-20261203.json`에는 넣지 않았으므로 r4 출력과 마지막 관측 뒤 구간은 그대로다(지시: 원천만으로 운용 시간을 늘리지 않음).
 
-**재현.** [repro_check.py](repro/repro_check.py)를 `git worktree add --detach <임시> e03cc398`로 만든 사본에서 실행했다. 이 스크립트는 원천 목록 3개의 path·해시를 대조하고, R3Parity·RealFiles만 실행하고, cause_summary로 12-03 출력을 다시 만든다. 결과: [report.json](repro/out-e03cc398/report.json) `REPRODUCED` — 원천 1/1/10 일치, 시험 5/5([로그](repro/out-e03cc398/tests.log)), JSON `4a351fcbb52a…`·MD `3f8a09cc2b38…` 출력이 커밋된 [cause-r4-out](../claude-postlaunch-20261203/cause-r4-out/)과 바이트 단위로 같다. 대조 실행 [1afec8f2](repro/out-1afec8f2-control/stdout-stderr.txt)은 `FileNotFoundError …read-233913785198Z.json`, exit 1이다. 임시 사본은 삭제했다.
+**재현.** [repro_check.py](repro/repro_check.py)를 `git worktree add --detach <임시> e03cc398`로 만든 사본에서 실행했다. 이 스크립트는 원천 목록 3개의 path·해시를 대조하고, R3Parity·RealFiles만 실행하고, cause_summary로 12-03 출력을 다시 만든다. 결과: [report.json](repro/out-e03cc398/report.json) `REPRODUCED` — 원천 1/1/10 일치, 시험 5/5([로그](repro/out-e03cc398/tests.txt)), JSON `4a351fcbb52a…`·MD `3f8a09cc2b38…` 출력이 커밋된 [cause-r4-out](../claude-postlaunch-20261203/cause-r4-out/)과 바이트 단위로 같다. 대조 실행 [1afec8f2](repro/out-1afec8f2-control/stdout-stderr.txt)은 `FileNotFoundError …read-233913785198Z.json`, exit 1이다. 임시 사본은 삭제했다.
 
 ## §2 호가 입력 생성 계약 (b2da889c 기준 직접 시험)
 
