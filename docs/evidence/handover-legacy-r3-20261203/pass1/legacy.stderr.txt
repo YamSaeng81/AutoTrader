@@ -1,0 +1,13 @@
+test_changed_original_source_refused (__main__.Legacy.test_changed_original_source_refused) ... ok
+test_changed_registration_refused (__main__.Legacy.test_changed_registration_refused) ... ok
+test_different_execution_refused (__main__.Legacy.test_different_execution_refused) ... ok
+test_explicit_wrong_new_field_cannot_fallback (__main__.Legacy.test_explicit_wrong_new_field_cannot_fallback) ... ok
+test_missing_registration_is_not_accepted (__main__.Legacy.test_missing_registration_is_not_accepted) ... ok
+test_original_registered_r3_accepted_without_history_edits (__main__.Legacy.test_original_registered_r3_accepted_without_history_edits) ... ok
+test_registration_not_user_started_even_if_rebound_refused (__main__.Legacy.test_registration_not_user_started_even_if_rebound_refused) ... ok
+test_wrong_legacy_pin_refused (__main__.Legacy.test_wrong_legacy_pin_refused) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.290s
+
+OK

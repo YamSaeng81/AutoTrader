@@ -1,0 +1,133 @@
+test_changed_original_source_refused (__main__.Legacy.test_changed_original_source_refused) ... ERROR
+test_changed_registration_refused (__main__.Legacy.test_changed_registration_refused) ... ERROR
+test_different_execution_refused (__main__.Legacy.test_different_execution_refused) ... ERROR
+test_explicit_wrong_new_field_cannot_fallback (__main__.Legacy.test_explicit_wrong_new_field_cannot_fallback) ... ERROR
+test_missing_registration_is_not_accepted (__main__.Legacy.test_missing_registration_is_not_accepted) ... ERROR
+test_original_registered_r3_accepted_without_history_edits (__main__.Legacy.test_original_registered_r3_accepted_without_history_edits) ... ERROR
+test_registration_not_user_started_even_if_rebound_refused (__main__.Legacy.test_registration_not_user_started_even_if_rebound_refused) ... ERROR
+test_wrong_legacy_pin_refused (__main__.Legacy.test_wrong_legacy_pin_refused) ... ERROR
+
+======================================================================
+ERROR: test_changed_original_source_refused (__main__.Legacy.test_changed_original_source_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\handover-legacy-r3-20261203\test_legacy.py", line 27, in setUp
+    self.oc = ho.strict_json((CAPTURE / '01-DYNAMIC-94/observer-config.json').read_bytes())
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\SangJoon_Lee\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\pathlib.py", line 1019, in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\SangJoon_Lee\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'D:\\Claude Code\\projects\\crypto-auto-trader\\docs\\evidence\\ui-adopt-rollout-20261202\\capture-074033822042Z\\pair94-cont-20261202-r2\\01-DYNAMIC-94\\observer-config.json'
+
+======================================================================
+ERROR: test_changed_registration_refused (__main__.Legacy.test_changed_registration_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\handover-legacy-r3-20261203\test_legacy.py", line 27, in setUp
+    self.oc = ho.strict_json((CAPTURE / '01-DYNAMIC-94/observer-config.json').read_bytes())
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\SangJoon_Lee\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\pathlib.py", line 1019, in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\SangJoon_Lee\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'D:\\Claude Code\\projects\\crypto-auto-trader\\docs\\evidence\\ui-adopt-rollout-20261202\\capture-074033822042Z\\pair94-cont-20261202-r2\\01-DYNAMIC-94\\observer-config.json'
+
+======================================================================
+ERROR: test_different_execution_refused (__main__.Legacy.test_different_execution_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\handover-legacy-r3-20261203\test_legacy.py", line 27, in setUp
+    self.oc = ho.strict_json((CAPTURE / '01-DYNAMIC-94/observer-config.json').read_bytes())
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\SangJoon_Lee\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\pathlib.py", line 1019, in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\SangJoon_Lee\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'D:\\Claude Code\\projects\\crypto-auto-trader\\docs\\evidence\\ui-adopt-rollout-20261202\\capture-074033822042Z\\pair94-cont-20261202-r2\\01-DYNAMIC-94\\observer-config.json'
+
+======================================================================
+ERROR: test_explicit_wrong_new_field_cannot_fallback (__main__.Legacy.test_explicit_wrong_new_field_cannot_fallback)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\handover-legacy-r3-20261203\test_legacy.py", line 27, in setUp
+    self.oc = ho.strict_json((CAPTURE / '01-DYNAMIC-94/observer-config.json').read_bytes())
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\SangJoon_Lee\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\pathlib.py", line 1019, in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\SangJoon_Lee\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'D:\\Claude Code\\projects\\crypto-auto-trader\\docs\\evidence\\ui-adopt-rollout-20261202\\capture-074033822042Z\\pair94-cont-20261202-r2\\01-DYNAMIC-94\\observer-config.json'
+
+======================================================================
+ERROR: test_missing_registration_is_not_accepted (__main__.Legacy.test_missing_registration_is_not_accepted)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\handover-legacy-r3-20261203\test_legacy.py", line 27, in setUp
+    self.oc = ho.strict_json((CAPTURE / '01-DYNAMIC-94/observer-config.json').read_bytes())
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\SangJoon_Lee\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\pathlib.py", line 1019, in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\SangJoon_Lee\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'D:\\Claude Code\\projects\\crypto-auto-trader\\docs\\evidence\\ui-adopt-rollout-20261202\\capture-074033822042Z\\pair94-cont-20261202-r2\\01-DYNAMIC-94\\observer-config.json'
+
+======================================================================
+ERROR: test_original_registered_r3_accepted_without_history_edits (__main__.Legacy.test_original_registered_r3_accepted_without_history_edits)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\handover-legacy-r3-20261203\test_legacy.py", line 27, in setUp
+    self.oc = ho.strict_json((CAPTURE / '01-DYNAMIC-94/observer-config.json').read_bytes())
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\SangJoon_Lee\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\pathlib.py", line 1019, in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\SangJoon_Lee\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'D:\\Claude Code\\projects\\crypto-auto-trader\\docs\\evidence\\ui-adopt-rollout-20261202\\capture-074033822042Z\\pair94-cont-20261202-r2\\01-DYNAMIC-94\\observer-config.json'
+
+======================================================================
+ERROR: test_registration_not_user_started_even_if_rebound_refused (__main__.Legacy.test_registration_not_user_started_even_if_rebound_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\handover-legacy-r3-20261203\test_legacy.py", line 27, in setUp
+    self.oc = ho.strict_json((CAPTURE / '01-DYNAMIC-94/observer-config.json').read_bytes())
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\SangJoon_Lee\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\pathlib.py", line 1019, in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\SangJoon_Lee\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'D:\\Claude Code\\projects\\crypto-auto-trader\\docs\\evidence\\ui-adopt-rollout-20261202\\capture-074033822042Z\\pair94-cont-20261202-r2\\01-DYNAMIC-94\\observer-config.json'
+
+======================================================================
+ERROR: test_wrong_legacy_pin_refused (__main__.Legacy.test_wrong_legacy_pin_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\handover-legacy-r3-20261203\test_legacy.py", line 27, in setUp
+    self.oc = ho.strict_json((CAPTURE / '01-DYNAMIC-94/observer-config.json').read_bytes())
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\SangJoon_Lee\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\pathlib.py", line 1019, in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\SangJoon_Lee\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'D:\\Claude Code\\projects\\crypto-auto-trader\\docs\\evidence\\ui-adopt-rollout-20261202\\capture-074033822042Z\\pair94-cont-20261202-r2\\01-DYNAMIC-94\\observer-config.json'
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.088s
+
+FAILED (errors=8)

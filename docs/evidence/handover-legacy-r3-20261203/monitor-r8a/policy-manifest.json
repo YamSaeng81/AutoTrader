@@ -1,0 +1,64 @@
+{
+ "adopt": {
+  "admission_seconds": 300,
+  "control_expected_started_at": "registration.started_at_kst",
+  "control_posts": 0,
+  "flat_only": true,
+  "hold_always_reasons": [
+   "ADOPTED_EXECUTION_UNCONFIRMED",
+   "ADOPTED_START_CHANGED",
+   "PIN_CHANGED"
+  ],
+  "quiesce_seconds": 120,
+  "registration_schema": "pair94-user-start-adoption/1"
+ },
+ "handover": {
+  "approval_max_seconds": 3600,
+  "approval_schema": "pair94-handover-operator-approval/1",
+  "control_expected_started_at": "record.execution.started_at_kst",
+  "control_posts": 0,
+  "flat_only": true,
+  "legacy_predecessor_review_pin": "a1d5895c8a6ab856bcafd10fbc8d8ff89ad9c89055d5b83b8483f03d16cf2522",
+  "monitor_mode": "adopt",
+  "planned_hold_reasons": [
+   "LEASE_HALTED_PRODUCT_BOOT_NOT_ACCEPTED",
+   "LEASE_HALTED_SUPERVISION_LEASE_BOOT_MISMATCH",
+   "PIN_CHANGED",
+   "WATCHDOG_PIN_CHANGED"
+  ],
+  "predecessor_mode": "adopt",
+  "pregrant_recheck": true,
+  "record_schema": "pair94-planned-handover/2",
+  "server_clock_tolerance_seconds": 5
+ },
+ "lease": {
+  "holder": "pair94-cont",
+  "members": "DYNAMIC:94",
+  "renew_seconds": 30,
+  "settle_grace_seconds": 900,
+  "target": "DYNAMIC:94",
+  "ttl_seconds": 90
+ },
+ "monitor": {
+  "keep_stop_reasons": [
+   "OPERATOR_CANCEL"
+  ],
+  "settlement_grace_seconds": 900,
+  "start_window_seconds": 45,
+  "takeover_admission_seconds": 300
+ },
+ "product_commit": "b2da889cdabef3cc068e87b8db08f6eb3745f2dd",
+ "schema": "pair94-supervised-dynamic-policy/3",
+ "sources": {
+  "cont_monitor.py": "22e8a651b0fc85f801f41ff8eb4481287675ba8e31e46052569a648c45d3ff64",
+  "cont_runner.py": "ebc078504d59942d7dd710a27a6eddb5f012965ec29c197146b3b16dda0cbadc",
+  "dyn_gate_check.py": "6498fe8ef87cc1b39a1a87682ccf82894938bdf16c7a569534a97d30e8978d89",
+  "gate-dynamic.sql": "8b0c7f98ac3c5d0bae974d2bfe56d7fce45344a32cb4ce8d5f96cc04636d6785",
+  "handover.py": "5af3c398856b9b9b13bf88b24d4961090835d1616a63db6245b6d5d247f4ae5f",
+  "lease_api.py": "43c4c7ea91b2327f19f77a1b1a71be40c1731fbc1242ebf4e22621e40f201835",
+  "lease_keeper.py": "1678be4ea26c16f53383b3d25c5c153de31c0148dae71c7aefa424a99293c9a1",
+  "pair_ledger.py": "4822992b3dbcb02104fc62617e432833598e4433915bc8e70fe6c21b17982b00",
+  "pair_monitor.py": "0c2997c3a0f70702280e86a30fafbaa04c6c3960c3c116642d38ae68d7dea220",
+  "safe_api.py": "d13a740a8c82b78aa00a4b49124ad289d90a03a3966229f72d2e1c9f9e35544a"
+ }
+}
