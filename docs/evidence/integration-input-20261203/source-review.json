@@ -1,0 +1,97 @@
+{
+  "source": "bf2514f5a6cf79196c5ad65de667baf5ebd27497",
+  "submission": [
+    {
+      "path": ".gitattributes",
+      "working_matches": true,
+      "blob_matches": true
+    },
+    {
+      "path": "README.md",
+      "working_matches": true,
+      "blob_matches": true
+    },
+    {
+      "path": "after-DynamicEntryLimitsTest.xml",
+      "working_matches": true,
+      "blob_matches": true
+    },
+    {
+      "path": "after-DynamicTradingModeInputTest.xml",
+      "working_matches": true,
+      "blob_matches": true
+    },
+    {
+      "path": "after-ReservedInputCreateGuardTest.xml",
+      "working_matches": true,
+      "blob_matches": true
+    },
+    {
+      "path": "after-StrategyEnablementGateTest.xml",
+      "working_matches": true,
+      "blob_matches": true
+    },
+    {
+      "path": "after-WalkForwardGateDisabledSessionCreationTest.xml",
+      "working_matches": true,
+      "blob_matches": true
+    },
+    {
+      "path": "after-WalkForwardGateEnabledSessionCreationTest.xml",
+      "working_matches": true,
+      "blob_matches": true
+    },
+    {
+      "path": "after-gradle.txt",
+      "working_matches": true,
+      "blob_matches": true
+    },
+    {
+      "path": "before-b2da889c-result.xml",
+      "working_matches": true,
+      "blob_matches": true
+    },
+    {
+      "path": "before-gradle.txt",
+      "working_matches": true,
+      "blob_matches": true
+    },
+    {
+      "path": "candidate-vs-b2da889c.diff",
+      "working_matches": true,
+      "blob_matches": true
+    },
+    {
+      "path": "main-vs-b2da889c.diff",
+      "working_matches": true,
+      "blob_matches": true
+    }
+  ],
+  "patches": [
+    {
+      "submitted": "b7abcc51",
+      "integrated": "a45a0f2ad",
+      "patch_id_equal": true
+    },
+    {
+      "submitted": "b8957b9a",
+      "integrated": "7fb7e7af4",
+      "patch_id_equal": true
+    },
+    {
+      "submitted": "87f9aaad",
+      "integrated": "bf2514f5a",
+      "patch_id_equal": true
+    }
+  ],
+  "changed_paths": [
+    "web-api/src/main/java/com/cryptoautotrader/api/service/DynamicTradingService.java",
+    "web-api/src/main/java/com/cryptoautotrader/api/service/InsufficientCandleTally.java",
+    "web-api/src/main/java/com/cryptoautotrader/api/service/LiveTradingService.java",
+    "web-api/src/main/java/com/cryptoautotrader/api/service/ReservedStrategyInputs.java",
+    "web-api/src/test/java/com/cryptoautotrader/api/service/DynamicInsufficientCandleBreakdownTest.java",
+    "web-api/src/test/java/com/cryptoautotrader/api/service/InsufficientCandleTallyTest.java",
+    "web-api/src/test/java/com/cryptoautotrader/api/service/ReservedInputCreateGuardTest.java"
+  ],
+  "frontend_compose_migration_changed": false
+}

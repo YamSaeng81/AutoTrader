@@ -1,0 +1,105 @@
+{
+  "source": "bf2514f5a6cf79196c5ad65de667baf5ebd27497",
+  "at": "2026-12-03T06:32:44.345958+00:00",
+  "rc": 0,
+  "head_after": "bf2514f5a6cf79196c5ad65de667baf5ebd27497",
+  "dirty_after": "",
+  "results": [
+    {
+      "class": "ReservedInputCreateGuardTest",
+      "tests": 18,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "eb406723beea05bb969578f51bbddf9e3204248d94238a3de7d88b319da7680e"
+    },
+    {
+      "class": "DynamicTradingModeInputTest",
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "dc9337aea978cae5d8acc7d48339fc4d24740904a77bcb69e07d02fef7e69791"
+    },
+    {
+      "class": "DynamicEntryLimitsTest",
+      "tests": 23,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "985d80b9b00e7f0de68983069b6a6793f420293db16458378625c4fd33168df5"
+    },
+    {
+      "class": "StrategyEnablementGateTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "12c269c073bbbb651ab2b9c95a3e8f2f6cbc095e7a7918f5df8455b08e3f8dd1"
+    },
+    {
+      "class": "WalkForwardGateDisabledSessionCreationTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "9b1c049d76e5c3e35f701c3cf51ccd4e089bd84fc1133fe03e32f0093bf38090"
+    },
+    {
+      "class": "WalkForwardGateEnabledSessionCreationTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "83c132f7903dca0a181c62c8c3dae4e792bf1e9965b313cb6fcd31f699919361"
+    },
+    {
+      "class": "InsufficientCandleTallyTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "b240dbf4f8fe7a4a2e273d3efbe5ab7892a8f33e0549ab29293da9cd8755226f"
+    },
+    {
+      "class": "DynamicInsufficientCandleBreakdownTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "acd77415fc79206af04b93714a398ca9958e4abc387854134da966ecc54d3b34"
+    },
+    {
+      "class": "DynamicMinimumCandleGuardTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "395b4bbd3a2d6ab90999f9cb22084d830f2f05b14c4d5e82af0f733a26378fcf"
+    },
+    {
+      "class": "CandleFreshnessGuardTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "e328345c882205fc267bbb52987dd05d17a7ead2c3a38d719302f8508bb56dc4"
+    },
+    {
+      "class": "DynamicJudgeClockTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "501412960372b8e3a7f9dc01e72a1a9c675ffb296f852a5b04a4855dbb0c35ea"
+    },
+    {
+      "class": "BtcGateUnknownEntryTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "c1044d262766ae8ed1ef0f894eb1ebf53f2bf0aa88d4d63bc541c1803c8b9126"
+    }
+  ]
+}

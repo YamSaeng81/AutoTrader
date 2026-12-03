@@ -1,5 +1,7 @@
 # 현재 인계
 
+**12-03 15:32 Codex 통합 개발수용:** 최소안A b8957b9a+진단87f9aaad→bf2514f5a 독립후보/충돌0·patch3일치,직접12클래스91성공·실패/skip0·외부차단0.현재운영미반영/FE차이0·전체회귀jar미실행.다음계획배포전handover출신감시전환경로확인필수.Claude는기존원천연결잔여계속. [판정](evidence/integration-input-20261203/REVIEW.md)
+
 **12-03 Claude 최소안A 후보 제출(운영0):** `claude/reserved-input-guard-20261203` `b8957b9a`(b2da889c 위, 87f9aaad와 미병합). 신규 REAL 생성 서버키5개 거절, 이전13실패→18/18. 통합 대상·배포는 Codex 결정. 다음 Claude: [CLAUDE_INPUT](evidence/input-sl-review-20261203/CLAUDE_INPUT.md) 원천 연결·[추가 입력](evidence/postlaunch-diagnosis-20261203/CLAUDE_ADDENDUM.md) 1·2·4. [제출](evidence/reserved-input-guard-20261203/README.md)
 
 **12-03 Claude 추가제출 검토:** 원천봉인수용/총괄재현5성공·출력동일·원천12해시일치.호가고정값주입문제의최소안A를독립개발후보로지정(신규REAL생성서버키5개거절/현재세션·지문불변),운영배포승인아님. [판정·후속](evidence/review-repro-contract-20261203/REVIEW.md)

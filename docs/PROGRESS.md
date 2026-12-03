@@ -1,5 +1,7 @@
 # 최근 작업 이력
 
+**12-03 15:32 생성보호/진단 통합수용:** 후보bf2514f5a·제출13체크섬/patch3일치·총괄직접91/91성공/skip0·전후소스불변,서버호출0.현재세션유지·진단단독즉시재기동없음/차기전체검증·감시인수조건정리. [직접결과](evidence/integration-input-20261203/REVIEW.md)
+
 **12-03 Claude 최소안A 후보 제출(운영0, 검토 대기):** 신규 LIVE·DYNAMIC REAL 생성에서 최상위 strategyParams 서버키5개(bid/ask·coinPair·timeframe·sessionStartedAt) 있으면 값무관 거절(키이름만, 동기화·배정·저장 전). 후보`b8957b9a`(실패근거`b7abcc51`: b2da889c에서 13/18실패)→18/18+직접영향47통과. PAPER·기존세션·지문 불변, 기존 고정값·출처혼용은 미해결. 87f9aaad와 별도. [제출](evidence/reserved-input-guard-20261203/README.md)
 
 **12-03 14:25 입력/손절실측:** 읽기2회·기동후로그선택필드만회수.94최신평가HOLD7/WLFI차단1·WLFI과거결측4시각확인/기존거래소부재조회로그일치.손절보호기존22성공XML해시확인·새회귀/빌드0·운영변경0,차기통합배포조건정리. [결과](evidence/input-sl-review-20261203/README.md)

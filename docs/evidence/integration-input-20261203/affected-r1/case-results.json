@@ -1,0 +1,496 @@
+{
+  "source": "bf2514f5a6cf79196c5ad65de667baf5ebd27497",
+  "tests": 91,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "suites": [
+    {
+      "class": "ReservedInputCreateGuardTest",
+      "tests": 18,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "eb406723beea05bb969578f51bbddf9e3204248d94238a3de7d88b319da7680e",
+      "cases": [
+        {
+          "name": "문맥 키 — 저장값이 있는 기존 LIVE 세션(직접 적재)은 엔진 coinPair·timeframe·sessionStartedAt 이 이긴다",
+          "status": "passed"
+        },
+        {
+          "name": "LIVE bidVolume",
+          "status": "passed"
+        },
+        {
+          "name": "LIVE askVolume",
+          "status": "passed"
+        },
+        {
+          "name": "LIVE coinPair",
+          "status": "passed"
+        },
+        {
+          "name": "LIVE timeframe",
+          "status": "passed"
+        },
+        {
+          "name": "LIVE sessionStartedAt",
+          "status": "passed"
+        },
+        {
+          "name": "대조 — DYNAMIC PAPER 는 기존 입력(bid/ask·문맥 키)을 그대로 받아 저장한다(이번 범위 밖)",
+          "status": "passed"
+        },
+        {
+          "name": "대조 — 최상위가 아닌 중첩 키는 검사하지 않는다(범위: 최상위 strategyParams)",
+          "status": "passed"
+        },
+        {
+          "name": "서비스 직접 호출도 같은 검증 — IllegalArgumentException, 행·호출 0",
+          "status": "passed"
+        },
+        {
+          "name": "키 여러 개 + 정상 전략 옵션이 섞여도 거절하고, 오류에는 거절 키 이름을 고정 순서로 모두 적는다",
+          "status": "passed"
+        },
+        {
+          "name": "DYNAMIC REAL bidVolume",
+          "status": "passed"
+        },
+        {
+          "name": "DYNAMIC REAL askVolume",
+          "status": "passed"
+        },
+        {
+          "name": "DYNAMIC REAL coinPair",
+          "status": "passed"
+        },
+        {
+          "name": "DYNAMIC REAL timeframe",
+          "status": "passed"
+        },
+        {
+          "name": "DYNAMIC REAL sessionStartedAt",
+          "status": "passed"
+        },
+        {
+          "name": "문맥 키 — DYNAMIC(PAPER 생성) 저장값 coinPair·timeframe 이 엔진 값을 이긴다(기존 경로 확인)",
+          "status": "passed"
+        },
+        {
+          "name": "대조 — 키 없는 정상 실자금 요청(임계·기간·maxEntries)은 기존대로 생성되고 배정 검사를 지난다",
+          "status": "passed"
+        },
+        {
+          "name": "값이 null·0 이어도 키가 있으면 거절 — 두 경로",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "class": "DynamicTradingModeInputTest",
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "dc9337aea978cae5d8acc7d48339fc4d24740904a77bcb69e07d02fef7e69791",
+      "cases": [
+        {
+          "name": "API: 모드 누락 요청은 기존 오류 형식(INVALID_REQUEST)으로 거절되고 행이 생기지 않는다",
+          "status": "passed"
+        },
+        {
+          "name": "API: 소문자 paper 는 실자금 세션이 되지 않고 거절된다",
+          "status": "passed"
+        },
+        {
+          "name": "정확한 REAL 은 실자금 세션으로 생성되고 기존대로 배정 검사를 지난다",
+          "status": "passed"
+        },
+        {
+          "name": "[1] tradingMode='null'",
+          "status": "passed"
+        },
+        {
+          "name": "[2] tradingMode=''",
+          "status": "passed"
+        },
+        {
+          "name": "[3] tradingMode=' '",
+          "status": "passed"
+        },
+        {
+          "name": "[4] tradingMode='paper'",
+          "status": "passed"
+        },
+        {
+          "name": "[5] tradingMode='Paper'",
+          "status": "passed"
+        },
+        {
+          "name": "[6] tradingMode='real'",
+          "status": "passed"
+        },
+        {
+          "name": "[7] tradingMode='Real'",
+          "status": "passed"
+        },
+        {
+          "name": "[8] tradingMode='PAPPER'",
+          "status": "passed"
+        },
+        {
+          "name": "[9] tradingMode='REAL '",
+          "status": "passed"
+        },
+        {
+          "name": "[10] tradingMode=' PAPER'",
+          "status": "passed"
+        },
+        {
+          "name": "[11] tradingMode='LIVE'",
+          "status": "passed"
+        },
+        {
+          "name": "정확한 PAPER 는 모의 세션으로 생성되고 실자금 배정·계좌 동기화를 거치지 않는다",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "class": "DynamicEntryLimitsTest",
+      "tests": 23,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "985d80b9b00e7f0de68983069b6a6793f420293db16458378625c4fd33168df5",
+      "cases": [
+        {
+          "name": "상한 뒤 최소 주문: 감액 4,000 은 기존 규칙대로 5,000 으로 올리고(상한 5,000 안), 정상 사이즈도 5,000 미만이면 차단",
+          "status": "passed"
+        },
+        {
+          "name": "상한: 요청 20,000.80 → 10,000 으로 줄여 예약·주문(같은 조건, 키 없는 세션은 종전대로 포지션당 상한 거절)",
+          "status": "passed"
+        },
+        {
+          "name": "생성: 유효한 값은 정규화(제외 목록 정렬·상한 정수)해 저장하고, 다시 읽어도 같은 값·같은 지문",
+          "status": "passed"
+        },
+        {
+          "name": "평가 회차: 감시 목록에 BTC 가 있어도 다른 코인을 산다. BTC 급락 관문 입력은 제외하지 않는다(BTC 봉이 없으면 판정 불가로 전체 차단)",
+          "status": "passed"
+        },
+        {
+          "name": "예약 보호 불변: 생성 뒤 포지션당 상한이 15,000 으로 내려가면 상한 20,000 요청도 예약 서비스가 거절",
+          "status": "passed"
+        },
+        {
+          "name": "기존 보유 매도 유지: 제외 설정 세션의 KRW-BTC 보유 포지션은 그대로 청산된다(PAPER)",
+          "status": "passed"
+        },
+        {
+          "name": "제외: 최종 진입·감시 목록·회차 승인에서 KRW-BTC 신규 매수 0, 다른 코인은 그대로",
+          "status": "passed"
+        },
+        {
+          "name": "생성: 두 키가 없으면 strategy_params 가 그대로(null·기존 키), 지문은 제품 변경 전과 같다",
+          "status": "passed"
+        },
+        {
+          "name": "PAPER 도 같은 식: 요청 20,000.80 → 10,000 체결",
+          "status": "passed"
+        },
+        {
+          "name": "거절: 상한만",
+          "status": "passed"
+        },
+        {
+          "name": "거절: 제외 목록만",
+          "status": "passed"
+        },
+        {
+          "name": "거절: 상한 null",
+          "status": "passed"
+        },
+        {
+          "name": "거절: 제외 목록 null",
+          "status": "passed"
+        },
+        {
+          "name": "거절: 상한 문자열",
+          "status": "passed"
+        },
+        {
+          "name": "거절: 상한 불리언",
+          "status": "passed"
+        },
+        {
+          "name": "거절: 상한 4999(최소 주문 미만)",
+          "status": "passed"
+        },
+        {
+          "name": "거절: 상한 소수",
+          "status": "passed"
+        },
+        {
+          "name": "거절: 상한 NaN",
+          "status": "passed"
+        },
+        {
+          "name": "거절: REAL 포지션당 상한 20000 초과",
+          "status": "passed"
+        },
+        {
+          "name": "거절: 제외 목록 문자열",
+          "status": "passed"
+        },
+        {
+          "name": "거절: 제외 코인 소문자",
+          "status": "passed"
+        },
+        {
+          "name": "거절: 제외 코인 중복",
+          "status": "passed"
+        },
+        {
+          "name": "거절: 제외 코인 숫자",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "class": "StrategyEnablementGateTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "12c269c073bbbb651ab2b9c95a3e8f2f6cbc095e7a7918f5df8455b08e3f8dd1",
+      "cases": [
+        {
+          "name": "비활성 전략은 DYNAMIC 세션 생성이 거부된다",
+          "status": "passed"
+        },
+        {
+          "name": "게이트 판정 자체: 비활성 false / 활성 true / 미등재 true",
+          "status": "passed"
+        },
+        {
+          "name": "비활성 전략은 PAPER 세션 생성도 거부된다 — 폐기 판정 우회 경로였다",
+          "status": "passed"
+        },
+        {
+          "name": "활성 전략은 정상 생성된다 — 게이트가 무차별 차단하지 않는지 확인",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "class": "WalkForwardGateDisabledSessionCreationTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "9b1c049d76e5c3e35f701c3cf51ccd4e089bd84fc1133fe03e32f0093bf38090",
+      "cases": [
+        {
+          "name": "Walk Forward 이력이 전혀 없어도 세션 생성이 성공한다 (게이트 비활성 = 기본 배포 상태)",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "class": "WalkForwardGateEnabledSessionCreationTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "83c132f7903dca0a181c62c8c3dae4e792bf1e9965b313cb6fcd31f699919361",
+      "cases": [
+        {
+          "name": "OOS 기대값이 음수인 이력만 있으면 여전히 거부된다",
+          "status": "passed"
+        },
+        {
+          "name": "Walk Forward 이력이 없으면 세션 생성이 거부된다",
+          "status": "passed"
+        },
+        {
+          "name": "verdict=OVERFITTING이면 기대값이 양수여도 거부된다",
+          "status": "passed"
+        },
+        {
+          "name": "OOS 기대값이 양수인 통과 이력이 있으면 세션 생성이 성공한다",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "class": "InsufficientCandleTallyTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "b240dbf4f8fe7a4a2e273d3efbe5ab7892a8f33e0549ab29293da9cd8755226f",
+      "cases": [
+        {
+          "name": "조회는 있었는데 검사 뒤 빈 목록이면 입력 차단, 검사 통과 뒤 부족이면 이력 부족",
+          "status": "passed"
+        },
+        {
+          "name": "조회 결과가 비면 원인 미확인 — 최신성 차단으로 단정하지 않는다",
+          "status": "passed"
+        },
+        {
+          "name": "합 = 코인 수(배타), 입력 차단만 시작 기록을 붙이고 없으면 '기록 없음'",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "class": "DynamicInsufficientCandleBreakdownTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "acd77415fc79206af04b93714a398ca9958e4abc387854134da966ecc54d3b34",
+      "cases": [
+        {
+          "name": "혼동 사례 — 이력 부족·입력 최신성 차단·조회 없음의 기존 SCANNING 완료 줄은 글자까지 같다, 새 내역 줄은 셋을 구분한다",
+          "status": "passed"
+        },
+        {
+          "name": "대조 — 평가가 정상인 회차는 내역 줄이 없고 기존 줄·평가 행이 그대로다",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "class": "DynamicMinimumCandleGuardTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "395b4bbd3a2d6ab90999f9cb22084d830f2f05b14c4d5e82af0f733a26378fcf",
+      "cases": [
+        {
+          "name": "🔴 전략 요구량 미만이면 평가조차 하지 않는다 — 100개 < PULLBACK_MTF 200개",
+          "status": "passed"
+        },
+        {
+          "name": "운영 실측 재현 — KRW-NCT(99) · KRW-LIT(155) 수준이면 평가 대상이 아니다",
+          "status": "passed"
+        },
+        {
+          "name": "전략 요구량을 넘으면 정상 평가된다 — 250개 ≥ 200개",
+          "status": "passed"
+        },
+        {
+          "name": "경계 — 요구량 바로 아래(199)는 막히고 딱 맞으면(200) 통과한다",
+          "status": "passed"
+        },
+        {
+          "name": "모든 운영 전략이 옛 하드코딩 값(15)보다 많은 캔들을 요구한다",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "class": "CandleFreshnessGuardTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "e328345c882205fc267bbb52987dd05d17a7ead2c3a38d719302f8508bb56dc4",
+      "cases": [
+        {
+          "name": "BTC 관문 판정 불가는 시작·회복 때 한 번씩 기록하고, 데이터가 돌아오면 다시 판정한다",
+          "status": "passed"
+        },
+        {
+          "name": "🔴 봉 수가 충분해도 마지막 완료 봉이 오래되면 판정 불가 — 수집이 멎은 캐시",
+          "status": "passed"
+        },
+        {
+          "name": "BTC 관문: 캔들 없음·낡은 캔들·결측이면 판정 불가 — 진입을 막고, 최신이면 발동/미발동을 그대로 판정한다",
+          "status": "passed"
+        },
+        {
+          "name": "직전 완료 봉(09:00)이 있으면 판정 가능 — 진행 중 봉(10:00)은 있든 없든 같다",
+          "status": "passed"
+        },
+        {
+          "name": "M15 도 같은 규칙 — 10:05 에는 09:45 봉이 있어야 한다",
+          "status": "passed"
+        },
+        {
+          "name": "결측 2칸까지 허용, 3칸이면 판정 불가",
+          "status": "passed"
+        },
+        {
+          "name": "판정 불가면 빈 목록 — 시작 때 한 번만 기록·경보(보유 코인일 때), 회복되면 목록에서 빠진다",
+          "status": "passed"
+        },
+        {
+          "name": "경계 직후 2분 유예 — 10:01 에는 08:00 봉까지 허용, 10:03 에는 09:00 봉이 있어야 한다",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "class": "DynamicJudgeClockTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "501412960372b8e3a7f9dc01e72a1a9c675ffb296f852a5b04a4855dbb0c35ea",
+      "cases": [
+        {
+          "name": "기본 시계(시스템 UTC) — 진행 중 봉 제외가 종전과 같다",
+          "status": "passed"
+        },
+        {
+          "name": "캔들 조회 상한 — 판단 시각 뒤의 봉은 넣지 않는다",
+          "status": "passed"
+        },
+        {
+          "name": "캔들 최신성 — 판단 시계 기준으로 최신이면 통과(시스템 시각 기준이면 낡음)",
+          "status": "passed"
+        },
+        {
+          "name": "BTC 관문 — 판단 시계 기준 최신 BTC 캔들이면 판정 가능",
+          "status": "passed"
+        },
+        {
+          "name": "닫힌 봉 판정 — 판단 시계 T+59분은 진행 중 봉 제외, T+60분은 포함",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "class": "BtcGateUnknownEntryTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "c1044d262766ae8ed1ef0f894eb1ebf53f2bf0aa88d4d63bc541c1803c8b9126",
+      "cases": [
+        {
+          "name": "승인 시점: 평가 때 최신이던 BTC 캔들이 승인 전에 사라지면 LIVE·DYNAMIC 모두 '판정 불가' 로 거절, 다시 오면 승인",
+          "status": "passed"
+        },
+        {
+          "name": "LIVE 평가 회차: BTC 캔들 없음·낡음 → 매수 없음, 최신 → 매수 (즉시 진입)",
+          "status": "passed"
+        },
+        {
+          "name": "DYNAMIC 평가 회차: BTC 캔들 없음·낡음 → 매수 없음, 최신 → 매수 (즉시 진입)",
+          "status": "passed"
+        }
+      ]
+    }
+  ],
+  "raw_xml_kept_local": true,
+  "raw_gradle_kept_local": true,
+  "gradle_sha256": "a9cc0c2e46074b001381e9de8c54ab2618f3327ea270119edb4d3071a65c00be"
+}
