@@ -1,0 +1,13 @@
+test_1_live_current_refuses_new_adopt_and_takeover (__main__.Gap.test_1_live_current_refuses_new_adopt_and_takeover) ... ok
+test_2_planned_restart_holds_without_stop (__main__.Gap.test_2_planned_restart_holds_without_stop) ... 
+[HOLD reason] LEASE_HALTED_PRODUCT_BOOT_NOT_ACCEPTED | blocked: ['BLOCKED-DYNAMIC-94-20261203T010158643169Z.json'] | lease posts after restart: 0
+ok
+test_2b_pin_change_seen_first_holds_pin_changed (__main__.Gap.test_2b_pin_change_seen_first_holds_pin_changed) ... ok
+test_3_after_hold_every_existing_mode_refuses (__main__.Gap.test_3_after_hold_every_existing_mode_refuses) ... 
+[after HOLD LEASE_HALTED_PRODUCT_BOOT_NOT_ACCEPTED] adopt/takeover/start refused; blocks: ['ADOPT-DYNAMIC-94-1796182967.594155', 'BLOCKED-DYNAMIC-94-20261203T010159742480Z.json', 'RUN-LOCK']
+ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 2.042s
+
+OK

@@ -1,5 +1,7 @@
 # 최근 작업 이력
 
+**12-03 Claude 계획배포 인계 제출(운영0, 검토 대기):** 현행 r6로 r3 생존·계획재기동 HOLD(boot먼저=LEASE_HALTED_PRODUCT_BOOT_NOT_ACCEPTED/핀먼저=PIN_CHANGED) 뒤 adopt·takeover·start 모두 거절 반례4/4(잠금·표지 해시 불변, POST0; Ctrl+C 러너는 루트 final/error 없어 predecessor_closed도 실패). 새 handover 모드 판정 설계·모형30/30(계획 HOLD 사유 4종만, 무보유만, 기존 RUN-LOCK/BLOCKED/ADOPT 보존+O_EXCL 인계·승인 표지, 동시2회 1회만), 미구현·제품/운영변경0. 정책결정 D1~D6 남음. [제출](evidence/handover-gap-20261203/README.md)
+
 **12-03 09:50 b2 최종 검증 완료:** 전체2,043/성공1,896·실패/오류0·skip147, NET 외부차단0. LFjar1회 a8214eb1/JARN933·변경16/추가6 모두 변경소스 클래스. 총괄r6 기록실패 보호4+27+84+87 통과·핀362고정/미배포. 현재r3 유효·갱신173·실패0·추가주문보유0/서버읽기관측374380 진행. [결과·후속](evidence/execguard-final-20261203/RESULT.md)
 
 **12-03 Claude adopt-r5 제출(운영0, 검토 대기):** 제품`b2da889c` 유지·Java/FE 변경0. 감시 새사본adopt-r5(핀`31ad2cab…`, ed9e3632 대체): 기대값 있는 제어의 다른409·코드없는/손상503도 무임대HOLD(CONFLICT/UNAVAILABLE_UNCONFIRMED)·후속POST0, 정확한 EXECUTION_CHANGED/CHECK_UNAVAILABLE 구분·상태/코드 보존·본문원문0. 응답불명 정책 유지(종료면 추가0·같은실행RUNNING만 비상1·새실행/DB불명 HOLD). test_expected 27/27, r4원본엔 13 FAIL. 집계r3 표에 대상·로그시각·원천파일/줄·'이 원천에서 확인된 대상만', 범위미제공은 미수집(C1~C9 9/9·test_cause 22/22). r3운영감시·r4원문 불변. [제출](evidence/claude-execcheck-r5-20261203/README.md)

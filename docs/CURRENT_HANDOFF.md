@@ -1,5 +1,7 @@
 # 현재 인계
 
+**12-03 Claude 계획배포 인계 제출(운영0, 검토 대기):** 현행 r6로 r3 생존·계획재기동 HOLD(boot먼저=LEASE_HALTED_PRODUCT_BOOT_NOT_ACCEPTED/핀먼저=PIN_CHANGED) 뒤 adopt·takeover·start 모두 거절 반례4/4(잠금·표지 해시 불변, POST0; Ctrl+C 러너는 루트 final/error 없어 predecessor_closed도 실패). 새 handover 모드 판정 설계·모형30/30(계획 HOLD 사유 4종만, 무보유만, 기존 RUN-LOCK/BLOCKED/ADOPT 보존+O_EXCL 인계·승인 표지, 동시2회 1회만), 미구현·제품/운영변경0. 정책결정 D1~D6 남음. [제출](evidence/handover-gap-20261203/README.md)
+
 **12-03 09:50 최신:** b2 전체회귀2,043(성공1,896/실패·오류0/skip147)·LFjar1회 a8214eb1/JARN933·예상외차이0 완료/미배포. 감시r6 핀362267c9 검증 완료, 현재운영r3/a1d5895c 유지·갱신173·실패0·추가주문보유0. 서버읽기관측374380은 내일08:40까지, 오늘10:14/22:14 보고보존. [Claude 인계 검증](evidence/execguard-final-20261203/CLAUDE_NEXT.md) · [결과](evidence/execguard-final-20261203/RESULT.md)
 
 **12-03 Claude adopt-r5 제출(운영0, 검토 대기):** 제품`b2da889c` 그대로, 감시adopt-r5 핀`31ad2cab…`(모든409/503 HOLD)·집계r3 표 원천범위 표시. 다음: 총괄 판정 → 최종 backend 전체회귀·LF jar → 별도 운영 반영. 실행 중 r3감시(a1d5895c)·운영핀 불변. [제출](evidence/claude-execcheck-r5-20261203/README.md)
@@ -38,7 +40,7 @@
 | 최신 실제 읽기 | 12-03 09:50:51 KST. `evidence/execguard-final-20261203/read_runtime.py`로 현재r3+새읽기관측 확인 |
 | 다음 보고 | 새서버읽기관측374380이오늘10:14·22:14기존보고/장부보존,내일08:40종료. 기존3970272는종료/192표본보존. 실제r3주·보조감시는계속 |
 | #94 | 사용자직접r2러너실행·OBSERVING/08:24임대유효. 러너Ctrl+C종료에도주감시282399·보조282703생존.새매수가능/추가주문0.재실행·잠금삭제금지 |
-| Claude 재개 | [계획배포 인계 검증](evidence/execguard-final-20261203/CLAUDE_NEXT.md). b2전체검증·jar완료,현재r3/등록/잠금불변,기존시험반복0 |
+| Claude 재개 | [계획배포 인계 검증](evidence/execguard-final-20261203/CLAUDE_NEXT.md) §1·§2 제출 → [결과](evidence/handover-gap-20261203/README.md), 총괄 판정·D1~D6 대기. §3 CLI 안내 미구현 |
 
 **12-02 Codex 인수:** Claude 중단 중 미커밋53항목 검토·원문 보존,48f44109(백테스트v5) 전체2025=1890성공/skip135/실패0·LFjar/FEbuild 통과. 최종감시 monitor-r2/정책핀0cd03c4a. 배포 원문 커밋 뒤 반영·인증GET·무임대·관측 인수 예정,94 시작/주문 실행0. 기존 읽기 관측dec-day-20261202-r1 PID3776214 실제 실행/내일08시까지. [상세](evidence/review-runner-lease-20261202/REVIEW.md) · [Claude 중복 방지](evidence/review-runner-lease-20261202/CLAUDE.md)
 

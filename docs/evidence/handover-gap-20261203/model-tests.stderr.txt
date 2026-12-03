@@ -1,0 +1,35 @@
+test_each_planned_reason_accepted (__main__.Accept.test_each_planned_reason_accepted) ... ok
+test_planned_pin_hold_flat_dead_accepted (__main__.Accept.test_planned_pin_hold_flat_dead_accepted) ... ok
+test_runner_block_alongside_hold_accepted_when_recorded (__main__.Accept.test_runner_block_alongside_hold_accepted_when_recorded) ... ok
+test_concurrent_same_handover_only_one (__main__.Consume.test_concurrent_same_handover_only_one) ... ok
+test_existing_lock_files_untouched (__main__.Consume.test_existing_lock_files_untouched) ... ok
+test_second_approval_for_same_execution_refused (__main__.Consume.test_second_approval_for_same_execution_refused) ... ok
+test_adopt_marker_of_other_execution_refused (__main__.Refuse.test_adopt_marker_of_other_execution_refused) ... ok
+test_approval_consumed_or_handover_done_refused (__main__.Refuse.test_approval_consumed_or_handover_done_refused) ... ok
+test_approval_expired_or_before_hold_refused (__main__.Refuse.test_approval_expired_or_before_hold_refused) ... ok
+test_approval_for_other_record_refused (__main__.Refuse.test_approval_for_other_record_refused) ... ok
+test_block_removed_refused (__main__.Refuse.test_block_removed_refused) ... ok
+test_boot_not_changed_refused (__main__.Refuse.test_boot_not_changed_refused) ... ok
+test_hold_bytes_changed_refused (__main__.Refuse.test_hold_bytes_changed_refused) ... ok
+test_hold_outside_window_refused (__main__.Refuse.test_hold_outside_window_refused) ... ok
+test_holding_refused (__main__.Refuse.test_holding_refused) ... ok
+test_kernel_reboot_refused (__main__.Refuse.test_kernel_reboot_refused) ... ok
+test_lease_view_unknown_refused (__main__.Refuse.test_lease_view_unknown_refused) ... ok
+test_lock_changed_or_other_batch_refused (__main__.Refuse.test_lock_changed_or_other_batch_refused) ... ok
+test_missing_value_refused_not_crashed (__main__.Refuse.test_missing_value_refused_not_crashed) ... ok
+test_new_lease_already_valid_refused (__main__.Refuse.test_new_lease_already_valid_refused) ... ok
+test_new_order_refused (__main__.Refuse.test_new_order_refused) ... ok
+test_new_unknown_block_refused (__main__.Refuse.test_new_unknown_block_refused) ... ok
+test_other_control_process_refused (__main__.Refuse.test_other_control_process_refused) ... ok
+test_pins_not_new_refused (__main__.Refuse.test_pins_not_new_refused) ... ok
+test_previous_monitor_alive_refused (__main__.Refuse.test_previous_monitor_alive_refused) ... ok
+test_stop_markers_refused (__main__.Refuse.test_stop_markers_refused) ... ok
+test_successor_not_reviewed_pin_refused (__main__.Refuse.test_successor_not_reviewed_pin_refused) ... ok
+test_unknown_file_in_block_dir_refused (__main__.Refuse.test_unknown_file_in_block_dir_refused) ... ok
+test_unplanned_reasons_refused (__main__.Refuse.test_unplanned_reasons_refused) ... ok
+test_user_restarted_execution_refused (__main__.Refuse.test_user_restarted_execution_refused) ... ok
+
+----------------------------------------------------------------------
+Ran 30 tests in 0.045s
+
+OK
