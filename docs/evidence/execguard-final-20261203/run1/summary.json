@@ -1,0 +1,33 @@
+{
+  "modules": {
+    "core-engine": {
+      "tests": 306,
+      "passed": 299,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 7
+    },
+    "exchange-adapter": {
+      "tests": 11,
+      "passed": 11,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "strategy-lib": {
+      "tests": 116,
+      "passed": 116,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "web-api": {
+      "tests": 1610,
+      "passed": 1470,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 140
+    }
+  },
+  "failures": []
+}

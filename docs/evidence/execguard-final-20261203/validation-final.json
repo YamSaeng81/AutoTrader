@@ -1,0 +1,34 @@
+{
+  "status": "FINAL_LOCAL_VALIDATION_ACCEPTED_NOT_DEPLOYED",
+  "source": "b2da889cdabef3cc068e87b8db08f6eb3745f2dd",
+  "totals": {
+    "tests": 2043,
+    "passed": 1896,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 147
+  },
+  "jar_sha256": "a8214eb10cc899345a2868c458161fb9b46add08a7e399e30b2c950d719c30d5",
+  "JARM": "6034f117eb06be868a12e07e47fd1567a3985edada7c66d5929587088569ed9f",
+  "JARN": 933,
+  "delta_counts": {
+    "changed": 16,
+    "added": 6,
+    "deleted": 0
+  },
+  "unexplained_delta": 0,
+  "monitor": {
+    "base_submission": "a4216409",
+    "product": "b2da889cdabef3cc068e87b8db08f6eb3745f2dd",
+    "old_pin": "31ad2cab1e12da0339a39d74388974cb075c588fe93b4e20cc2c7e81296e33f6",
+    "final_pin": "362267c9142fdd2af404fe5d41de1e4aceda5cdf44b2bd343a6fc802856f9b0c",
+    "changed_runtime_files": [
+      "pair_monitor.py",
+      "cont_monitor.py"
+    ],
+    "manifest_check": "PASS",
+    "production_changed": false
+  },
+  "frontend_build_reused": "43e13c76",
+  "production_changed": false
+}

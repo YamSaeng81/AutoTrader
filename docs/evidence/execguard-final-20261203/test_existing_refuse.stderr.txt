@@ -1,0 +1,10 @@
+test_start_monitor_arm_on_running_held_without_post (__main__.Existing.test_start_monitor_arm_on_running_held_without_post) ... ok
+test_start_refuses_running_without_restart_request (__main__.Existing.test_start_refuses_running_without_restart_request) ... ok
+test_takeover_from_finite_complete_batch_rejected_by_config (__main__.Existing.test_takeover_from_finite_complete_batch_rejected_by_config) ... ok
+test_takeover_from_staged_unstarted_batch_refused (__main__.Existing.test_takeover_from_staged_unstarted_batch_refused) ... ok
+test_unknown_mode_without_its_registration_rejected (__main__.Existing.test_unknown_mode_without_its_registration_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.217s
+
+OK

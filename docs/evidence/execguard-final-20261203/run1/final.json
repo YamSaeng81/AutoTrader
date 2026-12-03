@@ -1,0 +1,47 @@
+{
+  "status": "REGRESSION_AND_LF_JAR_PASSED_NOT_DEPLOYED",
+  "source": "b2da889cdabef3cc068e87b8db08f6eb3745f2dd",
+  "at": "2026-12-03T00:49:38.685637+00:00",
+  "tests": {
+    "core-engine": {
+      "tests": 306,
+      "passed": 299,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 7
+    },
+    "exchange-adapter": {
+      "tests": 11,
+      "passed": 11,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "strategy-lib": {
+      "tests": 116,
+      "passed": 116,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "web-api": {
+      "tests": 1610,
+      "passed": 1470,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 140
+    }
+  },
+  "jar": "D:\\tmp\\execguard-final-lf-b2da889c\\web-api\\build\\libs\\web-api-0.1.0.jar",
+  "jar_sha256": "a8214eb10cc899345a2868c458161fb9b46add08a7e399e30b2c950d719c30d5",
+  "JARM": "6034f117eb06be868a12e07e47fd1567a3985edada7c66d5929587088569ed9f",
+  "old_JARN": 927,
+  "JARN": 933,
+  "delta_counts": {
+    "changed": 16,
+    "added": 6,
+    "deleted": 0
+  },
+  "frontend_rebuilt": false,
+  "production_changes": 0
+}

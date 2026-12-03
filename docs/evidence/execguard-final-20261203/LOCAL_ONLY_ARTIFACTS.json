@@ -1,0 +1,8 @@
+[
+  {
+    "path": "docs/evidence/execguard-final-20261203/run1/test-results.zip",
+    "bytes": 10225943,
+    "sha256": "f677fd42296b04ada8f5003c3121ba032b27c955c52a79161e80fa5d009446ba",
+    "reason": "Unreviewed binary raw-test archive: retain locally, do not stage/push"
+  }
+]

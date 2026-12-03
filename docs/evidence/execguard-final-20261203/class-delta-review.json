@@ -1,0 +1,134 @@
+[
+  {
+    "kind": "changed",
+    "jar_entry": "BOOT-INF/classes/com/cryptoautotrader/api/controller/DynamicSessionController.class",
+    "source_class": "com/cryptoautotrader/api/controller/DynamicSessionController",
+    "expected": true
+  },
+  {
+    "kind": "changed",
+    "jar_entry": "BOOT-INF/classes/com/cryptoautotrader/api/controller/GlobalExceptionHandler.class",
+    "source_class": "com/cryptoautotrader/api/controller/GlobalExceptionHandler",
+    "expected": true
+  },
+  {
+    "kind": "changed",
+    "jar_entry": "BOOT-INF/classes/com/cryptoautotrader/api/controller/TradingController$ManualAdjustmentRequest.class",
+    "source_class": "com/cryptoautotrader/api/controller/TradingController",
+    "expected": true
+  },
+  {
+    "kind": "changed",
+    "jar_entry": "BOOT-INF/classes/com/cryptoautotrader/api/controller/TradingController$QuarantineReleaseRequest.class",
+    "source_class": "com/cryptoautotrader/api/controller/TradingController",
+    "expected": true
+  },
+  {
+    "kind": "changed",
+    "jar_entry": "BOOT-INF/classes/com/cryptoautotrader/api/controller/TradingController.class",
+    "source_class": "com/cryptoautotrader/api/controller/TradingController",
+    "expected": true
+  },
+  {
+    "kind": "changed",
+    "jar_entry": "BOOT-INF/classes/com/cryptoautotrader/api/service/DynamicTradingService$1.class",
+    "source_class": "com/cryptoautotrader/api/service/DynamicTradingService",
+    "expected": true
+  },
+  {
+    "kind": "changed",
+    "jar_entry": "BOOT-INF/classes/com/cryptoautotrader/api/service/DynamicTradingService$2.class",
+    "source_class": "com/cryptoautotrader/api/service/DynamicTradingService",
+    "expected": true
+  },
+  {
+    "kind": "changed",
+    "jar_entry": "BOOT-INF/classes/com/cryptoautotrader/api/service/DynamicTradingService$3.class",
+    "source_class": "com/cryptoautotrader/api/service/DynamicTradingService",
+    "expected": true
+  },
+  {
+    "kind": "changed",
+    "jar_entry": "BOOT-INF/classes/com/cryptoautotrader/api/service/DynamicTradingService$BlackSwanGateDecision.class",
+    "source_class": "com/cryptoautotrader/api/service/DynamicTradingService",
+    "expected": true
+  },
+  {
+    "kind": "changed",
+    "jar_entry": "BOOT-INF/classes/com/cryptoautotrader/api/service/DynamicTradingService$BuyCandidate.class",
+    "source_class": "com/cryptoautotrader/api/service/DynamicTradingService",
+    "expected": true
+  },
+  {
+    "kind": "changed",
+    "jar_entry": "BOOT-INF/classes/com/cryptoautotrader/api/service/DynamicTradingService$EmptyPositionOutcome.class",
+    "source_class": "com/cryptoautotrader/api/service/DynamicTradingService",
+    "expected": true
+  },
+  {
+    "kind": "changed",
+    "jar_entry": "BOOT-INF/classes/com/cryptoautotrader/api/service/DynamicTradingService.class",
+    "source_class": "com/cryptoautotrader/api/service/DynamicTradingService",
+    "expected": true
+  },
+  {
+    "kind": "changed",
+    "jar_entry": "BOOT-INF/classes/com/cryptoautotrader/api/service/LiveTradingService$1.class",
+    "source_class": "com/cryptoautotrader/api/service/LiveTradingService",
+    "expected": true
+  },
+  {
+    "kind": "changed",
+    "jar_entry": "BOOT-INF/classes/com/cryptoautotrader/api/service/LiveTradingService$EmptyPositionOutcome.class",
+    "source_class": "com/cryptoautotrader/api/service/LiveTradingService",
+    "expected": true
+  },
+  {
+    "kind": "changed",
+    "jar_entry": "BOOT-INF/classes/com/cryptoautotrader/api/service/LiveTradingService$PriceSnapshot.class",
+    "source_class": "com/cryptoautotrader/api/service/LiveTradingService",
+    "expected": true
+  },
+  {
+    "kind": "changed",
+    "jar_entry": "BOOT-INF/classes/com/cryptoautotrader/api/service/LiveTradingService.class",
+    "source_class": "com/cryptoautotrader/api/service/LiveTradingService",
+    "expected": true
+  },
+  {
+    "kind": "added",
+    "jar_entry": "BOOT-INF/classes/com/cryptoautotrader/api/controller/ExpectedExecutionParam.class",
+    "source_class": "com/cryptoautotrader/api/controller/ExpectedExecutionParam",
+    "expected": true
+  },
+  {
+    "kind": "added",
+    "jar_entry": "BOOT-INF/classes/com/cryptoautotrader/api/exception/ExecutionChangedException.class",
+    "source_class": "com/cryptoautotrader/api/exception/ExecutionChangedException",
+    "expected": true
+  },
+  {
+    "kind": "added",
+    "jar_entry": "BOOT-INF/classes/com/cryptoautotrader/api/exception/ExecutionCheckUnavailableException.class",
+    "source_class": "com/cryptoautotrader/api/exception/ExecutionCheckUnavailableException",
+    "expected": true
+  },
+  {
+    "kind": "added",
+    "jar_entry": "BOOT-INF/classes/com/cryptoautotrader/api/service/SessionExecutionGuard$1.class",
+    "source_class": "com/cryptoautotrader/api/service/SessionExecutionGuard",
+    "expected": true
+  },
+  {
+    "kind": "added",
+    "jar_entry": "BOOT-INF/classes/com/cryptoautotrader/api/service/SessionExecutionGuard$Table.class",
+    "source_class": "com/cryptoautotrader/api/service/SessionExecutionGuard",
+    "expected": true
+  },
+  {
+    "kind": "added",
+    "jar_entry": "BOOT-INF/classes/com/cryptoautotrader/api/service/SessionExecutionGuard.class",
+    "source_class": "com/cryptoautotrader/api/service/SessionExecutionGuard",
+    "expected": true
+  }
+]

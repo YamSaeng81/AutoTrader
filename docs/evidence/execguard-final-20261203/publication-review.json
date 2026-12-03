@@ -1,0 +1,1264 @@
+{
+  "status": "REVIEWED",
+  "sensitive_patterns": [
+    "private_key",
+    "aws_access_key",
+    "github_token",
+    "telegram_token",
+    "jwt_token",
+    "url_user_password"
+  ],
+  "files": [
+    {
+      "path": "docs/CURRENT_HANDOFF.md",
+      "bytes": 75290,
+      "sha256": "b1f813e223bc12992777fc2a1033e027a2e640608df33ca10caa341ecc058796",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/PROGRESS.md",
+      "bytes": 83847,
+      "sha256": "4f3e6db23004351205ec097e39eb04a5e098029f60a00b4b0044d913249df126",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/claude-execcheck-r5-20261203/.gitattributes",
+      "bytes": 8,
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/claude-execcheck-r5-20261203/README.md",
+      "bytes": 9299,
+      "sha256": "b6bcb3f73799c1fb344db109ec523ace8bd1f7e806ab831017491aea8c756bc9",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/claude-execcheck-r5-20261203/SHA256SUMS",
+      "bytes": 3933,
+      "sha256": "9d25f9dd62a0c8f1a44ba36e36a9228467ae18aee16fcee7c7ed468a887b2fef",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/claude-execcheck-r5-20261203/adopt-r5/cont_monitor.py",
+      "bytes": 50092,
+      "sha256": "91ec02a8b3d93dd79b873a10a70834408b685cbb5ce52e0594111cb3978a8902",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/claude-execcheck-r5-20261203/adopt-r5/cont_runner.py",
+      "bytes": 38282,
+      "sha256": "bb5cc95f14a081dda683fcc68af9bae279193f55e8e2d4997e7183e67a596c98",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/claude-execcheck-r5-20261203/adopt-r5/dyn_gate_check.py",
+      "bytes": 5839,
+      "sha256": "6498fe8ef87cc1b39a1a87682ccf82894938bdf16c7a569534a97d30e8978d89",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/claude-execcheck-r5-20261203/adopt-r5/gate-dynamic.sql",
+      "bytes": 3886,
+      "sha256": "8b0c7f98ac3c5d0bae974d2bfe56d7fce45344a32cb4ce8d5f96cc04636d6785",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/claude-execcheck-r5-20261203/adopt-r5/lease_api.py",
+      "bytes": 2691,
+      "sha256": "43c4c7ea91b2327f19f77a1b1a71be40c1731fbc1242ebf4e22621e40f201835",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/claude-execcheck-r5-20261203/adopt-r5/lease_keeper.py",
+      "bytes": 8769,
+      "sha256": "3a7dfe32299784e9a1e11bd19f3e9cf6bf031219a802adca1a5c2b4705510e4f",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/claude-execcheck-r5-20261203/adopt-r5/pair_ledger.py",
+      "bytes": 11327,
+      "sha256": "4822992b3dbcb02104fc62617e432833598e4433915bc8e70fe6c21b17982b00",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/claude-execcheck-r5-20261203/adopt-r5/pair_monitor.py",
+      "bytes": 45469,
+      "sha256": "f156dbc7b1827123bbb699103aa230c2324c8d8525bb86e2ec8905ad8d8a3649",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/claude-execcheck-r5-20261203/adopt-r5/policy-manifest.json",
+      "bytes": 1613,
+      "sha256": "31ad2cab1e12da0339a39d74388974cb075c588fe93b4e20cc2c7e81296e33f6",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/claude-execcheck-r5-20261203/adopt-r5/safe_api.py",
+      "bytes": 4356,
+      "sha256": "d13a740a8c82b78aa00a4b49124ad289d90a03a3966229f72d2e1c9f9e35544a",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/claude-execcheck-r5-20261203/adopt-r5/templates/adopt-registration.TEMPLATE.json",
+      "bytes": 916,
+      "sha256": "48a52d4d1a2bb8d6dc1a55b92009f1055dd18ef0532402d885f4c4a8f81a8bc6",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/claude-execcheck-r5-20261203/adopt-r5/templates/run-config.adopt.TEMPLATE.json",
+      "bytes": 958,
+      "sha256": "c257efec4c739c10679e44c668232d1ee754f34beac1675786c2c28a0f4f293b",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/claude-execcheck-r5-20261203/adopt-r5/test_admission.py",
+      "bytes": 31469,
+      "sha256": "6e2beeb5961fc32a0ac49446882277f6fd13ddf485864c77b19438de9f9540a5",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/claude-execcheck-r5-20261203/adopt-r5/test_adopt.py",
+      "bytes": 53871,
+      "sha256": "f7f477bc01adb6b59a5123546f9439b97f0bcf95ad9357e0fe48acb87584f08b",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/claude-execcheck-r5-20261203/adopt-r5/test_cont.py",
+      "bytes": 37275,
+      "sha256": "e9f4a812fe362de111dc772c362cc8ebd4483c923fea945610c1475aec4159da",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/claude-execcheck-r5-20261203/adopt-r5/test_existing_refuse.py",
+      "bytes": 6077,
+      "sha256": "dd7dff55a19362c8669dc462d0b95a2584bf847ef3278491dba2f8679ace4c61",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/claude-execcheck-r5-20261203/adopt-r5/test_expected.py",
+      "bytes": 27831,
+      "sha256": "0ca95fec74ca0cea72edf50d9025b61710346428ef0ae4d9b8c810e2c50e9c42",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/claude-execcheck-r5-20261203/adopt-r5/test_lease_keeper.py",
+      "bytes": 15893,
+      "sha256": "3699827f0b45ce78da6f218d5c21704a76ef83c3d9043f39e6308645ada171db",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/claude-execcheck-r5-20261203/adopt-r5/test_r1_quiescent.py",
+      "bytes": 8174,
+      "sha256": "8934c7d6d13f1b6ed33c821b3c1902f83791971e947db09df1d6f8d349d2f6bd",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/claude-execcheck-r5-20261203/adopt-r5/test_start_pregrant.py",
+      "bytes": 1777,
+      "sha256": "27a29dc3f6d8eca6c3fc6721dcf90f09ff00d6b98a8b505ff968b7e4436c137d",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/claude-execcheck-r5-20261203/cause-check/check-r3.json",
+      "bytes": 3257,
+      "sha256": "7e618ee208ee8ca9234d2a53ac4d4e9780cbd50ad6f0a3849786ebae36a947cd",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/claude-execcheck-r5-20261203/cause-check/check_cause_r3.py",
+      "bytes": 9597,
+      "sha256": "43499b5b78f1338f3b5699c745006086371b5b54cd900bbffa4a14b4fa39389f",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/claude-execcheck-r5-20261203/cause-r3-out/summary-20261202.json",
+      "bytes": 10757,
+      "sha256": "d23aae4db40d4dc252214a92879487b756f3e093a050b748a0dc0b15236b9eba",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/claude-execcheck-r5-20261203/cause-r3-out/summary-20261202.md",
+      "bytes": 2912,
+      "sha256": "ef79b3b80045449050f2bcbc6c8db5c7430c8ee05c1119a02d9bc084d81ef82c",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/claude-execcheck-r5-20261203/cause-r3/cause_summary.py",
+      "bytes": 26471,
+      "sha256": "46ff394f75760409a7fc45bcfcf862e3f22ee67d73345f95c3f4eb696b8a4da8",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/claude-execcheck-r5-20261203/cause-r3/sources-20261201.json",
+      "bytes": 870,
+      "sha256": "ead3f05d37684025bc4c91188b9e3fba86a679aac70aa060a71eb3263abe283a",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/claude-execcheck-r5-20261203/cause-r3/sources-20261202.json",
+      "bytes": 1064,
+      "sha256": "dc69535b5594bdb799490123f64a781923fe6243f973713f2003d430bb6ba3f6",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/claude-execcheck-r5-20261203/cause-r3/test_cause.py",
+      "bytes": 17327,
+      "sha256": "5a3d74443469c1ee3d43e34875af88be984fd00b19371d36e497a48d718ce572",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/claude-execcheck-r5-20261203/runs/cause_summary.py.diff",
+      "bytes": 7747,
+      "sha256": "b37c356e8fd4fed8a831a8b2610874fd21d81f93daa42096593e85465bde93b4",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/claude-execcheck-r5-20261203/runs/cont_monitor.py.diff",
+      "bytes": 1120,
+      "sha256": "092b3587f10c54c64e15c19a71ac13e136936f2433cb86e896f5ab429dda8a4b",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/claude-execcheck-r5-20261203/runs/final-test_expected.log",
+      "bytes": 3791,
+      "sha256": "b44ef80abddc344b40426d910aad80ebef51350458f8001e5329d0c9b48cbc4a",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/claude-execcheck-r5-20261203/runs/manifest-check.json",
+      "bytes": 711,
+      "sha256": "cda476b857ce8aa521b6aa323f2dbbc6b8416ce08c220a2784a7da17aa44c93a",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/claude-execcheck-r5-20261203/runs/pair_monitor.py.diff",
+      "bytes": 2785,
+      "sha256": "37e93e0146347565161cfb214c710959976b6c5f1057d9202fc9f8fbcab57c82",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/claude-execcheck-r5-20261203/runs/policy-manifest.json.diff",
+      "bytes": 1302,
+      "sha256": "b987f09a014b161d9f293466c5fca563cb1b1e37a8dd23fbe62cbc26cfe41bc1",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/claude-execcheck-r5-20261203/runs/r4-copy.sha256",
+      "bytes": 1754,
+      "sha256": "7429c94323290ba6315d111d19485e9dbee977abe6c83a41ad4cdb2b2b0513e9",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/claude-execcheck-r5-20261203/runs/red-r5-tests-on-r4-sources.log",
+      "bytes": 18355,
+      "sha256": "e9262e4cc7fe92f34ed35a8e55817faa1bf940a58a6700480c2c55bd88a5551f",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/claude-execcheck-r5-20261203/runs/run-config.adopt.TEMPLATE.json.diff",
+      "bytes": 645,
+      "sha256": "066e2776b85a5f1990c951b5228c2d5964fa317c91684b20440b0e7d2da0fbdb",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/claude-execcheck-r5-20261203/runs/test_cause-r3.log",
+      "bytes": 2888,
+      "sha256": "fb0a384d43d605c9882e914ab9e7c810d11ba03f4a8ee1f69f667e2d2324c253",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/claude-execcheck-r5-20261203/runs/test_expected.py.diff",
+      "bytes": 13692,
+      "sha256": "7dc1d2542db3dde63ca333ebd404b4301c6f55a8a2dfc9bc209a549c2f7ad626",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/.gitattributes",
+      "bytes": 8,
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/CURRENT_VALIDATION.md",
+      "bytes": 1482,
+      "sha256": "b111eeada495b7b75809c4b80c76c419a9b71040db88acb50ea582560de132f9",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/REVIEW.md",
+      "bytes": 3976,
+      "sha256": "f3ea688bcf5ad7b6dc2d6329610d8a64a0fe0940604a8024f76e89b0f9384210",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/accept_artifact.py",
+      "bytes": 1891,
+      "sha256": "a9a8a4695f970fe0cc66248de4949a32d6933dbeb9d7c4edecbbca75435ed532",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/day-tests.stderr.txt",
+      "bytes": 526,
+      "sha256": "fecda3177f80bd6b1ccb72b7260fdbb1ed7c6ba9cc5914f4777b51e537baf8c7",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/day-tests.stdout.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/day_observer.py",
+      "bytes": 6815,
+      "sha256": "1a50a3e3a722c3eb492e9a3b075523606f2311401accf977c8e69d36c3252a0b",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/fix_record_hold.py",
+      "bytes": 3048,
+      "sha256": "30869400462d897976496291636e198aec10e2951167a6f5419cc9526f16cc9c",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/launch_day.py",
+      "bytes": 1870,
+      "sha256": "db1e0ab5dc485b107b171394b0d9c4e4aa8a9531ae1abb5d61cb2c03bac50dc3",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/monitor-r6-lock.json",
+      "bytes": 407,
+      "sha256": "d24f1d9f8866740d686af88619e5a70efade17c5a0d441b038aabe35dfd84e96",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/monitor-r6/cont_monitor.py",
+      "bytes": 50216,
+      "sha256": "81163951bcabffbb800b8a2426de4177f7e0e47908adb211c0b6454f33a32872",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/monitor-r6/cont_runner.py",
+      "bytes": 38282,
+      "sha256": "bb5cc95f14a081dda683fcc68af9bae279193f55e8e2d4997e7183e67a596c98",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/monitor-r6/dyn_gate_check.py",
+      "bytes": 5839,
+      "sha256": "6498fe8ef87cc1b39a1a87682ccf82894938bdf16c7a569534a97d30e8978d89",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/monitor-r6/gate-dynamic.sql",
+      "bytes": 3886,
+      "sha256": "8b0c7f98ac3c5d0bae974d2bfe56d7fce45344a32cb4ce8d5f96cc04636d6785",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/monitor-r6/lease_api.py",
+      "bytes": 2691,
+      "sha256": "43c4c7ea91b2327f19f77a1b1a71be40c1731fbc1242ebf4e22621e40f201835",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/monitor-r6/lease_keeper.py",
+      "bytes": 8769,
+      "sha256": "3a7dfe32299784e9a1e11bd19f3e9cf6bf031219a802adca1a5c2b4705510e4f",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/monitor-r6/pair_ledger.py",
+      "bytes": 11327,
+      "sha256": "4822992b3dbcb02104fc62617e432833598e4433915bc8e70fe6c21b17982b00",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/monitor-r6/pair_monitor.py",
+      "bytes": 45747,
+      "sha256": "0c2997c3a0f70702280e86a30fafbaa04c6c3960c3c116642d38ae68d7dea220",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/monitor-r6/policy-manifest.json",
+      "bytes": 1613,
+      "sha256": "362267c9142fdd2af404fe5d41de1e4aceda5cdf44b2bd343a6fc802856f9b0c",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/monitor-r6/safe_api.py",
+      "bytes": 4356,
+      "sha256": "d13a740a8c82b78aa00a4b49124ad289d90a03a3966229f72d2e1c9f9e35544a",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/monitor-r6/templates/adopt-registration.TEMPLATE.json",
+      "bytes": 916,
+      "sha256": "48a52d4d1a2bb8d6dc1a55b92009f1055dd18ef0532402d885f4c4a8f81a8bc6",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/monitor-r6/templates/run-config.adopt.TEMPLATE.json",
+      "bytes": 958,
+      "sha256": "6ecb5e3bc721aee5d21175bd0f5fd0569acf1cfea28ab16ee8d8fcfe6c697324",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/monitor-r6/test_admission.py",
+      "bytes": 31469,
+      "sha256": "6e2beeb5961fc32a0ac49446882277f6fd13ddf485864c77b19438de9f9540a5",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/monitor-r6/test_adopt.py",
+      "bytes": 53871,
+      "sha256": "f7f477bc01adb6b59a5123546f9439b97f0bcf95ad9357e0fe48acb87584f08b",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/monitor-r6/test_cont.py",
+      "bytes": 37275,
+      "sha256": "e9f4a812fe362de111dc772c362cc8ebd4483c923fea945610c1475aec4159da",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/monitor-r6/test_existing_refuse.py",
+      "bytes": 6077,
+      "sha256": "dd7dff55a19362c8669dc462d0b95a2584bf847ef3278491dba2f8679ace4c61",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/monitor-r6/test_expected.py",
+      "bytes": 27831,
+      "sha256": "0ca95fec74ca0cea72edf50d9025b61710346428ef0ae4d9b8c810e2c50e9c42",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/monitor-r6/test_lease_keeper.py",
+      "bytes": 15893,
+      "sha256": "3699827f0b45ce78da6f218d5c21704a76ef83c3d9043f39e6308645ada171db",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/monitor-r6/test_r1_quiescent.py",
+      "bytes": 8174,
+      "sha256": "8934c7d6d13f1b6ed33c821b3c1902f83791971e947db09df1d6f8d349d2f6bd",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/monitor-r6/test_start_pregrant.py",
+      "bytes": 1777,
+      "sha256": "27a29dc3f6d8eca6c3fc6721dcf90f09ff00d6b98a8b505ff968b7e4436c137d",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/pipeline.py",
+      "bytes": 6912,
+      "sha256": "c28452a6d86eb02d028109ed7ed991c583ce07ac231c93500eba45dbaa7be053",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/record-counterexample.json",
+      "bytes": 729,
+      "sha256": "210054c33f0829cf300ececa56bc3a0409bc84d01ba074788977d5e9ab65c145",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/record-failure-before.stderr.txt",
+      "bytes": 1732,
+      "sha256": "ab757198a3923b7c78083b2ba1aac8fb2a46c704f0e7095cf7a8993f22233014",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/record-failure-before.stdout.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/review.py",
+      "bytes": 952,
+      "sha256": "dd060f35ce2bcd554ea62020d2217402f4b1a72856d029fe1335cc8e0fc58878",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/test_day.py",
+      "bytes": 1874,
+      "sha256": "caf82c4079de5ff03565fb9ff9558356924b41ee3dcc7f92e19f5d65da1f3917",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/test_error_record.py",
+      "bytes": 2747,
+      "sha256": "c315465cb378cf6796b0e2fade3055971e936f1272c8228aca736392ea7e5ed4",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/test_monitor_r6.py",
+      "bytes": 880,
+      "sha256": "768a2da40a9c5e1d207dd754ed53537e91738f9af04800cc621d18387e907d50",
+      "sensitive_pattern_hits": [],
+      "scope": "already_committed_outgoing"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/.gitattributes",
+      "bytes": 8,
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/.gitignore",
+      "bytes": 23,
+      "sha256": "413950834ecef0bc90a4248b8fe2ce751d232b85c3d9f31bee71fdd75f2f676d",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/accept_artifact.py",
+      "bytes": 1891,
+      "sha256": "a9a8a4695f970fe0cc66248de4949a32d6933dbeb9d7c4edecbbca75435ed532",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/cause-22.stderr.txt",
+      "bytes": 2888,
+      "sha256": "ff8a122aa79e179ba62ac016b49eade8ce182a3d8a63e782fb6503b66f2cd946",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/cause-22.stdout.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/cause-scope-9.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/cause-scope-9.stdout.txt",
+      "bytes": 3257,
+      "sha256": "7e618ee208ee8ca9234d2a53ac4d4e9780cbd50ad6f0a3849786ebae36a947cd",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/cause-validation.json",
+      "bytes": 108,
+      "sha256": "cae16f49d842d9950870861e48782014929633d62659538d719171a6947ff74a",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/check_cause.py",
+      "bytes": 921,
+      "sha256": "71e17bfda1a43569b03253e242d6cd1bc362f443f9c73525ef76e19ec3665a00",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/class-delta-review.json",
+      "bytes": 5359,
+      "sha256": "beedea7692572cd0af4d140feaa4e828de5c922111156b71a27365a12c9a6ce2",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/CLAUDE_NEXT.md",
+      "bytes": 3166,
+      "sha256": "5a56d4b944298b09641afffadd07574b0d1d96faba711a7e26896d946865b181",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/CURRENT_VALIDATION.md",
+      "bytes": 1733,
+      "sha256": "475a77d9716ca346bc0087727bfe2f0fbb5ed7f5c1458e9554de1f463a9f55f7",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/day-launch-003116563507Z-transport.json",
+      "bytes": 113,
+      "sha256": "4e299aa516d177cfb721302d28660cc7df12b06d274c605c60957b71c23d5ec5",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/day-launch-003116563507Z.json",
+      "bytes": 2824,
+      "sha256": "a229f7bf028e5ea30804ce5dba9b4d86b481d8e1bc95ebbf42accab1b2a742b2",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/day-tests.stderr.txt",
+      "bytes": 526,
+      "sha256": "fecda3177f80bd6b1ccb72b7260fdbb1ed7c6ba9cc5914f4777b51e537baf8c7",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/day-tests.stdout.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/day_observer.py",
+      "bytes": 6815,
+      "sha256": "1a50a3e3a722c3eb492e9a3b075523606f2311401accf977c8e69d36c3252a0b",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/fix_record_hold.py",
+      "bytes": 3048,
+      "sha256": "30869400462d897976496291636e198aec10e2951167a6f5419cc9526f16cc9c",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/launch_day.py",
+      "bytes": 1870,
+      "sha256": "db1e0ab5dc485b107b171394b0d9c4e4aa8a9531ae1abb5d61cb2c03bac50dc3",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/LOCAL_ONLY_ARTIFACTS.json",
+      "bytes": 287,
+      "sha256": "201eaf6e4926f9de133ac1bd4da2f1e82902db8790981ad35934e133fc4e3227",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/monitor-r6/cont_monitor.py",
+      "bytes": 50216,
+      "sha256": "81163951bcabffbb800b8a2426de4177f7e0e47908adb211c0b6454f33a32872",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/monitor-r6/cont_runner.py",
+      "bytes": 38282,
+      "sha256": "bb5cc95f14a081dda683fcc68af9bae279193f55e8e2d4997e7183e67a596c98",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/monitor-r6/dyn_gate_check.py",
+      "bytes": 5839,
+      "sha256": "6498fe8ef87cc1b39a1a87682ccf82894938bdf16c7a569534a97d30e8978d89",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/monitor-r6/gate-dynamic.sql",
+      "bytes": 3886,
+      "sha256": "8b0c7f98ac3c5d0bae974d2bfe56d7fce45344a32cb4ce8d5f96cc04636d6785",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/monitor-r6/lease_api.py",
+      "bytes": 2691,
+      "sha256": "43c4c7ea91b2327f19f77a1b1a71be40c1731fbc1242ebf4e22621e40f201835",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/monitor-r6/lease_keeper.py",
+      "bytes": 8769,
+      "sha256": "3a7dfe32299784e9a1e11bd19f3e9cf6bf031219a802adca1a5c2b4705510e4f",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/monitor-r6/pair_ledger.py",
+      "bytes": 11327,
+      "sha256": "4822992b3dbcb02104fc62617e432833598e4433915bc8e70fe6c21b17982b00",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/monitor-r6/pair_monitor.py",
+      "bytes": 45747,
+      "sha256": "0c2997c3a0f70702280e86a30fafbaa04c6c3960c3c116642d38ae68d7dea220",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/monitor-r6/policy-manifest.json",
+      "bytes": 1613,
+      "sha256": "362267c9142fdd2af404fe5d41de1e4aceda5cdf44b2bd343a6fc802856f9b0c",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/monitor-r6/safe_api.py",
+      "bytes": 4356,
+      "sha256": "d13a740a8c82b78aa00a4b49124ad289d90a03a3966229f72d2e1c9f9e35544a",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/monitor-r6/templates/adopt-registration.TEMPLATE.json",
+      "bytes": 916,
+      "sha256": "48a52d4d1a2bb8d6dc1a55b92009f1055dd18ef0532402d885f4c4a8f81a8bc6",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/monitor-r6/templates/run-config.adopt.TEMPLATE.json",
+      "bytes": 958,
+      "sha256": "6ecb5e3bc721aee5d21175bd0f5fd0569acf1cfea28ab16ee8d8fcfe6c697324",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/monitor-r6/test_admission.py",
+      "bytes": 31469,
+      "sha256": "6e2beeb5961fc32a0ac49446882277f6fd13ddf485864c77b19438de9f9540a5",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/monitor-r6/test_adopt.py",
+      "bytes": 53871,
+      "sha256": "f7f477bc01adb6b59a5123546f9439b97f0bcf95ad9357e0fe48acb87584f08b",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/monitor-r6/test_cont.py",
+      "bytes": 37275,
+      "sha256": "e9f4a812fe362de111dc772c362cc8ebd4483c923fea945610c1475aec4159da",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/monitor-r6/test_existing_refuse.py",
+      "bytes": 6077,
+      "sha256": "dd7dff55a19362c8669dc462d0b95a2584bf847ef3278491dba2f8679ace4c61",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/monitor-r6/test_expected.py",
+      "bytes": 27831,
+      "sha256": "0ca95fec74ca0cea72edf50d9025b61710346428ef0ae4d9b8c810e2c50e9c42",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/monitor-r6/test_lease_keeper.py",
+      "bytes": 15893,
+      "sha256": "3699827f0b45ce78da6f218d5c21704a76ef83c3d9043f39e6308645ada171db",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/monitor-r6/test_r1_quiescent.py",
+      "bytes": 8174,
+      "sha256": "8934c7d6d13f1b6ed33c821b3c1902f83791971e947db09df1d6f8d349d2f6bd",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/monitor-r6/test_start_pregrant.py",
+      "bytes": 1777,
+      "sha256": "27a29dc3f6d8eca6c3fc6721dcf90f09ff00d6b98a8b505ff968b7e4436c137d",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/monitor-r6-lock.json",
+      "bytes": 407,
+      "sha256": "d24f1d9f8866740d686af88619e5a70efade17c5a0d441b038aabe35dfd84e96",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/monitor-r6-tests.json",
+      "bytes": 502,
+      "sha256": "daa36b81bcb8e497f48037d7714d0641e8b8790831b0c0f58f8e2191a6969dab",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/monitor-tests.stderr.txt",
+      "bytes": 3791,
+      "sha256": "3d16c2218c5198dcf0c7c4f5382b93a28e62b56e419d0852653564e2d73ee6f4",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/monitor-tests.stdout.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/pipeline.py",
+      "bytes": 6912,
+      "sha256": "c28452a6d86eb02d028109ed7ed991c583ce07ac231c93500eba45dbaa7be053",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/read_runtime.py",
+      "bytes": 1566,
+      "sha256": "7f74c13b19ee639a3b1687036959e5093494c3ac415706d28343aaa0a97fc402",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/record-after-r6.json",
+      "bytes": 2784,
+      "sha256": "5caaa23fdd7a5c0a4fc12463c7b9993d3d69700477b587eb1cc0fe8b6fce73b8",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/record-counterexample.json",
+      "bytes": 729,
+      "sha256": "210054c33f0829cf300ececa56bc3a0409bc84d01ba074788977d5e9ab65c145",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/record-failure-before.stderr.txt",
+      "bytes": 1732,
+      "sha256": "ab757198a3923b7c78083b2ba1aac8fb2a46c704f0e7095cf7a8993f22233014",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/record-failure-before.stdout.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/record-r6.stderr.txt",
+      "bytes": 667,
+      "sha256": "a08c58c14ff61da7631273e5d1cb64e5ffdbd354f202e1c5ef049c2feab509b7",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/record-r6.stdout.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/RESULT.md",
+      "bytes": 5207,
+      "sha256": "1e44cec7a41a538d17834b03a04d15bd42249116f4b8696fee32c219c762c6cf",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/REVIEW.md",
+      "bytes": 4274,
+      "sha256": "720cdb10d1e088d17b1d22cd86729bc649c996d5b297a975eb17ff8f83868d4e",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/review.py",
+      "bytes": 952,
+      "sha256": "dd060f35ce2bcd554ea62020d2217402f4b1a72856d029fe1335cc8e0fc58878",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/review_publish.py",
+      "bytes": 2698,
+      "sha256": "0e6ad271dd52a4ca31d3ed049e321de10d4771c9acc28620c26729856e27067b",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/run1/before.json",
+      "bytes": 441,
+      "sha256": "75097ce2d6d639141a4c744e43573676671d862e883c9b4708bef749d4d1751d",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/run1/bootjar.log",
+      "bytes": 785,
+      "sha256": "db43fc9f89d52ed4645ba69ece6740db5b9ad25bc17fc514c2cb0e0e3a3e876e",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/run1/delta.json",
+      "bytes": 2131,
+      "sha256": "3dd4a63077dec6aa6aaf4f51e233c7ba41da26a3af8a8e5e8adfbce196fcd113",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/run1/final.json",
+      "bytes": 1151,
+      "sha256": "fd2ec0a403d6175ad2220e4319d232c81303d6a8748c9c76f845058a6f9cf5cb",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/run1/jar-diff.txt",
+      "bytes": 2060,
+      "sha256": "6502d30f39a414ada82ef72d61cec948a570a1a6824220b214f04f127453e65f",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/run1/jar-exit.json",
+      "bytes": 210,
+      "sha256": "a65034ea437439ee71e82a6f1b589c98363796d8e63c52d1f6b5060cfa07f8d0",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/run1/NET-GUARD-summary.txt",
+      "bytes": 25788,
+      "sha256": "54b252dad8c69422fd8153ce805700bc1fb44ce8a8da645a989f4307b76dd58d",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/run1/new-jarm.txt",
+      "bytes": 131117,
+      "sha256": "6034f117eb06be868a12e07e47fd1567a3985edada7c66d5929587088569ed9f",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/run1/old-jarm.txt",
+      "bytes": 130226,
+      "sha256": "b9bb53b46f6b40cb67e4834de0e05af2ef372349e147900c19cbc9bf1d411d4e",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/run1/regression-exit.json",
+      "bytes": 133,
+      "sha256": "8f8f69bdc00d16332da8725f396b7bb72ab977b8d3a27d86ff02695cc5a0a3e3",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/run1/regression.log",
+      "bytes": 37977,
+      "sha256": "c3f125dc4ba504332a41735fac2e2486fce2af85b79a1c037ba16c7c8f339fac",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/run1/resources.json",
+      "bytes": 22672,
+      "sha256": "3d161a58c7592277eb9f4349f5ab90a63020fa983b85d8d51b484800068d8d32",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/run1/state.json",
+      "bytes": 144,
+      "sha256": "849bfd9e1cb1a5f1e3cc2d0f3ccc4381132e0f8fc5472f91e9b4be53dd9e1416",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/run1/summary.json",
+      "bytes": 581,
+      "sha256": "97940d9ca54f6a74881cde80a6301f1c3fb82f6d0c8d67c67d3ac37774a1079a",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/run1/test-results-manifest.json",
+      "bytes": 67243,
+      "sha256": "ac23dafbdd6400b6682dd493881a6d9fd28946f84fdb5b6137e500e093a8accc",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/runtime-final-005051159166Z-transport.json",
+      "bytes": 113,
+      "sha256": "4e299aa516d177cfb721302d28660cc7df12b06d274c605c60957b71c23d5ec5",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/runtime-final-005051159166Z.json",
+      "bytes": 1901,
+      "sha256": "a724857f9432f752332dd45236e4124536cc33dda7c8700b2c080d1b55ad695c",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/seal.py",
+      "bytes": 386,
+      "sha256": "7d088bc7c1cfb5eae0440df22a5159931f2ae5d5cb959a1bd8fe6074c7eb9219",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/submission-check.json",
+      "bytes": 3979,
+      "sha256": "481074dca21d7ec690cd10063ff263b882e2c4ace705da0d593069c5f772968d",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/test_admission.stderr.txt",
+      "bytes": 3600,
+      "sha256": "89a0809f2fc98680f4041929b8a9ea8894b44b91679d92a5eb67ccf2cfaaf2de",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/test_admission.stdout.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/test_adopt.stderr.txt",
+      "bytes": 10230,
+      "sha256": "3beae0c126b49c78ac8f9cb2c4e02a10ea9235b4dce413dfe476bc14e35ff29a",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/test_adopt.stdout.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/test_cont.stderr.txt",
+      "bytes": 4262,
+      "sha256": "cd24175841b40139213e50646d831fe47775184e22b816d79308884c8ec365d8",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/test_cont.stdout.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/test_day.py",
+      "bytes": 1874,
+      "sha256": "caf82c4079de5ff03565fb9ff9558356924b41ee3dcc7f92e19f5d65da1f3917",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/test_error_record.py",
+      "bytes": 2747,
+      "sha256": "c315465cb378cf6796b0e2fade3055971e936f1272c8228aca736392ea7e5ed4",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/test_existing_refuse.stderr.txt",
+      "bytes": 773,
+      "sha256": "2d640217507308b599e0af69be9ad75cc05346ff666d8c9db56ac07addcefc9b",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/test_existing_refuse.stdout.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/test_expected.stderr.txt",
+      "bytes": 3791,
+      "sha256": "386221d95c30362fc783d16334470eef1ad96fd40fc1ae623e171ed93d8c199c",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/test_expected.stdout.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/test_lease_keeper.stderr.txt",
+      "bytes": 1822,
+      "sha256": "5c47db52454875d2e0fcac66c5a3f5964d5b16286dda9d5dbfcd680a857f7e3d",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/test_lease_keeper.stdout.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/test_monitor_r6.py",
+      "bytes": 880,
+      "sha256": "768a2da40a9c5e1d207dd754ed53537e91738f9af04800cc621d18387e907d50",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/test_r1_quiescent.stderr.txt",
+      "bytes": 1214,
+      "sha256": "7d68e717b2e5d3fe24f1a050e7ef7908c1586706b90168d42f5448f5984ccccd",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/test_r1_quiescent.stdout.txt",
+      "bytes": 22,
+      "sha256": "0a1334cc57bfd44fbb82079c474e8ac8be6f71070b8f9fb58cd16be376d7e296",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/test_start_pregrant.stderr.txt",
+      "bytes": 499,
+      "sha256": "6b2bde9be7bafcb02c6db6e0a7bc669a807285c431b2ed44802cec80d3ed9a70",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/test_start_pregrant.stdout.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    },
+    {
+      "path": "docs/evidence/execguard-final-20261203/validation-final.json",
+      "bytes": 1045,
+      "sha256": "6e5d9dffc5b5c93e1a8f0dc66d844dc4e21acebd914ce320ab18c59af2e354dc",
+      "sensitive_pattern_hits": [],
+      "scope": "explicit_selected_payload"
+    }
+  ],
+  "blocked_paths": [],
+  "local_only": [
+    {
+      "path": "docs/evidence/execguard-final-20261203/run1/test-results.zip",
+      "bytes": 10225943,
+      "sha256": "f677fd42296b04ada8f5003c3121ba032b27c955c52a79161e80fa5d009446ba",
+      "reason": "Unreviewed binary raw-test archive: retain locally, do not stage/push"
+    }
+  ],
+  "production_payload_scope": "Source, pinned parameters, counts, lease state, image/boot IDs, public-market input states only; no environment/credentials/raw production logs",
+  "regression_environment": "Real API/Telegram/PG auth variables removed; LF worktree contains no .env",
+  "binary_archive_excluded": true
+}

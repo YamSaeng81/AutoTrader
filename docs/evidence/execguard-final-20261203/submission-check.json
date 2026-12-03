@@ -1,0 +1,207 @@
+[
+  {
+    "path": "./.gitattributes",
+    "working": true,
+    "blob": true
+  },
+  {
+    "path": "./README.md",
+    "working": true,
+    "blob": true
+  },
+  {
+    "path": "./adopt-r5/cont_monitor.py",
+    "working": true,
+    "blob": true
+  },
+  {
+    "path": "./adopt-r5/cont_runner.py",
+    "working": true,
+    "blob": true
+  },
+  {
+    "path": "./adopt-r5/dyn_gate_check.py",
+    "working": true,
+    "blob": true
+  },
+  {
+    "path": "./adopt-r5/gate-dynamic.sql",
+    "working": true,
+    "blob": true
+  },
+  {
+    "path": "./adopt-r5/lease_api.py",
+    "working": true,
+    "blob": true
+  },
+  {
+    "path": "./adopt-r5/lease_keeper.py",
+    "working": true,
+    "blob": true
+  },
+  {
+    "path": "./adopt-r5/pair_ledger.py",
+    "working": true,
+    "blob": true
+  },
+  {
+    "path": "./adopt-r5/pair_monitor.py",
+    "working": true,
+    "blob": true
+  },
+  {
+    "path": "./adopt-r5/policy-manifest.json",
+    "working": true,
+    "blob": true
+  },
+  {
+    "path": "./adopt-r5/safe_api.py",
+    "working": true,
+    "blob": true
+  },
+  {
+    "path": "./adopt-r5/templates/adopt-registration.TEMPLATE.json",
+    "working": true,
+    "blob": true
+  },
+  {
+    "path": "./adopt-r5/templates/run-config.adopt.TEMPLATE.json",
+    "working": true,
+    "blob": true
+  },
+  {
+    "path": "./adopt-r5/test_admission.py",
+    "working": true,
+    "blob": true
+  },
+  {
+    "path": "./adopt-r5/test_adopt.py",
+    "working": true,
+    "blob": true
+  },
+  {
+    "path": "./adopt-r5/test_cont.py",
+    "working": true,
+    "blob": true
+  },
+  {
+    "path": "./adopt-r5/test_existing_refuse.py",
+    "working": true,
+    "blob": true
+  },
+  {
+    "path": "./adopt-r5/test_expected.py",
+    "working": true,
+    "blob": true
+  },
+  {
+    "path": "./adopt-r5/test_lease_keeper.py",
+    "working": true,
+    "blob": true
+  },
+  {
+    "path": "./adopt-r5/test_r1_quiescent.py",
+    "working": true,
+    "blob": true
+  },
+  {
+    "path": "./adopt-r5/test_start_pregrant.py",
+    "working": true,
+    "blob": true
+  },
+  {
+    "path": "./cause-check/check-r3.json",
+    "working": true,
+    "blob": true
+  },
+  {
+    "path": "./cause-check/check_cause_r3.py",
+    "working": true,
+    "blob": true
+  },
+  {
+    "path": "./cause-r3-out/summary-20261202.json",
+    "working": true,
+    "blob": true
+  },
+  {
+    "path": "./cause-r3-out/summary-20261202.md",
+    "working": true,
+    "blob": true
+  },
+  {
+    "path": "./cause-r3/cause_summary.py",
+    "working": true,
+    "blob": true
+  },
+  {
+    "path": "./cause-r3/sources-20261201.json",
+    "working": true,
+    "blob": true
+  },
+  {
+    "path": "./cause-r3/sources-20261202.json",
+    "working": true,
+    "blob": true
+  },
+  {
+    "path": "./cause-r3/test_cause.py",
+    "working": true,
+    "blob": true
+  },
+  {
+    "path": "./runs/cause_summary.py.diff",
+    "working": true,
+    "blob": true
+  },
+  {
+    "path": "./runs/cont_monitor.py.diff",
+    "working": true,
+    "blob": true
+  },
+  {
+    "path": "./runs/final-test_expected.log",
+    "working": true,
+    "blob": true
+  },
+  {
+    "path": "./runs/manifest-check.json",
+    "working": true,
+    "blob": true
+  },
+  {
+    "path": "./runs/pair_monitor.py.diff",
+    "working": true,
+    "blob": true
+  },
+  {
+    "path": "./runs/policy-manifest.json.diff",
+    "working": true,
+    "blob": true
+  },
+  {
+    "path": "./runs/r4-copy.sha256",
+    "working": true,
+    "blob": true
+  },
+  {
+    "path": "./runs/red-r5-tests-on-r4-sources.log",
+    "working": true,
+    "blob": true
+  },
+  {
+    "path": "./runs/run-config.adopt.TEMPLATE.json.diff",
+    "working": true,
+    "blob": true
+  },
+  {
+    "path": "./runs/test_cause-r3.log",
+    "working": true,
+    "blob": true
+  },
+  {
+    "path": "./runs/test_expected.py.diff",
+    "working": true,
+    "blob": true
+  }
+]

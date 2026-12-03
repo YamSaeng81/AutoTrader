@@ -1,0 +1,12 @@
+{
+  "rc": 0,
+  "at": "2026-12-03T00:49:38.040336+00:00",
+  "command": [
+    "C:/Program Files/Git/bin/bash.exe",
+    "./gradlew",
+    "--offline",
+    ":web-api:bootJar",
+    "-x",
+    "test"
+  ]
+}

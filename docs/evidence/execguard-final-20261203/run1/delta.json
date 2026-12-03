@@ -1,0 +1,29 @@
+{
+  "changed": [
+    "BOOT-INF/classes/com/cryptoautotrader/api/controller/DynamicSessionController.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/controller/GlobalExceptionHandler.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/controller/TradingController$ManualAdjustmentRequest.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/controller/TradingController$QuarantineReleaseRequest.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/controller/TradingController.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/DynamicTradingService$1.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/DynamicTradingService$2.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/DynamicTradingService$3.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/DynamicTradingService$BlackSwanGateDecision.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/DynamicTradingService$BuyCandidate.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/DynamicTradingService$EmptyPositionOutcome.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/DynamicTradingService.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/LiveTradingService$1.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/LiveTradingService$EmptyPositionOutcome.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/LiveTradingService$PriceSnapshot.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/LiveTradingService.class"
+  ],
+  "added": [
+    "BOOT-INF/classes/com/cryptoautotrader/api/controller/ExpectedExecutionParam.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/exception/ExecutionChangedException.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/exception/ExecutionCheckUnavailableException.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/SessionExecutionGuard$1.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/SessionExecutionGuard$Table.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/SessionExecutionGuard.class"
+  ],
+  "deleted": []
+}

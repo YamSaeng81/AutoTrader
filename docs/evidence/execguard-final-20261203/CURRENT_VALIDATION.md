@@ -1,4 +1,6 @@
-# 진행 중 최종 검증 체크포인트
+# 최종 검증 체크포인트 — 09:49 완료
+
+**완료:** run1/final.json·validation-final.json 생성,전체회귀rc0/실패오류0·LFjar1회rc0. 실제수치와다음단계는RESULT.md를따른다. 아래PID/세션/진행설명은시작당시기록이며재실행용명령이아니다.
 
 - 제품: b2da889cdabef3cc068e87b8db08f6eb3745f2dd, 작업사본 D:/tmp/execguard-final-lf-b2da889c(detached/LF).
 - 전체 회귀 1회: 12-03 09:28:21 KST 시작. 실행기 pipeline.py, 로컬Python PID35116, 도구 세션85324. 이 PID/세션은 당시 기록이며 재개 시 실제 생존을 확인한다.
