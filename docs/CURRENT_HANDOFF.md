@@ -1,5 +1,7 @@
 # 현재 인계
 
+**12-03 Claude adopt-r5 제출(운영0, 검토 대기):** 제품`b2da889c` 그대로, 감시adopt-r5 핀`31ad2cab…`(모든409/503 HOLD)·집계r3 표 원천범위 표시. 다음: 총괄 판정 → 최종 backend 전체회귀·LF jar → 별도 운영 반영. 실행 중 r3감시(a1d5895c)·운영핀 불변. [제출](evidence/claude-execcheck-r5-20261203/README.md)
+
 **12-03 08:41 최신:** 현재r3/OBSERVING·임대유효/갱신42·실패0·추가주문보유0·43/한도기동불변. 유한읽기관측3970272는08:40정상종료(192표본/오류0),주감시282399·보조282703은계속. b2da889c개발수용/미배포·감시r4는모든409/503 HOLD와표원천표시만r5후속. [Claude지시](evidence/review-execcheck-20261203/CLAUDE.md) · [검토](evidence/review-execcheck-20261203/REVIEW.md)
 
 **12-03 Claude 제출(운영0, 검토 대기):** 제품후보`b2da889c`(503 확인불가)·감시adopt-r4 핀`ed9e3632…`(기대started_at 연결) 개발 시험 통과, 미배포. 지금 돌고 있는 r3 감시(a1d5895c)와 운영 핀은 그대로다. adopt-r4 사용에는 b2da889c(또는 최종SHA로 재고정) 배포가 먼저 필요. 결정점5. [제출](evidence/claude-execcheck-20261203/README.md)

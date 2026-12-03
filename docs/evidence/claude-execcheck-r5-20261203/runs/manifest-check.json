@@ -1,0 +1,21 @@
+{
+ "pin": "31ad2cab1e12da0339a39d74388974cb075c588fe93b4e20cc2c7e81296e33f6",
+ "template_review_pin_matches": true,
+ "manifest_equals_policy_manifest": true,
+ "manifest_bytes_canonical": true,
+ "sources_match": {
+  "cont_monitor.py": true,
+  "cont_runner.py": true,
+  "dyn_gate_check.py": true,
+  "gate-dynamic.sql": true,
+  "lease_api.py": true,
+  "lease_keeper.py": true,
+  "pair_ledger.py": true,
+  "pair_monitor.py": true,
+  "safe_api.py": true
+ },
+ "sources_listed_equal_SOURCES": true,
+ "product_commit": "b2da889cdabef3cc068e87b8db08f6eb3745f2dd",
+ "PRODUCT": "b2da889cdabef3cc068e87b8db08f6eb3745f2dd",
+ "registration_template_product": "b2da889cdabef3cc068e87b8db08f6eb3745f2dd"
+}

@@ -1,0 +1,163 @@
+{
+ "module_sha256": "46ff394f75760409a7fc45bcfcf862e3f22ee67d73345f95c3f4eb696b8a4da8",
+ "checks": [
+  {
+   "name": "C1_one_source_five_targets_each_attributed",
+   "ok": true,
+   "detail": {
+    "cell_entries": [
+     [
+      "KRW-BLEND:H1",
+      "2026-12-02T07:33:26.000000000Z",
+      1
+     ],
+     [
+      "KRW-WLFI:H1",
+      "2026-12-02T08:00:11.000000000Z",
+      2
+     ],
+     [
+      "KRW-NIL:H1",
+      "2026-12-02T08:00:12.000000000Z",
+      3
+     ],
+     [
+      "KRW-QTUM:H1",
+      "2026-12-02T08:31:03.000000000Z",
+      4
+     ],
+     [
+      "KRW-ANIME:H1",
+      "2026-12-02T12:31:07.000000000Z",
+      5
+     ]
+    ],
+    "scope_in_row": 1
+   }
+  },
+  {
+   "name": "C2_five_sources_each_keep_own_scope",
+   "ok": true,
+   "detail": [
+    [
+     "KRW-BLEND:H1",
+     "synthetic/p0.json"
+    ],
+    [
+     "KRW-WLFI:H1",
+     "synthetic/p1.json"
+    ],
+    [
+     "KRW-NIL:H1",
+     "synthetic/p2.json"
+    ],
+    [
+     "KRW-QTUM:H1",
+     "synthetic/p3.json"
+    ],
+    [
+     "KRW-ANIME:H1",
+     "synthetic/p4.json"
+    ]
+   ]
+  },
+  {
+   "name": "C3_resume_line_not_recovery",
+   "ok": true,
+   "detail": [
+    [
+     "KRW-BLEND:H1",
+     "OPEN"
+    ],
+    [
+     "KRW-WLFI:H1",
+     "OPEN"
+    ],
+    [
+     "KRW-NIL:H1",
+     "OPEN"
+    ],
+    [
+     "KRW-QTUM:H1",
+     "OPEN"
+    ],
+    [
+     "KRW-ANIME:H1",
+     "OPEN"
+    ]
+   ]
+  },
+  {
+   "name": "C4_tail_unknown_only_uncollected_in_table",
+   "ok": true,
+   "detail": {
+    "cell": "미수집",
+    "sample_input_guard": {
+     "market": "KRW-BLEND",
+     "timeframe": "H1",
+     "status": "UNKNOWN",
+     "log_tail_limit": 20000,
+     "tail_may_be_truncated": true
+    }
+   }
+  },
+  {
+   "name": "C5_later_empty_point_does_not_clear",
+   "ok": true,
+   "detail": [
+    [
+     "KRW-BLEND:H1",
+     "synthetic/a.json"
+    ]
+   ]
+  },
+  {
+   "name": "C6_n03_summary_not_parsed_uncollected",
+   "ok": true,
+   "detail": {
+    "report_sha256": "43c5a3cd370790bae171d5b6a2d5ecd701448e32e377da12baf86007493668c9",
+    "targets_in_report": [
+     "KRW-BLEND",
+     "KRW-WLFI",
+     "KRW-NIL",
+     "KRW-QTUM",
+     "KRW-ANIME"
+    ]
+   }
+  },
+  {
+   "name": "C7_missing_time_or_source_is_uncollected",
+   "ok": true,
+   "detail": {
+    "logged_at": "미수집",
+    "source": {
+     "file": "미수집",
+     "point_at": "미수집",
+     "line": 1,
+     "lines_in_source": 1,
+     "log_range": "미수집"
+    }
+   }
+  },
+  {
+   "name": "C8_real_20261202_row_scoped",
+   "ok": true,
+   "detail": {
+    "cell": "KRW-BLEND:H1 INPUT_BLOCK_COIN_EXCLUDED(결측3/허용2) 로그 2026-12-02T07:33:26.160421063Z · 원천 ui-adopt-rollout-20261202/candle-alert-073624932379Z.json 줄1/1(관측 2026-12-02T07:36:24.790277+00:00) · 로그 범위 미수집 — 이 원천에서 확인된 대상만"
+   }
+  },
+  {
+   "name": "C9_r2_originals_unchanged_and_source_lists_copied_verbatim",
+   "ok": true,
+   "detail": {
+    "cause_summary.py": true,
+    "summary-20261202.json": true,
+    "summary-20261202.md": true,
+    "sources-20261202.json": true,
+    "sources-20261201.json": true
+   }
+  }
+ ],
+ "pass": 9,
+ "fail": 0
+}

@@ -1,0 +1,115 @@
+--- ../../claude-night-20261203/cause-r2/cause_summary.py	2026-12-02 17:04:27.704727200 +0900
++++ cause_summary.py	2026-12-03 09:15:42.920216300 +0900
+@@ -8,6 +8,12 @@
+ - 저장 실현손익과 비용 포함 현금 변화는 다른 칸이다.
+ - 월초 경계 원천이 없으면 달력월 손익을 만들지 않는다.
+ - 현재 파일로 확정할 수 없는 코인 선정·필터 당시 입력은 '추가 원천 필요' 목록으로 낸다.
++
++r3(12-03, claude-execcheck-r5-20261203) — 입력 경보 표의 범위 표시만 바꿨다(r2 사본, 원본·기존 JSON/표 미변경).
++- 각 입력 차단 항목에 원천(파일·관측 시점·원천 안의 줄 번호/줄 수)과 원래 로그 시각을 붙이고, 표 칸에 '이 원천에서 확인된 대상만'을 단다.
++  한 원천에서 BLEND 한 줄만 읽었다면 그 한 줄만 보이며, 전체 입력 상태·현재 5종 상태로 읽히지 않게 한다.
++- 로그 시각이 줄 첫머리 형식이 아니면, 원천 파일·관측 시점이 주어지지 않으면 각각 '미수집'이다. 로그 조회 범위(tail·since)는 현재
++  보존 원천이 제공하지 않으므로 '미수집'으로 둔다. 추정하지 않으며 미수집을 0·회복으로 바꾸지 않는다. 새 원천 어댑터는 없다.
+ """
+ import hashlib
+ import json
+@@ -212,7 +218,21 @@
+ INPUT_BLOCK = 'INPUT_BLOCK_COIN_EXCLUDED'
+ 
+ 
+-def candle_guard_blocks(lines):
++SCOPE_NOTE = '이 원천에서 확인된 대상만'
++_LOG_TS = None
++
++
++def _log_ts(ln):
++    """줄 첫머리의 ISO UTC 시각(제품 로그 형식). 아니면 미수집 — 다른 토큰을 시각으로 쓰지 않는다."""
++    import re
++    global _LOG_TS
++    if _LOG_TS is None:
++        _LOG_TS = re.compile(r'[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]{1,9})?Z')
++    tok = ln.split(' ', 1)[0]
++    return tok if _LOG_TS.fullmatch(tok) else UNCOLLECTED
++
++
++def candle_guard_blocks(lines, source=None, point_at=None):
+     """CandleFreshnessGuard 판정 불가 로그 → 입력 차단 칸. 그 코인은 그 회차 평가에서 빠진다(strategy_log 행 없음) — 전략 HOLD·체결 실패가 아니다.
+ 
+     로그는 판정 불가가 <b>시작될 때 한 번</b>(ERROR)만 남고, 회복은 '판정 재개'(WARN)로 남는다. 재개 로그가 이 원천에 없으면 상태는 '관측 시점 OPEN'
+@@ -220,12 +240,17 @@
+     import re
+     pat = re.compile(r'\[캔들 최신성\] (\S+) 판정 불가 \((\w+)\).*?결측 (\d+)칸\(허용 (\d+)\) — 완료 봉 (\d+)개 / 기대 (\d+)개 \((\S+) ~ (\S+)\)')
+     out = []
+-    for ln in lines or []:
++    lines = lines or []
++    for i, ln in enumerate(lines):
+         m = pat.search(ln)
+         if m:
+             out.append({'key': m.group(1), 'engine': m.group(2), 'missing': int(m.group(3)), 'allowed': int(m.group(4)),
+                         'closed': int(m.group(5)), 'expected': int(m.group(6)), 'window': [m.group(7), m.group(8)],
+-                        'logged_at': ln.split(' ')[0], 'class': INPUT_BLOCK,
++                        'logged_at': _log_ts(ln), 'class': INPUT_BLOCK,
++                        'source': {'file': source if isinstance(source, str) and source else UNCOLLECTED,
++                                   'point_at': point_at if isinstance(point_at, str) and point_at else UNCOLLECTED,
++                                   'line': i + 1, 'lines_in_source': len(lines), 'log_range': UNCOLLECTED},
++                        'scope': SCOPE_NOTE,
+                         'state': 'OPEN(로그 시점) — 이후 회복/지속은 이 원천으로 모름',
+                         'cause': UNCONFIRMED + ' — 거래소 무체결인지 수집 실패인지 이 로그로 구분 불가'})
+     return out
+@@ -306,7 +331,7 @@
+         elif item['adapter'] == 'live_points':
+             sessions.append(from_live_points([pick_live(d, k) for d, k in zip(docs, item['picks'])], item['label'], item.get('target')))
+         elif item['adapter'] == 'dynamic_points':
+-            sessions.append(from_dynamic_points([pick_dynamic(d, k, item['target']) for d, k in zip(docs, item['picks'])],
++            sessions.append(from_dynamic_points([pick_dynamic(d, k, item['target'], p) for d, k, p in zip(docs, item['picks'], paths)],
+                                                 item['label'], item['target']))
+         else:
+             raise RuntimeError('ADAPTER_UNKNOWN')
+@@ -335,7 +360,7 @@
+     raise RuntimeError('PICK_UNKNOWN')
+ 
+ 
+-def pick_dynamic(doc, pick, target):
++def pick_dynamic(doc, pick, target, source=None):
+     """r2: DYNAMIC 상태 시점. 임대 상태는 lease.targets 의 해당 대상 valid 만 쓴다(없으면 None — False 로 바꾸지 않는다)."""
+     db = doc.get('db') or {}
+     if pick == 'current_status':
+@@ -344,10 +369,23 @@
+                 'lease_valid': t[0].get('valid') if t and isinstance(t[0].get('valid'), bool) else None}
+     if pick == 'candle_alert':
+         return {'at': doc.get('at'), 'status': db.get('dyn94'), 'started_epoch': db.get('started_epoch'),
+-                'lease_valid': None, 'candle_guard': candle_guard_blocks(doc.get('lines'))}
++                'lease_valid': None, 'candle_guard': candle_guard_blocks(doc.get('lines'), source, doc.get('at'))}
+     raise RuntimeError('PICK_UNKNOWN')
+ 
+ 
++def guard_cell(cg):
++    """r3: 입력 차단 칸 — 대상·원래 로그 시각·원천 파일/줄/관측 시점·로그 범위, 끝에 '이 원천에서 확인된 대상만'. 목록이 아니면(미수집) 그대로."""
++    if not isinstance(cg, list):
++        return cg
++    def one(b):
++        src = b.get('source') or {}
++        return '%s %s(결측%d/허용%d) 로그 %s · 원천 %s 줄%s/%s(관측 %s) · 로그 범위 %s' % (
++            b['key'], b['class'], b['missing'], b['allowed'], b.get('logged_at', UNCOLLECTED), src.get('file', UNCOLLECTED),
++            src.get('line', UNCOLLECTED), src.get('lines_in_source', UNCOLLECTED), src.get('point_at', UNCOLLECTED),
++            src.get('log_range', UNCOLLECTED))
++    return '; '.join(one(b) for b in cg) + ' — ' + SCOPE_NOTE
++
++
+ def to_markdown(result):
+     rows = []
+     for s in result['sessions']:
+@@ -357,11 +395,11 @@
+         rows.append('| %s | %s | %s | %s | %s | %s/%s/%s | %s/%s/%s | %s/%s | %s | %s | %s/%s | %s | %s |' % (
+             s['session'], s['evaluation_unit'], s['interval'].get('effective_seconds'),
+             g['class'] if isinstance(g, dict) else g,
+-            ', '.join('%s %s(결측%d/허용%d)' % (b['key'], b['class'], b['missing'], b['allowed']) for b in cg) if isinstance(cg, list) else cg,
++            guard_cell(cg),
+             e['BUY'], e['SELL'], e['HOLD'], a.get('approval_gate'), a['normal_protective'], a['other'], o.get('rows'), o.get('filled'),
+             o.get('unsettled'), o.get('unknown'), x['natural'], x.get('forced_operational'), m['stored_realized_pnl'],
+             m['cash_delta_incl_fees']))
+-    head = ('| 세션 | 평가 단위 | 유효 운용(초) | 신규 매수 관문 | 입력 차단 | BUY/SELL/HOLD | 관문차단/정상차단/기타차단 | 제출/체결 | 미정산 | 불명 '
++    head = ('| 세션 | 평가 단위 | 유효 운용(초) | 신규 매수 관문 | 입력 차단(원천 범위 한정) | BUY/SELL/HOLD | 관문차단/정상차단/기타차단 | 제출/체결 | 미정산 | 불명 '
+             '| 자연/운영강제 청산 | 저장 실현손익 | 비용 포함 현금 변화 |\n|' + '---|' * 13)
+     need = '\n'.join('- %s · %s · %s' % (n['session'], n['stage'], n['field']) for n in result['additional_sources_needed'])
+     return ('# %s 단계별 원인 요약 (파일 전용, 실제 보존 원천)\n\n%s\n%s\n\n- 평가 합산: %s\n- 달력월: %s\n\n## 추가 원천 필요\n\n%s\n'

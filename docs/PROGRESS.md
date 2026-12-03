@@ -1,5 +1,7 @@
 # 최근 작업 이력
 
+**12-03 Claude adopt-r5 제출(운영0, 검토 대기):** 제품`b2da889c` 유지·Java/FE 변경0. 감시 새사본adopt-r5(핀`31ad2cab…`, ed9e3632 대체): 기대값 있는 제어의 다른409·코드없는/손상503도 무임대HOLD(CONFLICT/UNAVAILABLE_UNCONFIRMED)·후속POST0, 정확한 EXECUTION_CHANGED/CHECK_UNAVAILABLE 구분·상태/코드 보존·본문원문0. 응답불명 정책 유지(종료면 추가0·같은실행RUNNING만 비상1·새실행/DB불명 HOLD). test_expected 27/27, r4원본엔 13 FAIL. 집계r3 표에 대상·로그시각·원천파일/줄·'이 원천에서 확인된 대상만', 범위미제공은 미수집(C1~C9 9/9·test_cause 22/22). r3운영감시·r4원문 불변. [제출](evidence/claude-execcheck-r5-20261203/README.md)
+
 **12-03 08:41 후보 검토:**근거61/61·감시직접21통과,b2 PG503/H2차이개발수용/미배포. 모든409/503 HOLD·집계표원천범위만후속,응답불명시동일실행비상1회유지. FE차이0→재빌드0.현재r3임대유효/갱신42·실패0/추가주문보유0,유한읽기관측08:40정상종료192·오류0. [검토·후속](evidence/review-execcheck-20261203/REVIEW.md)
 
 **12-03 Claude 기대실행 확인 대기실패·감시기 연결 제출(운영0, 검토 대기):** 제품후보`b2da889c`(ee972e9d위): 기대값 확인의 PG 잠금대기/확인읽기 실패만 503 EXECUTION_CHECK_UNAVAILABLE(고정문구·원문미반출), 수정전 500을 빨간단계로 보존→새PG5/5·기존PG7/7·H2 6/6. 감시 새사본adopt-r4(핀`ed9e3632…`, PRODUCT=b2da889c): adopt 자동stop/비상에만 등록 started_at_kst 원문 %인코딩 전달·POST직전 DB확인 유지, 409 EXECUTION_CHANGED/400/503→무임대HOLD·후속POST0, 다른409·응답불명은 종전경로(stop재전송0). 새경계21/21·기존84+87·변이10/10. 집계r2 파일경계7/7(5종 분리·tail UNKNOWN 미수집), 12-02표 BLEND단독표시는 결정점. 실행 중 r3감시(a1d5895c)·운영핀 불변. [제출](evidence/claude-execcheck-20261203/README.md)

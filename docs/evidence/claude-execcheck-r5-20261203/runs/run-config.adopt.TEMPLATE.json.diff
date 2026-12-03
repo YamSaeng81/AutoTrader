@@ -1,0 +1,11 @@
+--- ../../claude-execcheck-20261203/adopt-r4/templates/run-config.adopt.TEMPLATE.json	2026-12-03 08:25:30.592577800 +0900
++++ templates/run-config.adopt.TEMPLATE.json	2026-12-03 09:14:52.738998500 +0900
+@@ -12,7 +12,7 @@
+  "frontend_started_at": "FILL_.State.StartedAt",
+  "lease": {
+   "holder": "pair94-cont",
+-  "review_pin": "ed9e3632011473d18f837aff9c9e3a9006008b8bd9f06ce3a59b492bcf966dad",
++  "review_pin": "31ad2cab1e12da0339a39d74388974cb075c588fe93b4e20cc2c7e81296e33f6",
+   "accepted_product_boot_id": "FILL_새 기동의 GET supervision-lease productBootId",
+   "accepted_kernel_boot_id": "FILL_/proc/sys/kernel/random/boot_id"
+  },
