@@ -1,0 +1,9 @@
+test_emergency_rejection_stays_hold_on_record_failure (__main__.RecordFailure.test_emergency_rejection_stays_hold_on_record_failure) ... ok
+test_hold_block_write_failure_does_not_fallback (__main__.RecordFailure.test_hold_block_write_failure_does_not_fallback) ... ok
+test_known_409_does_not_escalate_when_error_record_fails (__main__.RecordFailure.test_known_409_does_not_escalate_when_error_record_fails) ... ok
+test_known_503_does_not_escalate_when_error_record_fails (__main__.RecordFailure.test_known_503_does_not_escalate_when_error_record_fails) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.706s
+
+OK

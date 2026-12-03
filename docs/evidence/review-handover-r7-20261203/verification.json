@@ -1,0 +1,265 @@
+{
+  "submitted_manifest": [
+    {
+      "file": ".gitattributes",
+      "matches": true
+    },
+    {
+      "file": "README.md",
+      "matches": true
+    },
+    {
+      "file": "counterexamples.json",
+      "matches": true
+    },
+    {
+      "file": "counterexamples.py",
+      "matches": true
+    },
+    {
+      "file": "make_manifest.py",
+      "matches": true
+    },
+    {
+      "file": "monitor-r7/cont_monitor.py",
+      "matches": true
+    },
+    {
+      "file": "monitor-r7/cont_runner.py",
+      "matches": true
+    },
+    {
+      "file": "monitor-r7/dyn_gate_check.py",
+      "matches": true
+    },
+    {
+      "file": "monitor-r7/gate-dynamic.sql",
+      "matches": true
+    },
+    {
+      "file": "monitor-r7/handover.py",
+      "matches": true
+    },
+    {
+      "file": "monitor-r7/lease_api.py",
+      "matches": true
+    },
+    {
+      "file": "monitor-r7/lease_keeper.py",
+      "matches": true
+    },
+    {
+      "file": "monitor-r7/pair_ledger.py",
+      "matches": true
+    },
+    {
+      "file": "monitor-r7/pair_monitor.py",
+      "matches": true
+    },
+    {
+      "file": "monitor-r7/policy-manifest.json",
+      "matches": true
+    },
+    {
+      "file": "monitor-r7/safe_api.py",
+      "matches": true
+    },
+    {
+      "file": "monitor-r7/templates/adopt-registration.TEMPLATE.json",
+      "matches": true
+    },
+    {
+      "file": "monitor-r7/templates/handover-approval.TEMPLATE.json",
+      "matches": true
+    },
+    {
+      "file": "monitor-r7/templates/handover-record.TEMPLATE.json",
+      "matches": true
+    },
+    {
+      "file": "monitor-r7/templates/run-config.adopt.TEMPLATE.json",
+      "matches": true
+    },
+    {
+      "file": "monitor-r7/templates/run-config.handover.TEMPLATE.json",
+      "matches": true
+    },
+    {
+      "file": "monitor-r7/test_admission.py",
+      "matches": true
+    },
+    {
+      "file": "monitor-r7/test_adopt.py",
+      "matches": true
+    },
+    {
+      "file": "monitor-r7/test_cont.py",
+      "matches": true
+    },
+    {
+      "file": "monitor-r7/test_existing_refuse.py",
+      "matches": true
+    },
+    {
+      "file": "monitor-r7/test_expected.py",
+      "matches": true
+    },
+    {
+      "file": "monitor-r7/test_handover.py",
+      "matches": true
+    },
+    {
+      "file": "monitor-r7/test_lease_keeper.py",
+      "matches": true
+    },
+    {
+      "file": "monitor-r7/test_r1_quiescent.py",
+      "matches": true
+    },
+    {
+      "file": "monitor-r7/test_start_pregrant.py",
+      "matches": true
+    },
+    {
+      "file": "r0-test_handover-harness-stall.txt",
+      "matches": true
+    },
+    {
+      "file": "r1-test_handover.stderr.txt",
+      "matches": true
+    },
+    {
+      "file": "r1-test_handover.stdout.txt",
+      "matches": true
+    },
+    {
+      "file": "r6-to-r7.diff",
+      "matches": true
+    },
+    {
+      "file": "run1/record-r7.json",
+      "matches": true
+    },
+    {
+      "file": "run1/record-r7.stderr.txt",
+      "matches": true
+    },
+    {
+      "file": "run1/record-r7.stdout.txt",
+      "matches": true
+    },
+    {
+      "file": "run1/test_admission.stderr.txt",
+      "matches": true
+    },
+    {
+      "file": "run1/test_admission.stdout.txt",
+      "matches": true
+    },
+    {
+      "file": "run1/test_adopt.stderr.txt",
+      "matches": true
+    },
+    {
+      "file": "run1/test_adopt.stdout.txt",
+      "matches": true
+    },
+    {
+      "file": "run1/test_cont.stderr.txt",
+      "matches": true
+    },
+    {
+      "file": "run1/test_cont.stdout.txt",
+      "matches": true
+    },
+    {
+      "file": "run1/test_existing_refuse.stderr.txt",
+      "matches": true
+    },
+    {
+      "file": "run1/test_existing_refuse.stdout.txt",
+      "matches": true
+    },
+    {
+      "file": "run1/test_expected.stderr.txt",
+      "matches": true
+    },
+    {
+      "file": "run1/test_expected.stdout.txt",
+      "matches": true
+    },
+    {
+      "file": "run1/test_handover.stderr.txt",
+      "matches": true
+    },
+    {
+      "file": "run1/test_handover.stdout.txt",
+      "matches": true
+    },
+    {
+      "file": "run1/test_lease_keeper.stderr.txt",
+      "matches": true
+    },
+    {
+      "file": "run1/test_lease_keeper.stdout.txt",
+      "matches": true
+    },
+    {
+      "file": "run1/test_r1_quiescent.stderr.txt",
+      "matches": true
+    },
+    {
+      "file": "run1/test_r1_quiescent.stdout.txt",
+      "matches": true
+    },
+    {
+      "file": "run1/test_start_pregrant.stderr.txt",
+      "matches": true
+    },
+    {
+      "file": "run1/test_start_pregrant.stdout.txt",
+      "matches": true
+    },
+    {
+      "file": "run1/tests.json",
+      "matches": true
+    },
+    {
+      "file": "run_all.py",
+      "matches": true
+    }
+  ],
+  "source_checks": {
+    "cont_monitor.py": true,
+    "cont_runner.py": true,
+    "dyn_gate_check.py": true,
+    "gate-dynamic.sql": true,
+    "handover.py": true,
+    "lease_api.py": true,
+    "lease_keeper.py": true,
+    "pair_ledger.py": true,
+    "pair_monitor.py": true,
+    "safe_api.py": true
+  },
+  "review_pin": "2b3d34d1d8af3a40f3a538b37f85618c2b1bd953b9241bf90c07a1d10dad21a1",
+  "product": "b2da889cdabef3cc068e87b8db08f6eb3745f2dd",
+  "direct_handover_test": {
+    "count": 78,
+    "exit": 0,
+    "duration_seconds": 40.141,
+    "source": "review tool session 29895, test_handover.py"
+  },
+  "direct_additional_tests": [
+    {
+      "suite": "expected",
+      "exit": 0,
+      "count": 27
+    },
+    {
+      "suite": "record-protection",
+      "exit": 0,
+      "count": 4
+    }
+  ],
+  "production_actions": "one read-only runtime snapshot; no deployment, lease or session control"
+}
