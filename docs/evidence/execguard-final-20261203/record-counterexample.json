@@ -1,0 +1,18 @@
+[
+  {
+    "case": "__main__.RecordFailure.test_known_409_does_not_escalate_when_error_record_fails",
+    "posts": [
+      "/api/v1/dynamic-sessions/94/stop?expectedStartedAt=2026-12-02T12%3A42%3A47.594155%2B09%3A00",
+      "/api/v1/dynamic-sessions/94/emergency-stop?expectedStartedAt=2026-12-02T12%3A42%3A47.594155%2B09%3A00"
+    ],
+    "hold": null
+  },
+  {
+    "case": "__main__.RecordFailure.test_known_503_does_not_escalate_when_error_record_fails",
+    "posts": [
+      "/api/v1/dynamic-sessions/94/stop?expectedStartedAt=2026-12-02T12%3A42%3A47.594155%2B09%3A00",
+      "/api/v1/dynamic-sessions/94/emergency-stop?expectedStartedAt=2026-12-02T12%3A42%3A47.594155%2B09%3A00"
+    ],
+    "hold": null
+  }
+]

@@ -1,0 +1,12 @@
+{
+  "base_submission": "a4216409",
+  "product": "b2da889cdabef3cc068e87b8db08f6eb3745f2dd",
+  "old_pin": "31ad2cab1e12da0339a39d74388974cb075c588fe93b4e20cc2c7e81296e33f6",
+  "final_pin": "362267c9142fdd2af404fe5d41de1e4aceda5cdf44b2bd343a6fc802856f9b0c",
+  "changed_runtime_files": [
+    "pair_monitor.py",
+    "cont_monitor.py"
+  ],
+  "manifest_check": "PASS",
+  "production_changed": false
+}
