@@ -1,4 +1,4 @@
-# 12-03 Claude 제출 — 구간별 원인 집계 r4 · 입력 차단 진단 후보 · 전략 정리 2차 (운영 0, 검토 대기)
+# 12-03 Claude 제출 — 구간별 원인 집계 r4 · 입력 차단 진단 후보 · 전략 정리 2차 · CLI 안내 후보 (운영 0, 검토 대기)
 
 지시: [post-launch-order CLAUDE.md](../post-launch-order-20261203/CLAUDE.md). **서버·계좌·거래소 호출, 배포·재기동·세션/임대 제어·주문·cron 변경·삭제는 하지 않았다.** 사용한 것은 기존 보존 파일과 격리된 합성 입력뿐이다. 운영 감시 파일·핀·승인 기록과 r2/r3 집계기 원문·과거 결과는 바이트 그대로다([r3 사본 대조](runs/r3-copy.sha256)).
 
@@ -7,7 +7,7 @@
 | 1 | **완료.** 12-03 #94 실제 운용 구간 표(아래 §1) | 집계 r4 = r3 사본 + `segments.py`. [cause_summary 차분](runs/cause_summary.py.diff)(timeline 있을 때만 덧붙임) | 구간 반례 [19/19](runs/test_segments-r4.log), 기존 [22/22](runs/test_cause-r4.log). 12-01·12-02는 r3와 JSON·표가 바이트 단위로 같다(`R3Parity`) | 빠진 구간 원천 최소 목록(§1-4)을 Codex가 읽을지 |
 | 2 | **완료(후보, 운영 미반영)** | `claude/input-diag-20261203` **`87f9aaad`**(b2da889c 위). [차분](input-diag/candidate-vs-b2da889c.diff) | 관련 26/26([3회차](input-diag/run3-pass.log)), 실패 2회차 원문 보존 | [input-diag](input-diag/README.md): 반영할지, LIVE로 넓힐지 |
 | 3 | **완료(판정·반례, 코드 변경 0)** | `claude/strategy-review2-20261203` **`ed0e30f4`**(시험 1파일만). [차분](strategy-review2/tests-vs-b2da889c.diff) | 반례 7/7([2회차](strategy-review2/run2-pass.log)), 실패 1회차·탐색 원문 보존 | [strategy-review2](strategy-review2/README.md): 실자금 신규 선택 제한 방식, 사용 확인 조회 Q1~Q4 |
-| 4 | 미착수(후순위) | — | — | 1~3 검토 뒤 |
+| 4 | **완료(독립 후보, 운영 r8a 미변경)** | [cli-notice](cli-notice/README.md): r8a 사본의 `cont_runner.py`만 바뀜, 후보 핀 `d2d37f86…` | 새 5/5, 기존 handover 78·adopt 84·cont 34 | 차기 감시 사본에 합칠지, 명시 중단 문구를 넣을지 |
 
 반복하지 않은 것: backend 전체 회귀·jar·FE 빌드·PG 묶음. 새 SQL은 없고, §3의 조회안은 Codex용 읽기 전용 안이며 실행하지 않았다.
 

@@ -1,0 +1,39 @@
+diff --git a/../../handover-legacy-r3-20261203/monitor-r8a/cont_runner.py b/monitor-r8a-cli/cont_runner.py
+index 205c0df..59388d2 100644
+--- a/../../handover-legacy-r3-20261203/monitor-r8a/cont_runner.py
++++ b/monitor-r8a-cli/cont_runner.py
+@@ -496,6 +496,26 @@ def spawn(args, log_path):
+         return SPAWN([sys.executable, '-I', '-u'] + args, stdin=subprocess.DEVNULL, stdout=log, stderr=log, start_new_session=True)
+ 
+ 
++def observing_notice(cfg, folder, out, observer_pid, watchdog_pid):
++    """(12-03 CLI 후보) OBSERVING 확정 직후 한 번만 보여 줄 안내. 상태·주/보조 PID·로그/heartbeat 경로와 Ctrl+C 의 뜻만 말한다.
++    명시 중단 절차(보유 청산을 일으킨다)는 여기서 안내하지 않는다 — 별도 승인된 절차를 따른다."""
++    return chr(10).join([
++        '[감시 인수 확인] OBSERVING — 모드 %s · 배치 %s' % (cfg['mode'], folder.parent),
++        '  주감시   PID %s · 로그 %s · heartbeat %s' % (observer_pid, folder / 'observer.log', out / 'heartbeat.json'),
++        '  보조감시 PID %s · 로그 %s · heartbeat %s' % (watchdog_pid, folder / 'watchdog.log', out / 'watchdog-heartbeat.json'),
++        '  상태 %s · 임대 기록 %s' % (folder / 'phase.json', out / 'lease-state.json'),
++        '  이 창은 감시가 끝나기를 기다리기만 한다. Ctrl+C 는 이 대기(부모 러너)만 끝내며 주·보조 감시와 임대 갱신은 계속된다.',
++        '  같은 명령을 다시 실행하지 않는다. 감시 중단은 이 창이 아니라 별도 승인된 절차로만 한다.'])
++
++
++def _print_notice(text):
++    """출력 실패(닫힌 터미널 등)는 무시한다 — 안내 때문에 러너 흐름·예외·종료가 바뀌면 안 된다."""
++    try:
++        print(text, flush=True)
++    except Exception:
++        pass
++
++
+ def run(cfg, folder, block_dir, baseline_started_epoch, expected_started_at=None, handover_spec=None):
+     out = folder / 'observer-output'
+     # monitor-r7: handover 는 감시기를 adopt 그대로 띄우고 인계 사양만 더한다(최초 부여 직전 재확인).
+@@ -573,6 +593,7 @@ def run(cfg, folder, block_dir, baseline_started_epoch, expected_started_at=None
+                                                                                                 'TAKEOVER_NOT_ADMITTED'))
+             base.SLEEP(1)
+     base.record(folder / 'phase.json', {'phase': 'OBSERVING', 'observer_pid': child.pid, 'watchdog_pid': dog.pid})
++    _print_notice(observing_notice(cfg, folder, out, child.pid, dog.pid))   # (12-03 CLI 후보) 확정 직후 1회 — 흐름 불변
+     rc = child.wait()       # 연속 운용 — 기한 없음. 러너가 죽어도 감시기·보조 감시는 계속된다(start_new_session).
+     if rc or not (out / 'final.json').is_file():
+         raise RuntimeError('OBSERVER_UNCONFIRMED_FINAL')
