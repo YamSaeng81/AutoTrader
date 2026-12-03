@@ -1,0 +1,1063 @@
+{
+ "day": "20261203",
+ "inputs": [
+  {
+   "path": "handover-user-execution-20261203/user-handover-read-042125705008Z.json",
+   "sha256": "4ac6e72a352e801b4c1a45d60a211cfef83cd7d2a9040ca0d0018c912bd70e76"
+  },
+  {
+   "path": "handover-user-execution-20261203/user-handover-read-042125705008Z.json",
+   "sha256": "4ac6e72a352e801b4c1a45d60a211cfef83cd7d2a9040ca0d0018c912bd70e76"
+  }
+ ],
+ "sessions": [
+  {
+   "session": "DYNAMIC94 12-02 실행 승계(12-03 13:20 새 감시)",
+   "kind": "DYNAMIC",
+   "evaluation_unit": "COIN_H1_DECISION",
+   "strategy": "미수집",
+   "timeframe": "미수집",
+   "interval": {
+    "start_epoch": "1796182967.594155",
+    "observed_running_points": [
+     "2026-12-03T04:21:26.307960+00:00"
+    ],
+    "effective_seconds": "미확정",
+    "new_buy_gate": {
+     "class": "LEASE_VALID_AT_POINTS",
+     "observed_points": [
+      "2026-12-03T04:21:26.307960+00:00"
+     ]
+    },
+    "lease_target": "DYNAMIC:94"
+   },
+   "input": {
+    "missing_intervals": "미수집",
+    "last_candle_times": "미수집",
+    "ws_rest_state": "미수집",
+    "candle_guard_blocks": "미수집"
+   },
+   "selection": {
+    "candidates": "미수집",
+    "watchlist": "미수집",
+    "filter_exclusions": "미수집"
+   },
+   "evaluations": {
+    "total": "미수집",
+    "BUY": "미수집",
+    "SELL": "미수집",
+    "HOLD": "미수집",
+    "coins_evaluated": "미수집"
+   },
+   "approval": {
+    "approval_gate": "미수집",
+    "normal_protective": "미수집",
+    "other": "미수집",
+    "executed": "미수집",
+    "detail": []
+   },
+   "orders": {
+    "rows": "미수집",
+    "buy": "미수집",
+    "sell": "미수집",
+    "filled": "미수집",
+    "unknown": "미수집",
+    "unsettled": "미수집",
+    "failed_or_cancelled": "미수집",
+    "fees": "미수집",
+    "note": "이 실행 범위의 주문 행 원천 없음. db.dyn_orders 는 세션 수명 누계(이전 실행 포함)라 넣지 않는다"
+   },
+   "exits": {
+    "natural": "미수집",
+    "forced_operational": "미수집",
+    "forced_safety": "미수집",
+    "open": "미수집",
+    "unclassified": "미수집"
+   },
+   "money": {
+    "stored_realized_pnl": "미수집",
+    "cash_delta_incl_fees": "미수집",
+    "note": "두 값은 정의가 다르다(현금 변화에는 매수 수수료가 들어간다). 합산·대체하지 않는다."
+   },
+   "final_status": "RUNNING"
+  },
+  {
+   "session": "LIVE203 12-03",
+   "kind": "LIVE",
+   "evaluation_unit": "DAILY_CLOSE",
+   "strategy": "미수집",
+   "timeframe": "미수집",
+   "interval": {
+    "start_epoch": "미수집",
+    "observed_running_points": [
+     "2026-12-03T04:21:26.307960+00:00"
+    ],
+    "effective_seconds": "미확정",
+    "note": "시점 관측만 있다 — 사이 구간의 연속 운용은 확인하지 않는다",
+    "new_buy_gate": "해당 없음(감시 임대 대상 아님)"
+   },
+   "input": {
+    "missing_intervals": "미수집",
+    "last_candle_times": "미수집",
+    "ws_rest_state": "미수집"
+   },
+   "selection": {
+    "candidates": "해당 없음",
+    "watchlist": "해당 없음",
+    "filter_exclusions": "해당 없음",
+    "note": "LIVE 세션은 코인 1개 고정 — 코인 선정 단계가 없다"
+   },
+   "evaluations": {
+    "total": "미수집",
+    "BUY": "미수집",
+    "SELL": "미수집",
+    "HOLD": "미수집",
+    "coins_evaluated": "미수집"
+   },
+   "approval": {
+    "approval_gate": "미수집",
+    "normal_protective": "미수집",
+    "other": "미수집",
+    "executed": "미수집",
+    "detail": []
+   },
+   "orders": {
+    "rows": 0,
+    "duplicate_rows_collapsed": 0,
+    "buy": 0,
+    "sell": 0,
+    "filled": 0,
+    "unknown": 0,
+    "unsettled": 0,
+    "failed_or_cancelled": 0,
+    "fees": {},
+    "note": "시점 관측의 수명 주문 수 0"
+   },
+   "exits": {
+    "natural": "해당 없음(주문 0 관측)",
+    "forced_operational": "해당 없음(주문 0 관측)",
+    "forced_safety": "해당 없음(주문 0 관측)",
+    "open": "해당 없음(주문 0 관측)",
+    "unclassified": "해당 없음(주문 0 관측)"
+   },
+   "money": {
+    "stored_realized_pnl": "해당 없음(주문 0 관측)",
+    "cash_delta_incl_fees": "해당 없음(주문 0 관측)",
+    "note": "체결이 관측되지 않았다. 계좌 현금 변화는 측정하지 않았으므로 0 으로 쓰지 않는다."
+   },
+   "final_status": "미수집"
+  }
+ ],
+ "combined": {
+  "evaluations": "합산하지 않음 — 평가 단위가 다르다(COIN_H1_DECISION, DAILY_CLOSE)"
+ },
+ "calendar_month": "미확정 — 월초 경계 원천 없음",
+ "additional_sources_needed": [
+  {
+   "session": "DYNAMIC94 12-02 실행 승계(12-03 13:20 새 감시)",
+   "stage": "selection",
+   "field": "candidates"
+  },
+  {
+   "session": "DYNAMIC94 12-02 실행 승계(12-03 13:20 새 감시)",
+   "stage": "selection",
+   "field": "watchlist"
+  },
+  {
+   "session": "DYNAMIC94 12-02 실행 승계(12-03 13:20 새 감시)",
+   "stage": "selection",
+   "field": "filter_exclusions"
+  },
+  {
+   "session": "DYNAMIC94 12-02 실행 승계(12-03 13:20 새 감시)",
+   "stage": "input",
+   "field": "missing_intervals"
+  },
+  {
+   "session": "DYNAMIC94 12-02 실행 승계(12-03 13:20 새 감시)",
+   "stage": "input",
+   "field": "last_candle_times"
+  },
+  {
+   "session": "DYNAMIC94 12-02 실행 승계(12-03 13:20 새 감시)",
+   "stage": "input",
+   "field": "ws_rest_state"
+  },
+  {
+   "session": "DYNAMIC94 12-02 실행 승계(12-03 13:20 새 감시)",
+   "stage": "strategy",
+   "field": "decisions(strategy_log)"
+  },
+  {
+   "session": "LIVE203 12-03",
+   "stage": "input",
+   "field": "missing_intervals"
+  },
+  {
+   "session": "LIVE203 12-03",
+   "stage": "input",
+   "field": "last_candle_times"
+  },
+  {
+   "session": "LIVE203 12-03",
+   "stage": "input",
+   "field": "ws_rest_state"
+  },
+  {
+   "session": "LIVE203 12-03",
+   "stage": "strategy",
+   "field": "decisions(strategy_log)"
+  },
+  {
+   "session": "LIVE203 12-03",
+   "stage": "interval",
+   "field": "started_at"
+  }
+ ],
+ "synthetic": false,
+ "timeline": {
+  "target": "DYNAMIC:94",
+  "window": [
+   "2026-12-03T00:00:00+09:00",
+   "2026-12-04T00:00:00+09:00"
+  ],
+  "renew_rule": {
+   "ttl_seconds": 90,
+   "renew_min_spacing_seconds": 30,
+   "basis": "b2da889c SupervisionLease.renew(만료 뒤 재부여는 renewCount 0, 기동마다 새 boot·임대 없음) + monitor-r8a/lease_keeper.py RENEW_SECONDS=30·TTL_SECONDS=90(같은 감시기 PID 일 때만)"
+  },
+  "inputs": [
+   {
+    "path": "review-claude-night-20261203/capture-230014992973Z/sample-*.json",
+    "count": 184,
+    "listing_sha256": "e86f0a4178df105b8fdbbf53fd86029f075c8be65466081dc6b7d52389003c81"
+   },
+   {
+    "path": "adopt-user-execution-20261203/read-232417411402Z.json",
+    "sha256": "0e3b8098b432c6c5b546b7bc87f7914056ea31ef0487ff11599715baff470aab"
+   },
+   {
+    "path": "adopt-user-execution-20261203/read-233913785198Z.json",
+    "sha256": "3c6dab47b363084f998b8edab93355c8c5a7c18a788492457e986953fa5ee6f9"
+   },
+   {
+    "path": "execguard-final-20261203/runtime-final-005051159166Z.json",
+    "sha256": "a724857f9432f752332dd45236e4124536cc33dda7c8700b2c080d1b55ad695c"
+   },
+   {
+    "path": "execguard-final-20261203/runtime-final-014802844596Z.json",
+    "sha256": "e753f7b4d4677c0000a0fb7e75c1fef4da6c499cca3b76933b4c7a39a3d0e52f"
+   },
+   {
+    "path": "execguard-resume-20261203/read-040259618107Z.json",
+    "sha256": "eb34ba5f90123cfad968a206a4f14931b6b9557ae9dd1709c42383d6ba5a31ec"
+   },
+   {
+    "path": "execguard-resume-20261203/read-040409052024Z.json",
+    "sha256": "057e458bd1493d5e008df67c8ce201e08521909ddce6afb9959d03720cb0e1c0"
+   },
+   {
+    "path": "handover-user-execution-20261203/user-handover-read-042125705008Z.json",
+    "sha256": "4ac6e72a352e801b4c1a45d60a211cfef83cd7d2a9040ca0d0018c912bd70e76"
+   },
+   {
+    "path": "execguard-activate-20261203/status.json",
+    "sha256": "567900318af8ff1127f1e4adf26dd7cf4bb794772aeb93f0093bbd9e41dea5e3"
+   },
+   {
+    "path": "execguard-resume-20261203/status.json",
+    "sha256": "61cde09b2dc5afbc0dd1c658b0b45fea975fdfd1650fa00f76880ec9e969345c"
+   },
+   {
+    "path": "handover-legacy-r3-20261203/status.json",
+    "sha256": "b7d4fcfde15ebf0b3a9abf8608a18af8ab5563dafe0dc6afb0758f24189163be"
+   }
+  ],
+  "unclocked_points": [],
+  "container_starts": [
+   {
+    "at": 1796196731.200007,
+    "image": "sha256:f4ab5abff9d16221c1f42e66398482b6284818009734eaa6e94d0f7e6d7dfef2",
+    "boot": "0e517376-ed85-48b2-a19b-733e6a6a7372",
+    "planned": "미확정",
+    "at_kst": "12-02 16:32:11"
+   },
+   {
+    "at": 1796270479.729892,
+    "image": "sha256:efec83a5b9d3804a2dcb5f0afc2b5592c7da5459eac1f9de553cd041fc2a5605",
+    "boot": "faa56f35-eaa2-4078-8b7d-b069a052b366",
+    "planned": "PLANNED(execguard-resume-20261203/status.json)",
+    "at_kst": "12-03 13:01:19"
+   },
+   {
+    "at": 1796271017.134985,
+    "image": "sha256:efec83a5b9d3804a2dcb5f0afc2b5592c7da5459eac1f9de553cd041fc2a5605",
+    "boot": "94606738-0b94-422f-a982-2d7a1459e359",
+    "planned": "PLANNED(handover-legacy-r3-20261203/status.json)",
+    "at_kst": "12-03 13:10:17"
+   }
+  ],
+  "lease_proven": [
+   {
+    "start": 1796253545.3609674,
+    "end": 1796262542.44082,
+    "boot": "0e517376-ed85-48b2-a19b-733e6a6a7372",
+    "basis": [
+     "GRANT",
+     "RENEWCOUNT 9 > 7",
+     "RENEWCOUNT 38 > 27",
+     "RENEWCOUNT 173 > 140",
+     "RENEWCOUNT 280 > 111"
+    ],
+    "anchors": 5,
+    "start_kst": "12-03 08:19:05",
+    "end_kst": "12-03 10:49:02"
+   },
+   {
+    "start": 1796271614.3595924,
+    "end": 1796271768.17396,
+    "boot": "94606738-0b94-422f-a982-2d7a1459e359",
+    "basis": [
+     "GRANT",
+     "OVERLAP"
+    ],
+    "anchors": 2,
+    "start_kst": "12-03 13:20:14",
+    "end_kst": "12-03 13:22:48"
+   }
+  ],
+  "events": [
+   {
+    "at": 1796253543.835707,
+    "kind": "MONITOR_RUN_LOCK",
+    "mode": "adopt",
+    "started_epoch": "1796182967.594155",
+    "src": "adopt-user-execution-20261203/read-232417411402Z.json",
+    "also_in": [
+     "adopt-user-execution-20261203/read-233913785198Z.json"
+    ],
+    "at_kst": "12-03 08:19:03"
+   },
+   {
+    "at": 1796253545.3609674,
+    "kind": "LEASE_FIRST_GRANT",
+    "boot": "0e517376-ed85-48b2-a19b-733e6a6a7372",
+    "ttl": 90,
+    "monitor_pid": 282399,
+    "src": "adopt-user-execution-20261203/read-232417411402Z.json",
+    "also_in": [
+     "adopt-user-execution-20261203/read-233913785198Z.json"
+    ],
+    "at_kst": "12-03 08:19:05"
+   },
+   {
+    "at": 1796270265.001498,
+    "kind": "SOURCE_SWITCH_INTENT",
+    "source": "b2da889cdabef3cc068e87b8db08f6eb3745f2dd",
+    "image": "sha256:efec83a5b9d3804a2dcb5f0afc2b5592c7da5459eac1f9de553cd041fc2a5605",
+    "src": "execguard-activate-20261203/status.json",
+    "at_kst": "12-03 12:57:45"
+   },
+   {
+    "at": 1796270385.158254,
+    "kind": "MAINTENANCE_STOPPED",
+    "reason": "OLD_MONITOR_NOT_QUIESCENT_NO_RESTART",
+    "src": "execguard-activate-20261203/status.json",
+    "at_kst": "12-03 12:59:45"
+   },
+   {
+    "at": 1796270447.739362,
+    "kind": "SOURCE_SWITCH_INTENT",
+    "source": "b2da889cdabef3cc068e87b8db08f6eb3745f2dd",
+    "image": "sha256:efec83a5b9d3804a2dcb5f0afc2b5592c7da5459eac1f9de553cd041fc2a5605",
+    "src": "execguard-resume-20261203/status.json",
+    "at_kst": "12-03 13:00:47"
+   },
+   {
+    "at": 1796270469.054958,
+    "kind": "PREVIOUS_MONITOR_BLOCK_MARKER",
+    "name": "BLOCKED-DYNAMIC-94-20261203T040109054958Z.json",
+    "reason": "미수집(표지 이름만 있음)",
+    "src": "handover-user-execution-20261203/user-handover-read-042125705008Z.json",
+    "at_kst": "12-03 13:01:09"
+   },
+   {
+    "at": 1796270478.385045,
+    "kind": "PLANNED_RESTART_INTENT",
+    "image": "sha256:efec83a5b9d3804a2dcb5f0afc2b5592c7da5459eac1f9de553cd041fc2a5605",
+    "reason": null,
+    "src": "execguard-resume-20261203/status.json",
+    "at_kst": "12-03 13:01:18"
+   },
+   {
+    "at": 1796270500.514139,
+    "kind": "MAINTENANCE_STOPPED",
+    "reason": "KeyError",
+    "src": "execguard-resume-20261203/status.json",
+    "at_kst": "12-03 13:01:40"
+   },
+   {
+    "at": 1796271015.746412,
+    "kind": "PLANNED_RESTART_INTENT",
+    "image": "sha256:efec83a5b9d3804a2dcb5f0afc2b5592c7da5459eac1f9de553cd041fc2a5605",
+    "reason": "EXACT_LEGACY_R3_REGISTRATION_COMPATIBILITY_PIN",
+    "src": "handover-legacy-r3-20261203/status.json",
+    "at_kst": "12-03 13:10:15"
+   },
+   {
+    "at": 1796271612.286077,
+    "kind": "USER_APPROVAL",
+    "src": "handover-user-execution-20261203/user-handover-read-042125705008Z.json",
+    "at_kst": "12-03 13:20:12"
+   },
+   {
+    "at": 1796271612.73063,
+    "kind": "HANDOVER_MARKERS_CONSUMED",
+    "src": "handover-user-execution-20261203/user-handover-read-042125705008Z.json",
+    "at_kst": "12-03 13:20:12"
+   },
+   {
+    "at": 1796271614.3595924,
+    "kind": "LEASE_FIRST_GRANT",
+    "boot": "94606738-0b94-422f-a982-2d7a1459e359",
+    "ttl": 90,
+    "monitor_pid": 656296,
+    "src": "handover-user-execution-20261203/user-handover-read-042125705008Z.json",
+    "at_kst": "12-03 13:20:14"
+   }
+  ],
+  "segments": [
+   {
+    "start": 1796223600.0,
+    "end": 1796253543.835707,
+    "seconds": 29943.836,
+    "boot": "0e517376-ed85-48b2-a19b-733e6a6a7372",
+    "container_started": "12-02 16:32:11",
+    "image": "sha256:f4ab5abff9d16221c1f42e66398482b6284818009734eaa6e94d0f7e6d7dfef2",
+    "container_planned": "미확정",
+    "lease": "NO_LEASE_AT_POINTS",
+    "lease_proven_seconds": 0.0,
+    "points": 95,
+    "no_lease_points": 95,
+    "valid_points": 0,
+    "sources_seen": [],
+    "events": [],
+    "max_point_gap_seconds": 1369.695,
+    "monitors": "미수집",
+    "dyn94": {
+     "started_epochs": [
+      "미수집"
+     ],
+     "statuses": [
+      "RUNNING"
+     ],
+     "lifetime_orders_first": 2,
+     "lifetime_orders_last": 2,
+     "first_at_kst": "12-03 00:04:59",
+     "last_at_kst": "12-03 07:56:14"
+    },
+    "live203": {
+     "statuses": [
+      "RUNNING"
+     ],
+     "lifetime_orders": [
+      0
+     ],
+     "points": 95
+    },
+    "input_guard": {
+     "KRW-BLEND:H1": {
+      "OPEN": 6,
+      "UNKNOWN": 89
+     }
+    },
+    "start_kst": "12-03 00:00:00",
+    "end_kst": "12-03 08:19:03"
+   },
+   {
+    "start": 1796253543.835707,
+    "end": 1796253545.3609674,
+    "seconds": 1.525,
+    "boot": "0e517376-ed85-48b2-a19b-733e6a6a7372",
+    "container_started": "12-02 16:32:11",
+    "image": "sha256:f4ab5abff9d16221c1f42e66398482b6284818009734eaa6e94d0f7e6d7dfef2",
+    "container_planned": "미확정",
+    "lease": "UNOBSERVED_GAP",
+    "lease_proven_seconds": 0.0,
+    "points": 0,
+    "no_lease_points": 0,
+    "valid_points": 0,
+    "sources_seen": [],
+    "events": [
+     {
+      "at_kst": "12-03 08:19:03",
+      "kind": "MONITOR_RUN_LOCK"
+     }
+    ],
+    "max_point_gap_seconds": 1.525,
+    "monitors": "미수집",
+    "dyn94": "미수집",
+    "live203": "미수집",
+    "input_guard": "미수집",
+    "start_kst": "12-03 08:19:03",
+    "end_kst": "12-03 08:19:05"
+   },
+   {
+    "start": 1796253545.3609674,
+    "end": 1796262542.44082,
+    "seconds": 8997.08,
+    "boot": "0e517376-ed85-48b2-a19b-733e6a6a7372",
+    "container_started": "12-02 16:32:11",
+    "image": "sha256:f4ab5abff9d16221c1f42e66398482b6284818009734eaa6e94d0f7e6d7dfef2",
+    "container_planned": "미확정",
+    "lease": "LEASE_PROVEN",
+    "lease_proven_seconds": 8997.08,
+    "points": 4,
+    "no_lease_points": 0,
+    "valid_points": 4,
+    "sources_seen": [
+     "43e13c767ed63e83ba46cfc97c2ab344bc03fcaf"
+    ],
+    "events": [
+     {
+      "at_kst": "12-03 08:19:05",
+      "kind": "LEASE_FIRST_GRANT"
+     }
+    ],
+    "max_point_gap_seconds": 4297.421,
+    "monitors": [
+     {
+      "primary_pid": 282399,
+      "watchdog_pid": 282703,
+      "phases": [
+       "OBSERVING"
+      ],
+      "primary_alive": [
+       "True"
+      ],
+      "watchdog_alive": [
+       "True"
+      ],
+      "runner_alive": [
+       "False",
+       "미수집"
+      ],
+      "manifest": [],
+      "points": 4
+     }
+    ],
+    "dyn94": {
+     "started_epochs": [
+      "1796182967.594155"
+     ],
+     "statuses": [
+      "RUNNING"
+     ],
+     "lifetime_orders_first": 2,
+     "lifetime_orders_last": 2,
+     "first_at_kst": "12-03 08:24:17",
+     "last_at_kst": "12-03 10:48:03"
+    },
+    "live203": {
+     "statuses": [
+      "RUNNING"
+     ],
+     "lifetime_orders": [
+      0
+     ],
+     "points": 4
+    },
+    "input_guard": "미수집",
+    "start_kst": "12-03 08:19:05",
+    "end_kst": "12-03 10:49:02"
+   },
+   {
+    "start": 1796262542.44082,
+    "end": 1796270265.001498,
+    "seconds": 7722.561,
+    "boot": "0e517376-ed85-48b2-a19b-733e6a6a7372",
+    "container_started": "12-02 16:32:11",
+    "image": "sha256:f4ab5abff9d16221c1f42e66398482b6284818009734eaa6e94d0f7e6d7dfef2",
+    "container_planned": "미확정",
+    "lease": "LEASE_STATE_NOT_IN_POINTS",
+    "lease_proven_seconds": 0.0,
+    "points": 1,
+    "no_lease_points": 0,
+    "valid_points": 0,
+    "sources_seen": [],
+    "events": [],
+    "max_point_gap_seconds": 7721.419,
+    "monitors": "미수집",
+    "dyn94": {
+     "started_epochs": [
+      "1796182967.594155"
+     ],
+     "statuses": [
+      "RUNNING"
+     ],
+     "lifetime_orders_first": 2,
+     "lifetime_orders_last": 2,
+     "first_at_kst": "12-03 12:57:43",
+     "last_at_kst": "12-03 12:57:43"
+    },
+    "live203": {
+     "statuses": [
+      "RUNNING"
+     ],
+     "lifetime_orders": [
+      "미수집"
+     ],
+     "points": 1
+    },
+    "input_guard": "미수집",
+    "start_kst": "12-03 10:49:02",
+    "end_kst": "12-03 12:57:45"
+   },
+   {
+    "start": 1796270265.001498,
+    "end": 1796270447.739362,
+    "seconds": 182.738,
+    "boot": "0e517376-ed85-48b2-a19b-733e6a6a7372",
+    "container_started": "12-02 16:32:11",
+    "image": "sha256:f4ab5abff9d16221c1f42e66398482b6284818009734eaa6e94d0f7e6d7dfef2",
+    "container_planned": "미확정",
+    "lease": "LEASE_STATE_NOT_IN_POINTS",
+    "lease_proven_seconds": 0.0,
+    "points": 1,
+    "no_lease_points": 0,
+    "valid_points": 0,
+    "sources_seen": [],
+    "events": [
+     {
+      "at_kst": "12-03 12:57:45",
+      "kind": "SOURCE_SWITCH_INTENT"
+     },
+     {
+      "at_kst": "12-03 12:59:45",
+      "kind": "MAINTENANCE_STOPPED"
+     }
+    ],
+    "max_point_gap_seconds": 182.048,
+    "monitors": "미수집",
+    "dyn94": {
+     "started_epochs": [
+      "1796182967.594155"
+     ],
+     "statuses": [
+      "RUNNING"
+     ],
+     "lifetime_orders_first": 2,
+     "lifetime_orders_last": 2,
+     "first_at_kst": "12-03 13:00:47",
+     "last_at_kst": "12-03 13:00:47"
+    },
+    "live203": {
+     "statuses": [
+      "RUNNING"
+     ],
+     "lifetime_orders": [
+      "미수집"
+     ],
+     "points": 1
+    },
+    "input_guard": "미수집",
+    "start_kst": "12-03 12:57:45",
+    "end_kst": "12-03 13:00:47"
+   },
+   {
+    "start": 1796270447.739362,
+    "end": 1796270469.054958,
+    "seconds": 21.316,
+    "boot": "0e517376-ed85-48b2-a19b-733e6a6a7372",
+    "container_started": "12-02 16:32:11",
+    "image": "sha256:f4ab5abff9d16221c1f42e66398482b6284818009734eaa6e94d0f7e6d7dfef2",
+    "container_planned": "미확정",
+    "lease": "UNOBSERVED_GAP",
+    "lease_proven_seconds": 0.0,
+    "points": 0,
+    "no_lease_points": 0,
+    "valid_points": 0,
+    "sources_seen": [],
+    "events": [
+     {
+      "at_kst": "12-03 13:00:47",
+      "kind": "SOURCE_SWITCH_INTENT"
+     }
+    ],
+    "max_point_gap_seconds": 21.316,
+    "monitors": "미수집",
+    "dyn94": "미수집",
+    "live203": "미수집",
+    "input_guard": "미수집",
+    "start_kst": "12-03 13:00:47",
+    "end_kst": "12-03 13:01:09"
+   },
+   {
+    "start": 1796270469.054958,
+    "end": 1796270479.729892,
+    "seconds": 10.675,
+    "boot": "0e517376-ed85-48b2-a19b-733e6a6a7372",
+    "container_started": "12-02 16:32:11",
+    "image": "sha256:f4ab5abff9d16221c1f42e66398482b6284818009734eaa6e94d0f7e6d7dfef2",
+    "container_planned": "미확정",
+    "lease": "UNOBSERVED_GAP",
+    "lease_proven_seconds": 0.0,
+    "points": 0,
+    "no_lease_points": 0,
+    "valid_points": 0,
+    "sources_seen": [],
+    "events": [
+     {
+      "at_kst": "12-03 13:01:09",
+      "kind": "PREVIOUS_MONITOR_BLOCK_MARKER"
+     },
+     {
+      "at_kst": "12-03 13:01:18",
+      "kind": "PLANNED_RESTART_INTENT"
+     }
+    ],
+    "max_point_gap_seconds": 10.675,
+    "monitors": "미수집",
+    "dyn94": "미수집",
+    "live203": "미수집",
+    "input_guard": "미수집",
+    "start_kst": "12-03 13:01:09",
+    "end_kst": "12-03 13:01:19"
+   },
+   {
+    "start": 1796270479.729892,
+    "end": 1796271017.134985,
+    "seconds": 537.405,
+    "boot": "faa56f35-eaa2-4078-8b7d-b069a052b366",
+    "container_started": "12-03 13:01:19",
+    "image": "sha256:efec83a5b9d3804a2dcb5f0afc2b5592c7da5459eac1f9de553cd041fc2a5605",
+    "container_planned": "PLANNED(execguard-resume-20261203/status.json)",
+    "lease": "NO_LEASE_AT_POINTS",
+    "lease_proven_seconds": 0.0,
+    "points": 3,
+    "no_lease_points": 2,
+    "valid_points": 0,
+    "sources_seen": [
+     "b2da889cdabef3cc068e87b8db08f6eb3745f2dd"
+    ],
+    "events": [
+     {
+      "at_kst": "12-03 13:01:40",
+      "kind": "MAINTENANCE_STOPPED"
+     },
+     {
+      "at_kst": "12-03 13:10:15",
+      "kind": "PLANNED_RESTART_INTENT"
+     }
+    ],
+    "max_point_gap_seconds": 365.733,
+    "monitors": [
+     {
+      "primary_pid": 282399,
+      "watchdog_pid": 282703,
+      "phases": [
+       "OBSERVING"
+      ],
+      "primary_alive": [
+       "미수집"
+      ],
+      "watchdog_alive": [
+       "미수집"
+      ],
+      "runner_alive": [
+       "미수집"
+      ],
+      "manifest": [],
+      "points": 2
+     }
+    ],
+    "dyn94": {
+     "started_epochs": [
+      "1796182967.594155"
+     ],
+     "statuses": [
+      "RUNNING"
+     ],
+     "lifetime_orders_first": 2,
+     "lifetime_orders_last": 2,
+     "first_at_kst": "12-03 13:03:00",
+     "last_at_kst": "12-03 13:04:09"
+    },
+    "live203": {
+     "statuses": [
+      "RUNNING"
+     ],
+     "lifetime_orders": [
+      0
+     ],
+     "points": 2
+    },
+    "input_guard": "미수집",
+    "start_kst": "12-03 13:01:19",
+    "end_kst": "12-03 13:10:17"
+   },
+   {
+    "start": 1796271017.134985,
+    "end": 1796271612.286077,
+    "seconds": 595.151,
+    "boot": "94606738-0b94-422f-a982-2d7a1459e359",
+    "container_started": "12-03 13:10:17",
+    "image": "sha256:efec83a5b9d3804a2dcb5f0afc2b5592c7da5459eac1f9de553cd041fc2a5605",
+    "container_planned": "PLANNED(handover-legacy-r3-20261203/status.json)",
+    "lease": "NO_LEASE_AT_POINTS",
+    "lease_proven_seconds": 0.0,
+    "points": 1,
+    "no_lease_points": 1,
+    "valid_points": 0,
+    "sources_seen": [
+     "b2da889cdabef3cc068e87b8db08f6eb3745f2dd"
+    ],
+    "events": [],
+    "max_point_gap_seconds": 576.89,
+    "monitors": "미수집",
+    "dyn94": {
+     "started_epochs": [
+      "1796182967.594155"
+     ],
+     "statuses": [
+      "RUNNING"
+     ],
+     "lifetime_orders_first": 2,
+     "lifetime_orders_last": 2,
+     "first_at_kst": "12-03 13:10:35",
+     "last_at_kst": "12-03 13:10:35"
+    },
+    "live203": {
+     "statuses": [
+      "RUNNING"
+     ],
+     "lifetime_orders": [
+      0
+     ],
+     "points": 1
+    },
+    "input_guard": "미수집",
+    "start_kst": "12-03 13:10:17",
+    "end_kst": "12-03 13:20:12"
+   },
+   {
+    "start": 1796271612.286077,
+    "end": 1796271614.3595924,
+    "seconds": 2.074,
+    "boot": "94606738-0b94-422f-a982-2d7a1459e359",
+    "container_started": "12-03 13:10:17",
+    "image": "sha256:efec83a5b9d3804a2dcb5f0afc2b5592c7da5459eac1f9de553cd041fc2a5605",
+    "container_planned": "PLANNED(handover-legacy-r3-20261203/status.json)",
+    "lease": "UNOBSERVED_GAP",
+    "lease_proven_seconds": 0.0,
+    "points": 0,
+    "no_lease_points": 0,
+    "valid_points": 0,
+    "sources_seen": [],
+    "events": [
+     {
+      "at_kst": "12-03 13:20:12",
+      "kind": "USER_APPROVAL"
+     },
+     {
+      "at_kst": "12-03 13:20:12",
+      "kind": "HANDOVER_MARKERS_CONSUMED"
+     }
+    ],
+    "max_point_gap_seconds": 2.074,
+    "monitors": "미수집",
+    "dyn94": "미수집",
+    "live203": "미수집",
+    "input_guard": "미수집",
+    "start_kst": "12-03 13:20:12",
+    "end_kst": "12-03 13:20:14"
+   },
+   {
+    "start": 1796271614.3595924,
+    "end": 1796271768.17396,
+    "seconds": 153.814,
+    "boot": "94606738-0b94-422f-a982-2d7a1459e359",
+    "container_started": "12-03 13:10:17",
+    "image": "sha256:efec83a5b9d3804a2dcb5f0afc2b5592c7da5459eac1f9de553cd041fc2a5605",
+    "container_planned": "PLANNED(handover-legacy-r3-20261203/status.json)",
+    "lease": "LEASE_PROVEN",
+    "lease_proven_seconds": 153.814,
+    "points": 1,
+    "no_lease_points": 0,
+    "valid_points": 1,
+    "sources_seen": [
+     "b2da889cdabef3cc068e87b8db08f6eb3745f2dd"
+    ],
+    "events": [
+     {
+      "at_kst": "12-03 13:20:14",
+      "kind": "LEASE_FIRST_GRANT"
+     }
+    ],
+    "max_point_gap_seconds": 81.866,
+    "monitors": [
+     {
+      "primary_pid": 656296,
+      "watchdog_pid": 656591,
+      "phases": [
+       "OBSERVING"
+      ],
+      "primary_alive": [
+       "True"
+      ],
+      "watchdog_alive": [
+       "True"
+      ],
+      "runner_alive": [
+       "False"
+      ],
+      "manifest": [
+       "2aa3670ecace8ec22a190ea9edd4eab7c38dbc402c7fb1b1182d27f03f7b550e"
+      ],
+      "points": 1
+     }
+    ],
+    "dyn94": {
+     "started_epochs": [
+      "1796182967.594155"
+     ],
+     "statuses": [
+      "RUNNING"
+     ],
+     "lifetime_orders_first": 2,
+     "lifetime_orders_last": 2,
+     "first_at_kst": "12-03 13:21:26",
+     "last_at_kst": "12-03 13:21:26"
+    },
+    "live203": {
+     "statuses": [
+      "RUNNING"
+     ],
+     "lifetime_orders": [
+      0
+     ],
+     "points": 1
+    },
+    "input_guard": "미수집",
+    "start_kst": "12-03 13:20:14",
+    "end_kst": "12-03 13:22:48"
+   },
+   {
+    "start": 1796271768.17396,
+    "end": 1796310000.0,
+    "seconds": 38231.826,
+    "boot": "94606738-0b94-422f-a982-2d7a1459e359",
+    "container_started": "12-03 13:10:17",
+    "image": "sha256:efec83a5b9d3804a2dcb5f0afc2b5592c7da5459eac1f9de553cd041fc2a5605",
+    "container_planned": "PLANNED(handover-legacy-r3-20261203/status.json)",
+    "lease": "UNOBSERVED_AFTER_LAST_POINT",
+    "lease_proven_seconds": 0.0,
+    "points": 0,
+    "no_lease_points": 0,
+    "valid_points": 0,
+    "sources_seen": [],
+    "events": [],
+    "max_point_gap_seconds": 38231.826,
+    "monitors": "미수집",
+    "dyn94": "미수집",
+    "live203": "미수집",
+    "input_guard": "미수집",
+    "start_kst": "12-03 13:22:48",
+    "end_kst": "12-04 00:00:00"
+   }
+  ],
+  "totals": {
+   "window_seconds": 86400.0,
+   "dyn94_execution": {
+    "started_epoch": "1796182967.594155",
+    "started_kst": "12-02 12:42:47",
+    "monitor_pairs_seen": 2,
+    "class": "SAME_EXECUTION_ACROSS_MONITORS(승계 — 새 세션·새 주문 아님)"
+   },
+   "observed_until_kst": "12-03 13:21:26",
+   "lease_proven_seconds": 9150.894,
+   "no_lease_at_points_seconds": 31076.392,
+   "unobserved_gap_seconds": 35.59,
+   "after_last_point_seconds": 38231.826,
+   "dyn94_started_epochs": [
+    "1796182967.594155"
+   ],
+   "dyn94_new_order_rows": {
+    "between": [
+     "12-03 00:04:59",
+     "12-03 13:21:26"
+    ],
+    "count": 0,
+    "outside": "첫 관측 전·마지막 관측 뒤는 미수집"
+   },
+   "container_starts_in_window": 2,
+   "note": "유효 운용은 임대 입증 구간만이다. 무임대 관측·관측 공백은 전략 무신호·결함으로 분류하지 않는다."
+  },
+  "needed": [
+   {
+    "range_kst": [
+     "12-03 00:00:00",
+     "12-03 08:19:03"
+    ],
+    "lease": "NO_LEASE_AT_POINTS",
+    "need": "해당 감시기 observer-output/lease.jsonl 의 at·ok·first_grant·code(구간 범위만), 또는 같은 구간 임대 GET 관측"
+   },
+   {
+    "range_kst": [
+     "12-03 08:19:03",
+     "12-03 08:19:05"
+    ],
+    "lease": "UNOBSERVED_GAP",
+    "need": "해당 감시기 observer-output/lease.jsonl 의 at·ok·first_grant·code(구간 범위만), 또는 같은 구간 임대 GET 관측"
+   },
+   {
+    "range_kst": [
+     "12-03 13:00:47",
+     "12-03 13:01:09"
+    ],
+    "lease": "UNOBSERVED_GAP",
+    "need": "해당 감시기 observer-output/lease.jsonl 의 at·ok·first_grant·code(구간 범위만), 또는 같은 구간 임대 GET 관측"
+   },
+   {
+    "range_kst": [
+     "12-03 13:01:09",
+     "12-03 13:01:19"
+    ],
+    "lease": "UNOBSERVED_GAP",
+    "need": "해당 감시기 observer-output/lease.jsonl 의 at·ok·first_grant·code(구간 범위만), 또는 같은 구간 임대 GET 관측"
+   },
+   {
+    "range_kst": [
+     "12-03 13:01:19",
+     "12-03 13:10:17"
+    ],
+    "lease": "NO_LEASE_AT_POINTS",
+    "need": "해당 감시기 observer-output/lease.jsonl 의 at·ok·first_grant·code(구간 범위만), 또는 같은 구간 임대 GET 관측"
+   },
+   {
+    "range_kst": [
+     "12-03 13:10:17",
+     "12-03 13:20:12"
+    ],
+    "lease": "NO_LEASE_AT_POINTS",
+    "need": "해당 감시기 observer-output/lease.jsonl 의 at·ok·first_grant·code(구간 범위만), 또는 같은 구간 임대 GET 관측"
+   },
+   {
+    "range_kst": [
+     "12-03 13:20:12",
+     "12-03 13:20:14"
+    ],
+    "lease": "UNOBSERVED_GAP",
+    "need": "해당 감시기 observer-output/lease.jsonl 의 at·ok·first_grant·code(구간 범위만), 또는 같은 구간 임대 GET 관측"
+   },
+   {
+    "range_kst": [
+     "12-03 13:22:48",
+     "12-04 00:00:00"
+    ],
+    "lease": "UNOBSERVED_AFTER_LAST_POINT",
+    "need": "해당 감시기 observer-output/lease.jsonl 의 at·ok·first_grant·code(구간 범위만), 또는 같은 구간 임대 GET 관측"
+   }
+  ]
+ }
+}
