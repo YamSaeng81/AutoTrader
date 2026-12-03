@@ -1,0 +1,171 @@
+{
+ "day": "20261203",
+ "base": "../..",
+ "inputs": [
+  {
+   "label": "DYNAMIC94 12-02 실행 승계(12-03 13:20 새 감시)",
+   "adapter": "dynamic_points",
+   "target": "DYNAMIC:94",
+   "picks": [
+    "current_status"
+   ],
+   "paths": [
+    "handover-user-execution-20261203/user-handover-read-042125705008Z.json"
+   ],
+   "sha256": [
+    "4ac6e72a352e801b4c1a45d60a211cfef83cd7d2a9040ca0d0018c912bd70e76"
+   ]
+  },
+  {
+   "label": "LIVE203 12-03",
+   "adapter": "live_points",
+   "target": "LIVE:203",
+   "picks": [
+    "current_status"
+   ],
+   "paths": [
+    "handover-user-execution-20261203/user-handover-read-042125705008Z.json"
+   ],
+   "sha256": [
+    "4ac6e72a352e801b4c1a45d60a211cfef83cd7d2a9040ca0d0018c912bd70e76"
+   ]
+  }
+ ],
+ "timeline": {
+  "target": "DYNAMIC:94",
+  "window": [
+   "2026-12-03T00:00:00+09:00",
+   "2026-12-04T00:00:00+09:00"
+  ],
+  "renew_rule": {
+   "ttl_seconds": 90,
+   "renew_min_spacing_seconds": 30,
+   "basis": "b2da889c SupervisionLease.renew(만료 뒤 재부여는 renewCount 0, 기동마다 새 boot·임대 없음) + monitor-r8a/lease_keeper.py RENEW_SECONDS=30·TTL_SECONDS=90(같은 감시기 PID 일 때만); r5 행 규칙: monitor-r8a cont_monitor(순차 루프, at=반복 시작 벽시계)·lease_keeper(POST 응답 remainingMillis=TTL·boot 검증 뒤 ok 기록) + b2da889c SupervisionLease(운영 코드에 임대 비우기 없음)"
+  },
+  "intent_max_lead_seconds": 120,
+  "order_rows_retained_basis": "b2da889c web-api main 에서 실자금 \"order\" 테이블 저장소 delete 호출 0건(git grep), 삭제 SQL 은 paper_trading 스키마만. DB 직접 수정은 이 근거 밖이다",
+  "lease_log_hint": "그 시각에 돌던 감시기 observer-output/lease.jsonl 의 at·ok·first_grant·code·remaining_seconds(감시기가 없던 시각이면 임대 GET 관측)",
+  "sources": [
+   {
+    "dir": "review-claude-night-20261203/capture-230014992973Z",
+    "glob": "sample-*.json",
+    "count": 184,
+    "listing_sha256": "e86f0a4178df105b8fdbbf53fd86029f075c8be65466081dc6b7d52389003c81",
+    "shape": "night_sample",
+    "clock": "server"
+   },
+   {
+    "path": "adopt-user-execution-20261203/read-232417411402Z.json",
+    "sha256": "0e3b8098b432c6c5b546b7bc87f7914056ea31ef0487ff11599715baff470aab",
+    "shape": "read",
+    "clock": "server"
+   },
+   {
+    "path": "adopt-user-execution-20261203/read-233913785198Z.json",
+    "sha256": "3c6dab47b363084f998b8edab93355c8c5a7c18a788492457e986953fa5ee6f9",
+    "shape": "read",
+    "clock": "server"
+   },
+   {
+    "path": "execguard-final-20261203/runtime-final-005051159166Z.json",
+    "sha256": "a724857f9432f752332dd45236e4124536cc33dda7c8700b2c080d1b55ad695c",
+    "shape": "read",
+    "clock": "server"
+   },
+   {
+    "path": "execguard-final-20261203/runtime-final-014802844596Z.json",
+    "sha256": "e753f7b4d4677c0000a0fb7e75c1fef4da6c499cca3b76933b4c7a39a3d0e52f",
+    "shape": "read",
+    "clock": "server"
+   },
+   {
+    "path": "execguard-resume-20261203/read-040259618107Z.json",
+    "sha256": "eb34ba5f90123cfad968a206a4f14931b6b9557ae9dd1709c42383d6ba5a31ec",
+    "shape": "read",
+    "clock": "server"
+   },
+   {
+    "path": "execguard-resume-20261203/read-040409052024Z.json",
+    "sha256": "057e458bd1493d5e008df67c8ce201e08521909ddce6afb9959d03720cb0e1c0",
+    "shape": "read",
+    "clock": "server"
+   },
+   {
+    "path": "handover-user-execution-20261203/user-handover-read-042125705008Z.json",
+    "sha256": "4ac6e72a352e801b4c1a45d60a211cfef83cd7d2a9040ca0d0018c912bd70e76",
+    "shape": "read",
+    "clock": "server"
+   },
+   {
+    "path": "execguard-activate-20261203/status.json",
+    "sha256": "567900318af8ff1127f1e4adf26dd7cf4bb794772aeb93f0093bbd9e41dea5e3",
+    "shape": "deploy_status",
+    "clock": "server"
+   },
+   {
+    "path": "execguard-resume-20261203/status.json",
+    "sha256": "61cde09b2dc5afbc0dd1c658b0b45fea975fdfd1650fa00f76880ec9e969345c",
+    "shape": "deploy_status",
+    "clock": "server"
+   },
+   {
+    "path": "handover-legacy-r3-20261203/status.json",
+    "sha256": "b7d4fcfde15ebf0b3a9abf8608a18af8ab5563dafe0dc6afb0758f24189163be",
+    "shape": "deploy_status",
+    "clock": "server"
+   },
+   {
+    "path": "postlaunch-diagnosis-20261203/counts-and-lease.json",
+    "sha256": "4877234036648d7ba0958ef6480e9d8abc2efabff3c0dfcda06dcb9698454bd9",
+    "shape": "lease_rows",
+    "job": "pair94-cont-20261202-r2",
+    "clock": "server",
+    "note": "Codex 회수 선택 필드. 행 선택 조건 at >= 1796269680(12-03 12:48:00 KST) — read.py"
+   },
+   {
+    "path": "postlaunch-diagnosis-20261203/counts-and-lease.json",
+    "sha256": "4877234036648d7ba0958ef6480e9d8abc2efabff3c0dfcda06dcb9698454bd9",
+    "shape": "lease_rows",
+    "job": "pair94-cont-20261203-r1",
+    "clock": "server",
+    "note": "Codex 회수 선택 필드. 행 선택 조건 at >= 1796269680(12-03 12:48:00 KST) — read.py"
+   },
+   {
+    "path": "input-sl-review-20261203/input-sl-read-052204576113Z.json",
+    "sha256": "98fdef8cd60eaaeb85982072ac4166b2d6cbbffda5846697bc6f67d78ef4e71e",
+    "shape": "scan_read",
+    "clock": "server",
+    "note": "13:10:17 기동 이후 로그(13:10:18~14:21:34)의 #94 스캔 회차·입력 경보 마지막 기록, 14:22:05 DB 세션 상태"
+   }
+  ],
+  "alive_cut": true,
+  "needed_per_range": true,
+  "decisions": {
+   "counts": {
+    "path": "postlaunch-diagnosis-20261203/counts-and-lease.json",
+    "sha256": "4877234036648d7ba0958ef6480e9d8abc2efabff3c0dfcda06dcb9698454bd9"
+   },
+   "details": {
+    "path": "postlaunch-diagnosis-20261203/details-read-051653413558Z.json",
+    "sha256": "8a50a313d5f3b7beb312da554ad8b94a0a20ed9f4606a33147f91a5a0f5b65d4"
+   },
+   "sessions": [
+    "DYNAMIC:94",
+    "LIVE:203"
+   ],
+   "day_start": "2026-12-03T00:00:00+09:00",
+   "split": {
+    "at": "2026-12-03T13:20:14.359592+09:00",
+    "label": "사용자 최초 임대 뒤",
+    "session": "DYNAMIC:94"
+   },
+   "signals": [
+    "BUY",
+    "SELL",
+    "HOLD"
+   ],
+   "retention_basis": "b2da889c web-api main 에 public strategy_log DELETE 문 0(DbResetService 실거래 초기화 비활성, 종전 SQL 은 44ab73de 이력). DB 직접 수정은 이 근거 밖"
+  }
+ },
+ "label": "r5 — r4 원천 + Codex 회수 임대 행·스캔 로그·strategy_log/order 집계"
+}

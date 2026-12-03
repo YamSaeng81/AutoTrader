@@ -1,0 +1,351 @@
+[
+ {
+  "case": "r8a 기본: handover 출신 이전 배치",
+  "expected": "REFUSE",
+  "actual": "REFUSE",
+  "reasons": [
+   "predecessor_adopt_origin=False",
+   "run_lock_is_predecessor_adopt=False",
+   "not_handed_over_before=False"
+  ]
+ },
+ {
+  "case": "r8a 기본: HANDOVER 표지가 있는 폴더의 handover 기록",
+  "expected": "REFUSE",
+  "actual": "REFUSE",
+  "reasons": [
+   "RECORD_BLOCK_NAME_REJECTED (r8a validate_record)"
+  ]
+ },
+ {
+  "case": "01 현재 P0(adopt)→P1(handover) 뒤 계획 전환 P1→S2 1회",
+  "expected": "ACCEPT",
+  "actual": "ACCEPT",
+  "reasons": []
+ },
+ {
+  "case": "02a 같은 승인 재사용(소비 뒤)",
+  "expected": "REFUSE",
+  "actual": "REFUSE",
+  "reasons": [
+   "approval_not_consumed",
+   "block_dir_exact_and_planned",
+   "predecessor_not_transitioned_before"
+  ]
+ },
+ {
+  "case": "02b 같은 이전 배치에 새 승인",
+  "expected": "REFUSE",
+  "actual": "REFUSE",
+  "reasons": [
+   "block_dir_exact_and_planned",
+   "predecessor_not_transitioned_before"
+  ]
+ },
+ {
+  "case": "02c 승인을 다른 다음 배치에서 사용",
+  "expected": "REFUSE",
+  "actual": "REFUSE",
+  "reasons": [
+   "successor_is_runner_config"
+  ]
+ },
+ {
+  "case": "02d 동시 시도 1번째",
+  "expected": "ACCEPT",
+  "actual": "ACCEPT",
+  "reasons": []
+ },
+ {
+  "case": "02d 동시 시도 2번째(소비 경합)",
+  "expected": "REFUSE",
+  "actual": "REFUSE",
+  "reasons": [
+   "TRANSITION_ALREADY_CONSUMED"
+  ]
+ },
+ {
+  "case": "03a RUN-LOCK 바이트 변경",
+  "expected": "REFUSE",
+  "actual": "REFUSE",
+  "reasons": [
+   "block_dir_exact_and_planned",
+   "origin_bytes_match"
+  ]
+ },
+ {
+  "case": "03b ADOPT 표지 변경",
+  "expected": "REFUSE",
+  "actual": "REFUSE",
+  "reasons": [
+   "block_dir_exact_and_planned",
+   "origin_bytes_match"
+  ]
+ },
+ {
+  "case": "03c 이전 handover-record 변경",
+  "expected": "REFUSE",
+  "actual": "REFUSE",
+  "reasons": [
+   "links_bytes_match"
+  ]
+ },
+ {
+  "case": "03d 이전 승인 사본 변경",
+  "expected": "REFUSE",
+  "actual": "REFUSE",
+  "reasons": [
+   "links_bytes_match"
+  ]
+ },
+ {
+  "case": "03e 원점 run-config 변경",
+  "expected": "REFUSE",
+  "actual": "REFUSE",
+  "reasons": [
+   "origin_bytes_match"
+  ]
+ },
+ {
+  "case": "03f 이전 handover 소비 기록 변경",
+  "expected": "REFUSE",
+  "actual": "REFUSE",
+  "reasons": [
+   "links_bytes_match"
+  ]
+ },
+ {
+  "case": "03g 체인 고리 누락 기록",
+  "expected": "REFUSE",
+  "actual": "REFUSE",
+  "reasons": [
+   "block_dir_exact_and_planned",
+   "chain_len_within_cap",
+   "predecessor_is_chain_tail"
+  ]
+ },
+ {
+  "case": "04a 계획 밖 HOLD 사유(이전 배치)",
+  "expected": "REFUSE",
+  "actual": "REFUSE",
+  "reasons": [
+   "predecessor_hold_planned"
+  ]
+ },
+ {
+  "case": "04b 기록 뒤 새 BLOCKED 생김",
+  "expected": "REFUSE",
+  "actual": "REFUSE",
+  "reasons": [
+   "block_dir_exact_and_planned"
+  ]
+ },
+ {
+  "case": "04c 보유 1",
+  "expected": "REFUSE",
+  "actual": "REFUSE",
+  "reasons": [
+   "flat_settled"
+  ]
+ },
+ {
+  "case": "04d 미결 주문 1",
+  "expected": "REFUSE",
+  "actual": "REFUSE",
+  "reasons": [
+   "flat_settled"
+  ]
+ },
+ {
+  "case": "04e 정산 대기 1",
+  "expected": "REFUSE",
+  "actual": "REFUSE",
+  "reasons": [
+   "flat_settled"
+  ]
+ },
+ {
+  "case": "04f 새 주문 행",
+  "expected": "REFUSE",
+  "actual": "REFUSE",
+  "reasons": [
+   "no_new_order"
+  ]
+ },
+ {
+  "case": "04g started_epoch 다름(재시작된 실행)",
+  "expected": "REFUSE",
+  "actual": "REFUSE",
+  "reasons": [
+   "same_execution_running"
+  ]
+ },
+ {
+  "case": "04h 유효 임대 있음",
+  "expected": "REFUSE",
+  "actual": "REFUSE",
+  "reasons": [
+   "no_valid_lease"
+  ]
+ },
+ {
+  "case": "04i 다른 제어 프로세스",
+  "expected": "REFUSE",
+  "actual": "REFUSE",
+  "reasons": [
+   "no_other_control_process"
+  ]
+ },
+ {
+  "case": "04j 이전 감시 생존",
+  "expected": "REFUSE",
+  "actual": "REFUSE",
+  "reasons": [
+   "predecessor_processes_dead"
+  ]
+ },
+ {
+  "case": "04k 서버/로컬 시계 6초 차이",
+  "expected": "REFUSE",
+  "actual": "REFUSE",
+  "reasons": [
+   "clock_confirmed"
+  ]
+ },
+ {
+  "case": "04l 승인 만료 뒤",
+  "expected": "REFUSE",
+  "actual": "REFUSE",
+  "reasons": [
+   "approval_unexpired"
+  ]
+ },
+ {
+  "case": "04m 새 boot 가 기록과 다름",
+  "expected": "REFUSE",
+  "actual": "REFUSE",
+  "reasons": [
+   "deploy_product_boot_changed"
+  ]
+ },
+ {
+  "case": "04n manifest 가 기록과 다름",
+  "expected": "REFUSE",
+  "actual": "REFUSE",
+  "reasons": [
+   "deploy_manifest_current"
+  ]
+ },
+ {
+  "case": "04o 세션 STOPPED",
+  "expected": "REFUSE",
+  "actual": "REFUSE",
+  "reasons": [
+   "same_execution_running"
+  ]
+ },
+ {
+  "case": "04p 이전 배치 final.json",
+  "expected": "REFUSE",
+  "actual": "REFUSE",
+  "reasons": [
+   "predecessor_no_final_stop_cancel"
+  ]
+ },
+ {
+  "case": "04q 승인 시각이 HOLD 이전",
+  "expected": "REFUSE",
+  "actual": "REFUSE",
+  "reasons": [
+   "approval_after_hold"
+  ]
+ },
+ {
+  "case": "04r 승인 유효 60분 초과",
+  "expected": "REFUSE",
+  "actual": "REFUSE",
+  "reasons": [
+   "approval_lifetime"
+  ]
+ },
+ {
+  "case": "05a S2 가 실제 임대 뒤 다음 계획 배포 → 새 승인으로 S2→S3",
+  "expected": "ACCEPT",
+  "actual": "ACCEPT",
+  "reasons": []
+ },
+ {
+  "case": "05b 첫 승인으로 두 번째 전환",
+  "expected": "REFUSE",
+  "actual": "REFUSE",
+  "reasons": [
+   "approval_bound",
+   "approval_not_consumed"
+  ]
+ },
+ {
+  "case": "05c 임대를 받은 적 없는 S2 에서 재전환",
+  "expected": "REFUSE",
+  "actual": "REFUSE",
+  "reasons": [
+   "links_bytes_match",
+   "predecessor_was_armed"
+  ]
+ },
+ {
+  "case": "05d 고리 상한(3) 초과 S3→S4",
+  "expected": "REFUSE",
+  "actual": "REFUSE",
+  "reasons": [
+   "chain_len_within_cap"
+  ]
+ },
+ {
+  "case": "05e 승인 고리 번호 불일치(자동 연쇄)",
+  "expected": "REFUSE",
+  "actual": "REFUSE",
+  "reasons": [
+   "approval_bound"
+  ]
+ },
+ {
+  "case": "05f 소비 중 실패(첫 표지 뒤)",
+  "expected": "REFUSE",
+  "actual": "REFUSE",
+  "reasons": [
+   "INJECTED_FAILURE_AFTER_TRANSITION_MARKER"
+  ]
+ },
+ {
+  "case": "05f 같은 승인 재시도",
+  "expected": "REFUSE",
+  "actual": "REFUSE",
+  "reasons": [
+   "block_dir_exact_and_planned",
+   "predecessor_not_transitioned_before"
+  ]
+ },
+ {
+  "case": "05f 새 승인 재시도(이전 배치 영구 소비)",
+  "expected": "REFUSE",
+  "actual": "REFUSE",
+  "reasons": [
+   "block_dir_exact_and_planned",
+   "predecessor_not_transitioned_before"
+  ]
+ },
+ {
+  "case": "05g 사전 판정 실패(유효 임대)",
+  "expected": "REFUSE",
+  "actual": "REFUSE",
+  "reasons": [
+   "no_valid_lease"
+  ]
+ },
+ {
+  "case": "05g 조건 해소 뒤 같은 승인(유효기간 안)",
+  "expected": "ACCEPT",
+  "actual": "ACCEPT",
+  "reasons": []
+ }
+]

@@ -1,0 +1,268 @@
+diff --git a/../claude-cause-r5-20261203/cause-r5/segments.py b/cause-r6/segments.py
+index 43640c7..9dee3f2 100644
+--- a/../claude-cause-r5-20261203/cause-r5/segments.py
++++ b/cause-r6/segments.py
+@@ -31,6 +31,13 @@ r5(12-03, claude-cause-r5-20261203) — Codex 회수 원천 연결. r4 의 규
+ - scan_read: 현 기동 로그에서 회수한 #94 스캔 회차(지표 합)와 입력 경보 마지막 기록. 로그 창 밖 구간은 '미수집'이다.
+   '캔들부족'은 이력 부족과 최신성·결측 차단이 섞인 기존 지표 그대로 둔다(원인 미분리). '캔들미갱신'은 같은 H1 봉 중복 평가 건너뜀이다.
+ - decisions: strategy_log·order 집계(서버 읽기 결과). 당일 범위와 사용자 최초 임대 뒤 범위를 분리하고, 차감 값은 조건이 맞을 때만 낸다.
++
++r6(12-03, claude-cause-r6-20261203) — 필수 구역 결측 처리(review-cause-r5 반례3). r5 의 다른 규칙·칸은 그대로.
++- counts.decisions/new_orders, details.blocks/after_user_grant: 정상 빈 배열만 0. 누락·null·배열 아님·행 필드 누락/형식 오류
++  (종류·ID·건수·시각)·first_at>last_at·중복 집계키는 그 구역을 '미수집(사유)'로 둔다.
++- 미수집 구역이 들어가는 차감(인수 전)·행 수 대조·로그 대 DB·단계 판정은 미확정/미수집. 다른 정상 구역은 부분 결과로 낸다.
++- counts.snapshot_at·details.at(범위 끝 시각)이 없거나 해석 불가면 RuntimeError(REQUIRED_TIME_INVALID).
++- 정상 원천에서는 출력 칸을 더하지 않는다(r5 출력과 바이트 동일). 결측이 있을 때만 required_sections_uncollected 를 더한다.
+ """
+ import hashlib
+ import json
+@@ -513,51 +520,140 @@ def decisions(spec, base_dir, scans):
+     return decide(counts, details, spec, scans)
+ 
+ 
++# ── r6: 필수 구역 검증 ────────────────────────────────────────────────
++# 정상 빈 배열만 0 이다. 누락·null·배열 아님·행 형식 오류·중복 집계키는 그 구역을 '미수집(사유)'로 둔다.
++# 미수집 구역은 차감·정상 대조·단계 판정에 쓰지 않는다(그 칸은 미확정). 다른 정상 구역은 그대로 낸다.
++_STR, _INT, _TIME = 'str', 'int', 'time'
++REQUIRED_SECTIONS = {
++    # (원천, 키): (필드 → 형식, 중복 집계키)
++    ('counts', 'decisions'): ({'session_type': _STR, 'session_id': _INT, 'signal': _STR, 'rows': _INT, 'first_at': _TIME,
++                               'last_at': _TIME, 'marked_executed': _INT, 'has_block_reason': _INT},
++                              ('session_type', 'session_id', 'signal')),
++    ('counts', 'new_orders'): ({'session_kind': _STR, 'session_id': _INT, 'side': _STR, 'state': _STR, 'rows': _INT},
++                               ('session_kind', 'session_id', 'side', 'state')),
++    ('details', 'blocks'): ({'session_type': _STR, 'session_id': _INT, 'reason_code': _STR, 'rows': _INT},
++                            ('session_type', 'session_id', 'reason_code')),
++    ('details', 'after_user_grant'): ({'signal': _STR, 'rows': _INT, 'first_at': _TIME, 'last_at': _TIME}, ('signal',)),
++}
++
++
++def _field_ok(v, kind):
++    if kind == _STR:
++        return isinstance(v, str) and v.strip() != ''
++    if kind == _INT:
++        return isinstance(v, int) and not isinstance(v, bool) and v >= 0
++    return isinstance(v, str) and ts(v) is not None   # 시각: 시간대 있는 ISO 문자열만
++
++
++def check_section(doc, key, fields, dup_key):
++    """→ (행 목록, None) 또는 (None, 사유). 사유는 첫 결함 하나만 적는다(행 번호 포함)."""
++    if not isinstance(doc, dict) or key not in doc:
++        return None, 'MISSING'
++    rows = doc[key]
++    if rows is None:
++        return None, 'NULL'
++    if not isinstance(rows, list):
++        return None, 'NOT_LIST:' + type(rows).__name__
++    seen = set()
++    for i, r in enumerate(rows):
++        if not isinstance(r, dict):
++            return None, 'ROW_NOT_OBJECT:%d' % i
++        for f, kind in fields.items():
++            if f not in r:
++                return None, 'ROW_FIELD_MISSING:%d:%s' % (i, f)
++            if not _field_ok(r[f], kind):
++                return None, 'ROW_FIELD_INVALID:%d:%s' % (i, f)
++        if 'first_at' in fields and 'last_at' in fields and ts(r['first_at']) > ts(r['last_at']):
++            return None, 'ROW_TIME_ORDER:%d' % i
++        k = tuple(r[f] for f in dup_key)
++        if k in seen:
++            return None, 'DUPLICATE_KEY:%d:%s' % (i, '/'.join(map(str, k)))
++        seen.add(k)
++    return rows, None
++
++
++def required_time(doc, key, label):
++    """범위 끝 시각은 모든 분모의 축이다 — 없거나 해석 불가면 출력하지 않고 명시 실패."""
++    t = ts(doc.get(key)) if isinstance(doc, dict) else None
++    if t is None or not isinstance(doc.get(key), str):
++        raise RuntimeError('REQUIRED_TIME_INVALID:' + label)
++    return t
++
++
+ def decide(counts, details, spec, scans=()):
+     sigs = spec.get('signals', ['BUY', 'SELL', 'HOLD'])
+-    d0, snap = ts(spec['day_start']), ts(counts.get('snapshot_at'))
+-    det_at, split = ts(details.get('at')), ts(spec['split']['at'])
++    if not isinstance(counts, dict) or not isinstance(details, dict):
++        raise RuntimeError('REQUIRED_DOC_NOT_OBJECT')
++    d0 = ts(spec['day_start'])
++    snap = required_time(counts, 'snapshot_at', 'counts.snapshot_at')
++    det_at, split = required_time(details, 'at', 'details.at'), ts(spec['split']['at'])
+     keys = spec['sessions']
++    src = {'counts': counts, 'details': details}
++    sec, why = {}, {}
++    for (doc, key), (fields, dup) in REQUIRED_SECTIONS.items():
++        sec[key], reason = check_section(src[doc], key, fields, dup)
++        if reason:
++            why['%s.%s' % (doc, key)] = reason
++    bad = lambda key: sec[key] is None   # noqa: E731
++    miss = lambda name: UNCOLLECTED + '(%s %s)' % (name, why[name])   # noqa: E731
+     day = {}
+     for k in keys:
+         st, sid = k.split(':')
+-        rows = [r for r in counts.get('decisions') or [] if r.get('session_type') == st and r.get('session_id') == int(sid)]
++        if bad('decisions'):
++            day[k] = {'signals': miss('counts.decisions'), 'other_signals': UNCOLLECTED, 'marked_executed': UNCOLLECTED,
++                      'has_block_reason': UNCOLLECTED, 'spans': UNCOLLECTED}
++            continue
++        rows = [r for r in sec['decisions'] if r['session_type'] == st and r['session_id'] == int(sid)]
+         day[k] = {'signals': {s: 0 for s in sigs}, 'other_signals': {}, 'marked_executed': 0, 'has_block_reason': 0, 'spans': {}}
+         for r in rows:
+             tgt = day[k]['signals'] if r['signal'] in sigs else day[k]['other_signals']
+             tgt[r['signal']] = r['rows']
+-            day[k]['marked_executed'] += r.get('marked_executed') or 0
+-            day[k]['has_block_reason'] += r.get('has_block_reason') or 0
++            day[k]['marked_executed'] += r['marked_executed']
++            day[k]['has_block_reason'] += r['has_block_reason']
+             day[k]['spans'][r['signal']] = [kst(ts(r['first_at'])), kst(ts(r['last_at']))]
+     blocks = {}
+     for k in keys:
+         st, sid = k.split(':')
+-        rs = [r for r in details.get('blocks') or [] if r.get('session_type') == st and r.get('session_id') == int(sid)]
++        if bad('blocks'):
++            blocks[k] = miss('details.blocks')
++            continue
++        rs = [r for r in sec['blocks'] if r['session_type'] == st and r['session_id'] == int(sid)]
+         blocks[k] = {r['reason_code']: r['rows'] for r in rs}
+     sk = spec['split']['session']
+-    after_rows = details.get('after_user_grant') or []
+-    after = {'signals': {s: 0 for s in sigs}, 'other_signals': {}, 'spans': {}}
+-    for r in after_rows:
+-        (after['signals'] if r['signal'] in sigs else after['other_signals'])[r['signal']] = r['rows']
+-        after['spans'][r['signal']] = [kst(ts(r['first_at'])), kst(ts(r['last_at']))]
+-    a_first = min((ts(r['first_at']) for r in after_rows), default=None)
+-    a_last = max((ts(r['last_at']) for r in after_rows), default=None)
+-    # 인수 전(차감): 두 읽기 사이 같은 범위의 행이 바뀌지 않았다고 볼 수 있을 때만
+-    conds = {'after_rows_within_first_snapshot': a_last is None or a_last <= snap,
+-             'after_rows_not_before_split': a_first is None or a_first >= split,
+-             'row_retention_basis': bool(spec.get('retention_basis'))}
++    if bad('after_user_grant'):
++        after = {'signals': miss('details.after_user_grant'), 'other_signals': UNCOLLECTED, 'spans': UNCOLLECTED}
++        conds = {'after_user_grant_collected': False}
++    else:
++        after_rows = sec['after_user_grant']
++        after = {'signals': {s: 0 for s in sigs}, 'other_signals': {}, 'spans': {}}
++        for r in after_rows:
++            (after['signals'] if r['signal'] in sigs else after['other_signals'])[r['signal']] = r['rows']
++            after['spans'][r['signal']] = [kst(ts(r['first_at'])), kst(ts(r['last_at']))]
++        a_first = min((ts(r['first_at']) for r in after_rows), default=None)
++        a_last = max((ts(r['last_at']) for r in after_rows), default=None)
++        # 인수 전(차감): 두 읽기 사이 같은 범위의 행이 바뀌지 않았다고 볼 수 있을 때만
++        conds = {'after_rows_within_first_snapshot': a_last is None or a_last <= snap,
++                 'after_rows_not_before_split': a_first is None or a_first >= split,
++                 'row_retention_basis': bool(spec.get('retention_basis'))}
++    if bad('decisions'):
++        conds = dict(conds, decisions_collected=False)
+     if all(conds.values()):
+         pre = {'signals': {s: day[sk]['signals'][s] - after['signals'][s] for s in sigs}, 'conditions': conds,
+                'remaining_assumption': '첫 읽기 뒤 늦게 커밋된 행(created_at 이 첫 읽기 이전)이 없다는 전제. 근거 없음 — 범위 끝 차이로만 생기는 오차',
+                'range_kst': [kst(d0), kst(split)]}
+     else:
+         pre = {'signals': UNCONFIRMED, 'conditions': conds}
+-    blk_total = {k: sum(v.values()) for k, v in blocks.items()}
+-    check_blocks = {k: ('일치' if blk_total[k] == day[k]['has_block_reason'] else
+-                        '차이 %d — 두 읽기 끝 시각이 다르다(%s / %s)' % (blk_total[k] - day[k]['has_block_reason'], kst(snap), kst(det_at)))
+-                    for k in keys}
++    if bad('blocks') or bad('decisions'):
++        check_blocks = {k: UNCONFIRMED + '(필수 구역 미수집)' for k in keys}
++    else:
++        blk_total = {k: sum(v.values()) for k, v in blocks.items()}
++        check_blocks = {k: ('일치' if blk_total[k] == day[k]['has_block_reason'] else
++                            '차이 %d — 두 읽기 끝 시각이 다르다(%s / %s)' % (blk_total[k] - day[k]['has_block_reason'], kst(snap), kst(det_at)))
++                        for k in keys}
+     sc = [e for e in scans if split <= e['at'] <= det_at]
+-    if sc:
++    if sc and bad('after_user_grant'):
++        xc = UNCONFIRMED + '(DB 쪽 details.after_user_grant 미수집 — 로그 %d회차만 있음)' % len(sc)
++    elif sc:
+         log_hold = sum(e['metrics'].get('HOLD') or 0 for e in sc)
+         log_sell = sum(e['metrics'].get('SELL') or 0 for e in sc)
+         xc = {'range_kst': [kst(split), kst(det_at)], 'log_scans': len(sc), 'log_HOLD': log_hold, 'db_HOLD': after['signals'].get('HOLD'),
+@@ -568,17 +664,23 @@ def decide(counts, details, spec, scans=()):
+     orders = {}
+     for k in keys:
+         st, sid = k.split(':')
+-        rs = [r for r in counts.get('new_orders') or [] if r.get('session_kind') == st and r.get('session_id') == int(sid)]
++        if bad('new_orders'):
++            orders[k] = miss('counts.new_orders')
++            continue
++        rs = [r for r in sec['new_orders'] if r['session_kind'] == st and r['session_id'] == int(sid)]
+         orders[k] = {'rows': sum(r['rows'] for r in rs), 'by_side_state': {'%s/%s' % (r['side'], r['state']): r['rows'] for r in rs}}
+     stages = {}
+     for k in keys:
+-        n = orders[k]['rows']
+-        stages[k] = {'평가': day[k]['signals'], '보호·실행 차단(사유)': blocks[k] or 0,
+-                     '주문 의도(order 행)': n, '외부 제출·체결·청산': 0 if n == 0 else UNCOLLECTED + '(행별 상태 원천 필요)',
+-                     '정산': NOT_APPLICABLE + '(주문 0)' if n == 0 else UNCOLLECTED,
+-                     '임대·한도 차단': ('0 — 차단 사유는 무보유 매도뿐, BUY 행 %d' % day[k]['signals'].get('BUY', 0)
++        n = orders[k]['rows'] if isinstance(orders[k], dict) else None
++        blk_ok, dec_ok = isinstance(blocks[k], dict), isinstance(day[k]['signals'], dict)
++        stages[k] = {'평가': day[k]['signals'], '보호·실행 차단(사유)': (blocks[k] or 0) if blk_ok else blocks[k],
++                     '주문 의도(order 행)': n if n is not None else orders[k],
++                     '외부 제출·체결·청산': UNCOLLECTED if n is None else 0 if n == 0 else UNCOLLECTED + '(행별 상태 원천 필요)',
++                     '정산': UNCOLLECTED if n is None else NOT_APPLICABLE + '(주문 0)' if n == 0 else UNCOLLECTED,
++                     '임대·한도 차단': (UNCONFIRMED + '(필수 구역 미수집)' if not (blk_ok and dec_ok) else
++                                   '0 — 차단 사유는 무보유 매도뿐, BUY 행 %d' % day[k]['signals'].get('BUY', 0)
+                                    if not (set(blocks[k]) - {'NO_POSITION_TO_SELL', 'SCANNING_NO_POSITION_TO_SELL'}) else UNCONFIRMED)}
+-    return {'day_range_kst': [kst(d0), kst(snap)], 'blocks_range_kst': [kst(d0), kst(det_at)], 'day': day, 'blocks': blocks,
++    out = {'day_range_kst': [kst(d0), kst(snap)], 'blocks_range_kst': [kst(d0), kst(det_at)], 'day': day, 'blocks': blocks,
+             'blocks_check': check_blocks,
+             'after_split': dict(after, session=sk, label=spec['split']['label'], range_kst=[kst(split), kst(det_at)]),
+             'before_split_derived': dict(pre, session=sk), 'log_vs_db_after_split': xc,
+@@ -588,6 +690,9 @@ def decide(counts, details, spec, scans=()):
+                       'LIVE:203 DAILY_SMA20 은 H1 입력·일봉 마감 판단이라 DYNAMIC:94 의 코인별 H1 평가와 같은 분모로 합치지 않는다.',
+                       '과거 #94 수명 주문 2건과 12-01 강제청산은 이 범위의 새 주문·성적에 넣지 않는다.',
+                       '실거래 표본 0건 — 수익성 순위는 내지 않는다.']}
++    if why:   # r6: 정상 원천에서는 칸을 더하지 않는다(r5 출력과 바이트 동일)
++        out['required_sections_uncollected'] = why
++    return out
+ 
+ 
+ def compute(points, events, tl, inputs=()):
+@@ -916,12 +1021,13 @@ def _md_r5(t):
+         out += ['', '### 평가·차단·주문 분모(strategy_log·order 서버 집계)', '',
+                 '| 범위(KST) | 세션 | BUY | SELL | HOLD | 기타 | 실행표시 | 차단사유 행 |', '|---|---|---|---|---|---|---|---|']
+         for k, v in d['day'].items():
+-            sg_ = v['signals']
+-            out.append('| %s ~ %s | %s | %d | %d | %d | %s | %d | %d |' % (d['day_range_kst'][0], d['day_range_kst'][1], k, sg_['BUY'], sg_['SELL'],
++            sg_ = _sig3(v['signals'])
++            out.append('| %s ~ %s | %s | %s | %s | %s | %s | %s | %s |' % (d['day_range_kst'][0], d['day_range_kst'][1], k, sg_['BUY'], sg_['SELL'],
+                                                                      sg_['HOLD'], v['other_signals'] or '-', v['marked_executed'], v['has_block_reason']))
+         a = d['after_split']
+-        out.append('| %s ~ %s (%s) | %s | %d | %d | %d | %s | - | - |' % (a['range_kst'][0], a['range_kst'][1], a['label'], a['session'],
+-                                                                     a['signals']['BUY'], a['signals']['SELL'], a['signals']['HOLD'], a['other_signals'] or '-'))
++        as_ = _sig3(a['signals'])
++        out.append('| %s ~ %s (%s) | %s | %s | %s | %s | %s | - | - |' % (a['range_kst'][0], a['range_kst'][1], a['label'], a['session'],
++                                                                     as_['BUY'], as_['SELL'], as_['HOLD'], a['other_signals'] or '-'))
+         b = d['before_split_derived']
+         if isinstance(b['signals'], dict):
+             out.append('| %s ~ %s (차감) | %s | %d | %d | %d | - | - | - |' % (b['range_kst'][0], b['range_kst'][1], b['session'],
+@@ -930,7 +1036,7 @@ def _md_r5(t):
+             out.append('| 인수 전(차감) | %s | %s | | | | | |' % (b['session'], b['signals']))
+         out += ['', '| 세션 | 평가 | 보호·실행 차단(사유) | 임대·한도 차단 | 주문 의도(order 행) | 외부 제출·체결·청산 | 정산 |', '|---|---|---|---|---|---|---|']
+         for k, s in d['stages'].items():
+-            out.append('| %s | %s | %s | %s | %s | %s | %s |' % (k, ' '.join('%s%d' % kv for kv in s['평가'].items()),
++            out.append('| %s | %s | %s | %s | %s | %s | %s |' % (k, (' '.join('%s%d' % kv for kv in s['평가'].items()) if isinstance(s['평가'], dict) else s['평가']),
+                                                          s['보호·실행 차단(사유)'], s['임대·한도 차단'], s['주문 의도(order 행)'],
+                                                          s['외부 제출·체결·청산'], s['정산']))
+         x = d['log_vs_db_after_split']
+@@ -938,9 +1044,17 @@ def _md_r5(t):
+                                                          ', '.join('%s %s' % kv for kv in d['blocks_check'].items())),
+                 '- 인수 뒤 로그 대 DB: ' + (x if not isinstance(x, dict) else 'HOLD 로그%d/DB%d · SELL 로그%d/DB%d (%d회차) → %s' % (
+                     x['log_HOLD'], x['db_HOLD'], x['log_SELL'], x['db_SELL'], x['log_scans'], x['verdict'])),
+-                '- 새 주문 행: ' + ', '.join('%s %d' % (k, v['rows']) for k, v in d['new_order_rows'].items() if isinstance(v, dict))
++                '- 새 주문 행: ' + ', '.join('%s %s' % (k, v['rows'] if isinstance(v, dict) else v) for k, v in d['new_order_rows'].items() if k in d['day'])
+                 + ' (%s ~ %s, %s)' % (d['new_order_rows']['range_kst'][0], d['new_order_rows']['range_kst'][1], d['new_order_rows']['basis'])]
+         if isinstance(b['signals'], dict):
+             out.append('- 차감 전제: ' + b['remaining_assumption'])
+         out += ['- 코인별: ' + d['per_coin']] + ['- ' + n for n in d['notes']]
++        if 'required_sections_uncollected' in d:   # r6
++            out.append('- **필수 구역 미수집(0 으로 바꾸지 않음, 차감·대조 제외)**: ' + ', '.join(
++                '%s %s' % kv for kv in d['required_sections_uncollected'].items()))
+     return out
++
++
++def _sig3(sig):
++    """r6: 신호 칸이 미수집 문자열이면 세 칸 모두 그 표시로."""
++    return sig if isinstance(sig, dict) else {'BUY': sig, 'SELL': '', 'HOLD': ''}

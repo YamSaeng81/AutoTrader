@@ -1,0 +1,11 @@
+{
+  "r6_tests": 48,
+  "transition_model_tests": 18,
+  "passed": 66,
+  "new_model_counterexamples": 3,
+  "submitted_checksums": {
+    "r6": 14,
+    "design": 5
+  },
+  "production_calls": 0
+}

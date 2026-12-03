@@ -1,0 +1,22 @@
+test_extended_sources (__main__.CompleteSourceParity.test_extended_sources) ... ok
+test_r5_sources (__main__.CompleteSourceParity.test_r5_sources) ... ok
+test_empty_decisions_is_zero (__main__.NormalEmptyIsZero.test_empty_decisions_is_zero) ... ok
+test_empty_lists_are_confirmed_zero (__main__.NormalEmptyIsZero.test_empty_lists_are_confirmed_zero) ... ok
+test_after_missing_with_scans (__main__.PartialImpact.test_after_missing_with_scans) ... ok
+test_blocks_missing (__main__.PartialImpact.test_blocks_missing) ... ok
+test_decisions_missing (__main__.PartialImpact.test_decisions_missing) ... ok
+test_markdown_shows_uncollected_not_zero (__main__.PartialImpact.test_markdown_shows_uncollected_not_zero) ... ok
+test_required_times_fail_explicitly (__main__.PartialImpact.test_required_times_fail_explicitly) ... ok
+test_missing_decisions_not_zero (__main__.ProbeCounterexamples.test_missing_decisions_not_zero) ... ok
+test_missing_new_orders_not_zero (__main__.ProbeCounterexamples.test_missing_new_orders_not_zero) ... ok
+test_null_after_user_grant_not_zero (__main__.ProbeCounterexamples.test_null_after_user_grant_not_zero) ... ok
+test_container_level (__main__.SectionBoundary.test_container_level) ... ok
+test_new_orders_rows (__main__.SectionBoundary.test_new_orders_rows) ... ok
+test_row_fields (__main__.SectionBoundary.test_row_fields) ... ok
+test_time_order_and_duplicates (__main__.SectionBoundary.test_time_order_and_duplicates) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.075s
+
+OK
+exit=0

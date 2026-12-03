@@ -1,0 +1,24 @@
+test_predecessor_checks_reject_handover_origin (__main__.R8aDefaultsUnchanged.test_predecessor_checks_reject_handover_origin) ... ok
+test_record_with_handover_markers_rejected (__main__.R8aDefaultsUnchanged.test_record_with_handover_markers_rejected) ... ok
+test_01_current_handover_to_planned_transition_once (__main__.Table.test_01_current_handover_to_planned_transition_once) ... ok
+test_02_same_approval_twice (__main__.Table.test_02_same_approval_twice) ... ok
+test_02b_new_approval_same_predecessor (__main__.Table.test_02b_new_approval_same_predecessor) ... ok
+test_02c_approval_for_other_successor (__main__.Table.test_02c_approval_for_other_successor) ... ok
+test_02d_concurrent_two_runners (__main__.Table.test_02d_concurrent_two_runners) ... ok
+test_03_ancestor_tamper (__main__.Table.test_03_ancestor_tamper) ... ok
+test_03g_record_skips_link (__main__.Table.test_03g_record_skips_link) ... ok
+test_04_new_blocks_and_state (__main__.Table.test_04_new_blocks_and_state) ... ok
+test_04q_hold_outside_window_and_approval_before_hold (__main__.Table.test_04q_hold_outside_window_and_approval_before_hold) ... ok
+test_05a_second_transition_with_new_approval (__main__.Table.test_05a_second_transition_with_new_approval) ... ok
+test_05b_reuse_old_approval_for_second (__main__.Table.test_05b_reuse_old_approval_for_second) ... ok
+test_05c_successor_never_armed (__main__.Table.test_05c_successor_never_armed) ... ok
+test_05d_chain_cap (__main__.Table.test_05d_chain_cap) ... ok
+test_05e_one_approval_cannot_bridge_two_links (__main__.Table.test_05e_one_approval_cannot_bridge_two_links) ... ok
+test_05f_retry_after_mid_failure (__main__.Table.test_05f_retry_after_mid_failure) ... ok
+test_05g_precheck_failure_does_not_consume (__main__.Table.test_05g_precheck_failure_does_not_consume) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.040s
+
+OK
+exit=0

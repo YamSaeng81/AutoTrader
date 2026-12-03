@@ -1,5 +1,7 @@
 # 최근 작업 이력
 
+**12-03 Claude 집계r6·감시전환 설계 제출(운영0, 검토 대기):** ①집계r6: 필수구역4(decisions/new_orders/blocks/after_user_grant) 누락·null·형식·중복키→미수집(0 아님), 차감·대조 제외, 범위끝시각 결측은 명시실패. 반례3 고정, 신규16+r5시험32 통과, r5·확장 출력 바이트동일 ②handover출신 감시의 계획배포 전환: 권고A(승인1=고리1, 원점까지 바이트 재검증, 상한3, O_EXCL·실패시 영구소비→B), 모형18/18·판정43행, r8a 기본거절 실제코드 확인. 구현0. [집계r6](evidence/claude-cause-r6-20261203/README.md) · [전환설계](evidence/transition-design-20261203/DESIGN.md)
+
 **12-03 16시 최종검증/집계보완:** 통합bf2514f5a 전체2066/실패0·LFjarb291fc79·클래스변경11추가3예상일치/운영미반영。r5직접32성공·누락227행보완/임대입증20223.453초·보존로그fallback활성→실패→WS재개확인/원문🔴유지。16:02운영b2감시유효305실패0/새주문보유0。 [빌드](evidence/input-integrity-final-20261203/RESULT.md) · [원천·Claude후속](evidence/review-cause-r5-20261203/REVIEW.md)
 
 **12-03 Claude 원천연결 r5 제출(운영0, 검토 대기):** counts-and-lease·details·input-sl 연결. 임대입증9,151→13,066초(새12:48:57~13:00:37·13:20:14~14:16:23, r2행은12:48부터라10:49~12:48 미입증). #94 당일HOLD122/SELL1/BUY0·인수뒤HOLD8(로그8 일치)·새주문행0. N03 00:01 timeout 전후표본 실자금보유0→손절대상없음, 🔴유지. 시험32/32·r4사본41통과. [제출](evidence/claude-cause-r5-20261203/README.md)
