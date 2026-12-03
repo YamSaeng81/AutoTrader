@@ -1,0 +1,202 @@
+{
+  "at": "2026-12-03T05:22:05.294978+00:00",
+  "window": {
+    "since": "2026-12-03T04:10:17.134985681Z",
+    "first": "2026-12-03T04:10:18.750669120Z",
+    "last": "2026-12-03T05:21:34.847660294Z",
+    "bytes": 541940,
+    "sha256": "b15b72b60bb51b0609c3d06d0adfc101084ebbc918ad1aba9770b9c19e39a6bb",
+    "capture_scope": "current container only"
+  },
+  "watchlist_as_recorded": [
+    "KRW-BTC",
+    "KRW-XRP",
+    "KRW-ETH",
+    "KRW-WLFI",
+    "KRW-NEAR",
+    "KRW-BARD",
+    "KRW-CP",
+    "KRW-SOL",
+    "KRW-TRUMP",
+    "KRW-CT"
+  ],
+  "latest_scan": {
+    "at": "2026-12-03T05:21:34.847660294Z",
+    "watched": 8,
+    "metrics": {
+      "HOLD": 0,
+      "SELL": 0,
+      "EMA200차단": 0,
+      "캔들부족": 1,
+      "캔들미갱신": 7
+    }
+  },
+  "scans_with_new_evaluations": [
+    {
+      "at": "2026-12-03T04:11:33.224255338Z",
+      "watched": 9,
+      "metrics": {
+        "HOLD": 6,
+        "SELL": 0,
+        "EMA200차단": 0,
+        "캔들부족": 3,
+        "캔들미갱신": 0
+      }
+    },
+    {
+      "at": "2026-12-03T04:30:12.219325918Z",
+      "watched": 8,
+      "metrics": {
+        "HOLD": 1,
+        "SELL": 0,
+        "EMA200차단": 0,
+        "캔들부족": 2,
+        "캔들미갱신": 5
+      }
+    },
+    {
+      "at": "2026-12-03T05:01:04.636563652Z",
+      "watched": 8,
+      "metrics": {
+        "HOLD": 7,
+        "SELL": 0,
+        "EMA200차단": 0,
+        "캔들부족": 1,
+        "캔들미갱신": 0
+      }
+    }
+  ],
+  "open_guard_in_current_stored_watchlist": [
+    {
+      "at": "2026-12-03T04:11:31.923519606Z",
+      "key": "KRW-WLFI:H1",
+      "state": "OPEN_AT_LAST_LOG",
+      "problem": "MISSING_SLOTS",
+      "missing": 4,
+      "allowed": 2
+    }
+  ],
+  "open_guard_outside_current_stored_watchlist": [
+    {
+      "at": "2026-12-03T04:11:32.661841773Z",
+      "key": "KRW-ANIME:H1",
+      "state": "OPEN_AT_LAST_LOG",
+      "problem": "MISSING_SLOTS",
+      "missing": 6,
+      "allowed": 2
+    },
+    {
+      "at": "2026-12-03T04:11:33.221868718Z",
+      "key": "KRW-BREV:H1",
+      "state": "OPEN_AT_LAST_LOG",
+      "problem": "MISSING_SLOTS",
+      "missing": 4,
+      "allowed": 2
+    }
+  ],
+  "protection_events": [],
+  "open_positions": 0,
+  "health": {
+    "status": "UP",
+    "latencyMs": 26,
+    "webSocketConnected": true,
+    "lastCheckedAt": "2026-12-03T05:21:46.654456673Z",
+    "recentLatencies": [
+      22,
+      18,
+      24,
+      21,
+      17,
+      28,
+      20,
+      21,
+      21,
+      26
+    ]
+  },
+  "notes": [
+    "guard entries describe last logs, not per-tick assertions",
+    "unchanged candles skip duplicate evaluation, not necessarily missing market data",
+    "empty protection events with no positions do not prove exercised stop-loss control"
+  ],
+  "previously_accepted_b2_regression": [
+    {
+      "class": "SlWatchdogFreshnessTest",
+      "sha256": "4916f1141961f4b395b663e936df1aa202936530115fab1d08ea3dcffeb4f4a2",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "cases": [
+        "LIVE",
+        "DYNAMIC",
+        "LIVE",
+        "DYNAMIC"
+      ]
+    },
+    {
+      "class": "LiveTradingSlWatchdogRecoveryTest",
+      "sha256": "ef91a15871ba828af5b36a55d86c8b74f6a57bc6b885fae4b6a0ec9a2dd27cc6",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "cases": [
+        "forceRefreshPrice: REST 시세 조회 성공(신선한 체결 시각) 시 PUBLISHED 반환 — ~~true~~ (N02 보완)",
+        "forceRefreshPrice: 거래소 API 오류 시 false 반환 (예외를 삼키고 다음 주기로 넘김)",
+        "warnStaleSlCheck: 강제 복구 자체가 실패하면 사람 개입이 필요하다는 문구를 보낸다",
+        "warnStaleSlCheck: 방금 점검된 세션은 건드리지 않는다 (오탐 방지 회귀)",
+        "forceRefreshPrice: 응답이 비어있으면 false 반환",
+        "warnStaleSlCheck: SL 미점검 감지 시 강제 갱신을 시도하고 발행 문구를 보낸다 — ~~재개 성공 문구~~ (N02 보완)"
+      ]
+    },
+    {
+      "class": "DynamicTradingSlWatchdogRecoveryTest",
+      "sha256": "5bfefb523c244eab49cf0bb66350ec9989fe0ae5569f22dbfab0b61d514623f5",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "cases": [
+        "warnStaleSlCheck: SCANNING 상태(보유 없음) 세션은 대상이 아니다",
+        "forceRefreshPrice: REST 시세 조회 성공(신선한 체결 시각) 시 PUBLISHED 반환 — ~~true~~ (N02 보완)",
+        "forceRefreshPrice: 거래소 API 오류 시 false 반환",
+        "warnStaleSlCheck: 강제 복구 자체가 실패하면 사람 개입이 필요하다는 문구를 보낸다",
+        "warnStaleSlCheck: 복구가 성공하면 시도만 하고 알리지 않는다 (2026-09-01 변경)",
+        "warnStaleSlCheck: 방금 점검된 세션은 건드리지 않는다"
+      ]
+    },
+    {
+      "class": "DynamicSlWatchdogNoiseTest",
+      "sha256": "a923587ec4edea481ef17bafa2d4b6b41f43056b68e2ca6afec0cac041a2eb58",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "cases": [
+        "자가복구를 계속 시도했는데도 점검이 안 잡힐 때는 알린다 — 진짜 고장 신호",
+        "🔴 REST 자가복구가 되는 동안은 알리지 않는다 — 거래 뜸한 코인의 정상적인 틱 공백",
+        "실전 세션도 마찬가지다 — 상태 불일치는 자가복구 가드가 다음 틱에 되돌린다",
+        "🔴 POSITION_MONITORING 인데 OPEN 포지션이 없으면 알리지 않는다 — 이게 무한 반복의 원인이었다",
+        "포지션이 없으면 거래소 장애 중이어도 조용하다 — 감시 대상이 아니기 때문",
+        "REST 강제 갱신 자체가 실패하면 즉시 알린다 — 거래소 장애는 기다릴 일이 아니다"
+      ]
+    }
+  ],
+  "source_checks": [
+    {
+      "path": "web-api/src/main/java/com/cryptoautotrader/api/service/LiveTradingService.java",
+      "sha256": "d9c7cc57f54247927364a832ceef8e11e3f9cceb1e14a8b3cc393a1a696a2fac",
+      "stale_rejection_before_check_record": true,
+      "invalid_price_rejection_before_check_record": true,
+      "distinguishes_publish_from_completed_check": true
+    },
+    {
+      "path": "web-api/src/main/java/com/cryptoautotrader/api/service/DynamicTradingService.java",
+      "sha256": "f161e0fb3d3687078b6754ca8c6b3f2318599aa2ab7cf1457b3906820a32fd64",
+      "stale_rejection_before_check_record": true,
+      "invalid_price_rejection_before_check_record": true,
+      "distinguishes_publish_from_completed_check": true
+    }
+  ]
+}
