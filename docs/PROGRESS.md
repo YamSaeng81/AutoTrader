@@ -1,5 +1,7 @@
 # 최근 작업 이력
 
+**12-03 Claude 원천연결 r5 제출(운영0, 검토 대기):** counts-and-lease·details·input-sl 연결. 임대입증9,151→13,066초(새12:48:57~13:00:37·13:20:14~14:16:23, r2행은12:48부터라10:49~12:48 미입증). #94 당일HOLD122/SELL1/BUY0·인수뒤HOLD8(로그8 일치)·새주문행0. N03 00:01 timeout 전후표본 실자금보유0→손절대상없음, 🔴유지. 시험32/32·r4사본41통과. [제출](evidence/claude-cause-r5-20261203/README.md)
+
 **12-03 15:32 생성보호/진단 통합수용:** 후보bf2514f5a·제출13체크섬/patch3일치·총괄직접91/91성공/skip0·전후소스불변,서버호출0.현재세션유지·진단단독즉시재기동없음/차기전체검증·감시인수조건정리. [직접결과](evidence/integration-input-20261203/REVIEW.md)
 
 **12-03 Claude 최소안A 후보 제출(운영0, 검토 대기):** 신규 LIVE·DYNAMIC REAL 생성에서 최상위 strategyParams 서버키5개(bid/ask·coinPair·timeframe·sessionStartedAt) 있으면 값무관 거절(키이름만, 동기화·배정·저장 전). 후보`b8957b9a`(실패근거`b7abcc51`: b2da889c에서 13/18실패)→18/18+직접영향47통과. PAPER·기존세션·지문 불변, 기존 고정값·출처혼용은 미해결. 87f9aaad와 별도. [제출](evidence/reserved-input-guard-20261203/README.md)

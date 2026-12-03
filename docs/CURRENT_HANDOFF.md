@@ -1,5 +1,7 @@
 # 현재 인계
 
+**12-03 Claude 원천연결 r5 제출(운영0):** 추가입력1·2·4 완료. 임대입증13,066초·분모분리(인수뒤HOLD8/BUY0)·N03 실패시각 실자금보유0. 결정점: 10:49~12:48 r2 lease.jsonl(at 1796262542~1796269738)·이전 컨테이너 §9 로그 최소읽기 여부. [제출](evidence/claude-cause-r5-20261203/README.md)
+
 **12-03 15:32 Codex 통합 개발수용:** 최소안A b8957b9a+진단87f9aaad→bf2514f5a 독립후보/충돌0·patch3일치,직접12클래스91성공·실패/skip0·외부차단0.현재운영미반영/FE차이0·전체회귀jar미실행.다음계획배포전handover출신감시전환경로확인필수.Claude는기존원천연결잔여계속. [판정](evidence/integration-input-20261203/REVIEW.md)
 
 **12-03 Claude 최소안A 후보 제출(운영0):** `claude/reserved-input-guard-20261203` `b8957b9a`(b2da889c 위, 87f9aaad와 미병합). 신규 REAL 생성 서버키5개 거절, 이전13실패→18/18. 통합 대상·배포는 Codex 결정. 다음 Claude: [CLAUDE_INPUT](evidence/input-sl-review-20261203/CLAUDE_INPUT.md) 원천 연결·[추가 입력](evidence/postlaunch-diagnosis-20261203/CLAUDE_ADDENDUM.md) 1·2·4. [제출](evidence/reserved-input-guard-20261203/README.md)
