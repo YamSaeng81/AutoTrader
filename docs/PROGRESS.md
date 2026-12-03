@@ -1,5 +1,7 @@
 # 최근 작업 이력
 
+**12-03 10:54 backend 서버 이미지 빌드:** 검증jar 재사용·Docker rc0/efec83a5·기반과jar일치. 운영교체/재기동/임대0,기존r3유지. [실제결과](evidence/execguard-stage-20261203/README.md)
+
 **12-03 r7 개발수용:** 제출57/소스10해시일치·총괄직접109건통과.10:48실제r3유효/갱신280실패0·추가주문보유0,운영변경0. D6준비로진행/기존b2검증재사용. [수용·다음](evidence/review-handover-r7-20261203/REVIEW.md)
 
 **12-03 Claude 계획배포 인계 r7 제출(운영0, 검토 대기):** monitor-r6 사본 r7에 러너 handover 모드·handover.py(실제 파일/DB/임대/proc 엄격판정·O_EXCL 인계/승인 소비표지·최초부여직전 재확인). 감시기는 adopt 그대로+인계사양. 총괄반례3 모형 잘못수용→r7 거절, 새78+기존198+r6기록실패4=280/280. 새핀`2b3d34d1…`·빈템플릿3, 운영등록·배포0. [제출](evidence/handover-r7-20261203/README.md)
