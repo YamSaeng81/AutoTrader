@@ -1,5 +1,7 @@
 # 현재 인계
 
+**12-03 Claude 최소안A 후보 제출(운영0):** `claude/reserved-input-guard-20261203` `b8957b9a`(b2da889c 위, 87f9aaad와 미병합). 신규 REAL 생성 서버키5개 거절, 이전13실패→18/18. 통합 대상·배포는 Codex 결정. 다음 Claude: [CLAUDE_INPUT](evidence/input-sl-review-20261203/CLAUDE_INPUT.md) 원천 연결·[추가 입력](evidence/postlaunch-diagnosis-20261203/CLAUDE_ADDENDUM.md) 1·2·4. [제출](evidence/reserved-input-guard-20261203/README.md)
+
 **12-03 Claude 추가제출 검토:** 원천봉인수용/총괄재현5성공·출력동일·원천12해시일치.호가고정값주입문제의최소안A를독립개발후보로지정(신규REAL생성서버키5개거절/현재세션·지문불변),운영배포승인아님. [판정·후속](evidence/review-repro-contract-20261203/REVIEW.md)
 
 **12-03 14:25 Codex 입력/손절 검토완료:** 현재94 HOLD7·WLFI결측차단1/미갱신7은동일H1중복스킵,WLFI과거4결측과기존자동재조회부재기록대조.운영b2보호경로기존22성공근거재대조/새시험0,진단단독즉시재기동불필요·차기배포시handover출신재승계가정금지.운영변경0. [판정](evidence/input-sl-review-20261203/README.md)
