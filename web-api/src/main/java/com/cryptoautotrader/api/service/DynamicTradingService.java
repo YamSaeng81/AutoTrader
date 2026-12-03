@@ -1076,6 +1076,9 @@ public class DynamicTradingService {
 
         // 진단용 게이트 차단 집계 — 매수가 막힐 때 어느 단계에서 막히는지 한눈에 보기 위함
         int insufficientCandles = 0;
+        // 캔들부족 원인 내역(2026-12-03 후보) — 위 합계는 그대로 두고 같은 회차의 두 목록으로만 나눈다. 아래 루프 뒤 한 줄로 남긴다.
+        InsufficientCandleTally insufficientTally = new InsufficientCandleTally();
+        Instant scanAt = judgeNow();
         int staleCandle = 0;
         int holdCount = 0;
         int sellCount = 0;
@@ -1112,7 +1115,8 @@ public class DynamicTradingService {
         for (String coinPair : watchlist) {
             Strategy strategy = resolveStrategy(sid, coinPair, session.getStrategyType());
             // 🔴 (2026-10-15 리뷰 7회차) 최신 완료 봉·결측 조건 — 어기면 빈 목록이라 아래 요구량 미달로 이 코인을 건너뛴다.
-            List<Candle> candles = freshCandles(coinPair, session.getTimeframe(), fetchCandles(coinPair, session.getTimeframe()));
+            List<Candle> fetchedCandles = fetchCandles(coinPair, session.getTimeframe());
+            List<Candle> candles = freshCandles(coinPair, session.getTimeframe(), fetchedCandles);
 
             // ⚠️ 2026-08-31: 하드코딩된 15 를 **전략이 선언한 최소 캔들 수**로 교체.
             //
@@ -1133,6 +1137,10 @@ public class DynamicTradingService {
             int minCandles = strategy.getMinimumCandleCount();
             if (candles.size() < minCandles) {
                 insufficientCandles++;
+                InsufficientCandleTally.Cause cause = InsufficientCandleTally.classify(fetchedCandles, candles);
+                insufficientTally.add(coinPair, cause, fetchedCandles == null ? 0 : fetchedCandles.size(), candles.size(), minCandles,
+                        cause == InsufficientCandleTally.Cause.INPUT_BLOCKED && candleFreshnessGuard != null
+                                ? candleFreshnessGuard.staleKeys().get(coinPair + ":" + session.getTimeframe()) : null);
                 log.debug("[Dynamic] 캔들 부족 스킵: {} ({}개 < 전략 요구 {}개)",
                         coinPair, candles.size(), minCandles);
                 continue;
@@ -1339,6 +1347,10 @@ public class DynamicTradingService {
                 // 신호품질 통계가 "실행 안 된 SELL"로 오염된다 (2026-07-15 운영 DB 분석: 3,391건).
                 updateSignalQuality(signalLog, false, "SCANNING — 보유 포지션 없음(청산 대상 아님)");
             }
+        }
+        if (insufficientTally.total() > 0) {
+            log.info("[Dynamic] 캔들부족 내역: kind={} id={} timeframe={} 평가시각={} — {}",
+                    sessionKind(session), sid, session.getTimeframe(), scanAt, insufficientTally.describe());
         }
 
         // 금액/BTC 후보: 코인 선택 직전 제외 코인·손상 설정 재확인(감시 목록 캐시·공용 유니버스 경로 누락 방지). 빠진 후보의 신호 기록은 차단으로 남긴다.
