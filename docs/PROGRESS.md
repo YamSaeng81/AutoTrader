@@ -1,5 +1,7 @@
 # 최근 작업 이력
 
+**12-03 13:21 승계 인수:** 사용자직접실행으로OBSERVING·주/보조생존·임대최초부여/갱신2실패0.추가주문보유0·한도유지,Codex읽기만/재전송0. [실제결과](evidence/handover-user-execution-20261203/README.md)
+
 **12-03 13:10 운영 반영·기동 인수:** b2/efec83a5·핀2aa3670e·인증GET6/승계사전25통과.원본r3호환117/117·과거파일불변,FE/cron/한도유지.94무임대/사용자직접인수1회남음. [실제결과·지연원인](evidence/handover-legacy-r3-20261203/README.md)
 
 **12-03 10:54 backend 서버 이미지 빌드:** 검증jar 재사용·Docker rc0/efec83a5·기반과jar일치. 운영교체/재기동/임대0,기존r3유지. [실제결과](evidence/execguard-stage-20261203/README.md)
