@@ -1,0 +1,102 @@
+{
+ "checkout_root_name": "crypto-auto-trader",
+ "sources": {
+  "20261201": {
+   "n": 1,
+   "all_ok": true,
+   "rows": [
+    {
+     "path": "pair94-complete-20261201/server-status.json",
+     "exists": true,
+     "sha256_ok": true
+    }
+   ]
+  },
+  "20261202": {
+   "n": 1,
+   "all_ok": true,
+   "rows": [
+    {
+     "path": "pair94-complete-20261201/server-status.json",
+     "exists": true,
+     "sha256_ok": true
+    }
+   ]
+  },
+  "20261203": {
+   "n": 10,
+   "all_ok": true,
+   "rows": [
+    {
+     "path": "adopt-user-execution-20261203/read-232417411402Z.json",
+     "exists": true,
+     "sha256_ok": true
+    },
+    {
+     "path": "adopt-user-execution-20261203/read-233913785198Z.json",
+     "exists": true,
+     "sha256_ok": true
+    },
+    {
+     "path": "execguard-final-20261203/runtime-final-005051159166Z.json",
+     "exists": true,
+     "sha256_ok": true
+    },
+    {
+     "path": "execguard-final-20261203/runtime-final-014802844596Z.json",
+     "exists": true,
+     "sha256_ok": true
+    },
+    {
+     "path": "execguard-resume-20261203/read-040259618107Z.json",
+     "exists": true,
+     "sha256_ok": true
+    },
+    {
+     "path": "execguard-resume-20261203/read-040409052024Z.json",
+     "exists": true,
+     "sha256_ok": true
+    },
+    {
+     "path": "handover-user-execution-20261203/user-handover-read-042125705008Z.json",
+     "exists": true,
+     "sha256_ok": true
+    },
+    {
+     "path": "execguard-activate-20261203/status.json",
+     "exists": true,
+     "sha256_ok": true
+    },
+    {
+     "path": "execguard-resume-20261203/status.json",
+     "exists": true,
+     "sha256_ok": true
+    },
+    {
+     "path": "handover-legacy-r3-20261203/status.json",
+     "exists": true,
+     "sha256_ok": true
+    }
+   ]
+  }
+ },
+ "tests": {
+  "run": 5,
+  "failures": 0,
+  "errors": 0,
+  "ok": true
+ },
+ "outputs": {
+  "summary-20261203.json": {
+   "regen_sha256": "4a351fcbb52a1e90051c191bd03a23888619b319625af901bdbfa679a96b0e83",
+   "committed_sha256": "4a351fcbb52a1e90051c191bd03a23888619b319625af901bdbfa679a96b0e83",
+   "identical": true
+  },
+  "summary-20261203.md": {
+   "regen_sha256": "3f8a09cc2b38b1fb98292f48eab7997b75dd24c9f0c204e58e25d93918379204",
+   "committed_sha256": "3f8a09cc2b38b1fb98292f48eab7997b75dd24c9f0c204e58e25d93918379204",
+   "identical": true
+  }
+ },
+ "verdict": "REPRODUCED"
+}
