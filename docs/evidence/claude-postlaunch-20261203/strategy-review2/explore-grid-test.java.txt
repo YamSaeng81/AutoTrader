@@ -1,0 +1,41 @@
+package com.cryptoautotrader.core.selector;
+
+import com.cryptoautotrader.strategy.Candle;
+import com.cryptoautotrader.strategy.Strategy;
+import com.cryptoautotrader.strategy.StrategySignal;
+import org.junit.jupiter.api.Test;
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.*;
+
+class ScratchIchimokuSearchTest {
+    static List<Candle> walk(long seed, int n, int seg, double ds, double vol) {
+        Random r = new Random(seed); List<Candle> out = new ArrayList<>(); double p = 1000, drift = 0;
+        for (int i = 0; i < n; i++) {
+            if (i % seg == 0) drift = (r.nextDouble() - 0.5) * ds;
+            double ret = drift + r.nextGaussian() * vol; double o = p, c = p * (1 + ret);
+            double h = Math.max(o, c) * (1 + Math.abs(r.nextGaussian()) * vol / 2), l = Math.min(o, c) * (1 - Math.abs(r.nextGaussian()) * vol / 2);
+            out.add(Candle.builder().time(Instant.parse("2026-01-01T00:00:00Z").plus(i, ChronoUnit.HOURS)).open(BigDecimal.valueOf(o)).high(BigDecimal.valueOf(h)).low(BigDecimal.valueOf(l)).close(BigDecimal.valueOf(c)).volume(BigDecimal.valueOf(50 + r.nextInt(200))).build());
+            p = c;
+        }
+        return out;
+    }
+    @Test void search() {
+        Strategy a = CompositePresets.factories().get("COMPOSITE_BREAKOUT").get(), b = CompositePresets.factories().get("COMPOSITE_BREAKOUT_ICHIMOKU").get();
+        int[] segs = {8, 15, 25, 60}; double[] dss = {0.01, 0.03, 0.06}; double[] vols = {0.004, 0.01, 0.02};
+        int active = 0, blocked = 0, evals = 0; Map<String,Integer> why = new TreeMap<>(); List<String> ex = new ArrayList<>();
+        for (int seg : segs) for (double ds : dss) for (double vol : vols) for (long seed = 1; seed <= 25; seed++) {
+            List<Candle> all = walk(seed, 260, seg, ds, vol);
+            for (int end = 100; end <= all.size(); end += 2) {
+                List<Candle> c = all.subList(0, end); evals++;
+                StrategySignal x = a.evaluate(c, new HashMap<>());
+                if (x.getAction() == StrategySignal.Action.HOLD) continue;
+                active++;
+                StrategySignal y = b.evaluate(c, new HashMap<>());
+                if (y.getAction() == StrategySignal.Action.HOLD) { blocked++; String k = y.getReason().substring(0, Math.min(16, y.getReason().length())); why.merge(k, 1, Integer::sum); if (ex.size() < 3) ex.add("seg=" + seg + " ds=" + ds + " vol=" + vol + " seed=" + seed + " end=" + end + " " + x.getAction()); }
+            }
+        }
+        System.out.println("[scratch] evals=" + evals + " active=" + active + " blocked=" + blocked + " why=" + why + " ex=" + ex);
+    }
+}

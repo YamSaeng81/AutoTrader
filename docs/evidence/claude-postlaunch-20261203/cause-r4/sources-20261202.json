@@ -1,0 +1,34 @@
+{
+ "day": "20261202",
+ "base": "../..",
+ "inputs": [
+  {
+   "label": "DYNAMIC94 12-01 실행(관측 기한 종료)",
+   "adapter": "pair_server_status",
+   "path": "pair94-complete-20261201/server-status.json",
+   "sha256": "6d563e350723b96776ee037198475af66fc552c406239c2b16045016371e4ef4"
+  },
+  {
+   "label": "DYNAMIC94 12-02 실행(12:42:47 사용자 시작)",
+   "adapter": "dynamic_points",
+   "target": "DYNAMIC:94",
+   "picks": ["candle_alert", "current_status"],
+   "paths": [
+    "ui-adopt-rollout-20261202/candle-alert-073624932379Z.json",
+    "ui-adopt-rollout-20261202/current-073928421821Z.json"
+   ],
+   "sha256": [
+    "4c23225496dcd162d8648076a6d44d3dc73d01a5e0722cb775c26d31ae32aee0",
+    "5afb06c8bbe8fbd7dc3c441ed94a1d7ace76da71d7921987b976b0adedfe70aa"
+   ]
+  },
+  {
+   "label": "LIVE203 12-02",
+   "adapter": "live_points",
+   "target": "LIVE:203",
+   "picks": ["current_status"],
+   "paths": ["ui-adopt-rollout-20261202/current-073928421821Z.json"],
+   "sha256": ["5afb06c8bbe8fbd7dc3c441ed94a1d7ace76da71d7921987b976b0adedfe70aa"]
+  }
+ ]
+}

@@ -1,0 +1,49 @@
+diff --git a/../claude-execcheck-r5-20261203/cause-r3/cause_summary.py b/cause-r4/cause_summary.py
+index 1fdf0e6..3728a0f 100644
+--- a/../claude-execcheck-r5-20261203/cause-r3/cause_summary.py
++++ b/cause-r4/cause_summary.py
+@@ -14,6 +14,9 @@ r3(12-03, claude-execcheck-r5-20261203) — 입력 경보 표의 범위 표시
+   한 원천에서 BLEND 한 줄만 읽었다면 그 한 줄만 보이며, 전체 입력 상태·현재 5종 상태로 읽히지 않게 한다.
+ - 로그 시각이 줄 첫머리 형식이 아니면, 원천 파일·관측 시점이 주어지지 않으면 각각 '미수집'이다. 로그 조회 범위(tail·since)는 현재
+   보존 원천이 제공하지 않으므로 '미수집'으로 둔다. 추정하지 않으며 미수집을 0·회복으로 바꾸지 않는다. 새 원천 어댑터는 없다.
++
++r4(12-03, claude-postlaunch-20261203) — 원천 목록에 'timeline' 이 있을 때만 실제 운용 구간 표(segments.py)를 덧붙인다.
++  'timeline' 이 없으면 결과 JSON·표는 r3 와 바이트가 같다. 기존 단계 칸의 계산은 바꾸지 않았다.
+ """
+ import hashlib
+ import json
+@@ -335,11 +338,14 @@ def build(sources, base_dir):
+                                                 item['label'], item['target']))
+         else:
+             raise RuntimeError('ADAPTER_UNKNOWN')
+-    return {'day': sources['day'], 'inputs': inputs, 'sessions': sessions,
++    result = {'day': sources['day'], 'inputs': inputs, 'sessions': sessions,
+             'combined': {'evaluations': '합산하지 않음 — 평가 단위가 다르다(' + ', '.join(sorted({s['evaluation_unit'] for s in sessions})) + ')'},
+             'calendar_month': UNCONFIRMED + ' — 월초 경계 원천 없음',
+             'additional_sources_needed': additional_sources(sessions),
+             'synthetic': False}
++    if 'timeline' in sources:   # r4
++        result['timeline'] = _segments().build_timeline(sources['timeline'], base_dir)
++    return result
+ 
+ 
+ def pick_live(doc, pick):
+@@ -403,7 +409,17 @@ def to_markdown(result):
+             '| 자연/운영강제 청산 | 저장 실현손익 | 비용 포함 현금 변화 |\n|' + '---|' * 13)
+     need = '\n'.join('- %s · %s · %s' % (n['session'], n['stage'], n['field']) for n in result['additional_sources_needed'])
+     return ('# %s 단계별 원인 요약 (파일 전용, 실제 보존 원천)\n\n%s\n%s\n\n- 평가 합산: %s\n- 달력월: %s\n\n## 추가 원천 필요\n\n%s\n'
+-            % (result['day'], head, '\n'.join(rows), result['combined']['evaluations'], result['calendar_month'], need))
++            % (result['day'], head, '\n'.join(rows), result['combined']['evaluations'], result['calendar_month'], need)) \
++        + (('\n' + _segments().to_markdown(result['timeline'])) if 'timeline' in result else '')   # r4
++
++
++def _segments():
++    """r4: 같은 폴더의 segments.py(python -I 에서도 찾도록 경로를 명시한다)."""
++    here = str(pathlib.Path(__file__).resolve().parent)
++    if here not in sys.path:
++        sys.path.insert(0, here)
++    import segments
++    return segments
+ 
+ 
+ def main(argv):

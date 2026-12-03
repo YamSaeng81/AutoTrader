@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.cryptoautotrader.core.selector.StrategyReview2CounterexampleTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-03T04:52:05" hostname="DESKTOP-SF1KUQ5" time="115.47">
+  <properties/>
+  <testcase name="최소 봉 수가 다르다 — 엔진의 '캔들부족' 건너뛰기 경계가 두 전략에서 다르다" classname="com.cryptoautotrader.core.selector.StrategyReview2CounterexampleTest" time="0.045"/>
+  <testcase name="완만한 국면 격자(40봉 국면)에서는 차이가 관측되지 않았다 — 일치는 이 표본의 서술일 뿐 동일성 증명이 아니다" classname="com.cryptoautotrader.core.selector.StrategyReview2CounterexampleTest" time="8.572"/>
+  <testcase name="같은 캔들·같은 이름 — 실호가 params 가 있으면 BUY, 없으면(캔들 근사) BUY 가 아니다" classname="com.cryptoautotrader.core.selector.StrategyReview2CounterexampleTest" time="0.002"/>
+  <testcase name="실호가 경로는 캔들 내용을 쓰지 않는다 — 서로 다른 캔들에서 같은 결과, 근사 경로는 캔들에 따라 달라진다" classname="com.cryptoautotrader.core.selector.StrategyReview2CounterexampleTest" time="0.001"/>
+  <testcase name="BREAKOUT_ICHIMOKU 중복 주장 고정 반례 — seed16·짧은 국면·140봉: BREAKOUT=SELL, ICHIMOKU=HOLD(일목 차단)" classname="com.cryptoautotrader.core.selector.StrategyReview2CounterexampleTest" time="0.007"/>
+  <testcase name="넓은 합성 격자 — 일목이 BREAKOUT 의 비HOLD 신호를 HOLD 로 바꾸는 사례 수(서술용, 빈도는 시장 근거 아님)" classname="com.cryptoautotrader.core.selector.StrategyReview2CounterexampleTest" time="106.48"/>
+  <testcase name="COMPOSITE_ETH — params 의 bid/ask 유무만으로 같은 캔들의 복합 결과가 바뀌는 입력이 있다(성분이 params 를 그대로 받는다)" classname="com.cryptoautotrader.core.selector.StrategyReview2CounterexampleTest" time="0.361"/>
+  <system-out><![CDATA[[review2] 최소 봉 수 BREAKOUT=50 BREAKOUT_ICHIMOKU=78
+[review2] BREAKOUT vs BREAKOUT_ICHIMOKU 평가 5430 · BREAKOUT 비HOLD 91 · 일목 차단 0 · 그 밖의 차이 0 · 첫 사례: null
+[review2] 고정 반례 BREAKOUT=SELL (SELL score=0.37 [ATR_BREAKOUT:SELL(74) VOLUME_DELTA:HOLD(0) MACD:HOLD(0)]) / ICHIMOKU=HOLD (Ichimoku[구름내부] 차단: 가격(1069) ∈ [하단(1064), 상단(1080)] [SELL score=0.37 [ATR_BREAKOUT:SELL(74) VOLUME_DELTA:HOLD(0) MACD:HOLD(0)]])
+[review2] 격자 평가 72900 · BREAKOUT 비HOLD 4123 · 일목 차단 62 {Ichimoku[Chikou]=27, Ichimoku[TK]=7, Ichimoku[구름내부]=28} · 그 밖의 차이 0
+[review2] COMPOSITE_ETH params 경로 차이 1/580 첫 사례: seed=15 end=185 근사=HOLD 매수호가=HOLD 매도호가=SELL
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.cryptoautotrader.api.service.InsufficientCandleTallyTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-03T04:47:29" hostname="DESKTOP-SF1KUQ5" time="0.003">
+  <properties/>
+  <testcase name="조회는 있었는데 검사 뒤 빈 목록이면 입력 차단, 검사 통과 뒤 부족이면 이력 부족" classname="com.cryptoautotrader.api.service.InsufficientCandleTallyTest" time="0.0"/>
+  <testcase name="조회 결과가 비면 원인 미확인 — 최신성 차단으로 단정하지 않는다" classname="com.cryptoautotrader.api.service.InsufficientCandleTallyTest" time="0.0"/>
+  <testcase name="합 = 코인 수(배타), 입력 차단만 시작 기록을 붙이고 없으면 '기록 없음'" classname="com.cryptoautotrader.api.service.InsufficientCandleTallyTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
