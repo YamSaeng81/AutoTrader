@@ -1,0 +1,173 @@
+{
+  "status": "REGRESSION_AND_LF_JAR_PASSED_NOT_DEPLOYED",
+  "source": "bf2514f5a6cf79196c5ad65de667baf5ebd27497",
+  "completed_at": "2026-12-03T06:59:43.350990+00:00",
+  "totals": {
+    "tests": 2066,
+    "passed": 1919,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 147
+  },
+  "modules": {
+    "core-engine": {
+      "tests": 306,
+      "passed": 299,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 7
+    },
+    "exchange-adapter": {
+      "tests": 11,
+      "passed": 11,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "strategy-lib": {
+      "tests": 116,
+      "passed": 116,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "web-api": {
+      "tests": 1633,
+      "passed": 1493,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 140
+    }
+  },
+  "jar_sha256": "b291fc79b9b76217036d25d4289a3994223809503917927d4d8c72aaeaae5c59",
+  "JARM": "dcab6379f3dca24d91dfd00802cf0077601c61a50cb517277786548c6b902f91",
+  "JARN": 936,
+  "old_JARN": 933,
+  "delta": [
+    {
+      "kind": "changed",
+      "path": "BOOT-INF/classes/com/cryptoautotrader/api/service/DynamicTradingService$1.class",
+      "expected_source_class": "DynamicTradingService",
+      "expected": true
+    },
+    {
+      "kind": "changed",
+      "path": "BOOT-INF/classes/com/cryptoautotrader/api/service/DynamicTradingService$2.class",
+      "expected_source_class": "DynamicTradingService",
+      "expected": true
+    },
+    {
+      "kind": "changed",
+      "path": "BOOT-INF/classes/com/cryptoautotrader/api/service/DynamicTradingService$3.class",
+      "expected_source_class": "DynamicTradingService",
+      "expected": true
+    },
+    {
+      "kind": "changed",
+      "path": "BOOT-INF/classes/com/cryptoautotrader/api/service/DynamicTradingService$BlackSwanGateDecision.class",
+      "expected_source_class": "DynamicTradingService",
+      "expected": true
+    },
+    {
+      "kind": "changed",
+      "path": "BOOT-INF/classes/com/cryptoautotrader/api/service/DynamicTradingService$BuyCandidate.class",
+      "expected_source_class": "DynamicTradingService",
+      "expected": true
+    },
+    {
+      "kind": "changed",
+      "path": "BOOT-INF/classes/com/cryptoautotrader/api/service/DynamicTradingService$EmptyPositionOutcome.class",
+      "expected_source_class": "DynamicTradingService",
+      "expected": true
+    },
+    {
+      "kind": "changed",
+      "path": "BOOT-INF/classes/com/cryptoautotrader/api/service/DynamicTradingService.class",
+      "expected_source_class": "DynamicTradingService",
+      "expected": true
+    },
+    {
+      "kind": "changed",
+      "path": "BOOT-INF/classes/com/cryptoautotrader/api/service/LiveTradingService$1.class",
+      "expected_source_class": "LiveTradingService",
+      "expected": true
+    },
+    {
+      "kind": "changed",
+      "path": "BOOT-INF/classes/com/cryptoautotrader/api/service/LiveTradingService$EmptyPositionOutcome.class",
+      "expected_source_class": "LiveTradingService",
+      "expected": true
+    },
+    {
+      "kind": "changed",
+      "path": "BOOT-INF/classes/com/cryptoautotrader/api/service/LiveTradingService$PriceSnapshot.class",
+      "expected_source_class": "LiveTradingService",
+      "expected": true
+    },
+    {
+      "kind": "changed",
+      "path": "BOOT-INF/classes/com/cryptoautotrader/api/service/LiveTradingService.class",
+      "expected_source_class": "LiveTradingService",
+      "expected": true
+    },
+    {
+      "kind": "added",
+      "path": "BOOT-INF/classes/com/cryptoautotrader/api/service/InsufficientCandleTally$Cause.class",
+      "expected_source_class": "InsufficientCandleTally",
+      "expected": true
+    },
+    {
+      "kind": "added",
+      "path": "BOOT-INF/classes/com/cryptoautotrader/api/service/InsufficientCandleTally.class",
+      "expected_source_class": "InsufficientCandleTally",
+      "expected": true
+    },
+    {
+      "kind": "added",
+      "path": "BOOT-INF/classes/com/cryptoautotrader/api/service/ReservedStrategyInputs.class",
+      "expected_source_class": "ReservedStrategyInputs",
+      "expected": true
+    }
+  ],
+  "resources_checked": 97,
+  "resource_mismatches": 0,
+  "network_guard": "installed_during_run=true\ndisabled_reason=null\nclasses_checked=211\nblocked_external_attempts=0\nallowed_jndi_nameserver_probes=3\nallowed_own_interface_connections=84\nrestored_security_manager=null",
+  "before": {
+    "source": "bf2514f5a6cf79196c5ad65de667baf5ebd27497",
+    "at": "2026-12-03T06:37:59.556888+00:00",
+    "command": [
+      "C:/Program Files/Git/bin/bash.exe",
+      "./gradlew",
+      "--offline",
+      "-I",
+      "D:\\Claude Code\\projects\\crypto-auto-trader\\docs\\evidence\\review-trialcap-20261129\\binding.init.gradle",
+      "cleanTest",
+      "test",
+      "--continue"
+    ],
+    "PG_env_removed": true,
+    "frontend_rebuild": false
+  },
+  "after": {
+    "rc": 0,
+    "at": "2026-12-03T06:59:33.089832+00:00",
+    "head": "bf2514f5a6cf79196c5ad65de667baf5ebd27497",
+    "dirty": ""
+  },
+  "frontend_rebuilt": false,
+  "production_changes": 0,
+  "local_only_files": {
+    "test-results.zip": {
+      "bytes": 10271038,
+      "sha256": "e60ca76f834daae87a258eb4bb3951cc02a6e0f97a5c3cc9d434cebd998fef48"
+    },
+    "regression.log": {
+      "bytes": 35608,
+      "sha256": "8fefd4631cb67c0e67f742a1ccd0d61cddc36abbbadfdb15a7d56c81961151aa"
+    },
+    "bootjar.log": {
+      "bytes": 785,
+      "sha256": "29da553defb5018ad4ccac7c6efb5ed7203e2126fe121b5b72820a529713238e"
+    }
+  }
+}

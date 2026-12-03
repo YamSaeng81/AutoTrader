@@ -1,0 +1,31 @@
+[
+  {
+    "case": "missing_decisions",
+    "raised": false,
+    "output": {
+      "BUY": 0,
+      "SELL": 0,
+      "HOLD": 0
+    },
+    "missing_section_was_accepted_as_zero": true
+  },
+  {
+    "case": "null_after_user_grant",
+    "raised": false,
+    "output": {
+      "BUY": 0,
+      "SELL": 0,
+      "HOLD": 0
+    },
+    "missing_section_was_accepted_as_zero": true
+  },
+  {
+    "case": "missing_new_orders",
+    "raised": false,
+    "output": {
+      "rows": 0,
+      "by_side_state": {}
+    },
+    "missing_section_was_accepted_as_zero": true
+  }
+]
