@@ -1,7 +1,7 @@
 {
  "core_branch": "YamSaeng81/catwk-core-1204",
- "core_sha": "98872e2ca0a9860b78d01f6db299f0a68cb71439",
- "reviewed_at": "2026-12-05T05:05:00+09:00",
+ "core_sha": "f9d0a51075d9188bf8ea8e38ff395bdf3296ec20",
+ "reviewed_at": "2026-12-05T05:10:00+09:00",
  "reviewed_scope": [
   "docs/evidence/maintenance-claim-candidate-20261204 (claim_once.py 7645f897, test_claim.py ba9e6baf)",
   "92d6a70f..e685b234: claim_once.py 74c4858b, offline_gate.py 14c7a402, tests",
@@ -52,7 +52,8 @@
   "80886004..6316159e: docs-only",
   "6316159e..d6c929ae: docs-only",
   "d6c929ae..d8a59ad5: G36 narrowed query",
-  "d8a59ad5..98872e2c: shared ACTIVE_STATES"
+  "d8a59ad5..98872e2c: shared ACTIVE_STATES",
+  "98872e2c..f9d0a510: docs-only"
  ],
  "not_reviewed": [
   "A2-A4 (manual Claude session)",
