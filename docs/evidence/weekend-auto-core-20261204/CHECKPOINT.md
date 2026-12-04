@@ -340,3 +340,8 @@
 - Read review `e7a39887d68cf6ef621ed7a8e2ede097830b1b4c`, which reviews core `27446319`. It reports no new counterexample; it notes the duplicate-row error message can repeat on each accepted price-check tick (minimum five-second cadence) while the anomaly persists.
 - Static review confirms the message is inside the duplicate-row handler after the per-coin throttle gate. This is a possible log-volume concern, not a stop-loss correctness failure. No rate-limit/suppression policy exists in the pinned candidate context, and changing the signal policy without a requirement is deferred. G33/G34 remain as previously classified; no tests/builds or product/candidate edits were made.
 - Re-read current `ROOT_RESULT.md` (SHA-256 `62e2c56e0480ddf3d62356a772bd507122e161ed79dd5c65ea93f96f8dc142e7`); it remains the historical candidate summary and does not authorize operation. `origin/main` remains `c4bbc4981710b29ed07c96a22fbed626f85ba9a1`; pinned instructions are unchanged.
+
+## Follow-up - Claude G33 disposition (2026-12-05 03:34 KST)
+
+- Read latest review `15ceab9d8dfc6609b49fdb7c47cb25a572f12c0d`, which reviewed core `c8f880db`. It confirms the pinned DYNAMIC realtime handler uses the list query plus `pickMonitoredPosition`; LIVE's duplicate-row single-result exception does not apply. G33 is resolved as not the same exception. A legacy fill leaving a stale DYNAMIC pointer remains unverified, so selection policy stays unchanged.
+- Updated `c2/C2_G33_G34_REVIEW.md` to reflect G33's static resolution. G34 remains owner/evidence-dependent because duplicate-row quantity semantics determine whether per-row sell submissions are correct. No tests/builds or product/candidate code changes; operations/deployment: 0.
