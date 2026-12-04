@@ -1,0 +1,14 @@
+test_Q11_rebind_inside_pregrant_observe (__main__.P.test_Q11_rebind_inside_pregrant_observe) ... ok
+test_api_reassignment_is_rejected_by_supported_runner_entry (__main__.P.test_api_reassignment_is_rejected_by_supported_runner_entry) ... ok
+test_falsy_callback_cannot_bypass_offline_write_guard (__main__.P.test_falsy_callback_cannot_bypass_offline_write_guard) ... ok
+test_first_grant_state_change_refused (__main__.P.test_first_grant_state_change_refused) ... ok
+test_get_callback_reassignment_is_refused_before_post (__main__.P.test_get_callback_reassignment_is_refused_before_post) ... ok
+test_preflight_reparse_claim_folder_refused (__main__.P.test_preflight_reparse_claim_folder_refused) ... ok
+test_real_keeper_seam_never_posts_even_after_passing_gate (__main__.P.test_real_keeper_seam_never_posts_even_after_passing_gate) ... ok
+test_runner_rejects_falsy_pregrant_reassignment_before_tick (__main__.P.test_runner_rejects_falsy_pregrant_reassignment_before_tick) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 8.686s
+
+OK
+Q11 ['GET'] HANDOVER_PREGRANT_REFUSED:MAINTENANCE_OFFLINE_ONLY_USER_DIRECT_AND_ATOMIC_GRANT_UNIMPLEMENTED False

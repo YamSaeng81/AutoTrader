@@ -141,3 +141,11 @@ G8 일부 해소(LIVE FAILED 경로 시험 추가), G9 해소(타임아웃 대�
 | G10' | low(미확인) | 부분체결 초기화(true)는 `executePaperSell`(:2208→:2252) 경로에서도 불린다. 이 경로의 트랜잭션 여부 미확인 — 비트랜잭션이면 runAfterCommit이 즉시 실행(롤백 보존 계약 미적용) | :2058,:2252 |
 
 열린 항목: G10', G11, G13, G14, G15, G16, G17, G18, G19 (G8은 G19로 축소).
+
+## 11회차 — core 0a6c3782 (332408be..0a6c3782, 2026-12-04 23:25 KST)
+
+범위: read_only_api의 GET 뒤 결속 복원·거절(G17 대응), 직접 tick 어댑터 시험 복원(G16 대응). Codex 재실행 claim 24/24, gate 23/23 OK. 독립 `review_0a6c.py` 8/8 OK.
+- G16 해소: 직접 `keeper.tick` 어댑터 차단 단언(calls==['GET'])이 다시 존재.
+- G17 해소(GET 경로): 내 Q10 시나리오가 Codex 시험으로 들어가 거절·복원 확인.
+- 추가 탐침 Q11: pregrant 실행 중(gate.observe 부작용) `keeper.api` 교체 → pregrant가 항상 비어있지 않은 거절 문자열을 반환하므로 POST 0, granted_once False. **반례 아님(대조로 기록)**. 단, 이 안전은 G6 계약(문자열 반환)에 다시 의존하며 pregrant 뒤 결속 재확인은 없다 — 실제 러너로 바뀌면 재검토.
+새 반례 없음. 열린 항목: G10', G11(직접 tick 기록 의미, Codex가 시험 주석으로 명시), G13, G14, G15, G18, G19.
