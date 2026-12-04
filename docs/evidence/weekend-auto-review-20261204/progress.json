@@ -1,7 +1,7 @@
 {
  "core_branch": "YamSaeng81/catwk-core-1204",
- "core_sha": "1f5b16cea49497812eb8dfee41e2c8b3d920db01",
- "reviewed_at": "2026-12-05T05:35:00+09:00",
+ "core_sha": "d53c12fc41933fe7ad018e84607021565c41ce9e",
+ "reviewed_at": "2026-12-05T05:45:00+09:00",
  "reviewed_scope": [
   "docs/evidence/maintenance-claim-candidate-20261204 (claim_once.py 7645f897, test_claim.py ba9e6baf)",
   "92d6a70f..e685b234: claim_once.py 74c4858b, offline_gate.py 14c7a402, tests",
@@ -55,7 +55,8 @@
   "d8a59ad5..98872e2c: shared ACTIVE_STATES",
   "98872e2c..f9d0a510: docs-only",
   "f9d0a510..9aad07d1: G35 active-state matrix evidence",
-  "9aad07d1..1f5b16ce: docs-only"
+  "9aad07d1..1f5b16ce: docs-only",
+  "1f5b16ce..d53c12fc: DYNAMIC PAPER/REAL lifecycle probes; G30 resolved (H2)"
  ],
  "not_reviewed": [
   "A2-A4 (manual Claude session)",
@@ -188,7 +189,6 @@
   "G11",
   "G13",
   "G21",
-  "G30",
   "G31",
   "G34",
   "G35"

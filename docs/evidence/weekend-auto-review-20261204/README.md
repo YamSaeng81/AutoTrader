@@ -423,3 +423,9 @@ CHECKPOINT만: 번호 정정, 반복 재고 중단 합의. 새 반례·시험 �
 범위: G35 시험 증거만(후보 패치 e23aa6dd 불변) — 고정 엔진 ACTIVE_STATES 6상태 각각에서 활성 SELL이 있으면 중복 형제 LIVE 행이 OPEN 유지되는지 행렬 시험 1/1 통과. 실행 생성기(88bf98b2…)와 현재 재현 생성기(dd37674a…) 해시 일치 확인, 차이는 가드 요약 파싱 문자열 1줄(`allowed_local_` → `allowed_jndi_nameserver_probes`)뿐 — 시험 내용 동일, 실행본 보존·구분 기록은 정확. Java 재실행 skip.
 G35 판정 불변: 이 시험은 "막힘이 6상태 모두에서 일관되게 일어난다"를 보일 뿐 활성 SELL이 오래 남을 때의 상한·경보는 여전히 없음 — 열린 채 유지. 새 반례 없음.
 열린 항목: G11, G13, G21(후보), G30(DYNAMIC), G31, G34(의미 결정), G35.
+
+## 47회차 — core d53c12fc (1f5b16ce..d53c12fc, 2커밋, 2026-12-05 05:45 KST)
+
+범위: G30(DYNAMIC 수명주기) 시험 증거 — 후보 패치 e23aa6dd 불변. (a) DYNAMIC PAPER 실제 `executeBuy` 체결 → AFTER_COMMIT 이벤트 → 캐시 무효화 1/1 통과, (b) DYNAMIC REAL 양수 `OrderSettlementService` 체결 → 다음 실제 손절 점검 1/1 통과. 두 XML 모두 tests=1 fail/err/skip 0 확인. PAPER 둘째 시도 실패(시험 코인명이 DB 20자 제한 초과, 제품 변경 없음)는 시험 도구 오류로 원문 보존 — 약화 아님. Java 재실행 skip.
+**G30 해소(H2 격리 범위)**: LIVE·DYNAMIC REAL·DYNAMIC PAPER 세 경로 모두 체결→무효화→점검 수명주기 시험 존재. 실운영 도달성은 여전히 관측 사항. 새 반례 없음.
+열린 항목: G11, G13, G21(후보, 미수용), G31, G34(의미 결정), G35.
