@@ -1,6 +1,6 @@
 {
   "audit": "C4_G13 saved XML timestamp audit; read-only, no tests/builds executed",
-  "archive_path": "build/weekend-core-candidate-20261204/test-results.zip",
+  "archive_path": "docs/evidence/weekend-auto-core-20261204/c2/c4-full-test-results.zip",
   "archive_sha256": "e222a66873de834c8909881a4123463dbd8ef4c533de652c282b1a4785c6bbdc",
   "run_window_utc": {
     "start": "2026-12-04T10:31:58.411038Z",
@@ -28,5 +28,6 @@
     "skipped": 13
   },
   "interpretation": "All suite timestamps fall inside the recorded full-run interval when read as UTC; this weakens the stale-XML explanation but does not explain why the Gradle summary differs. G13 remains unresolved; no skip is reclassified.",
-  "limits": "XML timestamps alone are not a proof of task provenance; no task binary results or fresh run was used."
+  "limits": "XML timestamps alone are not a proof of task provenance; no task binary results or fresh run was used.",
+  "archive_preserved_in_branch": true
 }

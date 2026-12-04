@@ -222,3 +222,8 @@
 - Read only the preserved `test-results.zip` and `C4_EXIT.json`; did not rerun Gradle. Recorded full-run window is `2026-12-04T10:31:58.411038Z`–`10:59:52.939261Z`. The 248 JUnit XML suite timestamps span `10:32:10`–`10:59:50`; interpreted as UTC, every timestamp falls within that run window.
 - Saved XML totals remain 1,633 tests / 2 failures / 0 errors / 140 skipped, while the saved Gradle console says 1,620 / 2 / 127. This weakens a stale-XML explanation but does not explain the 13-test/13-skip discrepancy. G13 stays unresolved; no skip was reclassified.
 - Supplement `c2/C4_G13_TIMESTAMP_AUDIT.json` SHA-256 `c4f330f856e1b7e2641c8099c8def64241991a386225123949cff83bdf51888d`; archive SHA remains `e222a66873de834c8909881a4123463dbd8ef4c533de652c282b1a4785c6bbdc`. XML timestamps do not prove task provenance. No test/build, operational call, or deployment occurred.
+
+## Follow-up — preserve C4 result archive in branch (2026-12-05 01:25 KST)
+
+- Copied the existing 855,182-byte full-run XML ZIP into `c2/c4-full-test-results.zip`; source and preserved copy both hash to `e222a66873de834c8909881a4123463dbd8ef4c533de652c282b1a4785c6bbdc`. Updated the timestamp audit to point to the tracked copy; its current SHA-256 is `d0fdcddf3afd4554bfa249cf20be794a6e9373e1b22e935b8fa807e07a28f8c6`.
+- This preserves the existing failed-run evidence only. No tests/builds were executed and the 13-skip discrepancy remains unresolved.
