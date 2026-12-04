@@ -254,3 +254,8 @@
 - Read the retained Gradle temp result directory without running tasks. It contains only the two `CapitalPoolRegistrationTest` / `SupervisionLeaseConfigTest` XMLs and their small binary result files, matching the separately recorded `C4_COMPOSE_FOLLOWUP.json`; it is not the 248-suite full-run result set and cannot reconcile G13.
 - The preserved compose follow-up attributes the full run's two failures to the scratch-tree whitelist omitting `docker-compose.prod.yml`; its separate two-case run passed 2/2, skip0. This narrows those failures to the candidate harness setup but does not convert the original full `:web-api:test :web-api:bootJar` run (exit 1) into a pass or explain the 13-test/skip difference.
 - No tests/builds rerun. G28's citation correction is in commit `3bd849b1`; C4 remains incomplete.
+
+## Follow-up — Claude round 32 (2026-12-05 01:45 KST)
+
+- Inspected review commit `015d2210` of core `3bd849b1`. It confirms G28 is resolved for the corrected checkpoint citation; no new counterexample or test result is reported. It leaves G11/G13/G21 open and repeats the optional recommendation to standardize evidence hashing with `git show` blob bytes or `-text` attributes.
+- The review predates the C4 saved-result inventory note at `d0a0b15d`; that note only describes existing temp files and does not change any test/build result. No tests/builds or operational calls were made; deployment remains 0.
