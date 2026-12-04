@@ -1,7 +1,7 @@
 {
  "core_branch": "YamSaeng81/catwk-core-1204",
- "core_sha": "27446319b145f3ca2ef61fdf071ca0f3da089923",
- "reviewed_at": "2026-12-05T03:35:00+09:00",
+ "core_sha": "c8f880db4a4dd27b13f87d80c4d16199d5064e3a",
+ "reviewed_at": "2026-12-05T03:40:00+09:00",
  "reviewed_scope": [
   "docs/evidence/maintenance-claim-candidate-20261204 (claim_once.py 7645f897, test_claim.py ba9e6baf)",
   "92d6a70f..e685b234: claim_once.py 74c4858b, offline_gate.py 14c7a402, tests",
@@ -43,7 +43,8 @@
   "0dc487b7..c61a4448: LIVE settlement lifecycle test for G21 candidate",
   "c61a4448..6e448f75: G29 non-atomic fill event; Spring afterCommit event delivery probe (delivered)",
   "6e448f75..80478ac9: G32 root cause (single-result lookup throws on duplicates), LIVE list loop",
-  "80478ac9..27446319: duplicate-row error log"
+  "80478ac9..27446319: duplicate-row error log",
+  "27446319..c8f880db: G33 statically excluded (DYNAMIC list+selector), G34 needs owner decision"
  ],
  "not_reviewed": [
   "A2-A4 (manual Claude session)",
@@ -178,7 +179,6 @@
   "G21",
   "G30",
   "G31",
-  "G33",
   "G34"
  ],
  "round9": {
@@ -326,5 +326,10 @@
    "G33": "medium-parity",
    "G34": "low"
   }
+ },
+ "round42": {
+  "resolved": [
+   "G33"
+  ]
  }
 }
