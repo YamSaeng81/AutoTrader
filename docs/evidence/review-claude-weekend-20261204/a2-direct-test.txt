@@ -1,0 +1,21 @@
+test_defect_row (__main__.Boundaries.test_defect_row) ... ok
+test_epoch_change (__main__.Boundaries.test_epoch_change) ... ok
+test_free_event_is_buy (__main__.Boundaries.test_free_event_is_buy) ... ok
+test_gate_is_buy (__main__.Boundaries.test_gate_is_buy) ... ok
+test_hash_mismatch (__main__.Boundaries.test_hash_mismatch) ... ok
+test_head_room (__main__.Boundaries.test_head_room) ... ok
+test_missing_middle_round (__main__.Boundaries.test_missing_middle_round) ... ok
+test_order_count_change (__main__.Boundaries.test_order_count_change) ... ok
+test_partial_line (__main__.Boundaries.test_partial_line) ... ok
+test_tail_room (__main__.Boundaries.test_tail_room) ... ok
+test_after_grant (__main__.Real.test_after_grant) ... ok
+test_container_closed (__main__.Real.test_container_closed) ... ok
+test_day_partial (__main__.Real.test_day_partial) ... ok
+test_h1 (__main__.Real.test_h1) ... ok
+test_orders_closed_inside_span (__main__.Real.test_orders_closed_inside_span) ... ok
+test_orders_partial_day (__main__.Real.test_orders_partial_day) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.029s
+
+OK

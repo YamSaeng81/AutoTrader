@@ -1,0 +1,14 @@
+test_bad_counts (__main__.Contract.test_bad_counts) ... ok
+test_empty_rows_are_confirmed_zero (__main__.Contract.test_empty_rows_are_confirmed_zero) ... ok
+test_fixed_bounded_window (__main__.Contract.test_fixed_bounded_window) ... ok
+test_guards_required (__main__.Contract.test_guards_required) ... ok
+test_missing_not_zero (__main__.Contract.test_missing_not_zero) ... ok
+test_no_writable_transaction (__main__.Contract.test_no_writable_transaction) ... ok
+test_schema_required (__main__.Contract.test_schema_required) ... ok
+test_signal_sum_required (__main__.Contract.test_signal_sum_required) ... ok
+test_wrong_owner (__main__.Contract.test_wrong_owner) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.001s
+
+OK

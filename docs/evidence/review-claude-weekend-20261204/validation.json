@@ -1,0 +1,17 @@
+{
+ "hashes": 9,
+ "a2_rc": 0,
+ "a2_tests": 16,
+ "a3_submitted_xml": {
+  "name": "com.cryptoautotrader.api.service.RestartSameClosedCandleReevalTest",
+  "tests": "2",
+  "skipped": "0",
+  "failures": "0",
+  "errors": "0",
+  "timestamp": "2026-12-04T07:53:32",
+  "hostname": "DESKTOP-SF1KUQ5",
+  "time": "0.309"
+ },
+ "a3_reexecuted": false,
+ "production_calls": 0
+}
