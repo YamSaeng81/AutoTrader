@@ -151,6 +151,11 @@ edit(service, [
      "                    .findBySessionKindAndSessionIdAndCoinPairAndStatusList(\"LIVE\", session.getId(), coinCode, \"OPEN\");\n"
      "            if (openPositions.isEmpty()) continue;\n\n"
      "            // Duplicate OPEN rows are anomalous, but each retained protection line must still be checked.\n"
+     "            if (openPositions.size() > 1) {\n"
+     "                log.error(\"🔴 LIVE 중복 OPEN 포지션 {}건 — 보호선은 모두 점검하고 수동 확인 필요 (id={}, posIds={})\",\n"
+     "                        openPositions.size(), session.getId(),\n"
+     "                        openPositions.stream().map(PositionEntity::getId).toList());\n"
+     "            }\n"
      "            for (PositionEntity pos : openPositions) {\n"
      "            if (pos.getAvgPrice() == null || pos.getAvgPrice().compareTo(BigDecimal.ZERO) <= 0) continue;"),
     ("            }\n"
@@ -373,7 +378,7 @@ patch_bytes = "".join(patch_parts).encode("utf-8")
 (OUT / "new-position-cache-invalidation.patch").write_bytes(patch_bytes)
 (OUT / "C2_NEW_POSITION_INVALIDATION_CANDIDATE.json").write_text(json.dumps({
     "source_pin": PIN,
-    "source_revision": "G21 new-position same-coin throttle cache limitation",
+    "source_revision": "G21 new-position cache plus G32 duplicate LIVE row follow-up",
     "product_tree_modified": False,
     "status": "offline review candidate only; not accepted/applied/deployed",
     "changed_file_sha256": hashes,

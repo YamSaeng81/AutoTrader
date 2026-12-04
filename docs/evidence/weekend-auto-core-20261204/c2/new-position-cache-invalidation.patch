@@ -86,7 +86,7 @@
 @@ -3513 +3522 @@
 -        RealtimeProtectLines.Collector nextLines = rtProtect.collector();   // 이번 점검 뒤에도 OPEN 으로 남는 포지션의 손절 판정 입력
 +        RealtimeProtectLines.Collector nextLines = rtProtect.collector(protectGeneration);   // 이번 점검 뒤에도 OPEN 으로 남는 포지션의 손절 판정 입력
-@@ -3517,5 +3526,6 @@
+@@ -3517,5 +3526,11 @@
 -            Optional<PositionEntity> openPos = positionRepository
 -                    .findBySessionKindAndSessionIdAndCoinPairAndStatus("LIVE", session.getId(), coinCode, "OPEN");
 -            if (openPos.isEmpty()) continue;
@@ -97,8 +97,13 @@
 +            if (openPositions.isEmpty()) continue;
 +
 +            // Duplicate OPEN rows are anomalous, but each retained protection line must still be checked.
++            if (openPositions.size() > 1) {
++                log.error("🔴 LIVE 중복 OPEN 포지션 {}건 — 보호선은 모두 점검하고 수동 확인 필요 (id={}, posIds={})",
++                        openPositions.size(), session.getId(),
++                        openPositions.stream().map(PositionEntity::getId).toList());
++            }
 +            for (PositionEntity pos : openPositions) {
-@@ -3585,2 +3595,6 @@
+@@ -3585,2 +3600,6 @@
 -        }
 -        nextLines.store(coinCode);
 +            }

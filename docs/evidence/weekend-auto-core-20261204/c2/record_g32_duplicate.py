@@ -15,7 +15,8 @@ OUT = pathlib.Path(__file__).resolve().parent
 PIN = "bf2514f5a6cf79196c5ad65de667baf5ebd27497"
 PATCH = OUT / "new-position-cache-invalidation.patch"
 MANIFEST = json.loads((OUT / "C2_NEW_POSITION_INVALIDATION_CANDIDATE.json").read_text(encoding="utf-8"))
-SCRATCH = pathlib.Path(tempfile.gettempdir()) / "catwk-core-c2-invalidate-hhduhr_s"
+SCRATCH_META = json.loads((OUT / "H2_INVALIDATION_SCRATCH.json").read_text(encoding="utf-8"))
+SCRATCH = pathlib.Path(SCRATCH_META["root"])
 RESULTS = SCRATCH / "web-api/build/test-results/test"
 TEST_NAME = "com.cryptoautotrader.api.service.WeekendNewPositionInvalidationProbeTest"
 XML = RESULTS / f"TEST-{TEST_NAME}.xml"

@@ -1,16 +1,16 @@
 {
   "source_pin": "bf2514f5a6cf79196c5ad65de667baf5ebd27497",
-  "source_revision": "G21 new-position cache plus G32 same-session duplicate LIVE position check",
+  "source_revision": "G21 new-position cache plus G32 duplicate LIVE row follow-up",
   "product_tree_modified": false,
   "status": "offline review candidate only; not accepted/applied/deployed",
   "changed_file_sha256": {
     "web-api/src/main/java/com/cryptoautotrader/api/service/PositionExposureChangedEvent.java": "1d7cf160d6a0b8ee8864e2b7c7d2f908ecda52cdfac65a365ad49b602cb30d01",
     "web-api/src/main/java/com/cryptoautotrader/api/service/RealtimeProtectLines.java": "6ac2be179345b11f980279d483de171aa4bafb153d1db8cd8104bb5de8209e5a",
-    "web-api/src/main/java/com/cryptoautotrader/api/service/LiveTradingService.java": "f7d80547c4214c90b670e8c17f99fd637f66f9b70b24349241426a4b45b09181",
+    "web-api/src/main/java/com/cryptoautotrader/api/service/LiveTradingService.java": "ae3c17097e8a0eb0f5f8395887794b048e6e51d79d26f9d9cb4fd74d9b6b1e70",
     "web-api/src/main/java/com/cryptoautotrader/api/service/DynamicTradingService.java": "652551d182e92cd70345e7b6b0a9a22d0ef7d677f11485c9f00ebd1a31a5bbf0",
     "web-api/src/main/java/com/cryptoautotrader/api/service/OrderSettlementService.java": "b1a5bbed72b3d3a7df955a9a72a0384d3c8803de594cede9d3217909410b9bd2",
     "web-api/src/main/java/com/cryptoautotrader/api/service/OrderExecutionEngine.java": "203262910ecee0174df88b3351ea09e7014fb3193dc9765e6d8255d6b8d603b0",
     "web-api/src/test/java/com/cryptoautotrader/api/service/WeekendNewPositionInvalidationProbeTest.java": "c0ea98f883d44c461644abaa69918ed995dad4dfae17f7006aeaa30c7b2b0180"
   },
-  "patch_sha256": "7b2e489fcd76ba06991649757b890f47b6b8c59f370f92e1b8e1e688253eb2f1"
+  "patch_sha256": "d1400ad7bfd83106efc2d28102a2db5d25c9d666e16eb40613a69bd5e6f3131c"
 }
