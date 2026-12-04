@@ -222,3 +222,8 @@ C2_READ_REQUEST는 관측 담당 소관이라 실행 안 함. 새 반례 없음.
 
 문서·JSON 정정만. G23 원인 확정 주장 검증: `prepare_h2.py`(blob sha256 642a071d… 일치) :4 경로 목록 `build.gradle, settings.gradle, gradlew*, gradle, core-engine, exchange-adapter, strategy-lib, web-api` — compose 없음 → 누락 원인 설명 타당. H2_SCRATCH.json 43ccbda6…, run_c4.py c9b6e940… 해시 일치. 새 시험·반례 없음.
 열린 항목: G10', G11, G13, G15, G20, G21.
+
+## 19회차 — core 77da3192 (2026-12-05 00:25 KST)
+
+범위: 문자열 비교 대신 `PredecessorAlreadyConsumed(Refused)`(consumed=True) 타입 도입, runner 문자열 분기 제거(17회차 참고사항 반영). 기존 단언은 강화만 됨(Refused→하위타입+consumed is True). 4개 파일 해시 기록값과 LF blob 일치. Codex 재실행 claim 24/24, gate 26/26 OK. 내 test_Q12 재실행 결과 계속 FAIL(consumed=True) = 해소 유지. `Refused` 하위 클래스라 기존 `except Refused` 호출자 호환. 새 반례 없음.
+열린 항목: G10', G11, G13, G15, G20, G21.
