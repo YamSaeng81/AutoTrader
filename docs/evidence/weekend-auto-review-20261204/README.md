@@ -184,3 +184,16 @@ G8 일부 해소(LIVE FAILED 경로 시험 추가), G9 해소(타임아웃 대�
 
 CHECKPOINT.md 문서만. 확인: ROOT_RESULT.md blob sha256 `62e2c56e…` 일치(주장 맞음). LIVE `reconcileClosingPositions`가 `@Scheduled(fixedDelay=5000) @Transactional`(LiveTradingService:2897-2899)인 것은 10회차 내 정적 확인과 일치 → LIVE 쪽 G10류 우려는 이 호출자에서 없음. DYNAMIC `executePaperSell` 경로(G10')는 언급 없음, 열린 채 유지. 새 시험·반례 없음.
 열린 항목: G10', G11, G13, G14, G15, G20, G21.
+
+## 15회차 — core 06c6e73d (7bab6c77..06c6e73d, 2026-12-05 00:00 KST)
+
+범위: compose 결속 시험 2건 표적 재실행 기록(C4_COMPOSE_FOLLOWUP.json, XML 2개). 재실행 안 함. 운영 접촉 0.
+확인: bf2514f5a:docker-compose.prod.yml blob `31cc9c0d…`, sha256 `04a72a3f…` — 주장 일치. 커밋된 XML 2개 모두 tests=1, fail/err/skip 0.
+**G14 해소**(compose ↔ @Value 결속 2건 통과, 기준 소스 범위). 후보 소스→클래스 결속 미확인(G15)은 Codex도 명시.
+
+| ID | 심각도 | 내용 |
+|---|---|---|
+| G22 | low(근거 보존) | JSON에 기록한 XML sha256(`ce629470…`, `595867f6…`)은 **CRLF 바이트** 기준이고, 커밋된 blob은 LF(`3306dcba…`, `8e470560…`)라 저장소 원문으로는 체크섬이 맞지 않는다(내가 LF→CRLF 변환 후에야 일치). G20과 같은 autocrlf 원인. `.gitattributes`에 증거 파일 `-text`(binary) 지정 또는 LF 기준 해시 기록 필요 |
+| G23 | low(설명 정확성) | "git archive scratch에서 compose 파일이 빠졌다"는 설명과 달리 `git archive bf2514f5a`에는 `docker-compose.prod.yml`이 포함된다(tar 목록 1건). 실제 원인은 scratch 생성 시 경로를 제한한 것으로 보이나 미확인 — 원 전체 빌드 scratch 생성 명령 기록 확인 필요 |
+
+열린 항목: G10', G11, G13, G15, G20, G21, G22, G23.

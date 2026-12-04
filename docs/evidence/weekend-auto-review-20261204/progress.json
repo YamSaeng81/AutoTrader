@@ -1,7 +1,7 @@
 {
  "core_branch": "YamSaeng81/catwk-core-1204",
- "core_sha": "7bab6c778b9311258a37713e5c993534d94ef8df",
- "reviewed_at": "2026-12-04T23:50:00+09:00",
+ "core_sha": "06c6e73d6c2ca79201120a1b0e12fffa3b6feb3a",
+ "reviewed_at": "2026-12-05T00:00:00+09:00",
  "reviewed_scope": [
   "docs/evidence/maintenance-claim-candidate-20261204 (claim_once.py 7645f897, test_claim.py ba9e6baf)",
   "92d6a70f..e685b234: claim_once.py 74c4858b, offline_gate.py 14c7a402, tests",
@@ -16,7 +16,8 @@
   "332408be..0a6c3782: mid-callback rebind restore",
   "0a6c3782..4567fa46: docs-only C1 hash-gap claim independently verified (not CRLF/reserialization)",
   "4567fa46..28401da8: LIVE parity patch, candidate hash correction (independently re-derived)",
-  "28401da8..7bab6c77: checkpoint-only, ROOT hash and LIVE tx claim verified"
+  "28401da8..7bab6c77: checkpoint-only, ROOT hash and LIVE tx claim verified",
+  "7bab6c77..06c6e73d: compose follow-up evidence (hashes re-derived)"
  ],
  "not_reviewed": [
   "A2-A4 (manual Claude session)",
@@ -149,10 +150,11 @@
   "G10",
   "G11",
   "G13",
-  "G14",
   "G15",
   "G20",
-  "G21"
+  "G21",
+  "G22",
+  "G23"
  ],
  "round9": {
   "codex_tests_rerun": {
@@ -207,6 +209,15 @@
   "findings": {
    "G20": "low-evidence",
    "G21": "medium-known-limitation"
+  }
+ },
+ "round15": {
+  "resolved": [
+   "G14"
+  ],
+  "findings": {
+   "G22": "low-evidence-crlf",
+   "G23": "low-explanation"
   }
  }
 }
