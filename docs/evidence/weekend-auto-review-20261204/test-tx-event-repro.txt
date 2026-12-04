@@ -1,0 +1,2 @@
+received=[C1_no_tx, C2_inside_tx, Q_from_afterCommit]
+Q_from_afterCommit delivered=true

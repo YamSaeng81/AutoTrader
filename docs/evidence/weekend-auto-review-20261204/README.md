@@ -363,3 +363,11 @@ CHECKPOINT만: 번호 정정, 반복 재고 중단 합의. 새 반례·시험 �
 | G32 | medium(미설명 실패) | 첫 정산 경로 시험은 **같은 세션에 같은 코인 포지션 2개**로 같은 단언("커밋된 체결이 캐시를 무효화하고 새 손절선을 즉시 점검")에서 **실패**했고, 시나리오를 "세션 분리"로 바꾼 뒤 통과했다. 단언은 약화되지 않았지만 원래 시나리오의 실패 원인(시험 도구 한계인지, 한 세션의 추가 포지션은 처리기가 아예 보지 않는 제품 한계인지)이 기록되지 않았다. 후자라면 같은 세션 추가 매수에서 손절 점검 누락 가능 — 원인 판정 필요. 실패 원문 xml 8553567c… 보존됨 |
 
 열린 항목: G11, G13, G21(후보, 미수용), G29, G30(DYNAMIC), G31, G32.
+
+## 39회차 — core 6e448f75 (2026-12-05 03:20 KST)
+
+범위: G29 대응 — `OrderExecutionEngine.processFilledOrder`의 비원자 매수 체결(handleBuyFill)에도 커밋 뒤 `PositionExposureChangedEvent` 발행, 리스너를 `@TransactionalEventListener(AFTER_COMMIT, fallbackExecution=true)`로 변경, LIMIT BUY 시험 1/1 통과. 최종 패치 sha 079cd8ee…(커밋 blob 일치). 첫 G29 시험 실패(기대 19.6 vs 실제 10.8)는 기대값 오류(SIZE 9.8+체결 1=10.8)로 산술상 타당한 정정 — 약화 아님.
+- **G29 해소(후보 범위)**: 공유풀 종류의 양수 BUY 체결이면 원자/비원자 모두 발행.
+- 내 독립 탐침(오프라인, Spring 6.1.6 = Boot 3.2.5 jar, DB·네트워크 없음) `TxEventAfterCommitRepro.java`: 다른 트랜잭션의 afterCommit 콜백 안에서 발행한 이벤트를 AFTER_COMMIT 리스너가 **받는지**. 결과 `received=[C1_no_tx, C2_inside_tx, Q_from_afterCommit]` — 전달됨. 내가 의심한 "afterCommit 안 발행 유실"은 **반례 아님**(원문 `test-tx-event-repro.txt`).
+- G32(같은 세션 2포지션 실패 원인) 설명은 여전히 "fixture가 한 세션을 공유해서"뿐 — 제품이 같은 세션의 추가 포지션을 점검하는지 여부 미판정, 열린 채 유지.
+열린 항목: G11, G13, G21(후보, 미수용), G30(DYNAMIC 수명주기), G31, G32.
