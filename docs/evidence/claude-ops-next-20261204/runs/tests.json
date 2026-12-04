@@ -1,0 +1,119 @@
+{
+ "tests": [
+  {
+   "name": "test_segments_r9-on-r9",
+   "rc": 0,
+   "ran": 33,
+   "result": "OK",
+   "expected": "통과"
+  },
+  {
+   "name": "test_segments_r9-on-r8-before",
+   "rc": 1,
+   "ran": 33,
+   "result": "FAILED (errors=32)",
+   "expected": "수정 전 r8: scan_read11 모양 없음 → 오류 보존"
+  },
+  {
+   "name": "test_segments_r8-on-r9",
+   "rc": 0,
+   "ran": 17,
+   "result": "OK",
+   "expected": "통과"
+  },
+  {
+   "name": "test_segments_r7-on-r9",
+   "rc": 0,
+   "ran": 24,
+   "result": "OK",
+   "expected": "통과"
+  },
+  {
+   "name": "test_segments_r6-on-r9",
+   "rc": 0,
+   "ran": 16,
+   "result": "OK",
+   "expected": "통과"
+  },
+  {
+   "name": "test_segments_r5-on-r9",
+   "rc": 1,
+   "ran": 32,
+   "result": "FAILED (errors=1)",
+   "expected": "r7·r8 과 같은 의도된 1건(EMA200차단 결측을 0 으로 안 봄)"
+  },
+  {
+   "name": "test_segments-on-r9",
+   "rc": 0,
+   "ran": 19,
+   "result": "OK",
+   "expected": "통과"
+  },
+  {
+   "name": "test_cause-on-r9",
+   "rc": 0,
+   "ran": 22,
+   "result": "OK",
+   "expected": "통과"
+  },
+  {
+   "name": "test_entry",
+   "rc": 0,
+   "ran": 12,
+   "result": "OK",
+   "expected": "통과"
+  },
+  {
+   "name": "test_phase_boundary-on-original",
+   "rc": 0,
+   "ran": 14,
+   "result": "OK",
+   "expected": "통과(원문 동작 고정)"
+  },
+  {
+   "name": "test_phase_boundary-on-r11",
+   "rc": 0,
+   "ran": 14,
+   "result": "OK",
+   "expected": "통과(후보)"
+  }
+ ],
+ "history_r8_vs_r9": [
+  {
+   "sources": "sources-20261201.json",
+   "r8": {
+    "summary-20261201.json": "3a7d177eb4eb947ee66345625acbb4028fac191468ac754063ccfda770b9448a",
+    "summary-20261201.md": "ae3fad8bc06489ca4d996734f4faa06735fa7924c996f5849a9857f91d604fce"
+   },
+   "identical": true
+  },
+  {
+   "sources": "sources-20261202.json",
+   "r8": {
+    "summary-20261202.json": "d23aae4db40d4dc252214a92879487b756f3e093a050b748a0dc0b15236b9eba",
+    "summary-20261202.md": "ef79b3b80045449050f2bcbc6c8db5c7430c8ee05c1119a02d9bc084d81ef82c"
+   },
+   "identical": true
+  },
+  {
+   "sources": "sources-20261203.json",
+   "r8": {
+    "summary-20261203.json": "4a351fcbb52a1e90051c191bd03a23888619b319625af901bdbfa679a96b0e83",
+    "summary-20261203.md": "3f8a09cc2b38b1fb98292f48eab7997b75dd24c9f0c204e58e25d93918379204"
+   },
+   "identical": true
+  },
+  {
+   "sources": "sources-20261203-r5.json",
+   "r8": {
+    "summary-20261203.json": "de55ae7cff17598ab2a2bca866d0a3c56a1eeed9f2221a3035d61d5ed29e7674",
+    "summary-20261203.md": "14f064cd3c1861d041cec50b1e7e66aa94dcbf94ad8636fbe530848c6e5564a3"
+   },
+   "identical": true
+  }
+ ],
+ "out_20261204_regenerated_identical": {
+  "summary-20261204.json": true,
+  "summary-20261204.md": true
+ }
+}

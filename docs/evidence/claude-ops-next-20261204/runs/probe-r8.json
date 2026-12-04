@@ -1,0 +1,28 @@
+{
+ "code": "cause-r8",
+ "shape": "scan_read",
+ "cases": {
+  "truncated_tail_row3": {
+   "segment_sums": [
+    {
+     "HOLD": 8,
+     "RANGE차단": 0,
+     "캔들미갱신": "미확정(부분합 216, 결측 1회차)"
+    }
+   ],
+   "overview_scans": 33,
+   "ranges": false
+  },
+  "parser_hash_changed": {
+   "segment_sums": [
+    {
+     "HOLD": 8,
+     "RANGE차단": 0,
+     "캔들미갱신": 223
+    }
+   ],
+   "overview_scans": 33,
+   "ranges": false
+  }
+ }
+}

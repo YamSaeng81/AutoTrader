@@ -1,0 +1,68 @@
+56a57,64
+> r11 후보(claude-ops-next-20261204, 검토 전·배포 안 함) — 부모 러너 중단 경계 기록만 더한다. 임대·정지·보류·차단 정책은 그대로.
+>   - Ctrl+C(KeyboardInterrupt)·SIGHUP·SIGTERM 으로 러너가 끝나면 runner-exit.json(종류·그때의 phase 파일 값·부여 파일 유무)을
+>     남긴다. error.json·BLOCKED-RUNNER 는 만들지 않는다(러너 중단은 감시 실패가 아니다). phase 를 고치지 않고 재부여·재시도하지 않는다.
+>     SIGKILL·전원 차단은 기록할 수 없다(파일이 없으면 여전히 원인 미확정).
+>   - OBSERVING 기록 뒤 사용자 안내 한 줄을 출력한다. 출력이 실패해도(터미널 종료·파이프 끊김) 예외로 번지지 않고
+>     notice-failed.json 만 남긴다(안내 실패를 러너 오류·차단으로 바꾸지 않는다).
+>   - Exception 경로(phase 기록 실패 포함)는 r9 그대로 error.json + BLOCKED-RUNNER 다(정책 변경은 설계 결정점).
+> 
+65a74
+> import signal
+90a100,147
+> OBSERVING_NOTICE = ('[pair94] 감시 OBSERVING 기록 완료. 이 창은 감시가 끝날 때까지 대기한다. 창을 닫거나 Ctrl+C 로 이 대기를 끝내도 '
+>                     '감시·임대는 따로 계속된다. 같은 명령을 다시 실행하지 않는다.')
+> 
+> 
+> class RunnerInterrupted(BaseException):
+>     """r11 후보: SIGHUP·SIGTERM 을 KeyboardInterrupt 처럼 except Exception 밖으로 올린다."""
+> 
+> 
+> def _raise_interrupted(signum, frame):
+>     raise RunnerInterrupted(signal.Signals(signum).name)
+> 
+> 
+> def install_exit_signals():
+>     for name in ('SIGHUP', 'SIGTERM'):
+>         if hasattr(signal, name):
+>             signal.signal(getattr(signal, name), _raise_interrupted)
+> 
+> 
+> def record_runner_exit(exc, root=None):
+>     """r11 후보: 러너 중단 사실만 남긴다. 실패해도 조용히 끝난다(phase·차단·임대에 손대지 않는다)."""
+>     root = root or ROOT
+>     folder = root / '01-DYNAMIC-94'
+>     try:
+>         ph = load_json(folder / 'phase.json')
+>     except Exception:
+>         ph = 'UNREADABLE'
+>     try:
+>         base.record(root / 'runner-exit.json', {
+>             'status': 'RUNNER_INTERRUPTED_NO_RETRY',
+>             'category': 'KeyboardInterrupt' if isinstance(exc, KeyboardInterrupt) else str(exc) or type(exc).__name__,
+>             'phase_file_at_exit': ph.get('phase') if isinstance(ph, dict) else ph,
+>             'granted_file_exists_at_exit': (folder / 'observer-output' / lk.GRANTED_FILE).is_file(),
+>             'phase_uncommitted_exists_at_exit': (folder / 'phase.json.uncommitted').exists(),
+>             'note': '러너(부모) 중단 기록. 감시기·보조 감시 생존·임대 유효는 이 파일로 판단하지 않는다.',
+>             'at': base.utc()})
+>     except Exception:
+>         pass
+> 
+> 
+> def observing_notice(folder):
+>     """r11 후보: OBSERVING 기록 뒤 안내. 출력 실패는 notice-failed.json 으로만 남긴다."""
+>     try:
+>         print(OBSERVING_NOTICE, flush=True)
+>     except Exception as exc:   # BrokenPipeError·OSError(EIO)·ValueError(닫힌 stdout)
+>         try:
+>             base.record(folder / 'notice-failed.json', {'category': type(exc).__name__, 'at': base.utc()})
+>         except Exception:
+>             pass
+606a664
+>     observing_notice(folder)   # r11 후보
+694a753
+>     install_exit_signals()   # r11 후보
+705a765,767
+>     except (KeyboardInterrupt, RunnerInterrupted) as exc:   # r11 후보: 차단 표지·error.json 없이 중단 사실만
+>         record_runner_exit(exc)
+>         raise SystemExit(130)

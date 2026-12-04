@@ -1,0 +1,46 @@
+{
+ "day": "20261204",
+ "base": "../..",
+ "inputs": [],
+ "timeline": {
+  "target": "DYNAMIC:94",
+  "window": [
+   "2026-12-04T00:00:00+09:00",
+   "2026-12-05T00:00:00+09:00"
+  ],
+  "renew_rule": {
+   "ttl_seconds": 90,
+   "renew_min_spacing_seconds": 30,
+   "basis": "TTL 90 은 세 읽기의 lease.ttlMaxSeconds=90. 최소 갱신 간격 30초는 sources-20261203-r5 의 근거(monitor-r8a lease_keeper RENEW_SECONDS=30)를 승계했고 운영 감시 c9cf1cfe 원문으로 이 제출에서 다시 확인하지 않았다. 세 관측의 주감시 PID 가 같을 때만 잇는다(segments r4 규칙)"
+  },
+  "intent_max_lead_seconds": 120,
+  "lease_log_hint": "그 시각에 돌던 감시기 observer-output/lease.jsonl 의 at·ok·first_grant·code·remaining_seconds(이 원천 목록에는 없다)",
+  "sources": [
+   {
+    "path": "review-r7-followup-20261204/runtime-1450.json",
+    "sha256": "8fc497b3e9d8dfb895884553e1ccd997b0fd017bff07267144410d8cb29b1a40",
+    "shape": "read",
+    "clock": "server",
+    "note": "review-r7 총괄 14:50:12 KST 운영 읽기(SHA256SUMS 18행)"
+   },
+   {
+    "path": "review-r7-followup-20261204/scan-read11-result.json",
+    "sha256": "d09eff018d9b155099e76c51111092b419ab545b6ab3341e1793b48b1bd1ee7e",
+    "shape": "scan_read11",
+    "scan_parser_sha256": "373fc882c8bcee504a5c8e34105b811eb9acec0d1380c41bc8db40e54b817e3e",
+    "clock": "server",
+    "note": "review-r7 총괄 14:51:44 KST read11_checked 실제 수집(SHA256SUMS 21행). 현 컨테이너(14:16:51 기동) 로그 14:16:52~14:51:23 의 진입 조건 없음 줄만"
+   },
+   {
+    "path": "ops-next-20261204/runtime-phase-055849400066Z.json",
+    "sha256": "e8884ad453f2f644278bb2e6a66157ef46ed6b98d175adbd773d8afbbe55441a",
+    "shape": "read",
+    "clock": "server",
+    "note": "ops-next 14:58:49 KST 운영 읽기(SHA256SUMS 6행). runtime.json 과 바이트 동일"
+   }
+  ],
+  "alive_cut": true,
+  "needed_per_range": true
+ },
+ "label": "r9 — 12-04 실제 11칸 스캔 원천과 같은 검토의 운영 읽기 2건. 세션 단계표(inputs)·strategy_log/order 집계 원천 없음"
+}

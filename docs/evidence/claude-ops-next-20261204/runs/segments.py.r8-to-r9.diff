@@ -1,0 +1,298 @@
+65a66,86
+> 
+> r9(12-04, claude-ops-next-20261204) — 11칸 실제 원천(scan-read11) 연결. r8 의 다른 규칙·칸은 그대로.
+> - 새 원천 모양 scan_read11: read11(scan11/1 파서)의 결과. 기동·DB·health·입력 경보는 scan_read 와 같게 읽고, 회차는 11칸으로 검증한다.
+>     * 수집 머리 scan_collection: parser 'scan11/1'·session_id 94·fields 가 원문 11칸 순서와 같아야 하고, 원천 목록에 적은
+>       scan_parser_sha256 과 같아야 한다. 건수(lines_matched = COMPLETE+PARTIAL_LINE+DEFECT+다른 세션+UNPARSED, 행 수·행 상태 집계)가
+>       어긋나면 그 원천의 스캔은 '미수집(사유)'다. 다른 세션 줄은 회차가 아니다(건수만 남긴다).
+>     * UNPARSED(세션 번호 미확정 잘린 줄)가 있으면 시각 불명 행처럼 그 로그 창과 겹치는 구간의 회차 수·모든 지표가 미확정이다.
+>     * 행: 파서의 metric_defects(TRUNCATED·MISSING·NULL·INVALID·DUPLICATE)를 그대로 결측 사유로 쓴다. 11칸 중 metrics 에도 결함에도
+>       없는 칸은 MISSING. 값과 결함이 함께 있거나, 줄 상태가 결함과 맞지 않거나(COMPLETE 인데 결함·그 밖은 결함 없음), 모르는 줄 상태·칸이면
+>       그 행 전체 결측이다. 11칸 합이 감시 수를 넘으면 행 전체 결측(COUNTS_EXCEED_WATCHED).
+> - 단위: 11칸 값은 코인별 사건 수다. 원문(bf2514f5a DynamicTradingService processScanningTick)에서 감시 코인 하나는 캔들부족·캔들미갱신
+>   (건너뜀) 또는 평가 → HOLD·SELL·BUY 중 하나이고, BUY 는 7개 관문 칸 중 많아야 하나에 더해지거나 칸 없이 후보가 된다.
+>   '진입 조건 없음' 줄은 후보가 없을 때만 찍힌다(진입 한도 제외로 후보가 비면 그 BUY 는 어느 칸에도 없다).
+>     * 그래서 회차 수는 '진입 조건 없음 로그 회차'일 뿐이다. 전체 스캔 회차·BUY 신호 수·전략 평가 분모는 이 원천만으로 미확정이다
+>       (BUY=0 으로 쓰지 않는다). 감시 수 − 11칸 합(완전 행만)은 칸 없는 BUY(진입 한도 제외로 보이는 것)로 따로 적는다.
+>     * 평가 회차 판정(11칸 행): HOLD·SELL·7개 BUY 관문 칸 중 정상 양수가 있거나 감시 수 − 11칸 합 > 0 이면 평가, 모두 정상 0 이고
+>       감시 수 = 캔들부족 + 캔들미갱신 이면 평가 없음, 그 밖은 판정 불가. 5칸 행은 r7 규칙 그대로.
+> - 5칸 원천과 섞일 때: 한 구간에 11칸 행이 있으면 추가 6칸 합은 5칸 행 수만큼 '미수집(5칸 원천 N회차, 11칸 부분합 M)'이다.
+>   5칸 원천의 6칸을 0 으로 채우지 않는다. 11칸 행이 없는 구간·개요의 출력은 r8 과 바이트 동일.
+> - 범위 구분(scan.ranges, 11칸 원천이 있을 때만): 컨테이너마다 [기동, 마지막 읽기] 와 실제 로그 창을 나눠, 창 안은 그대로의 합,
+>   기동~첫 줄·마지막 줄~읽기는 '미수집'이다. 하루 창 전체는 로그 창이 다 덮지 않으면 회차·합을 '미확정(부분합 …, 미수집 …)'으로 쓴다.
+300a322,345
+> def from_scan_read11(doc, src, target, item):
+>     """r9: read11 결과. 관측점·입력 경보는 scan_read 와 같고, 회차만 11칸 검증으로 바꾼다. 로그 창에 기동·읽기 시각을 붙인다."""
+>     points, events = from_scan_read(dict(doc, dyn94_scans=[]), src, target, item)
+>     win = events[0]
+>     events = [win] + [e for e in events[1:] if e['kind'] != 'SCAN']
+>     win.pop('scan_section', None)
+>     win.pop('unplaced', None)
+>     win['parser'] = SCAN11_PARSER
+>     win['container_started'] = ts((doc.get('backend') or {}).get('started')) if isinstance(doc.get('backend'), dict) else None
+>     win['read_at'] = ts(doc.get('at'))
+>     section, unparsed, counts = collection_defect(doc, item)
+>     if counts is not None:
+>         win['collection_counts'] = counts
+>     scans = []
+>     if section is None:
+>         scans, section, unplaced = scan_rows11(doc, src)
+>         unparsed = unparsed + unplaced
+>     if section:
+>         win['scan_section'] = section
+>     if unparsed:
+>         win['unplaced'] = unparsed
+>     return points, events + scans
+> 
+> 
+350a396,517
+> # ── r9: 11칸 원천(scan-read11) ───────────────────────────────────────
+> SCAN11_FIELDS = ('HOLD', 'SELL', 'EMA200차단', 'RANGE차단', '블랙스완차단', 'BTC급락차단', '손실쿨다운차단', '동일코인차단',
+>                  'WF미검증차단', '캔들부족', '캔들미갱신')
+> SCAN11_PARSER = 'scan11/1'
+> BUY_GATES = ('EMA200차단', 'RANGE차단', '블랙스완차단', 'BTC급락차단', '손실쿨다운차단', '동일코인차단', 'WF미검증차단')
+> EVAL11 = ('HOLD', 'SELL') + BUY_GATES
+> SKIPS = ('캔들부족', '캔들미갱신')
+> LEGACY_ONLY_MISSING = tuple(k for k in SCAN11_FIELDS if k not in SCAN_METRICS)   # 5칸 원천에서 미수집인 6칸
+> DEFECT_REASONS = {'TRUNCATED', 'MISSING', 'NULL', 'INVALID', 'DUPLICATE'}
+> LINE_STATUSES = {'COMPLETE', 'PARTIAL_LINE', 'DEFECT'}
+> COUNT_KEYS = ('lines_matched', 'COMPLETE', 'PARTIAL_LINE', 'DEFECT', 'other_session_lines', 'unparsed_scan_lines')
+> 
+> 
+> def collection_defect(doc, item):
+>     """→ (구역 사유 또는 None, 시각 불명 사유 목록, 수집 머리 요약). 머리가 원문 11칸·고정 파서와 다르면 스캔 전체를 쓰지 않는다."""
+>     c = doc.get('scan_collection')
+>     if not isinstance(c, dict):
+>         return 'SCAN_COLLECTION_' + ('MISSING' if 'scan_collection' not in doc else 'NOT_OBJECT'), [], None
+>     if c.get('parser') != SCAN11_PARSER:
+>         return 'PARSER_VERSION:%s' % c.get('parser'), [], None
+>     if c.get('session_id') != 94 or isinstance(c.get('session_id'), bool):
+>         return 'SESSION_ID:%s' % c.get('session_id'), [], None
+>     if c.get('fields') != list(SCAN11_FIELDS):
+>         return 'FIELDS_NOT_ORIGINAL_11', [], None
+>     pin = item.get('scan_parser_sha256')
+>     if not pin or doc.get('scan_parser_sha256') != pin:
+>         return 'PARSER_SHA256_UNVERIFIED', [], None
+>     n = c.get('counts')
+>     if not isinstance(n, dict) or any(not count_ok(n.get(k)) for k in COUNT_KEYS):
+>         return 'COUNTS_INVALID', [], None
+>     rows = doc.get('dyn94_scans')
+>     if isinstance(rows, list):
+>         st = {s: sum(1 for r in rows if isinstance(r, dict) and r.get('line_status') == s) for s in LINE_STATUSES}
+>         if (n['lines_matched'] != sum(n[k] for k in COUNT_KEYS[1:]) or len(rows) != n['COMPLETE'] + n['PARTIAL_LINE'] + n['DEFECT']
+>                 or any(st[s] != n[s] for s in LINE_STATUSES)):
+>             return 'COUNTS_MISMATCH', [], None
+>     unparsed = ['UNPARSED_SCAN_LINE:%d' % i for i in range(n['unparsed_scan_lines'])]
+>     return None, unparsed, {k: n[k] for k in COUNT_KEYS}
+> 
+> 
+> def scan_rows11(doc, src):
+>     """r9: 11칸 행 → (SCAN 사건, 구역 사유, 시각 불명 행). 파서 결함 사유를 그대로 옮기고 0 으로 채우지 않는다."""
+>     if 'dyn94_scans' not in doc:
+>         return [], 'MISSING', []
+>     rows = doc['dyn94_scans']
+>     if rows is None:
+>         return [], 'NULL', []
+>     if not isinstance(rows, list):
+>         return [], 'NOT_LIST:' + type(rows).__name__, []
+>     events, unplaced = [], []
+>     for i, s in enumerate(rows):
+>         if not isinstance(s, dict):
+>             unplaced.append('ROW_NOT_OBJECT:%d' % i)
+>             continue
+>         at = s.get('at')
+>         t = ts(at) if isinstance(at, str) else None
+>         if t is None:
+>             unplaced.append('AT_INVALID:%d' % i)
+>             continue
+>         e = {'at': t, 'kind': 'SCAN', 'watched': s.get('watched'), 'src': src, 'row': i, 'fields': SCAN11_FIELDS,
+>              'line_status': s.get('line_status')}
+>         m, md, bad = s.get('metrics'), s.get('metric_defects', {}), {}
+>         if not isinstance(m, dict):
+>             e['metrics'] = {}
+>             bad[ALL] = 'METRICS_MISSING' if 'metrics' not in s else 'METRICS_NULL' if m is None else 'METRICS_NOT_OBJECT'
+>         elif not isinstance(md, dict) or any(r not in DEFECT_REASONS for r in md.values()):
+>             e['metrics'] = {}
+>             bad[ALL] = 'METRIC_DEFECTS_INVALID'
+>         else:
+>             e['metrics'] = {k: v for k, v in m.items() if k in SCAN11_FIELDS and count_ok(v)}
+>             for k in SCAN11_FIELDS:
+>                 if k in md:
+>                     bad[k] = md[k]
+>                 elif k not in m:
+>                     bad[k] = 'MISSING'
+>             for k, v in m.items():
+>                 if k not in SCAN11_FIELDS:
+>                     bad[ALL] = 'UNKNOWN_FIELD:' + str(k)
+>                 elif k in md:
+>                     bad[ALL] = 'VALUE_AND_DEFECT:' + k
+>                 elif not count_ok(v):
+>                     bad[k] = 'NULL' if v is None else 'INVALID'
+>             ls = s.get('line_status')
+>             if ls not in LINE_STATUSES:
+>                 bad[ALL] = 'LINE_STATUS_INVALID:%s' % ls
+>             elif ALL not in bad and (ls == 'COMPLETE') == bool(bad or s.get('watched_defect') or s.get('unknown_tokens')):
+>                 bad[ALL] = 'LINE_STATUS_CONFLICT:' + ls
+>         if not count_ok(s.get('watched')) or s.get('watched_defect'):
+>             e['watched_invalid'] = True
+>         elif not bad and sum(e['metrics'].values()) > s['watched']:
+>             bad[ALL] = 'COUNTS_EXCEED_WATCHED'
+>         if ALL in bad:
+>             bad = {ALL: bad[ALL]}
+>         if bad:
+>             e['bad'] = bad
+>         events.append(e)
+>     return events, None, unplaced
+> 
+> 
+> def residual(e, iss):
+>     """r9: 완전 11칸 행의 감시 수 − 11칸 합(칸 없는 BUY). 모르면 None."""
+>     if 'fields' not in e or iss or e.get('watched_invalid'):
+>         return None
+>     return e['watched'] - sum(e['metrics'][k] for k in SCAN11_FIELDS)
+> 
+> 
+> def eval_state(e, iss):
+>     """평가 회차면 True, 평가 없음 False, 판정 불가 None. 5칸 행은 r7 규칙, 11칸 행은 r9 규칙."""
+>     if 'fields' not in e:
+>         vals = [metric_known(e, k, iss) for k in EVAL_METRICS]
+>         if any(v for v in vals if v is not None):
+>             return True
+>         return None if any(v is None for v in vals) else False
+>     vals = [metric_known(e, k, iss) for k in EVAL11]
+>     if any(v for v in vals if v is not None):
+>         return True
+>     r = residual(e, iss)
+>     if r is None:
+>         return None
+>     return r > 0
+> 
+> 
+474,475c641,642
+<           'lease_rows': from_lease_rows, 'scan_read': from_scan_read}
+< ITEM_SHAPES = {'lease_rows', 'scan_read'}
+---
+>           'lease_rows': from_lease_rows, 'scan_read': from_scan_read, 'scan_read11': from_scan_read11}
+> ITEM_SHAPES = {'lease_rows', 'scan_read', 'scan_read11'}
+1026a1194,1196
+>         rng = scan_ranges(quiet, w0, w1)   # r9: 11칸 원천이 있을 때만
+>         if rng is not None:
+>             res['scan']['ranges'] = rng
+1059c1229
+<         for k in (SCAN_METRICS + tuple(e['metrics']) if ALL in iss else iss):
+---
+>         for k in (dict.fromkeys(e.get('fields', SCAN_METRICS) + tuple(e['metrics'])) if ALL in iss else iss):   # r9: 11칸 행은 11칸 모두, 한 칸 한 번
+1062c1232
+<         for k in SCAN_METRICS + tuple(tot):
+---
+>         for k in SCAN_METRICS + tuple(tot) + (SCAN11_FIELDS if any(w.get('parser') for w in ws if _touches(w, s['start'], s['end'])) else ()):
+1066a1237,1242
+>     if any('fields' in e for e in sc):   # r9: 11칸 행과 5칸 행이 섞이면 추가 6칸은 5칸 행만큼 미수집(0 으로 채우지 않음)
+>         for k in LEGACY_ONLY_MISSING:
+>             n5 = sum(1 for e in sc if 'fields' not in e and k not in e['metrics'])
+>             if n5:
+>                 part = tot.get(k, 0)
+>                 tot[k] = UNCOLLECTED + '(5칸 원천 %d회차, 11칸 부분합 %s)' % (n5, part)
+1069,1071c1245,1246
+<         iss = scan_issue(e, dups)
+<         vals = [metric_known(e, k, iss) for k in EVAL_METRICS]
+<         if any(v for v in vals if v is not None):
+---
+>         st = eval_state(e, scan_issue(e, dups))   # r9: 11칸 행은 BUY 관문 7칸·칸 없는 BUY 까지 본다
+>         if st:
+1073c1248
+<         elif any(v is None for v in vals):
+---
+>         elif st is None:
+1124a1300,1359
+> def _mark_partial(x, why):
+>     """r9: 범위를 다 덮지 못한 scans_span 결과 → 회차·합을 '미확정(부분합 …, why)' 로. 이미 문자열인 칸은 그대로."""
+>     if not isinstance(x, dict) or x['log_covers_all']:
+>         return x
+>     y = dict(x)
+>     y['scans'] = UNCONFIRMED + '(로그 회차 부분 %s, %s)' % (x['scans'], why) if isinstance(x['scans'], int) else x['scans']
+>     y['scans_with_evaluation'] = (UNCONFIRMED + '(부분 %s, %s)' % (x['scans_with_evaluation'], why)
+>                                   if isinstance(x['scans_with_evaluation'], int) else x['scans_with_evaluation'])
+>     y['metric_sums'] = {k: (UNCONFIRMED + '(부분합 %d, %s)' % (v, why) if isinstance(v, int) else v) for k, v in x['metric_sums'].items()}
+>     return y
+> 
+> 
+> def scan_ranges(quiet, w0, w1):
+>     """r9: 11칸 원천이 있을 때만. 컨테이너별 [기동, 마지막 읽기] 안의 실제 로그 창 합과 창 밖 미수집, 하루 창 전체의 부분합을 나눈다."""
+>     ws = [w for w in _windows(quiet) if w.get('parser')]
+>     if not ws:
+>         return None
+>     out = {'unit': ('11칸 값은 코인별 사건 수다. 회차는 "SCANNING 완료: 진입 조건 없음" 로그 줄 수이며 BUY 진입 회차는 이 줄을 찍지 않는다.'),
+>            'containers': []}
+>     for c in sorted({w.get('container_started') for w in ws}, key=lambda v: (v is None, v or 0)):
+>         cw = [w for w in ws if w.get('container_started') == c]
+>         srcs = {w['src'] for w in cw}
+>         sub = cw + [e for e in quiet if e['kind'] == 'SCAN' and e['src'] in srcs]
+>         merged, bad = window_union(cw)
+>         reads = [w['read_at'] for w in cw if w.get('read_at') is not None]
+>         row = {'container_started_kst': kst(c) if c is not None else UNCOLLECTED + '(기동 시각 없음)',
+>                'last_read_kst': kst(max(reads)) if reads else UNCOLLECTED,
+>                'log_windows_kst': [[kst(f), kst(l_)] for f, l_ in merged] or UNCOLLECTED}
+>         errs = ['%s dyn94_scans %s' % (w['src'], w['scan_section']) for w in cw if w.get('scan_section')]
+>         if errs or not merged:
+>             row['in_log_windows'] = UNCOLLECTED + '(%s)' % ', '.join(errs + bad or ['로그 창 미수집'])
+>         else:
+>             x = scans_span({'start': merged[0][0], 'end': merged[-1][1] + 1e-3}, sub)   # 끝 줄 시각의 회차까지 넣는다
+>             if isinstance(x, dict):   # 범위가 창 처음~끝이므로 덮지 못한 곳은 창 사이 공백뿐이다
+>                 x['log_covered_seconds'] = round(covered_seconds(merged, merged[0][0], merged[-1][1]), 3)
+>                 x['log_covers_all'] = len(merged) == 1
+>             row['in_log_windows'] = _mark_partial(x, '로그 창 사이 공백')
+>             if c is not None and reads:
+>                 row['outside_log_in_container'] = ['%s %s' % (_gap_text(g0, g1, ' ~ '), UNCOLLECTED)
+>                                                    for g0, g1, _ in uncovered(merged, c, max(reads)) if g1 - g0 > 1e-6]
+>             res = [(e, residual(e, scan_issue(e, dup_ats([x for x in sub if x['kind'] == 'SCAN'])))) for e in sub if e['kind'] == 'SCAN']
+>             known = [r for _, r in res if r is not None]
+>             row['coin_events_without_field'] = {
+>                 'sum': sum(known), 'rows_positive': sum(1 for r in known if r > 0), 'rows_known': len(known),
+>                 'rows_unknown': len(res) - len(known),
+>                 'meaning': '감시 수 − 11칸 합(완전 행만). 원문상 관문 칸 없이 후보가 됐다가 진입 한도로 빠진 BUY 로 보인다'}
+>         out['containers'].append(row)
+>     merged, _ = window_union(_windows(quiet))
+>     holes = '; '.join(_gap_text(g0, g1, ' ~ ') for g0, g1, _ in uncovered(merged, w0, w1)) if merged else '전체'
+>     day = scans_span({'start': w0, 'end': w1}, quiet)
+>     out['day'] = {'range_kst': [kst(w0), kst(w1)], 'log_uncollected_kst': holes or '없음',
+>                   'scans': _mark_partial(day, '로그 미수집 ' + holes) if isinstance(day, dict) else day}
+>     out['denominators'] = {
+>         'no_entry_log_rows': '위 회차 칸(진입 조건 없음 줄만)',
+>         'all_scan_ticks': UNCONFIRMED + '(BUY 진입 회차는 이 줄을 찍지 않는다 — 진입 회차 원천 없음)',
+>         'buy_signals': UNCONFIRMED + '(진입 회차의 BUY 미포함, 진입 한도로 빠진 BUY 는 칸 없음. 7개 관문 칸 합은 차단된 BUY 사건 수일 뿐 0/전체가 아니다)',
+>         'strategy_evaluation_denominator': UNCONFIRMED + '(strategy_log 원천 없음 — 로그 회차·코인 사건 수로 대신하지 않는다)'}
+>     return out
+> 
+> 
+1351a1587,1588
+>         if 'ranges' in sc:   # r9
+>             out += _md_r9(sc['ranges'])
+1388a1626,1652
+>     return out
+> 
+> 
+> def _md_r9(r):
+>     def sums(x):
+>         if not isinstance(x, dict):
+>             return '로그 회차 %s' % x
+>         return '로그 회차 %s · 평가 회차 %s · %s' % (x['scans'], x['scans_with_evaluation'],
+>                                                ' '.join('%s%s' % kv for kv in x['metric_sums'].items()) or '-')
+>     out = ['', '### 11칸 원천 범위 구분(r9)', '', '- 단위: ' + r['unit']]
+>     for c in r['containers']:
+>         out.append('- 컨테이너 기동 %s ~ 마지막 읽기 %s · 로그 창 %s: %s' % (
+>             c['container_started_kst'], c['last_read_kst'],
+>             ', '.join('%s~%s' % tuple(w) for w in c['log_windows_kst']) if isinstance(c['log_windows_kst'], list) else c['log_windows_kst'],
+>             sums(c['in_log_windows'])))
+>         if c.get('outside_log_in_container'):
+>             out.append('  - 같은 컨테이너 로그 창 밖: ' + '; '.join(c['outside_log_in_container']))
+>         if 'coin_events_without_field' in c:
+>             x = c['coin_events_without_field']
+>             out.append('  - 칸 없는 코인 사건(감시 − 11칸 합): 합 %d, 양수 행 %d / 확인 행 %d, 확인 불가 행 %d' % (
+>                 x['sum'], x['rows_positive'], x['rows_known'], x['rows_unknown']))
+>     dy = r['day']
+>     out.append('- 하루 %s ~ %s (로그 미수집 %s): %s' % (dy['range_kst'][0], dy['range_kst'][1], dy['log_uncollected_kst'],
+>                                                   sums(dy['scans']).replace(', 로그 미수집 ' + dy['log_uncollected_kst'], '')))
+>     d = r['denominators']
+>     out += ['- 분모: 전체 스캔 회차 %s · BUY 신호 %s · 전략 평가 분모 %s' % (d['all_scan_ticks'], d['buy_signals'],
+>                                                                    d['strategy_evaluation_denominator'])]
