@@ -265,3 +265,8 @@ CHECKPOINT 문서만. G21(새 포지션 캐시 창)을 "수정 안 됨"으로 �
 | G26 | low(근거 결속) | `related_record_sha256` e6438732…는 `C4_SOURCE_BINDING.json`의 **CRLF 변환 바이트** 해시다. 저장소 blob(LF)은 b99da200…라 그대로는 불일치(LF→CRLF 변환 시에만 일치). G20/G22와 같은 autocrlf 원인 — 정규화 기록 파일 자체에서 재발 |
 
 열린 항목: G10', G11, G13, G21, G26.
+
+## 25회차 — core e98b4aa8 (2026-12-05 01:00 KST)
+
+G26 대응: `related_record_sha256`를 커밋 LF 바이트 b99da200…로 교체, CRLF 값은 감사용으로 기준 명시 보존. 24회차 내 계산값과 일치. **G26 해소.** 새 반례·시험 없음.
+열린 항목: G10', G11, G13, G21.

@@ -1,7 +1,7 @@
 {
  "core_branch": "YamSaeng81/catwk-core-1204",
- "core_sha": "caff4564b9c300989be6872bc9671f264d23ac99",
- "reviewed_at": "2026-12-05T00:55:00+09:00",
+ "core_sha": "e98b4aa840a4753564d23348994ef2b037cfa69c",
+ "reviewed_at": "2026-12-05T01:00:00+09:00",
  "reviewed_scope": [
   "docs/evidence/maintenance-claim-candidate-20261204 (claim_once.py 7645f897, test_claim.py ba9e6baf)",
   "92d6a70f..e685b234: claim_once.py 74c4858b, offline_gate.py 14c7a402, tests",
@@ -26,7 +26,8 @@
   "15ef44d5..782ece6c: G25 wording fix",
   "782ece6c..c4057ff1: checkpoint-only; G20 omitted from Codex open list",
   "c4057ff1..c9ab4a81: LF-normalized parity hashes, jar class binding (re-derived)",
-  "c9ab4a81..caff4564: normalized C4 hashes verified"
+  "c9ab4a81..caff4564: normalized C4 hashes verified",
+  "caff4564..e98b4aa8: G26 resolved"
  ],
  "not_reviewed": [
   "A2-A4 (manual Claude session)",
@@ -159,8 +160,7 @@
   "G10",
   "G11",
   "G13",
-  "G21",
-  "G26"
+  "G21"
  ],
  "round9": {
   "codex_tests_rerun": {
