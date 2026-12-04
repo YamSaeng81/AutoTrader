@@ -1,0 +1,40 @@
+CODE_DIR cause-r9
+test_collection_missing (__main__.CollectionHead.test_collection_missing) ... ok
+test_counts_invalid (__main__.CollectionHead.test_counts_invalid) ... ok
+test_counts_mismatch_row_dropped (__main__.CollectionHead.test_counts_mismatch_row_dropped) ... ok
+test_fields_not_original (__main__.CollectionHead.test_fields_not_original) ... ok
+test_other_session_lines_not_rows (__main__.CollectionHead.test_other_session_lines_not_rows) ... ok
+test_parser_pin_mismatch (__main__.CollectionHead.test_parser_pin_mismatch) ... ok
+test_parser_version (__main__.CollectionHead.test_parser_version) ... ok
+test_rows_missing_is_uncollected_not_zero (__main__.CollectionHead.test_rows_missing_is_uncollected_not_zero) ... ok
+test_session_id (__main__.CollectionHead.test_session_id) ... ok
+test_unparsed_lines_make_counts_unconfirmed (__main__.CollectionHead.test_unparsed_lines_make_counts_unconfirmed) ... ok
+test_all_skipped_is_no_evaluation (__main__.Evaluation.test_all_skipped_is_no_evaluation) ... ok
+test_buy_gate_only_is_evaluation (__main__.Evaluation.test_buy_gate_only_is_evaluation) ... ok
+test_residual_buy_is_evaluation (__main__.Evaluation.test_residual_buy_is_evaluation) ... ok
+test_watched_invalid_zeros_unknown (__main__.Evaluation.test_watched_invalid_zeros_unknown) ... ok
+test_duplicate_at_across_sources_counted_once_per_row (__main__.Mixing.test_duplicate_at_across_sources_counted_once_per_row) ... ok
+test_gap_between_windows_partial (__main__.Mixing.test_gap_between_windows_partial) ... ok
+test_legacy_only_span_has_no_extra_fields (__main__.Mixing.test_legacy_only_span_has_no_extra_fields) ... ok
+test_mixed_span_extra_six_uncollected (__main__.Mixing.test_mixed_span_extra_six_uncollected) ... ok
+test_no_buy_zero_and_denominators_unconfirmed (__main__.RealSource.test_no_buy_zero_and_denominators_unconfirmed) ... ok
+test_real_file_hash_enforced (__main__.RealSource.test_real_file_hash_enforced) ... ok
+test_real_sums_container_and_day (__main__.RealSource.test_real_sums_container_and_day) ... ok
+test_residual_zero_on_real_rows (__main__.RealSource.test_residual_zero_on_real_rows) ... ok
+test_segment_outside_log_uncollected (__main__.RealSource.test_segment_outside_log_uncollected) ... ok
+test_sources_file_runs_and_history_identical (__main__.RealSource.test_sources_file_runs_and_history_identical)
+제출 원천 목록 실행 + 과거 4개 원천에서 r8 과 r9 결과 JSON 이 같다. ... ok
+test_counts_exceed_watched (__main__.RowDefects.test_counts_exceed_watched) ... ok
+test_header_cut_all_truncated (__main__.RowDefects.test_header_cut_all_truncated) ... ok
+test_line_status_conflicts (__main__.RowDefects.test_line_status_conflicts) ... ok
+test_missing_field_without_defect_mark (__main__.RowDefects.test_missing_field_without_defect_mark) ... ok
+test_null_invalid_duplicate_marks (__main__.RowDefects.test_null_invalid_duplicate_marks) ... ok
+test_truncated_extra_field_not_zero (__main__.RowDefects.test_truncated_extra_field_not_zero) ... ok
+test_unknown_defect_reason_whole_row (__main__.RowDefects.test_unknown_defect_reason_whole_row) ... ok
+test_unknown_field_whole_row (__main__.RowDefects.test_unknown_field_whole_row) ... ok
+test_value_and_defect_both (__main__.RowDefects.test_value_and_defect_both) ... ok
+
+----------------------------------------------------------------------
+Ran 33 tests in 0.332s
+
+OK

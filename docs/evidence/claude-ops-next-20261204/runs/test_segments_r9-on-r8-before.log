@@ -1,0 +1,654 @@
+CODE_DIR cause-r8
+test_collection_missing (__main__.CollectionHead.test_collection_missing) ... ERROR
+test_counts_invalid (__main__.CollectionHead.test_counts_invalid) ... ERROR
+test_counts_mismatch_row_dropped (__main__.CollectionHead.test_counts_mismatch_row_dropped) ... ERROR
+test_fields_not_original (__main__.CollectionHead.test_fields_not_original) ... ERROR
+test_other_session_lines_not_rows (__main__.CollectionHead.test_other_session_lines_not_rows) ... ERROR
+test_parser_pin_mismatch (__main__.CollectionHead.test_parser_pin_mismatch) ... ERROR
+test_parser_version (__main__.CollectionHead.test_parser_version) ... ERROR
+test_rows_missing_is_uncollected_not_zero (__main__.CollectionHead.test_rows_missing_is_uncollected_not_zero) ... ERROR
+test_session_id (__main__.CollectionHead.test_session_id) ... ERROR
+test_unparsed_lines_make_counts_unconfirmed (__main__.CollectionHead.test_unparsed_lines_make_counts_unconfirmed) ... ERROR
+test_all_skipped_is_no_evaluation (__main__.Evaluation.test_all_skipped_is_no_evaluation) ... ERROR
+test_buy_gate_only_is_evaluation (__main__.Evaluation.test_buy_gate_only_is_evaluation) ... ERROR
+test_residual_buy_is_evaluation (__main__.Evaluation.test_residual_buy_is_evaluation) ... ERROR
+test_watched_invalid_zeros_unknown (__main__.Evaluation.test_watched_invalid_zeros_unknown) ... ERROR
+test_duplicate_at_across_sources_counted_once_per_row (__main__.Mixing.test_duplicate_at_across_sources_counted_once_per_row) ... ERROR
+test_gap_between_windows_partial (__main__.Mixing.test_gap_between_windows_partial) ... ERROR
+test_legacy_only_span_has_no_extra_fields (__main__.Mixing.test_legacy_only_span_has_no_extra_fields) ... ERROR
+test_mixed_span_extra_six_uncollected (__main__.Mixing.test_mixed_span_extra_six_uncollected) ... ERROR
+test_no_buy_zero_and_denominators_unconfirmed (__main__.RealSource.test_no_buy_zero_and_denominators_unconfirmed) ... ERROR
+test_real_file_hash_enforced (__main__.RealSource.test_real_file_hash_enforced) ... ok
+test_real_sums_container_and_day (__main__.RealSource.test_real_sums_container_and_day) ... ERROR
+test_residual_zero_on_real_rows (__main__.RealSource.test_residual_zero_on_real_rows) ... ERROR
+test_segment_outside_log_uncollected (__main__.RealSource.test_segment_outside_log_uncollected) ... ERROR
+test_sources_file_runs_and_history_identical (__main__.RealSource.test_sources_file_runs_and_history_identical)
+제출 원천 목록 실행 + 과거 4개 원천에서 r8 과 r9 결과 JSON 이 같다. ... ERROR
+test_counts_exceed_watched (__main__.RowDefects.test_counts_exceed_watched) ... ERROR
+test_header_cut_all_truncated (__main__.RowDefects.test_header_cut_all_truncated) ... ERROR
+test_line_status_conflicts (__main__.RowDefects.test_line_status_conflicts) ... ERROR
+test_missing_field_without_defect_mark (__main__.RowDefects.test_missing_field_without_defect_mark) ... ERROR
+test_null_invalid_duplicate_marks (__main__.RowDefects.test_null_invalid_duplicate_marks) ... ERROR
+test_truncated_extra_field_not_zero (__main__.RowDefects.test_truncated_extra_field_not_zero) ... ERROR
+test_unknown_defect_reason_whole_row (__main__.RowDefects.test_unknown_defect_reason_whole_row) ... ERROR
+test_unknown_field_whole_row (__main__.RowDefects.test_unknown_field_whole_row) ... ERROR
+test_value_and_defect_both (__main__.RowDefects.test_value_and_defect_both) ... ERROR
+
+======================================================================
+ERROR: test_collection_missing (__main__.CollectionHead.test_collection_missing)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 174, in test_collection_missing
+    self.assertUncollected(self.head(lambda d: d.pop('scan_collection')), 'SCAN_COLLECTION_MISSING')
+                           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 154, in head
+    return run(doc)
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 76, in run
+    return sg.build_timeline(tl, base)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\segments.py", line 709, in build_timeline
+    points, events, inputs = load_timeline(tl, base_dir, tl['target'])
+                             ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\segments.py", line 500, in load_timeline
+    ps, es = SHAPES[item['shape']](json.loads(raw), name, target, **extra)
+             ~~~~~~^^^^^^^^^^^^^^^
+KeyError: 'scan_read11'
+
+======================================================================
+ERROR: test_counts_invalid (__main__.CollectionHead.test_counts_invalid)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 180, in test_counts_invalid
+    self.assertUncollected(self.head(lambda d: d['scan_collection']['counts'].update(DEFECT=None)), 'COUNTS_INVALID')
+                           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 154, in head
+    return run(doc)
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 76, in run
+    return sg.build_timeline(tl, base)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\segments.py", line 709, in build_timeline
+    points, events, inputs = load_timeline(tl, base_dir, tl['target'])
+                             ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\segments.py", line 500, in load_timeline
+    ps, es = SHAPES[item['shape']](json.loads(raw), name, target, **extra)
+             ~~~~~~^^^^^^^^^^^^^^^
+KeyError: 'scan_read11'
+
+======================================================================
+ERROR: test_counts_mismatch_row_dropped (__main__.CollectionHead.test_counts_mismatch_row_dropped)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 177, in test_counts_mismatch_row_dropped
+    self.assertUncollected(self.head(lambda d: d['dyn94_scans'].pop(5)), 'COUNTS_MISMATCH')
+                           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 154, in head
+    return run(doc)
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 76, in run
+    return sg.build_timeline(tl, base)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\segments.py", line 709, in build_timeline
+    points, events, inputs = load_timeline(tl, base_dir, tl['target'])
+                             ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\segments.py", line 500, in load_timeline
+    ps, es = SHAPES[item['shape']](json.loads(raw), name, target, **extra)
+             ~~~~~~^^^^^^^^^^^^^^^
+KeyError: 'scan_read11'
+
+======================================================================
+ERROR: test_fields_not_original (__main__.CollectionHead.test_fields_not_original)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 168, in test_fields_not_original
+    self.assertUncollected(self.head(lambda d: d['scan_collection']['fields'].pop()), 'FIELDS_NOT_ORIGINAL_11')
+                           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 154, in head
+    return run(doc)
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 76, in run
+    return sg.build_timeline(tl, base)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\segments.py", line 709, in build_timeline
+    points, events, inputs = load_timeline(tl, base_dir, tl['target'])
+                             ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\segments.py", line 500, in load_timeline
+    ps, es = SHAPES[item['shape']](json.loads(raw), name, target, **extra)
+             ~~~~~~^^^^^^^^^^^^^^^
+KeyError: 'scan_read11'
+
+======================================================================
+ERROR: test_other_session_lines_not_rows (__main__.CollectionHead.test_other_session_lines_not_rows)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 189, in test_other_session_lines_not_rows
+    c = cont(self.head(m))
+             ~~~~~~~~~^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 154, in head
+    return run(doc)
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 76, in run
+    return sg.build_timeline(tl, base)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\segments.py", line 709, in build_timeline
+    points, events, inputs = load_timeline(tl, base_dir, tl['target'])
+                             ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\segments.py", line 500, in load_timeline
+    ps, es = SHAPES[item['shape']](json.loads(raw), name, target, **extra)
+             ~~~~~~^^^^^^^^^^^^^^^
+KeyError: 'scan_read11'
+
+======================================================================
+ERROR: test_parser_pin_mismatch (__main__.CollectionHead.test_parser_pin_mismatch)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 162, in test_parser_pin_mismatch
+    self.assertUncollected(self.head(lambda d: d.update(scan_parser_sha256='f' * 64)), 'PARSER_SHA256_UNVERIFIED')
+                           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 154, in head
+    return run(doc)
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 76, in run
+    return sg.build_timeline(tl, base)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\segments.py", line 709, in build_timeline
+    points, events, inputs = load_timeline(tl, base_dir, tl['target'])
+                             ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\segments.py", line 500, in load_timeline
+    ps, es = SHAPES[item['shape']](json.loads(raw), name, target, **extra)
+             ~~~~~~^^^^^^^^^^^^^^^
+KeyError: 'scan_read11'
+
+======================================================================
+ERROR: test_parser_version (__main__.CollectionHead.test_parser_version)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 165, in test_parser_version
+    self.assertUncollected(self.head(lambda d: d['scan_collection'].update(parser='scan5/1')), 'PARSER_VERSION')
+                           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 154, in head
+    return run(doc)
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 76, in run
+    return sg.build_timeline(tl, base)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\segments.py", line 709, in build_timeline
+    points, events, inputs = load_timeline(tl, base_dir, tl['target'])
+                             ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\segments.py", line 500, in load_timeline
+    ps, es = SHAPES[item['shape']](json.loads(raw), name, target, **extra)
+             ~~~~~~^^^^^^^^^^^^^^^
+KeyError: 'scan_read11'
+
+======================================================================
+ERROR: test_rows_missing_is_uncollected_not_zero (__main__.CollectionHead.test_rows_missing_is_uncollected_not_zero)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 183, in test_rows_missing_is_uncollected_not_zero
+    self.assertUncollected(self.head(lambda d: d.pop('dyn94_scans')), 'MISSING')
+                           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 154, in head
+    return run(doc)
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 76, in run
+    return sg.build_timeline(tl, base)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\segments.py", line 709, in build_timeline
+    points, events, inputs = load_timeline(tl, base_dir, tl['target'])
+                             ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\segments.py", line 500, in load_timeline
+    ps, es = SHAPES[item['shape']](json.loads(raw), name, target, **extra)
+             ~~~~~~^^^^^^^^^^^^^^^
+KeyError: 'scan_read11'
+
+======================================================================
+ERROR: test_session_id (__main__.CollectionHead.test_session_id)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 171, in test_session_id
+    self.assertUncollected(self.head(lambda d: d['scan_collection'].update(session_id=93)), 'SESSION_ID')
+                           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 154, in head
+    return run(doc)
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 76, in run
+    return sg.build_timeline(tl, base)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\segments.py", line 709, in build_timeline
+    points, events, inputs = load_timeline(tl, base_dir, tl['target'])
+                             ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\segments.py", line 500, in load_timeline
+    ps, es = SHAPES[item['shape']](json.loads(raw), name, target, **extra)
+             ~~~~~~^^^^^^^^^^^^^^^
+KeyError: 'scan_read11'
+
+======================================================================
+ERROR: test_unparsed_lines_make_counts_unconfirmed (__main__.CollectionHead.test_unparsed_lines_make_counts_unconfirmed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 196, in test_unparsed_lines_make_counts_unconfirmed
+    c = cont(self.head(m))
+             ~~~~~~~~~^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 154, in head
+    return run(doc)
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 76, in run
+    return sg.build_timeline(tl, base)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\segments.py", line 709, in build_timeline
+    points, events, inputs = load_timeline(tl, base_dir, tl['target'])
+                             ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\segments.py", line 500, in load_timeline
+    ps, es = SHAPES[item['shape']](json.loads(raw), name, target, **extra)
+             ~~~~~~^^^^^^^^^^^^^^^
+KeyError: 'scan_read11'
+
+======================================================================
+ERROR: test_all_skipped_is_no_evaluation (__main__.Evaluation.test_all_skipped_is_no_evaluation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 309, in test_all_skipped_is_no_evaluation
+    self.assertEqual(self.one(self.z(캔들부족=1, 캔들미갱신=7))['scans_with_evaluation'], 0)
+                     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 301, in one
+    return cont(run(recount(doc)))
+                ~~~^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 76, in run
+    return sg.build_timeline(tl, base)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\segments.py", line 709, in build_timeline
+    points, events, inputs = load_timeline(tl, base_dir, tl['target'])
+                             ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\segments.py", line 500, in load_timeline
+    ps, es = SHAPES[item['shape']](json.loads(raw), name, target, **extra)
+             ~~~~~~^^^^^^^^^^^^^^^
+KeyError: 'scan_read11'
+
+======================================================================
+ERROR: test_buy_gate_only_is_evaluation (__main__.Evaluation.test_buy_gate_only_is_evaluation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 312, in test_buy_gate_only_is_evaluation
+    self.assertEqual(self.one(self.z(RANGE차단=1, 캔들미갱신=7))['scans_with_evaluation'], 1)
+                     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 301, in one
+    return cont(run(recount(doc)))
+                ~~~^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 76, in run
+    return sg.build_timeline(tl, base)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\segments.py", line 709, in build_timeline
+    points, events, inputs = load_timeline(tl, base_dir, tl['target'])
+                             ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\segments.py", line 500, in load_timeline
+    ps, es = SHAPES[item['shape']](json.loads(raw), name, target, **extra)
+             ~~~~~~^^^^^^^^^^^^^^^
+KeyError: 'scan_read11'
+
+======================================================================
+ERROR: test_residual_buy_is_evaluation (__main__.Evaluation.test_residual_buy_is_evaluation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 315, in test_residual_buy_is_evaluation
+    c = self.one(self.z(캔들미갱신=7))
+        ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 301, in one
+    return cont(run(recount(doc)))
+                ~~~^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 76, in run
+    return sg.build_timeline(tl, base)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\segments.py", line 709, in build_timeline
+    points, events, inputs = load_timeline(tl, base_dir, tl['target'])
+                             ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\segments.py", line 500, in load_timeline
+    ps, es = SHAPES[item['shape']](json.loads(raw), name, target, **extra)
+             ~~~~~~^^^^^^^^^^^^^^^
+KeyError: 'scan_read11'
+
+======================================================================
+ERROR: test_watched_invalid_zeros_unknown (__main__.Evaluation.test_watched_invalid_zeros_unknown)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 322, in test_watched_invalid_zeros_unknown
+    c = cont(run(recount(doc)))
+             ~~~^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 76, in run
+    return sg.build_timeline(tl, base)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\segments.py", line 709, in build_timeline
+    points, events, inputs = load_timeline(tl, base_dir, tl['target'])
+                             ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\segments.py", line 500, in load_timeline
+    ps, es = SHAPES[item['shape']](json.loads(raw), name, target, **extra)
+             ~~~~~~^^^^^^^^^^^^^^^
+KeyError: 'scan_read11'
+
+======================================================================
+ERROR: test_duplicate_at_across_sources_counted_once_per_row (__main__.Mixing.test_duplicate_at_across_sources_counted_once_per_row)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 351, in test_duplicate_at_across_sources_counted_once_per_row
+    res = run(a, b)
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 76, in run
+    return sg.build_timeline(tl, base)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\segments.py", line 709, in build_timeline
+    points, events, inputs = load_timeline(tl, base_dir, tl['target'])
+                             ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\segments.py", line 500, in load_timeline
+    ps, es = SHAPES[item['shape']](json.loads(raw), name, target, **extra)
+             ~~~~~~^^^^^^^^^^^^^^^
+KeyError: 'scan_read11'
+
+======================================================================
+ERROR: test_gap_between_windows_partial (__main__.Mixing.test_gap_between_windows_partial)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 363, in test_gap_between_windows_partial
+    res = run(a, b)
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 76, in run
+    return sg.build_timeline(tl, base)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\segments.py", line 709, in build_timeline
+    points, events, inputs = load_timeline(tl, base_dir, tl['target'])
+                             ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\segments.py", line 500, in load_timeline
+    ps, es = SHAPES[item['shape']](json.loads(raw), name, target, **extra)
+             ~~~~~~^^^^^^^^^^^^^^^
+KeyError: 'scan_read11'
+
+======================================================================
+ERROR: test_legacy_only_span_has_no_extra_fields (__main__.Mixing.test_legacy_only_span_has_no_extra_fields)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 342, in test_legacy_only_span_has_no_extra_fields
+    res = run(real(), self.legacy(['2026-12-04T05:51:30Z', '2026-12-04T05:52:30Z']), shapes={1: 'scan_read'})
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 76, in run
+    return sg.build_timeline(tl, base)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\segments.py", line 709, in build_timeline
+    points, events, inputs = load_timeline(tl, base_dir, tl['target'])
+                             ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\segments.py", line 500, in load_timeline
+    ps, es = SHAPES[item['shape']](json.loads(raw), name, target, **extra)
+             ~~~~~~^^^^^^^^^^^^^^^
+KeyError: 'scan_read11'
+
+======================================================================
+ERROR: test_mixed_span_extra_six_uncollected (__main__.Mixing.test_mixed_span_extra_six_uncollected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 335, in test_mixed_span_extra_six_uncollected
+    res = run(real(), self.legacy(['2026-12-04T05:51:30Z', '2026-12-04T05:52:30Z']), shapes={1: 'scan_read'})
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 76, in run
+    return sg.build_timeline(tl, base)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\segments.py", line 709, in build_timeline
+    points, events, inputs = load_timeline(tl, base_dir, tl['target'])
+                             ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\segments.py", line 500, in load_timeline
+    ps, es = SHAPES[item['shape']](json.loads(raw), name, target, **extra)
+             ~~~~~~^^^^^^^^^^^^^^^
+KeyError: 'scan_read11'
+
+======================================================================
+ERROR: test_no_buy_zero_and_denominators_unconfirmed (__main__.RealSource.test_no_buy_zero_and_denominators_unconfirmed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 105, in test_no_buy_zero_and_denominators_unconfirmed
+    res = run(real())
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 76, in run
+    return sg.build_timeline(tl, base)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\segments.py", line 709, in build_timeline
+    points, events, inputs = load_timeline(tl, base_dir, tl['target'])
+                             ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\segments.py", line 500, in load_timeline
+    ps, es = SHAPES[item['shape']](json.loads(raw), name, target, **extra)
+             ~~~~~~^^^^^^^^^^^^^^^
+KeyError: 'scan_read11'
+
+======================================================================
+ERROR: test_real_sums_container_and_day (__main__.RealSource.test_real_sums_container_and_day)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 89, in test_real_sums_container_and_day
+    res = run(real())
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 76, in run
+    return sg.build_timeline(tl, base)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\segments.py", line 709, in build_timeline
+    points, events, inputs = load_timeline(tl, base_dir, tl['target'])
+                             ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\segments.py", line 500, in load_timeline
+    ps, es = SHAPES[item['shape']](json.loads(raw), name, target, **extra)
+             ~~~~~~^^^^^^^^^^^^^^^
+KeyError: 'scan_read11'
+
+======================================================================
+ERROR: test_residual_zero_on_real_rows (__main__.RealSource.test_residual_zero_on_real_rows)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 120, in test_residual_zero_on_real_rows
+    x = ranges(run(real()))['containers'][0]['coin_events_without_field']
+               ~~~^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 76, in run
+    return sg.build_timeline(tl, base)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\segments.py", line 709, in build_timeline
+    points, events, inputs = load_timeline(tl, base_dir, tl['target'])
+                             ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\segments.py", line 500, in load_timeline
+    ps, es = SHAPES[item['shape']](json.loads(raw), name, target, **extra)
+             ~~~~~~^^^^^^^^^^^^^^^
+KeyError: 'scan_read11'
+
+======================================================================
+ERROR: test_segment_outside_log_uncollected (__main__.RealSource.test_segment_outside_log_uncollected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 113, in test_segment_outside_log_uncollected
+    res = run(real())
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 76, in run
+    return sg.build_timeline(tl, base)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\segments.py", line 709, in build_timeline
+    points, events, inputs = load_timeline(tl, base_dir, tl['target'])
+                             ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\segments.py", line 500, in load_timeline
+    ps, es = SHAPES[item['shape']](json.loads(raw), name, target, **extra)
+             ~~~~~~^^^^^^^^^^^^^^^
+KeyError: 'scan_read11'
+
+======================================================================
+ERROR: test_sources_file_runs_and_history_identical (__main__.RealSource.test_sources_file_runs_and_history_identical)
+제출 원천 목록 실행 + 과거 4개 원천에서 r8 과 r9 결과 JSON 이 같다.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 138, in test_sources_file_runs_and_history_identical
+    out = cs.build(src, (HERE / src['base']).resolve())
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\cause_summary.py", line 347, in build
+    result['timeline'] = _segments().build_timeline(sources['timeline'], base_dir)
+                         ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\segments.py", line 709, in build_timeline
+    points, events, inputs = load_timeline(tl, base_dir, tl['target'])
+                             ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\segments.py", line 500, in load_timeline
+    ps, es = SHAPES[item['shape']](json.loads(raw), name, target, **extra)
+             ~~~~~~^^^^^^^^^^^^^^^
+KeyError: 'scan_read11'
+
+======================================================================
+ERROR: test_counts_exceed_watched (__main__.RowDefects.test_counts_exceed_watched)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 284, in test_counts_exceed_watched
+    c = self.row(0, lambda r: r['metrics'].update(SELL=5))
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 206, in row
+    return cont(run(recount(doc)))
+                ~~~^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 76, in run
+    return sg.build_timeline(tl, base)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\segments.py", line 709, in build_timeline
+    points, events, inputs = load_timeline(tl, base_dir, tl['target'])
+                             ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\segments.py", line 500, in load_timeline
+    ps, es = SHAPES[item['shape']](json.loads(raw), name, target, **extra)
+             ~~~~~~^^^^^^^^^^^^^^^
+KeyError: 'scan_read11'
+
+======================================================================
+ERROR: test_header_cut_all_truncated (__main__.RowDefects.test_header_cut_all_truncated)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 227, in test_header_cut_all_truncated
+    c = self.row(0, m)
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 206, in row
+    return cont(run(recount(doc)))
+                ~~~^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 76, in run
+    return sg.build_timeline(tl, base)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\segments.py", line 709, in build_timeline
+    points, events, inputs = load_timeline(tl, base_dir, tl['target'])
+                             ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\segments.py", line 500, in load_timeline
+    ps, es = SHAPES[item['shape']](json.loads(raw), name, target, **extra)
+             ~~~~~~^^^^^^^^^^^^^^^
+KeyError: 'scan_read11'
+
+======================================================================
+ERROR: test_line_status_conflicts (__main__.RowDefects.test_line_status_conflicts)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 268, in test_line_status_conflicts
+    res = run(doc)
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 76, in run
+    return sg.build_timeline(tl, base)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\segments.py", line 709, in build_timeline
+    points, events, inputs = load_timeline(tl, base_dir, tl['target'])
+                             ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\segments.py", line 500, in load_timeline
+    ps, es = SHAPES[item['shape']](json.loads(raw), name, target, **extra)
+             ~~~~~~^^^^^^^^^^^^^^^
+KeyError: 'scan_read11'
+
+======================================================================
+ERROR: test_missing_field_without_defect_mark (__main__.RowDefects.test_missing_field_without_defect_mark)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 233, in test_missing_field_without_defect_mark
+    c = self.row(2, lambda r: r['metrics'].pop('WF미검증차단'))
+        ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 206, in row
+    return cont(run(recount(doc)))
+                ~~~^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 76, in run
+    return sg.build_timeline(tl, base)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\segments.py", line 709, in build_timeline
+    points, events, inputs = load_timeline(tl, base_dir, tl['target'])
+                             ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\segments.py", line 500, in load_timeline
+    ps, es = SHAPES[item['shape']](json.loads(raw), name, target, **extra)
+             ~~~~~~^^^^^^^^^^^^^^^
+KeyError: 'scan_read11'
+
+======================================================================
+ERROR: test_null_invalid_duplicate_marks (__main__.RowDefects.test_null_invalid_duplicate_marks)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 242, in test_null_invalid_duplicate_marks
+    c = self.row(1, m)
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 206, in row
+    return cont(run(recount(doc)))
+                ~~~^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 76, in run
+    return sg.build_timeline(tl, base)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\segments.py", line 709, in build_timeline
+    points, events, inputs = load_timeline(tl, base_dir, tl['target'])
+                             ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\segments.py", line 500, in load_timeline
+    ps, es = SHAPES[item['shape']](json.loads(raw), name, target, **extra)
+             ~~~~~~^^^^^^^^^^^^^^^
+KeyError: 'scan_read11'
+
+======================================================================
+ERROR: test_truncated_extra_field_not_zero (__main__.RowDefects.test_truncated_extra_field_not_zero)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 214, in test_truncated_extra_field_not_zero
+    c = self.row(3, m)
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 206, in row
+    return cont(run(recount(doc)))
+                ~~~^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 76, in run
+    return sg.build_timeline(tl, base)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\segments.py", line 709, in build_timeline
+    points, events, inputs = load_timeline(tl, base_dir, tl['target'])
+                             ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\segments.py", line 500, in load_timeline
+    ps, es = SHAPES[item['shape']](json.loads(raw), name, target, **extra)
+             ~~~~~~^^^^^^^^^^^^^^^
+KeyError: 'scan_read11'
+
+======================================================================
+ERROR: test_unknown_defect_reason_whole_row (__main__.RowDefects.test_unknown_defect_reason_whole_row)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 250, in test_unknown_defect_reason_whole_row
+    c = self.row(1, m)
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 206, in row
+    return cont(run(recount(doc)))
+                ~~~^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 76, in run
+    return sg.build_timeline(tl, base)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\segments.py", line 709, in build_timeline
+    points, events, inputs = load_timeline(tl, base_dir, tl['target'])
+                             ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\segments.py", line 500, in load_timeline
+    ps, es = SHAPES[item['shape']](json.loads(raw), name, target, **extra)
+             ~~~~~~^^^^^^^^^^^^^^^
+KeyError: 'scan_read11'
+
+======================================================================
+ERROR: test_unknown_field_whole_row (__main__.RowDefects.test_unknown_field_whole_row)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 289, in test_unknown_field_whole_row
+    c = self.row(0, lambda r: r['metrics'].update(BUY=0))
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 206, in row
+    return cont(run(recount(doc)))
+                ~~~^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 76, in run
+    return sg.build_timeline(tl, base)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\segments.py", line 709, in build_timeline
+    points, events, inputs = load_timeline(tl, base_dir, tl['target'])
+                             ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\segments.py", line 500, in load_timeline
+    ps, es = SHAPES[item['shape']](json.loads(raw), name, target, **extra)
+             ~~~~~~^^^^^^^^^^^^^^^
+KeyError: 'scan_read11'
+
+======================================================================
+ERROR: test_value_and_defect_both (__main__.RowDefects.test_value_and_defect_both)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 280, in test_value_and_defect_both
+    c = self.row(0, m)
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 206, in row
+    return cont(run(recount(doc)))
+                ~~~^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-ops-next-20261204\cause-r9\test_segments_r9.py", line 76, in run
+    return sg.build_timeline(tl, base)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\segments.py", line 709, in build_timeline
+    points, events, inputs = load_timeline(tl, base_dir, tl['target'])
+                             ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\segments.py", line 500, in load_timeline
+    ps, es = SHAPES[item['shape']](json.loads(raw), name, target, **extra)
+             ~~~~~~^^^^^^^^^^^^^^^
+KeyError: 'scan_read11'
+
+----------------------------------------------------------------------
+Ran 33 tests in 0.224s
+
+FAILED (errors=32)

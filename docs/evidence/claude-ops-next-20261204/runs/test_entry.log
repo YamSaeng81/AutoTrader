@@ -1,0 +1,20 @@
+test_check_only_no_remote (__main__.CheckedEntry.test_check_only_no_remote) ... ok
+test_check_only_real_location (__main__.CheckedEntry.test_check_only_real_location) ... ok
+test_control_missing_fails_before_ssh (__main__.CheckedEntry.test_control_missing_fails_before_ssh) ... ok
+test_head_pin_changed_even_if_hash_pins_updated (__main__.CheckedEntry.test_head_pin_changed_even_if_hash_pins_updated) ... ok
+test_no_args_reaches_ssh_and_is_blocked (__main__.CheckedEntry.test_no_args_reaches_ssh_and_is_blocked)
+인자 없으면 실제로 SSH 를 부르려 한다 — 대역이 막고, 결과·전송 파일은 쓰지 않는다. ... ok
+test_read11_changed (__main__.CheckedEntry.test_read11_changed) ... ok
+test_scan11_changed (__main__.CheckedEntry.test_scan11_changed) ... ok
+test_wrong_arguments_rejected_before_ssh (__main__.CheckedEntry.test_wrong_arguments_rejected_before_ssh) ... ok
+test_guard_blocks_captured_reference_and_socket (__main__.Guard.test_guard_blocks_captured_reference_and_socket)
+대역 자체 확인: 미리 붙잡은 subprocess.run·소켓 연결도 막힌다. ... ok
+test_original_read11_fails_before_ssh (__main__.OriginalEntry.test_original_read11_fails_before_ssh) ... ok
+test_original_read11_real_location_fails_before_ssh (__main__.OriginalEntry.test_original_read11_real_location_fails_before_ssh)
+실제 위치의 제출 원문을 그대로 실행해도 SSH 전에 같은 결함으로 멈춘다(파일 변경 없음). ... ok
+test_real_files_match_pins (__main__.Pins.test_real_files_match_pins) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 1.334s
+
+OK

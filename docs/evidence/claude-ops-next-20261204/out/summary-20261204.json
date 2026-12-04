@@ -1,0 +1,613 @@
+{
+ "day": "20261204",
+ "inputs": [],
+ "sessions": [],
+ "combined": {
+  "evaluations": "합산하지 않음 — 평가 단위가 다르다()"
+ },
+ "calendar_month": "미확정 — 월초 경계 원천 없음",
+ "additional_sources_needed": [],
+ "synthetic": false,
+ "timeline": {
+  "target": "DYNAMIC:94",
+  "window": [
+   "2026-12-04T00:00:00+09:00",
+   "2026-12-05T00:00:00+09:00"
+  ],
+  "renew_rule": {
+   "ttl_seconds": 90,
+   "renew_min_spacing_seconds": 30,
+   "basis": "TTL 90 은 세 읽기의 lease.ttlMaxSeconds=90. 최소 갱신 간격 30초는 sources-20261203-r5 의 근거(monitor-r8a lease_keeper RENEW_SECONDS=30)를 승계했고 운영 감시 c9cf1cfe 원문으로 이 제출에서 다시 확인하지 않았다. 세 관측의 주감시 PID 가 같을 때만 잇는다(segments r4 규칙)"
+  },
+  "inputs": [
+   {
+    "path": "review-r7-followup-20261204/runtime-1450.json",
+    "sha256": "8fc497b3e9d8dfb895884553e1ccd997b0fd017bff07267144410d8cb29b1a40"
+   },
+   {
+    "path": "review-r7-followup-20261204/scan-read11-result.json",
+    "sha256": "d09eff018d9b155099e76c51111092b419ab545b6ab3341e1793b48b1bd1ee7e"
+   },
+   {
+    "path": "ops-next-20261204/runtime-phase-055849400066Z.json",
+    "sha256": "e8884ad453f2f644278bb2e6a66157ef46ed6b98d175adbd773d8afbbe55441a"
+   }
+  ],
+  "unclocked_points": [],
+  "container_starts": [
+   {
+    "at": 1796361411.421692,
+    "image": "sha256:f6ef5ba9e1c923eb35b0ff356b040d440566ab01fa70fd32d2e5f07601674194",
+    "boot": "0c8b0dc9-ef86-4748-91aa-67adf8e80a13",
+    "planned": "미확정",
+    "at_kst": "12-04 14:16:51"
+   }
+  ],
+  "lease_proven": [
+   {
+    "start": 1796361892.7125137,
+    "end": 1796361982.7125137,
+    "boot": "0c8b0dc9-ef86-4748-91aa-67adf8e80a13",
+    "basis": [
+     "GRANT"
+    ],
+    "anchors": 1,
+    "start_kst": "12-04 14:24:52",
+    "end_kst": "12-04 14:26:22"
+   },
+   {
+    "start": 1796363412.030251,
+    "end": 1796363929.191964,
+    "boot": "0c8b0dc9-ef86-4748-91aa-67adf8e80a13",
+    "basis": [
+     "POINT",
+     "RENEWCOUNT 63 > 14",
+     "ALIVE_UNTIL 12-04 14:58:49"
+    ],
+    "anchors": 2,
+    "start_kst": "12-04 14:50:12",
+    "end_kst": "12-04 14:58:49"
+   }
+  ],
+  "events": [
+   {
+    "at": 1796361890.713771,
+    "kind": "USER_APPROVAL",
+    "src": "review-r7-followup-20261204/runtime-1450.json",
+    "also_in": [
+     "ops-next-20261204/runtime-phase-055849400066Z.json"
+    ],
+    "at_kst": "12-04 14:24:50"
+   },
+   {
+    "at": 1796361892.7125137,
+    "kind": "LEASE_FIRST_GRANT",
+    "boot": "0c8b0dc9-ef86-4748-91aa-67adf8e80a13",
+    "ttl": 90,
+    "monitor_pid": 2563088,
+    "src": "review-r7-followup-20261204/runtime-1450.json",
+    "also_in": [
+     "ops-next-20261204/runtime-phase-055849400066Z.json"
+    ],
+    "at_kst": "12-04 14:24:52"
+   }
+  ],
+  "segments": [
+   {
+    "start": 1796310000.0,
+    "end": 1796361411.421692,
+    "seconds": 51411.422,
+    "boot": "미수집",
+    "container_started": "미수집",
+    "image": "미수집",
+    "container_planned": "미수집",
+    "lease": "UNOBSERVED_GAP",
+    "lease_proven_seconds": 0.0,
+    "points": 0,
+    "no_lease_points": 0,
+    "valid_points": 0,
+    "sources_seen": [],
+    "events": [],
+    "max_point_gap_seconds": 51411.422,
+    "monitors": "미수집",
+    "dyn94": "미수집",
+    "live203": "미수집",
+    "input_guard": "미수집",
+    "start_kst": "12-04 00:00:00",
+    "end_kst": "12-04 14:16:51",
+    "scans": "미수집"
+   },
+   {
+    "start": 1796361411.421692,
+    "end": 1796361890.713771,
+    "seconds": 479.292,
+    "boot": "0c8b0dc9-ef86-4748-91aa-67adf8e80a13",
+    "container_started": "12-04 14:16:51",
+    "image": "sha256:f6ef5ba9e1c923eb35b0ff356b040d440566ab01fa70fd32d2e5f07601674194",
+    "container_planned": "미확정",
+    "lease": "UNOBSERVED_GAP",
+    "lease_proven_seconds": 0.0,
+    "points": 0,
+    "no_lease_points": 0,
+    "valid_points": 0,
+    "sources_seen": [],
+    "events": [],
+    "max_point_gap_seconds": 479.292,
+    "monitors": "미수집",
+    "dyn94": "미수집",
+    "live203": "미수집",
+    "input_guard": "미수집",
+    "start_kst": "12-04 14:16:51",
+    "end_kst": "12-04 14:24:50",
+    "scans": {
+     "log_covered_seconds": 477.737,
+     "log_covers_all": false,
+     "scans": 7,
+     "scans_with_evaluation": 1,
+     "metric_sums": {
+      "HOLD": 7,
+      "SELL": 0,
+      "EMA200차단": 0,
+      "RANGE차단": 0,
+      "블랙스완차단": 0,
+      "BTC급락차단": 0,
+      "손실쿨다운차단": 0,
+      "동일코인차단": 0,
+      "WF미검증차단": 0,
+      "캔들부족": 7,
+      "캔들미갱신": 42
+     },
+     "evaluation_scans_kst": [
+      "12-04 14:18:07 대상8 HOLD7 SELL0 EMA200차단0 RANGE차단0 블랙스완차단0 BTC급락차단0 손실쿨다운차단0 동일코인차단0 WF미검증차단0 캔들부족1 캔들미갱신0"
+     ]
+    }
+   },
+   {
+    "start": 1796361890.713771,
+    "end": 1796361892.7125137,
+    "seconds": 1.999,
+    "boot": "0c8b0dc9-ef86-4748-91aa-67adf8e80a13",
+    "container_started": "12-04 14:16:51",
+    "image": "sha256:f6ef5ba9e1c923eb35b0ff356b040d440566ab01fa70fd32d2e5f07601674194",
+    "container_planned": "미확정",
+    "lease": "UNOBSERVED_GAP",
+    "lease_proven_seconds": 0.0,
+    "points": 0,
+    "no_lease_points": 0,
+    "valid_points": 0,
+    "sources_seen": [],
+    "events": [
+     {
+      "at_kst": "12-04 14:24:50",
+      "kind": "USER_APPROVAL"
+     }
+    ],
+    "max_point_gap_seconds": 1.999,
+    "monitors": "미수집",
+    "dyn94": "미수집",
+    "live203": "미수집",
+    "input_guard": "미수집",
+    "start_kst": "12-04 14:24:50",
+    "end_kst": "12-04 14:24:52",
+    "scans": {
+     "log_covered_seconds": 1.999,
+     "log_covers_all": true,
+     "scans": 0,
+     "scans_with_evaluation": 0,
+     "metric_sums": {},
+     "evaluation_scans_kst": []
+    }
+   },
+   {
+    "start": 1796361892.7125137,
+    "end": 1796361982.7125137,
+    "seconds": 90.0,
+    "boot": "0c8b0dc9-ef86-4748-91aa-67adf8e80a13",
+    "container_started": "12-04 14:16:51",
+    "image": "sha256:f6ef5ba9e1c923eb35b0ff356b040d440566ab01fa70fd32d2e5f07601674194",
+    "container_planned": "미확정",
+    "lease": "LEASE_PROVEN",
+    "lease_proven_seconds": 90.0,
+    "points": 0,
+    "no_lease_points": 0,
+    "valid_points": 0,
+    "sources_seen": [],
+    "events": [
+     {
+      "at_kst": "12-04 14:24:52",
+      "kind": "LEASE_FIRST_GRANT"
+     }
+    ],
+    "max_point_gap_seconds": 90.0,
+    "monitors": "미수집",
+    "dyn94": "미수집",
+    "live203": "미수집",
+    "input_guard": "미수집",
+    "start_kst": "12-04 14:24:52",
+    "end_kst": "12-04 14:26:22",
+    "scans": {
+     "log_covered_seconds": 90.0,
+     "log_covers_all": true,
+     "scans": 2,
+     "scans_with_evaluation": 0,
+     "metric_sums": {
+      "HOLD": 0,
+      "SELL": 0,
+      "EMA200차단": 0,
+      "RANGE차단": 0,
+      "블랙스완차단": 0,
+      "BTC급락차단": 0,
+      "손실쿨다운차단": 0,
+      "동일코인차단": 0,
+      "WF미검증차단": 0,
+      "캔들부족": 2,
+      "캔들미갱신": 14
+     },
+     "evaluation_scans_kst": []
+    }
+   },
+   {
+    "start": 1796361982.7125137,
+    "end": 1796363412.030251,
+    "seconds": 1429.318,
+    "boot": "0c8b0dc9-ef86-4748-91aa-67adf8e80a13",
+    "container_started": "12-04 14:16:51",
+    "image": "sha256:f6ef5ba9e1c923eb35b0ff356b040d440566ab01fa70fd32d2e5f07601674194",
+    "container_planned": "미확정",
+    "lease": "UNOBSERVED_GAP",
+    "lease_proven_seconds": 0.0,
+    "points": 0,
+    "no_lease_points": 0,
+    "valid_points": 0,
+    "sources_seen": [],
+    "events": [],
+    "max_point_gap_seconds": 1429.318,
+    "monitors": "미수집",
+    "dyn94": "미수집",
+    "live203": "미수집",
+    "input_guard": "미수집",
+    "start_kst": "12-04 14:26:22",
+    "end_kst": "12-04 14:50:12",
+    "scans": {
+     "log_covered_seconds": 1429.318,
+     "log_covers_all": true,
+     "scans": 23,
+     "scans_with_evaluation": 1,
+     "metric_sums": {
+      "HOLD": 1,
+      "SELL": 0,
+      "EMA200차단": 0,
+      "RANGE차단": 0,
+      "블랙스완차단": 0,
+      "BTC급락차단": 0,
+      "손실쿨다운차단": 0,
+      "동일코인차단": 0,
+      "WF미검증차단": 0,
+      "캔들부족": 23,
+      "캔들미갱신": 160
+     },
+     "evaluation_scans_kst": [
+      "12-04 14:30:31 대상8 HOLD1 SELL0 EMA200차단0 RANGE차단0 블랙스완차단0 BTC급락차단0 손실쿨다운차단0 동일코인차단0 WF미검증차단0 캔들부족1 캔들미갱신6"
+     ]
+    }
+   },
+   {
+    "start": 1796363412.030251,
+    "end": 1796363929.191964,
+    "seconds": 517.162,
+    "boot": "0c8b0dc9-ef86-4748-91aa-67adf8e80a13",
+    "container_started": "12-04 14:16:51",
+    "image": "sha256:f6ef5ba9e1c923eb35b0ff356b040d440566ab01fa70fd32d2e5f07601674194",
+    "container_planned": "미확정",
+    "lease": "LEASE_PROVEN",
+    "lease_proven_seconds": 517.162,
+    "points": 2,
+    "no_lease_points": 0,
+    "valid_points": 1,
+    "sources_seen": [
+     "bf2514f5a6cf79196c5ad65de667baf5ebd27497"
+    ],
+    "events": [],
+    "max_point_gap_seconds": 424.594,
+    "monitors": [
+     {
+      "primary_pid": 2563088,
+      "watchdog_pid": 2563412,
+      "phases": [
+       "ADMITTING"
+      ],
+      "primary_alive": [
+       "True"
+      ],
+      "watchdog_alive": [
+       "True"
+      ],
+      "runner_alive": [
+       "False"
+      ],
+      "manifest": [
+       "c9cf1cfe7576e1418a87b04d940682c76e7ca7e9a8cbd8f9aa7edc7f0607433c"
+      ],
+      "points": 1
+     }
+    ],
+    "dyn94": {
+     "started_epochs": [
+      "1796182967.594155"
+     ],
+     "statuses": [
+      "RUNNING"
+     ],
+     "lifetime_orders_first": 2,
+     "lifetime_orders_last": 2,
+     "first_at_kst": "12-04 14:50:12",
+     "last_at_kst": "12-04 14:50:12"
+    },
+    "live203": {
+     "statuses": [
+      "RUNNING"
+     ],
+     "lifetime_orders": [
+      0
+     ],
+     "points": 1
+    },
+    "input_guard": "미수집",
+    "start_kst": "12-04 14:50:12",
+    "end_kst": "12-04 14:58:49",
+    "scans": {
+     "log_covered_seconds": 71.114,
+     "log_covers_all": false,
+     "scans": 1,
+     "scans_with_evaluation": 0,
+     "metric_sums": {
+      "HOLD": 0,
+      "SELL": 0,
+      "EMA200차단": 0,
+      "RANGE차단": 0,
+      "블랙스완차단": 0,
+      "BTC급락차단": 0,
+      "손실쿨다운차단": 0,
+      "동일코인차단": 0,
+      "WF미검증차단": 0,
+      "캔들부족": 1,
+      "캔들미갱신": 7
+     },
+     "evaluation_scans_kst": []
+    }
+   },
+   {
+    "start": 1796363929.191964,
+    "end": 1796396400.0,
+    "seconds": 32470.808,
+    "boot": "0c8b0dc9-ef86-4748-91aa-67adf8e80a13",
+    "container_started": "12-04 14:16:51",
+    "image": "sha256:f6ef5ba9e1c923eb35b0ff356b040d440566ab01fa70fd32d2e5f07601674194",
+    "container_planned": "미확정",
+    "lease": "UNOBSERVED_AFTER_LAST_POINT",
+    "lease_proven_seconds": 0.0,
+    "points": 1,
+    "no_lease_points": 0,
+    "valid_points": 1,
+    "sources_seen": [
+     "bf2514f5a6cf79196c5ad65de667baf5ebd27497"
+    ],
+    "events": [],
+    "max_point_gap_seconds": 32470.808,
+    "monitors": [
+     {
+      "primary_pid": 2563088,
+      "watchdog_pid": 2563412,
+      "phases": [
+       "ADMITTING"
+      ],
+      "primary_alive": [
+       "True"
+      ],
+      "watchdog_alive": [
+       "True"
+      ],
+      "runner_alive": [
+       "False"
+      ],
+      "manifest": [
+       "c9cf1cfe7576e1418a87b04d940682c76e7ca7e9a8cbd8f9aa7edc7f0607433c"
+      ],
+      "points": 1
+     }
+    ],
+    "dyn94": {
+     "started_epochs": [
+      "1796182967.594155"
+     ],
+     "statuses": [
+      "RUNNING"
+     ],
+     "lifetime_orders_first": 2,
+     "lifetime_orders_last": 2,
+     "first_at_kst": "12-04 14:58:49",
+     "last_at_kst": "12-04 14:58:49"
+    },
+    "live203": {
+     "statuses": [
+      "RUNNING"
+     ],
+     "lifetime_orders": [
+      0
+     ],
+     "points": 1
+    },
+    "input_guard": "미수집",
+    "start_kst": "12-04 14:58:49",
+    "end_kst": "12-05 00:00:00",
+    "scans": "미수집"
+   }
+  ],
+  "totals": {
+   "window_seconds": 86400.0,
+   "dyn94_execution": {
+    "started_epoch": "1796182967.594155",
+    "started_kst": "12-02 12:42:47",
+    "monitor_pairs_seen": 1,
+    "class": "SAME_EXECUTION"
+   },
+   "observed_until_kst": "12-04 14:58:49",
+   "lease_proven_seconds": 607.162,
+   "no_lease_at_points_seconds": 0,
+   "unobserved_gap_seconds": 53322.031,
+   "after_last_point_seconds": 32470.808,
+   "dyn94_started_epochs": [
+    "1796182967.594155"
+   ],
+   "dyn94_new_order_rows": "미확정 — 주문 행 보존 근거 미기재",
+   "container_starts_in_window": 1,
+   "note": "유효 운용은 임대 입증 구간만이다. 무임대 관측·관측 공백은 전략 무신호·결함으로 분류하지 않는다."
+  },
+  "needed": [
+   {
+    "range_kst": [
+     "12-04 00:00:00",
+     "12-04 14:16:51"
+    ],
+    "lease": "UNOBSERVED_GAP",
+    "need": "그 시각에 돌던 감시기 observer-output/lease.jsonl 의 at·ok·first_grant·code·remaining_seconds(이 원천 목록에는 없다) — at 1796310000 ~ 1796361412"
+   },
+   {
+    "range_kst": [
+     "12-04 14:16:51",
+     "12-04 14:24:50"
+    ],
+    "lease": "UNOBSERVED_GAP",
+    "need": "그 시각에 돌던 감시기 observer-output/lease.jsonl 의 at·ok·first_grant·code·remaining_seconds(이 원천 목록에는 없다) — at 1796361411 ~ 1796361891"
+   },
+   {
+    "range_kst": [
+     "12-04 14:24:50",
+     "12-04 14:24:52"
+    ],
+    "lease": "UNOBSERVED_GAP",
+    "need": "그 시각에 돌던 감시기 observer-output/lease.jsonl 의 at·ok·first_grant·code·remaining_seconds(이 원천 목록에는 없다) — at 1796361890 ~ 1796361893"
+   },
+   {
+    "range_kst": [
+     "12-04 14:26:22",
+     "12-04 14:50:12"
+    ],
+    "lease": "UNOBSERVED_GAP",
+    "need": "그 시각에 돌던 감시기 observer-output/lease.jsonl 의 at·ok·first_grant·code·remaining_seconds(이 원천 목록에는 없다) — at 1796361982 ~ 1796363413"
+   },
+   {
+    "range_kst": [
+     "12-04 14:58:49",
+     "12-05 00:00:00"
+    ],
+    "lease": "UNOBSERVED_AFTER_LAST_POINT",
+    "need": "그 시각에 돌던 감시기 observer-output/lease.jsonl 의 at·ok·first_grant·code·remaining_seconds(이 원천 목록에는 없다) — at 1796363929 ~ 1796396400"
+   }
+  ],
+  "scan": {
+   "log_window_kst": [
+    "12-04 14:16:52",
+    "12-04 14:51:23"
+   ],
+   "scans": 33,
+   "input_guard_last_logs": [
+    {
+     "at_kst": "12-04 14:18:06",
+     "key": "KRW-WLFI:H1",
+     "state": "OPEN_AT_LAST_LOG",
+     "problem": "MISSING_SLOTS",
+     "missing": 4,
+     "allowed": 2,
+     "in_watchlist_at_read": true
+    }
+   ],
+   "note": "스캔 지표는 로그 회차 합이다. 캔들부족은 이력 부족·최신성/결측 차단 혼합(원인 미분리), 캔들미갱신은 같은 H1 봉 중복 평가 건너뜀이다. 입력 경보는 마지막 로그 기록이며 매 회차 판정이 아니다. 목록 포함 여부는 읽기 시점 저장 목록 기준이다.",
+   "ranges": {
+    "unit": "11칸 값은 코인별 사건 수다. 회차는 \"SCANNING 완료: 진입 조건 없음\" 로그 줄 수이며 BUY 진입 회차는 이 줄을 찍지 않는다.",
+    "containers": [
+     {
+      "container_started_kst": "12-04 14:16:51",
+      "last_read_kst": "12-04 14:51:44",
+      "log_windows_kst": [
+       [
+        "12-04 14:16:52",
+        "12-04 14:51:23"
+       ]
+      ],
+      "in_log_windows": {
+       "log_covered_seconds": 2070.167,
+       "log_covers_all": true,
+       "scans": 33,
+       "scans_with_evaluation": 2,
+       "metric_sums": {
+        "HOLD": 8,
+        "SELL": 0,
+        "EMA200차단": 0,
+        "RANGE차단": 0,
+        "블랙스완차단": 0,
+        "BTC급락차단": 0,
+        "손실쿨다운차단": 0,
+        "동일코인차단": 0,
+        "WF미검증차단": 0,
+        "캔들부족": 33,
+        "캔들미갱신": 223
+       },
+       "evaluation_scans_kst": [
+        "12-04 14:18:07 대상8 HOLD7 SELL0 EMA200차단0 RANGE차단0 블랙스완차단0 BTC급락차단0 손실쿨다운차단0 동일코인차단0 WF미검증차단0 캔들부족1 캔들미갱신0",
+        "12-04 14:30:31 대상8 HOLD1 SELL0 EMA200차단0 RANGE차단0 블랙스완차단0 BTC급락차단0 손실쿨다운차단0 동일코인차단0 WF미검증차단0 캔들부족1 캔들미갱신6"
+       ]
+      },
+      "outside_log_in_container": [
+       "12-04 14:16:51 ~ 12-04 14:16:52 미수집",
+       "12-04 14:51:23 ~ 12-04 14:51:44 미수집"
+      ],
+      "coin_events_without_field": {
+       "sum": 0,
+       "rows_positive": 0,
+       "rows_known": 33,
+       "rows_unknown": 0,
+       "meaning": "감시 수 − 11칸 합(완전 행만). 원문상 관문 칸 없이 후보가 됐다가 진입 한도로 빠진 BUY 로 보인다"
+      }
+     }
+    ],
+    "day": {
+     "range_kst": [
+      "12-04 00:00:00",
+      "12-05 00:00:00"
+     ],
+     "log_uncollected_kst": "12-04 00:00:00 ~ 12-04 14:16:52; 12-04 14:51:23 ~ 12-05 00:00:00",
+     "scans": {
+      "log_covered_seconds": 2070.167,
+      "log_covers_all": false,
+      "scans": "미확정(로그 회차 부분 33, 로그 미수집 12-04 00:00:00 ~ 12-04 14:16:52; 12-04 14:51:23 ~ 12-05 00:00:00)",
+      "scans_with_evaluation": "미확정(부분 2, 로그 미수집 12-04 00:00:00 ~ 12-04 14:16:52; 12-04 14:51:23 ~ 12-05 00:00:00)",
+      "metric_sums": {
+       "HOLD": "미확정(부분합 8, 로그 미수집 12-04 00:00:00 ~ 12-04 14:16:52; 12-04 14:51:23 ~ 12-05 00:00:00)",
+       "SELL": "미확정(부분합 0, 로그 미수집 12-04 00:00:00 ~ 12-04 14:16:52; 12-04 14:51:23 ~ 12-05 00:00:00)",
+       "EMA200차단": "미확정(부분합 0, 로그 미수집 12-04 00:00:00 ~ 12-04 14:16:52; 12-04 14:51:23 ~ 12-05 00:00:00)",
+       "RANGE차단": "미확정(부분합 0, 로그 미수집 12-04 00:00:00 ~ 12-04 14:16:52; 12-04 14:51:23 ~ 12-05 00:00:00)",
+       "블랙스완차단": "미확정(부분합 0, 로그 미수집 12-04 00:00:00 ~ 12-04 14:16:52; 12-04 14:51:23 ~ 12-05 00:00:00)",
+       "BTC급락차단": "미확정(부분합 0, 로그 미수집 12-04 00:00:00 ~ 12-04 14:16:52; 12-04 14:51:23 ~ 12-05 00:00:00)",
+       "손실쿨다운차단": "미확정(부분합 0, 로그 미수집 12-04 00:00:00 ~ 12-04 14:16:52; 12-04 14:51:23 ~ 12-05 00:00:00)",
+       "동일코인차단": "미확정(부분합 0, 로그 미수집 12-04 00:00:00 ~ 12-04 14:16:52; 12-04 14:51:23 ~ 12-05 00:00:00)",
+       "WF미검증차단": "미확정(부분합 0, 로그 미수집 12-04 00:00:00 ~ 12-04 14:16:52; 12-04 14:51:23 ~ 12-05 00:00:00)",
+       "캔들부족": "미확정(부분합 33, 로그 미수집 12-04 00:00:00 ~ 12-04 14:16:52; 12-04 14:51:23 ~ 12-05 00:00:00)",
+       "캔들미갱신": "미확정(부분합 223, 로그 미수집 12-04 00:00:00 ~ 12-04 14:16:52; 12-04 14:51:23 ~ 12-05 00:00:00)"
+      },
+      "evaluation_scans_kst": [
+       "12-04 14:18:07 대상8 HOLD7 SELL0 EMA200차단0 RANGE차단0 블랙스완차단0 BTC급락차단0 손실쿨다운차단0 동일코인차단0 WF미검증차단0 캔들부족1 캔들미갱신0",
+       "12-04 14:30:31 대상8 HOLD1 SELL0 EMA200차단0 RANGE차단0 블랙스완차단0 BTC급락차단0 손실쿨다운차단0 동일코인차단0 WF미검증차단0 캔들부족1 캔들미갱신6"
+      ]
+     }
+    },
+    "denominators": {
+     "no_entry_log_rows": "위 회차 칸(진입 조건 없음 줄만)",
+     "all_scan_ticks": "미확정(BUY 진입 회차는 이 줄을 찍지 않는다 — 진입 회차 원천 없음)",
+     "buy_signals": "미확정(진입 회차의 BUY 미포함, 진입 한도로 빠진 BUY 는 칸 없음. 7개 관문 칸 합은 차단된 BUY 사건 수일 뿐 0/전체가 아니다)",
+     "strategy_evaluation_denominator": "미확정(strategy_log 원천 없음 — 로그 회차·코인 사건 수로 대신하지 않는다)"
+    }
+   }
+  }
+ }
+}
