@@ -388,3 +388,9 @@
 - Inspected review commit `901116f4f3d09da4ccac3f4453d7cd0e74423308`. It changes only `progress.json`, recording review of core `80886004` and the prior verified evidence inventory; it adds no test result, code change, or new counterexample. Its scope still lists real runner/lease/I/O wiring as unimplemented and A2-A4 as separate work.
 - Therefore no candidate patch was made. C1 exact r9 predecessor/current observer evidence, C2 observer-owned runtime/recovery facts and owner decision, C3 new scan source, and C4 a finalized code candidate remain the same blockers. ROOT_RESULT remains pinned at SHA-256 `62e2c56e0480ddf3d62356a772bd507122e161ed79dd5c65ea93f96f8dc142e7`.
 - No tests/builds or operational calls. No deployment. The worker tree was clean before this note.
+
+## Follow-up - Claude review of core 6316159e (2026-12-05 04:40 KST)
+
+- Inspected Claude review commit `54aa706b55d182c7f5e7e4c890a5a1ba4c25f08b`. It updates only review `progress.json` to record core `6316159e`; no code, tests, or new counterexamples were added.
+- Re-read the prepared-only `C1_READ_REQUEST.md` and runner failure record. The later 12-04 snapshot narrows the chronology but still lacks the exact predecessor raw bytes matching pinned SHA `7cd34322…3df7`; the available fixture hash is `29021544…d5fb`. It also cannot establish present process/lease state. Keep C1 fail-closed and do not treat the historical snapshot as current.
+- No runtime request, test/build rerun, product change, lease, image, or deployment. Current review still leaves real runner/lease/I/O wiring and A2-A4 outside completed scope.
