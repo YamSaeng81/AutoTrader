@@ -1,0 +1,39 @@
+{
+  "review_only": true,
+  "source_pin": "bf2514f5a6cf79196c5ad65de667baf5ebd27497",
+  "candidate_patch_sha256": "e23aa6ddd1859a391c5b8e60c91d80d1215440f44988d9f6dfc5bc90ef2ade78",
+  "test_source_sha256": "48631e4641b44bec2556a612d35c154fc4b7f746e7eec628919af594ebabb015",
+  "scratch_root": "C:\\Users\\SangJoon_Lee\\AppData\\Local\\Temp\\catwk-core-c2-dynamic-paper-life-gqohoru_",
+  "command": [
+    "gradlew.bat",
+    "--offline",
+    ":web-api:test",
+    "--tests",
+    "com.cryptoautotrader.api.service.DynamicPaperTradingTest.paperBuyInvalidatesExistingDynamicProtectionCacheAfterCommit",
+    "--no-daemon",
+    "--rerun-tasks"
+  ],
+  "started_epoch": 1796416637.6384866,
+  "ended_epoch": 1796416681.0913055,
+  "exit_code": 0,
+  "prior_setup_attempts": [
+    "first isolated compile failed before test execution because the import injection marker was absent; product source was untouched",
+    "second isolated H2 run reached the test but fixture coin exceeded the pinned 20-character DB limit; no product source was changed"
+  ],
+  "operational_calls": 0,
+  "scope": "actual DYNAMIC PAPER executeBuy fill and AFTER_COMMIT exposure invalidation; no product checkout edits",
+  "test_result": {
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "xml_sha256": "05a80964b29f83cce288b925efadb1093a9c23b5c4fb0c4174558e31a14b16a7"
+  },
+  "network_guard": {
+    "sha256": "bde2c97ab66f0fc72519a9c138d8a748eebcb0d9c160159ab16fb3531df804ae",
+    "installed_during_run": true,
+    "blocked_external_attempts": 0,
+    "raw_summary": "installed_during_run=true\ndisabled_reason=null\nclasses_checked=1\nblocked_external_attempts=0\nallowed_jndi_nameserver_probes=3\nallowed_own_interface_connections=0\nrestored_security_manager=null\n\n--- 허용한 권한 확인(패킷 없음)\nconnect,resolve 168.126.63.1:53 [Test worker]\nconnect,resolve 168.126.63.2:53 [Test worker]\nconnect,resolve 168.126.63.1:53 [Test worker]\n"
+  },
+  "build_log_sha256": "2e70e898baac08e7f83c83b829b7b6162b675fa69253f15e81562bda86a5efc0"
+}
