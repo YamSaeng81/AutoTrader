@@ -1,0 +1,33 @@
+{
+ "at_utc": "2026-12-04T10:19:17.476342+00:00",
+ "agents": [
+  {
+   "orcaSessionId": "7edeb621-4c38-4811-8d0d-4097343c7a59",
+   "kind": "terminal",
+   "agent": "codex",
+   "state": "done",
+   "worktreeId": "c254d140-68f3-4ceb-bda4-72ead65e1bf1::C:/Users/SangJoon_Lee/orca/workspaces/crypto-auto-trader/catwk-core-1204",
+   "workspace": "catwk-core-1204",
+   "repo": "crypto-auto-trader",
+   "hostId": "local",
+   "paneKey": "2e4953a2-16c6-4c1f-a766-38a6849f4042:8d263e08-4e9f-4e73-b4fd-ebbf38f3b544",
+   "title": "CAT weekend core 1204-1207 run 1",
+   "lastAssistantMessage": "C1 통합시험이 여전히 통과하지 않아 작업을 중단 상태로 기록해야 합니다. r9의 시각 필드 타입을 맞춘 뒤 시험에서 제가 작성하지 않은 추가 사례가 실행되는 등 시험 환경이 예상과 달라졌습니다. C1 완료를 주장하거나 C2~C4로 넘어가지 않았습니다.\n\n현재 변경된 파일은 [offline_gate.py](C:/Users/SangJoon_Lee/orca/workspaces/crypto-auto-trader/catwk-core-1204/docs/evidence/maintenance-claim-candidate-20261204/offline_gate.py) 하나입니다. 체크포인트 작성, 커밋·push, 월요일 인계는 아직 하지 않았습니다.",
+   "updatedAt": 1796379091592
+  },
+  {
+   "orcaSessionId": "6773f95c-6335-4c00-a035-b3d59f064785",
+   "kind": "terminal",
+   "agent": "codex",
+   "state": "working",
+   "worktreeId": "c254d140-68f3-4ceb-bda4-72ead65e1bf1::C:/Users/SangJoon_Lee/orca/workspaces/crypto-auto-trader/catwk-core-1204",
+   "workspace": "catwk-core-1204",
+   "repo": "crypto-auto-trader",
+   "hostId": "local",
+   "paneKey": "4670c599-8feb-43cf-908c-5a04f3a753bf:33df1328-c719-4738-9c88-b3d5ce5a5b4f",
+   "title": "CAT weekend core 1204-1207 run 30",
+   "lastAssistantMessage": null,
+   "updatedAt": 1796379556809
+  }
+ ]
+}
