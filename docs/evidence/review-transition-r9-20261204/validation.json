@@ -1,0 +1,13 @@
+{
+  "submission_entries": 63,
+  "submission_local_and_commit_match": true,
+  "old_manifest_valid": true,
+  "product": "bf2514f5a6cf79196c5ad65de667baf5ebd27497",
+  "source_changes_only": [
+    "cont_monitor.py"
+  ],
+  "review_pin": "c9cf1cfe7576e1418a87b04d940682c76e7ca7e9a8cbd8f9aa7edc7f0607433c",
+  "new_manifest_valid": true,
+  "old_pin_rejected": true,
+  "operational_calls": 0
+}
