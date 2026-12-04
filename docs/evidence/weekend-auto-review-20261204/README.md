@@ -294,3 +294,10 @@ CHECKPOINT만(내 27회차 인용, C3·G13 재고 확인). 인용 정확, 새 �
 
 CHECKPOINT만. 확인: ROOT_RESULT 62e2c56e… 일치, fixed_parent는 41ce5032 도입(3회차 검토)과 일치. G21 해결 조건(커밋된 양수 체결에 묶고 올바른 코인 캐시만 무효화, 제출 전 초기화 금지)은 타당 — 운영 영향이 있는 제품 수정이라 검토할 후보가 나오면 그때 반례를 본다. 새 반례·시험 없음.
 열린 항목: G11, G13, G21.
+
+## 30회차 — core 37b6a25b (6bb7da3f..37b6a25b, 2026-12-05 01:35 KST)
+
+범위: C4 결과 zip 브랜치 보존 + G13 타임스탬프 감사. 확인: 커밋된 `c4-full-test-results.zip` blob sha256 e222a668… = 원 기록(바이너리라 줄바꿈 변환 없음).
+G13 추가 좁히기(내 독립 집계, 읽기만): skip 140건은 **전부 클래스 단위 전체 skip 33개 suite**(Pg*Test 31개 + PullbackMtfBacktestRunner, n13 HoldBaseline* 2개)이며 `<skipped>`에 사유 메시지가 하나도 없다. 부분 skip suite 0. 따라서 13건 차이는 "클래스 단위로 꺼진 PG/백테스트 suite를 Gradle 요약과 XML이 다르게 세는 방식"에서 올 가능성이 크나, 어느 suite인지 XML만으로 특정 불가 — **G13 미해결 유지**, 실패 판정에 영향 없음(실패 2건은 별개).
+새 반례 없음.
+열린 항목: G11, G13, G21.

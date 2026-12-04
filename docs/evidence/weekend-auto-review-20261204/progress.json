@@ -1,7 +1,7 @@
 {
  "core_branch": "YamSaeng81/catwk-core-1204",
- "core_sha": "6bb7da3f228a3a30b56affd56f06c4cccf514445",
- "reviewed_at": "2026-12-05T01:25:00+09:00",
+ "core_sha": "37b6a25b0baa7d7b675a1d7bb69474c6a067c96e",
+ "reviewed_at": "2026-12-05T01:35:00+09:00",
  "reviewed_scope": [
   "docs/evidence/maintenance-claim-candidate-20261204 (claim_once.py 7645f897, test_claim.py ba9e6baf)",
   "92d6a70f..e685b234: claim_once.py 74c4858b, offline_gate.py 14c7a402, tests",
@@ -31,7 +31,8 @@
   "e98b4aa8..63f286ce: G10 call-path audit accepted; historical patch d8ba30bb = CRLF of 18ff8afc",
   "63f286ce..b85eb5fe: G27 closeout matches",
   "b85eb5fe..34b91406: checkpoint-only",
-  "34b91406..6bb7da3f: checkpoint-only, G21 remediation constraints reviewed"
+  "34b91406..6bb7da3f: checkpoint-only, G21 remediation constraints reviewed",
+  "6bb7da3f..37b6a25b: C4 zip preserved, G13 narrowed to 33 whole-class skipped suites"
  ],
  "not_reviewed": [
   "A2-A4 (manual Claude session)",
