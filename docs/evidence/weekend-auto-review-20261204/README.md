@@ -247,3 +247,12 @@ C2_READ_REQUEST는 관측 담당 소관이라 실행 안 함. 새 반례 없음.
 
 CHECKPOINT 문서만. G21(새 포지션 캐시 창)을 "수정 안 됨"으로 정확히 유지, 시험·운영 호출 0. 한 가지 누락: 열린 항목 목록이 `G10', G11, G13, G15, G21`로 **G20(LF/CRLF 혼합 해시 기준, 13회차)이 빠짐** — 해소 기록 없음, 열린 채로 유지해야 함(low). 새 반례 없음.
 열린 항목: G10', G11, G13, G15, G20, G21.
+
+## 23회차 — core c9ab4a81 (c4057ff1..c9ab4a81, 2026-12-05 00:50 KST)
+
+범위: G20 대응(LIVE 동등성 근거에 LF 정규화 해시 병기·비교), G15 대응(C4 후보 소스 재컴파일 → 보존 jar 클래스 바이트 비교). 시험 재실행 0, 운영 0.
+독립 확인:
+- G20: `candidate_source_lf_normalized_sha256` b89b9c61… = 13회차 내 LF 계산값, pinned LF fde0c3e1… 일치 → 같은 기준 비교로 바뀜. **해소.**
+- G15: bf2514f5a DynamicTradingService + `rollback-protection.patch`(sha 18ff8afc… 일치)를 내가 직접 적용 → CRLF 바이트 a702e2ec…(기록값과 일치, LF b01aa6c1…). 보존 jar(7adadf37…) 안 `DynamicTradingService.class` sha256 20e42fe8… — 기록된 재컴파일 클래스 해시와 일치(jar는 읽기만). 소스→클래스 결속 **해소**(같은 javac·같은 입력 전제).
+- 참고: C4_SOURCE_BINDING의 소스 해시는 여전히 CRLF 원시값만 있다(LF 병기 없음). G20과 같은 유형이나 이 파일은 패치 해시와 내 재현으로 결속돼 낮음, 별도 번호 없음.
+열린 항목: G10', G11, G13, G21.
