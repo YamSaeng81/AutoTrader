@@ -1,0 +1,21 @@
+test_Q12_already_consumed_reported_unknown (__main__.P.test_Q12_already_consumed_reported_unknown) ... FAIL
+test_preclaim_refusal_remains_unknown (__main__.P.test_preclaim_refusal_remains_unknown) ... ok
+test_preflight_preserves_consumed_state_after_gate_failure (__main__.P.test_preflight_preserves_consumed_state_after_gate_failure) ... ok
+test_prepare_receipt_failure_remains_machine_readable (__main__.P.test_prepare_receipt_failure_remains_machine_readable) ... ok
+test_second_runner_reports_predecessor_already_consumed (__main__.P.test_second_runner_reports_predecessor_already_consumed) ... ok
+
+======================================================================
+FAIL: test_Q12_already_consumed_reported_unknown (__main__.P.test_Q12_already_consumed_reported_unknown)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\SangJoon_Lee\AppData\Local\Temp\claude\15757958ea9190f4\02d0e94c-8118-478d-8220-f76e28af017d\scratchpad\core-6c8b\docs\evidence\maintenance-claim-candidate-20261204\review_b397.py", line 13, in test_Q12_already_consumed_reported_unknown
+    self.assertIsNone(b.last_failure['consumed'])
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: True is not None
+
+----------------------------------------------------------------------
+Ran 5 tests in 5.494s
+
+FAILED (failures=1)
+Q12 Refused PREDECESSOR_ALREADY_CONSUMED
+Q12 last_failure {'stage': 'prepare', 'consumed': True, 'reason': 'PREDECESSOR_ALREADY_CONSUMED'}

@@ -207,3 +207,13 @@ CHECKPOINT.md 문서만. 확인: ROOT_RESULT.md blob sha256 `62e2c56e…` 일치
 | G24 | low(분류) | 같은 claim을 두 번째 러너가 prepare하면 `Refused('PREDECESSOR_ALREADY_CONSUMED')`인데 `last_failure.consumed=None`(미상)으로 기록된다(test_Q12). 실제로는 소비됨이 확정된 경우라 True(또는 'by_other')가 맞다. fail-closed이며 재시도 금지는 mkdir 거절로 유지됨 |
 
 열린 항목: G10', G11, G13, G15, G20, G21, G22, G23, G24.
+
+## 17회차 — core 6c8b2fcc (b397e278..6c8b2fcc, 2026-12-05 00:15 KST)
+
+범위: G24 대응(중복 claim → consumed=True), 사전거절 대조(consumed=None, 폴더 0), C4_COMPOSE_FOLLOWUP에 LF 해시·archive 포함 정정 추가, C2_READ_REQUEST(관측 요청 초안, 미실행). Codex 재실행 claim 24/24, gate 26/26 OK.
+- G24 해소: 내 반례 `review_b397.py` test_Q12를 수정 없이 재실행하면 **FAIL**(consumed=True) — 반례가 더 이상 성립하지 않음을 뜻함. 원문 `test-review-b397-on-6c8b.txt` 보존. 단언은 바꾸지 않았다.
+- G22 해소: `committed_lf_bytes_sha256` 3306dcba/8e470560 — 15회차 내 계산과 일치.
+- G23 해소(설명 정정): archive에 compose 포함으로 정정, 원 scratch 누락 원인은 미확인으로 명시.
+- 참고(low, 새 번호 없음): 분류가 예외 메시지 문자열 비교(`str(exc)=='PREDECESSOR_ALREADY_CONSUMED'`)에 의존 — 메시지 변경 시 조용히 None으로 돌아간다. 시험이 이를 잡으므로 낮음.
+C2_READ_REQUEST는 관측 담당 소관이라 실행 안 함. 새 반례 없음.
+열린 항목: G10', G11, G13, G15, G20, G21.
