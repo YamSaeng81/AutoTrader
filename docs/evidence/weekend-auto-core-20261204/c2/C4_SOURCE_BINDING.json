@@ -1,0 +1,25 @@
+{
+  "source_pin": "bf2514f5a",
+  "source_path": "web-api/src/main/java/com/cryptoautotrader/api/service/DynamicTradingService.java",
+  "candidate_source_sha256": "a702e2eccf8fb29240ee74852bac1ceaca4965f26065853b61ec8c9ea7f0781d",
+  "expected_candidate_source_sha256": "a702e2eccf8fb29240ee74852bac1ceaca4965f26065853b61ec8c9ea7f0781d",
+  "patch_sha256": "18ff8afc1ce5ba0381e9e618086b3545921e83c0818fb81118faba7331926d57",
+  "command": [
+    "gradlew.bat",
+    "--offline",
+    ":web-api:compileJava",
+    "--rerun-tasks",
+    "--no-daemon"
+  ],
+  "compile_exit_code": 0,
+  "compile_log": "c4-source-bind-compile.txt",
+  "compile_summary": "BUILD SUCCESSFUL; 6 actionable tasks: 6 executed",
+  "temporary_root": "C:\\Users\\SangJoon_Lee\\AppData\\Local\\Temp\\catwk-c4-sourcebind-2jrkb3x2",
+  "compiled_class_sha256": "20e42fe8d2f06cda5632c556bbf572705d2e2cee8a90d122e53ed7a371509475",
+  "preserved_candidate_jar": "C:\\Users\\SangJoon_Lee\\orca\\workspaces\\crypto-auto-trader\\catwk-core-1204\\build\\weekend-core-candidate-20261204\\web-api-0.1.0.jar",
+  "jar_entry": "BOOT-INF/classes/com/cryptoautotrader/api/service/DynamicTradingService.class",
+  "jar_class_sha256": "20e42fe8d2f06cda5632c556bbf572705d2e2cee8a90d122e53ed7a371509475",
+  "class_bytes_match": true,
+  "tests_run": 0,
+  "operational_calls": 0
+}
