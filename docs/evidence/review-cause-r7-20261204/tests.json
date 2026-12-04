@@ -1,0 +1,30 @@
+[
+  {
+    "name": "test_segments_r7.py",
+    "rc": 0
+  },
+  {
+    "name": "test_segments_r6.py",
+    "rc": 0
+  },
+  {
+    "name": "test_segments.py",
+    "rc": 0
+  },
+  {
+    "name": "test_cause.py",
+    "rc": 0
+  },
+  {
+    "name": "test_segments_r5.py",
+    "rc": 1
+  },
+  {
+    "name": "test_classify.py",
+    "rc": 0
+  },
+  {
+    "name": "test_classify_r9sim.py",
+    "rc": 0
+  }
+]

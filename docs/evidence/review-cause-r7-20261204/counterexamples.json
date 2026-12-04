@@ -1,0 +1,38 @@
+[
+  {
+    "case": "disjoint_log_windows_20min_gap",
+    "actual": {
+      "range_kst": [
+        "12-03 13:20:14",
+        "12-03 14:16:54"
+      ],
+      "log_scans": 2,
+      "log_HOLD": 8,
+      "db_HOLD": 8,
+      "log_SELL": 0,
+      "db_SELL": 0,
+      "verdict": "\uc77c\uce58"
+    },
+    "incorrect_match": true
+  },
+  {
+    "case": "grant_invalid_json",
+    "state": "TRANSITION_ADMITTED_OBSERVING",
+    "anomalies": [
+      "01-DYNAMIC-94/observer-output/lease-granted.json \ud615\uc2dd JSONDecodeError"
+    ],
+    "incorrect_admitted": true
+  },
+  {
+    "case": "grant_empty_object",
+    "state": "TRANSITION_ADMITTED_OBSERVING",
+    "anomalies": [],
+    "incorrect_admitted": true
+  },
+  {
+    "case": "grant_first_grant_false",
+    "state": "TRANSITION_ADMITTED_OBSERVING",
+    "anomalies": [],
+    "incorrect_admitted": true
+  }
+]
