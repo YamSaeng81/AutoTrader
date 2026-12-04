@@ -1,0 +1,59 @@
+test_changed_successor_and_nonce_still_one_predecessor (test_claim.Claim.test_changed_successor_and_nonce_still_one_predecessor) ... ok
+test_concurrent_distinct_approvals (test_claim.Claim.test_concurrent_distinct_approvals) ... ok
+test_duplicate_and_nonfinite_json (test_claim.Claim.test_duplicate_and_nonfinite_json) ... ok
+test_equivalent_epoch_text_cannot_duplicate_claim (test_claim.Claim.test_equivalent_epoch_text_cannot_duplicate_claim) ... ok
+test_execution_epoch_change_requires_new_approval (test_claim.Claim.test_execution_epoch_change_requires_new_approval) ... ok
+test_expired_after_write_no_receipt (test_claim.Claim.test_expired_after_write_no_receipt) ... ok
+test_failure_during_write_leaves_consumed_claim (test_claim.Claim.test_failure_during_write_leaves_consumed_claim) ... ok
+test_gate_changes_after_claim (test_claim.Claim.test_gate_changes_after_claim) ... ok
+test_gate_false_before_claim (test_claim.Claim.test_gate_false_before_claim) ... ok
+test_gate_wait_crosses_expiry_before_claim (test_claim.Claim.test_gate_wait_crosses_expiry_before_claim) ... ok
+test_missing_parent_is_not_created (test_claim.Claim.test_missing_parent_is_not_created) ... ok
+test_one_receipt_not_lease (test_claim.Claim.test_one_receipt_not_lease) ... ok
+test_overlong_approval (test_claim.Claim.test_overlong_approval) ... ok
+test_record_mutation_not_approved (test_claim.Claim.test_record_mutation_not_approved) ... ok
+test_root_impossible_batch_date_rejected (test_claim.Claim.test_root_impossible_batch_date_rejected) ... ok
+test_root_json_epoch_preserves_decimal (test_claim.Claim.test_root_json_epoch_preserves_decimal) ... ok
+test_root_leading_zero_batch_rejected (test_claim.Claim.test_root_leading_zero_batch_rejected) ... ok
+test_same_approval_no_replay (test_claim.Claim.test_same_approval_no_replay) ... ok
+test_same_boot_not_a_new_maintenance (test_claim.Claim.test_same_boot_not_a_new_maintenance) ... ok
+test_time_precision_is_exact (test_claim.Claim.test_time_precision_is_exact) ... ok
+test_gate_exception_after_consumption_classified (test_claim.FailureBoundaries.test_gate_exception_after_consumption_classified) ... ok
+test_receipt_write_failure_preserves_consumption (test_claim.FailureBoundaries.test_receipt_write_failure_preserves_consumption) ... ok
+test_first_grant_boundary_rechecks_and_leaves_claim (test_offline_gate.Integrated.test_first_grant_boundary_rechecks_and_leaves_claim) ... ok
+test_full_history_prepare_and_preflight_no_grant (test_offline_gate.Integrated.test_full_history_prepare_and_preflight_no_grant) ... ok
+test_hashes_alone_do_not_validate_consumption (test_offline_gate.Integrated.test_hashes_alone_do_not_validate_consumption) ... ok
+test_history_byte_change_and_added_block (test_offline_gate.Integrated.test_history_byte_change_and_added_block) ... ok
+test_process_unknown_not_absence (test_offline_gate.Integrated.test_process_unknown_not_absence) ... ok
+test_root_admitting_with_proven_grant (test_offline_gate.Integrated.test_root_admitting_with_proven_grant) ... ok
+test_root_error_boolean_zero_rejected (test_offline_gate.Integrated.test_root_error_boolean_zero_rejected) ... ok
+test_root_missing_or_corrupt_first_grant (test_offline_gate.Integrated.test_root_missing_or_corrupt_first_grant) ... ok
+test_root_mode_unknown_or_paper_rejected (test_offline_gate.Integrated.test_root_mode_unknown_or_paper_rejected) ... ok
+test_runtime_boundaries (test_offline_gate.Integrated.test_runtime_boundaries) ... ok
+test_fixed_parent_rejects_alias_and_other_parent (test_offline_gate.NewBoundaries.test_fixed_parent_rejects_alias_and_other_parent) ... ok
+test_fixed_parent_reparse_rejected (test_offline_gate.NewBoundaries.test_fixed_parent_reparse_rejected) ... ok
+test_review_hold_time_classified (test_offline_gate.NewBoundaries.test_review_hold_time_classified) ... ok
+test_review_phase_numeric_type (test_offline_gate.NewBoundaries.test_review_phase_numeric_type) ... ok
+test_review_pid_formats (test_offline_gate.NewBoundaries.test_review_pid_formats) ... ok
+test_first_grant_state_change_refused (test_offline_gate.RunnerBoundary.test_first_grant_state_change_refused) ... ok
+test_preflight_reparse_claim_folder_refused (test_offline_gate.RunnerBoundary.test_preflight_reparse_claim_folder_refused) ... ok
+test_real_keeper_seam_never_posts_even_after_passing_gate (test_offline_gate.RunnerBoundary.test_real_keeper_seam_never_posts_even_after_passing_gate) ... ERROR
+
+======================================================================
+ERROR: test_real_keeper_seam_never_posts_even_after_passing_gate (test_offline_gate.RunnerBoundary.test_real_keeper_seam_never_posts_even_after_passing_gate)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\catwk-core-1204\docs\evidence\maintenance-claim-candidate-20261204\test_offline_gate.py", line 193, in test_real_keeper_seam_never_posts_even_after_passing_gate
+    keeper=lease_keeper.Keeper(cfg,pathlib.Path(self.tmp.name),api,lambda *_:None,lambda *_:None,
+                               kernel_boot=lambda:'synthetic-kernel')
+  File "C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\catwk-core-1204\docs\evidence\transition-r9-20261203\monitor-r9\lease_keeper.py", line 58, in __init__
+    self.cfg = validate(lcfg)
+               ~~~~~~~~^^^^^^
+  File "C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\catwk-core-1204\docs\evidence\transition-r9-20261203\monitor-r9\lease_keeper.py", line 45, in validate
+    raise RuntimeError('LEASE_CONFIG_REJECTED')
+RuntimeError: LEASE_CONFIG_REJECTED
+
+----------------------------------------------------------------------
+Ran 40 tests in 24.131s
+
+FAILED (errors=1)

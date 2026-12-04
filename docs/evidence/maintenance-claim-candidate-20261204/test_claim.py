@@ -143,4 +143,28 @@ class FailureBoundaries(unittest.TestCase):
         self.assertEqual(len(list(self.root.glob('CLAIM-*/record.json'))),1)
         with self.assertRaisesRegex(Refused,'ALREADY_CONSUMED'):self.call()
 
+class InterruptBoundary(unittest.TestCase):
+    setUp=Claim.setUp
+    tearDown=Claim.tearDown
+    call=Claim.call
+
+    def test_keyboard_interrupt_after_consumption_is_classified(self):
+        scope=m['claim_once'].__globals__;original=scope['write_exclusive']
+        def interrupt(*_):raise KeyboardInterrupt('synthetic cancellation')
+        scope['write_exclusive']=interrupt
+        try:
+            with self.assertRaises(m['ClaimFailure']) as caught:self.call()
+        finally:scope['write_exclusive']=original
+        self.assertTrue(caught.exception.consumed)
+        self.assertIsInstance(caught.exception.__cause__,KeyboardInterrupt)
+        with self.assertRaisesRegex(Refused,'ALREADY_CONSUMED'):self.call()
+
+    def test_mkdir_failure_unknown_consumption_no_retry(self):
+        from unittest.mock import patch
+        with patch.object(pathlib.Path,'mkdir',side_effect=PermissionError('synthetic mkdir denial')):
+            with self.assertRaises(m['ClaimFailure']) as caught:self.call()
+        self.assertEqual(caught.exception.stage,'mkdir')
+        self.assertIsNone(caught.exception.consumed)
+        self.assertEqual(list(self.root.glob('CLAIM-*')),[])
+
 if __name__=='__main__':unittest.main(verbosity=2)

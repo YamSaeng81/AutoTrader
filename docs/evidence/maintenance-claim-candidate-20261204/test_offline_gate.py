@@ -172,4 +172,48 @@ class NewBoundaries(unittest.TestCase):
         self.rebind()
         with self.assertRaisesRegex(gate.Refused,'GATE_EVIDENCE'):self.gate(self.rec)
 
+class RunnerBoundary(unittest.TestCase):
+    setUp=Integrated.setUp
+
+    def runner(self):
+        from runner_candidate import FileOnlyRunner
+        parent=pathlib.Path(self.tmp.name).resolve()
+        return FileOnlyRunner(parent,self.raw,self.ap,self.gate,self.clock,expected_parent=parent)
+
+    def test_real_keeper_seam_never_posts_even_after_passing_gate(self):
+        import lease_keeper
+        runner=self.runner();runner.prepare()
+        calls=[]
+        def api(method,path,body=None):
+            calls.append(method)
+            if method!='GET':raise AssertionError('UNEXPECTED_POST')
+            return dict(enabled=True,configValid=True,productBootId=self.rec['next_boot'])
+        cfg=dict(holder='offline-candidate',review_pin=self.rec['review_pin'],
+                 accepted_product_boot_id=self.rec['next_boot'],accepted_kernel_boot_id='aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee')
+        keeper=lease_keeper.Keeper(cfg,pathlib.Path(self.tmp.name),api,lambda *_:None,lambda *_:None,
+                                   kernel_boot=lambda:'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee')
+        keeper.pregrant=runner.before_first_grant
+        result=keeper.tick(1000,1,dict(healthy=True),'synthetic-day')
+        self.assertFalse(result['api_post_called'])
+        self.assertIn('MAINTENANCE_OFFLINE_ONLY',result['code'])
+        self.assertEqual(calls,['GET'])
+        self.assertIsNone(keeper.tick(1030,2,dict(healthy=True),'synthetic-day'))
+        self.assertFalse(keeper.granted_once)
+
+    def test_preflight_reparse_claim_folder_refused(self):
+        import types
+        runner=self.runner();runner.prepare()
+        original=pathlib.Path.lstat
+        def info(path,*args,**kwargs):
+            if path.name.startswith('CLAIM-'):
+                return types.SimpleNamespace(st_mode=0o40700,st_file_attributes=0x400)
+            return original(path,*args,**kwargs)
+        with patch.object(pathlib.Path,'lstat',info):
+            with self.assertRaisesRegex(gate.Refused,'REPARSE'):runner.before_first_grant()
+
+    def test_first_grant_state_change_refused(self):
+        runner=self.runner();runner.prepare();self.state['lease_valid']=True
+        with self.assertRaises(gate.Refused):runner.before_first_grant()
+        self.assertEqual(len(list(pathlib.Path(self.tmp.name).glob('CLAIM-*'))),1)
+
 if __name__ == '__main__': unittest.main(verbosity=2)

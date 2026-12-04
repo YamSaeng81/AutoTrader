@@ -100,6 +100,7 @@ def claim_once(parent,record_raw,approval_raw,gate,clock):
     folder=parent/('CLAIM-'+digest(identity))
     try:folder.mkdir(mode=0o700)
     except FileExistsError as exc:raise Refused('PREDECESSOR_ALREADY_CONSUMED') from exc
+    except OSError as exc:raise ClaimFailure('mkdir', None, str(folder)) from exc
     stage='record'
     try:
         write_exclusive(folder/'record.json',record_raw)
@@ -112,6 +113,6 @@ def claim_once(parent,record_raw,approval_raw,gate,clock):
                  'successor':rec['successor'],'started_epoch':rec['started_epoch']}
         stage='receipt'
         write_exclusive(folder/'receipt.json',json.dumps(receipt,sort_keys=True,separators=(',',':')).encode())
-    except Exception as exc:
+    except BaseException as exc:
         raise ClaimFailure(stage, True, str(folder)) from exc
     return receipt
