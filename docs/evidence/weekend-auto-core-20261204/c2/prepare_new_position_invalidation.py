@@ -160,7 +160,7 @@ edit(service, [
      "                    .findBySessionKindAndSessionIdOrderByCreatedAtDesc(\"LIVE\", session.getId()).stream()\n"
      "                    .anyMatch(order -> \"SELL\".equalsIgnoreCase(order.getSide())\n"
      "                            && coinCode.equals(order.getCoinPair())\n"
-     "                            && List.of(\"PENDING\", \"SUBMITTING\", \"SUBMITTED\", \"PARTIAL_FILLED\", \"UNKNOWN\")\n"
+     "                            && List.of(\"PENDING\", \"INTENT_READY\", \"SUBMITTING\", \"SUBMITTED\", \"PARTIAL_FILLED\", \"UNKNOWN\")\n"
      "                                    .contains(order.getState()));\n"
      "            for (PositionEntity pos : openPositions) {\n"
      "            if (pos.getAvgPrice() == null || pos.getAvgPrice().compareTo(BigDecimal.ZERO) <= 0) continue;"),
@@ -371,6 +371,33 @@ same_session_method = r'''
     }
 '''
 probe = probe[:probe.rfind("}")] + same_session_method + probe[probe.rfind("}"):]
+intent_ready_method = r'''
+    @Test
+    void intentReadyLiveSellKeepsDuplicateSiblingOpen() {
+        String coin = "KRW-G34R-" + (System.nanoTime() % 10000);
+        Fx first = holding("LIVE", null, new BigDecimal("299.5"), coin);
+        PositionEntity closing = positionRepository.findById(first.positionId()).orElseThrow();
+        closing.setStatus("CLOSING");
+        positionRepository.saveAndFlush(closing);
+        PositionEntity sibling = positionRepository.saveAndFlush(PositionEntity.builder()
+                .coinPair(coin).side("BUY").entryPrice(new BigDecimal("300"))
+                .avgPrice(new BigDecimal("300")).size(BigDecimal.ONE)
+                .investedKrw(new BigDecimal("300")).entryAllocationKrw(new BigDecimal("300"))
+                .stopLossPrice(new BigDecimal("299.5")).status("OPEN")
+                .sessionKind("LIVE").sessionId(first.sessionId()).openedAt(Instant.now()).build());
+        orderRepository.saveAndFlush(OrderEntity.builder().coinPair(coin).side("SELL")
+                .orderType("MARKET").quantity(BigDecimal.ONE).state("INTENT_READY")
+                .sessionKind("LIVE").sessionId(first.sessionId()).positionId(first.positionId())
+                .clientOrderId("offline-g34-ready-" + sibling.getId()).createdAt(Instant.now()).build());
+        eventPublisher.publishEvent(new PositionExposureChangedEvent("LIVE", coin));
+        int before = sells(first);
+        assertThat(tick(first, "299.4")).isTrue();
+        assertThat(sells(first)).as("INTENT_READY is an active SELL state").isEqualTo(before);
+        assertThat(positionRepository.findById(sibling.getId()).orElseThrow().getStatus())
+                .as("sibling stays OPEN and protected while intent is ready").isEqualTo("OPEN");
+    }
+'''
+probe = probe[:probe.rfind("}")] + intent_ready_method + probe[probe.rfind("}"):]
 (ROOT / "web-api/src/test/java/com/cryptoautotrader/api/service/WeekendNewPositionInvalidationProbeTest.java").write_text(
     probe, encoding="utf-8", newline="\n")
 
@@ -382,6 +409,7 @@ probe = probe[:probe.rfind("}")] + same_session_method + probe[probe.rfind("}"):
         "WeekendNewPositionInvalidationProbeTest.committedSettlementFillInvalidatesNewPositionProtectionCache",
         "WeekendNewPositionInvalidationProbeTest.nonAtomicLimitBuyFillInvalidatesNewPositionProtectionCacheAfterCommit",
         "WeekendNewPositionInvalidationProbeTest.committedFillInvalidatesAndKeepsDuplicateSiblingOpenWhileSellIntentPending",
+        "WeekendNewPositionInvalidationProbeTest.intentReadyLiveSellKeepsDuplicateSiblingOpen",
     ],
     "mode": "isolated H2; offline; exchange clients mocked; existing NetworkIsolationGuard retained",
     "status": "candidate not applied to checkout product sources"
@@ -414,7 +442,7 @@ patch_bytes = "".join(patch_parts).encode("utf-8")
 (OUT / "new-position-cache-invalidation.patch").write_bytes(patch_bytes)
 (OUT / "C2_NEW_POSITION_INVALIDATION_CANDIDATE.json").write_text(json.dumps({
     "source_pin": PIN,
-    "source_revision": "G21 cache invalidation + G32 duplicate LIVE-row scan + G34 pending-sell sibling guard",
+    "source_revision": "G21 cache invalidation + G32 LIVE duplicate-row scan + G34 serialized active-sell guard (including INTENT_READY)",
     "product_tree_modified": False,
     "status": "offline review candidate only; not accepted/applied/deployed",
     "changed_file_sha256": hashes,

@@ -106,7 +106,7 @@
 +                    .findBySessionKindAndSessionIdOrderByCreatedAtDesc("LIVE", session.getId()).stream()
 +                    .anyMatch(order -> "SELL".equalsIgnoreCase(order.getSide())
 +                            && coinCode.equals(order.getCoinPair())
-+                            && List.of("PENDING", "SUBMITTING", "SUBMITTED", "PARTIAL_FILLED", "UNKNOWN")
++                            && List.of("PENDING", "INTENT_READY", "SUBMITTING", "SUBMITTED", "PARTIAL_FILLED", "UNKNOWN")
 +                                    .contains(order.getState()));
 +            for (PositionEntity pos : openPositions) {
 @@ -3535,0 +3557,6 @@
@@ -190,7 +190,7 @@
 +
 --- /dev/null
 +++ b/web-api/src/test/java/com/cryptoautotrader/api/service/WeekendNewPositionInvalidationProbeTest.java
-@@ -0,0 +1,716 @@
+@@ -0,0 +1,741 @@
 +package com.cryptoautotrader.api.service;
 +
 +import com.cryptoautotrader.api.entity.DynamicSessionEntity;
@@ -905,5 +905,30 @@
 +        assertThat(orderRepository.findBySessionKindAndSessionIdOrderByCreatedAtDesc("LIVE", existing.sessionId()))
 +                .hasSize(2);
 +        assertThat(positionRepository.findById(siblingPositionId).orElseThrow().getStatus()).isEqualTo("OPEN");
++    }
++
++    @Test
++    void intentReadyLiveSellKeepsDuplicateSiblingOpen() {
++        String coin = "KRW-G34R-" + (System.nanoTime() % 10000);
++        Fx first = holding("LIVE", null, new BigDecimal("299.5"), coin);
++        PositionEntity closing = positionRepository.findById(first.positionId()).orElseThrow();
++        closing.setStatus("CLOSING");
++        positionRepository.saveAndFlush(closing);
++        PositionEntity sibling = positionRepository.saveAndFlush(PositionEntity.builder()
++                .coinPair(coin).side("BUY").entryPrice(new BigDecimal("300"))
++                .avgPrice(new BigDecimal("300")).size(BigDecimal.ONE)
++                .investedKrw(new BigDecimal("300")).entryAllocationKrw(new BigDecimal("300"))
++                .stopLossPrice(new BigDecimal("299.5")).status("OPEN")
++                .sessionKind("LIVE").sessionId(first.sessionId()).openedAt(Instant.now()).build());
++        orderRepository.saveAndFlush(OrderEntity.builder().coinPair(coin).side("SELL")
++                .orderType("MARKET").quantity(BigDecimal.ONE).state("INTENT_READY")
++                .sessionKind("LIVE").sessionId(first.sessionId()).positionId(first.positionId())
++                .clientOrderId("offline-g34-ready-" + sibling.getId()).createdAt(Instant.now()).build());
++        eventPublisher.publishEvent(new PositionExposureChangedEvent("LIVE", coin));
++        int before = sells(first);
++        assertThat(tick(first, "299.4")).isTrue();
++        assertThat(sells(first)).as("INTENT_READY is an active SELL state").isEqualTo(before);
++        assertThat(positionRepository.findById(sibling.getId()).orElseThrow().getStatus())
++                .as("sibling stays OPEN and protected while intent is ready").isEqualTo("OPEN");
 +    }
 +}
