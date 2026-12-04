@@ -1,0 +1,9 @@
+[
+  "web-api/src/main/java/com/cryptoautotrader/api/service/DynamicTradingService.java",
+  "web-api/src/main/java/com/cryptoautotrader/api/service/InsufficientCandleTally.java",
+  "web-api/src/main/java/com/cryptoautotrader/api/service/LiveTradingService.java",
+  "web-api/src/main/java/com/cryptoautotrader/api/service/ReservedStrategyInputs.java",
+  "web-api/src/test/java/com/cryptoautotrader/api/service/DynamicInsufficientCandleBreakdownTest.java",
+  "web-api/src/test/java/com/cryptoautotrader/api/service/InsufficientCandleTallyTest.java",
+  "web-api/src/test/java/com/cryptoautotrader/api/service/ReservedInputCreateGuardTest.java"
+]
