@@ -1,0 +1,286 @@
+"""Build an isolated candidate against the pinned operational source only.
+
+This script never edits the checkout's product tree. It extracts bf2514f5a to a
+fresh temp directory, applies a review-only cache-invalidation candidate, adds
+an H2 probe, and records the scratch path for a separately invoked test run.
+"""
+from __future__ import annotations
+
+import io
+import difflib
+import hashlib
+import json
+import pathlib
+import subprocess
+import tarfile
+import tempfile
+
+PIN = "bf2514f5a6cf79196c5ad65de667baf5ebd27497"
+OUT = pathlib.Path(__file__).resolve().parent
+ROOT = pathlib.Path(tempfile.mkdtemp(prefix="catwk-core-c2-invalidate-"))
+PATHS = ["build.gradle", "settings.gradle", "gradlew", "gradlew.bat", "gradle",
+         "core-engine", "exchange-adapter", "strategy-lib", "web-api"]
+
+
+def edit(rel: str, replacements: list[tuple[str, str]]) -> None:
+    path = ROOT / rel
+    text = path.read_text(encoding="utf-8")
+    for old, new in replacements:
+        count = text.count(old)
+        if count != 1:
+            raise RuntimeError(f"EXPECTED_ONE_MATCH:{rel}:{count}:{old[:80]!r}")
+        text = text.replace(old, new, 1)
+    path.write_text(text, encoding="utf-8", newline="\n")
+
+
+def add_before(rel: str, marker: str, content: str) -> None:
+    path = ROOT / rel
+    text = path.read_text(encoding="utf-8")
+    if text.count(marker) != 1:
+        raise RuntimeError(f"EXPECTED_ONE_MARKER:{rel}:{text.count(marker)}:{marker[:80]!r}")
+    path.write_text(text.replace(marker, content + marker, 1), encoding="utf-8", newline="\n")
+
+
+archive = subprocess.check_output(["git", "archive", PIN, *PATHS])
+with tarfile.open(fileobj=io.BytesIO(archive), mode="r:") as tar:
+    for member in tar.getmembers():
+        target = (ROOT / member.name).resolve()
+        if not target.is_relative_to(ROOT.resolve()):
+            raise RuntimeError("ARCHIVE_PATH_ESCAPE")
+    tar.extractall(ROOT, filter="data")
+
+event = ROOT / "web-api/src/main/java/com/cryptoautotrader/api/service/PositionExposureChangedEvent.java"
+event.write_text(
+    "package com.cryptoautotrader.api.service;\n\n"
+    "/** Published only after a positive position-size change is committed. */\n"
+    "public record PositionExposureChangedEvent(String sessionKind, String coinPair) {}\n",
+    encoding="utf-8", newline="\n")
+
+edit("web-api/src/main/java/com/cryptoautotrader/api/service/RealtimeProtectLines.java", [
+    ("    private final Map<String, List<Line>> lines = new ConcurrentHashMap<>();\n"
+     "    private final Map<String, BigDecimal> lastValidPrice = new ConcurrentHashMap<>();",
+     "    private final Map<String, List<Line>> lines = new ConcurrentHashMap<>();\n"
+     "    private final Map<String, BigDecimal> lastValidPrice = new ConcurrentHashMap<>();\n"
+     "    private final Map<String, Long> generations = new ConcurrentHashMap<>();\n"
+     "    private final Map<String, Object> coinLocks = new ConcurrentHashMap<>();\n\n"
+     "    private Object lock(String coinCode) { return coinLocks.computeIfAbsent(coinCode, k -> new Object()); }\n\n"
+     "    long generation(String coinCode) {\n"
+     "        synchronized (lock(coinCode)) { return generations.getOrDefault(coinCode, 0L); }\n"
+     "    }\n\n"
+     "    /** Invalidate after a committed exposure change; generation prevents an older scan publishing stale lines. */\n"
+     "    void invalidate(String coinCode) {\n"
+     "        synchronized (lock(coinCode)) {\n"
+     "            generations.put(coinCode, generations.getOrDefault(coinCode, 0L) + 1L);\n"
+     "            lines.remove(coinCode);\n"
+     "            lastValidPrice.remove(coinCode);\n"
+     "        }\n"
+     "    }"),
+    ("    boolean firstHit(String coinCode, BigDecimal price) {\n"
+     "        BigDecimal prev = lastValidPrice.put(coinCode, price);\n"
+     "        List<Line> ls = lines.get(coinCode);\n"
+     "        if (ls == null) return false;\n"
+     "        for (Line l : ls) {\n"
+     "            if (l.hit(price) && (prev == null || !l.hit(prev))) return true;\n"
+     "        }\n"
+     "        return false;\n"
+     "    }",
+     "    boolean firstHit(String coinCode, BigDecimal price) {\n"
+     "        return firstHit(coinCode, price, generation(coinCode));\n"
+     "    }\n\n"
+     "    boolean firstHit(String coinCode, BigDecimal price, long expectedGeneration) {\n"
+     "        synchronized (lock(coinCode)) {\n"
+     "            if (generations.getOrDefault(coinCode, 0L) != expectedGeneration) return true;\n"
+     "            BigDecimal prev = lastValidPrice.put(coinCode, price);\n"
+     "            List<Line> ls = lines.get(coinCode);\n"
+     "            if (ls == null) return false;\n"
+     "            for (Line l : ls) {\n"
+     "                if (l.hit(price) && (prev == null || !l.hit(prev))) return true;\n"
+     "            }\n"
+     "            return false;\n"
+     "        }\n"
+     "    }"),
+    ("    Collector collector() {\n"
+     "        return new Collector();\n"
+     "    }\n\n"
+     "    final class Collector {\n",
+     "    Collector collector() { return new Collector(-1L); }\n\n"
+     "    Collector collector(Long expectedGeneration) {\n"
+     "        return new Collector(expectedGeneration == null ? -1L : expectedGeneration);\n"
+     "    }\n\n"
+     "    final class Collector {\n"
+     "        private final long expectedGeneration;\n"
+     "        private Collector(long expectedGeneration) { this.expectedGeneration = expectedGeneration; }\n"),
+    ("        void store(String coinCode) {\n"
+     "            if (next.isEmpty()) lines.remove(coinCode);\n"
+     "            else lines.put(coinCode, List.copyOf(next));\n"
+     "        }",
+     "        boolean store(String coinCode) {\n"
+     "            synchronized (lock(coinCode)) {\n"
+     "                if (expectedGeneration >= 0L && generations.getOrDefault(coinCode, 0L) != expectedGeneration) return false;\n"
+     "                if (next.isEmpty()) lines.remove(coinCode);\n"
+     "                else lines.put(coinCode, List.copyOf(next));\n"
+     "                return true;\n"
+     "            }\n"
+     "        }"),
+])
+
+service = "web-api/src/main/java/com/cryptoautotrader/api/service/LiveTradingService.java"
+edit(service, [
+    ("        String coinCode = event.getCoinCode();\n"
+     "        BigDecimal price = event.getPrice();\n"
+     "        long now = System.currentTimeMillis();",
+     "        String coinCode = event.getCoinCode();\n"
+     "        long protectGeneration = rtProtect.generation(coinCode);\n"
+     "        BigDecimal price = event.getPrice();\n"
+     "        long now = System.currentTimeMillis();"),
+    ("        boolean firstCross = rtProtect.firstHit(coinCode, price);",
+     "        boolean firstCross = rtProtect.firstHit(coinCode, price, protectGeneration);"),
+    ("        RealtimeProtectLines.Collector nextLines = rtProtect.collector();",
+     "        RealtimeProtectLines.Collector nextLines = rtProtect.collector(protectGeneration);"),
+    ("        nextLines.store(coinCode);",
+     "        if (!nextLines.store(coinCode)) {\n"
+     "            rtStopLossLastCheckMs.remove(coinCode);\n"
+     "            spikeCheckLastMs.remove(coinCode);\n"
+     "        }"),
+])
+add_before(service, "    @Transactional\n    public void onRealtimePriceEvent(RealtimePriceEvent event) {",
+    "    @org.springframework.context.event.EventListener\n"
+    "    public void onCommittedPositionExposureChanged(PositionExposureChangedEvent event) {\n"
+    "        if (!\"LIVE\".equals(event.sessionKind())) return;\n"
+    "        rtProtect.invalidate(event.coinPair());\n"
+    "        rtStopLossLastCheckMs.remove(event.coinPair());\n"
+    "        spikeCheckLastMs.remove(event.coinPair());\n"
+    "    }\n\n")
+
+service = "web-api/src/main/java/com/cryptoautotrader/api/service/DynamicTradingService.java"
+edit(service, [
+    ("        String coinCode = event.getCoinCode();\n"
+     "        BigDecimal price = event.getPrice();\n"
+     "        long now = System.currentTimeMillis();",
+     "        String coinCode = event.getCoinCode();\n"
+     "        long protectGeneration = rtProtect.generation(coinCode);\n"
+     "        BigDecimal price = event.getPrice();\n"
+     "        long now = System.currentTimeMillis();"),
+    ("        boolean firstCross = protectFirstCross(coinCode, price);",
+     "        boolean firstCross = protectFirstCross(coinCode, price, protectGeneration);"),
+    ("    private boolean protectFirstCross(String coinCode, BigDecimal price) {\n"
+     "        boolean hit = rtProtect.firstHit(coinCode, price);",
+     "    private boolean protectFirstCross(String coinCode, BigDecimal price, long protectGeneration) {\n"
+     "        boolean hit = rtProtect.firstHit(coinCode, price, protectGeneration);"),
+    ("        RealtimeProtectLines.Collector next = rtProtect.collector();",
+     "        RealtimeProtectLines.Collector next = rtProtect.collector(protectGeneration);"),
+    ("        next.store(coinCode);",
+     "        if (!next.store(coinCode)) rtCheckLastMs.remove(coinCode);"),
+    ("        runAfterCommit(() -> log.info(\"[Dynamic][PAPER] 매수 체결: id={} {} {}개 @ {} SL={} TP={} (수수료={}, 포지션 {})\",",
+     "        runAfterCommit(() -> eventPublisher.publishEvent(\n"
+     "                new PositionExposureChangedEvent(\"DYNAMIC\", coinPair)));\n"
+     "        runAfterCommit(() -> log.info(\"[Dynamic][PAPER] 매수 체결: id={} {} {}개 @ {} SL={} TP={} (수수료={}, 포지션 {})\","),
+])
+add_before(service, "    @Transactional\n    public void onRealtimePriceEvent(RealtimePriceEvent event) {",
+    "    @org.springframework.context.event.EventListener\n"
+    "    public void onCommittedPositionExposureChanged(PositionExposureChangedEvent event) {\n"
+    "        if (!\"DYNAMIC\".equals(event.sessionKind())) return;\n"
+    "        rtProtect.invalidate(event.coinPair());\n"
+    "        rtCheckLastMs.remove(event.coinPair());\n"
+    "    }\n\n")
+
+service = "web-api/src/main/java/com/cryptoautotrader/api/service/OrderSettlementService.java"
+edit(service, [
+    ("    @org.springframework.beans.factory.annotation.Autowired(required = false)\n"
+     "    private TelegramNotificationService telegramService;",
+     "    @org.springframework.beans.factory.annotation.Autowired(required = false)\n"
+     "    private TelegramNotificationService telegramService;\n\n"
+     "    @org.springframework.beans.factory.annotation.Autowired(required = false)\n"
+     "    private org.springframework.context.ApplicationEventPublisher eventPublisher;"),
+    ("        bufferCommittedBuy(applied);\n        return true;",
+     "        if (eventPublisher != null && applied.deltaVolume().signum() > 0) {\n"
+     "            eventPublisher.publishEvent(new PositionExposureChangedEvent(applied.kind(), applied.coinPair()));\n"
+     "        }\n"
+     "        bufferCommittedBuy(applied);\n        return true;"),
+])
+
+# Reuse the retained end-to-end H2 probe and add a Spring-published invalidation case.
+probe_path = OUT / "WeekendNewPositionCacheProbeTest.java"
+probe = probe_path.read_text(encoding="utf-8").replace(
+    "class WeekendNewPositionCacheProbeTest", "class WeekendNewPositionInvalidationProbeTest")
+probe = probe.replace("    @Autowired private LiveTradingService liveTradingService;",
+    "    @Autowired private org.springframework.context.ApplicationEventPublisher eventPublisher;\n"
+    "    @Autowired private LiveTradingService liveTradingService;")
+method = r'''
+    @Test
+    void committedExposureChangeInvalidatesSameCoinThrottleForLiveAndDynamic() {
+        for (String kind : List.of("LIVE", "DYNAMIC")) {
+            String coin = newCoin();
+            Fx old = holding(kind, null, new BigDecimal("285"), coin);
+            assertThat(tick(old, "300")).isTrue();
+            elapsed(old, "LIVE".equals(kind) ? "rtStopLossLastCheckMs" : "rtCheckLastMs", 1_000);
+
+            Fx added = holding(kind, null, new BigDecimal("299.5"), coin);
+            assertThat(tick(added, "299.4")).as("baseline throttle for new line " + kind).isFalse();
+            eventPublisher.publishEvent(new PositionExposureChangedEvent(kind, coin));
+            assertThat(tick(added, "299.4")).as("committed exposure invalidates cache " + kind).isTrue();
+        }
+    }
+'''
+method2 = r'''
+    @Test
+    void staleScanCannotOverwriteCommittedExposureInvalidation() {
+        String coin = newCoin();
+        Fx old = holding("LIVE", null, new BigDecimal("285"), coin);
+        assertThat(tick(old, "300")).isTrue();
+        RealtimeProtectLines protections = (RealtimeProtectLines)
+                ReflectionTestUtils.getField(target(old), "rtProtect");
+        RealtimeProtectLines.Collector staleScan = protections.collector(protections.generation(coin));
+        staleScan.add(new BigDecimal("300"), new BigDecimal("285"), null, null);
+
+        Fx added = holding("LIVE", null, new BigDecimal("299.5"), coin);
+        eventPublisher.publishEvent(new PositionExposureChangedEvent("LIVE", coin));
+        assertThat(staleScan.store(coin)).as("an older scan cannot republish stale protection lines").isFalse();
+        assertThat(tick(added, "299.4")).as("the throttle marker was invalidated with the stale scan").isTrue();
+    }
+'''
+probe = probe[:probe.rfind("}")] + method + method2 + probe[probe.rfind("}"):]
+(ROOT / "web-api/src/test/java/com/cryptoautotrader/api/service/WeekendNewPositionInvalidationProbeTest.java").write_text(
+    probe, encoding="utf-8", newline="\n")
+
+(OUT / "H2_INVALIDATION_SCRATCH.json").write_text(json.dumps({
+    "root": str(ROOT), "source_pin": PIN,
+    "test": "WeekendNewPositionInvalidationProbeTest.committedExposureChangeInvalidatesSameCoinThrottleForLiveAndDynamic",
+    "mode": "isolated H2; offline; exchange clients mocked; existing NetworkIsolationGuard retained",
+    "status": "candidate not applied to checkout product sources"
+}, indent=2) + "\n", encoding="utf-8", newline="\n")
+
+changed_paths = [
+    "web-api/src/main/java/com/cryptoautotrader/api/service/PositionExposureChangedEvent.java",
+    "web-api/src/main/java/com/cryptoautotrader/api/service/RealtimeProtectLines.java",
+    "web-api/src/main/java/com/cryptoautotrader/api/service/LiveTradingService.java",
+    "web-api/src/main/java/com/cryptoautotrader/api/service/DynamicTradingService.java",
+    "web-api/src/main/java/com/cryptoautotrader/api/service/OrderSettlementService.java",
+    "web-api/src/test/java/com/cryptoautotrader/api/service/WeekendNewPositionInvalidationProbeTest.java",
+]
+patch_parts = []
+hashes = {}
+for rel in changed_paths:
+    target = ROOT / rel
+    after = target.read_bytes()
+    hashes[rel] = hashlib.sha256(after).hexdigest()
+    try:
+        before = subprocess.check_output(["git", "show", f"{PIN}:{rel}"])
+    except subprocess.CalledProcessError:
+        before = b""
+    old_lines = before.decode("utf-8").splitlines(keepends=True)
+    new_lines = after.decode("utf-8").splitlines(keepends=True)
+    a = "a/" + rel if before else "/dev/null"
+    b = "b/" + rel
+    patch_parts.extend(difflib.unified_diff(old_lines, new_lines, fromfile=a, tofile=b, n=0))
+patch_bytes = "".join(patch_parts).encode("utf-8")
+(OUT / "new-position-cache-invalidation.patch").write_bytes(patch_bytes)
+(OUT / "C2_NEW_POSITION_INVALIDATION_CANDIDATE.json").write_text(json.dumps({
+    "source_pin": PIN,
+    "source_revision": "G21 new-position same-coin throttle cache limitation",
+    "product_tree_modified": False,
+    "status": "offline review candidate only; not accepted/applied/deployed",
+    "changed_file_sha256": hashes,
+    "patch_sha256": hashlib.sha256(patch_bytes).hexdigest(),
+}, indent=2) + "\n", encoding="utf-8", newline="\n")
+print(ROOT)

@@ -1,0 +1,76 @@
+{
+  "source_pin": "bf2514f5a6cf79196c5ad65de667baf5ebd27497",
+  "candidate_status": "offline review candidate only; not accepted/applied/deployed",
+  "product_checkout_modified": false,
+  "patch_sha256": "651d78b024fcbf17131d7d9439ecebd90b1144942bf4352f2778e984de826139",
+  "patch_application": "git apply --unidiff-zero --check and git apply --unidiff-zero in fresh pinned scratch; all changed file hashes matched candidate manifest",
+  "reproduced_file_sha256": {
+    "web-api/src/main/java/com/cryptoautotrader/api/service/PositionExposureChangedEvent.java": "1d7cf160d6a0b8ee8864e2b7c7d2f908ecda52cdfac65a365ad49b602cb30d01",
+    "web-api/src/main/java/com/cryptoautotrader/api/service/RealtimeProtectLines.java": "6ac2be179345b11f980279d483de171aa4bafb153d1db8cd8104bb5de8209e5a",
+    "web-api/src/main/java/com/cryptoautotrader/api/service/LiveTradingService.java": "31ea9e0ff2ebf1c3b6c30c228e70878fa82e6940cf033526ff259190268eba3f",
+    "web-api/src/main/java/com/cryptoautotrader/api/service/DynamicTradingService.java": "7ccc6033a5c3a162fc7994d2a0a2744eac32fa49cca7dd66c5bbcd5d9eed96e8",
+    "web-api/src/main/java/com/cryptoautotrader/api/service/OrderSettlementService.java": "b1a5bbed72b3d3a7df955a9a72a0384d3c8803de594cede9d3217909410b9bd2",
+    "web-api/src/test/java/com/cryptoautotrader/api/service/WeekendNewPositionInvalidationProbeTest.java": "bc222576460628f47e69997fc3cc68753caa3d358c082f5768a91a9e8339e7af"
+  },
+  "tests": [
+    {
+      "scenario": "committed-fill invalidates LIVE and DYNAMIC cache",
+      "scratch_root": "C:\\Users\\SangJoon_Lee\\AppData\\Local\\Temp\\catwk-core-c2-invalidate-8pad1elh",
+      "method": "committedExposureChangeInvalidatesSameCoinThrottleForLiveAndDynamic",
+      "command": [
+        "gradlew.bat",
+        "--offline",
+        ":web-api:test",
+        "--tests",
+        "com.cryptoautotrader.api.service.WeekendNewPositionInvalidationProbeTest.committedExposureChangeInvalidatesSameCoinThrottleForLiveAndDynamic",
+        "--no-daemon",
+        "--rerun-tasks"
+      ],
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "successes": 1,
+      "xml_sha256": "4b7c0af7e345ac680edbb4bca7adf3b3957bfba7ac6415f603513db134afd3db",
+      "guard_sha256": "bde2c97ab66f0fc72519a9c138d8a748eebcb0d9c160159ab16fb3531df804ae",
+      "blocked_external_attempts": 0,
+      "allowed_jndi_nameserver_probes": 3
+    },
+    {
+      "scenario": "stale in-flight scan cannot overwrite invalidation",
+      "scratch_root": "C:\\Users\\SangJoon_Lee\\AppData\\Local\\Temp\\catwk-core-c2-invalidate-giv6mho9",
+      "method": "staleScanCannotOverwriteCommittedExposureInvalidation",
+      "command": [
+        "gradlew.bat",
+        "--offline",
+        ":web-api:test",
+        "--tests",
+        "com.cryptoautotrader.api.service.WeekendNewPositionInvalidationProbeTest.staleScanCannotOverwriteCommittedExposureInvalidation",
+        "--no-daemon",
+        "--rerun-tasks"
+      ],
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "successes": 1,
+      "xml_sha256": "b411fe4c02c65cd8bb203fde561fde090d0fa6e53ccd16fd350ea798d7fcc833",
+      "guard_sha256": "bde2c97ab66f0fc72519a9c138d8a748eebcb0d9c160159ab16fb3531df804ae",
+      "blocked_external_attempts": 0,
+      "allowed_jndi_nameserver_probes": 3
+    }
+  ],
+  "failed_attempts_not_counted_as_tests": [
+    {
+      "attempts": 2,
+      "outcome": "No tests found; Gradle wrapper ran with checkout as cwd instead of isolated scratch"
+    },
+    {
+      "attempts": 1,
+      "outcome": "candidate compile error: protectGeneration missing from Dynamic helper; no test executed; corrected before successful runs"
+    }
+  ],
+  "other_validation": "each successful run compiled pinned production sources and the probe; no full regression or image build",
+  "operational_calls": 0,
+  "deployment": 0
+}

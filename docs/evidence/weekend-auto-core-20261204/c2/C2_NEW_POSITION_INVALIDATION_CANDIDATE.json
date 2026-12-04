@@ -1,0 +1,15 @@
+{
+  "source_pin": "bf2514f5a6cf79196c5ad65de667baf5ebd27497",
+  "source_revision": "G21 new-position same-coin throttle cache limitation",
+  "product_tree_modified": false,
+  "status": "offline review candidate only; not accepted/applied/deployed",
+  "changed_file_sha256": {
+    "web-api/src/main/java/com/cryptoautotrader/api/service/PositionExposureChangedEvent.java": "1d7cf160d6a0b8ee8864e2b7c7d2f908ecda52cdfac65a365ad49b602cb30d01",
+    "web-api/src/main/java/com/cryptoautotrader/api/service/RealtimeProtectLines.java": "6ac2be179345b11f980279d483de171aa4bafb153d1db8cd8104bb5de8209e5a",
+    "web-api/src/main/java/com/cryptoautotrader/api/service/LiveTradingService.java": "31ea9e0ff2ebf1c3b6c30c228e70878fa82e6940cf033526ff259190268eba3f",
+    "web-api/src/main/java/com/cryptoautotrader/api/service/DynamicTradingService.java": "7ccc6033a5c3a162fc7994d2a0a2744eac32fa49cca7dd66c5bbcd5d9eed96e8",
+    "web-api/src/main/java/com/cryptoautotrader/api/service/OrderSettlementService.java": "b1a5bbed72b3d3a7df955a9a72a0384d3c8803de594cede9d3217909410b9bd2",
+    "web-api/src/test/java/com/cryptoautotrader/api/service/WeekendNewPositionInvalidationProbeTest.java": "bc222576460628f47e69997fc3cc68753caa3d358c082f5768a91a9e8339e7af"
+  },
+  "patch_sha256": "651d78b024fcbf17131d7d9439ecebd90b1144942bf4352f2778e984de826139"
+}
