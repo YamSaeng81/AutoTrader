@@ -27,3 +27,17 @@ Codex 70 / Claude 30 분담에서 Claude는 보조 검토만 맡는다. 이번 �
 추가 전제(시험 없음, 주장 아님): Windows에서는 mkdir/파일 mode 0o700·0o600이 효과가 없다. `is_symlink()`는 디렉터리 정션을 잡지 못한다. 운영 대상이 Linux 서버라면 영향은 제한적이다. 신뢰 부모 경로 전제(README)에 포함된다.
 
 판정: **부품 후보로서 승인 소비 1회·마이크로초 정밀도·스레드/프로세스 동시성·기록 실패 뒤 소비 유지는 수용한다.** R1은 "같은 이전 실행을 한 번만 소비한다"는 이 부품의 핵심 주장을 표기 차이로 깨므로, 러너에 연결하기 전에 Codex의 보완이 필요하다. 운영 설치 근거가 아니다.
+
+## 2회차 — core e685b234 (92d6a70f+e685b234 범위, 2026-12-04 19:30 KST)
+
+범위: claim_once.py(parse_float=Decimal, 배치 r0·날짜 검사), offline_gate.py(신규), test_*.py. 운영 접촉 0, 파일·합성 시험만.
+Codex 시험 재실행: claim 20/20, gate 10/10 통과(`test-codex-e685-rerun.txt`), ROOT_SHA256SUMS 7/7 일치(CRLF 제거 후).
+독립 시험 `review_gate_e685.py`(Codex fixture 재사용, 대조 2 + 반례 3, 15/15 실행 OK, `test-review-gate-e685.txt`):
+
+| ID | 심각도 | 반례 | 재현 |
+|---|---|---|---|
+| G1 | low | `pid.txt`를 `int()`로 읽어 `" 123\n"`, `"+123"`, `"0123"` 모두 수용 — 비정규 바이트가 PID 연결로 통과 | test_Q1 |
+| G2 | low | `phase.json` observer_pid를 float(예: 123.0)로 바꿔도 `==` 비교라 수용(type 검사 없음, bool도 동일 위험) | test_Q2 |
+| G3 | low(fail-closed) | hold/error `at` 형식 오류 시 `Refused`가 아닌 `ValueError`가 그대로 나감 — 호출자가 Refused만 처리하면 사유 기록 누락 | test_Q3 |
+
+대조: 기준 입력 수용(C0), error.json sid 94.0 거절(C4). 전제: 실제 runner/임대/I-O 연결은 미구현이므로 위 반례는 후보 부품 수준이다. 수정은 Codex 담당.

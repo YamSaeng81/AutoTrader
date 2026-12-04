@@ -1,13 +1,14 @@
 {
  "core_branch": "YamSaeng81/catwk-core-1204",
- "core_sha": "2501546759ae8485846c06a389d794ad23073615",
- "reviewed_at": "2026-12-04T16:52:00+09:00",
+ "core_sha": "e685b234400149ce95bdca2c071819eac812da9f",
+ "reviewed_at": "2026-12-04T19:30:00+09:00",
  "reviewed_scope": [
-  "docs/evidence/maintenance-claim-candidate-20261204 (claim_once.py 7645f897, test_claim.py ba9e6baf)"
+  "docs/evidence/maintenance-claim-candidate-20261204 (claim_once.py 7645f897, test_claim.py ba9e6baf)",
+  "92d6a70f..e685b234: claim_once.py 74c4858b, offline_gate.py 14c7a402, tests"
  ],
  "not_reviewed": [
-  "uncommitted offline_gate.py in core worktree",
-  "A2-A4 (manual Claude session)"
+  "A2-A4 (manual Claude session)",
+  "runner/lease/real I-O wiring (not implemented in core)"
  ],
  "codex_tests_rerun": {
   "total": 17,
@@ -29,5 +30,21 @@
   "R6": "low"
  },
  "production_calls": 0,
- "next": "review only if core HEAD != core_sha"
+ "next": "review only if core HEAD != core_sha",
+ "round2": {
+  "codex_tests_rerun": {
+   "claim": "20/20",
+   "gate": "10/10"
+  },
+  "independent": {
+   "controls": 2,
+   "counterexamples": 3,
+   "rc": 0
+  },
+  "counterexamples": {
+   "G1": "low",
+   "G2": "low",
+   "G3": "low-fail-closed"
+  }
+ }
 }

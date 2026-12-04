@@ -1,0 +1,23 @@
+test_C0_baseline_accepts (__main__.Probe.test_C0_baseline_accepts) ... ok
+test_C4_error_sid_float_rejected (__main__.Probe.test_C4_error_sid_float_rejected) ... ok
+test_Q1_pidtxt_noncanonical (__main__.Probe.test_Q1_pidtxt_noncanonical) ... ok
+test_Q2_phase_pid_float (__main__.Probe.test_Q2_phase_pid_float) ... ok
+test_Q3_hold_at_malformed_exception_class (__main__.Probe.test_Q3_hold_at_malformed_exception_class) ... ok
+test_first_grant_boundary_rechecks_and_leaves_claim (__main__.Probe.test_first_grant_boundary_rechecks_and_leaves_claim) ... ok
+test_full_history_prepare_and_preflight_no_grant (__main__.Probe.test_full_history_prepare_and_preflight_no_grant) ... ok
+test_hashes_alone_do_not_validate_consumption (__main__.Probe.test_hashes_alone_do_not_validate_consumption) ... ok
+test_history_byte_change_and_added_block (__main__.Probe.test_history_byte_change_and_added_block) ... ok
+test_process_unknown_not_absence (__main__.Probe.test_process_unknown_not_absence) ... ok
+test_root_admitting_with_proven_grant (__main__.Probe.test_root_admitting_with_proven_grant) ... ok
+test_root_error_boolean_zero_rejected (__main__.Probe.test_root_error_boolean_zero_rejected) ... ok
+test_root_missing_or_corrupt_first_grant (__main__.Probe.test_root_missing_or_corrupt_first_grant) ... ok
+test_root_mode_unknown_or_paper_rejected (__main__.Probe.test_root_mode_unknown_or_paper_rejected) ... ok
+test_runtime_boundaries (__main__.Probe.test_runtime_boundaries) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 19.925s
+
+OK
+Q1 {b' %s\n': True, b'+%s': True, b'0%s': True}
+Q2 True
+Q3 NON_REFUSED:ValueError
