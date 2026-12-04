@@ -50,3 +50,39 @@
 가짜 자료는 test_derive.py의 변조 사본뿐이다(중간 회차 삭제·첫/끝 회차 삭제·칸 없는 사건·관문 1·결함 행·부분 줄·주문 수 2→3·실행 변경·입력 1바이트). 결과 표의 수치는 모두 실제 고정 파일에서 나왔다.
 
 재현: `cd docs/evidence/claude-weekend-20261204/a2 && python -I -B -X utf8 derive.py && python -I -B -X utf8 test_derive.py`
+
+## A3. 전략 입력 계약 후속 — 재기동하면 같은 닫힌 봉을 다시 평가한다
+
+### 기존 미완료 항목과 이번 우선순위
+
+| 기존 항목(고정 SHA) | bf2514f5a 상태 | 이번 처리 |
+|---|---|---|
+| D1 GRID 투표 상태([12-01](../strategy-review-20261201/README.md), 46e78907) | 복합 성분 보완이 b2 이후 제품에 포함됨([검토2](../claude-postlaunch-20261203/strategy-review2/README.md) 머리말) | 반복하지 않음 |
+| 호가·예약 입력 키(검토2 반례1~3, b2da889c / 최소안A b8957b9a) | `ReservedStrategyInputs.rejectOnRealCreate`는 **LIVE·DYNAMIC REAL 신규 생성에서만** 부른다(Live:369, Dynamic:521). 이미 저장된 세션 값과 PAPER 생성은 그대로 통과한다. DYNAMIC 평가는 `coinPair`·`timeframe`을 넣은 뒤 `putAll(strategyParams)`를 하므로, 저장된 키가 엔진 문맥을 덮는다(Dynamic:1163~1172) | **해결로 쓰지 않는다.** 실제 사용 여부는 검토2 Q1~Q3 운영 조회가 필요하다(Codex). 새 시험 없음 |
+| BREAKOUT_ICHIMOKU·M1·M2·STRICT | 결정 대기 | 수익 자료가 없어 순위를 만들지 않는다. 삭제·폐기 없음 |
+| **새 항목 R1 — 같은 닫힌 봉 중복표가 메모리에만 있다** | A2에서 찾음. 아래에서 재현 | **이번 우선순위** |
+
+R1을 고른 이유: 실제 운영 원천(12-04 14:16:51 재기동 → 14:18:07에 7개 코인 첫 평가)과 원문 경로가 있고, 운영 호출 없이 재현할 수 있다. 결정이 입력이 아니라 프로세스 수명에 달리는 상태 의존이다.
+
+### 반례와 대조군 — [RestartSameClosedCandleReevalTest](a3/RestartSameClosedCandleReevalTest.java) 2/2
+
+- 기준: bf2514f5a를 `git archive`로 `D:/tmp/a3-bf2514f5a`에 풀고 시험 파일 1개만 더했다. 제품 코드는 바꾸지 않았다. `gradlew --offline :web-api:test --tests …RestartSameClosedCandleReevalTest` 1회 실행, 종료 0.
+- 시험 조건: H2, 캔들·Upbit·텔레그램 대역, DYNAMIC PAPER, #94와 같은 전략 `COMPOSITE_MOMENTUM_ICHIMOKU_V2`. 네트워크 격리 장치가 외부 시도 0건을 기록했다([NET-GUARD](a3/NET-GUARD-summary.txt)). 결과 XML은 [여기](a3/TEST-com.cryptoautotrader.api.service.RestartSameClosedCandleReevalTest.xml).
+- **대조군:** 같은 프로세스에서 같은 닫힌 봉으로 회차 2번 → `strategy_log` 1행(`HOLD`, closed 06:00Z).
+- **반례:** 1회차 뒤, 재기동이 메모리에 하는 일만 흉내 낸다(`lastEvaluatedClosedCandle`·`strategyInstances` 비움). 그 뒤 2회차 → 2행이 생기고 두 행의 `closedCandleTime`이 같다(06:00Z).
+- 재현하지 않은 것: 실제 JVM 재기동, BUY 신호, 주문·체결, LIVE·PAPER 엔진 시험. 신호는 합성 캔들이라 HOLD였다.
+
+### 영향 범위 (원문 정적 확인, 재현 아님)
+
+- **세 엔진이 같은 구조다.** LIVE(`Map<Long,Instant>`, :145)·PAPER(:117)·DYNAMIC(:375) 모두 메모리 Map이고, 기동 때 DB에서 채우는 코드가 없다. 엔진 간 동등성은 지켜지고 있고, 고칠 때도 세 엔진에 같이 적용해야 한다.
+- **집계:** 시간 중간에 재기동하면 같은 (세션, 코인, 닫힌 봉)에 `strategy_log` 행이 둘 생긴다. 판단 분모로 쓸 때는 이 키로 중복을 빼야 한다. A2 계약의 `strategy_log` 행에도 이 조건이 든다.
+- **진입:** 연속 실행에서는 같은 봉을 한 번만 판단한다. 재기동 뒤 다시 BUY가 나오면 아래 경우에 연속 실행에는 없던 진입이 생길 수 있다.
+  - 처음 BUY가 일시적 관문(BLACK_SWAN·BTC 급락·승인·임대·한도)에 막혔는데 재기동 시점에 풀린 경우
+  - 같은 시간 안에 **이익** 청산한 뒤 재기동한 경우. DB에 남는 재진입 차단은 손실 청산 쿨다운(`isInLossCooldown`, 직전 청산이 손실일 때만)뿐이다.
+  - LIVE203 `DAILY_SMA20`은 09:00~10:00 KST 재기동이 같은 경로다. 기존 검토는 보유 중인 경우만 다뤘다.
+- 실제 발생 여부: 12-04 14:18:07의 7건이 이전 컨테이너 평가와 겹치는지는 미수집이다(A2 계약의 `strategy_log` 조회로 판정). 이번 주문 행 0이므로 재기동 때문에 생긴 진입은 고정 원천 범위에서 없다.
+
+### 최소 제안 (구현하지 않음, 핵심 수정은 Codex)
+
+- 메모리 Map에 값이 없을 때만, 영속 기록에서 같은 (엔진, 세션, 코인)의 마지막 평가 닫힌 봉을 읽어 채운다. 후보 원천은 `strategy_log.indicators_json.closedCandleTime`이다. 다만 이 기록은 저장 실패를 허용하므로(경고만), 보호선으로 쓰려면 전용 열이나 표에 평가와 같은 트랜잭션으로 기록하는 쪽이 맞다. 세 엔진에 같은 규칙을 적용한다.
+- **결정점:** 재기동 직전에 BUY를 판단했지만 처리 도중 프로세스가 죽은 경우, 이 보완을 넣으면 그 봉의 진입 기회가 사라진다. '같은 봉 재판단 허용'과 '봉당 1회 판단' 중 무엇을 계약으로 할지는 Codex·사용자 결정이다. 전략 지문·손절률·관문은 바꾸지 않는다.
