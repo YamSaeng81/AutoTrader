@@ -1,0 +1,7 @@
+{
+ "outer_timeout_seconds": 180,
+ "status": "INCOMPLETE_NOT_PASS",
+ "partial_stdout_saved": false,
+ "matching_remaining_test_processes_after_check": 0,
+ "production_calls_from_tests": 0
+}

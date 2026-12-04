@@ -1,0 +1,30 @@
+CODE_DIR cause
+test_extended_sources (__main__.CompleteSourceParity.test_extended_sources) ... ok
+test_r5_sources (__main__.CompleteSourceParity.test_r5_sources) ... ok
+test_duplicate_scan_time_not_summed_twice (__main__.LogVsDbCounterexamples.test_duplicate_scan_time_not_summed_twice) ... ok
+test_hold_missing (__main__.LogVsDbCounterexamples.test_hold_missing) ... ok
+test_hold_null (__main__.LogVsDbCounterexamples.test_hold_null) ... ok
+test_hold_wrong_type (__main__.LogVsDbCounterexamples.test_hold_wrong_type) ... ok
+test_metrics_not_object (__main__.LogVsDbCounterexamples.test_metrics_not_object) ... ok
+test_normal_zero_still_decides (__main__.LogVsDbCounterexamples.test_normal_zero_still_decides) ... ok
+test_partial_log_window_not_compared (__main__.LogVsDbCounterexamples.test_partial_log_window_not_compared) ... ok
+test_section_error_not_compared (__main__.LogVsDbCounterexamples.test_section_error_not_compared) ... ok
+test_hold_dropped_in_one_after_split_scan (__main__.RealSourceProbe.test_hold_dropped_in_one_after_split_scan) ... ok
+test_section_dropped (__main__.RealSourceProbe.test_section_dropped) ... ok
+test_complete_unchanged (__main__.ScanSpanCounterexamples.test_complete_unchanged) ... ok
+test_duplicate_rows (__main__.ScanSpanCounterexamples.test_duplicate_rows) ... ok
+test_empty_list_is_zero (__main__.ScanSpanCounterexamples.test_empty_list_is_zero) ... ok
+test_eval_metric_missing_is_unknown_not_zero (__main__.ScanSpanCounterexamples.test_eval_metric_missing_is_unknown_not_zero) ... ok
+test_invalid_values_not_dropped_silently (__main__.ScanSpanCounterexamples.test_invalid_values_not_dropped_silently) ... ok
+test_markdown_shows_not_zero (__main__.ScanSpanCounterexamples.test_markdown_shows_not_zero) ... ok
+test_metrics_missing_row_placed_but_unknown (__main__.ScanSpanCounterexamples.test_metrics_missing_row_placed_but_unknown) ... ok
+test_normal_all_zero_is_confirmed_zero (__main__.ScanSpanCounterexamples.test_normal_all_zero_is_confirmed_zero) ... ok
+test_positive_eval_with_other_missing_is_known (__main__.ScanSpanCounterexamples.test_positive_eval_with_other_missing_is_known) ... ok
+test_section_missing_null_not_list (__main__.ScanSpanCounterexamples.test_section_missing_null_not_list) ... ok
+test_unplaced_rows (__main__.ScanSpanCounterexamples.test_unplaced_rows) ... ok
+test_watched_invalid_reported (__main__.ScanSpanCounterexamples.test_watched_invalid_reported) ... ok
+
+----------------------------------------------------------------------
+Ran 24 tests in 0.144s
+
+OK

@@ -1,0 +1,30 @@
+CODE claude-ops-next-20261204/runner-phase/monitor-bf-r11 candidate
+test_ctrl_c_before_grant_same_files_in_original (__main__.Boundary.test_ctrl_c_before_grant_same_files_in_original)
+부여 전 Ctrl+C 도 원문 파일 모양은 같다(ADMITTING·error 없음) — 부여 파일은 감시기가 뒤에 만들 수 있어 순서를 못 가른다. ... ok
+test_ctrl_c_in_wait_after_grant_leaves_admitting (__main__.Boundary.test_ctrl_c_in_wait_after_grant_leaves_admitting)
+부여 파일이 대기 1초 사이에 생기고 그 SLEEP 중 Ctrl+C → ADMITTING 잔존·임시 파일 없음(운영 관측과 같은 모양). ... ok
+test_interrupt_inside_observing_record_leaves_uncommitted (__main__.Boundary.test_interrupt_inside_observing_record_leaves_uncommitted)
+OBSERVING 기록 도중(임시 파일 생성 뒤) 끊기면 phase.json.uncommitted 가 남는다 — 운영(없음)과 다른 모양. ... ok
+test_main_without_lock_writes_error_only (__main__.Boundary.test_main_without_lock_writes_error_only) ... ok
+test_normal_grant_then_observing_then_wait (__main__.Boundary.test_normal_grant_then_observing_then_wait)
+정상: 부여 파일이 이미 있으면 ADMITTING 바로 다음 OBSERVING, 그 뒤 child.wait 에서 무기한 대기. ... ok
+test_notice_output_failure_is_not_runner_error (__main__.Boundary.test_notice_output_failure_is_not_runner_error)
+후보 안내 출력 실패(터미널 종료 EIO) → notice-failed.json 만, phase OBSERVING 유지, error·차단 없음, 감시 종료까지 대기. ... ok
+test_phase_record_failure_writes_error_and_block_marker (__main__.Boundary.test_phase_record_failure_writes_error_and_block_marker)
+OBSERVING 기록 실패(OSError) → Exception 경로: error.json + BLOCKED-RUNNER(원문·후보 같음). 운영 관측(runner_error null)과 다르다. ... ok
+test_sigterm_and_sighup (__main__.Boundary.test_sigterm_and_sighup)
+원문: 처리기 없음(기본 동작 = 기록 없이 종료, Source 시험). 후보: SIGTERM·SIGHUP 을 runner-exit 로 남긴다. ... ok
+test_sigterm_handler_installed_by_main_block (__main__.Boundary.test_sigterm_handler_installed_by_main_block) ... ok
+test_stale_uncommitted_makes_record_fail (__main__.Boundary.test_stale_uncommitted_makes_record_fail)
+이전 임시 파일이 남아 있으면 base.record 의 xb 생성이 FileExistsError → 같은 Exception 경로. ... ok
+test_helper_normal_reaches_execv_only (__main__.Helper.test_helper_normal_reaches_execv_only) ... ok
+test_helper_output_failure_before_runner (__main__.Helper.test_helper_output_failure_before_runner)
+안내 출력 실패 → 승인 파일만 남고 execv 전 예외. 러너·phase·임대 없음. 다시 실행하면 ALREADY_REQUESTED. ... ok
+test_original_pin_and_no_signal_handlers (__main__.Source.test_original_pin_and_no_signal_handlers)
+원문은 manifest 핀 c9cf1cfe 와 같고, 러너에 신호 처리기가 없다 → SIGHUP·SIGTERM 은 기본 동작(즉시 종료, 기록 없음). ... ok
+test_runner_prints_nothing_after_start_in_original (__main__.Source.test_runner_prints_nothing_after_start_in_original) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.586s
+
+OK

@@ -1,0 +1,24 @@
+test_20261201_and_20261202_identical_to_r3 (__main__.R3Parity.test_20261201_and_20261202_identical_to_r3) ... ok
+test_evaluations_stay_uncollected_and_not_combined (__main__.RealFiles.test_evaluations_stay_uncollected_and_not_combined) ... ok
+test_gaps_and_no_lease_not_counted_or_called_strategy (__main__.RealFiles.test_gaps_and_no_lease_not_counted_or_called_strategy) ... ok
+test_handover_same_execution_no_new_orders (__main__.RealFiles.test_handover_same_execution_no_new_orders) ... ok
+test_two_planned_recreations_and_lease_proof (__main__.RealFiles.test_two_planned_recreations_and_lease_proof) ... ok
+test_lifetime_orders_are_not_new_orders_and_delta_only_between_points (__main__.SyntheticHandover.test_lifetime_orders_are_not_new_orders_and_delta_only_between_points) ... ok
+test_same_started_epoch_across_monitors_is_one_execution_no_new_orders (__main__.SyntheticHandover.test_same_started_epoch_across_monitors_is_one_execution_no_new_orders) ... ok
+test_count_decrease_or_regrant_breaks_chain (__main__.SyntheticLease.test_count_decrease_or_regrant_breaks_chain) ... ok
+test_no_lease_points_are_not_proven_and_not_chained (__main__.SyntheticLease.test_no_lease_points_are_not_proven_and_not_chained) ... ok
+test_parent_runner_exit_does_not_end_monitor (__main__.SyntheticLease.test_parent_runner_exit_does_not_end_monitor) ... ok
+test_planned_restart_cuts_lease_and_boot_not_chained (__main__.SyntheticLease.test_planned_restart_cuts_lease_and_boot_not_chained) ... ok
+test_renewcount_rule_boundary (__main__.SyntheticLease.test_renewcount_rule_boundary) ... ok
+test_running_monitor_without_grant_is_not_effective (__main__.SyntheticLease.test_running_monitor_without_grant_is_not_effective) ... ok
+test_after_last_point_is_unobserved_not_zero_or_no_lease (__main__.SyntheticMissing.test_after_last_point_is_unobserved_not_zero_or_no_lease) ... ok
+test_hash_mismatch_refused (__main__.SyntheticMissing.test_hash_mismatch_refused) ... ok
+test_night_sample_alert_semantics (__main__.SyntheticMissing.test_night_sample_alert_semantics) ... ok
+test_stale_point_before_window_does_not_fill_window (__main__.SyntheticMissing.test_stale_point_before_window_does_not_fill_window) ... ok
+test_timestamps_without_zone_or_garbage_are_not_guessed (__main__.SyntheticMissing.test_timestamps_without_zone_or_garbage_are_not_guessed) ... ok
+test_unknown_clock_not_used_for_proof (__main__.SyntheticMissing.test_unknown_clock_not_used_for_proof) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 0.034s
+
+OK

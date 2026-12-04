@@ -1,0 +1,10 @@
+test_known_rows_unchanged (__main__.Evidence.test_known_rows_unchanged) ... ok
+test_malformed_unknown_tokens (__main__.Evidence.test_malformed_unknown_tokens) ... ok
+test_unhashable_defect_reason (__main__.Evidence.test_unhashable_defect_reason) ... ok
+test_unknown_defect_key (__main__.Evidence.test_unknown_defect_key) ... ok
+test_unparsed_token (__main__.Evidence.test_unparsed_token) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.000s
+
+OK

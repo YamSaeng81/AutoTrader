@@ -1,0 +1,26 @@
+[
+ {
+  "test": "test_segments_r9.py",
+  "candidate": false,
+  "rc": 0,
+  "tail": "cts.test_unknown_field_whole_row) ... ok\r\ntest_value_and_defect_both (__main__.RowDefects.test_value_and_defect_both) ... ok\r\n\r\n----------------------------------------------------------------------\r\nRan 33 tests in 0.418s\r\n\r\nOK\r\n"
+ },
+ {
+  "test": "test_entry.py",
+  "candidate": false,
+  "rc": 0,
+  "tail": " \uadf8\ub300\ub85c \uc2e4\ud589\ud574\ub3c4 SSH \uc804\uc5d0 \uac19\uc740 \uacb0\ud568\uc73c\ub85c \uba48\ucd98\ub2e4(\ud30c\uc77c \ubcc0\uacbd \uc5c6\uc74c). ... ok\r\ntest_real_files_match_pins (__main__.Pins.test_real_files_match_pins) ... ok\r\n\r\n----------------------------------------------------------------------\r\nRan 12 tests in 1.341s\r\n\r\nOK\r\n"
+ },
+ {
+  "test": "test_phase_boundary.py",
+  "candidate": false,
+  "rc": 0,
+  "tail": "st_runner_prints_nothing_after_start_in_original (__main__.Source.test_runner_prints_nothing_after_start_in_original) ... ok\r\n\r\n----------------------------------------------------------------------\r\nRan 14 tests in 0.540s\r\n\r\nOK\r\n"
+ },
+ {
+  "test": "test_phase_boundary.py",
+  "candidate": true,
+  "rc": 0,
+  "tail": "st_runner_prints_nothing_after_start_in_original (__main__.Source.test_runner_prints_nothing_after_start_in_original) ... ok\r\n\r\n----------------------------------------------------------------------\r\nRan 14 tests in 0.586s\r\n\r\nOK\r\n"
+ }
+]

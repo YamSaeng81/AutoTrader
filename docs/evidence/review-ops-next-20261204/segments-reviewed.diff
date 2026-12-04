@@ -1,0 +1,22 @@
+--- submitted-r9/segments.py
++++ codex/segments_checked.py
+@@ -458,7 +458,7 @@
+         if not isinstance(m, dict):
+             e['metrics'] = {}
+             bad[ALL] = 'METRICS_MISSING' if 'metrics' not in s else 'METRICS_NULL' if m is None else 'METRICS_NOT_OBJECT'
+-        elif not isinstance(md, dict) or any(r not in DEFECT_REASONS for r in md.values()):
++        elif not isinstance(md, dict) or any(k not in SCAN11_FIELDS for k in md) or any(not isinstance(r, str) or r not in DEFECT_REASONS for r in md.values()):
+             e['metrics'] = {}
+             bad[ALL] = 'METRIC_DEFECTS_INVALID'
+         else:
+@@ -480,6 +480,10 @@
+                 bad[ALL] = 'LINE_STATUS_INVALID:%s' % ls
+             elif ALL not in bad and (ls == 'COMPLETE') == bool(bad or s.get('watched_defect') or s.get('unknown_tokens')):
+                 bad[ALL] = 'LINE_STATUS_CONFLICT:' + ls
++        if 'unknown_tokens' in s and (not isinstance(s['unknown_tokens'], list) or any(not isinstance(x, str) for x in s['unknown_tokens'])):
++            bad[ALL] = 'UNKNOWN_TOKENS_INVALID'
++        elif s.get('unknown_tokens'):
++            bad[ALL] = 'UNKNOWN_TOKENS'
+         if not count_ok(s.get('watched')) or s.get('watched_defect'):
+             e['watched_invalid'] = True
+         elif not bad and sum(e['metrics'].values()) > s['watched']:
