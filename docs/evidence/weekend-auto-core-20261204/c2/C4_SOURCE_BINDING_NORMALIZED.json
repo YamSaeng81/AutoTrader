@@ -1,0 +1,17 @@
+{
+  "related_record": "C4_SOURCE_BINDING.json",
+  "related_record_sha256": "e6438732d6a95951a9dd511bf4e6c215ec9d5e1f7f8e79160895f9c4875850c1",
+  "source_pin": "bf2514f5a",
+  "source_path": "web-api/src/main/java/com/cryptoautotrader/api/service/DynamicTradingService.java",
+  "comparison": "UTF-8 source bytes normalized from CRLF/CR to LF before equality/difference claim",
+  "pinned_source_raw_sha256": "427c4862b734cafa363e6f0d4efce4b0c2f93637cb57007265a41f6cc00d83da",
+  "pinned_source_lf_normalized_sha256": "427c4862b734cafa363e6f0d4efce4b0c2f93637cb57007265a41f6cc00d83da",
+  "candidate_source_raw_sha256": "a702e2eccf8fb29240ee74852bac1ceaca4965f26065853b61ec8c9ea7f0781d",
+  "candidate_source_lf_normalized_sha256": "b01aa6c1467dcf6c8e75e3fe686e8536c733254114b85ce14bd496f8cc2f1f98",
+  "normalized_sources_differ": true,
+  "compiled_class_sha256": "20e42fe8d2f06cda5632c556bbf572705d2e2cee8a90d122e53ed7a371509475",
+  "preserved_candidate_jar_class_sha256": "20e42fe8d2f06cda5632c556bbf572705d2e2cee8a90d122e53ed7a371509475",
+  "class_bytes_match": true,
+  "tests_run": 0,
+  "operational_calls": 0
+}
