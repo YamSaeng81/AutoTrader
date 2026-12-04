@@ -1,6 +1,6 @@
 {
   "related_record": "C4_SOURCE_BINDING.json",
-  "related_record_sha256": "e6438732d6a95951a9dd511bf4e6c215ec9d5e1f7f8e79160895f9c4875850c1",
+  "related_record_sha256": "b99da2002d3dfb124ea1ea161fd4250f67faacf2c3a4e6fbafde8e5d0297c1d1",
   "source_pin": "bf2514f5a",
   "source_path": "web-api/src/main/java/com/cryptoautotrader/api/service/DynamicTradingService.java",
   "comparison": "UTF-8 source bytes normalized from CRLF/CR to LF before equality/difference claim",
@@ -13,5 +13,9 @@
   "preserved_candidate_jar_class_sha256": "20e42fe8d2f06cda5632c556bbf572705d2e2cee8a90d122e53ed7a371509475",
   "class_bytes_match": true,
   "tests_run": 0,
-  "operational_calls": 0
+  "operational_calls": 0,
+  "related_record_path": "docs/evidence/weekend-auto-core-20261204/c2/C4_SOURCE_BINDING.json",
+  "related_record_sha256_basis": "SHA-256 of committed bytes returned by git show HEAD:path (LF clean bytes)",
+  "related_record_worktree_raw_sha256": "e6438732d6a95951a9dd511bf4e6c215ec9d5e1f7f8e79160895f9c4875850c1",
+  "related_record_prior_worktree_hash_basis": "prior value e643... was CRLF worktree bytes; retained here only for audit comparison"
 }
