@@ -1,7 +1,7 @@
 {
  "core_branch": "YamSaeng81/catwk-core-1204",
- "core_sha": "58e7b43a534930d9ad7e37f5f6c0549fce200ba6",
- "reviewed_at": "2026-12-05T02:00:00+09:00",
+ "core_sha": "a24c00697dd7e1c42d91c3eb8ae895a9e2fa8caf",
+ "reviewed_at": "2026-12-05T02:05:00+09:00",
  "reviewed_scope": [
   "docs/evidence/maintenance-claim-candidate-20261204 (claim_once.py 7645f897, test_claim.py ba9e6baf)",
   "92d6a70f..e685b234: claim_once.py 74c4858b, offline_gate.py 14c7a402, tests",
@@ -37,7 +37,8 @@
   "6ce40120..3bd849b1: G28 resolved",
   "3bd849b1..db8104b0: checkpoint-only inventory",
   "db8104b0..9cc11c42: checkpoint-only pins",
-  "9cc11c42..58e7b43a: checkpoint-only"
+  "9cc11c42..58e7b43a: checkpoint-only",
+  "58e7b43a..a24c0069: checkpoint-only"
  ],
  "not_reviewed": [
   "A2-A4 (manual Claude session)",
@@ -283,5 +284,6 @@
   "findings": {
    "G28": "low-evidence-crlf-recurrence"
   }
- }
+ },
+ "policy": "docs-only core commits: update core_sha only; README round only on code/new evidence"
 }
