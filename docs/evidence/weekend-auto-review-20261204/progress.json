@@ -1,7 +1,7 @@
 {
  "core_branch": "YamSaeng81/catwk-core-1204",
- "core_sha": "a24c00697dd7e1c42d91c3eb8ae895a9e2fa8caf",
- "reviewed_at": "2026-12-05T02:05:00+09:00",
+ "core_sha": "0dc487b70667bc7dc0cecbcedf738c83aa36ad2d",
+ "reviewed_at": "2026-12-05T03:00:00+09:00",
  "reviewed_scope": [
   "docs/evidence/maintenance-claim-candidate-20261204 (claim_once.py 7645f897, test_claim.py ba9e6baf)",
   "92d6a70f..e685b234: claim_once.py 74c4858b, offline_gate.py 14c7a402, tests",
@@ -38,7 +38,8 @@
   "3bd849b1..db8104b0: checkpoint-only inventory",
   "db8104b0..9cc11c42: checkpoint-only pins",
   "9cc11c42..58e7b43a: checkpoint-only",
-  "58e7b43a..a24c0069: checkpoint-only"
+  "58e7b43a..a24c0069: checkpoint-only",
+  "a24c0069..0dc487b7: G21 cache invalidation candidate (static vs bf2514f5a)"
  ],
  "not_reviewed": [
   "A2-A4 (manual Claude session)",
@@ -170,7 +171,10 @@
  "open": [
   "G11",
   "G13",
-  "G21"
+  "G21",
+  "G29",
+  "G30",
+  "G31"
  ],
  "round9": {
   "codex_tests_rerun": {
@@ -285,5 +289,13 @@
    "G28": "low-evidence-crlf-recurrence"
   }
  },
- "policy": "docs-only core commits: update core_sha only; README round only on code/new evidence"
+ "policy": "docs-only core commits: update core_sha only; README round only on code/new evidence",
+ "round37": {
+  "java_rerun": "skipped",
+  "findings": {
+   "G29": "medium-scope-unconfirmed",
+   "G30": "low",
+   "G31": "low"
+  }
+ }
 }

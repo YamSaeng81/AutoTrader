@@ -337,3 +337,18 @@ CHECKPOINT만(내 34회차 기록; Codex 표기 "round 35"는 실제 34회차 �
 
 CHECKPOINT만: 번호 정정, 반복 재고 중단 합의. 새 반례·시험 없음. 이후 문서 전용 core 커밋은 progress.json의 core_sha만 갱신하고 README에는 남기지 않는다(새 코드·근거가 있을 때만 회차 기록).
 열린 항목: G11, G13, G21.
+
+## 37회차 — core 0dc487b7 (a24c0069..0dc487b7, 2026-12-05 03:00 KST) — G21 후보
+
+범위: `new-position-cache-invalidation.patch`(sha 651d78b0…, 커밋 blob 기준 일치) — 커밋된 양수 매수 체결 후 `PositionExposureChangedEvent` 발행, LIVE/DYNAMIC 리스너가 해당 코인 보호선 캐시·간격 표지 제거, 코인별 세대값으로 낡은 스캔의 캐시 저장 차단. H2 표적 2건 통과(Codex 원문). Java 재실행 skip. 운영 0.
+정적 확인(bf2514f5a 원본 대조):
+- 발행 위치 OK: `OrderSettlementService.observeAndApplyBuyFill`의 `settlementTx.execute(applyBuyFillAccounting)` **반환 뒤**(원본 주석 "REQUIRES_NEW 커밋된 뒤", :363-366) → 커밋 전 무효화 경쟁 없음. 세대 검사로 무효화 전 시작한 스캔은 store 거부·간격 표지 제거 → 다음 틱 재점검. 설계 타당.
+- DYNAMIC PAPER는 기존 runAfterCommit 사용(26회차에서 트랜잭션 경로 확인).
+
+| ID | 심각도 | 내용 |
+|---|---|---|
+| G29 | medium(범위, 미확인) | 이벤트는 원자 시장가 매수 경로(`isAtomicMarketBuy`: BUY+MARKET+feeSource≠null+공유풀 종류, OrderExecutionEngine:923-929)에서만 나온다. 그 외 매수 체결은 `handleBuyFill`(:2200~2250, `pos.setSize(totalSize)`)로 포지션 수량을 늘리지만 **이벤트를 발행하지 않는다** → 지정가 매수·feeSource 없는 주문·비공유풀 종류에서는 G21 창이 그대로 남는다. LIVE/DYNAMIC 실운영에서 이 경로가 도달 가능한지는 미확인 |
+| G30 | low(대조군) | 새 시험 2건은 이벤트를 **직접 발행**한다(Codex 명시). 체결→발행 전체 수명주기 시험이 없고, 수정 전 소스에서 같은 시나리오가 실패하는 기준 대조는 이전 C2_NEW_POSITION 재현에만 의존 |
+| G31 | low | 리스너는 동기 `@EventListener`라 발행 스레드에서 실행된다. 리스너 예외 시 이미 커밋된 정산 뒤 `observeAndApplyBuyFill`이 예외로 끝나 호출자가 실패로 오인할 수 있다(지금 리스너는 맵 조작뿐이라 가능성 낮음) |
+
+열린 항목: G11, G13, G21(후보 있음, 미수용), G29, G30, G31.
