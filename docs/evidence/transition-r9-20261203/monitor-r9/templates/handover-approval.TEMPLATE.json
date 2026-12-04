@@ -1,0 +1,9 @@
+{
+ "schema": "pair94-handover-operator-approval/1",
+ "handover_record_sha256": "FILL_총괄이 확인한 handover-record.json 바이트 SHA-256(run-config 의 값과 같음)",
+ "successor_batch": "FILL_이 인계 배치 이름",
+ "approver_statement": "FILL_사용자가 기록을 확인하고 1회 승계를 승인한다는 문장(인증 수단 아님)",
+ "approved_at_kst": "FILL_HOLD 이후·지금 이전(+09:00)",
+ "expires_at_kst": "FILL_승인 시각 + 최대 60분(+09:00)",
+ "nonce": "FILL_8~64자 [A-Za-z0-9_-]"
+}

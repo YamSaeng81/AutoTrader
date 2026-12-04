@@ -1,0 +1,10 @@
+{
+ "schema": "pair94-planned-transition/1",
+ "origin": {"batch": "FILL_원점 adopt 배치(현재 pair94-cont-20261202-r2)", "run_config_sha256": "FILL_원점 run-config.json 바이트 SHA-256"},
+ "predecessor": {"batch": "FILL_이전 handover 배치", "runner_pid": "FILL_pid.txt 정수", "observer_pid": "FILL_phase.json 정수", "watchdog_pid": "FILL_phase.json 정수", "run_config_sha256": "FILL_이전 배치 run-config.json", "observer_config_sha256": "FILL_01-DYNAMIC-94/observer-config.json", "handover_record_sha256": "FILL_이전 배치 handover-record.json", "handover_approval_sha256": "FILL_이전 배치 handover-approval.used.json", "handover_consumed_sha256": "FILL_이전 배치 handover-consumed.json"},
+ "execution": {"session": {"kind": "DYNAMIC", "id": 94, "trading_mode": "REAL"}, "started_at_kst": "FILL_started_at 원문(+09:00, epoch 과 같은 마이크로초)", "started_epoch": "FILL_extract(epoch) 문자열", "dyn94_order_ids": ["FILL_#94 order id 오름차순 정수(인계 기록 목록을 포함)"]},
+ "deploy": {"window": {"begin_kst": "FILL_배포 창 시작(+09:00)", "end_kst": "FILL_배포 창 끝(+09:00)"}},
+ "hold": {"reason": "FILL_이전 배치 hold.json reason(정확히 4종 중 하나)", "at": "FILL_hold.json at 원문", "hold_sha256": "FILL", "error_sha256": "FILL_observer-output/error.json", "watchdog_held_sha256": "FILL_또는 null", "root_error_sha256": "FILL_이전 배치 루트 error.json 또는 null"},
+ "block_dir": {"FILL_pair94-continuous-blocks 의 모든 파일 이름(실제 HOLD 뒤 바이트로 확정)": "FILL_각 바이트 SHA-256"},
+ "successor": {"batch": "FILL_이 전환 배치 이름", "review_pin": "FILL_r9 policy-manifest.json SHA-256"}
+}

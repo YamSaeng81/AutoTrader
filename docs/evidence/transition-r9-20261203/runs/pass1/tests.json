@@ -1,0 +1,67 @@
+[
+  {
+    "name": "probe-before-model",
+    "exit": 0,
+    "accepted_by_model": [
+      true,
+      true,
+      true
+    ],
+    "same_as_review_file": true
+  },
+  {
+    "name": "transition",
+    "exit": 0,
+    "count": 58
+  },
+  {
+    "name": "handover",
+    "exit": 0,
+    "count": 78
+  },
+  {
+    "name": "adopt",
+    "exit": 0,
+    "count": 84
+  },
+  {
+    "name": "cont",
+    "exit": 0,
+    "count": 34
+  },
+  {
+    "name": "admission",
+    "exit": 0,
+    "count": 25
+  },
+  {
+    "name": "lease_keeper",
+    "exit": 0,
+    "count": 13
+  },
+  {
+    "name": "existing_refuse",
+    "exit": 0,
+    "count": 5
+  },
+  {
+    "name": "start_pregrant",
+    "exit": 0,
+    "count": 3
+  },
+  {
+    "name": "r1_quiescent",
+    "exit": 0,
+    "count": 7
+  },
+  {
+    "name": "expected",
+    "exit": 0,
+    "count": 27
+  },
+  {
+    "name": "record",
+    "exit": 0,
+    "count": 4
+  }
+]

@@ -1,0 +1,63 @@
+[
+  {
+    "case": "__main__.RecordFailure.test_emergency_rejection_stays_hold_on_record_failure",
+    "posts": [
+      "/api/v1/dynamic-sessions/94/stop?expectedStartedAt=2026-12-02T12%3A42%3A47.594155%2B09%3A00",
+      "/api/v1/dynamic-sessions/94/emergency-stop?expectedStartedAt=2026-12-02T12%3A42%3A47.594155%2B09%3A00"
+    ],
+    "hold": {
+      "at": "2026-12-04T04:55:12.543521+00:00",
+      "lease_renewal": "STOPPED",
+      "note": "no stop/liquidation POST; product rejects #94 new buys without a lease, sells/protective exits allowed; operator review required",
+      "reason": "SERVER_UNAVAILABLE_UNCONFIRMED_AT_EMERGENCY_STOP:CAP_READ_STALE",
+      "sid": 94,
+      "status": "HOLD_NO_LEASE_OPERATOR_REVIEW",
+      "stop_sent_by_this_monitor": true
+    }
+  },
+  {
+    "case": "__main__.RecordFailure.test_hold_block_write_failure_does_not_fallback",
+    "posts": [
+      "/api/v1/dynamic-sessions/94/stop?expectedStartedAt=2026-12-02T12%3A42%3A47.594155%2B09%3A00"
+    ],
+    "hold": {
+      "at": "2026-12-04T04:55:12.716314+00:00",
+      "lease_renewal": "STOPPED",
+      "note": "no stop/liquidation POST; product rejects #94 new buys without a lease, sells/protective exits allowed; operator review required",
+      "reason": "SERVER_UNAVAILABLE_UNCONFIRMED_AT_STOP:CAP_READ_STALE",
+      "sid": 94,
+      "status": "HOLD_NO_LEASE_OPERATOR_REVIEW",
+      "stop_sent_by_this_monitor": true
+    }
+  },
+  {
+    "case": "__main__.RecordFailure.test_known_409_does_not_escalate_when_error_record_fails",
+    "posts": [
+      "/api/v1/dynamic-sessions/94/stop?expectedStartedAt=2026-12-02T12%3A42%3A47.594155%2B09%3A00"
+    ],
+    "hold": {
+      "at": "2026-12-04T04:55:12.881565+00:00",
+      "lease_renewal": "STOPPED",
+      "note": "no stop/liquidation POST; product rejects #94 new buys without a lease, sells/protective exits allowed; operator review required",
+      "reason": "SERVER_CONFLICT_UNCONFIRMED_AT_STOP:CAP_READ_STALE",
+      "sid": 94,
+      "status": "HOLD_NO_LEASE_OPERATOR_REVIEW",
+      "stop_sent_by_this_monitor": true
+    }
+  },
+  {
+    "case": "__main__.RecordFailure.test_known_503_does_not_escalate_when_error_record_fails",
+    "posts": [
+      "/api/v1/dynamic-sessions/94/stop?expectedStartedAt=2026-12-02T12%3A42%3A47.594155%2B09%3A00"
+    ],
+    "hold": {
+      "at": "2026-12-04T04:55:13.045810+00:00",
+      "lease_renewal": "STOPPED",
+      "note": "no stop/liquidation POST; product rejects #94 new buys without a lease, sells/protective exits allowed; operator review required",
+      "reason": "SERVER_UNAVAILABLE_UNCONFIRMED_AT_STOP:CAP_READ_STALE",
+      "sid": 94,
+      "status": "HOLD_NO_LEASE_OPERATOR_REVIEW",
+      "stop_sent_by_this_monitor": true
+    }
+  }
+]

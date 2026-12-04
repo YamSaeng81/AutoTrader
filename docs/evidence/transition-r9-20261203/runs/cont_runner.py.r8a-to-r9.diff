@@ -1,0 +1,190 @@
+diff --git a/../handover-legacy-r3-20261203/monitor-r8a/cont_runner.py b/monitor-r9/cont_runner.py
+index 205c0df..bd88dc1 100644
+--- a/../handover-legacy-r3-20261203/monitor-r8a/cont_runner.py
++++ b/monitor-r9/cont_runner.py
+@@ -44,8 +44,19 @@ handover : adopt 로 인수된 이전 연속 감시가 계획된 핀/boot 전환
+            감시기는 mode=adopt + 인계 사양으로 띄우며 최초 임대 POST 직전에 다시 확인한다. 시작/정지/비상정지 POST 0.
+            연쇄 인계(이전 배치가 handover)·보유 중 인계·파생 HOLD 사유는 거절한다.
+ 
++12-03 monitor-r9 — 계획 배포 전환(transition). start/takeover/adopt/handover 조건·경로·거절은 그대로다(handover.py 바이트 동일).
++transition : handover 로 이어받은 연속 감시(이전 배치)가 계획된 핀/boot 전환 HOLD(정확히 4종)로 끝나고 모든 프로세스가 확정 종료된 뒤,
++             같은 #94 실행을 한 번 이어받는다. 허용 체인은 원점 adopt → handover 1 → transition 1(원점 뒤 2고리)뿐이며,
++             transition 출신 재전환은 거절한다. 입력: 총괄이 고정한 transition-record.json(해시는 run-config transition.record_sha256)과
++             사용자 승인 파일(명령줄 --transition-approval <파일>, 기록 바이트 해시·이전/다음 배치에 결합·최대 60분).
++             판정은 transition.check_runner 가 원점 adopt·인계 기록·승인 사본·표지 본문·소비 기록의 의미 연결과 이전 배치 HOLD·새 차단
++             파일·DB·임대·/proc 을 실제로 읽어 한다. 기존 RUN-LOCK·BLOCKED-*·ADOPT-*·HANDOVER-* 는 읽기만 한다. 수용 뒤
++             TRANSITION-<이전 배치>-DYNAMIC-94-<epoch> → TRANSITION-APPROVAL-<승인 해시> 를 O_EXCL 로 만든다(실패 = 임대 0, 삭제·재시도 0).
++             감시기는 mode=adopt + 전환 사양으로 띄우며 최초 임대 POST 직전에 transition.pregrant 로 전부 다시 확인한다. 제어 POST 0.
++
+ 사용: python3 -I cont_runner.py   (같은 폴더의 run-config.json·policy-manifest.json)
+-      python3 -I cont_runner.py --handover-approval <승인 파일>   (mode=handover 일 때만, 사용자 직접 1회)
++      python3 -I cont_runner.py --handover-approval <승인 파일>     (mode=handover 일 때만, 사용자 직접 1회)
++      python3 -I cont_runner.py --transition-approval <승인 파일>   (mode=transition 일 때만, 사용자 직접 1회)
+ """
+ import hashlib
+ import json
+@@ -63,6 +74,7 @@ import cont_monitor as cm  # noqa: E402
+ import lease_api  # noqa: E402
+ import lease_keeper as lk  # noqa: E402
+ import handover  # noqa: E402      # monitor-r7
++import transition  # noqa: E402    # monitor-r9
+ 
+ HOME = pathlib.Path.home()
+ BATCHES = HOME / 'work-batches'
+@@ -81,13 +93,15 @@ RUN_KEYS = {'batch_name', 'mode', 'predecessor', 'interval_budget', 'live203_res
+             'backend_started_at', 'frontend_started_at', 'backend_image', 'frontend_image', 'allow_emergency_escalation', 'lease'}
+ # 실행 폴더에 두고 policy-manifest 로 해시를 묶는 파일(시험 파일 제외).
+ SOURCES = ('cont_runner.py', 'cont_monitor.py', 'pair_monitor.py', 'pair_ledger.py', 'safe_api.py', 'lease_api.py',
+-           'lease_keeper.py', 'dyn_gate_check.py', 'gate-dynamic.sql', 'handover.py')
++           'lease_keeper.py', 'dyn_gate_check.py', 'gate-dynamic.sql', 'handover.py', 'transition.py')
+ MANIFEST = 'policy-manifest.json'
+-MANIFEST_SCHEMA = 'pair94-supervised-dynamic-policy/3'      # /2: adopt 정책 항목 추가(adopt-r1), /3: handover(monitor-r7)
++MANIFEST_SCHEMA = 'pair94-supervised-dynamic-policy/4'      # /2: adopt(adopt-r1), /3: handover(monitor-r7), /4: transition(r9)
+ ADOPT_RUN_KEYS = RUN_KEYS | {'adopt'}
+ ADOPT_CFG_KEYS = {'registration_sha256'}
+ HANDOVER_RUN_KEYS = RUN_KEYS | {'handover'}
+ HANDOVER_CFG_KEYS = {'record_sha256'}
++TRANSITION_RUN_KEYS = RUN_KEYS | {'transition'}
++TRANSITION_CFG_KEYS = {'record_sha256'}
+ REGISTRATION = 'adopt-registration.json'
+ REGISTRATION_SCHEMA = 'pair94-user-start-adoption/1'
+ EVIDENCE_DIR = 'adopt-evidence'
+@@ -135,6 +149,12 @@ def validate_run_config(cfg):
+             raise RuntimeError('CONFIG_KEYS_REJECTED')
+         if not str(cfg['predecessor']).startswith('pair94-cont-'):
+             raise RuntimeError('HANDOVER_ONLY_FROM_CONTINUOUS_BATCH')
++    elif cfg.get('mode') == 'transition':
++        if set(cfg) != TRANSITION_RUN_KEYS or not isinstance(cfg['transition'], dict) or set(cfg['transition']) != TRANSITION_CFG_KEYS \
++                or not isinstance(cfg['transition']['record_sha256'], str) or not _SHA.fullmatch(cfg['transition']['record_sha256']):
++            raise RuntimeError('CONFIG_KEYS_REJECTED')
++        if not str(cfg['predecessor']).startswith('pair94-cont-'):
++            raise RuntimeError('TRANSITION_ONLY_FROM_CONTINUOUS_BATCH')
+     elif cfg.get('mode') == 'adopt':
+         if set(cfg) != ADOPT_RUN_KEYS or not isinstance(cfg['adopt'], dict) or set(cfg['adopt']) != ADOPT_CFG_KEYS \
+                 or not isinstance(cfg['adopt']['registration_sha256'], str) or not _SHA.fullmatch(cfg['adopt']['registration_sha256']):
+@@ -168,6 +188,14 @@ def policy_manifest(product, sources):
+                          'flat_only': True, 'control_posts': 0, 'monitor_mode': 'adopt', 'pregrant_recheck': True,
+                          'legacy_predecessor_review_pin': handover.LEGACY_R3_REVIEW_PIN,
+                          'control_expected_started_at': 'record.execution.started_at_kst'},   # monitor-r7
++            'transition': {'record_schema': transition.RECORD_SCHEMA, 'approval_schema': transition.APPROVAL_SCHEMA,
++                           'approval_max_seconds': transition.APPROVAL_MAX_SECONDS,
++                           'server_clock_tolerance_seconds': handover.SERVER_CLOCK_TOLERANCE_SECONDS,
++                           'planned_hold_reasons': sorted(transition.PLANNED_HOLD_REASONS), 'predecessor_mode': 'handover',
++                           'origin_mode': 'adopt', 'max_links_after_origin': transition.MAX_LINKS,
++                           'retransition_from_transition': False, 'block_link_seconds': transition.BLOCK_LINK_SECONDS,
++                           'flat_only': True, 'control_posts': 0, 'monitor_mode': 'adopt', 'pregrant_recheck': True,
++                           'control_expected_started_at': 'record.execution.started_at_kst'},   # monitor-r9
+             'sources': dict(sorted(sources.items()))}
+ 
+ 
+@@ -498,8 +526,8 @@ def spawn(args, log_path):
+ 
+ def run(cfg, folder, block_dir, baseline_started_epoch, expected_started_at=None, handover_spec=None):
+     out = folder / 'observer-output'
+-    # monitor-r7: handover 는 감시기를 adopt 그대로 띄우고 인계 사양만 더한다(최초 부여 직전 재확인).
+-    mcfg = {'kind': 'DYNAMIC', 'sid': pl.DYN_SID, 'mode': 'adopt' if cfg['mode'] == 'handover' else cfg['mode'], 'interval_budget': cfg['interval_budget'],
++    # monitor-r7/r9: handover·transition 은 감시기를 adopt 그대로 띄우고 인계/전환 사양만 더한다(최초 부여 직전 재확인).
++    mcfg = {'kind': 'DYNAMIC', 'sid': pl.DYN_SID, 'mode': 'adopt' if cfg['mode'] in ('handover', 'transition') else cfg['mode'], 'interval_budget': cfg['interval_budget'],
+             'live203_reserve': cfg['live203_reserve'], 'no_decision_grace_seconds': cfg['no_decision_grace_seconds'],
+             'baseline_started_epoch': baseline_started_epoch, 'backend_started_at': cfg['backend_started_at'],
+             'frontend_started_at': cfg['frontend_started_at'], 'backend_image': cfg['backend_image'],
+@@ -508,6 +536,8 @@ def run(cfg, folder, block_dir, baseline_started_epoch, expected_started_at=None
+             'adopt_expected_started_at': expected_started_at}     # adopt-r4: 등록 started_at_kst 원문 그대로(adopt 만)
+     if cfg['mode'] == 'handover':
+         mcfg['handover'] = handover_spec                         # 검증된 기록의 started_at_kst 원문이 expected_started_at
++    elif cfg['mode'] == 'transition':
++        mcfg['transition'] = handover_spec                       # monitor-r9: 전환 소비 사양(transition.valid_spec)
+     base.record(folder / 'observer-config.json', mcfg)
+     child = spawn([str(ROOT / 'cont_monitor.py'), str(folder / 'observer-config.json')], folder / 'observer.log')
+     base.record(folder / 'phase.json', {'phase': 'ARMING', 'observer_pid': child.pid, 'watchdog_pid': None})
+@@ -565,11 +595,12 @@ def run(cfg, folder, block_dir, baseline_started_epoch, expected_started_at=None
+         # 인수: 러너는 아무 요청도 보내지 않는다. 부여 여부만 기록한다(부여가 없으면 감시기가 스스로 보류한다).
+         # adopt 도 같다 — 러너는 시작/정지/비상정지를 보내지 않는다.
+         base.record(folder / 'phase.json', {'phase': 'ADMITTING', 'observer_pid': child.pid, 'watchdog_pid': dog.pid})
+-        wait = ADOPT_ADMIT_WAIT_SECONDS if cfg['mode'] in ('adopt', 'handover') else TAKEOVER_ADMIT_WAIT_SECONDS
++        wait = ADOPT_ADMIT_WAIT_SECONDS if cfg['mode'] in ('adopt', 'handover', 'transition') else TAKEOVER_ADMIT_WAIT_SECONDS
+         until = base.MONO() + wait
+         while not granted.is_file():
+             if child.poll() is not None or base.MONO() >= until:
+-                raise RuntimeError({'adopt': 'ADOPT_NOT_ADMITTED', 'handover': 'HANDOVER_NOT_ADMITTED'}.get(cfg['mode'],
++                raise RuntimeError({'adopt': 'ADOPT_NOT_ADMITTED', 'handover': 'HANDOVER_NOT_ADMITTED',
++                                    'transition': 'TRANSITION_NOT_ADMITTED'}.get(cfg['mode'],
+                                                                                                 'TAKEOVER_NOT_ADMITTED'))
+             base.SLEEP(1)
+     base.record(folder / 'phase.json', {'phase': 'OBSERVING', 'observer_pid': child.pid, 'watchdog_pid': dog.pid})
+@@ -579,12 +610,14 @@ def run(cfg, folder, block_dir, baseline_started_epoch, expected_started_at=None
+     return json.loads((out / 'final.json').read_text(), parse_float=pl.D)
+ 
+ 
+-def main(root=ROOT, block_dir=BLOCK_DIR, prev_blocks=PREV_BLOCK_DIR, batches=BATCHES, approval=None):
++def main(root=ROOT, block_dir=BLOCK_DIR, prev_blocks=PREV_BLOCK_DIR, batches=BATCHES, approval=None, transition_approval=None):
+     os.umask(0o077)
+     cfg = json.loads((root / 'run-config.json').read_text())
+     validate_run_config(cfg)
+     if (cfg['mode'] == 'handover') != (approval is not None):
+         raise RuntimeError('HANDOVER_APPROVAL_ARGUMENT_REJECTED')   # 승인 파일은 handover 의 명시 입력으로만
++    if (cfg['mode'] == 'transition') != (transition_approval is not None):
++        raise RuntimeError('TRANSITION_APPROVAL_ARGUMENT_REJECTED')   # monitor-r9: 전환 승인은 transition 의 명시 입력으로만
+     if root.name != cfg['batch_name']:
+         raise RuntimeError('BATCH_FOLDER_MISMATCH')
+     check_manifest(root, cfg)
+@@ -602,6 +635,10 @@ def main(root=ROOT, block_dir=BLOCK_DIR, prev_blocks=PREV_BLOCK_DIR, batches=BAT
+         ok, hist, ho = handover.check_runner(
+             root, cfg, pathlib.Path(approval), pred, block_dir, control_procs, lease_view_checks, lk.read_kernel_boot_id,
+             lambda: lease_api.request('GET', lease_api.GET_PATH, base.token(), parse_float=pl.D), base.WALL)
++    elif cfg['mode'] == 'transition':
++        ok, hist, ho = transition.check_runner(
++            root, cfg, pathlib.Path(transition_approval), pred, batches, block_dir, control_procs, lease_view_checks,
++            lk.read_kernel_boot_id, lambda: lease_api.request('GET', lease_api.GET_PATH, base.token(), parse_float=pl.D), base.WALL)
+     elif cfg['mode'] == 'adopt':
+         reg = load_registration(root, cfg)          # 등록 불일치는 잠금 전 거절(차단 표지 없음)
+         ok, hist = check_adopt_history(root, cfg, reg, pred, prev_blocks, block_dir)
+@@ -610,20 +647,26 @@ def main(root=ROOT, block_dir=BLOCK_DIR, prev_blocks=PREV_BLOCK_DIR, batches=BAT
+     base.record(root / 'history.json', hist)
+     if not ok:
+         raise RuntimeError({'start': 'HISTORY_NOT_CLOSED', 'adopt': 'ADOPT_PRECONDITION_FAILED',
+-                            'handover': 'HANDOVER_PRECONDITION_FAILED'}.get(cfg['mode'],
++                            'handover': 'HANDOVER_PRECONDITION_FAILED',
++                            'transition': 'TRANSITION_PRECONDITION_FAILED'}.get(cfg['mode'],
+                                                                                                  'TAKEOVER_PRECONDITION_FAILED'))
+     spec = None
+     if cfg['mode'] == 'handover':
+         # 기존 RUN-LOCK·BLOCKED·ADOPT 는 그대로 — 인계·승인 소비 표지만 새로 만든다. 표지를 실제로 만든 뒤에만 lock_owned.
+         spec = handover.consume(root, cfg, ho, block_dir, pred, STATE)
++    elif cfg['mode'] == 'transition':
++        # 기존 RUN-LOCK·BLOCKED·ADOPT·HANDOVER 는 그대로 — 전환·승인 소비 표지만 새로 만든다.
++        spec = transition.consume(root, cfg, ho, block_dir, pred, STATE)
+     else:
+         acquire(cfg, root, block_dir, reg)  # 이 뒤 실패만 차단 표지를 남긴다
+     folder = root / '01-DYNAMIC-94'
+     folder.mkdir(mode=0o700)
+     baseline = {'start': lambda: float(hist['started_epoch']), 'adopt': lambda: float(reg['started_epoch']),
+-                'handover': lambda: float(ho['record']['execution']['started_epoch'])}.get(cfg['mode'], lambda: None)()
++                'handover': lambda: float(ho['record']['execution']['started_epoch']),
++                'transition': lambda: float(ho['record']['execution']['started_epoch'])}.get(cfg['mode'], lambda: None)()
+     expected = {'adopt': lambda: reg['started_at_kst'],
+-                'handover': lambda: ho['record']['execution']['started_at_kst']}.get(cfg['mode'], lambda: None)()
++                'handover': lambda: ho['record']['execution']['started_at_kst'],
++                'transition': lambda: ho['record']['execution']['started_at_kst']}.get(cfg['mode'], lambda: None)()
+     final = run(cfg, folder, block_dir, baseline, expected, spec)
+     base.record(root / 'final.json', {'status': final.get('status'), 'reason': final.get('reason'), 'gate': final.get('gate'),
+                                       'checks': final.get('checks'), 'buy_count': final.get('buy_count'),
+@@ -641,9 +684,17 @@ def parse_argv(argv):
+     raise RuntimeError('USAGE')
+ 
+ 
++def parse_cli(argv):
++    """monitor-r9: (handover 승인, transition 승인). ['--transition-approval', 파일] 만 새로 받고 나머지는 parse_argv 그대로."""
++    if len(argv) == 2 and argv[0] == '--transition-approval' and argv[1]:
++        return None, argv[1]
++    return parse_argv(argv), None
++
++
+ if __name__ == '__main__':
+     try:
+-        main(approval=parse_argv(sys.argv[1:]))
++        _h, _t = parse_cli(sys.argv[1:])
++        main(approval=_h, transition_approval=_t)
+     except Exception as exc:
+         try:
+             if STATE['lock_owned'] and BLOCK_DIR.is_dir():

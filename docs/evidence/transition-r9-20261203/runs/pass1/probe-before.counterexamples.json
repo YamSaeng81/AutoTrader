@@ -1,0 +1,17 @@
+[
+  {
+    "case": "process inspection permission failure is not proven absence",
+    "accepted_by_model": true,
+    "failed_checks": []
+  },
+  {
+    "case": "historical approval contradicts historical record and successor",
+    "accepted_by_model": true,
+    "failed_checks": []
+  },
+  {
+    "case": "historical consumed record has no semantic binding",
+    "accepted_by_model": true,
+    "failed_checks": []
+  }
+]

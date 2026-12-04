@@ -1,0 +1,34 @@
+test_guard_still_reads_db_before_each_post (__main__.ConfigAndGuard.test_guard_still_reads_db_before_each_post) ... ok
+test_guard_without_registered_iso_holds_before_post (__main__.ConfigAndGuard.test_guard_without_registered_iso_holds_before_post)
+옛 armed ctx(원문 시각 없음)로 도는 보조 감시 등 — 기대값을 보낼 수 없으면 그 POST 를 보내지 않는다. ... ok
+test_monitor_config_rejects_missing_differing_or_misplaced_iso (__main__.ConfigAndGuard.test_monitor_config_rejects_missing_differing_or_misplaced_iso) ... ok
+test_conclude_emergency_stage_hold (__main__.OtherConflictUnavailableHold.test_conclude_emergency_stage_hold) ... ok
+test_conclude_stop_stage_hold_keeps_status_code (__main__.OtherConflictUnavailableHold.test_conclude_stop_stage_hold_keeps_status_code) ... ok
+test_fallback_hold (__main__.OtherConflictUnavailableHold.test_fallback_hold) ... ok
+test_real_loop_hold_and_lease_not_renewed_after (__main__.OtherConflictUnavailableHold.test_real_loop_hold_and_lease_not_renewed_after) ... ok
+test_watchdog_hold (__main__.OtherConflictUnavailableHold.test_watchdog_hold) ... ok
+test_allowlist_exact (__main__.SafeApi.test_allowlist_exact) ... ok
+test_http_error_classified_only_for_expected_path (__main__.SafeApi.test_http_error_classified_only_for_expected_path) ... ok
+test_server_hold_classification (__main__.SafeApi.test_server_hold_classification) ... ok
+test_conclude_400_param_rejected_no_retry_no_emergency (__main__.ServerRejects.test_conclude_400_param_rejected_no_retry_no_emergency) ... ok
+test_conclude_409_execution_changed_at_emergency_hold (__main__.ServerRejects.test_conclude_409_execution_changed_at_emergency_hold) ... ok
+test_conclude_409_execution_changed_at_stop_hold (__main__.ServerRejects.test_conclude_409_execution_changed_at_stop_hold) ... ok
+test_conclude_503_check_unavailable_no_retry_no_emergency (__main__.ServerRejects.test_conclude_503_check_unavailable_no_retry_no_emergency) ... ok
+test_fallback_409_and_503_hold (__main__.ServerRejects.test_fallback_409_and_503_hold) ... ok
+test_real_loop_409_hold_and_lease_not_renewed_after (__main__.ServerRejects.test_real_loop_409_hold_and_lease_not_renewed_after) ... ok
+test_watchdog_409_and_503_held (__main__.ServerRejects.test_watchdog_409_and_503_held) ... ok
+test_other_http_error_500_is_existing_path (__main__.UnknownResponseControl.test_other_http_error_500_is_existing_path) ... ok
+test_unknown_response_server_did_stop_no_rerequest (__main__.UnknownResponseControl.test_unknown_response_server_did_stop_no_rerequest) ... ok
+test_unknown_response_still_running_stop_not_resent (__main__.UnknownResponseControl.test_unknown_response_still_running_stop_not_resent) ... ok
+test_unknown_response_then_db_unknown_holds_before_emergency (__main__.UnknownResponseControl.test_unknown_response_then_db_unknown_holds_before_emergency) ... ok
+test_unknown_response_then_new_execution_holds_before_emergency (__main__.UnknownResponseControl.test_unknown_response_then_new_execution_holds_before_emergency) ... ok
+test_non_adopt_guard_absent_and_default_path_unchanged (__main__.WireForm.test_non_adopt_guard_absent_and_default_path_unchanged) ... ok
+test_operator_cancel_has_no_query (__main__.WireForm.test_operator_cancel_has_no_query) ... ok
+test_same_execution_stop_and_emergency_carry_registered_iso (__main__.WireForm.test_same_execution_stop_and_emergency_carry_registered_iso) ... ok
+test_short_fraction_sent_verbatim_not_float_roundtrip (__main__.WireForm.test_short_fraction_sent_verbatim_not_float_roundtrip)
+등록 원문 '.5' 를 그대로 보낸다 — epoch float 에서 다시 만들면 '.500000' 이 된다. ... ok
+
+----------------------------------------------------------------------
+Ran 27 tests in 6.757s
+
+OK

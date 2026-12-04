@@ -1,0 +1,21 @@
+{
+ "at": "2026-12-03T04:20:12.730630+00:00",
+ "marker_sha256": "a2e7c608d1f27c1d71c386e3dc744712fcaa8fdcbe990e4238b8721e649ed63e",
+ "markers": [
+  "HANDOVER-pair94-cont-20261202-r2-DYNAMIC-94-1796182967.594155",
+  "HANDOVER-APPROVAL-617b31ce094d1be95f30a79e01be1a596fc728a37acc02c670b5ea307f25c404"
+ ],
+ "spec": {
+  "approval_sha256": "617b31ce094d1be95f30a79e01be1a596fc728a37acc02c670b5ea307f25c404",
+  "batch_root": "/home/manicstr/work-batches/pair94-cont-20261203-r1",
+  "block_dir_expected": {
+   "ADOPT-DYNAMIC-94-1796182967.594155": "b5b6d7010411a449a2ecbd75c4e39ef5233e95877af4f72a5ceaa6bbb40debde",
+   "BLOCKED-DYNAMIC-94-20261203T040109054958Z.json": "0e51090a95b297e2baed0a80cfb0bc02ae79bdb1e3a6aeedc984b338255191aa",
+   "HANDOVER-APPROVAL-617b31ce094d1be95f30a79e01be1a596fc728a37acc02c670b5ea307f25c404": "a2e7c608d1f27c1d71c386e3dc744712fcaa8fdcbe990e4238b8721e649ed63e",
+   "HANDOVER-pair94-cont-20261202-r2-DYNAMIC-94-1796182967.594155": "a2e7c608d1f27c1d71c386e3dc744712fcaa8fdcbe990e4238b8721e649ed63e",
+   "RUN-LOCK": "8785c42c77150daabcbaea426da316a12f00d3f39e83f6da62b45b0f6ad59505"
+  },
+  "predecessor_root": "/home/manicstr/work-batches/pair94-cont-20261202-r2",
+  "record_sha256": "fe5dd42f72f3d689a3495a72052918c6dc4f2cb4835d01bcb593749b809754f0"
+ }
+}

@@ -1,0 +1,10 @@
+{
+ "schema": "pair94-transition-operator-approval/1",
+ "transition_record_sha256": "FILL_transition-record.json 바이트 SHA-256(run-config 의 값과 같음)",
+ "predecessor_batch": "FILL_이전 handover 배치 이름",
+ "successor_batch": "FILL_이 전환 배치 이름",
+ "approver_statement": "FILL_사용자가 기록을 확인하고 1회 전환을 승인한다는 문장(인증 수단 아님)",
+ "approved_at_kst": "FILL_이전 배치 HOLD 이후·지금 이전(+09:00)",
+ "expires_at_kst": "FILL_승인 시각 + 최대 60분(+09:00)",
+ "nonce": "FILL_8~64자 [A-Za-z0-9_-]"
+}
