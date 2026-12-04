@@ -1,13 +1,14 @@
 {
  "core_branch": "YamSaeng81/catwk-core-1204",
- "core_sha": "f1fb6fbfdee6c47452b4be0ca372fdf879b1a560",
- "reviewed_at": "2026-12-04T20:00:00+09:00",
+ "core_sha": "5a8b51607f4c97f91b4a3a389b0fb4ca82596105",
+ "reviewed_at": "2026-12-04T20:10:00+09:00",
  "reviewed_scope": [
   "docs/evidence/maintenance-claim-candidate-20261204 (claim_once.py 7645f897, test_claim.py ba9e6baf)",
   "92d6a70f..e685b234: claim_once.py 74c4858b, offline_gate.py 14c7a402, tests",
   "e685b234..41ce5032: ClaimFailure, fixed_parent, PID canonical",
   "41ce5032..f326406c: runner_candidate, keeper pregrant seam, BaseException/mkdir classification",
-  "f326406c..f1fb6fbf: runner failure report, C2 rollback-protection.patch (static vs bf2514f5a)"
+  "f326406c..f1fb6fbf: runner failure report, C2 rollback-protection.patch (static vs bf2514f5a)",
+  "f1fb6fbf..5a8b5160: offline keeper read-only adapter, cancellation semantics"
  ],
  "not_reviewed": [
   "A2-A4 (manual Claude session)",
@@ -98,5 +99,28 @@
    "G10": "low-unconfirmed",
    "G6": "medium-still-open"
   }
+ },
+ "round6": {
+  "codex_tests_rerun": {
+   "claim": "24/24",
+   "gate": "20/20"
+  },
+  "independent": {
+   "total": 7,
+   "ok": 7
+  },
+  "resolved_offline": [
+   "G6",
+   "G7"
+  ],
+  "findings": {
+   "G11": "low",
+   "G12": "low"
+  },
+  "open_from_round5": [
+   "G8",
+   "G9",
+   "G10"
+  ]
  }
 }

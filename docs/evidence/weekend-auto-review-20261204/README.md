@@ -82,3 +82,16 @@ Codex Python 재실행: `test-codex-f1fb-rerun.txt`. Java H2 회귀(h2-candidate
 | G6' | medium 유지 | runner가 preflight의 모든 예외를 반환 문자열로 바꿔 keeper 거짓=통과 계약에 계속 의존. 지금은 항상 비어있지 않은 문자열이라 POST 0. BaseException도 삼킴(G7 확장: Ctrl+C가 거절 문자열로 바뀜) | runner_candidate.py |
 
 반례 재현은 G6만 4회차 test_Q7로 있음. G8~G10은 정적 근거·미확인으로 남긴다.
+
+## 6회차 — core 5a8b5160 (f1fb6fbf..5a8b5160, 2026-12-04 20:10 KST)
+
+범위: G6 대응 `attach_offline_keeper`(GET 전용 api 어댑터), G7 대응(BaseException에 stage/consumed 붙여 그대로 전파). 운영 접촉 0.
+Codex 재실행: claim 24/24, gate 20/20 OK. r9 lease_keeper의 쓰기 경로는 `self.api` 하나뿐(:92,:111)임을 확인 → 어댑터는 현 keeper에 대해 유효. G6·G7은 **오프라인 범위에서 해소**로 본다(운영 연결 시 재검토 필요).
+독립 시험 `review_5a8b.py` 7/7 OK:
+
+| ID | 심각도 | 내용 |
+|---|---|---|
+| G11 | low(증거 의미) | 어댑터 차단 시 keeper는 `RENEW_CALL_FAILED`, `api_post_called=True`, alert `LEASE_RENEW_FAILED`, halted=None으로 기록 — 실제 POST가 없었는데 lease.jsonl은 "POST 호출됨/갱신 실패"로 남고 HALT도 안 돼 매 tick 재시도·경보가 쌓인다(test_Q8). 판독자가 외부 호출로 오인할 수 있음 |
+| G12 | low(전제) | 어댑터는 `keeper.api` 속성 교체라 attach 뒤 누가 `keeper.api`를 다시 바꾸면 우회된다(test_Q9, 합성 api에 POST 도달). 오프라인 전용 전제라 low |
+
+대조: falsy 콜백에서 실제 api POST 0(C1).
