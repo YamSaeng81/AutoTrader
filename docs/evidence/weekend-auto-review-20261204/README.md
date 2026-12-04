@@ -128,3 +128,16 @@ Codex 재실행: claim 24/24, gate 20/20 OK. r9 lease_keeper의 쓰기 경로는
 
 G12는 지원 진입점(tick_offline) 범위에서 해소. G11(직접 tick 시 오해 소지 기록)은 직접 tick 경로에 그대로 남음.
 열린 항목: G8, G9, G10, G11, G13, G14, G15, G16, G17.
+
+## 10회차 — core 332408be (63ae2996..332408be, 2026-12-04 23:20 KST)
+
+범위: C2 bounded DYNAMIC 패치(타임아웃 경로 제외, 부분체결 포함)·LIVE FAILED 롤백 패치·H2 시험 7건(기준 3실패 → 후보 7/7). 정적 대조(bf2514f5a LiveTradingService sha256 fde0c3e1… 일치). Java H2 재실행 skip(무거움, Codex 원문 보존). 일요일23시 규칙과 무관(금요일).
+G8 일부 해소(LIVE FAILED 경로 시험 추가), G9 해소(타임아웃 대조·부분체결 시험 추가).
+
+| ID | 심각도 | 내용 | 근거 |
+|---|---|---|---|
+| G18 | medium(근거 결속) | `C2_REVIEW_RESULT.json`의 `candidate_source_sha256`(dynamic 427c4862…, live fde0c3e1…)가 **고정 원본 해시와 동일** — 패치된 소스 해시가 아니다. 시험 결과(3실패→0)로 보아 패치는 적용됐겠지만, 후보 결과를 후보 바이트에 결속하는 기록이 틀렸다 | C2_REVIEW_RESULT.json |
+| G19 | medium(동등성) | LIVE 패치는 FAILED/CANCELLED 분기만. DYNAMIC은 같은 매도없음 롤백(:3004-3008)과 부분체결(:3337)도 초기화하는데 LIVE의 매도없음 롤백(LiveTradingService:2913-2918)과 부분체결 잔여 OPEN(:3386-3391)은 그대로. `prepare_live_candidate.py`는 finalizeSellPosition을 찾기만 하고(`assert finalize`) 수정하지 않음. 세 엔진 동일 원칙상 남은 차이. LIVE 반례 시험은 없음(미확인) | 정적 |
+| G10' | low(미확인) | 부분체결 초기화(true)는 `executePaperSell`(:2208→:2252) 경로에서도 불린다. 이 경로의 트랜잭션 여부 미확인 — 비트랜잭션이면 runAfterCommit이 즉시 실행(롤백 보존 계약 미적용) | :2058,:2252 |
+
+열린 항목: G10', G11, G13, G14, G15, G16, G17, G18, G19 (G8은 G19로 축소).

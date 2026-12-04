@@ -1,7 +1,7 @@
 {
  "core_branch": "YamSaeng81/catwk-core-1204",
- "core_sha": "63ae2996e2fb3544ae8e27acf9af3ac68a7ad458",
- "reviewed_at": "2026-12-04T22:55:00+09:00",
+ "core_sha": "332408be0421218a83932a1950ca2d4f4a1fd239",
+ "reviewed_at": "2026-12-04T23:20:00+09:00",
  "reviewed_scope": [
   "docs/evidence/maintenance-claim-candidate-20261204 (claim_once.py 7645f897, test_claim.py ba9e6baf)",
   "92d6a70f..e685b234: claim_once.py 74c4858b, offline_gate.py 14c7a402, tests",
@@ -11,7 +11,8 @@
   "f1fb6fbf..5a8b5160: offline keeper read-only adapter, cancellation semantics",
   "5a8b5160..a88beba3: C4 full validation record, jar/zip hash + class lambda check (read-only)",
   "a88beba3..585a1adf: CHECKPOINT.md only; findings transcription verified, no tests",
-  "585a1adf..63ae2996: tick_offline binding"
+  "585a1adf..63ae2996: tick_offline binding",
+  "63ae2996..332408be: C2 bounded dynamic + live patches (static), H2 rerun skipped"
  ],
  "not_reviewed": [
   "A2-A4 (manual Claude session)",
@@ -141,15 +142,15 @@
   }
  },
  "open": [
-  "G8",
-  "G9",
   "G10",
   "G11",
   "G13",
   "G14",
   "G15",
   "G16",
-  "G17"
+  "G17",
+  "G18",
+  "G19"
  ],
  "round9": {
   "codex_tests_rerun": {
@@ -166,6 +167,18 @@
   "findings": {
    "G16": "low-test-weakened",
    "G17": "low"
+  }
+ },
+ "round10": {
+  "java_rerun": "skipped",
+  "resolved": [
+   "G9",
+   "G8 partially"
+  ],
+  "findings": {
+   "G18": "medium-evidence",
+   "G19": "medium-parity",
+   "G10": "low-unconfirmed"
   }
  }
 }
