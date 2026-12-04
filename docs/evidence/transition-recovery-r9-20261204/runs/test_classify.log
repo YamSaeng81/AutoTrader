@@ -1,0 +1,35 @@
+test_cli (__main__.DocAndCli.test_cli) ... ok
+test_recovery_doc_lists_every_state (__main__.DocAndCli.test_recovery_doc_lists_every_state) ... ok
+test_block_dir_missing (__main__.Inconsistent.test_block_dir_missing) ... ok
+test_granted_without_consumed_record (__main__.Inconsistent.test_granted_without_consumed_record) ... ok
+test_marker_body_not_json (__main__.Inconsistent.test_marker_body_not_json) ... ok
+test_marker_name_not_from_record_epoch (__main__.Inconsistent.test_marker_name_not_from_record_epoch) ... ok
+test_marker_pid_mismatch (__main__.Inconsistent.test_marker_pid_mismatch) ... ok
+test_monitor_folder_without_marker (__main__.Inconsistent.test_monitor_folder_without_marker) ... ok
+test_ok_lease_rows_without_granted_marker (__main__.Inconsistent.test_ok_lease_rows_without_granted_marker) ... ok
+test_successor_marker_from_this_batch (__main__.Inconsistent.test_successor_marker_from_this_batch) ... ok
+test_two_transition_markers (__main__.Inconsistent.test_two_transition_markers) ... ok
+test_missing_malformed_duplicate (__main__.NotTransition.test_missing_malformed_duplicate) ... ok
+test_wrong_config (__main__.NotTransition.test_wrong_config) ... ok
+test_admitted_observing (__main__.States.test_admitted_observing) ... ok
+test_next_planned_deploy_hold (__main__.States.test_next_planned_deploy_hold) ... ok
+test_not_run (__main__.States.test_not_run) ... ok
+test_post_grant_hold_other_and_final (__main__.States.test_post_grant_hold_other_and_final) ... ok
+test_post_marker_failure_stages (__main__.States.test_post_marker_failure_stages) ... ok
+test_post_marker_failure_without_runner_block_is_flagged (__main__.States.test_post_marker_failure_without_runner_block_is_flagged) ... ok
+test_post_marker_in_progress (__main__.States.test_post_marker_in_progress) ... ok
+test_pre_consume_before_checks (__main__.States.test_pre_consume_before_checks) ... ok
+test_pre_consume_checks_refused (__main__.States.test_pre_consume_checks_refused) ... ok
+test_pre_consume_marker_taken_by_other_runner (__main__.States.test_pre_consume_marker_taken_by_other_runner) ... ok
+test_pregrant_hold (__main__.States.test_pregrant_hold) ... ok
+test_pregrant_hold_admission_timeout (__main__.States.test_pregrant_hold_admission_timeout) ... ok
+test_runner_in_progress_or_unknown (__main__.States.test_runner_in_progress_or_unknown) ... ok
+test_missing_files_are_unconfirmed_not_zero (__main__.Unconfirmed.test_missing_files_are_unconfirmed_not_zero) ... ok
+test_runner_block_unknown_without_pid_but_marker_found (__main__.Unconfirmed.test_runner_block_unknown_without_pid_but_marker_found) ... ok
+test_symlink_not_followed (__main__.Unconfirmed.test_symlink_not_followed) ... skipped 'symlink not permitted here'
+
+----------------------------------------------------------------------
+Ran 29 tests in 1.153s
+
+OK (skipped=1)
+exit=0

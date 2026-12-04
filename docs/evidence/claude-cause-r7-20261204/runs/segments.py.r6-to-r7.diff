@@ -1,0 +1,383 @@
+--- ../claude-cause-r6-20261203/cause-r6/segments.py	2026-12-03 16:10:48.751027800 +0900
++++ cause-r7/segments.py	2026-12-04 14:16:41.229489700 +0900
+@@ -38,6 +38,20 @@
+ - 미수집 구역이 들어가는 차감(인수 전)·행 수 대조·로그 대 DB·단계 판정은 미확정/미수집. 다른 정상 구역은 부분 결과로 낸다.
+ - counts.snapshot_at·details.at(범위 끝 시각)이 없거나 해석 불가면 RuntimeError(REQUIRED_TIME_INVALID).
+ - 정상 원천에서는 출력 칸을 더하지 않는다(r5 출력과 바이트 동일). 결측이 있을 때만 required_sections_uncollected 를 더한다.
++
++r7(12-04, claude-cause-r7-20261204) — 스캔 지표 결측(review-transition-r9 CLAUDE_NEXT §1). r6 의 다른 규칙·칸은 그대로.
++- r6 까지 scan_read 지표는 `metrics.get(k) or 0` 으로 더했다 → 지표 누락·null 이 0 으로, 시각 불명·비객체 행은 조용히 빠졌고,
++  같은 시각 행은 두 번 셌다. 이제 정상 정수 0 만 0 이다.
++- 회차 지표 필수 칸 SCAN_METRICS 5개: 제품 로그 줄(DynamicTradingService '스캔 완료')에 항상 찍히고 read.py 정규식이 잡는 칸.
++  회차에 칸이 없거나(MISSING) null·정수 아님·bool·음수(INVALID)면 그 회차의 그 칸만 결측이다.
++- 행 비객체·시각 불명 행은 어느 구간에 속하는지 모른다 → 그 원천의 로그 창과 겹치는 구간의 회차 수·모든 지표 합·평가 회차 수가 미확정.
++- metrics 누락·null·객체 아님 → 회차는 있으나 모든 지표 결측. 같은 시각 행(원천 간 포함) → 그 회차들의 모든 지표 미확정, 회차 수도 미확정.
++- dyn94_scans 누락·null·배열 아님 → 그 원천의 로그 창 구간 스캔은 '미수집(사유)'(r6 는 회차 0 으로 그렸다). 빈 배열만 회차 0.
++- 결측 칸은 '미확정(부분합 N, ...)' 으로 쓴다. 다른 정상 칸의 부분합은 그대로 정수.
++- 평가 회차 판정: 정상 평가 칸(HOLD·SELL·EMA200차단) 중 하나라도 양수면 평가 회차, 셋 다 정상 0 이면 평가 없음, 그 밖은 판정 불가.
++- 인수 뒤 로그 대 DB: 범위 안 회차의 HOLD·SELL 결측, 같은 시각 중복, 시각 불명 행, 로그 창이 범위를 다 덮지 않음, 구역 결측이면
++  그 쪽 합은 미확정이고 '일치/불일치'를 판정하지 않는다.
++- 결함이 없으면 출력 칸·값은 r6 와 바이트 동일하다. 결함이 있을 때만 scan_defects 칸을 더한다.
+ """
+ import hashlib
+ import json
+@@ -249,11 +263,15 @@
+     except ValueError:
+         watch = set()
+     lw = doc.get('log_window') or {}
+-    events = [{'at': ts(lw.get('first')), 'kind': 'SCAN_LOG_WINDOW', 'first': ts(lw.get('first')), 'last': ts(lw.get('last')),
+-               'scope': lw.get('capture_scope'), 'src': src}]
+-    for s in doc.get('dyn94_scans') or []:
+-        if ts(s.get('at')) is not None and isinstance(s.get('metrics'), dict):
+-            events.append({'at': ts(s['at']), 'kind': 'SCAN', 'watched': s.get('watched'), 'metrics': dict(s['metrics']), 'src': src})
++    win = {'at': ts(lw.get('first')), 'kind': 'SCAN_LOG_WINDOW', 'first': ts(lw.get('first')), 'last': ts(lw.get('last')),
++           'scope': lw.get('capture_scope'), 'src': src}
++    events = [win]
++    scans, section, unplaced = scan_rows(doc, src)   # r7
++    if section:
++        win['scan_section'] = section
++    if unplaced:
++        win['unplaced'] = unplaced
++    events += scans
+     for g in doc.get('guard_events') or []:
+         if ts(g.get('at')) is not None:
+             market = str(g.get('key', '')).split(':')[0]
+@@ -263,6 +281,113 @@
+     return [p], events
+ 
+ 
++# ── r7: 스캔 회차 지표 검증 ───────────────────────────────────────────
++SCAN_METRICS = ('HOLD', 'SELL', 'EMA200차단', '캔들부족', '캔들미갱신')
++EVAL_METRICS = ('HOLD', 'SELL', 'EMA200차단')
++ALL = '*'
++
++
++def count_ok(v):
++    return isinstance(v, int) and not isinstance(v, bool) and v >= 0
++
++
++def scan_rows(doc, src):
++    """→ (SCAN 사건, 구역 사유 또는 None, 시각 불명 행 사유 목록). 정상 값만 metrics 에 남기고 결함은 bad 에 적는다."""
++    if 'dyn94_scans' not in doc:
++        return [], 'MISSING', []
++    rows = doc['dyn94_scans']
++    if rows is None:
++        return [], 'NULL', []
++    if not isinstance(rows, list):
++        return [], 'NOT_LIST:' + type(rows).__name__, []
++    events, unplaced = [], []
++    for i, s in enumerate(rows):
++        if not isinstance(s, dict):
++            unplaced.append('ROW_NOT_OBJECT:%d' % i)
++            continue
++        at = s.get('at')
++        t = ts(at) if isinstance(at, str) else None
++        if t is None:
++            unplaced.append('AT_INVALID:%d' % i)
++            continue
++        e = {'at': t, 'kind': 'SCAN', 'watched': s.get('watched'), 'src': src, 'row': i}
++        m, bad = s.get('metrics'), {}
++        if not isinstance(m, dict):
++            e['metrics'] = {}
++            bad[ALL] = 'METRICS_MISSING' if 'metrics' not in s else 'METRICS_NULL' if m is None else 'METRICS_NOT_OBJECT'
++        else:
++            e['metrics'] = {k: v for k, v in m.items() if count_ok(v)}
++            for k in SCAN_METRICS:
++                if k not in m:
++                    bad[k] = 'MISSING'
++            for k, v in m.items():
++                if not count_ok(v):
++                    bad[k] = 'NULL' if v is None else 'INVALID'
++        if bad:
++            e['bad'] = bad
++        if not count_ok(s.get('watched')):
++            e['watched_invalid'] = True
++        events.append(e)
++    return events, None, unplaced
++
++
++def dup_ats(scans):
++    seen, dup = set(), set()
++    for e in scans:
++        (dup if e['at'] in seen else seen).add(e['at'])
++    return dup
++
++
++def scan_issue(e, dups):
++    """회차의 결측 칸 → {칸: 사유}. ALL 이면 모든 칸."""
++    if e['at'] in dups:
++        return {ALL: 'DUPLICATE_AT'}
++    return e.get('bad') or {}
++
++
++def metric_known(e, k, iss):
++    """정상 값이면 그 값, 결측이면 None."""
++    m = e.get('metrics')
++    if ALL in iss or k in iss or not isinstance(m, dict):   # 직접 호출(사건을 scan_rows 로 만들지 않은 경우)도 같은 규칙
++        return None
++    v = m.get(k)
++    return v if count_ok(v) else None
++
++
++def _windows(quiet):
++    return [e for e in quiet if e['kind'] == 'SCAN_LOG_WINDOW']
++
++
++def _touches(w, a, b):
++    """원천 로그 창이 [a, b) 와 겹치는가. 창을 모르면 겹칠 수 있다고 본다."""
++    if w.get('first') is None or w.get('last') is None:
++        return True
++    return w['first'] < b and w['last'] >= a
++
++
++def window_gaps(windows, a, b):
++    """[a, b) 의 로그 쪽 결함 → (구역 결측 목록, 시각 불명 행 수)."""
++    hit = [w for w in windows if _touches(w, a, b)]
++    errs = ['%s dyn94_scans %s' % (w['src'], w['scan_section']) for w in hit if w.get('scan_section')]
++    return errs, sum(len(w.get('unplaced', ())) for w in hit)
++
++
++def _partial(n, missing, extra=''):
++    parts = ['부분합 %d' % n] + (['결측 %d회차' % missing] if missing else []) + ([extra] if extra else [])
++    return UNCONFIRMED + '(%s)' % ', '.join(parts)
++
++
++def _defect_lines(sc, dups, unplaced_reasons):
++    out = []
++    for e in sc:
++        iss = scan_issue(e, dups)
++        tag = '%s %s#%s' % (kst(e['at']), e.get('src', '?'), e.get('row', '?'))
++        out += ['%s %s %s' % (tag, k if k != ALL else '전체', r) for k, r in iss.items()]
++        if e.get('watched_invalid'):
++            out.append('%s watched INVALID' % tag)
++    return out + list(unplaced_reasons)
++
++
+ SHAPES = {'night_sample': from_night_sample, 'read': from_read, 'deploy_status': from_deploy_status,
+           'lease_rows': from_lease_rows, 'scan_read': from_scan_read}
+ ITEM_SHAPES = {'lease_rows', 'scan_read'}
+@@ -502,7 +627,8 @@
+     points, events, inputs = load_timeline(tl, base_dir, tl['target'])
+     res = compute(points, events, tl, inputs)
+     if 'decisions' in tl:   # r5
+-        res['decisions'] = decisions(tl['decisions'], base_dir, [e for e in events if e['kind'] == 'SCAN'])
++        res['decisions'] = decisions(tl['decisions'], base_dir, [e for e in events if e['kind'] == 'SCAN'],
++                                     [e for e in events if e['kind'] == 'SCAN_LOG_WINDOW'])
+     return res
+ 
+ 
+@@ -513,11 +639,11 @@
+     return json.loads(raw)
+ 
+ 
+-def decisions(spec, base_dir, scans):
++def decisions(spec, base_dir, scans, scan_windows=None):
+     """r5: strategy_log·order 서버 집계 → 범위별 분모. 원천 읽기 범위를 넘겨 말하지 않는다."""
+     counts = _read_checked(base_dir, spec['counts'])['db']
+     details = _read_checked(base_dir, spec['details'])['db']
+-    return decide(counts, details, spec, scans)
++    return decide(counts, details, spec, scans, scan_windows=scan_windows)
+ 
+ 
+ # ── r6: 필수 구역 검증 ────────────────────────────────────────────────
+@@ -580,7 +706,24 @@
+     return t
+ 
+ 
+-def decide(counts, details, spec, scans=()):
++def log_side_gap(scan_windows, scans, a, b):
++    """r7: 로그 쪽 [a, b] 결함 사유(없으면 '').  scan_windows=None 은 창 정보를 넘기지 않는 직접 호출(r5·r6 시험)."""
++    if scan_windows is None or (not scan_windows and not scans):
++        return ''
++    errs, unplaced = window_gaps(scan_windows, a, b)
++    ws = [w for w in scan_windows if w.get('first') is not None and w.get('last') is not None and not w.get('scan_section')]
++    why = list(errs)
++    if unplaced:
++        why.append('시각 불명 %d행' % unplaced)
++    if not ws:
++        if not errs:
++            why.append('로그 창 미수집')
++    elif min(w['first'] for w in ws) > a or max(w['last'] for w in ws) < b:
++        why.append('로그 창이 범위 일부만 덮음')
++    return ', '.join(why)
++
++
++def decide(counts, details, spec, scans=(), scan_windows=None):
+     sigs = spec.get('signals', ['BUY', 'SELL', 'HOLD'])
+     if not isinstance(counts, dict) or not isinstance(details, dict):
+         raise RuntimeError('REQUIRED_DOC_NOT_OBJECT')
+@@ -651,14 +794,31 @@
+                             '차이 %d — 두 읽기 끝 시각이 다르다(%s / %s)' % (blk_total[k] - day[k]['has_block_reason'], kst(snap), kst(det_at)))
+                         for k in keys}
+     sc = [e for e in scans if split <= e['at'] <= det_at]
++    gap = log_side_gap(scan_windows, scans, split, det_at)   # r7
+     if sc and bad('after_user_grant'):
+         xc = UNCONFIRMED + '(DB 쪽 details.after_user_grant 미수집 — 로그 %d회차만 있음)' % len(sc)
+     elif sc:
+-        log_hold = sum(e['metrics'].get('HOLD') or 0 for e in sc)
+-        log_sell = sum(e['metrics'].get('SELL') or 0 for e in sc)
+-        xc = {'range_kst': [kst(split), kst(det_at)], 'log_scans': len(sc), 'log_HOLD': log_hold, 'db_HOLD': after['signals'].get('HOLD'),
+-              'log_SELL': log_sell, 'db_SELL': after['signals'].get('SELL'),
+-              'verdict': '일치' if (log_hold, log_sell) == (after['signals'].get('HOLD'), after['signals'].get('SELL')) else '불일치 — 원인 미확정'}
++        dups = dup_ats(scans)
++
++        def side(k):   # r7: 정상 정수만 더한다. 결측 회차·로그 쪽 결함이 있으면 부분합으로만 말한다
++            vals = [metric_known(e, k, scan_issue(e, dups)) for e in sc]
++            n, miss = sum(v for v in vals if v is not None), sum(1 for v in vals if v is None)
++            return _partial(n, miss, gap) if miss or gap else n
++        log_hold, log_sell = side('HOLD'), side('SELL')
++        ndup = sum(1 for e in sc if e['at'] in dups)
++        n_scans = len(sc) if not (ndup or gap) else UNCONFIRMED + '(행 %d%s%s)' % (
++            len(sc), ', 같은 시각 중복 %d행' % ndup if ndup else '', ', ' + gap if gap else '')
++        if isinstance(log_hold, str) or isinstance(log_sell, str):
++            verdict = UNCONFIRMED + '(로그 쪽 지표 결측·범위 부분 — 일치/불일치 판정 안 함)'
++        else:
++            verdict = '일치' if (log_hold, log_sell) == (after['signals'].get('HOLD'), after['signals'].get('SELL')) else '불일치 — 원인 미확정'
++        xc = {'range_kst': [kst(split), kst(det_at)], 'log_scans': n_scans, 'log_HOLD': log_hold, 'db_HOLD': after['signals'].get('HOLD'),
++              'log_SELL': log_sell, 'db_SELL': after['signals'].get('SELL'), 'verdict': verdict}
++        defects = _defect_lines(sc, dups, [])
++        if defects:
++            xc['scan_defects'] = defects
++    elif gap:
++        xc = UNCOLLECTED + '(로그 쪽 %s)' % gap
+     else:
+         xc = UNCOLLECTED
+     orders = {}
+@@ -783,25 +943,84 @@
+     win = _scan_window(quiet)
+     if win is None or win[1] < s['start'] or win[0] >= s['end']:
+         return UNCOLLECTED
++    errs, _ = window_gaps(_windows(quiet), s['start'], s['end'])   # r7
++    if errs:
++        return UNCOLLECTED + '(%s)' % ', '.join(errs)
++    unplaced = [r for w in _windows(quiet) if _touches(w, s['start'], s['end']) for r in w.get('unplaced', ())]
+     covered = min(s['end'], win[1]) - max(s['start'], win[0])
+-    sc = [e for e in quiet if e['kind'] == 'SCAN' and s['start'] <= e['at'] < s['end']]
+-    tot = {}
++    allsc = [e for e in quiet if e['kind'] == 'SCAN']
++    dups = dup_ats(allsc)
++    sc = [e for e in allsc if s['start'] <= e['at'] < s['end']]
++    tot, miss = {}, {}
+     for e in sc:
++        iss = scan_issue(e, dups)
+         for k, v in e['metrics'].items():
+-            if isinstance(v, int):
++            if metric_known(e, k, iss) is not None:
+                 tot[k] = tot.get(k, 0) + v
+-    newev = [e for e in sc if (e['metrics'].get('HOLD') or 0) + (e['metrics'].get('SELL') or 0) + (e['metrics'].get('EMA200차단') or 0) > 0]
+-    return {'log_covered_seconds': round(covered, 3), 'log_covers_all': covered >= s['end'] - s['start'] - 1e-6,
+-            'scans': len(sc), 'scans_with_evaluation': len(newev), 'metric_sums': tot,
+-            'evaluation_scans_kst': ['%s 대상%s %s' % (kst(e['at']), e['watched'], ' '.join('%s%d' % kv for kv in e['metrics'].items()))
+-                                     for e in newev]}
++        for k in (SCAN_METRICS + tuple(e['metrics']) if ALL in iss else iss):
++            miss[k] = miss.get(k, 0) + 1
++    if unplaced:
++        for k in SCAN_METRICS + tuple(tot):
++            miss.setdefault(k, 0)
++    extra = '시각 불명 %d행' % len(unplaced) if unplaced else ''
++    for k in miss:
++        tot[k] = _partial(tot.get(k, 0), miss[k], extra)
++    known_yes, unknown = [], []
++    for e in sc:
++        iss = scan_issue(e, dups)
++        vals = [metric_known(e, k, iss) for k in EVAL_METRICS]
++        if any(v for v in vals if v is not None):
++            known_yes.append(e)
++        elif any(v is None for v in vals):
++            unknown.append(e)
++    ndup = sum(1 for e in sc if e['at'] in dups)
++    n_scans = len(sc) if not (ndup or unplaced) else UNCONFIRMED + '(시각 확인 행 %d%s%s)' % (
++        len(sc), ', 같은 시각 중복 %d행' % ndup if ndup else '', ', ' + extra if extra else '')
++    n_eval = len(known_yes) if not (unknown or unplaced) else UNCONFIRMED + '(확인 %d, 판정 불가 %d회차%s)' % (
++        len(known_yes), len(unknown), ', ' + extra if extra else '')
++    keep = {id(e) for e in known_yes + unknown}
++    shown = [e for e in sc if id(e) in keep]   # 원래 순서 유지
++    out = {'log_covered_seconds': round(covered, 3), 'log_covers_all': covered >= s['end'] - s['start'] - 1e-6,
++           'scans': n_scans, 'scans_with_evaluation': n_eval, 'metric_sums': tot,
++           'evaluation_scans_kst': ['%s 대상%s %s%s' % (kst(e['at']), UNCOLLECTED if e.get('watched_invalid') else e['watched'],
++                                                     ' '.join('%s%s' % kv for kv in e['metrics'].items()),
++                                                     ' [결측 %s]' % ','.join('%s:%s' % kv for kv in scan_issue(e, dups).items())
++                                                     if scan_issue(e, dups) else '')
++                                    for e in shown]}
++    defects = _defect_lines(sc, dups, unplaced)
++    if defects:
++        out['scan_defects'] = defects
++    return out
+ 
+ 
+ def scan_overview(quiet):
+     win = _scan_window(quiet)
+     guards = [e for e in quiet if e['kind'] == 'INPUT_GUARD_LAST_LOG']
++    allsc = [e for e in quiet if e['kind'] == 'SCAN']
++    ws = _windows(quiet)
++    errs = ['%s dyn94_scans %s' % (w['src'], w['scan_section']) for w in ws if w.get('scan_section')]   # r7
++    unplaced = [r for w in ws for r in w.get('unplaced', ())]
++    dups = dup_ats(allsc)
++    ndup = sum(1 for e in allsc if e['at'] in dups)
++    if errs:
++        n_scans = UNCOLLECTED + '(%s)' % ', '.join(errs)
++    elif win is None and not allsc:
++        n_scans = UNCOLLECTED + '(로그 창 미수집)'
++    elif ndup or unplaced:
++        n_scans = UNCONFIRMED + '(시각 확인 행 %d%s%s)' % (len(allsc), ', 같은 시각 중복 %d행' % ndup if ndup else '',
++                                                    ', 시각 불명 %d행' % len(unplaced) if unplaced else '')
++    else:
++        n_scans = len(allsc)
++    defects = errs + _defect_lines(allsc, dups, unplaced)
++    res = _scan_overview_body(win, guards, n_scans)
++    if defects:
++        res['scan_defects'] = defects
++    return res
++
++
++def _scan_overview_body(win, guards, n_scans):
+     return {'log_window_kst': [kst(win[0]), kst(win[1])] if win else UNCOLLECTED,
+-            'scans': sum(1 for e in quiet if e['kind'] == 'SCAN'),
++            'scans': n_scans,
+             'input_guard_last_logs': [{'at_kst': kst(g['at']), 'key': g['key'], 'state': g['state'], 'problem': g['problem'],
+                                        'missing': g['missing'], 'allowed': g['allowed'], 'in_watchlist_at_read': g['in_watchlist_at_read']}
+                                       for g in sorted(guards, key=lambda g: g['at'])],
+@@ -1001,21 +1220,28 @@
+                 r['min_gap_seconds'], r['max_gap_seconds'], r.get('rows_used', 0), r['verdict']))
+     if 'scan' in t:
+         sc = t['scan']
+-        out += ['', '### #94 스캔 회차(현 기동 로그 %s ~ %s, 회차 %d)' % (sc['log_window_kst'][0], sc['log_window_kst'][1], sc['scans'])
++        out += ['', '### #94 스캔 회차(현 기동 로그 %s ~ %s, 회차 %s)' % (sc['log_window_kst'][0], sc['log_window_kst'][1], sc['scans'])
+                 if isinstance(sc['log_window_kst'], list) else '### #94 스캔 회차(로그 창 미수집)', '',
+                 '| 구간(KST) | 로그 덮음 | 회차 | 평가 있는 회차 | 지표 합 | 평가 회차 |', '|---|---|---|---|---|---|']
++        defects = []
+         for s in t['segments']:
+             x = s.get('scans', UNCOLLECTED)
+             if not isinstance(x, dict):
++                if isinstance(x, str) and x != UNCOLLECTED:   # r7: 원천 구역 결측 — 0 으로 그리지 않고 사유를 쓴다
++                    out.append('| %s ~ %s | %s | | | | |' % (s['start_kst'], s['end_kst'], x))
+                 continue
+-            out.append('| %s ~ %s | %s | %d | %d | %s | %s |' % (
++            out.append('| %s ~ %s | %s | %s | %s | %s | %s |' % (
+                 s['start_kst'], s['end_kst'], '전체' if x['log_covers_all'] else '일부 %s초' % x['log_covered_seconds'], x['scans'],
+-                x['scans_with_evaluation'], ' '.join('%s%d' % kv for kv in x['metric_sums'].items()) or '-',
++                x['scans_with_evaluation'], ' '.join('%s%s' % kv for kv in x['metric_sums'].items()) or '-',
+                 '; '.join(x['evaluation_scans_kst']) or '-'))
++            defects += [d for d in x.get('scan_defects', ()) if d not in defects]
++        defects += [d for d in sc.get('scan_defects', ()) if d not in defects]
+         out += ['', '- 로그 창 밖 구간은 스캔 미수집이다(표에 없음).', '- 입력 경보 마지막 기록: ' + ('; '.join(
+             '%s %s %s 결측%s/허용%s 목록%s' % (g['at_kst'], g['key'], g['state'], g['missing'], g['allowed'],
+                                           {True: '안', False: '밖'}.get(g['in_watchlist_at_read'], g['in_watchlist_at_read']))
+             for g in sc['input_guard_last_logs']) or '없음'), '- ' + sc['note']]
++        if defects:   # r7
++            out.append('- **스캔 지표 결측(0 으로 바꾸지 않음, 해당 칸 부분합만)**: ' + '; '.join(defects))
+     if 'decisions' in t:
+         d = t['decisions']
+         out += ['', '### 평가·차단·주문 분모(strategy_log·order 서버 집계)', '',
+@@ -1042,8 +1268,9 @@
+         x = d['log_vs_db_after_split']
+         out += ['', '- 차단 사유 범위 %s ~ %s, 행 수 대조: %s' % (d['blocks_range_kst'][0], d['blocks_range_kst'][1],
+                                                          ', '.join('%s %s' % kv for kv in d['blocks_check'].items())),
+-                '- 인수 뒤 로그 대 DB: ' + (x if not isinstance(x, dict) else 'HOLD 로그%d/DB%d · SELL 로그%d/DB%d (%d회차) → %s' % (
+-                    x['log_HOLD'], x['db_HOLD'], x['log_SELL'], x['db_SELL'], x['log_scans'], x['verdict'])),
++                '- 인수 뒤 로그 대 DB: ' + (x if not isinstance(x, dict) else 'HOLD 로그%s/DB%s · SELL 로그%s/DB%s (%s회차) → %s' % (
++                    x['log_HOLD'], x['db_HOLD'], x['log_SELL'], x['db_SELL'], x['log_scans'], x['verdict'])
++                    + (' · 스캔 지표 결측: ' + '; '.join(x['scan_defects']) if 'scan_defects' in x else '')),
+                 '- 새 주문 행: ' + ', '.join('%s %s' % (k, v['rows'] if isinstance(v, dict) else v) for k, v in d['new_order_rows'].items() if k in d['day'])
+                 + ' (%s ~ %s, %s)' % (d['new_order_rows']['range_kst'][0], d['new_order_rows']['range_kst'][1], d['new_order_rows']['basis'])]
+         if isinstance(b['signals'], dict):

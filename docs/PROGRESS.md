@@ -2,6 +2,8 @@
 
 **12-04 Codex 운영 반영:** bf2514f5a backend f6ef5ba9/14:16:51 기동,인증GET6·실제r9사전34통과.새주문보유미결0/한도FEcron유지.94는사용자1회전환전무임대,읽기관측내일08:40까지시작. [결과](evidence/input-integrity-deploy-20261204/RESULT.md)
 
+**12-04 Claude 집계r7·r9 전환 인계 제출(운영0, 검토 대기):** ①집계r7: 스캔지표 `or 0` 제거—누락·null·형식오류·중복시각·시각불명행·구역결측을 미확정/미수집으로(r6 반례 '일치'·회차0 재현→r7 24/24), 완전원천 출력 바이트동일, r5시험 31/32(합성문서 EMA200차단 누락 1건 의도변경). read.py가 제품 스캔 11칸 중 6칸 미수집 확인(0 아님, 출력 불변). [제출](evidence/claude-cause-r7-20261204/README.md) ②r9 실패·보류 상태별 인계표+파일전용 검사기(읽기만): 합성28/28+r9시뮬레이터4/4 이상0. 실제 r9 파일 미관측. [제출](evidence/transition-recovery-r9-20261204/README.md)
+
 **12-04 Claude monitor-r9 계획 전환 로컬 구현 제출(운영0, 검토 대기):** 원점adopt→handover1→transition1만 허용(상한2, transition출신 재전환 거절, handover.py 바이트동일). 체인 의미검증(인계기록·승인사본·표지본문·소비기록·감시사양 상호대조), /proc 확정부재만, 새 차단파일은 개수 일반화 없이 사유·시각 연결. 총괄 반례3 수정전 모형 잘못수용 재현→r9 실제러너 거절. 신규58+기존감시276+기록4=338통과. 새핀`4f65e9b2`, 실제 HOLD뒤 바이트확정·배포는 총괄. [제출](evidence/transition-r9-20261203/README.md)
 
 **12-03 Claude 집계r6·감시전환 설계 제출(운영0, 검토 대기):** ①집계r6: 필수구역4(decisions/new_orders/blocks/after_user_grant) 누락·null·형식·중복키→미수집(0 아님), 차감·대조 제외, 범위끝시각 결측은 명시실패. 반례3 고정, 신규16+r5시험32 통과, r5·확장 출력 바이트동일 ②handover출신 감시의 계획배포 전환: 권고A(승인1=고리1, 원점까지 바이트 재검증, 상한3, O_EXCL·실패시 영구소비→B), 모형18/18·판정43행, r8a 기본거절 실제코드 확인. 구현0. [집계r6](evidence/claude-cause-r6-20261203/README.md) · [전환설계](evidence/transition-design-20261203/DESIGN.md)

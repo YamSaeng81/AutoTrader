@@ -1,0 +1,10 @@
+test_admitted_then_next_planned_deploy_hold (__main__.Sim.test_admitted_then_next_planned_deploy_hold) ... ok
+test_post_marker_failure_real_enospc (__main__.Sim.test_post_marker_failure_real_enospc) ... ok
+test_pre_consume_failure_real_refusal (__main__.Sim.test_pre_consume_failure_real_refusal) ... ok
+test_pregrant_hold_real_monitor (__main__.Sim.test_pregrant_hold_real_monitor) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 3.020s
+
+OK
+exit=0
