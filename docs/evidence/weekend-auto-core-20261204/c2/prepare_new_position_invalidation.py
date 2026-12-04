@@ -264,10 +264,9 @@ for rel in changed_paths:
     target = ROOT / rel
     after = target.read_bytes()
     hashes[rel] = hashlib.sha256(after).hexdigest()
-    try:
-        before = subprocess.check_output(["git", "show", f"{PIN}:{rel}"])
-    except subprocess.CalledProcessError:
-        before = b""
+    exists = subprocess.run(["git", "cat-file", "-e", f"{PIN}:{rel}"],
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0
+    before = subprocess.check_output(["git", "show", f"{PIN}:{rel}"]) if exists else b""
     old_lines = before.decode("utf-8").splitlines(keepends=True)
     new_lines = after.decode("utf-8").splitlines(keepends=True)
     a = "a/" + rel if before else "/dev/null"

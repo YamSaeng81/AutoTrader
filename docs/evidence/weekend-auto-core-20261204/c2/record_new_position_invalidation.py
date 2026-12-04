@@ -41,13 +41,26 @@ for rel, expected in MANIFEST["changed_file_sha256"].items():
     reproduced[rel] = actual
 
 success_runs = [
-    ("committed-fill invalidates LIVE and DYNAMIC cache", "catwk-core-c2-invalidate-8pad1elh",
-     "committedExposureChangeInvalidatesSameCoinThrottleForLiveAndDynamic"),
-    ("stale in-flight scan cannot overwrite invalidation", "catwk-core-c2-invalidate-giv6mho9",
-     "staleScanCannotOverwriteCommittedExposureInvalidation"),
+    # Earlier probe revision: product candidate hashes were identical; the
+    # probe source was later extended with the real settlement integration case.
+    ("direct event: committed exposure invalidates LIVE and DYNAMIC cache",
+     "catwk-core-c2-invalidate-8pad1elh",
+     "committedExposureChangeInvalidatesSameCoinThrottleForLiveAndDynamic",
+     "5f55adc39c85b4788c6ca49dccf6014996abe25b593c6f5918fbc8e97a022eba",
+     "bc222576460628f47e69997fc3cc68753caa3d358c082f5768a91a9e8339e7af"),
+    ("direct event: stale in-flight scan cannot overwrite invalidation",
+     "catwk-core-c2-invalidate-giv6mho9",
+     "staleScanCannotOverwriteCommittedExposureInvalidation",
+     "5f55adc39c85b4788c6ca49dccf6014996abe25b593c6f5918fbc8e97a022eba",
+     "bc222576460628f47e69997fc3cc68753caa3d358c082f5768a91a9e8339e7af"),
+    ("settlement service: positive committed fill invalidates new position cache",
+     "catwk-core-c2-invalidate-x2sid7_1",
+     "committedSettlementFillInvalidatesNewPositionProtectionCache",
+     MANIFEST["patch_sha256"],
+     MANIFEST["changed_file_sha256"]["web-api/src/test/java/com/cryptoautotrader/api/service/WeekendNewPositionInvalidationProbeTest.java"]),
 ]
 tests = []
-for label, temp_name, method in success_runs:
+for label, temp_name, method, tested_patch_sha, tested_probe_sha in success_runs:
     temp = pathlib.Path(tempfile.gettempdir()) / temp_name
     results = temp / "web-api/build/test-results/test"
     xml_path = results / "TEST-com.cryptoautotrader.api.service.WeekendNewPositionInvalidationProbeTest.xml"
@@ -57,14 +70,21 @@ for label, temp_name, method in success_runs:
     guard = guard_path.read_text(encoding="utf-8")
     if "installed_during_run=true" not in guard or "blocked_external_attempts=0" not in guard:
         raise RuntimeError(f"NETWORK_GUARD_NOT_CONFIRMED:{temp_name}")
-    xml_target = OUT / ("h2-new-position-invalidation-" + ("fill" if method.startswith("committed") else "stale-scan") + ".xml")
-    guard_target = OUT / ("h2-new-position-invalidation-" + ("fill" if method.startswith("committed") else "stale-scan") + "-net-guard.txt")
+    suffix = {
+        "committedExposureChangeInvalidatesSameCoinThrottleForLiveAndDynamic": "fill",
+        "staleScanCannotOverwriteCommittedExposureInvalidation": "stale-scan",
+        "committedSettlementFillInvalidatesNewPositionProtectionCache": "settlement",
+    }[method]
+    xml_target = OUT / ("h2-new-position-invalidation-" + suffix + ".xml")
+    guard_target = OUT / ("h2-new-position-invalidation-" + suffix + "-net-guard.txt")
     shutil.copyfile(xml_path, xml_target)
     shutil.copyfile(guard_path, guard_target)
     tests.append({
         "scenario": label,
         "scratch_root": str(temp.resolve()),
         "method": method,
+        "tested_patch_sha256": tested_patch_sha,
+        "probe_source_sha256": tested_probe_sha,
         "command": ["gradlew.bat", "--offline", ":web-api:test", "--tests",
                     "com.cryptoautotrader.api.service.WeekendNewPositionInvalidationProbeTest." + method,
                     "--no-daemon", "--rerun-tasks"],
@@ -80,6 +100,32 @@ for label, temp_name, method in success_runs:
         "allowed_jndi_nameserver_probes": 3,
     })
 
+# Preserve and count the first settlement-path experiment that exposed a test
+# fixture flaw (same session instead of another session on the same coin).
+failed_root = pathlib.Path(tempfile.gettempdir()) / "catwk-core-c2-invalidate-gqid4fuk"
+failed_xml = failed_root / "web-api/build/test-results/test/TEST-com.cryptoautotrader.api.service.WeekendNewPositionInvalidationProbeTest.xml"
+failed_guard = failed_root / "web-api/build/test-results/test/NET-GUARD-summary.txt"
+failed_suite = ET.fromstring(failed_xml.read_bytes())
+shutil.copyfile(failed_xml, OUT / "h2-settlement-invalidation-initial-failure.xml")
+shutil.copyfile(failed_guard, OUT / "h2-settlement-invalidation-initial-failure-net-guard.txt")
+failed_case = next(case for case in failed_suite.findall("testcase")
+                   if case.get("name", "").startswith("committedSettlementFillInvalidatesNewPositionProtectionCache"))
+failed_attempt = {
+    "scenario": "initial settlement-path probe used two positions in one session",
+    "scratch_root": str(failed_root.resolve()),
+    "tests": int(failed_suite.get("tests", 0)),
+    "failures": int(failed_suite.get("failures", 0)),
+    "errors": int(failed_suite.get("errors", 0)),
+    "skipped": int(failed_suite.get("skipped", 0)),
+    "failure_message": (failed_case.find("failure").get("message")
+                        if failed_case.find("failure") is not None else None),
+    "xml_sha256": sha(failed_xml.read_bytes()),
+    "guard_sha256": sha(failed_guard.read_bytes()),
+    "blocked_external_attempts": 0,
+    "allowed_jndi_nameserver_probes": 3,
+    "fixture_corrected_by_using_distinct_sessions_for_same_coin": True,
+}
+
 report = {
     "source_pin": PIN,
     "candidate_status": "offline review candidate only; not accepted/applied/deployed",
@@ -88,11 +134,12 @@ report = {
     "patch_application": "git apply --unidiff-zero --check and git apply --unidiff-zero in fresh pinned scratch; all changed file hashes matched candidate manifest",
     "reproduced_file_sha256": reproduced,
     "tests": tests,
+    "failed_test_attempts": [failed_attempt],
     "failed_attempts_not_counted_as_tests": [
         {"attempts": 2, "outcome": "No tests found; Gradle wrapper ran with checkout as cwd instead of isolated scratch"},
         {"attempts": 1, "outcome": "candidate compile error: protectGeneration missing from Dynamic helper; no test executed; corrected before successful runs"},
     ],
-    "other_validation": "each successful run compiled pinned production sources and the probe; no full regression or image build",
+    "other_validation": "each successful run compiled pinned production sources and the probe; the latest probe additionally exercised OrderSettlementService.observeAndApplyBuyFill and its published Spring event; no full regression or image build",
     "operational_calls": 0,
     "deployment": 0,
 }

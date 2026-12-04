@@ -58,6 +58,7 @@ class WeekendNewPositionCacheProbeTest extends IntegrationTestBase {
 
     @Autowired private LiveTradingService liveTradingService;
     @Autowired private DynamicTradingService dynamicTradingService;
+    @Autowired private OrderSettlementService settlementService;
     @Autowired private LiveTradingSessionRepository liveRepo;
     @Autowired private DynamicSessionRepository dynamicRepo;
     @Autowired private PositionRepository positionRepository;
@@ -558,5 +559,46 @@ class WeekendNewPositionCacheProbeTest extends IntegrationTestBase {
             .as("cached old line and per-coin throttle defer the new line to next full check").isFalse();
         assertThat(field(openedAfterPass,"lastSlCheckAt").get(openedAfterPass.sessionId()))
             .as("new position received no actual SL check in this throttle window").isNull();
+    }
+
+    @Test
+    void committedSettlementFillInvalidatesNewPositionProtectionCache() {
+        String coin = "KRW-SETTLE-" + (System.nanoTime() % 100000);
+        Fx existing = holding("LIVE", null, new BigDecimal("285"), coin);
+        assertThat(tick(existing, "300")).isTrue();
+
+        Fx newlyFilled = holding("LIVE", null, new BigDecimal("299.5"), coin);
+        PositionEntity added = positionRepository.findById(newlyFilled.positionId()).orElseThrow();
+
+        assertThat(tick(newlyFilled, "299.4"))
+                .as("pre-fill same-coin throttle has not evaluated the new line").isFalse();
+        assertThat(field(newlyFilled, "lastSlCheckAt").get(newlyFilled.sessionId()))
+                .as("pre-fill throttle leaves the explicit check timestamp untouched").isEqualTo(Instant.EPOCH);
+
+        OrderEntity buy = orderRepository.saveAndFlush(OrderEntity.builder()
+                .coinPair(coin).side("BUY").orderType("MARKET")
+                .quantity(new BigDecimal("300")).reservedKrw(new BigDecimal("300"))
+                .state("SUBMITTED").sessionKind("LIVE").sessionId(newlyFilled.sessionId())
+                .positionId(added.getId()).exchangeOrderId("offline-fill-" + added.getId())
+                .clientOrderId("offline-client-" + added.getId())
+                .feeSource(OrderExecutionEngine.FEE_SOURCE_PENDING)
+                .createdAt(Instant.now()).submittedAt(Instant.now()).build());
+        OrderResponse fill = new OrderResponse();
+        fill.setUuid(buy.getExchangeOrderId());
+        fill.setSide("bid");
+        fill.setOrdType("price");
+        fill.setState("done");
+        fill.setMarket(coin);
+        fill.setPrice(new BigDecimal("300"));
+        fill.setExecutedVolume(BigDecimal.ONE);
+        fill.setExecutedFunds(new BigDecimal("300"));
+        fill.setPaidFee(new BigDecimal("0.15"));
+
+        assertThat(settlementService.observeAndApplyBuyFill(buy.getId(), fill)).isTrue();
+        assertThat(positionRepository.findById(added.getId()).orElseThrow().getSize())
+                .isEqualByComparingTo(SIZE.add(BigDecimal.ONE));
+        assertThat(tick(newlyFilled, "299.4"))
+                .as("committed fill invalidates the shared cache and checks the new stop immediately").isTrue();
+        assertThat(positionRepository.findById(added.getId()).orElseThrow().getStatus()).isEqualTo("CLOSING");
     }
 }

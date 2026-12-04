@@ -2,9 +2,9 @@
 
 ## Scope
 
-`new-position-cache-invalidation.patch` is an offline review candidate against pinned product source `bf2514f5a6cf79196c5ad65de667baf5ebd27497`. It is not applied to this branch's product source, accepted, built into an image, or deployed. Patch SHA-256: `651d78b024fcbf17131d7d9439ecebd90b1144942bf4352f2778e984de826139`.
+`new-position-cache-invalidation.patch` is an offline review candidate against pinned product source `bf2514f5a6cf79196c5ad65de667baf5ebd27497`. It is not applied to this branch's product source, accepted, built into an image, or deployed. Patch SHA-256: `c8bb4ba32320624ed366a669bcd2278ef65a6a157f5f8dcf48e087fd667eeb0f`.
 
-The reproduced G21 window was: an existing same-coin LIVE position establishes the 5-second cache; a second OPEN position with stop 299.5 appears; a valid 299.4 tick crosses its stop but the old coin throttle returns before the second session receives an `lastSlCheckAt` update.
+The reproduced G21 window was: an existing same-coin LIVE position establishes the 5-second cache; a second OPEN position with stop 299.5 appears; a valid 299.4 tick crosses its stop but the old coin throttle returns before the second session receives a `lastSlCheckAt` update.
 
 ## Candidate behavior
 
@@ -15,13 +15,14 @@ The reproduced G21 window was: an existing same-coin LIVE position establishes t
 
 ## Verification
 
-The patch was applied with `git apply --unidiff-zero` and hash-checked against a fresh archive of the pinned source. The zero-context format avoids whitespace in patch context lines; its application was also checked with `git apply --unidiff-zero --check`. Two targeted H2 tests ran in isolated scratch roots with exchange clients mocked and the existing `NetworkIsolationGuard` installed:
+The patch was applied with `git apply --unidiff-zero` and hash-checked against a fresh archive of the pinned source. The zero-context format avoids whitespace in patch context lines; its application was also checked with `git apply --unidiff-zero --check`.
 
-- committed exposure invalidation for LIVE and DYNAMIC: 1 test, 1 pass, 0 failures/errors/skips.
-- stale in-flight scan cannot overwrite an invalidated cache: 1 test, 1 pass, 0 failures/errors/skips.
+- Earlier candidate patch `5f55adc39c85b4788c6ca49dccf6014996abe25b593c6f5918fbc8e97a022eba`: direct LIVE+DYNAMIC event invalidation, 1/1 pass; stale in-flight scan rejection, 1/1 pass. The final patch's five production-file hashes are identical; only the probe source changed.
+- Final patch `c8bb4ba32320624ed366a669bcd2278ef65a6a157f5f8dcf48e087fd667eeb0f`: positive LIVE fill through `OrderSettlementService.observeAndApplyBuyFill` invalidates a new same-coin stop line, 1/1 pass, 0 failures/errors/skips. Probe source SHA-256: `80e5185105e1b964f73bab3bed45e9d70ce98f272510cf1e6e7f9a1ac6c2f327`.
+- The first settlement-path probe used two positions in one session and failed 1/1 to exercise the cross-session throttle case. Its XML and guard summary are retained; the corrected probe uses separate sessions with the same coin and passes.
 
-Both summaries report 0 blocked external attempts; each records 3 permitted local JNDI nameserver probes. XML and guard summaries are retained beside this file. Two earlier Gradle selectors ran from the checkout instead of the scratch root and found no tests; one prototype compile failed because the Dynamic helper lacked the generation parameter. None is counted as a test. After correcting those issues, the two listed scratch tests passed.
+All successful summaries report 0 blocked external attempts and 3 permitted local JNDI nameserver probes each. Two earlier Gradle selectors ran from the checkout instead of the scratch root and found no tests; one prototype compile failed because the Dynamic helper lacked the generation parameter. Those build attempts did not execute tests. Full counts and artifact hashes are in `C2_NEW_POSITION_INVALIDATION_RESULT.json`.
 
 ## Limits and next review
 
-The H2 tests publish `PositionExposureChangedEvent` directly to exercise cache invalidation; they do not prove that the settlement service emits the event in a full order/fill lifecycle. The change has not been applied to the current core product tree, whose service files differ from the operational pin. WS/REST failure and recovery, actual held-position SL-check timing, and sell-failure follow-up still need the separate observer evidence in `C2_READ_REQUEST.md`. Review the event wiring and full lifecycle before accepting the candidate. No operational or server calls were made.
+The final H2 candidate now exercises the positive LIVE settlement-event lifecycle, but does not establish DYNAMIC REAL/PAPER full lifecycle behavior. The change has not been applied to the current core product tree, whose service files differ from the operational pin. WS/REST failure and recovery, actual held-position SL-check timing, and sell-failure follow-up still need the separate observer evidence in `../C2_READ_REQUEST.md`. Review the event wiring and full lifecycle before accepting the candidate. No operational or server calls were made.
