@@ -55,3 +55,16 @@ Codex 재실행: claim 22/22, gate 15/15 OK(`test-codex-41ce-rerun.txt`). 2회�
 | Q5 | 미확인 | mkdir PermissionError 분류 탐침은 내 시험 구성 문제로 그보다 앞에서 Refused가 나서 반례 아님/미확인. 단언을 바꾸지 않고 FAIL로 남김 |
 
 대조: 긴 경로 수용(C1), 불일치 거절(C2).
+
+## 4회차 — core f326406c (41ce5032..f326406c, 2026-12-04 19:50 KST)
+
+범위: mkdir OSError→ClaimFailure(consumed=None), BaseException 분류, runner_candidate.FileOnlyRunner, r9 lease_keeper pregrant 연결 시험. 운영 접촉 0.
+Codex 재실행: claim 24/24, gate 18/18 OK(`test-codex-f326-rerun.txt`). 3회차 G5 수정됨, Q5는 Codex 시험으로 덮임(mkdir stage, consumed=None). G4(8.3 경로)는 운용 주의로 유지.
+독립 시험 `review_f326.py`(Codex RunnerBoundary 3 + 내 3, 6/6 OK, `test-review-f326.txt`):
+
+| ID | 심각도 | 내용 |
+|---|---|---|
+| G6 | medium(설계 전제) | r9 Keeper.pregrant 계약은 "반환값이 거짓이면 통과" — 지금 차단은 FileOnlyRunner가 비어 있지 않은 문자열을 **반환**하는 것에만 의존한다. 이후 실제 러너가 preflight 통과 후 None/''을 반환하면 POST까지 간다(test_Q7에서 POST 1회 재현, 합성 api). 실제 최초 부여 연결 전에 "명시적 허가 토큰만 통과" 형태로 바꾸거나 POST 직전 별도 확인 필요 |
+| G7 | low | claim_once가 BaseException(KeyboardInterrupt/SystemExit)을 ClaimFailure(RuntimeError)로 바꾼다 → `except Refused`/`except Exception` 호출자가 Ctrl+C를 삼킬 수 있음. 분류는 맞지만 재발생 의미 손실 |
+
+대조: 러너 문자열 반환 시 POST 0(C1), preflight 거절 시 POST 0(C2).

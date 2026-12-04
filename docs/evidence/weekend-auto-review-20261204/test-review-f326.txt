@@ -1,0 +1,12 @@
+test_C1_runner_string_blocks_post (__main__.P.test_C1_runner_string_blocks_post) ... ok
+test_C2_preflight_refusal_blocks_post (__main__.P.test_C2_preflight_refusal_blocks_post) ... ok
+test_Q7_falsy_return_reaches_post (__main__.P.test_Q7_falsy_return_reaches_post) ... ok
+test_first_grant_state_change_refused (__main__.P.test_first_grant_state_change_refused) ... ok
+test_preflight_reparse_claim_folder_refused (__main__.P.test_preflight_reparse_claim_folder_refused) ... ok
+test_real_keeper_seam_never_posts_even_after_passing_gate (__main__.P.test_real_keeper_seam_never_posts_even_after_passing_gate) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 7.966s
+
+OK
+Q7 ['POST']

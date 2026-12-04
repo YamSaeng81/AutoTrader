@@ -1,11 +1,12 @@
 {
  "core_branch": "YamSaeng81/catwk-core-1204",
- "core_sha": "41ce5032ff51b367aef28468ef564b5cbd20c2f0",
- "reviewed_at": "2026-12-04T19:40:00+09:00",
+ "core_sha": "f326406cc096b7d5062623da9587c263e08afb09",
+ "reviewed_at": "2026-12-04T19:50:00+09:00",
  "reviewed_scope": [
   "docs/evidence/maintenance-claim-candidate-20261204 (claim_once.py 7645f897, test_claim.py ba9e6baf)",
   "92d6a70f..e685b234: claim_once.py 74c4858b, offline_gate.py 14c7a402, tests",
-  "e685b234..41ce5032: ClaimFailure, fixed_parent, PID canonical"
+  "e685b234..41ce5032: ClaimFailure, fixed_parent, PID canonical",
+  "41ce5032..f326406c: runner_candidate, keeper pregrant seam, BaseException/mkdir classification"
  ],
  "not_reviewed": [
   "A2-A4 (manual Claude session)",
@@ -67,6 +68,24 @@
    "G4": "low-fail-closed",
    "G5": "low",
    "Q5": "unconfirmed (probe setup)"
+  }
+ },
+ "round4": {
+  "codex_tests_rerun": {
+   "claim": "24/24",
+   "gate": "18/18"
+  },
+  "independent": {
+   "total": 6,
+   "ok": 6
+  },
+  "fixed": [
+   "G5",
+   "Q5-covered"
+  ],
+  "findings": {
+   "G6": "medium-design",
+   "G7": "low"
   }
  }
 }
