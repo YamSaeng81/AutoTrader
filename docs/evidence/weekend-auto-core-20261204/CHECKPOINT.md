@@ -117,6 +117,15 @@
 - C3 main pin reconfirmed: `main=dd44c3dc314d4359d8efbb68464be3ff2d8317e3`, latest parser change `2836d8fb`, raw parser SHA256 `fe6f7bdcb6489781795339b3ee8ccf6dc6fa6554a695ef86169d8eec59d50879`, matching `C3_SOURCE_INDEX.json`. No new scan/runtime source; aggregate and tests were not regenerated. Existing `C3_GAPS.md` remains the required field list.
 - C2 patch acceptance and live evidence remain external decisions. No product strategy or stop-loss threshold changed; no operational calls.
 
+## Follow-up — newly preserved main runtime snapshot (2026-12-05)
+
+- `origin/main` advanced to `c4bbc4981710b29ed07c96a22fbed626f85ba9a1`; latest `CORE_PROMPT.md` SHA remains `26fdc56edd7f2d9f31f7ac2a8afc0fa33799692b5850318c7a8c25c7fc6a1dc2`. Relevant plan files did not differ from local `main`.
+- Read the new preserved `final-runtime-101045065045Z.json` by `git show`, raw SHA `c361e57816f0c616f2d5a98cab70eb5f1ed181e58c655470c621f9eeb0cbe502`, and confirmed its SHA256SUMS entry. It is a 2026-12-04 19:10:44.999 KST historical point: #203/#94 RUNNING, orders 0/2, positions/pending/cleanup 0, DYNAMIC:94 lease granted_once true, product/source/image/boot and observer/watchdog match fields recorded, plus the bound cap totals. It reports the first-grant event after the earlier USER_EXECUTION_REQUIRED status; it does not authorize another grant or establish current state.
+- This snapshot still lacks `/proc` command lines and exact predecessor `handover-consumed` bytes/hash. The referenced-versus-fixture raw digest mismatch remains unresolved and blocks C1 acceptance. Recorded its historical limits in `C1_READ_REQUEST.md`.
+- A read-only `git grep` over `origin/main` evidence located the referenced predecessor digest only in `new-record.json`; the evidence tree has only the mismatching `from-read` fixture, not the exact raw predecessor file. The observer snapshot clarifies the earlier `USER_EXECUTION_REQUIRED` to first-grant sequence at a later timestamp, but is not current state and does not remove this byte-level blocker.
+- `C3_GAPS.md` now notes this one-point observer snapshot and why it cannot establish transaction-stage causality or fill the existing seven-category gaps. No aggregate/test was regenerated. The parser source SHA remains the pinned value in `C3_SOURCE_INDEX.json`.
+- Latest Claude review `14f8ad3d` confirms G23's scratch whitelist cause from the preserved builder script; no new counterexample. No main branch or other working tree changed; operational calls remain 0.
+
 ## Follow-up — Claude G24 typed-classification review (2026-12-05)
 
 - Latest independent review `d602bc99b` confirmed G22–G24 corrections and independently reran the core claim/gate suites (24/24 and 26/26). Its own G24 assertion now fails because it expected the old `consumed=None`; the report notes one remaining low concern: the new branch classified consumption by matching an exception message.

@@ -13,6 +13,14 @@ Use these only to locate and verify the already-preserved execution; do not infe
 - Existing transition record: `pair94-cont-20261204-r1`, SHA-256 `d6eff42dc635c11f7c236d5f79f8bb3deb8b1751f8f4f08bf07592d6e5380656`; predecessor `pair94-cont-20261203-r1`.
 - At the captured 12-04 post-deploy read, `status.json` reported `DEPLOYED_TRANSITION_READY_USER_EXECUTION_REQUIRED`, lease grants `0`, and `#94` RUNNING. This is a historical point, not a current-state assertion.
 
+## Additional already-preserved later snapshot
+
+`origin/main` at `c4bbc4981710b29ed07c96a22fbed626f85ba9a1` adds `docs/evidence/weekend-status-20261204-1852/final-runtime-101045065045Z.json` (raw SHA-256 `c361e57816f0c616f2d5a98cab70eb5f1ed181e58c655470c621f9eeb0cbe502`, matching that commit's `SHA256SUMS`). It records one historical point at `2026-12-04T10:10:44.999465Z` (19:10:44.999 KST), product source `bf2514f5a6cf79196c5ad65de667baf5ebd27497`, backend image `sha256:f6ef5ba9e1c923eb35b0ff356b040d440566ab01fa70fd32d2e5f07601674194`, boot `0c8b0dc9-ef86-4748-91aa-67adf8e80a13`, monitor manifest `c9cf1cfe7576e1418a87b04d940682c76e7ca7e9a8cbd8f9aa7edc7f0607433c`.
+
+At that snapshot the record reports `#203/#94` RUNNING, orders `0/2`, positions/active/pending/cleanup `0`, a valid DYNAMIC:94 lease, first-grant event `true` at `1796361892.7125137`, and `granted_once=true`. Observer/watchdog PIDs `2563088/2563412` were `alive_matching=true`; runner PID `2562987` was `alive_matching=false`. Bound cumulative usage including prior KRW was `15467.93210375`, confirmed `15456.93132836`, remaining bound `34532.06789625`. The consumed-transition snapshot binds record SHA `d6eff42d…80656` and marker SHA `2a3f4196…3293a`.
+
+This later point clarifies the sequence after the earlier `USER_EXECUTION_REQUIRED` status; it is not current state or permission to grant/use a lease. A read-only `git grep` of the new `origin/main` evidence found the expected digest `7cd34322…3df7` only in `input-integrity-deploy-20261204/actual-files/new-record.json`; the evidence tree contains only the repository fixture `handover-consumed-20261203-r1.from-read.json`, whose digest is `29021544…d5fb`. No matching raw predecessor file was found. The snapshot has no `/proc` command line and `transition_consumed.spec` does not contain the exact predecessor `handover-consumed` raw bytes/hash. The mismatch remains a hard acceptance blocker. Do not infer a current process/lease state or byte identity from this snapshot.
+
 ## Required read scope
 
 1. Preserve and return exact raw bytes plus SHA-256 for the predecessor batch's `run-config.json`, `handover-record.json`, `handover-approval.used.json`, `handover-consumed.json`, `01-DYNAMIC-94/observer-config.json`, `pid.txt`, `01-DYNAMIC-94/phase.json`, HOLD/error/watchdog files, `lease-granted.json`, and every marker in the predecessor block directory. Return the complete directory listing so added or missing files remain visible.
