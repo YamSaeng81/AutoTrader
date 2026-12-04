@@ -417,3 +417,9 @@ CHECKPOINT만: 번호 정정, 반복 재고 중단 합의. 새 반례·시험 �
 
 44회차 참고 반영: 가드가 `OrderExecutionEngine.ACTIVE_STATES` 공용 상수 참조(private→package-private, 같은 패키지 `api.service`라 접근 가능). H2 2/2 통과. 패치 sha e23aa6dd…(커밋 blob). 가시성 확대는 패키지 범위뿐이라 위험 낮음. 새 반례 없음.
 열린 항목: G11, G13, G21(후보), G30(DYNAMIC), G31, G34(의미 결정), G35.
+
+## 46회차 — core 9aad07d1 (f9d0a510..9aad07d1, 2026-12-05 05:30 KST)
+
+범위: G35 시험 증거만(후보 패치 e23aa6dd 불변) — 고정 엔진 ACTIVE_STATES 6상태 각각에서 활성 SELL이 있으면 중복 형제 LIVE 행이 OPEN 유지되는지 행렬 시험 1/1 통과. 실행 생성기(88bf98b2…)와 현재 재현 생성기(dd37674a…) 해시 일치 확인, 차이는 가드 요약 파싱 문자열 1줄(`allowed_local_` → `allowed_jndi_nameserver_probes`)뿐 — 시험 내용 동일, 실행본 보존·구분 기록은 정확. Java 재실행 skip.
+G35 판정 불변: 이 시험은 "막힘이 6상태 모두에서 일관되게 일어난다"를 보일 뿐 활성 SELL이 오래 남을 때의 상한·경보는 여전히 없음 — 열린 채 유지. 새 반례 없음.
+열린 항목: G11, G13, G21(후보), G30(DYNAMIC), G31, G34(의미 결정), G35.
