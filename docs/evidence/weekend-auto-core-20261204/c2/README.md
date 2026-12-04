@@ -42,3 +42,7 @@ WS?REST ?? ??? ?? ?? 22? ?? ??? ????? ???? ???. ? ??? ??? ???? ?? SL ??? ?????, 
 ## Follow-up — G36 candidate query scope
 
 The G34 guard's full-session order list was narrowed in the isolated candidate to the pinned repository `existsBySessionKindAndSessionIdAndCoinPairAndSideAndStateIn` query. A fresh pinned-source offline H2 run passed the two G34 behavioral cases (including INTENT_READY), skip0, external calls blocked0; artifacts and hashes are in `C2_G36_ACTIVE_QUERY_RESULT.json`. This validates compilation/behavior only, not DB query-plan or runtime load. The product source remains unchanged; the candidate is still unaccepted.
+
+## Shared active-order states in candidate
+
+The candidate now consumes `OrderExecutionEngine.ACTIVE_STATES` instead of restating the six status strings at the protection call site. In the candidate only, the constant's visibility is package-scoped so the sibling service can share it. Focused H2 pending/INTENT_READY cases passed 2/2, skip0, blocked external calls0; exact artifact/hash is `C2_G37_SHARED_ACTIVE_STATES_RESULT.json`. Product source remains untouched and the candidate remains unaccepted.

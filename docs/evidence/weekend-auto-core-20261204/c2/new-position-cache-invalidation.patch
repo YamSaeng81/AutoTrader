@@ -104,7 +104,7 @@
 +            }
 +            boolean sellIntentPending = orderRepository
 +                    .existsBySessionKindAndSessionIdAndCoinPairAndSideAndStateIn("LIVE", session.getId(), coinCode,
-+                            "SELL", List.of("PENDING", "INTENT_READY", "SUBMITTING", "SUBMITTED", "PARTIAL_FILLED", "UNKNOWN"));
++                            "SELL", OrderExecutionEngine.ACTIVE_STATES);
 +            for (PositionEntity pos : openPositions) {
 @@ -3535,0 +3554,6 @@
 +                if (sellIntentPending) {
@@ -163,6 +163,9 @@
 +        }
 --- a/web-api/src/main/java/com/cryptoautotrader/api/service/OrderExecutionEngine.java
 +++ b/web-api/src/main/java/com/cryptoautotrader/api/service/OrderExecutionEngine.java
+@@ -74 +74 @@
+-    private static final List<String> ACTIVE_STATES = List.of(
++    static final List<String> ACTIVE_STATES = List.of(
 @@ -175,0 +176,3 @@
 +
 +    @Autowired(required = false)

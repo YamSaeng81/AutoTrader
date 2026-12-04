@@ -158,7 +158,7 @@ edit(service, [
      "            }\n"
      "            boolean sellIntentPending = orderRepository\n"
      "                    .existsBySessionKindAndSessionIdAndCoinPairAndSideAndStateIn(\"LIVE\", session.getId(), coinCode,\n"
-     "                            \"SELL\", List.of(\"PENDING\", \"INTENT_READY\", \"SUBMITTING\", \"SUBMITTED\", \"PARTIAL_FILLED\", \"UNKNOWN\"));\n"
+     "                            \"SELL\", OrderExecutionEngine.ACTIVE_STATES);\n"
      "            for (PositionEntity pos : openPositions) {\n"
      "            if (pos.getAvgPrice() == null || pos.getAvgPrice().compareTo(BigDecimal.ZERO) <= 0) continue;"),
     ("            }\n"
@@ -239,6 +239,8 @@ edit(service, [
 
 service = "web-api/src/main/java/com/cryptoautotrader/api/service/OrderExecutionEngine.java"
 edit(service, [
+    ("    private static final List<String> ACTIVE_STATES = List.of(",
+     "    static final List<String> ACTIVE_STATES = List.of("),
     ("    @Autowired(required = false)\n    private TelegramNotificationService telegramService;",
      "    @Autowired(required = false)\n    private TelegramNotificationService telegramService;\n\n"
      "    @Autowired(required = false)\n"
@@ -439,7 +441,7 @@ patch_bytes = "".join(patch_parts).encode("utf-8")
 (OUT / "new-position-cache-invalidation.patch").write_bytes(patch_bytes)
 (OUT / "C2_NEW_POSITION_INVALIDATION_CANDIDATE.json").write_text(json.dumps({
     "source_pin": PIN,
-    "source_revision": "G21 cache invalidation + G32 LIVE duplicate-row scan + G34 serialized active-sell guard (including INTENT_READY) + G36 query narrowed to matching session/coin/side/active states",
+    "source_revision": "G21 cache invalidation + G32 LIVE duplicate-row scan + G34 serialized active-sell guard + G36 query narrowed to matching session/coin/side and shared OrderExecutionEngine.ACTIVE_STATES",
     "product_tree_modified": False,
     "status": "offline review candidate only; not accepted/applied/deployed",
     "changed_file_sha256": hashes,

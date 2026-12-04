@@ -1,16 +1,16 @@
 {
   "source_pin": "bf2514f5a6cf79196c5ad65de667baf5ebd27497",
-  "source_revision": "G21 cache invalidation + G32 LIVE duplicate-row scan + G34 serialized active-sell guard (including INTENT_READY) + G36 query narrowed to matching session/coin/side/active states",
+  "source_revision": "G21 cache invalidation + G32 LIVE duplicate-row scan + G34 serialized active-sell guard + G36 query narrowed to matching session/coin/side and shared OrderExecutionEngine.ACTIVE_STATES",
   "product_tree_modified": false,
   "status": "offline review candidate only; not accepted/applied/deployed",
   "changed_file_sha256": {
     "web-api/src/main/java/com/cryptoautotrader/api/service/PositionExposureChangedEvent.java": "1d7cf160d6a0b8ee8864e2b7c7d2f908ecda52cdfac65a365ad49b602cb30d01",
     "web-api/src/main/java/com/cryptoautotrader/api/service/RealtimeProtectLines.java": "6ac2be179345b11f980279d483de171aa4bafb153d1db8cd8104bb5de8209e5a",
-    "web-api/src/main/java/com/cryptoautotrader/api/service/LiveTradingService.java": "9d3751b71d04c8531228b68cc853d87b587085c507e7d3345778d615b778cf3c",
+    "web-api/src/main/java/com/cryptoautotrader/api/service/LiveTradingService.java": "23ce940365f027ce0b1090fd68698ebeccfb4d2420759ac2e6bc817e077054c4",
     "web-api/src/main/java/com/cryptoautotrader/api/service/DynamicTradingService.java": "652551d182e92cd70345e7b6b0a9a22d0ef7d677f11485c9f00ebd1a31a5bbf0",
     "web-api/src/main/java/com/cryptoautotrader/api/service/OrderSettlementService.java": "b1a5bbed72b3d3a7df955a9a72a0384d3c8803de594cede9d3217909410b9bd2",
-    "web-api/src/main/java/com/cryptoautotrader/api/service/OrderExecutionEngine.java": "203262910ecee0174df88b3351ea09e7014fb3193dc9765e6d8255d6b8d603b0",
+    "web-api/src/main/java/com/cryptoautotrader/api/service/OrderExecutionEngine.java": "c8204b657f1318c19691549d31c3b2ea3fc8fb14825f62fc0ce59b149fcbc457",
     "web-api/src/test/java/com/cryptoautotrader/api/service/WeekendNewPositionInvalidationProbeTest.java": "3690325d9a0f40c3da2bcff89aa3c45615ca7ecbe649c910ccfa1f0f756b278e"
   },
-  "patch_sha256": "7f7aa63384e7f96e28ec8342a61855bffe9b3d06469b0949a3efba94dfe33229"
+  "patch_sha256": "e23aa6ddd1859a391c5b8e60c91d80d1215440f44988d9f6dfc5bc90ef2ade78"
 }
