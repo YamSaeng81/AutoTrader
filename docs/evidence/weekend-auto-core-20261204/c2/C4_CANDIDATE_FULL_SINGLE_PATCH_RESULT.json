@@ -1,0 +1,79 @@
+{
+  "review_only": true,
+  "source_pin": "bf2514f5a6cf79196c5ad65de667baf5ebd27497",
+  "candidate_patch_sha256": "e23aa6ddd1859a391c5b8e60c91d80d1215440f44988d9f6dfc5bc90ef2ade78",
+  "compose_path": "docker-compose.prod.yml",
+  "compose_sha256": "04a72a3fcd15132e6da4914955c8699a58e78712f39d2889f528af4616d42fa0",
+  "archive_compose_sha256_before_exact_byte_restore": "1f3b97190eddd1137af7bf940b515f35dbd0bf6d25a9e0fd06fcf5dc6d15ecd7",
+  "scratch_root": "C:\\Users\\SangJoon_Lee\\AppData\\Local\\Temp\\catwk-core-c4-candidate-full-1lxi9ys_",
+  "command": [
+    "gradlew.bat",
+    "--offline",
+    ":web-api:test",
+    ":web-api:bootJar",
+    "--no-daemon",
+    "--rerun-tasks"
+  ],
+  "started_epoch": 1796417167.900089,
+  "ended_epoch": 1796418427.8906949,
+  "exit_code": 1,
+  "prior_setup_attempts": [
+    "initial scratch preflight stopped before Gradle because git archive EOL conversion changed compose bytes; exact git-show bytes were verified and restored in the disposable scratch copy"
+  ],
+  "junit_xml_totals": {
+    "tests": 1644,
+    "failures": 3,
+    "errors": 0,
+    "skipped": 140,
+    "suites": 248
+  },
+  "gradle_summary_lines": [
+    "1631 tests completed, 3 failed, 127 skipped"
+  ],
+  "web_api_task_lines": [
+    "> Task :web-api:compileJava",
+    "> Task :web-api:processResources",
+    "> Task :web-api:classes",
+    "> Task :web-api:resolveMainClassName",
+    "> Task :web-api:bootJar",
+    "> Task :web-api:compileTestJava",
+    "> Task :web-api:processTestResources",
+    "> Task :web-api:testClasses",
+    "> Task :web-api:test",
+    "> Task :web-api:test",
+    "> Task :web-api:test",
+    "> Task :web-api:test FAILED"
+  ],
+  "xml_zip": {
+    "path": "c4-candidate-full-single-patch-test-results.zip",
+    "sha256": "77db3bc84202d73c71503f1773a4a6bc44e4db7eb07010eddf3a9db0bcf0a44f",
+    "bytes": 871308
+  },
+  "build_log": {
+    "path": "c4-candidate-full-single-patch-build.txt",
+    "sha256": "f71c4923e21b922dd1ec7ad184fcaac4deb3d5818cae020230856cf480cd9dc6",
+    "bytes": 24328
+  },
+  "network_guards": [
+    {
+      "path": "c4-candidate-full-single-patch-network-guard.txt",
+      "sha256": "c2371be27975c645c0a26b8002d300c39b3d8f6d4c1a60b99931ce59b4fc4006",
+      "installed_during_run": true,
+      "blocked_external_attempts": 0,
+      "allowed_jndi_nameserver_probes": 3
+    }
+  ],
+  "network_guard_required": true,
+  "operational_calls": 0,
+  "scope_limit": "isolated historical source pin plus review patch; no product checkout, runtime, image, or deployment",
+  "report_xml_discrepancy": {
+    "xml_tests": 1644,
+    "xml_failures": 3,
+    "xml_errors": 0,
+    "xml_skipped": 140,
+    "gradle_console_summary_tests": 1631,
+    "gradle_console_skipped": 127,
+    "difference": 13,
+    "status": "unreconciled in this single-patch failed run"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "review_only": true,
+  "source_pin": "bf2514f5a6cf79196c5ad65de667baf5ebd27497",
+  "scratch_root": "C:\\Users\\SangJoon_Lee\\AppData\\Local\\Temp\\catwk-core-c2-patch-stack-udiuz0fv",
+  "patches": [
+    {
+      "path": "new-position-cache-invalidation.patch",
+      "sha256": "e23aa6ddd1859a391c5b8e60c91d80d1215440f44988d9f6dfc5bc90ef2ade78",
+      "check_exit": 0,
+      "check_stderr": "",
+      "apply_exit": 0,
+      "apply_stderr": ""
+    },
+    {
+      "path": "rollback-protection-live.patch",
+      "sha256": "38e338a77fc961a0d1f855676ce06ad053cd0b814935242ae33b19326df1755b",
+      "check_exit": 0,
+      "check_stderr": "",
+      "apply_exit": 0,
+      "apply_stderr": ""
+    },
+    {
+      "path": "rollback-protection-dynamic-bounded.patch",
+      "sha256": "08367f33cc1bdb393a9ee672e336a9a50962f02f7648f58de97915b02cb02119",
+      "check_exit": 0,
+      "check_stderr": "",
+      "apply_exit": 0,
+      "apply_stderr": ""
+    }
+  ],
+  "status": "composes",
+  "created_epoch": 1796418563.7502964,
+  "operational_calls": 0
+}

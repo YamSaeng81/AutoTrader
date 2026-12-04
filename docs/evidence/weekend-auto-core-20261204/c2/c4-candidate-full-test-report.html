@@ -1,0 +1,3271 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+<meta http-equiv="x-ua-compatible" content="IE=edge"/>
+<title>Test results - Test Summary</title>
+<link href="css/base-style.css" rel="stylesheet" type="text/css"/>
+<link href="css/style.css" rel="stylesheet" type="text/css"/>
+<script src="js/report.js" type="text/javascript"></script>
+</head>
+<body>
+<div id="content">
+<h1>Test Summary</h1>
+<div id="summary">
+<table>
+<tr>
+<td>
+<div class="summaryGroup">
+<table>
+<tr>
+<td>
+<div class="infoBox" id="tests">
+<div class="counter">1644</div>
+<p>tests</p>
+</div>
+</td>
+<td>
+<div class="infoBox" id="failures">
+<div class="counter">0</div>
+<p>failures</p>
+</div>
+</td>
+<td>
+<div class="infoBox" id="ignored">
+<div class="counter">140</div>
+<p>ignored</p>
+</div>
+</td>
+<td>
+<div class="infoBox" id="duration">
+<div class="counter">17m7.51s</div>
+<p>duration</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</td>
+<td>
+<div class="infoBox skipped" id="successRate">
+<div class="percent">100%</div>
+<p>successful</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div id="tabs">
+<ul class="tabLinks">
+<li>
+<a href="#tab0">Ignored tests</a>
+</li>
+<li>
+<a href="#tab1">Packages</a>
+</li>
+<li>
+<a href="#tab2">Classes</a>
+</li>
+</ul>
+<div id="tab0" class="tab">
+<h2>Ignored tests</h2>
+<ul class="linkList">
+<li>
+<a href="classes/com.cryptoautotrader.api.backtest.PullbackMtfBacktestRunner.html">PullbackMtfBacktestRunner</a>.
+<a href="classes/com.cryptoautotrader.api.backtest.PullbackMtfBacktestRunner.html#runBacktest()">runBacktest()</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.n13.HoldBaselineLoopPgTest.html">HoldBaselineLoopPgTest</a>.
+<a href="classes/com.cryptoautotrader.api.n13.HoldBaselineLoopPgTest.html#budgetBatchesAndNoDuplicates()">예산·배치: 250 시간대 → 1회차 4h·24h 각 200(limit 100·100), 2회차 50(limit 100·100, 두 번째는 0행), 3회차 0 — 시간대당 평가 1행, 가격 조회 중 연결 0</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.n13.HoldBaselineLoopPgTest.html">HoldBaselineLoopPgTest</a>.
+<a href="classes/com.cryptoautotrader.api.n13.HoldBaselineLoopPgTest.html#catchupPath()">시작 catchup(@Async task 스레드): 후보 SQL 로 같은 예산·결과, 가격 조회 중 연결 0·트랜잭션 없음</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.n13.HoldBaselineLoopPgTest.html">HoldBaselineLoopPgTest</a>.
+<a href="classes/com.cryptoautotrader.api.n13.HoldBaselineLoopPgTest.html#fetchFailureThenNextRound()">가격 조회 실패: 실패 코인 행은 미평가로 남고 연결은 반환, 다른 코인은 평가 — 후속 회차에서 실패 코인만 평가(중복 없음)</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.n13.HoldBaselineLoopPgTest.html">HoldBaselineLoopPgTest</a>.
+<a href="classes/com.cryptoautotrader.api.n13.HoldBaselineLoopPgTest.html#queryErrorThenNextRound()">질의 오류: 4h 첫 HOLD 질의가 실패하면 그 회차는 예외로 끝나고 연결은 모두 반환 — 후속 회차는 정상 평가</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.n13.HoldBaselineSqlEquivalencePgTest.html">HoldBaselineSqlEquivalencePgTest</a>.
+<a href="classes/com.cryptoautotrader.api.n13.HoldBaselineSqlEquivalencePgTest.html#grid()">격자 대조: 모든 행 시각·정각의 ±1µs·정확값 cutoff × limit{1,2,3,5,7,100} × TimeZone{UTC,Asia/Seoul} — 행 순서·전체 열 일치</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.n13.HoldBaselineSqlEquivalencePgTest.html">HoldBaselineSqlEquivalencePgTest</a>.
+<a href="classes/com.cryptoautotrader.api.n13.HoldBaselineSqlEquivalencePgTest.html#handWrittenExpectations()">경계 자료: cutoff=H0+7h30m·limit 100 에서 손으로 적은 기대 결과와 원문·후보가 모두 같다(4h·24h)</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.n13.HoldBaselineSqlEquivalencePgTest.html">HoldBaselineSqlEquivalencePgTest</a>.
+<a href="classes/com.cryptoautotrader.api.n13.HoldBaselineSqlEquivalencePgTest.html#limitsAndEmpty()">limit 1·3·5 와 결과 0(cutoff 가 모든 행보다 앞) — 원문·후보·기대가 같다</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.n13.HoldBaselineSqlEquivalencePgTest.html">HoldBaselineSqlEquivalencePgTest</a>.
+<a href="classes/com.cryptoautotrader.api.n13.HoldBaselineSqlEquivalencePgTest.html#nextBatchAfterSave()">대표 평가 저장 뒤 다음 배치: 원문·후보 모두 그 시간대를 다시 내지 않고 같은 다음 대표를 낸다</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.n13.HoldBaselineSqlEquivalencePgTest.html">HoldBaselineSqlEquivalencePgTest</a>.
+<a href="classes/com.cryptoautotrader.api.n13.HoldBaselineSqlEquivalencePgTest.html#repositoryEntities()">리포지토리(Hibernate 엔티티) 호출 결과가 같은 스냅숏의 원문 JDBC 결과와 id·순서·주요 필드가 같다</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.n13.HoldBaselineSqlEquivalencePgTest.html">HoldBaselineSqlEquivalencePgTest</a>.
+<a href="classes/com.cryptoautotrader.api.n13.HoldBaselineSqlEquivalencePgTest.html#textualScope()">후보 SQL 은 원문에서 NOT EXISTS 안쪽만 다르다(바깥 선택 조건·정렬·limit 그대로, 안쪽 조건은 HOLD·평가됨·같은 코인·같은 정시뿐)</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.AbChainPgTest.html">A/B 실제 연결 — HTTP 생성 8 → 지문 → psql 확인 → 완성 → psql 추출 → 집계, 음성(지문 없음·복수·T0 전 거래·저장값 불일치)</a>.
+<a href="classes/com.cryptoautotrader.api.service.AbChainPgTest.html#chainOnRealServerAndPsql()">chainOnRealServerAndPsql()</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.AbChainV4PgTest.html">A/B 실제 연결 v4 — HTTP 생성 8 → 지문 → psql 확인 → 완성 → psql 추출 → 집계, 음성(지문 없음·복수·T0 전 거래·저장값 불일치)</a>.
+<a href="classes/com.cryptoautotrader.api.service.AbChainV4PgTest.html#chainOnRealServerAndPsql()">chainOnRealServerAndPsql()</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.AbcCrossPgTest.html">A+B+C 교차 — 금액/BTC·비용 판정 불가·최소 알림·예약 거절 (격리 PG)</a>.
+<a href="classes/com.cryptoautotrader.api.service.AbcCrossPgTest.html#abcCross()">A+B+C 교차 — 제외/판정 불가 거절 순서·잔여물 0, 확정 비용 복구 뒤 상한 매수·종류#ID 알림, 예약 거절 슬롯은 거래 아님</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.AlignedV96PgBehaviorTest.html">V96 실제 PG — 조건부 피크 갱신·동시 갱신·정밀도·호출자 롤백·엔티티 저장 불간섭·재기동 복원과 첫 유효 시세 정산 1회</a>.
+<a href="classes/com.cryptoautotrader.api.service.AlignedV96PgBehaviorTest.html#concurrentRaisesKeepMaximum()">동시 갱신 — 16개 스레드가 서로 다른 값을 동시에 올려도 결과는 최댓값, 늦은 낮은 값이 내리지 못함</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.AlignedV96PgBehaviorTest.html">V96 실제 PG — 조건부 피크 갱신·동시 갱신·정밀도·호출자 롤백·엔티티 저장 불간섭·재기동 복원과 첫 유효 시세 정산 1회</a>.
+<a href="classes/com.cryptoautotrader.api.service.AlignedV96PgBehaviorTest.html#conditionalRaiseOnPg()">조건부 피크 — NULL→올림, 낮은 값·같은 값은 0행, 높은 값만 1행, version 불변, 엔티티 저장은 열을 바꾸지 않음</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.AlignedV96PgBehaviorTest.html">V96 실제 PG — 조건부 피크 갱신·동시 갱신·정밀도·호출자 롤백·엔티티 저장 불간섭·재기동 복원과 첫 유효 시세 정산 1회</a>.
+<a href="classes/com.cryptoautotrader.api.service.AlignedV96PgBehaviorTest.html#exitDecidedAtPrecisionOnPg()">판단 시각 정밀도 — CLOSING 전환 시각은 마이크로초로 저장·엔티티 값과 같음, 사유·상태 같은 커밋</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.AlignedV96PgBehaviorTest.html">V96 실제 PG — 조건부 피크 갱신·동시 갱신·정밀도·호출자 롤백·엔티티 저장 불간섭·재기동 복원과 첫 유효 시세 정산 1회</a>.
+<a href="classes/com.cryptoautotrader.api.service.AlignedV96PgBehaviorTest.html#raiseSurvivesCallerRollback()">호출자 롤백 — 별도 트랜잭션(REQUIRES_NEW)으로 올린 피크는 바깥 롤백 뒤에도 남음, 바깥 트랜잭션이 행을 읽기만 했을 때 대기 없음</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.AlignedV96PgBehaviorTest.html">V96 실제 PG — 조건부 피크 갱신·동시 갱신·정밀도·호출자 롤백·엔티티 저장 불간섭·재기동 복원과 첫 유효 시세 정산 1회</a>.
+<a href="classes/com.cryptoautotrader.api.service.AlignedV96PgBehaviorTest.html#runtimeStateSurvivesSecondContextOnPg()">재기동 — 같은 PG 로 2번 컨텍스트 기동: 대기 복원·사유/시각 보존·피크 30,000→25,000 발동 유지·첫 유효 시세 정산 1회·두 번째 0회</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.BalanceListSnapshotPgTest.html">I 잔고·목록 RR — 실제 PG 경합: 조회 도중 정산이 커밋돼도 응답은 정산 전 스냅샷 하나, 커밋 뒤 조회는 정산 뒤 하나</a>.
+<a href="classes/com.cryptoautotrader.api.service.BalanceListSnapshotPgTest.html#balanceSnapshot()">잔고 — 세션을 읽은 뒤·대기 수 읽기 직전 정산 커밋</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.BalanceListSnapshotPgTest.html">I 잔고·목록 RR — 실제 PG 경합: 조회 도중 정산이 커밋돼도 응답은 정산 전 스냅샷 하나, 커밋 뒤 조회는 정산 뒤 하나</a>.
+<a href="classes/com.cryptoautotrader.api.service.BalanceListSnapshotPgTest.html#listSnapshot()">목록 — 세션 목록을 읽은 뒤·세션별 대기 수 묶음 질의 직전 정산 커밋</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.ClosingIntentAtomicityPgTest.html">v1.158 결정 3 — CLOSING 과 매도 의도 원자성 (로컬 PostgreSQL)</a>.
+<a href="classes/com.cryptoautotrader.api.service.ClosingIntentAtomicityPgTest.html#cleanupWindow()">① LIVE 정리 작업: 의도 생성 전 청산 확인이 와도 CLOSING·의도 유지 → 매도1·입금1</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.ClosingIntentAtomicityPgTest.html">v1.158 결정 3 — CLOSING 과 매도 의도 원자성 (로컬 PostgreSQL)</a>.
+<a href="classes/com.cryptoautotrader.api.service.ClosingIntentAtomicityPgTest.html#dynamicSellWindow()">③ DYNAMIC REAL 매도: 의도 생성 전 청산 확인이 와도 CLOSING·의도 유지 → 매도1</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.ClosingIntentAtomicityPgTest.html">v1.158 결정 3 — CLOSING 과 매도 의도 원자성 (로컬 PostgreSQL)</a>.
+<a href="classes/com.cryptoautotrader.api.service.ClosingIntentAtomicityPgTest.html#executorRejection()">④ 실행기 거절: 의도 철회(외부 호출 0) → 청산 확인이 근거(철회 FAILED)로 OPEN 복귀</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.ClosingIntentAtomicityPgTest.html">v1.158 결정 3 — CLOSING 과 매도 의도 원자성 (로컬 PostgreSQL)</a>.
+<a href="classes/com.cryptoautotrader.api.service.ClosingIntentAtomicityPgTest.html#liveRealtimeStopWindow()">② LIVE 실시간 손절: 의도 생성 전 청산 확인이 와도 CLOSING·의도 유지 → 매도1·입금1</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.ClosingIntentAtomicityPgTest.html">v1.158 결정 3 — CLOSING 과 매도 의도 원자성 (로컬 PostgreSQL)</a>.
+<a href="classes/com.cryptoautotrader.api.service.ClosingIntentAtomicityPgTest.html#unknownAfterIntent()">⑤ 응답 불명: CLOSING 유지·재매도 0</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.ClosingIntentRollbackPgTest.html">v1.158 결정 3 — CLOSING+의도 롤백 계약 (로컬 PostgreSQL)</a>.
+<a href="classes/com.cryptoautotrader.api.service.ClosingIntentRollbackPgTest.html#alreadyClosing()">⑦ 이미 CLOSING: 전환 0·의도 0·제출 0</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.ClosingIntentRollbackPgTest.html">v1.158 결정 3 — CLOSING+의도 롤백 계약 (로컬 PostgreSQL)</a>.
+<a href="classes/com.cryptoautotrader.api.service.ClosingIntentRollbackPgTest.html#callerRollback()">⑥ 호출자 트랜잭션 롤백: CLOSING·의도 함께 사라짐, 제출 0</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.CostBasisBoundaryPgTest.html">비용 기준 경계 — 주문 원천 없는 청산·매도 수수료 NULL·자동 해제·미세 손실 (격리 PG)</a>.
+<a href="classes/com.cryptoautotrader.api.service.CostBasisBoundaryPgTest.html#costBasisBoundaries()">비용 기준 경계 — 원천 없는 청산·매도 수수료 NULL 은 판정 불가, 확정 원천 복구 뒤 자동 해제</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.CostBasisFollowupPgTest.html">비용 기준 후속 경계 — BUY 수량 NULL·매도 대금/수량 NULL·예약 거절 성과 제외 (격리 PG)</a>.
+<a href="classes/com.cryptoautotrader.api.service.CostBasisFollowupPgTest.html#costBasisFollowups()">비용 기준 후속 경계 — BUY 수량 NULL 은 무거래 확정 아님, 매도 대금/수량 NULL 판정 불가, 예약 거절은 거래 아님</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.CostBasisRiskPgTest.html">비용 기준 손실 보호 — 부호·크기·0 경계·연속 손실·창 경계·부분 매도·정정·반복·롤백·판정 불가 (격리 PG)</a>.
+<a href="classes/com.cryptoautotrader.api.service.CostBasisRiskPgTest.html#costBasisGuards()">비용 기준 손실 보호 — 실제 매수→매도 경로·격리 PG에서 관문·연속 손실·판정 불가</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.DeleteGuardPgTest.html">삭제 보호 PG — 잠금 대기·다건 전체 거절·보호 혼합·대조군·잠금 순서·시작/삭제 경합</a>.
+<a href="classes/com.cryptoautotrader.api.service.DeleteGuardPgTest.html#a_deleteWaitsThenRejectsRunning()">(a) 다른 트랜잭션이 행을 잠근 채 RUNNING 으로 전환 중 — LIVE·DYNAMIC·모의 단건 삭제는 PG 잠금 대기 뒤 RUNNING 으로 거절, 행 불변</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.DeleteGuardPgTest.html">삭제 보호 PG — 잠금 대기·다건 전체 거절·보호 혼합·대조군·잠금 순서·시작/삭제 경합</a>.
+<a href="classes/com.cryptoautotrader.api.service.DeleteGuardPgTest.html#b_bulkLaterRejectKeepsEarlier()">(b) 다건 — 뒤 대상이 RUNNING·OPEN·CLOSING·PENDING·없는 ID 면 앞의 깨끗한 대상도 지우지 않음, 거절 뒤 잠금 잔존 없음</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.DeleteGuardPgTest.html">삭제 보호 PG — 잠금 대기·다건 전체 거절·보호 혼합·대조군·잠금 순서·시작/삭제 경합</a>.
+<a href="classes/com.cryptoautotrader.api.service.DeleteGuardPgTest.html#c_protectedMixed()">(c) 보호 522·587 — 단건·혼합 다건 거절·불변, 경계 521·588 은 삭제</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.DeleteGuardPgTest.html">삭제 보호 PG — 잠금 대기·다건 전체 거절·보호 혼합·대조군·잠금 순서·시작/삭제 경합</a>.
+<a href="classes/com.cryptoautotrader.api.service.DeleteGuardPgTest.html#d_cleanControls()">(d) 대조군 — 잔여 없는 종료 PAPER: 모의 단건·다건 물리 삭제, LIVE·DYNAMIC PAPER soft-delete(DELETED)</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.DeleteGuardPgTest.html">삭제 보호 PG — 잠금 대기·다건 전체 거절·보호 혼합·대조군·잠금 순서·시작/삭제 경합</a>.
+<a href="classes/com.cryptoautotrader.api.service.DeleteGuardPgTest.html#e_bulkLockOrderSorted()">(e) 다건 잠금 순서 — 역순 요청 [9742,9741] 도 9741 부터 잠가 대기 중 9742 는 비어 있음(NOWAIT), 역순 동시 다건 20회 교착 0</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.DeleteGuardPgTest.html">삭제 보호 PG — 잠금 대기·다건 전체 거절·보호 혼합·대조군·잠금 순서·시작/삭제 경합</a>.
+<a href="classes/com.cryptoautotrader.api.service.DeleteGuardPgTest.html#f2_startStillWorks()">(f2) 대조 — DELETED 아닌 LIVE·DYNAMIC PAPER STOPPED 시작은 PG 에서도 그대로 RUNNING</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.DeleteGuardPgTest.html">삭제 보호 PG — 잠금 대기·다건 전체 거절·보호 혼합·대조군·잠금 순서·시작/삭제 경합</a>.
+<a href="classes/com.cryptoautotrader.api.service.DeleteGuardPgTest.html#f_startDeleteRace()">(f) 시작·삭제 경합 — 실제 삭제 서비스가 트랜잭션을 쥔 동안 LIVE·DYNAMIC PAPER·DYNAMIC REAL 시작은 잠금 대기 뒤 DELETED 로 거절, 배정 검사 없음</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.DeleteGuardPgTest.html">삭제 보호 PG — 잠금 대기·다건 전체 거절·보호 혼합·대조군·잠금 순서·시작/삭제 경합</a>.
+<a href="classes/com.cryptoautotrader.api.service.DeleteGuardPgTest.html#schemaVersion()">기록 — 대상 DB 의 Flyway 최종 버전(V96)과 서버 버전</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.ExpectedExecutionCheckUnavailablePgTest.html">기대 실행 확인 PG — 다른 연결이 실행 잠금을 쥔 동안 lock_timeout 1s → 503 확인 불가, 변경·취소·잠금 잔존 0</a>.
+<a href="classes/com.cryptoautotrader.api.service.ExpectedExecutionCheckUnavailablePgTest.html#afterReleaseAndManualPathUnchanged()">잠금 해제 뒤 같은 기대값 — 정지된다(503 은 영구 거절이 아니라 그 시점 확인 불가). 기대값 없는 수동 정지는 잠금을 기다리지 않는다</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.ExpectedExecutionCheckUnavailablePgTest.html">기대 실행 확인 PG — 다른 연결이 실행 잠금을 쥔 동안 lock_timeout 1s → 503 확인 불가, 변경·취소·잠금 잔존 0</a>.
+<a href="classes/com.cryptoautotrader.api.service.ExpectedExecutionCheckUnavailablePgTest.html#appConnectionLockTimeoutIsOneSecond()">앱 연결의 lock_timeout 은 이 시험의 1s 다(운영 기본 10s·기존 PG 시험 20s 와 구분)</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.ExpectedExecutionCheckUnavailablePgTest.html">기대 실행 확인 PG — 다른 연결이 실행 잠금을 쥔 동안 lock_timeout 1s → 503 확인 불가, 변경·취소·잠금 잔존 0</a>.
+<a href="classes/com.cryptoautotrader.api.service.ExpectedExecutionCheckUnavailablePgTest.html#dynamicCheckUnavailableWhileLockHeld()">DYNAMIC stop·emergency-stop — 같은 계약(200+본문 오류로 바뀌지 않고 503)</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.ExpectedExecutionCheckUnavailablePgTest.html">기대 실행 확인 PG — 다른 연결이 실행 잠금을 쥔 동안 lock_timeout 1s → 503 확인 불가, 변경·취소·잠금 잔존 0</a>.
+<a href="classes/com.cryptoautotrader.api.service.ExpectedExecutionCheckUnavailablePgTest.html#liveCheckUnavailableWhileLockHeld()">LIVE stop·emergency-stop — 다른 연결이 실행 잠금을 쥔 동안 503 확인 불가, 거래소 0·DB 변경 0, 해제 뒤 잠금 잔존 0</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.ExpectedExecutionCheckUnavailablePgTest.html">기대 실행 확인 PG — 다른 연결이 실행 잠금을 쥔 동안 lock_timeout 1s → 503 확인 불가, 변경·취소·잠금 잔존 0</a>.
+<a href="classes/com.cryptoautotrader.api.service.ExpectedExecutionCheckUnavailablePgTest.html#otherTableLockDoesNotBlock()">다른 표의 같은 번호 잠금은 막지 않는다 — DYNAMIC #9603 잠금 중 LIVE #9603 기대값 stop 은 정지(잠금 범위 = 세션별)</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.ExpectedExecutionStopPgTest.html">기대 실행 식별자 정지 PG — 확인 뒤 끼어든 정지·시작, 시작·복구 재시작 중 자동 정지, 같은/다른 실행</a>.
+<a href="classes/com.cryptoautotrader.api.service.ExpectedExecutionStopPgTest.html#dynamicStartHoldsLockAutoEmergencyWaitsThenRejected()">② DYNAMIC 시작이 잠금을 쥔 동안 emergency-stop(E1) — 대기 뒤 409, E2 RUNNING 불변</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.ExpectedExecutionStopPgTest.html">기대 실행 식별자 정지 PG — 확인 뒤 끼어든 정지·시작, 시작·복구 재시작 중 자동 정지, 같은/다른 실행</a>.
+<a href="classes/com.cryptoautotrader.api.service.ExpectedExecutionStopPgTest.html#dynamicStopCheckedThenHumanStopStart()">① DYNAMIC stop(E1) 확인 직후 사람이 정지·시작 — 같은 계약</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.ExpectedExecutionStopPgTest.html">기대 실행 식별자 정지 PG — 확인 뒤 끼어든 정지·시작, 시작·복구 재시작 중 자동 정지, 같은/다른 실행</a>.
+<a href="classes/com.cryptoautotrader.api.service.ExpectedExecutionStopPgTest.html#emergencyCheckedThenHumanStopStart()">① LIVE·DYNAMIC emergency-stop(E1) 확인 직후 사람이 정지·시작 — 비상정지는 E1 에만 적용되고 E2 는 그 뒤 RUNNING</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.ExpectedExecutionStopPgTest.html">기대 실행 식별자 정지 PG — 확인 뒤 끼어든 정지·시작, 시작·복구 재시작 중 자동 정지, 같은/다른 실행</a>.
+<a href="classes/com.cryptoautotrader.api.service.ExpectedExecutionStopPgTest.html#exactMatchOnPg()">③ PG 마이크로초 started_at — 같은 값은 정지, 1µs 다른 값은 409 변경 0, 잠금이 남지 않는다</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.ExpectedExecutionStopPgTest.html">기대 실행 식별자 정지 PG — 확인 뒤 끼어든 정지·시작, 시작·복구 재시작 중 자동 정지, 같은/다른 실행</a>.
+<a href="classes/com.cryptoautotrader.api.service.ExpectedExecutionStopPgTest.html#liveRestartHoldsLockAutoEmergencyWaitsThenRejected()">② LIVE 거래소 복구 재시작이 잠금을 쥔 동안 emergency-stop(E1) — 대기 뒤 409, 재시작된 E2 RUNNING 불변</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.ExpectedExecutionStopPgTest.html">기대 실행 식별자 정지 PG — 확인 뒤 끼어든 정지·시작, 시작·복구 재시작 중 자동 정지, 같은/다른 실행</a>.
+<a href="classes/com.cryptoautotrader.api.service.ExpectedExecutionStopPgTest.html#liveStartHoldsLockAutoStopWaitsThenRejected()">② LIVE 시작이 잠금을 쥔 동안 stop(E1) — 권고 잠금 대기 뒤 409 EXECUTION_CHANGED, E2 RUNNING 불변</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.ExpectedExecutionStopPgTest.html">기대 실행 식별자 정지 PG — 확인 뒤 끼어든 정지·시작, 시작·복구 재시작 중 자동 정지, 같은/다른 실행</a>.
+<a href="classes/com.cryptoautotrader.api.service.ExpectedExecutionStopPgTest.html#liveStopCheckedThenHumanStopStart()">① LIVE stop(E1) 확인 직후 사람이 정지·시작 — 시작은 권고 잠금 대기, 자동 정지는 E2 를 건드리지 않고 끝난 뒤 E2 RUNNING</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.LiveLossWindowPgTest.html">v1.154 §3 LIVE 일/주/월 손실 합산 — 세션 매도 확정 손실 (로컬 PostgreSQL)</a>.
+<a href="classes/com.cryptoautotrader.api.service.LiveLossWindowPgTest.html#countedOnceAcrossRetryAndCorrection()">② 확정 전 0 · 확정 뒤 정확히 한 번(재확정·재시도에도) · 늦은 정정은 차분만 · FILL 행은 만들지 않는다</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.LiveLossWindowPgTest.html">v1.154 §3 LIVE 일/주/월 손실 합산 — 세션 매도 확정 손실 (로컬 PostgreSQL)</a>.
+<a href="classes/com.cryptoautotrader.api.service.LiveLossWindowPgTest.html#gainsNotOffset()">⑤ 이익 매도와 손실 매도 — 손실만 합산(이익과 상쇄하지 않음)</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.LiveLossWindowPgTest.html">v1.154 §3 LIVE 일/주/월 손실 합산 — 세션 매도 확정 손실 (로컬 PostgreSQL)</a>.
+<a href="classes/com.cryptoautotrader.api.service.LiveLossWindowPgTest.html#liveSessionLossBlocksEntry()">① 실제 LIVE 손실 체결→확정 뒤 checkRisk — 일일 한도(1.5%)를 넘는 세션 손실(2.00%)이면 진입 승인이 거절된다</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.LiveLossWindowPgTest.html">v1.154 §3 LIVE 일/주/월 손실 합산 — 세션 매도 확정 손실 (로컬 PostgreSQL)</a>.
+<a href="classes/com.cryptoautotrader.api.service.LiveLossWindowPgTest.html#partialThenFinal()">③ 부분 매도 뒤 나머지 매도 — 두 매도의 손실이 각각 한 번씩(1,000.50 + 2,000.00)</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.LiveLossWindowPgTest.html">v1.154 §3 LIVE 일/주/월 손실 합산 — 세션 매도 확정 손실 (로컬 PostgreSQL)</a>.
+<a href="classes/com.cryptoautotrader.api.service.LiveLossWindowPgTest.html#rollbackNotCounted()">④ 확정 롤백(세션 갱신 실패) — 합산 0, 실패 해소 뒤 재확정에서 한 번</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.LiveLossWindowPgTest.html">v1.154 §3 LIVE 일/주/월 손실 합산 — 세션 매도 확정 손실 (로컬 PostgreSQL)</a>.
+<a href="classes/com.cryptoautotrader.api.service.LiveLossWindowPgTest.html#scope()">⑥ 범위 — 비세션 체결(FILL) 대조군은 그대로 합산, DYNAMIC REAL·DYN_PAPER 세션 매도는 이 후보 범위 밖(관측)</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.LiveLossWindowPgTest.html">v1.154 §3 LIVE 일/주/월 손실 합산 — 세션 매도 확정 손실 (로컬 PostgreSQL)</a>.
+<a href="classes/com.cryptoautotrader.api.service.LiveLossWindowPgTest.html#windowBoundary()">⑦ 창 경계 — 반영 시각 T 에서 since=T 포함(≥), since=T+1µs 제외</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.LiveOneEntryLimitPgTest.html">LIVE 새 매수 의도 최대 1회(maxEntries=1) — 옵션 없음 불변·입력 거절·재진입·동시·롤백·UNKNOWN/철회·종류 분리·새 트랜잭션·조회 실패</a>.
+<a href="classes/com.cryptoautotrader.api.service.LiveOneEntryLimitPgTest.html#c1_noOptionUnchanged()">① 옵션 미지정 — 기존 동작 그대로: 매수→정산→다시 매수 승인, 지문은 옵션 없는 입력 그대로</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.LiveOneEntryLimitPgTest.html">LIVE 새 매수 의도 최대 1회(maxEntries=1) — 옵션 없음 불변·입력 거절·재진입·동시·롤백·UNKNOWN/철회·종류 분리·새 트랜잭션·조회 실패</a>.
+<a href="classes/com.cryptoautotrader.api.service.LiveOneEntryLimitPgTest.html#c2_inputRejectedBeforeAllocation()">② 입력 거절 — null·빈 문자열·문자열 1·불리언·소수·음수·0·2·Long 2·BigDecimal 1 은 동기화·배정·저장 전에 거절, 정수 1 은 생성</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.LiveOneEntryLimitPgTest.html">LIVE 새 매수 의도 최대 1회(maxEntries=1) — 옵션 없음 불변·입력 거절·재진입·동시·롤백·UNKNOWN/철회·종류 분리·새 트랜잭션·조회 실패</a>.
+<a href="classes/com.cryptoautotrader.api.service.LiveOneEntryLimitPgTest.html#c3_reentryAfterSettleRejected()">③ 옵션 1 — 매수 → 매도 정산 뒤 재진입 거절(ENTRY_LIMIT_REACHED), 매수 행 1·가용액 불변</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.LiveOneEntryLimitPgTest.html">LIVE 새 매수 의도 최대 1회(maxEntries=1) — 옵션 없음 불변·입력 거절·재진입·동시·롤백·UNKNOWN/철회·종류 분리·새 트랜잭션·조회 실패</a>.
+<a href="classes/com.cryptoautotrader.api.service.LiveOneEntryLimitPgTest.html#c4_concurrentTwoOneIntent()">④ 동시 예약 2 — 둘째가 실제 계좌 잠금을 기다린 뒤 먼저 커밋된 의도를 보고 거절, 의도 1</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.LiveOneEntryLimitPgTest.html">LIVE 새 매수 의도 최대 1회(maxEntries=1) — 옵션 없음 불변·입력 거절·재진입·동시·롤백·UNKNOWN/철회·종류 분리·새 트랜잭션·조회 실패</a>.
+<a href="classes/com.cryptoautotrader.api.service.LiveOneEntryLimitPgTest.html#c5_rollbackLeavesNoHistory()">⑤ 예약·만료 롤백 — 만료 거절·승인 뒤 롤백은 이력 0 → 다음 예약 승인</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.LiveOneEntryLimitPgTest.html">LIVE 새 매수 의도 최대 1회(maxEntries=1) — 옵션 없음 불변·입력 거절·재진입·동시·롤백·UNKNOWN/철회·종류 분리·새 트랜잭션·조회 실패</a>.
+<a href="classes/com.cryptoautotrader.api.service.LiveOneEntryLimitPgTest.html#c6_unknownOrWithdrawnCounts()">⑥ UNKNOWN·FAILED(철회)·CANCELLED 매수 의도도 1회 소진 — 다음 예약 거절(상태별 끝까지 기록)</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.LiveOneEntryLimitPgTest.html">LIVE 새 매수 의도 최대 1회(maxEntries=1) — 옵션 없음 불변·입력 거절·재진입·동시·롤백·UNKNOWN/철회·종류 분리·새 트랜잭션·조회 실패</a>.
+<a href="classes/com.cryptoautotrader.api.service.LiveOneEntryLimitPgTest.html#c7_otherKindSameIdExcluded()">⑦ 다른 종류(DYNAMIC)의 같은 세션 ID 매수 행은 세지 않는다 — LIVE 예약 승인, 정산 뒤 LIVE 의도 1개로 거절</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.LiveOneEntryLimitPgTest.html">LIVE 새 매수 의도 최대 1회(maxEntries=1) — 옵션 없음 불변·입력 거절·재진입·동시·롤백·UNKNOWN/철회·종류 분리·새 트랜잭션·조회 실패</a>.
+<a href="classes/com.cryptoautotrader.api.service.LiveOneEntryLimitPgTest.html#c8_newTransactionRequery()">⑧ 새 트랜잭션 재조회 — 정산된 의도를 새 연결·새 트랜잭션이 보고 거절. 실제 격리 수준 기록</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.LiveOneEntryLimitPgTest.html">LIVE 새 매수 의도 최대 1회(maxEntries=1) — 옵션 없음 불변·입력 거절·재진입·동시·롤백·UNKNOWN/철회·종류 분리·새 트랜잭션·조회 실패</a>.
+<a href="classes/com.cryptoautotrader.api.service.LiveOneEntryLimitPgTest.html#c9_queryFailureIsNotApproval()">⑨ 이력 조회 실패는 허용이 아니다 — order 표 잠금으로 조회가 시간 초과하면 승인·의도·차감 없음</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.LiveOneEntrySmokePathPgTest.html">1회 제한 B — 실제 LIVE 경로(생성·시작·매수·매도·재진입 거절·정지·재시작 거절) + 게이트 v3 합성 (격리 PG)</a>.
+<a href="classes/com.cryptoautotrader.api.service.LiveOneEntrySmokePathPgTest.html#gateFixtures()">② 게이트 v3 합성 세션 — 정상/완료 이력·무거래 근거는 PASS, 미완료·활성·회계 대기·잔량·미입증·비상정지·대상 불일치는 FAIL/HOLD</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.LiveOneEntrySmokePathPgTest.html">1회 제한 B — 실제 LIVE 경로(생성·시작·매수·매도·재진입 거절·정지·재시작 거절) + 게이트 v3 합성 (격리 PG)</a>.
+<a href="classes/com.cryptoautotrader.api.service.LiveOneEntrySmokePathPgTest.html#productPath()">① 생성(HTTP)·저장 재조회·시작 → 매수 의도·체결 → 매도·청산 → 다음 매수 ENTRY_LIMIT_REACHED → 정지 → 재시작 거절</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.N15PgLockWaitExpiryTest.html">N15 실제 PostgreSQL 잠금 대기 중 E — LIVE 계좌 잠금·DYNAMIC 세션 행 잠금, 차감·의도·슬롯·거래소 0 · 대조군 정상 진입</a>.
+<a href="classes/com.cryptoautotrader.api.service.N15PgLockWaitExpiryTest.html#controlDynamicSessionRowLockWaitEnters()">④ 대조군 DYNAMIC 같은 세션 행 실제 대기, 시계 E−1ms 유지 → 정상 진입(차감 10000→2000·슬롯·매수 의도 1)</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.N15PgLockWaitExpiryTest.html">N15 실제 PostgreSQL 잠금 대기 중 E — LIVE 계좌 잠금·DYNAMIC 세션 행 잠금, 차감·의도·슬롯·거래소 0 · 대조군 정상 진입</a>.
+<a href="classes/com.cryptoautotrader.api.service.N15PgLockWaitExpiryTest.html#controlLiveAccountLockWaitEnters(Intake)">controlLiveAccountLockWaitEnters(Intake)</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.N15PgLockWaitExpiryTest.html">N15 실제 PostgreSQL 잠금 대기 중 E — LIVE 계좌 잠금·DYNAMIC 세션 행 잠금, 차감·의도·슬롯·거래소 0 · 대조군 정상 진입</a>.
+<a href="classes/com.cryptoautotrader.api.service.N15PgLockWaitExpiryTest.html#dynamicInputClockDependence(int, int, boolean)">dynamicInputClockDependence(int, int, boolean)</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.N15PgLockWaitExpiryTest.html">N15 실제 PostgreSQL 잠금 대기 중 E — LIVE 계좌 잠금·DYNAMIC 세션 행 잠금, 차감·의도·슬롯·거래소 0 · 대조군 정상 진입</a>.
+<a href="classes/com.cryptoautotrader.api.service.N15PgLockWaitExpiryTest.html#dynamicSessionRowLockWaitCrossesExpiry()">② DYNAMIC 세션 행(dynamic_session) refresh 실제 대기 중 E — '차감 직전' ENTRY_EXPIRED, 가용 10000·슬롯·의도·거래소 0</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.N15PgLockWaitExpiryTest.html">N15 실제 PostgreSQL 잠금 대기 중 E — LIVE 계좌 잠금·DYNAMIC 세션 행 잠금, 차감·의도·슬롯·거래소 0 · 대조군 정상 진입</a>.
+<a href="classes/com.cryptoautotrader.api.service.N15PgLockWaitExpiryTest.html#liveAccountLockWaitCrossesExpiry(Intake)">liveAccountLockWaitCrossesExpiry(Intake)</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.PartialSellRealizedPnlPgTest.html">v1.155 §4-1 부분 매도 뒤 실현손익 — 덮어쓰기 없이 다리별 합 (로컬 PostgreSQL)</a>.
+<a href="classes/com.cryptoautotrader.api.service.PartialSellRealizedPnlPgTest.html#cancelPartialThenRestart()">⑥ 첫 다리 '부분 체결 후 취소' + 다리 사이 재시작 복구 — 합 −3,000.50</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.PartialSellRealizedPnlPgTest.html">v1.155 §4-1 부분 매도 뒤 실현손익 — 덮어쓰기 없이 다리별 합 (로컬 PostgreSQL)</a>.
+<a href="classes/com.cryptoautotrader.api.service.PartialSellRealizedPnlPgTest.html#dynamicLossThenLoss()">⑦ DYNAMIC REAL 같은 분기 — 손실→손실 합 −3,000.50</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.PartialSellRealizedPnlPgTest.html">v1.155 §4-1 부분 매도 뒤 실현손익 — 덮어쓰기 없이 다리별 합 (로컬 PostgreSQL)</a>.
+<a href="classes/com.cryptoautotrader.api.service.PartialSellRealizedPnlPgTest.html#fullSellContrast()">④ 전량 매도 대조: 같은 총대금 17,000·총수수료 8.5 를 한 번에 팔면 −3,000.50 — ① 과 같아야 한다</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.PartialSellRealizedPnlPgTest.html">v1.155 §4-1 부분 매도 뒤 실현손익 — 덮어쓰기 없이 다리별 합 (로컬 PostgreSQL)</a>.
+<a href="classes/com.cryptoautotrader.api.service.PartialSellRealizedPnlPgTest.html#gainThenLoss()">③ 이익→손실: 998.50 + −2,000.00 = −1,001.50</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.PartialSellRealizedPnlPgTest.html">v1.155 §4-1 부분 매도 뒤 실현손익 — 덮어쓰기 없이 다리별 합 (로컬 PostgreSQL)</a>.
+<a href="classes/com.cryptoautotrader.api.service.PartialSellRealizedPnlPgTest.html#lossThenGainSignFlip()">② 손실→이익(부호 뒤집힘): −1,000.50 + 998.50 = −2.00 — 연속 손실 판정도 손실 1회(기점은 +998.50 이익으로 읽음)</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.PartialSellRealizedPnlPgTest.html">v1.155 §4-1 부분 매도 뒤 실현손익 — 덮어쓰기 없이 다리별 합 (로컬 PostgreSQL)</a>.
+<a href="classes/com.cryptoautotrader.api.service.PartialSellRealizedPnlPgTest.html#lossThenLoss()">① 손실→손실: −1,000.50 + −2,000.00 = −3,000.50 (기점은 마지막 다리 −2,000 만 남김)</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.PartialSellRealizedPnlPgTest.html">v1.155 §4-1 부분 매도 뒤 실현손익 — 덮어쓰기 없이 다리별 합 (로컬 PostgreSQL)</a>.
+<a href="classes/com.cryptoautotrader.api.service.PartialSellRealizedPnlPgTest.html#repeatAndLateCorrectionOnce()">⑤ 반복 확정·늦은 정정 정확히 한 번 — 첫 다리 수수료 4.5→5.5, 같은 정정 재전달, 둘째 다리 4→5</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.PerformanceSnapshotS5PgTest.html">PerformanceSnapshotS5PgTest</a>.
+<a href="classes/com.cryptoautotrader.api.service.PerformanceSnapshotS5PgTest.html#settlementCommittedMidReadDoesNotMix()">S5 — 조회 도중 다른 스레드 정산이 커밋돼도 응답은 정산 전 스냅샷 하나(금액·대기·완료·합계 일관)</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.PhantomKeepsConfirmedPnlPgTest.html">v1.157 §125-7 phantom 추정 청산 — 부분 매도 확정 손익 보존 (로컬 PostgreSQL)</a>.
+<a href="classes/com.cryptoautotrader.api.service.PhantomKeepsConfirmedPnlPgTest.html#fullPhantomUnchanged()">④ 대조 — 부분 매도 없이 전량 phantom: 실현손익 = 추정분(종전과 같다)</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.PhantomKeepsConfirmedPnlPgTest.html">v1.157 §125-7 phantom 추정 청산 — 부분 매도 확정 손익 보존 (로컬 PostgreSQL)</a>.
+<a href="classes/com.cryptoautotrader.api.service.PhantomKeepsConfirmedPnlPgTest.html#phantomAfterConfirmedPartialKeepsConfirmed()">① 손실 첫 다리(−1,000.50) 뒤 남은 반이 phantom 확정 — 최종 실현손익 = 확정분 + 추정분, 잔액·수수료·주문 원천 손실은 그대로</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.PhantomKeepsConfirmedPnlPgTest.html">v1.157 §125-7 phantom 추정 청산 — 부분 매도 확정 손익 보존 (로컬 PostgreSQL)</a>.
+<a href="classes/com.cryptoautotrader.api.service.PhantomKeepsConfirmedPnlPgTest.html#repeatAndRestartDoNotAddAgain()">② 반복·재기동 — 확정 뒤 phantom 주기 3회 더·기동 복구 본체를 불러도 실현손익·잔액이 다시 더해지지 않는다</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.PhantomKeepsConfirmedPnlPgTest.html">v1.157 §125-7 phantom 추정 청산 — 부분 매도 확정 손익 보존 (로컬 PostgreSQL)</a>.
+<a href="classes/com.cryptoautotrader.api.service.PhantomKeepsConfirmedPnlPgTest.html#rollbackLeavesConfirmedOnly()">③ 롤백 — phantom 확정 트랜잭션이 롤백되면 포지션 OPEN·확정분만·잔액 그대로, 다음 확정에서 한 번만 반영</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.RealBuySummaryPgTest.html">공유 풀 REAL 매수 요약 적재 (격리 PG)</a>.
+<a href="classes/com.cryptoautotrader.api.service.RealBuySummaryPgTest.html#realBuySummary()">공유 풀 REAL 매수 요약 적재 — 커밋된 체결 증가분만, 종류#ID, 반복·수수료 정정·미체결 취소·롤백·버퍼 실패</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.RealLossGlobalPgTest.html">v1.157 §125-6 전역 REAL 확정 손실 — DYNAMIC REAL 손실 실패 재현·판정 변화 (로컬 PostgreSQL)</a>.
+<a href="classes/com.cryptoautotrader.api.service.RealLossGlobalPgTest.html#dynPaperExcluded()">③ 대조 — DYN_PAPER 손실은 현재·초안 모두 합산하지 않는다</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.RealLossGlobalPgTest.html">v1.157 §125-6 전역 REAL 확정 손실 — DYNAMIC REAL 손실 실패 재현·판정 변화 (로컬 PostgreSQL)</a>.
+<a href="classes/com.cryptoautotrader.api.service.RealLossGlobalPgTest.html#dynamicRealLossDoesNotBlock()">① 실패 재현 — LIVE 10만·DYNAMIC REAL 10만 RUNNING, DYNAMIC REAL 확정 손실 2건(−4,002 = 초안 분모 20만의 2.0%) &gt; 일일 1.5% 인데 checkRisk 승인</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.RealLossGlobalPgTest.html">v1.157 §125-6 전역 REAL 확정 손실 — DYNAMIC REAL 손실 실패 재현·판정 변화 (로컬 PostgreSQL)</a>.
+<a href="classes/com.cryptoautotrader.api.service.RealLossGlobalPgTest.html#liveOnlyLossObservation()">② 판정 변화 관측 — LIVE 손실 −2,001 만: 현재 분모 10만(2.00% 거절), 초안 분모 20만이면 1.00%(승인) — 초안이 LIVE 판정을 완화하는 경우</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.RealLossThreeFormulaPgTest.html">v1.158 결정 2 — 실자금 손실 세 보호식 (로컬 PostgreSQL)</a>.
+<a href="classes/com.cryptoautotrader.api.service.RealLossThreeFormulaPgTest.html#boundaryEquality()">④ 동률 비교 — 손실률 = 한도(2.00%) 승인, 한도 1.99% 거절 (기존·DYNAMIC 각각)</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.RealLossThreeFormulaPgTest.html">v1.158 결정 2 — 실자금 손실 세 보호식 (로컬 PostgreSQL)</a>.
+<a href="classes/com.cryptoautotrader.api.service.RealLossThreeFormulaPgTest.html#capitalTable()">⑧ 자본 추가·정지 판정 표 (관측 + 단언)</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.RealLossThreeFormulaPgTest.html">v1.158 결정 2 — 실자금 손실 세 보호식 (로컬 PostgreSQL)</a>.
+<a href="classes/com.cryptoautotrader.api.service.RealLossThreeFormulaPgTest.html#dynamicLossBlocks()">① DYNAMIC REAL −4,002 (LIVE 10만·DYN 10만): DYNAMIC 4.00%·전체 2.00% &gt; 1.50% — checkRisk·DYNAMIC 진입 모두 거절</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.RealLossThreeFormulaPgTest.html">v1.158 결정 2 — 실자금 손실 세 보호식 (로컬 PostgreSQL)</a>.
+<a href="classes/com.cryptoautotrader.api.service.RealLossThreeFormulaPgTest.html#liveLossNotDiluted()">② LIVE −2,001 (LIVE 10만·DYN 10만): 기존 2.00% 거절 유지 — DYNAMIC 자본을 더한 전체 1.00% 로 완화되지 않음</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.RealLossThreeFormulaPgTest.html">v1.158 결정 2 — 실자금 손실 세 보호식 (로컬 PostgreSQL)</a>.
+<a href="classes/com.cryptoautotrader.api.service.RealLossThreeFormulaPgTest.html#paperExcluded()">⑦ DYN_PAPER 손실 제외 — 분자·분모 모두 REAL 만</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.RealLossThreeFormulaPgTest.html">v1.158 결정 2 — 실자금 손실 세 보호식 (로컬 PostgreSQL)</a>.
+<a href="classes/com.cryptoautotrader.api.service.RealLossThreeFormulaPgTest.html#repeatCorrectionRollback()">⑥ 반복 확정·늦은 정정·롤백 — DYNAMIC 손실은 확정 한 번, 정정은 차분만, 롤백은 합산 0</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.RealLossThreeFormulaPgTest.html">v1.158 결정 2 — 실자금 손실 세 보호식 (로컬 PostgreSQL)</a>.
+<a href="classes/com.cryptoautotrader.api.service.RealLossThreeFormulaPgTest.html#undetermined()">③ 판정 불가 — DYNAMIC REAL 손실이 있는데 RUNNING DYNAMIC REAL 자본이 없으면 거절, 손실 0 이면 자본 없음만으로 막지 않음</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.RealLossThreeFormulaPgTest.html">v1.158 결정 2 — 실자금 손실 세 보호식 (로컬 PostgreSQL)</a>.
+<a href="classes/com.cryptoautotrader.api.service.RealLossThreeFormulaPgTest.html#windows()">⑤ 창 경계 — 2일 전 DYNAMIC 손실은 일일 밖·주간 안</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.SettlementRoundingPgTest.html">SettlementRoundingPgTest</a>.
+<a href="classes/com.cryptoautotrader.api.service.SettlementRoundingPgTest.html#buyCorrectionOnClosedPosition(String)">buyCorrectionOnClosedPosition(String)</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.SettlementRoundingPgTest.html">SettlementRoundingPgTest</a>.
+<a href="classes/com.cryptoautotrader.api.service.SettlementRoundingPgTest.html#buyRepeatedCorrectionsEqualSingleApplication(String)">buyRepeatedCorrectionsEqualSingleApplication(String)</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.SettlementRoundingPgTest.html">SettlementRoundingPgTest</a>.
+<a href="classes/com.cryptoautotrader.api.service.SettlementRoundingPgTest.html#estimatedThenReportedFee(String)">estimatedThenReportedFee(String)</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.SettlementRoundingPgTest.html">SettlementRoundingPgTest</a>.
+<a href="classes/com.cryptoautotrader.api.service.SettlementRoundingPgTest.html#fractionalRequestTruncatedBeforeReservation(String)">fractionalRequestTruncatedBeforeReservation(String)</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.SettlementRoundingPgTest.html">SettlementRoundingPgTest</a>.
+<a href="classes/com.cryptoautotrader.api.service.SettlementRoundingPgTest.html#partialFillThenCancel(String)">partialFillThenCancel(String)</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.SettlementRoundingPgTest.html">SettlementRoundingPgTest</a>.
+<a href="classes/com.cryptoautotrader.api.service.SettlementRoundingPgTest.html#rollbackThenRetry(String)">rollbackThenRetry(String)</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.SettlementRoundingPgTest.html">SettlementRoundingPgTest</a>.
+<a href="classes/com.cryptoautotrader.api.service.SettlementRoundingPgTest.html#sameResponseRepeated(String)">sameResponseRepeated(String)</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.SettlementRoundingPgTest.html">SettlementRoundingPgTest</a>.
+<a href="classes/com.cryptoautotrader.api.service.SettlementRoundingPgTest.html#sellConfirmAndCorrectionsEqualSingle(String)">sellConfirmAndCorrectionsEqualSingle(String)</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.StartedAtPrecisionPgTest.html">시작 시각 저장 정밀도 — 실제 PG 에서 나노초 → 마이크로초 반올림(0.5 올림·초 경계), API 목록 = DB 값</a>.
+<a href="classes/com.cryptoautotrader.api.service.StartedAtPrecisionPgTest.html#storedPrecisionContract()">storedPrecisionContract()</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.SubmitPollRacePgTest.html">제출 결과와 미해결 제출 해소의 커밋 순서 경합 — 실제 PostgreSQL (v1.167)</a>.
+<a href="classes/com.cryptoautotrader.api.service.SubmitPollRacePgTest.html#kindsAndSides(String, String, String)">kindsAndSides(String, String, String)</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.SubmitPollRacePgTest.html">제출 결과와 미해결 제출 해소의 커밋 순서 경합 — 실제 PostgreSQL (v1.167)</a>.
+<a href="classes/com.cryptoautotrader.api.service.SubmitPollRacePgTest.html#lateSubmitErrorAfterResolverSettled()">E — 폴러가 식별자로 찾아 체결을 반영한 뒤 제출 호출이 통신 오류로 끝나도 FILLED 를 UNKNOWN 으로 바꾸지 않는다</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.SubmitPollRacePgTest.html">제출 결과와 미해결 제출 해소의 커밋 순서 경합 — 실제 PostgreSQL (v1.167)</a>.
+<a href="classes/com.cryptoautotrader.api.service.SubmitPollRacePgTest.html#lateSubmitResponseAfterManualAdjustment(String)">lateSubmitResponseAfterManualAdjustment(String)</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.SubmitPollRacePgTest.html">제출 결과와 미해결 제출 해소의 커밋 순서 경합 — 실제 PostgreSQL (v1.167)</a>.
+<a href="classes/com.cryptoautotrader.api.service.SubmitPollRacePgTest.html#realPostgres()">PG 전제 — 실제 PostgreSQL·lock_timeout 10s</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.SubmitPollRacePgTest.html">제출 결과와 미해결 제출 해소의 커밋 순서 경합 — 실제 PostgreSQL (v1.167)</a>.
+<a href="classes/com.cryptoautotrader.api.service.SubmitPollRacePgTest.html#resolverWaitsForConcurrentSubmitCommit()">G — 폴러가 조회 '없음' 으로 재개할 때 제출 결과가 행을 잠그고 커밋 전이면, 그 커밋 뒤 0행이 되어 쓰지 않는다</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.SubmitPollRacePgTest.html">제출 결과와 미해결 제출 해소의 커밋 순서 경합 — 실제 PostgreSQL (v1.167)</a>.
+<a href="classes/com.cryptoautotrader.api.service.SubmitPollRacePgTest.html#resultCommittedWhileResolverQueries_found()">C — 제출 결과 뒤 조회 '찾음' 으로 재개해도 응답 원문·제출 시각을 덮지 않고 SUBMITTED 전이를 두 번 남기지 않는다</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.SubmitPollRacePgTest.html">제출 결과와 미해결 제출 해소의 커밋 순서 경합 — 실제 PostgreSQL (v1.167)</a>.
+<a href="classes/com.cryptoautotrader.api.service.SubmitPollRacePgTest.html#resultCommittedWhileResolverQueries_notFound()">A — 폴러가 SUBMITTING 을 읽은 뒤 제출 결과가 커밋되면, 조회 '없음' 이 SUBMITTED·주문번호를 덮지 않는다</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.SubmitPollRacePgTest.html">제출 결과와 미해결 제출 해소의 커밋 순서 경합 — 실제 PostgreSQL (v1.167)</a>.
+<a href="classes/com.cryptoautotrader.api.service.SubmitPollRacePgTest.html#settledBeforeResolverResumes()">D — 제출 결과와 체결·정산이 반영된 뒤 폴러가 재개해도 FILLED·체결량·정산값·포지션·잔액을 덮지 않는다</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.SubmitPollRacePgTest.html">제출 결과와 미해결 제출 해소의 커밋 순서 경합 — 실제 PostgreSQL (v1.167)</a>.
+<a href="classes/com.cryptoautotrader.api.service.SubmitPollRacePgTest.html#submitResultWaitsForConcurrentSettlement()">F — 제출 결과 기록 중 다른 경로가 행을 잠그고 FILLED 를 반영하면, 그 커밋 뒤 최신 행을 보고 덮지 않는다</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.SubmitPollRacePgTest.html">제출 결과와 미해결 제출 해소의 커밋 순서 경합 — 실제 PostgreSQL (v1.167)</a>.
+<a href="classes/com.cryptoautotrader.api.service.SubmitPollRacePgTest.html#unknownCommittedBeforeResult()">B — 폴러의 UNKNOWN 이 먼저 커밋되면 제출 결과가 SUBMITTED·주문번호를 붙이고 불명 사유를 해제한다</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.SupervisionLeasePgTest.html">감시 임대 — 최초 무임대·기동 교체·TTL 만료·유효 승인·동시 갱신/예약·다른 holder/설정 오류·보호 청산/회원 밖 무영향·한도 우선 (격리 PG)</a>.
+<a href="classes/com.cryptoautotrader.api.service.SupervisionLeasePgTest.html#c10_expiryBetweenChecks()">⑩ 판정 사이 만료 — ①-5 통과 뒤 한도 조회 중 기한이 지나면 ④-0 차감 직전에 EXPIRED, 차감/의도/슬롯 0</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.SupervisionLeasePgTest.html">감시 임대 — 최초 무임대·기동 교체·TTL 만료·유효 승인·동시 갱신/예약·다른 holder/설정 오류·보호 청산/회원 밖 무영향·한도 우선 (격리 PG)</a>.
+<a href="classes/com.cryptoautotrader.api.service.SupervisionLeasePgTest.html#c11_concurrency()">⑪ 동시성 — 계좌 잠금을 기다리는 동안 만료된 예약은 거절, 동시 갱신 8건은 임대 1개로 일관, 갱신과 동시 예약은 모두 승인</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.SupervisionLeasePgTest.html">감시 임대 — 최초 무임대·기동 교체·TTL 만료·유효 승인·동시 갱신/예약·다른 holder/설정 오류·보호 청산/회원 밖 무영향·한도 우선 (격리 PG)</a>.
+<a href="classes/com.cryptoautotrader.api.service.SupervisionLeasePgTest.html#c12_protectiveExitUnaffected()">⑫ 보호 청산 무영향 — 임대 만료 상태에서도 회원 보유 포지션의 CLOSING 전환 + 매도 의도 저장</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.SupervisionLeasePgTest.html">감시 임대 — 최초 무임대·기동 교체·TTL 만료·유효 승인·동시 갱신/예약·다른 holder/설정 오류·보호 청산/회원 밖 무영향·한도 우선 (격리 PG)</a>.
+<a href="classes/com.cryptoautotrader.api.service.SupervisionLeasePgTest.html#c1_disabledUnchanged()">① 비활성(설정 없음) — 기존 동작: 임대 없이 회원 후보 세션 매수 승인·차감 1</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.SupervisionLeasePgTest.html">감시 임대 — 최초 무임대·기동 교체·TTL 만료·유효 승인·동시 갱신/예약·다른 holder/설정 오류·보호 청산/회원 밖 무영향·한도 우선 (격리 PG)</a>.
+<a href="classes/com.cryptoautotrader.api.service.SupervisionLeasePgTest.html#c2_freshBootNoLease()">② 최초 무임대 — 기동 직후 회원 신규 매수 거절(ABSENT)·차감/의도/슬롯 0. GET 은 임대를 만들지 않고 핀을 싣지 않는다</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.SupervisionLeasePgTest.html">감시 임대 — 최초 무임대·기동 교체·TTL 만료·유효 승인·동시 갱신/예약·다른 holder/설정 오류·보호 청산/회원 밖 무영향·한도 우선 (격리 PG)</a>.
+<a href="classes/com.cryptoautotrader.api.service.SupervisionLeasePgTest.html#c3_bootReplacement()">③ 기동 교체 — 다른 기동의 bootId 갱신 거절(BOOT_MISMATCH)·임대 0. 재기동 대역(재설정)은 살아 있던 임대를 없앤다</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.SupervisionLeasePgTest.html">감시 임대 — 최초 무임대·기동 교체·TTL 만료·유효 승인·동시 갱신/예약·다른 holder/설정 오류·보호 청산/회원 밖 무영향·한도 우선 (격리 PG)</a>.
+<a href="classes/com.cryptoautotrader.api.service.SupervisionLeasePgTest.html#c4_ttlExpiry()">④ TTL 만료 — 부여 뒤 89.999초 승인, 90초 거절(EXPIRED). 거절은 차감/의도 0</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.SupervisionLeasePgTest.html">감시 임대 — 최초 무임대·기동 교체·TTL 만료·유효 승인·동시 갱신/예약·다른 holder/설정 오류·보호 청산/회원 밖 무영향·한도 우선 (격리 PG)</a>.
+<a href="classes/com.cryptoautotrader.api.service.SupervisionLeasePgTest.html#c5_validLeaseRenewAndStale()">⑤ 유효 임대 승인 + 정상 진행 중 갱신 허용(체결 진행을 인수 실패로 보지 않음) + 유예 초과 갱신 거절은 기존 기한 유지(연장 0)</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.SupervisionLeasePgTest.html">감시 임대 — 최초 무임대·기동 교체·TTL 만료·유효 승인·동시 갱신/예약·다른 holder/설정 오류·보호 청산/회원 밖 무영향·한도 우선 (격리 PG)</a>.
+<a href="classes/com.cryptoautotrader.api.service.SupervisionLeasePgTest.html#c6_firstGrantQuietOnly()">⑥ 최초 부여는 조용할 때만 — 미종결 의도·NULL/목록 밖 포지션·정리 대기·회계 대기면 NOT_QUIET, 종결·CLOSED 잔량 양수는 부여</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.SupervisionLeasePgTest.html">감시 임대 — 최초 무임대·기동 교체·TTL 만료·유효 승인·동시 갱신/예약·다른 holder/설정 오류·보호 청산/회원 밖 무영향·한도 우선 (격리 PG)</a>.
+<a href="classes/com.cryptoautotrader.api.service.SupervisionLeasePgTest.html#c7_rejectsKeepLease()">⑦ 다른 holder·잘못된 핀·TTL 형/범위·회원 밖 대상 거절 — 살아 있는 임대는 바뀌지 않음(탈취·연장 0)</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.SupervisionLeasePgTest.html">감시 임대 — 최초 무임대·기동 교체·TTL 만료·유효 승인·동시 갱신/예약·다른 holder/설정 오류·보호 청산/회원 밖 무영향·한도 우선 (격리 PG)</a>.
+<a href="classes/com.cryptoautotrader.api.service.SupervisionLeasePgTest.html#c8_invalidConfig()">⑧ 잘못된 설정(부분·형식) — 회원·회원 밖 모든 실자금 신규 매수 CONFIG_INVALID, 갱신도 거절</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.SupervisionLeasePgTest.html">감시 임대 — 최초 무임대·기동 교체·TTL 만료·유효 승인·동시 갱신/예약·다른 holder/설정 오류·보호 청산/회원 밖 무영향·한도 우선 (격리 PG)</a>.
+<a href="classes/com.cryptoautotrader.api.service.SupervisionLeasePgTest.html#c9_nonMemberAndCapFirst()">⑨ 회원 밖(#203 대역 LIVE)·한도 우선 — 임대 없이 회원 밖 매수 승인, 회원은 시험 누적 한도 거절이 임대 거절보다 먼저</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.TrialCostCapPgTest.html">시험 누적 매수 원가 한도 — 비활성 불변·LIVE/DYNAMIC 누적·매도 비복원·미확정 상한·무체결 입증·정정·동시·조회 실패·설정 누락/변경·재기동</a>.
+<a href="classes/com.cryptoautotrader.api.service.TrialCostCapPgTest.html#c1_disabledUnchanged()">① 비활성(설정 없음) — 기존 동작 그대로: 같은 세션 6회 매수·정산 반복 승인(상한 개념 없음), strategy_params 불변</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.TrialCostCapPgTest.html">시험 누적 매수 원가 한도 — 비활성 불변·LIVE/DYNAMIC 누적·매도 비복원·미확정 상한·무체결 입증·정정·동시·조회 실패·설정 누락/변경·재기동</a>.
+<a href="classes/com.cryptoautotrader.api.service.TrialCostCapPgTest.html#c2_accumulateAcrossKindsNoRestore()">② LIVE+DYNAMIC 회원 누적 — 선행9,954.18+매수 상한 10,025×3 통과, 4번째(50,054.18&gt;50,000) 거절. 매도대금 비복원·재기동(재설정) 뒤 같은 판정</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.TrialCostCapPgTest.html">시험 누적 매수 원가 한도 — 비활성 불변·LIVE/DYNAMIC 누적·매도 비복원·미확정 상한·무체결 입증·정정·동시·조회 실패·설정 누락/변경·재기동</a>.
+<a href="classes/com.cryptoautotrader.api.service.TrialCostCapPgTest.html#c3_unresolvedBoundAndProvenZero()">③ 미확정·무체결 입증 — UNKNOWN·진행·회계대기·입증 없는 FAILED·부분체결 취소는 상한 유지, 철회·확인된 0체결 취소만 0</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.TrialCostCapPgTest.html">시험 누적 매수 원가 한도 — 비활성 불변·LIVE/DYNAMIC 누적·매도 비복원·미확정 상한·무체결 입증·정정·동시·조회 실패·설정 누락/변경·재기동</a>.
+<a href="classes/com.cryptoautotrader.api.service.TrialCostCapPgTest.html#c4_correctionAboveBound()">④ 정정 — FILLED 반영값이 약정 상한을 넘게 정정되면 큰 값을 센다(반영 20,000+10 → 9,954.18+20,010+20,050&gt;50,000 거절)</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.TrialCostCapPgTest.html">시험 누적 매수 원가 한도 — 비활성 불변·LIVE/DYNAMIC 누적·매도 비복원·미확정 상한·무체결 입증·정정·동시·조회 실패·설정 누락/변경·재기동</a>.
+<a href="classes/com.cryptoautotrader.api.service.TrialCostCapPgTest.html#c5_concurrentAcrossSessions()">⑤ 동시 승인 — 서로 다른 회원(LIVE·DYNAMIC) 두 예약이 마지막 1건 여유를 다툼: 둘째가 실제 계좌 잠금을 기다린 뒤 거절, 의도 합 1</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.TrialCostCapPgTest.html">시험 누적 매수 원가 한도 — 비활성 불변·LIVE/DYNAMIC 누적·매도 비복원·미확정 상한·무체결 입증·정정·동시·조회 실패·설정 누락/변경·재기동</a>.
+<a href="classes/com.cryptoautotrader.api.service.TrialCostCapPgTest.html#c6_queryFailureIsNotApproval()">⑥ 조회 실패는 허용이 아니다 — order 표 잠금으로 시험 한도 조회가 시간 초과하면 승인·의도·차감 없음</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.TrialCostCapPgTest.html">시험 누적 매수 원가 한도 — 비활성 불변·LIVE/DYNAMIC 누적·매도 비복원·미확정 상한·무체결 입증·정정·동시·조회 실패·설정 누락/변경·재기동</a>.
+<a href="classes/com.cryptoautotrader.api.service.TrialCostCapPgTest.html#c7_configAndMembership()">⑦ 설정 누락·형식·회원 불일치는 모든 실자금 매수 거절, 회원 밖은 ALLOW 통과/REJECT 거절, 판단 불가 행 거절</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.TrialCostCapReadPgTest.html">시험 누적 한도 GET (PG) — 동시 수정 중 스냅숏 비혼합(대조군 혼합)·조회 실패 503·계좌 잠금 비간섭</a>.
+<a href="classes/com.cryptoautotrader.api.service.TrialCostCapReadPgTest.html#doesNotTakeAccountLock()">③ 다른 트랜잭션이 계좌 잠금을 쥐고 있어도 GET 은 기다리지 않고 같은 값</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.TrialCostCapReadPgTest.html">시험 누적 한도 GET (PG) — 동시 수정 중 스냅숏 비혼합(대조군 혼합)·조회 실패 503·계좌 잠금 비간섭</a>.
+<a href="classes/com.cryptoautotrader.api.service.TrialCostCapReadPgTest.html#readFailure()">② 조회 실패(잠금 시간 초과) — 서비스 예외, 컨트롤러 503·READ_FAILED·data 없음(0 아님)</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.TrialCostCapReadPgTest.html">시험 누적 한도 GET (PG) — 동시 수정 중 스냅숏 비혼합(대조군 혼합)·조회 실패 503·계좌 잠금 비간섭</a>.
+<a href="classes/com.cryptoautotrader.api.service.TrialCostCapReadPgTest.html#snapshotNotMixed()">① 동시 수정 중 GET — 제품(REPEATABLE READ)은 앞 상태 하나만, 대조군(READ COMMITTED)은 섞인 값</a>
+</li>
+<li>
+<a href="classes/com.cryptoautotrader.api.service.V96MigrationPgTest.html">V96 실제 PG 이행 — V94 기점 + 두 열, 기존 행 불변, validate</a>.
+<a href="classes/com.cryptoautotrader.api.service.V96MigrationPgTest.html#migrateFrom94To96KeepsExistingRows()">V94 → V96: 두 열 nullable·기본값 없음·타입, 기존 행 불변·새 열 NULL, validate 통과, 이력 94·96</a>
+</li>
+</ul>
+</div>
+<div id="tab1" class="tab">
+<h2>Packages</h2>
+<table>
+<thead>
+<tr>
+<th>Package</th>
+<th>Tests</th>
+<th>Failures</th>
+<th>Ignored</th>
+<th>Duration</th>
+<th>Success rate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="skipped">
+<a href="packages/com.cryptoautotrader.api.backtest.html">com.cryptoautotrader.api.backtest</a>
+</td>
+<td>3</td>
+<td>0</td>
+<td>1</td>
+<td>14m36.34s</td>
+<td class="skipped">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="packages/com.cryptoautotrader.api.config.html">com.cryptoautotrader.api.config</a>
+</td>
+<td>3</td>
+<td>0</td>
+<td>0</td>
+<td>0.042s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="packages/com.cryptoautotrader.api.controller.html">com.cryptoautotrader.api.controller</a>
+</td>
+<td>68</td>
+<td>0</td>
+<td>0</td>
+<td>2.331s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="packages/com.cryptoautotrader.api.llm.provider.html">com.cryptoautotrader.api.llm.provider</a>
+</td>
+<td>11</td>
+<td>0</td>
+<td>0</td>
+<td>0.344s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="skipped">
+<a href="packages/com.cryptoautotrader.api.n13.html">com.cryptoautotrader.api.n13</a>
+</td>
+<td>10</td>
+<td>0</td>
+<td>10</td>
+<td>0s</td>
+<td class="skipped">-</td>
+</tr>
+<tr>
+<td class="success">
+<a href="packages/com.cryptoautotrader.api.news.html">com.cryptoautotrader.api.news</a>
+</td>
+<td>74</td>
+<td>0</td>
+<td>0</td>
+<td>3.051s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="packages/com.cryptoautotrader.api.report.html">com.cryptoautotrader.api.report</a>
+</td>
+<td>13</td>
+<td>0</td>
+<td>0</td>
+<td>0.009s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="skipped">
+<a href="packages/com.cryptoautotrader.api.service.html">com.cryptoautotrader.api.service</a>
+</td>
+<td>1445</td>
+<td>0</td>
+<td>129</td>
+<td>2m24.35s</td>
+<td class="skipped">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="packages/com.cryptoautotrader.api.support.html">com.cryptoautotrader.api.support</a>
+</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+<td>1.020s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="packages/com.cryptoautotrader.api.support.sqltrace.html">com.cryptoautotrader.api.support.sqltrace</a>
+</td>
+<td>3</td>
+<td>0</td>
+<td>0</td>
+<td>0.010s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="packages/com.cryptoautotrader.api.util.html">com.cryptoautotrader.api.util</a>
+</td>
+<td>12</td>
+<td>0</td>
+<td>0</td>
+<td>0.010s</td>
+<td class="success">100%</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="tab2" class="tab">
+<h2>Classes</h2>
+<table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Tests</th>
+<th>Failures</th>
+<th>Ignored</th>
+<th>Duration</th>
+<th>Success rate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.backtest.P1ChangesBacktestVerification.html">com.cryptoautotrader.api.backtest.P1ChangesBacktestVerification</a>
+</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+<td>14m36.34s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="skipped">
+<a href="classes/com.cryptoautotrader.api.backtest.PullbackMtfBacktestRunner.html">com.cryptoautotrader.api.backtest.PullbackMtfBacktestRunner</a>
+</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>0s</td>
+<td class="skipped">-</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.config.CompositeMeanRevPresetTest.html">com.cryptoautotrader.api.config.CompositeMeanRevPresetTest</a>
+</td>
+<td>3</td>
+<td>0</td>
+<td>0</td>
+<td>0.042s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.controller.BacktestControllerIntegrationTest.html">com.cryptoautotrader.api.controller.BacktestControllerIntegrationTest</a>
+</td>
+<td>11</td>
+<td>0</td>
+<td>0</td>
+<td>0.822s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.controller.DataControllerIntegrationTest.html">com.cryptoautotrader.api.controller.DataControllerIntegrationTest</a>
+</td>
+<td>10</td>
+<td>0</td>
+<td>0</td>
+<td>0.201s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.controller.DynamicSessionPaperVisibilityTest.html">com.cryptoautotrader.api.controller.DynamicSessionPaperVisibilityTest</a>
+</td>
+<td>8</td>
+<td>0</td>
+<td>0</td>
+<td>0.449s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.controller.ReadApiErrorStatusTest.html">com.cryptoautotrader.api.controller.ReadApiErrorStatusTest</a>
+</td>
+<td>14</td>
+<td>0</td>
+<td>0</td>
+<td>0.130s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.controller.SessionOrderReadApiTest.html">com.cryptoautotrader.api.controller.SessionOrderReadApiTest</a>
+</td>
+<td>7</td>
+<td>0</td>
+<td>0</td>
+<td>0.446s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.controller.StrategyControllerIntegrationTest.html">com.cryptoautotrader.api.controller.StrategyControllerIntegrationTest</a>
+</td>
+<td>16</td>
+<td>0</td>
+<td>0</td>
+<td>0.270s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.controller.SystemControllerIntegrationTest.html">com.cryptoautotrader.api.controller.SystemControllerIntegrationTest</a>
+</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+<td>0.013s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.llm.provider.ClaudeProviderHttpTest.html">com.cryptoautotrader.api.llm.provider.ClaudeProviderHttpTest</a>
+</td>
+<td>4</td>
+<td>0</td>
+<td>0</td>
+<td>0.341s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.llm.provider.ClaudeResponseParsingTest.html">com.cryptoautotrader.api.llm.provider.ClaudeResponseParsingTest</a>
+</td>
+<td>7</td>
+<td>0</td>
+<td>0</td>
+<td>0.003s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="skipped">
+<a href="classes/com.cryptoautotrader.api.n13.HoldBaselineLoopPgTest.html">com.cryptoautotrader.api.n13.HoldBaselineLoopPgTest</a>
+</td>
+<td>4</td>
+<td>0</td>
+<td>4</td>
+<td>0s</td>
+<td class="skipped">-</td>
+</tr>
+<tr>
+<td class="skipped">
+<a href="classes/com.cryptoautotrader.api.n13.HoldBaselineSqlEquivalencePgTest.html">com.cryptoautotrader.api.n13.HoldBaselineSqlEquivalencePgTest</a>
+</td>
+<td>6</td>
+<td>0</td>
+<td>6</td>
+<td>0s</td>
+<td class="skipped">-</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.news.NewsFetchGapReproTest.html">com.cryptoautotrader.api.news.NewsFetchGapReproTest</a>
+</td>
+<td>3</td>
+<td>0</td>
+<td>0</td>
+<td>0.853s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.news.NewsFetchResultContractTest.html">com.cryptoautotrader.api.news.NewsFetchResultContractTest</a>
+</td>
+<td>36</td>
+<td>0</td>
+<td>0</td>
+<td>1.820s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.news.NewsHttpErrorLogTest.html">com.cryptoautotrader.api.news.NewsHttpErrorLogTest</a>
+</td>
+<td>8</td>
+<td>0</td>
+<td>0</td>
+<td>0.117s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.news.NewsResponseShapeTest.html">com.cryptoautotrader.api.news.NewsResponseShapeTest</a>
+</td>
+<td>27</td>
+<td>0</td>
+<td>0</td>
+<td>0.261s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.report.BlockedReasonNormalizerTest.html">com.cryptoautotrader.api.report.BlockedReasonNormalizerTest</a>
+</td>
+<td>6</td>
+<td>0</td>
+<td>0</td>
+<td>0.003s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.report.FilterTagClassifierTest.html">com.cryptoautotrader.api.report.FilterTagClassifierTest</a>
+</td>
+<td>5</td>
+<td>0</td>
+<td>0</td>
+<td>0.001s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.report.MarketTrendScannerTest.html">com.cryptoautotrader.api.report.MarketTrendScannerTest</a>
+</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+<td>0.005s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="skipped">
+<a href="classes/com.cryptoautotrader.api.service.AbChainPgTest.html">com.cryptoautotrader.api.service.AbChainPgTest</a>
+</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>0s</td>
+<td class="skipped">-</td>
+</tr>
+<tr>
+<td class="skipped">
+<a href="classes/com.cryptoautotrader.api.service.AbChainV4PgTest.html">com.cryptoautotrader.api.service.AbChainV4PgTest</a>
+</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>0s</td>
+<td class="skipped">-</td>
+</tr>
+<tr>
+<td class="skipped">
+<a href="classes/com.cryptoautotrader.api.service.AbcCrossPgTest.html">com.cryptoautotrader.api.service.AbcCrossPgTest</a>
+</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>0s</td>
+<td class="skipped">-</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.AiPipelineTest$LlmTaskRouterTest.html">com.cryptoautotrader.api.service.AiPipelineTest$LlmTaskRouterTest</a>
+</td>
+<td>3</td>
+<td>0</td>
+<td>0</td>
+<td>0.159s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.AiPipelineTest$NewsAggregatorServiceTest.html">com.cryptoautotrader.api.service.AiPipelineTest$NewsAggregatorServiceTest</a>
+</td>
+<td>3</td>
+<td>0</td>
+<td>0</td>
+<td>0.003s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.AiPipelineTest$ReportComposerTest.html">com.cryptoautotrader.api.service.AiPipelineTest$ReportComposerTest</a>
+</td>
+<td>5</td>
+<td>0</td>
+<td>0</td>
+<td>0.223s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.AlignedRestartContextTest.html">com.cryptoautotrader.api.service.AlignedRestartContextTest</a>
+</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>2.379s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.AlignedRoundBoundaryProbeTest.html">com.cryptoautotrader.api.service.AlignedRoundBoundaryProbeTest</a>
+</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0.005s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.AlignedV147FixesTest.html">com.cryptoautotrader.api.service.AlignedV147FixesTest</a>
+</td>
+<td>12</td>
+<td>0</td>
+<td>0</td>
+<td>0.756s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.AlignedV148FixesTest.html">com.cryptoautotrader.api.service.AlignedV148FixesTest</a>
+</td>
+<td>14</td>
+<td>0</td>
+<td>0</td>
+<td>0.623s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.AlignedV150FixesTest.html">com.cryptoautotrader.api.service.AlignedV150FixesTest</a>
+</td>
+<td>8</td>
+<td>0</td>
+<td>0</td>
+<td>0.232s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="skipped">
+<a href="classes/com.cryptoautotrader.api.service.AlignedV96PgBehaviorTest.html">com.cryptoautotrader.api.service.AlignedV96PgBehaviorTest</a>
+</td>
+<td>5</td>
+<td>0</td>
+<td>5</td>
+<td>0s</td>
+<td class="skipped">-</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.AtomicPathBypassTest.html">com.cryptoautotrader.api.service.AtomicPathBypassTest</a>
+</td>
+<td>6</td>
+<td>0</td>
+<td>0</td>
+<td>0.192s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.B01RealNextSellBarTest.html">com.cryptoautotrader.api.service.B01RealNextSellBarTest</a>
+</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+<td>0.368s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.BalanceAmountsTest.html">com.cryptoautotrader.api.service.BalanceAmountsTest</a>
+</td>
+<td>3</td>
+<td>0</td>
+<td>0</td>
+<td>0.003s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="skipped">
+<a href="classes/com.cryptoautotrader.api.service.BalanceListSnapshotPgTest.html">com.cryptoautotrader.api.service.BalanceListSnapshotPgTest</a>
+</td>
+<td>2</td>
+<td>0</td>
+<td>2</td>
+<td>0s</td>
+<td class="skipped">-</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.BenchmarkAlphaServiceTest.html">com.cryptoautotrader.api.service.BenchmarkAlphaServiceTest</a>
+</td>
+<td>5</td>
+<td>0</td>
+<td>0</td>
+<td>0.059s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.BtcGateSupplyEndToEndTest.html">com.cryptoautotrader.api.service.BtcGateSupplyEndToEndTest</a>
+</td>
+<td>3</td>
+<td>0</td>
+<td>0</td>
+<td>1.845s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.BtcGateUnknownEntryTest.html">com.cryptoautotrader.api.service.BtcGateUnknownEntryTest</a>
+</td>
+<td>3</td>
+<td>0</td>
+<td>0</td>
+<td>0.239s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.BtcRoundSecondKeyCollisionTest.html">com.cryptoautotrader.api.service.BtcRoundSecondKeyCollisionTest</a>
+</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0.115s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.BuySettlementEdgeTest.html">com.cryptoautotrader.api.service.BuySettlementEdgeTest</a>
+</td>
+<td>4</td>
+<td>0</td>
+<td>0</td>
+<td>0.088s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.CancelConfirmAndLateFillCleanupTest.html">com.cryptoautotrader.api.service.CancelConfirmAndLateFillCleanupTest</a>
+</td>
+<td>74</td>
+<td>0</td>
+<td>0</td>
+<td>16.543s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.CancelOutcomeUnknownTest.html">com.cryptoautotrader.api.service.CancelOutcomeUnknownTest</a>
+</td>
+<td>4</td>
+<td>0</td>
+<td>0</td>
+<td>0.032s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.CandleDataFreshnessSchedulerTest.html">com.cryptoautotrader.api.service.CandleDataFreshnessSchedulerTest</a>
+</td>
+<td>7</td>
+<td>0</td>
+<td>0</td>
+<td>0.161s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.CandleFreshnessGuardTest.html">com.cryptoautotrader.api.service.CandleFreshnessGuardTest</a>
+</td>
+<td>8</td>
+<td>0</td>
+<td>0</td>
+<td>0.104s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.CandleGapBackfillTest.html">com.cryptoautotrader.api.service.CandleGapBackfillTest</a>
+</td>
+<td>6</td>
+<td>0</td>
+<td>0</td>
+<td>1.229s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.CandleGapExitTest.html">com.cryptoautotrader.api.service.CandleGapExitTest</a>
+</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+<td>1.404s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.CandleMaintenanceGapTest.html">com.cryptoautotrader.api.service.CandleMaintenanceGapTest</a>
+</td>
+<td>9</td>
+<td>0</td>
+<td>0</td>
+<td>0.992s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.CandleRefreshReportRetryTest.html">com.cryptoautotrader.api.service.CandleRefreshReportRetryTest</a>
+</td>
+<td>3</td>
+<td>0</td>
+<td>0</td>
+<td>0.099s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.CapitalPoolLimitTest.html">com.cryptoautotrader.api.service.CapitalPoolLimitTest</a>
+</td>
+<td>8</td>
+<td>0</td>
+<td>0</td>
+<td>0.102s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.CapitalPoolRegistrationTest.html">com.cryptoautotrader.api.service.CapitalPoolRegistrationTest</a>
+</td>
+<td>6</td>
+<td>0</td>
+<td>0</td>
+<td>0.017s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.ClaimAndUnknownTrackingTest.html">com.cryptoautotrader.api.service.ClaimAndUnknownTrackingTest</a>
+</td>
+<td>7</td>
+<td>0</td>
+<td>0</td>
+<td>1.043s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="skipped">
+<a href="classes/com.cryptoautotrader.api.service.ClosingIntentAtomicityPgTest.html">com.cryptoautotrader.api.service.ClosingIntentAtomicityPgTest</a>
+</td>
+<td>5</td>
+<td>0</td>
+<td>5</td>
+<td>0.001s</td>
+<td class="skipped">-</td>
+</tr>
+<tr>
+<td class="skipped">
+<a href="classes/com.cryptoautotrader.api.service.ClosingIntentRollbackPgTest.html">com.cryptoautotrader.api.service.ClosingIntentRollbackPgTest</a>
+</td>
+<td>2</td>
+<td>0</td>
+<td>2</td>
+<td>0s</td>
+<td class="skipped">-</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.ConcurrentEntryCapTest.html">com.cryptoautotrader.api.service.ConcurrentEntryCapTest</a>
+</td>
+<td>3</td>
+<td>0</td>
+<td>0</td>
+<td>0.958s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.ConcurrentFillSettlementTest.html">com.cryptoautotrader.api.service.ConcurrentFillSettlementTest</a>
+</td>
+<td>4</td>
+<td>0</td>
+<td>0</td>
+<td>5.172s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="skipped">
+<a href="classes/com.cryptoautotrader.api.service.CostBasisBoundaryPgTest.html">com.cryptoautotrader.api.service.CostBasisBoundaryPgTest</a>
+</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>0s</td>
+<td class="skipped">-</td>
+</tr>
+<tr>
+<td class="skipped">
+<a href="classes/com.cryptoautotrader.api.service.CostBasisFollowupPgTest.html">com.cryptoautotrader.api.service.CostBasisFollowupPgTest</a>
+</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>0s</td>
+<td class="skipped">-</td>
+</tr>
+<tr>
+<td class="skipped">
+<a href="classes/com.cryptoautotrader.api.service.CostBasisRiskPgTest.html">com.cryptoautotrader.api.service.CostBasisRiskPgTest</a>
+</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>0s</td>
+<td class="skipped">-</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.CrossSessionExposureTest.html">com.cryptoautotrader.api.service.CrossSessionExposureTest</a>
+</td>
+<td>6</td>
+<td>0</td>
+<td>0</td>
+<td>0s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.DailySma20LiveOrderPathTest.html">com.cryptoautotrader.api.service.DailySma20LiveOrderPathTest</a>
+</td>
+<td>24</td>
+<td>0</td>
+<td>0</td>
+<td>2.134s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.DailySma20PaperForwardPathTest.html">com.cryptoautotrader.api.service.DailySma20PaperForwardPathTest</a>
+</td>
+<td>8</td>
+<td>0</td>
+<td>0</td>
+<td>0.168s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.DbResetPasswordTest.html">com.cryptoautotrader.api.service.DbResetPasswordTest</a>
+</td>
+<td>4</td>
+<td>0</td>
+<td>0</td>
+<td>0.001s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.DeleteGuardFollowupTest.html">com.cryptoautotrader.api.service.DeleteGuardFollowupTest</a>
+</td>
+<td>20</td>
+<td>0</td>
+<td>0</td>
+<td>1.360s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="skipped">
+<a href="classes/com.cryptoautotrader.api.service.DeleteGuardPgTest.html">com.cryptoautotrader.api.service.DeleteGuardPgTest</a>
+</td>
+<td>8</td>
+<td>0</td>
+<td>8</td>
+<td>0s</td>
+<td class="skipped">-</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.DeletionGuardTest.html">com.cryptoautotrader.api.service.DeletionGuardTest</a>
+</td>
+<td>31</td>
+<td>0</td>
+<td>0</td>
+<td>0.537s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.DoubleSellGuardTest.html">com.cryptoautotrader.api.service.DoubleSellGuardTest</a>
+</td>
+<td>5</td>
+<td>0</td>
+<td>0</td>
+<td>0.043s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.DynamicBalanceLeakTest.html">com.cryptoautotrader.api.service.DynamicBalanceLeakTest</a>
+</td>
+<td>4</td>
+<td>0</td>
+<td>0</td>
+<td>0.022s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.DynamicBlackSwanCooldownCrossKindTest.html">com.cryptoautotrader.api.service.DynamicBlackSwanCooldownCrossKindTest</a>
+</td>
+<td>6</td>
+<td>0</td>
+<td>0</td>
+<td>0.116s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.DynamicBlackSwanCooldownRestoreTest.html">com.cryptoautotrader.api.service.DynamicBlackSwanCooldownRestoreTest</a>
+</td>
+<td>7</td>
+<td>0</td>
+<td>0</td>
+<td>0.022s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.DynamicBlackSwanPriceGuardTest.html">com.cryptoautotrader.api.service.DynamicBlackSwanPriceGuardTest</a>
+</td>
+<td>7</td>
+<td>0</td>
+<td>0</td>
+<td>0s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.DynamicBuyCompletesConsistentlyTest.html">com.cryptoautotrader.api.service.DynamicBuyCompletesConsistentlyTest</a>
+</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0.023s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.DynamicBuyExternalSubmissionBoundaryTest.html">com.cryptoautotrader.api.service.DynamicBuyExternalSubmissionBoundaryTest</a>
+</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0.348s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.DynamicBuyOuterWriteOrderingTest.html">com.cryptoautotrader.api.service.DynamicBuyOuterWriteOrderingTest</a>
+</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0.030s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.DynamicCircuitBreakerTest.html">com.cryptoautotrader.api.service.DynamicCircuitBreakerTest</a>
+</td>
+<td>4</td>
+<td>0</td>
+<td>0</td>
+<td>0.030s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.DynamicDuplicatePositionTest.html">com.cryptoautotrader.api.service.DynamicDuplicatePositionTest</a>
+</td>
+<td>7</td>
+<td>0</td>
+<td>0</td>
+<td>0.002s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.DynamicEntryLimitsTest.html">com.cryptoautotrader.api.service.DynamicEntryLimitsTest</a>
+</td>
+<td>23</td>
+<td>0</td>
+<td>0</td>
+<td>0.213s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.DynamicFillAccountingTest.html">com.cryptoautotrader.api.service.DynamicFillAccountingTest</a>
+</td>
+<td>4</td>
+<td>0</td>
+<td>0</td>
+<td>0.046s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.DynamicGhostPositionTest.html">com.cryptoautotrader.api.service.DynamicGhostPositionTest</a>
+</td>
+<td>4</td>
+<td>0</td>
+<td>0</td>
+<td>0.025s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.DynamicInsufficientCandleBreakdownTest.html">com.cryptoautotrader.api.service.DynamicInsufficientCandleBreakdownTest</a>
+</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+<td>0.019s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.DynamicJudgeClockTest.html">com.cryptoautotrader.api.service.DynamicJudgeClockTest</a>
+</td>
+<td>5</td>
+<td>0</td>
+<td>0</td>
+<td>0.012s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.DynamicMinimumCandleGuardTest.html">com.cryptoautotrader.api.service.DynamicMinimumCandleGuardTest</a>
+</td>
+<td>5</td>
+<td>0</td>
+<td>0</td>
+<td>0.023s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.DynamicPaperBuySameTickWatchlistTest.html">com.cryptoautotrader.api.service.DynamicPaperBuySameTickWatchlistTest</a>
+</td>
+<td>7</td>
+<td>0</td>
+<td>0</td>
+<td>0.042s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.DynamicPaperLiveRuleParityTest.html">com.cryptoautotrader.api.service.DynamicPaperLiveRuleParityTest</a>
+</td>
+<td>6</td>
+<td>0</td>
+<td>0</td>
+<td>0.007s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.DynamicPaperTradingTest.html">com.cryptoautotrader.api.service.DynamicPaperTradingTest</a>
+</td>
+<td>9</td>
+<td>0</td>
+<td>0</td>
+<td>0.051s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.DynamicPoolReservationTest.html">com.cryptoautotrader.api.service.DynamicPoolReservationTest</a>
+</td>
+<td>3</td>
+<td>0</td>
+<td>0</td>
+<td>1.272s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.DynamicScanSelectionTest.html">com.cryptoautotrader.api.service.DynamicScanSelectionTest</a>
+</td>
+<td>3</td>
+<td>0</td>
+<td>0</td>
+<td>0s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.DynamicScanTransitionGuardTest.html">com.cryptoautotrader.api.service.DynamicScanTransitionGuardTest</a>
+</td>
+<td>7</td>
+<td>0</td>
+<td>0</td>
+<td>0.031s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.DynamicSessionRowLockContentionTest.html">com.cryptoautotrader.api.service.DynamicSessionRowLockContentionTest</a>
+</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>2.014s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.DynamicSlWatchdogNoiseTest.html">com.cryptoautotrader.api.service.DynamicSlWatchdogNoiseTest</a>
+</td>
+<td>6</td>
+<td>0</td>
+<td>0</td>
+<td>0.039s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.DynamicStopLossWidthTest.html">com.cryptoautotrader.api.service.DynamicStopLossWidthTest</a>
+</td>
+<td>6</td>
+<td>0</td>
+<td>0</td>
+<td>0.002s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.DynamicStopOptimisticLockTest.html">com.cryptoautotrader.api.service.DynamicStopOptimisticLockTest</a>
+</td>
+<td>7</td>
+<td>0</td>
+<td>0</td>
+<td>0.057s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.DynamicStopRaceTest.html">com.cryptoautotrader.api.service.DynamicStopRaceTest</a>
+</td>
+<td>6</td>
+<td>0</td>
+<td>0</td>
+<td>0.072s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.DynamicTakeProfitCapTest.html">com.cryptoautotrader.api.service.DynamicTakeProfitCapTest</a>
+</td>
+<td>4</td>
+<td>0</td>
+<td>0</td>
+<td>0.001s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.DynamicTradingModeInputTest.html">com.cryptoautotrader.api.service.DynamicTradingModeInputTest</a>
+</td>
+<td>15</td>
+<td>0</td>
+<td>0</td>
+<td>0.072s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.DynamicTradingSlWatchdogRecoveryTest.html">com.cryptoautotrader.api.service.DynamicTradingSlWatchdogRecoveryTest</a>
+</td>
+<td>6</td>
+<td>0</td>
+<td>0</td>
+<td>0.017s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.DynamicUnlockedCapitalTest.html">com.cryptoautotrader.api.service.DynamicUnlockedCapitalTest</a>
+</td>
+<td>7</td>
+<td>0</td>
+<td>0</td>
+<td>0.036s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.EngineConstantParityTest.html">com.cryptoautotrader.api.service.EngineConstantParityTest</a>
+</td>
+<td>3</td>
+<td>0</td>
+<td>0</td>
+<td>0.001s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.EngineParityTest.html">com.cryptoautotrader.api.service.EngineParityTest</a>
+</td>
+<td>27</td>
+<td>0</td>
+<td>0</td>
+<td>0.040s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.EntryPriorityEndToEndTest.html">com.cryptoautotrader.api.service.EntryPriorityEndToEndTest</a>
+</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+<td>0.135s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.EntryPriorityRoundsTest.html">com.cryptoautotrader.api.service.EntryPriorityRoundsTest</a>
+</td>
+<td>10</td>
+<td>0</td>
+<td>0</td>
+<td>0.458s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.EntryRoundsCrossRoundPaperDelayTest.html">com.cryptoautotrader.api.service.EntryRoundsCrossRoundPaperDelayTest</a>
+</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0.013s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.ExchangeHealthRecoveryEventTest.html">com.cryptoautotrader.api.service.ExchangeHealthRecoveryEventTest</a>
+</td>
+<td>3</td>
+<td>0</td>
+<td>0</td>
+<td>0.002s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.ExchangeRecoveryRestartTest.html">com.cryptoautotrader.api.service.ExchangeRecoveryRestartTest</a>
+</td>
+<td>5</td>
+<td>0</td>
+<td>0</td>
+<td>3.371s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.ExecutionDriftTrackerTest.html">com.cryptoautotrader.api.service.ExecutionDriftTrackerTest</a>
+</td>
+<td>7</td>
+<td>0</td>
+<td>0</td>
+<td>0.020s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.ExitAbArmContractTest.html">com.cryptoautotrader.api.service.ExitAbArmContractTest</a>
+</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+<td>0.053s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.ExitReasonRecordingTest.html">com.cryptoautotrader.api.service.ExitReasonRecordingTest</a>
+</td>
+<td>9</td>
+<td>0</td>
+<td>0</td>
+<td>0.041s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.ExitRuleCalculatorTest.html">com.cryptoautotrader.api.service.ExitRuleCalculatorTest</a>
+</td>
+<td>7</td>
+<td>0</td>
+<td>0</td>
+<td>0s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.ExitRuleOverridesTest.html">com.cryptoautotrader.api.service.ExitRuleOverridesTest</a>
+</td>
+<td>14</td>
+<td>0</td>
+<td>0</td>
+<td>0.001s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="skipped">
+<a href="classes/com.cryptoautotrader.api.service.ExpectedExecutionCheckUnavailablePgTest.html">com.cryptoautotrader.api.service.ExpectedExecutionCheckUnavailablePgTest</a>
+</td>
+<td>5</td>
+<td>0</td>
+<td>5</td>
+<td>0.001s</td>
+<td class="skipped">-</td>
+</tr>
+<tr>
+<td class="skipped">
+<a href="classes/com.cryptoautotrader.api.service.ExpectedExecutionStopPgTest.html">com.cryptoautotrader.api.service.ExpectedExecutionStopPgTest</a>
+</td>
+<td>7</td>
+<td>0</td>
+<td>7</td>
+<td>0s</td>
+<td class="skipped">-</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.ExpectedExecutionStopTest.html">com.cryptoautotrader.api.service.ExpectedExecutionStopTest</a>
+</td>
+<td>6</td>
+<td>0</td>
+<td>0</td>
+<td>0.086s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.FillProcessingFailureTest.html">com.cryptoautotrader.api.service.FillProcessingFailureTest</a>
+</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0.009s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.G1SubmitBoundaryDiagTest.html">com.cryptoautotrader.api.service.G1SubmitBoundaryDiagTest</a>
+</td>
+<td>12</td>
+<td>0</td>
+<td>0</td>
+<td>3.110s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.InsufficientCandleTallyTest.html">com.cryptoautotrader.api.service.InsufficientCandleTallyTest</a>
+</td>
+<td>3</td>
+<td>0</td>
+<td>0</td>
+<td>0.001s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.IntentPrecommitAndOnceOnlyTest.html">com.cryptoautotrader.api.service.IntentPrecommitAndOnceOnlyTest</a>
+</td>
+<td>4</td>
+<td>0</td>
+<td>0</td>
+<td>0.037s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.KillCriteriaPaperVisibilityTest.html">com.cryptoautotrader.api.service.KillCriteriaPaperVisibilityTest</a>
+</td>
+<td>7</td>
+<td>0</td>
+<td>0</td>
+<td>0.065s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.KillCriteriaStrategyDisableTest.html">com.cryptoautotrader.api.service.KillCriteriaStrategyDisableTest</a>
+</td>
+<td>4</td>
+<td>0</td>
+<td>0</td>
+<td>0.012s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.KillCriteriaTimeframeDisableTest.html">com.cryptoautotrader.api.service.KillCriteriaTimeframeDisableTest</a>
+</td>
+<td>6</td>
+<td>0</td>
+<td>0</td>
+<td>0.028s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.KrwRestoreRollbackRetryTest.html">com.cryptoautotrader.api.service.KrwRestoreRollbackRetryTest</a>
+</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0.014s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.LateFillCorrectionTest.html">com.cryptoautotrader.api.service.LateFillCorrectionTest</a>
+</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0.009s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.LateOrderSubmissionAfterStopTest.html">com.cryptoautotrader.api.service.LateOrderSubmissionAfterStopTest</a>
+</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0.043s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.LegacySellPolicyTest.html">com.cryptoautotrader.api.service.LegacySellPolicyTest</a>
+</td>
+<td>8</td>
+<td>0</td>
+<td>0</td>
+<td>0.005s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.LimitedTestExchangeRecoveryTest.html">com.cryptoautotrader.api.service.LimitedTestExchangeRecoveryTest</a>
+</td>
+<td>4</td>
+<td>0</td>
+<td>0</td>
+<td>0.060s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.LiveEmergencyStopUnderConcurrentWriteTest.html">com.cryptoautotrader.api.service.LiveEmergencyStopUnderConcurrentWriteTest</a>
+</td>
+<td>3</td>
+<td>0</td>
+<td>0</td>
+<td>0.068s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="skipped">
+<a href="classes/com.cryptoautotrader.api.service.LiveLossWindowPgTest.html">com.cryptoautotrader.api.service.LiveLossWindowPgTest</a>
+</td>
+<td>7</td>
+<td>0</td>
+<td>7</td>
+<td>0s</td>
+<td class="skipped">-</td>
+</tr>
+<tr>
+<td class="skipped">
+<a href="classes/com.cryptoautotrader.api.service.LiveOneEntryLimitPgTest.html">com.cryptoautotrader.api.service.LiveOneEntryLimitPgTest</a>
+</td>
+<td>9</td>
+<td>0</td>
+<td>9</td>
+<td>0s</td>
+<td class="skipped">-</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.LiveOneEntryParamsTest.html">com.cryptoautotrader.api.service.LiveOneEntryParamsTest</a>
+</td>
+<td>3</td>
+<td>0</td>
+<td>0</td>
+<td>0s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="skipped">
+<a href="classes/com.cryptoautotrader.api.service.LiveOneEntrySmokePathPgTest.html">com.cryptoautotrader.api.service.LiveOneEntrySmokePathPgTest</a>
+</td>
+<td>2</td>
+<td>0</td>
+<td>2</td>
+<td>0s</td>
+<td class="skipped">-</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.LiveSellIdempotencyTest.html">com.cryptoautotrader.api.service.LiveSellIdempotencyTest</a>
+</td>
+<td>3</td>
+<td>0</td>
+<td>0</td>
+<td>0.022s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.LiveStopUnderConcurrentWriteTest.html">com.cryptoautotrader.api.service.LiveStopUnderConcurrentWriteTest</a>
+</td>
+<td>3</td>
+<td>0</td>
+<td>0</td>
+<td>0.069s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.LiveTradingMaxHoldHoursTest.html">com.cryptoautotrader.api.service.LiveTradingMaxHoldHoursTest</a>
+</td>
+<td>3</td>
+<td>0</td>
+<td>0</td>
+<td>0.021s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.LiveTradingReliabilityTest.html">com.cryptoautotrader.api.service.LiveTradingReliabilityTest</a>
+</td>
+<td>6</td>
+<td>0</td>
+<td>0</td>
+<td>0.066s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.LiveTradingSlWatchdogRecoveryTest.html">com.cryptoautotrader.api.service.LiveTradingSlWatchdogRecoveryTest</a>
+</td>
+<td>6</td>
+<td>0</td>
+<td>0</td>
+<td>0.023s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.MarketBuyUnusedFundsTest.html">com.cryptoautotrader.api.service.MarketBuyUnusedFundsTest</a>
+</td>
+<td>3</td>
+<td>0</td>
+<td>0</td>
+<td>0.024s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.MarketDataCacheCoverageTest.html">com.cryptoautotrader.api.service.MarketDataCacheCoverageTest</a>
+</td>
+<td>7</td>
+<td>0</td>
+<td>0</td>
+<td>0s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.MarketDataFetchFallbackTest.html">com.cryptoautotrader.api.service.MarketDataFetchFallbackTest</a>
+</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+<td>0.010s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.MarketDataUpsertIsolationTest.html">com.cryptoautotrader.api.service.MarketDataUpsertIsolationTest</a>
+</td>
+<td>3</td>
+<td>0</td>
+<td>0</td>
+<td>0.012s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.N15EntryExpiryTest.html">com.cryptoautotrader.api.service.N15EntryExpiryTest</a>
+</td>
+<td>10</td>
+<td>0</td>
+<td>0</td>
+<td>0.406s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.N15FinalApprovalBoundaryTest.html">com.cryptoautotrader.api.service.N15FinalApprovalBoundaryTest</a>
+</td>
+<td>9</td>
+<td>0</td>
+<td>0</td>
+<td>0.304s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="skipped">
+<a href="classes/com.cryptoautotrader.api.service.N15PgLockWaitExpiryTest.html">com.cryptoautotrader.api.service.N15PgLockWaitExpiryTest</a>
+</td>
+<td>5</td>
+<td>0</td>
+<td>5</td>
+<td>0s</td>
+<td class="skipped">-</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.N16InvalidPriceReproTest.html">com.cryptoautotrader.api.service.N16InvalidPriceReproTest</a>
+</td>
+<td>13</td>
+<td>0</td>
+<td>0</td>
+<td>0.477s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.N17RestInvalidPriceTest.html">com.cryptoautotrader.api.service.N17RestInvalidPriceTest</a>
+</td>
+<td>24</td>
+<td>0</td>
+<td>0</td>
+<td>0.074s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.N19RestFallbackItemDefenseTest.html">com.cryptoautotrader.api.service.N19RestFallbackItemDefenseTest</a>
+</td>
+<td>23</td>
+<td>0</td>
+<td>0</td>
+<td>0.084s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.N20HeldMarkItemIsolationTest.html">com.cryptoautotrader.api.service.N20HeldMarkItemIsolationTest</a>
+</td>
+<td>33</td>
+<td>0</td>
+<td>0</td>
+<td>0.278s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.O1O3LogContractTest.html">com.cryptoautotrader.api.service.O1O3LogContractTest</a>
+</td>
+<td>17</td>
+<td>0</td>
+<td>0</td>
+<td>0.389s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.OperationalHealthCheckServiceTest.html">com.cryptoautotrader.api.service.OperationalHealthCheckServiceTest</a>
+</td>
+<td>12</td>
+<td>0</td>
+<td>0</td>
+<td>0.058s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.OrderExecutionEngineSellPriceTest.html">com.cryptoautotrader.api.service.OrderExecutionEngineSellPriceTest</a>
+</td>
+<td>3</td>
+<td>0</td>
+<td>0</td>
+<td>0.133s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.OrderExecutionEngineTest.html">com.cryptoautotrader.api.service.OrderExecutionEngineTest</a>
+</td>
+<td>7</td>
+<td>0</td>
+<td>0</td>
+<td>0.022s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.OrderExecutorDrainPredicateGapTest.html">com.cryptoautotrader.api.service.OrderExecutorDrainPredicateGapTest</a>
+</td>
+<td>3</td>
+<td>0</td>
+<td>0</td>
+<td>0.011s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.OrderSubmitAfterCommitTest.html">com.cryptoautotrader.api.service.OrderSubmitAfterCommitTest</a>
+</td>
+<td>3</td>
+<td>0</td>
+<td>0</td>
+<td>2.218s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.PaperLiveAlignmentTest.html">com.cryptoautotrader.api.service.PaperLiveAlignmentTest</a>
+</td>
+<td>12</td>
+<td>0</td>
+<td>0</td>
+<td>0.021s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.PaperSessionStrategyParamsTest.html">com.cryptoautotrader.api.service.PaperSessionStrategyParamsTest</a>
+</td>
+<td>4</td>
+<td>0</td>
+<td>0</td>
+<td>0.002s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.PaperStopUnderConcurrentWriteTest.html">com.cryptoautotrader.api.service.PaperStopUnderConcurrentWriteTest</a>
+</td>
+<td>4</td>
+<td>0</td>
+<td>0</td>
+<td>2.186s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="skipped">
+<a href="classes/com.cryptoautotrader.api.service.PartialSellRealizedPnlPgTest.html">com.cryptoautotrader.api.service.PartialSellRealizedPnlPgTest</a>
+</td>
+<td>7</td>
+<td>0</td>
+<td>7</td>
+<td>0s</td>
+<td class="skipped">-</td>
+</tr>
+<tr>
+<td class="skipped">
+<a href="classes/com.cryptoautotrader.api.service.PerformanceSnapshotS5PgTest.html">com.cryptoautotrader.api.service.PerformanceSnapshotS5PgTest</a>
+</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>0s</td>
+<td class="skipped">-</td>
+</tr>
+<tr>
+<td class="skipped">
+<a href="classes/com.cryptoautotrader.api.service.PhantomKeepsConfirmedPnlPgTest.html">com.cryptoautotrader.api.service.PhantomKeepsConfirmedPnlPgTest</a>
+</td>
+<td>4</td>
+<td>0</td>
+<td>4</td>
+<td>0s</td>
+<td class="skipped">-</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.PoolLossLimitTest.html">com.cryptoautotrader.api.service.PoolLossLimitTest</a>
+</td>
+<td>22</td>
+<td>0</td>
+<td>0</td>
+<td>0.147s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.PositionLimitTest.html">com.cryptoautotrader.api.service.PositionLimitTest</a>
+</td>
+<td>13</td>
+<td>0</td>
+<td>0</td>
+<td>0.149s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.PositionLostUpdateTest.html">com.cryptoautotrader.api.service.PositionLostUpdateTest</a>
+</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+<td>0.013s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.PositionStateTransitionNoAmbientTxTest.html">com.cryptoautotrader.api.service.PositionStateTransitionNoAmbientTxTest</a>
+</td>
+<td>4</td>
+<td>0</td>
+<td>0</td>
+<td>0.016s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.PreStartLimitedTestCandleSupplyTest.html">com.cryptoautotrader.api.service.PreStartLimitedTestCandleSupplyTest</a>
+</td>
+<td>3</td>
+<td>0</td>
+<td>0</td>
+<td>0.481s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.R5RealCashflowRiskTest.html">com.cryptoautotrader.api.service.R5RealCashflowRiskTest</a>
+</td>
+<td>7</td>
+<td>0</td>
+<td>0</td>
+<td>1.233s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.RateLimiterEmergencyStopTest.html">com.cryptoautotrader.api.service.RateLimiterEmergencyStopTest</a>
+</td>
+<td>5</td>
+<td>0</td>
+<td>0</td>
+<td>5.708s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="skipped">
+<a href="classes/com.cryptoautotrader.api.service.RealBuySummaryPgTest.html">com.cryptoautotrader.api.service.RealBuySummaryPgTest</a>
+</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>0s</td>
+<td class="skipped">-</td>
+</tr>
+<tr>
+<td class="skipped">
+<a href="classes/com.cryptoautotrader.api.service.RealLossGlobalPgTest.html">com.cryptoautotrader.api.service.RealLossGlobalPgTest</a>
+</td>
+<td>3</td>
+<td>0</td>
+<td>3</td>
+<td>0s</td>
+<td class="skipped">-</td>
+</tr>
+<tr>
+<td class="skipped">
+<a href="classes/com.cryptoautotrader.api.service.RealLossThreeFormulaPgTest.html">com.cryptoautotrader.api.service.RealLossThreeFormulaPgTest</a>
+</td>
+<td>8</td>
+<td>0</td>
+<td>8</td>
+<td>0s</td>
+<td class="skipped">-</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.RealNextBarClockTest.html">com.cryptoautotrader.api.service.RealNextBarClockTest</a>
+</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0.061s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.RealtimeProtectLinesTest.html">com.cryptoautotrader.api.service.RealtimeProtectLinesTest</a>
+</td>
+<td>6</td>
+<td>0</td>
+<td>0</td>
+<td>0s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.RealtimeProtectionFairnessTest.html">com.cryptoautotrader.api.service.RealtimeProtectionFairnessTest</a>
+</td>
+<td>4</td>
+<td>0</td>
+<td>0</td>
+<td>0.129s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.RealtimeProtectionSaturationTest.html">com.cryptoautotrader.api.service.RealtimeProtectionSaturationTest</a>
+</td>
+<td>13</td>
+<td>0</td>
+<td>0</td>
+<td>6.479s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.RealtimeThrottleCrossingTest.html">com.cryptoautotrader.api.service.RealtimeThrottleCrossingTest</a>
+</td>
+<td>21</td>
+<td>0</td>
+<td>0</td>
+<td>2.994s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.RequestedFundsFallbackImpactTest.html">com.cryptoautotrader.api.service.RequestedFundsFallbackImpactTest</a>
+</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+<td>0.011s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.ReservedInputCreateGuardTest.html">com.cryptoautotrader.api.service.ReservedInputCreateGuardTest</a>
+</td>
+<td>18</td>
+<td>0</td>
+<td>0</td>
+<td>0.205s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.RiskCircuitBreakerOrderTest.html">com.cryptoautotrader.api.service.RiskCircuitBreakerOrderTest</a>
+</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+<td>0.002s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.RiskConfigMissingTest.html">com.cryptoautotrader.api.service.RiskConfigMissingTest</a>
+</td>
+<td>3</td>
+<td>0</td>
+<td>0</td>
+<td>0s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.RiskManagementServiceTest.html">com.cryptoautotrader.api.service.RiskManagementServiceTest</a>
+</td>
+<td>8</td>
+<td>0</td>
+<td>0</td>
+<td>0.006s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.RulesetFingerprintTest.html">com.cryptoautotrader.api.service.RulesetFingerprintTest</a>
+</td>
+<td>9</td>
+<td>0</td>
+<td>0</td>
+<td>0.001s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.RulesetRegistryCompositionTest.html">com.cryptoautotrader.api.service.RulesetRegistryCompositionTest</a>
+</td>
+<td>8</td>
+<td>0</td>
+<td>0</td>
+<td>0.028s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.SchedulerProfileCleanupTest.html">com.cryptoautotrader.api.service.SchedulerProfileCleanupTest</a>
+</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+<td>42.044s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.SellQuarantineReleaseTest.html">com.cryptoautotrader.api.service.SellQuarantineReleaseTest</a>
+</td>
+<td>15</td>
+<td>0</td>
+<td>0</td>
+<td>0.080s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.SessionBalanceUpdaterTest.html">com.cryptoautotrader.api.service.SessionBalanceUpdaterTest</a>
+</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+<td>0.037s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.SessionCapitalGuardTest.html">com.cryptoautotrader.api.service.SessionCapitalGuardTest</a>
+</td>
+<td>5</td>
+<td>0</td>
+<td>0</td>
+<td>0.018s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.SessionKindIsolationTest.html">com.cryptoautotrader.api.service.SessionKindIsolationTest</a>
+</td>
+<td>8</td>
+<td>0</td>
+<td>0</td>
+<td>0.050s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.SessionLlmTelegramDeliveryTest.html">com.cryptoautotrader.api.service.SessionLlmTelegramDeliveryTest</a>
+</td>
+<td>4</td>
+<td>0</td>
+<td>0</td>
+<td>0.002s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.SettlementAtomicityTest.html">com.cryptoautotrader.api.service.SettlementAtomicityTest</a>
+</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+<td>0.027s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.SettlementIdempotencyTest.html">com.cryptoautotrader.api.service.SettlementIdempotencyTest</a>
+</td>
+<td>5</td>
+<td>0</td>
+<td>0</td>
+<td>0.028s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="skipped">
+<a href="classes/com.cryptoautotrader.api.service.SettlementRoundingPgTest.html">com.cryptoautotrader.api.service.SettlementRoundingPgTest</a>
+</td>
+<td>8</td>
+<td>0</td>
+<td>8</td>
+<td>0s</td>
+<td class="skipped">-</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.SharedLoopRoundsActiveTest.html">com.cryptoautotrader.api.service.SharedLoopRoundsActiveTest</a>
+</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+<td>1.831s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.SharedMarketDataExecutorSaturationTest.html">com.cryptoautotrader.api.service.SharedMarketDataExecutorSaturationTest</a>
+</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0.028s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.SharedPaperLoopIsolationTest.html">com.cryptoautotrader.api.service.SharedPaperLoopIsolationTest</a>
+</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+<td>1.899s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.SharedUniverseServiceTest.html">com.cryptoautotrader.api.service.SharedUniverseServiceTest</a>
+</td>
+<td>6</td>
+<td>0</td>
+<td>0</td>
+<td>0.097s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.SignalQualityDelistedMarketTest.html">com.cryptoautotrader.api.service.SignalQualityDelistedMarketTest</a>
+</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+<td>0.001s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.SignalQualityHoldBaselineTest.html">com.cryptoautotrader.api.service.SignalQualityHoldBaselineTest</a>
+</td>
+<td>4</td>
+<td>0</td>
+<td>0</td>
+<td>0.308s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.SlWatchdogFreshnessTest.html">com.cryptoautotrader.api.service.SlWatchdogFreshnessTest</a>
+</td>
+<td>4</td>
+<td>0</td>
+<td>0</td>
+<td>0.028s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.Sma20LiveAlignedGapsTest.html">com.cryptoautotrader.api.service.Sma20LiveAlignedGapsTest</a>
+</td>
+<td>6</td>
+<td>0</td>
+<td>0</td>
+<td>4.185s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.Sma20LiveAlignedPaperSameInputTest.html">com.cryptoautotrader.api.service.Sma20LiveAlignedPaperSameInputTest</a>
+</td>
+<td>15</td>
+<td>0</td>
+<td>0</td>
+<td>1.054s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.Sma20LivePaperSameInputTest.html">com.cryptoautotrader.api.service.Sma20LivePaperSameInputTest</a>
+</td>
+<td>12</td>
+<td>0</td>
+<td>0</td>
+<td>0.283s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.SnapshotBoundaryRaceTest.html">com.cryptoautotrader.api.service.SnapshotBoundaryRaceTest</a>
+</td>
+<td>8</td>
+<td>0</td>
+<td>0</td>
+<td>0.153s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.StaleRealtimeExitTest.html">com.cryptoautotrader.api.service.StaleRealtimeExitTest</a>
+</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+<td>0.024s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="skipped">
+<a href="classes/com.cryptoautotrader.api.service.StartedAtPrecisionPgTest.html">com.cryptoautotrader.api.service.StartedAtPrecisionPgTest</a>
+</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>0s</td>
+<td class="skipped">-</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.StopVersusInFlightExitRaceTest.html">com.cryptoautotrader.api.service.StopVersusInFlightExitRaceTest</a>
+</td>
+<td>7</td>
+<td>0</td>
+<td>0</td>
+<td>4.220s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.StrategyEnablementGateTest.html">com.cryptoautotrader.api.service.StrategyEnablementGateTest</a>
+</td>
+<td>4</td>
+<td>0</td>
+<td>0</td>
+<td>0.013s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.StrategyKillCriteriaDecisionTest.html">com.cryptoautotrader.api.service.StrategyKillCriteriaDecisionTest</a>
+</td>
+<td>9</td>
+<td>0</td>
+<td>0</td>
+<td>0.001s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.StrategyKillCriteriaDecisionTest$CapitalProtection.html">com.cryptoautotrader.api.service.StrategyKillCriteriaDecisionTest$CapitalProtection</a>
+</td>
+<td>5</td>
+<td>0</td>
+<td>0</td>
+<td>0s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.StrategyKillCriteriaDecisionTest$EdgeSafetyNet.html">com.cryptoautotrader.api.service.StrategyKillCriteriaDecisionTest$EdgeSafetyNet</a>
+</td>
+<td>8</td>
+<td>0</td>
+<td>0</td>
+<td>0.001s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.StrategyLiveStatusRegistryTest.html">com.cryptoautotrader.api.service.StrategyLiveStatusRegistryTest</a>
+</td>
+<td>6</td>
+<td>0</td>
+<td>0</td>
+<td>0.001s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.StrategyLogTimeframeTest.html">com.cryptoautotrader.api.service.StrategyLogTimeframeTest</a>
+</td>
+<td>6</td>
+<td>0</td>
+<td>0</td>
+<td>0.011s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.StrategyStrictDeprecatedAndListStatusTest.html">com.cryptoautotrader.api.service.StrategyStrictDeprecatedAndListStatusTest</a>
+</td>
+<td>6</td>
+<td>0</td>
+<td>0</td>
+<td>0.029s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.StrategyWeightOptimizerTest.html">com.cryptoautotrader.api.service.StrategyWeightOptimizerTest</a>
+</td>
+<td>5</td>
+<td>0</td>
+<td>0</td>
+<td>0.098s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.SubmitOrderBoundaryProbeTest.html">com.cryptoautotrader.api.service.SubmitOrderBoundaryProbeTest</a>
+</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0.017s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="skipped">
+<a href="classes/com.cryptoautotrader.api.service.SubmitPollRacePgTest.html">com.cryptoautotrader.api.service.SubmitPollRacePgTest</a>
+</td>
+<td>10</td>
+<td>0</td>
+<td>10</td>
+<td>0s</td>
+<td class="skipped">-</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.SubmitPollRaceTest.html">com.cryptoautotrader.api.service.SubmitPollRaceTest</a>
+</td>
+<td>13</td>
+<td>0</td>
+<td>0</td>
+<td>3.058s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.SubmitRejectionClassificationTest.html">com.cryptoautotrader.api.service.SubmitRejectionClassificationTest</a>
+</td>
+<td>10</td>
+<td>0</td>
+<td>0</td>
+<td>0.001s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.SubmitResponseUnknownTest.html">com.cryptoautotrader.api.service.SubmitResponseUnknownTest</a>
+</td>
+<td>3</td>
+<td>0</td>
+<td>0</td>
+<td>0.022s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.SupervisionLeaseApiTest.html">com.cryptoautotrader.api.service.SupervisionLeaseApiTest</a>
+</td>
+<td>4</td>
+<td>0</td>
+<td>0</td>
+<td>0.194s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.SupervisionLeaseConfigTest.html">com.cryptoautotrader.api.service.SupervisionLeaseConfigTest</a>
+</td>
+<td>4</td>
+<td>0</td>
+<td>0</td>
+<td>0.001s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.SupervisionLeaseFingerprintTest.html">com.cryptoautotrader.api.service.SupervisionLeaseFingerprintTest</a>
+</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0.010s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="skipped">
+<a href="classes/com.cryptoautotrader.api.service.SupervisionLeasePgTest.html">com.cryptoautotrader.api.service.SupervisionLeasePgTest</a>
+</td>
+<td>12</td>
+<td>0</td>
+<td>12</td>
+<td>0s</td>
+<td class="skipped">-</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.TelegramCriticalRetryTest.html">com.cryptoautotrader.api.service.TelegramCriticalRetryTest</a>
+</td>
+<td>12</td>
+<td>0</td>
+<td>0</td>
+<td>0.021s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.TelegramMarkdownFallbackTest.html">com.cryptoautotrader.api.service.TelegramMarkdownFallbackTest</a>
+</td>
+<td>6</td>
+<td>0</td>
+<td>0</td>
+<td>0.345s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.TelegramMinimalAlertTest.html">com.cryptoautotrader.api.service.TelegramMinimalAlertTest</a>
+</td>
+<td>8</td>
+<td>0</td>
+<td>0</td>
+<td>0.024s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.TelegramQueueRejectTxIntegrationTest.html">com.cryptoautotrader.api.service.TelegramQueueRejectTxIntegrationTest</a>
+</td>
+<td>3</td>
+<td>0</td>
+<td>0</td>
+<td>0.009s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.TelegramQueueSaturationTest.html">com.cryptoautotrader.api.service.TelegramQueueSaturationTest</a>
+</td>
+<td>4</td>
+<td>0</td>
+<td>0</td>
+<td>0.141s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.TelegramRiskLimitRetryHttpTest.html">com.cryptoautotrader.api.service.TelegramRiskLimitRetryHttpTest</a>
+</td>
+<td>8</td>
+<td>0</td>
+<td>0</td>
+<td>0.969s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.TelegramTestIsolationTest$SchedulerProfile.html">com.cryptoautotrader.api.service.TelegramTestIsolationTest$SchedulerProfile</a>
+</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0.312s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.TelegramTestIsolationTest$TestProfile.html">com.cryptoautotrader.api.service.TelegramTestIsolationTest$TestProfile</a>
+</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0.307s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.TimestampConventionTest.html">com.cryptoautotrader.api.service.TimestampConventionTest</a>
+</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+<td>0.006s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="skipped">
+<a href="classes/com.cryptoautotrader.api.service.TrialCostCapPgTest.html">com.cryptoautotrader.api.service.TrialCostCapPgTest</a>
+</td>
+<td>7</td>
+<td>0</td>
+<td>7</td>
+<td>0s</td>
+<td class="skipped">-</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.TrialCostCapReadApiTest.html">com.cryptoautotrader.api.service.TrialCostCapReadApiTest</a>
+</td>
+<td>7</td>
+<td>0</td>
+<td>0</td>
+<td>0.026s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="skipped">
+<a href="classes/com.cryptoautotrader.api.service.TrialCostCapReadPgTest.html">com.cryptoautotrader.api.service.TrialCostCapReadPgTest</a>
+</td>
+<td>3</td>
+<td>0</td>
+<td>3</td>
+<td>0s</td>
+<td class="skipped">-</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.TrialCostLedgerTest.html">com.cryptoautotrader.api.service.TrialCostLedgerTest</a>
+</td>
+<td>5</td>
+<td>0</td>
+<td>0</td>
+<td>0.002s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.UnknownOrderAdjustmentTest.html">com.cryptoautotrader.api.service.UnknownOrderAdjustmentTest</a>
+</td>
+<td>4</td>
+<td>0</td>
+<td>0</td>
+<td>0.034s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="skipped">
+<a href="classes/com.cryptoautotrader.api.service.V96MigrationPgTest.html">com.cryptoautotrader.api.service.V96MigrationPgTest</a>
+</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>0s</td>
+<td class="skipped">-</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.WalkForwardGateDisabledSessionCreationTest.html">com.cryptoautotrader.api.service.WalkForwardGateDisabledSessionCreationTest</a>
+</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0.007s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.WalkForwardGateEnabledSessionCreationTest.html">com.cryptoautotrader.api.service.WalkForwardGateEnabledSessionCreationTest</a>
+</td>
+<td>4</td>
+<td>0</td>
+<td>0</td>
+<td>0.034s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.WalkForwardGateTimeframeTest.html">com.cryptoautotrader.api.service.WalkForwardGateTimeframeTest</a>
+</td>
+<td>9</td>
+<td>0</td>
+<td>0</td>
+<td>0.101s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.WalkForwardValidationGateTest.html">com.cryptoautotrader.api.service.WalkForwardValidationGateTest</a>
+</td>
+<td>8</td>
+<td>0</td>
+<td>0</td>
+<td>0s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.WatchlistSpreadFilterTest.html">com.cryptoautotrader.api.service.WatchlistSpreadFilterTest</a>
+</td>
+<td>7</td>
+<td>0</td>
+<td>0</td>
+<td>0.001s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.WeekendNewPositionInvalidationProbeTest.html">com.cryptoautotrader.api.service.WeekendNewPositionInvalidationProbeTest</a>
+</td>
+<td>14</td>
+<td>0</td>
+<td>0</td>
+<td>2.050s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.WsFallbackTest.html">com.cryptoautotrader.api.service.WsFallbackTest</a>
+</td>
+<td>5</td>
+<td>0</td>
+<td>0</td>
+<td>3.817s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.service.WsSubscriptionUnionTest.html">com.cryptoautotrader.api.service.WsSubscriptionUnionTest</a>
+</td>
+<td>3</td>
+<td>0</td>
+<td>0</td>
+<td>0.001s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.support.ExecutorBarrierPremiseProbeTest.html">com.cryptoautotrader.api.support.ExecutorBarrierPremiseProbeTest</a>
+</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0.010s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.support.ExecutorBarrierTest.html">com.cryptoautotrader.api.support.ExecutorBarrierTest</a>
+</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1.010s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.support.sqltrace.SqlTraceSelfTest.html">com.cryptoautotrader.api.support.sqltrace.SqlTraceSelfTest</a>
+</td>
+<td>3</td>
+<td>0</td>
+<td>0</td>
+<td>0.010s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.util.OrderAmountsTest.html">com.cryptoautotrader.api.util.OrderAmountsTest</a>
+</td>
+<td>6</td>
+<td>0</td>
+<td>0</td>
+<td>0.004s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/com.cryptoautotrader.api.util.TickCandleCacheTest.html">com.cryptoautotrader.api.util.TickCandleCacheTest</a>
+</td>
+<td>6</td>
+<td>0</td>
+<td>0</td>
+<td>0.006s</td>
+<td class="success">100%</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div id="footer">
+<p>
+<div>
+<label class="hidden" id="label-for-line-wrapping-toggle" for="line-wrapping-toggle">Wrap lines
+<input id="line-wrapping-toggle" type="checkbox" autocomplete="off"/>
+</label>
+</div>Generated by 
+<a href="http://www.gradle.org">Gradle 8.7</a> at 2026. 12. 5. 오전 6:30:27</p>
+</div>
+</div>
+</body>
+</html>
