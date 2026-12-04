@@ -1,0 +1,22 @@
+test_C1_fixed_parent_long_path_ok (__main__.P.test_C1_fixed_parent_long_path_ok) ... ok
+test_C2_mismatch_refused (__main__.P.test_C2_mismatch_refused) ... ok
+test_Q4_short_83_path_refused (__main__.P.test_Q4_short_83_path_refused) ... ok
+test_Q5_mkdir_permission_unclassified (__main__.P.test_Q5_mkdir_permission_unclassified) ... FAIL
+test_Q6_baseexception_leaves_unclassified (__main__.P.test_Q6_baseexception_leaves_unclassified) ... ok
+
+======================================================================
+FAIL: test_Q5_mkdir_permission_unclassified (__main__.P.test_Q5_mkdir_permission_unclassified)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\SangJoon_Lee\AppData\Local\Temp\claude\15757958ea9190f4\02d0e94c-8118-478d-8220-f76e28af017d\scratchpad\core-41ce\docs\evidence\maintenance-claim-candidate-20261204\review_41ce.py", line 24, in test_Q5_mkdir_permission_unclassified
+    print('Q5',res); self.assertTrue(res.startswith('RAW'))
+                     ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.008s
+
+FAILED (failures=1)
+Q4 C:\Users\SANGJO~1\AppData\Local\Temp Refused:CLAIM_PARENT_UNCONFIRMED
+Q5 Refused:Refused
+Q6 RAW:KeyboardInterrupt

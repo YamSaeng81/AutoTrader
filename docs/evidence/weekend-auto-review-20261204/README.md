@@ -41,3 +41,17 @@ Codex 시험 재실행: claim 20/20, gate 10/10 통과(`test-codex-e685-rerun.tx
 | G3 | low(fail-closed) | hold/error `at` 형식 오류 시 `Refused`가 아닌 `ValueError`가 그대로 나감 — 호출자가 Refused만 처리하면 사유 기록 누락 | test_Q3 |
 
 대조: 기준 입력 수용(C0), error.json sid 94.0 거절(C4). 전제: 실제 runner/임대/I-O 연결은 미구현이므로 위 반례는 후보 부품 수준이다. 수정은 Codex 담당.
+
+## 3회차 — core 41ce5032 (e685b234..41ce5032, 2026-12-04 19:40 KST)
+
+범위: claim_once ClaimFailure 분류·gate 예외 감싸기, offline_gate canonical PID·phase PID 타입·Refused 감싸기, fixed_parent. 운영 접촉 0.
+Codex 재실행: claim 22/22, gate 15/15 OK(`test-codex-41ce-rerun.txt`). 2회차 G1~G3는 수정됨(G1 정규식, G2 type int, G3 GATE_EVIDENCE_OR_OBSERVATION_INVALID).
+독립 시험 `review_41ce.py`: 5건 중 4 ok, 1 FAIL(원문 `test-review-41ce.txt` 보존).
+
+| ID | 심각도 | 내용 |
+|---|---|---|
+| G4 | low(fail-closed, 운용 주의) | Windows 8.3 짧은 경로(`C:\Users\SANGJO~1\...`)를 parent/expected로 주면 resolve 불일치로 `CLAIM_PARENT_UNCONFIRMED` — 이 PC의 TEMP가 이 형식이므로 고정 경로는 긴 이름으로 핀해야 함 |
+| G5 | low | `KeyboardInterrupt` 등 BaseException은 `except Exception`을 통과해 ClaimFailure로 분류되지 않음(소비 폴더가 남는데 stage 미기록) |
+| Q5 | 미확인 | mkdir PermissionError 분류 탐침은 내 시험 구성 문제로 그보다 앞에서 Refused가 나서 반례 아님/미확인. 단언을 바꾸지 않고 FAIL로 남김 |
+
+대조: 긴 경로 수용(C1), 불일치 거절(C2).
