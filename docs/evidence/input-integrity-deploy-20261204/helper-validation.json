@@ -1,0 +1,8 @@
+{
+  "read_only_check": true,
+  "check_bytes_unchanged": true,
+  "bad_hash_refused": true,
+  "prior_request_refused": true,
+  "approval_schema_valid": true,
+  "network_calls": 0
+}

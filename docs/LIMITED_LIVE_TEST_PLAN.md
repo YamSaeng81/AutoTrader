@@ -1,6 +1,6 @@
 # 12월 제한 실거래 시험 — 현재 계획
 
-**12-04 r9 ?? ?? ??:** ??63? ??/?? ?????338/338. ??bf2514f5a? ??PRODUCT ? ? ?????c9cf1cfe ??/?????. ??bf ?????jar ???,????????????HOLD/?boot??????1???. [??](evidence/review-transition-r9-20261204/REVIEW.md)
+**12-04 r9 총괄 개발 수용:** 제출63개 작업/블롭 일치·직접338/338. 차기bf2514f5a용 감시PRODUCT 한 곳 변경·새핀c9cf1cfe 고정. 기존bf 전체회귀·jar 재사용. 서버이미지f6ef5ba9 준비완료, 현재 계획배포 및 실제HOLD/새boot 인수 진행 중. [검토](evidence/review-transition-r9-20261204/REVIEW.md)
 
 **12-03 16시 최종검증/과거원천확인:** bf2514f5a 전체2066=성공1919/skip147·실패0,LFjar b291fc79/JARN936·예상클래스14차이/미배포.기존운영b2유지·16:02감시임대유효305실패0/새주문보유0.과거fallback보존로그00:01:03활성→18실패→34WS재개,원문N03🔴유지.임대227행추가로입증합계20223.453초/범위10:48설명은12:48로정정. [빌드결과](evidence/input-integrity-final-20261203/RESULT.md) · [r5수용·추가원천·Claude후속](evidence/review-cause-r5-20261203/REVIEW.md)
 
