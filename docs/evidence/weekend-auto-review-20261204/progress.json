@@ -1,7 +1,7 @@
 {
  "core_branch": "YamSaeng81/catwk-core-1204",
- "core_sha": "6ce401204eea04d5c06e9f95e9baae470e38f08d",
- "reviewed_at": "2026-12-05T01:40:00+09:00",
+ "core_sha": "3bd849b159f0a9f619ebbfaf13f2a23a873a6691",
+ "reviewed_at": "2026-12-05T01:45:00+09:00",
  "reviewed_scope": [
   "docs/evidence/maintenance-claim-candidate-20261204 (claim_once.py 7645f897, test_claim.py ba9e6baf)",
   "92d6a70f..e685b234: claim_once.py 74c4858b, offline_gate.py 14c7a402, tests",
@@ -33,7 +33,8 @@
   "b85eb5fe..34b91406: checkpoint-only",
   "34b91406..6bb7da3f: checkpoint-only, G21 remediation constraints reviewed",
   "6bb7da3f..37b6a25b: C4 zip preserved, G13 narrowed to 33 whole-class skipped suites",
-  "37b6a25b..6ce40120: skip-suite audit recorded, matches round 30"
+  "37b6a25b..6ce40120: skip-suite audit recorded, matches round 30",
+  "6ce40120..3bd849b1: G28 resolved"
  ],
  "not_reviewed": [
   "A2-A4 (manual Claude session)",
@@ -165,8 +166,7 @@
  "open": [
   "G11",
   "G13",
-  "G21",
-  "G28"
+  "G21"
  ],
  "round9": {
   "codex_tests_rerun": {
