@@ -1,0 +1,67 @@
+{
+  "review_only": true,
+  "finding_scope": "isolated candidate behavior across the exact pinned ACTIVE_STATES list",
+  "source_pin": "bf2514f5a6cf79196c5ad65de667baf5ebd27497",
+  "candidate_patch_sha256": "e23aa6ddd1859a391c5b8e60c91d80d1215440f44988d9f6dfc5bc90ef2ade78",
+  "candidate_probe_generator_sha256": "88bf98b2e5f52d92e1ee6e9a59a4c3cb1a7d728c73a50f3f15b725ae39027b85",
+  "generator_file_as_executed": "run_g35_active_sell_matrix-executed.py",
+  "current_reproduction_generator_sha256": "dd37674a3958af000d112a1771ba84cb0b66b0fe7f423c7f19b660dbd179b1b2",
+  "candidate_test_source_sha256": "e15e180aee6af2c0bf6ca9db66dba011b5282181d729f639854535cde71f037a",
+  "active_states_from_pinned_engine": [
+    "PENDING",
+    "INTENT_READY",
+    "SUBMITTING",
+    "UNKNOWN",
+    "SUBMITTED",
+    "PARTIAL_FILLED"
+  ],
+  "setup_attempts": [
+    {
+      "command": "git apply --check",
+      "result": "failed before test execution: patch context mismatch; no product or test source was changed"
+    },
+    {
+      "command": "git apply --unidiff-zero --check; git apply --unidiff-zero",
+      "result": "passed in the disposable pinned-source scratch tree"
+    }
+  ],
+  "scratch": "C:\\Users\\SANGJO~1\\AppData\\Local\\Temp\\catwk-core-c2-g35-matrix-o9d5k5z8",
+  "command": [
+    "gradlew.bat",
+    "--offline",
+    ":web-api:test",
+    "--tests",
+    "com.cryptoautotrader.api.service.WeekendNewPositionInvalidationProbeTest.everyPinnedActiveLiveSellStateKeepsDuplicateSiblingOpen",
+    "--no-daemon",
+    "--rerun-tasks"
+  ],
+  "result": {
+    "exit_code": 0,
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "status": "passed"
+  },
+  "network_guard": {
+    "installed_during_run": true,
+    "blocked_external_attempts": 0,
+    "allowed_local_nameserver_probes": 3,
+    "summary_sha256": "bde2c97ab66f0fc72519a9c138d8a748eebcb0d9c160159ab16fb3531df804ae"
+  },
+  "evidence_correction": "The executed generator initially looked for the wrong local-probe label and emitted null. The raw guard file states allowed_jndi_nameserver_probes=3; the result is corrected from that preserved file. The executed generator bytes are preserved separately, and the current reproduction generator recognizes the raw guard label.",
+  "xml": {
+    "path": "h2-g35-active-sell-matrix.xml",
+    "sha256": "9b85bc80024e29febb9d50fdea36c568a565094ae881b32364fd592e41f5d01a"
+  },
+  "build_log": {
+    "path": "h2-g35-active-sell-matrix-build.txt",
+    "sha256": "267f0d81cb6280908edf9952efe6b7ce0a3ce4043e52d48c771e7cf702ab8d93"
+  },
+  "scope_limits": [
+    "Scratch source is extracted from a fixed historical source pin; product checkout was not edited.",
+    "This tests fail-closed sibling protection only; it does not define UNKNOWN-order resolution, TTL, cancellation, retry, or production reachability.",
+    "No full build, image, deployment, or operational call was performed."
+  ],
+  "operational_calls": 0
+}
