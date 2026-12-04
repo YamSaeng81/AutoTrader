@@ -1,0 +1,7 @@
+WARNING: A terminally deprecated method in java.lang.System has been called
+WARNING: System::setSecurityManager has been called by com.cryptoautotrader.api.service.Probe (file:/C:/Users/SangJoon_Lee/AppData/Local/Temp/tmp_a05hpfz/)
+WARNING: Please consider reporting this to the maintainers of com.cryptoautotrader.api.service.Probe
+WARNING: System::setSecurityManager will be removed in a future release
+Exception in thread "main" java.lang.AssertionError: failed sale recovery recross got=1 expected=2
+	at com.cryptoautotrader.api.service.Probe.eq(Probe.java:24)
+	at com.cryptoautotrader.api.service.Probe.main(Probe.java:106)

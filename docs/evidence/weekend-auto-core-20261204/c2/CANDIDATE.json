@@ -1,0 +1,21 @@
+{
+  "source_commit": "bf2514f5a6cf79196c5ad65de667baf5ebd27497",
+  "patch_file": "rollback-protection.patch",
+  "patch_sha256": "d8ba30bb7d1f60fa81f8a82405e2d049685f5957d42d45fe0cdb788c9a6a2cc7",
+  "candidate_service_sha256": "a702e2eccf8fb29240ee74852bac1ceaca4965f26065853b61ec8c9ea7f0781d",
+  "product_lines_added": 2,
+  "db_migrations": 0,
+  "config_changes": 0,
+  "images_built": 0,
+  "deployments": 0,
+  "source_integrated_into_current_old_product": false,
+  "direct_tests": {
+    "tests": 24,
+    "successes": 24,
+    "failures": 0,
+    "skipped": 0,
+    "blocked_external_attempts": 0
+  },
+  "full_validation": "IN_PROGRESS_NOT_ACCEPTED",
+  "rollout": "PROHIBITED_PENDING_C1_REAL_PROTOCOL_AND_USER_DIRECT_FIRST_GRANT"
+}

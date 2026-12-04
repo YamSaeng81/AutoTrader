@@ -1,0 +1,9 @@
+test_first_grant_state_change_refused (test_offline_gate.RunnerBoundary.test_first_grant_state_change_refused) ... ok
+test_preflight_reparse_claim_folder_refused (test_offline_gate.RunnerBoundary.test_preflight_reparse_claim_folder_refused) ... ok
+test_real_keeper_seam_never_posts_even_after_passing_gate (test_offline_gate.RunnerBoundary.test_real_keeper_seam_never_posts_even_after_passing_gate) ... ok
+test_prepare_receipt_failure_remains_machine_readable (test_offline_gate.RunnerFailureReport.test_prepare_receipt_failure_remains_machine_readable) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 5.223s
+
+OK

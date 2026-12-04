@@ -1,0 +1,17 @@
+{
+  "before": {
+    "exit_code": 1,
+    "stdout": "",
+    "handler_sha256": "e55a6183a4400dab20ea33053e86c26c69951b8386e970e714b40578123ee1f1"
+  },
+  "candidate": {
+    "exit_code": 0,
+    "stdout": "PASS fixed=true scenarios=5; no network/DB/app startup; actual pinned handler + cache; clock and dependencies doubled\n",
+    "handler_sha256": "c4578e6a0e590cdac9e1309f8ea16d5dfe197dc6e0e06ebbe0d8366255609f89"
+  },
+  "source": {
+    "pin": "bf2514f5a",
+    "service_sha256": "427c4862b734cafa363e6f0d4efce4b0c2f93637cb57007265a41f6cc00d83da",
+    "cache_sha256": "323edb482c1a29cc501f57b273aa3e9ff797319b88a2f73451466b2e6afd0cd8"
+  }
+}

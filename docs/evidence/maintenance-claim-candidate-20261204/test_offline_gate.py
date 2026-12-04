@@ -209,11 +209,32 @@ class RunnerBoundary(unittest.TestCase):
                 return types.SimpleNamespace(st_mode=0o40700,st_file_attributes=0x400)
             return original(path,*args,**kwargs)
         with patch.object(pathlib.Path,'lstat',info):
-            with self.assertRaisesRegex(gate.Refused,'REPARSE'):runner.before_first_grant()
+            self.assertIn('REPARSE',runner.before_first_grant())
+            self.assertEqual(runner.last_failure['stage'],'preflight')
 
     def test_first_grant_state_change_refused(self):
         runner=self.runner();runner.prepare();self.state['lease_valid']=True
-        with self.assertRaises(gate.Refused):runner.before_first_grant()
+        self.assertIn('MAINTENANCE_PREFLIGHT_REFUSED',runner.before_first_grant())
+        self.assertIn('RUNTIME_UNCONFIRMED',runner.last_failure['reason'])
         self.assertEqual(len(list(pathlib.Path(self.tmp.name).glob('CLAIM-*'))),1)
+
+class RunnerFailureReport(unittest.TestCase):
+    setUp=Integrated.setUp
+
+    def test_prepare_receipt_failure_remains_machine_readable(self):
+        import claim_once
+        from runner_candidate import FileOnlyRunner
+        parent=pathlib.Path(self.tmp.name).resolve()
+        runner=FileOnlyRunner(parent,self.raw,self.ap,self.gate,self.clock,expected_parent=parent)
+        original=claim_once.write_exclusive
+        def fail(path,raw):
+            if path.name=='receipt.json':raise OSError('synthetic receipt report boundary')
+            original(path,raw)
+        with patch.object(claim_once,'write_exclusive',fail):
+            with self.assertRaises(claim_once.ClaimFailure):runner.prepare()
+        self.assertEqual(runner.last_failure['stage'],'receipt')
+        self.assertTrue(runner.last_failure['consumed'])
+        self.assertIn('MAINTENANCE_PREFLIGHT_REFUSED',runner.before_first_grant())
+        self.assertEqual(len(list(parent.glob('CLAIM-*'))),1)
 
 if __name__ == '__main__': unittest.main(verbosity=2)

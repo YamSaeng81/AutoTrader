@@ -1,0 +1,11 @@
+{
+  "source_commit": "c4bbc4981710b29ed07c96a22fbed626f85ba9a1",
+  "raw_git_blob_sha256": {
+    "docs/evidence/watched-defect-review-20261204/segments_checked_v2.py": "fe6f7bdcb6489781795339b3ee8ccf6dc6fa6554a695ef86169d8eec59d50879",
+    "docs/evidence/claude-weekend-20261204/a2/result.json": "434eebbb08a25dcd4c3bb7f23eca043ad876a8f4735490bd0e13ca642539757b",
+    "docs/evidence/claude-weekend-20261204/a2/derive.py": "8e5df98b3876072dd675e6a831183120191e531d05edda432c3eec0ef4e3c9a4",
+    "docs/evidence/claude-weekend-20261204/README.md": "90e6a48fba1ade37b52379e09b2bd5d6f6eb7bf52406903a297b82d7fd474887"
+  },
+  "aggregation_rerun": false,
+  "new_scan_source": false
+}

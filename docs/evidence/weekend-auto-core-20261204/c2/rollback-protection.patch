@@ -1,0 +1,18 @@
+--- a/web-api/src/main/java/com/cryptoautotrader/api/service/DynamicTradingService.java
++++ b/web-api/src/main/java/com/cryptoautotrader/api/service/DynamicTradingService.java
+@@ -3155,6 +3155,7 @@
+         }
+ 
+         if (pos.getCoinPair().equals(session.getCurrentCoinPair())) {
++            runAfterCommit(() -> rtCheckLastMs.remove(pos.getCoinPair()));
+             return; // 이미 이 코인을 감시 중 — 다음 tick에서 SL/TP·매도 재시도됨
+         }
+ 
+@@ -3164,6 +3165,7 @@
+                 s.setCurrentCoinPair(pos.getCoinPair());
+                 s.setCurrentPositionId(pos.getId());
+             });
++            runAfterCommit(() -> rtCheckLastMs.remove(pos.getCoinPair()));
+             refreshWsSubscription();
+             log.warn("[Dynamic] 매도 롤백 포지션 재결속: {} → POSITION_MONITORING 복귀 (posId={}, sessionId={})",
+                     pos.getCoinPair(), pos.getId(), sessionId);

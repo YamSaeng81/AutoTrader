@@ -34,3 +34,12 @@
 - C3: 고정 main의 v2/A2 원천해시만 연결, 새 scan 원천없어 동일집계 재생성0. C3_GAPS.md에 입력/판단/승인/제출/체결/정산·기간/세션과 미수집필드 기록.
 - 다음: H2 자식프로세스 결과회수→확인된 실제반례만 최소수정후 직접영향검증→확정 후보의 C4 필요검증1회. 새 서버자료는 별도담당 영역. 운영·SSH·운영DB·거래소·임대·세션·주문·배포 호출0. 전체완료아님·WEEKEND_DONE 미생성.
 - 앞 41ce5032의 추가 체크포인트 한국어가 PowerShell→Python 파이프 인코딩으로 손상돼 이 절로 바로잡았다. 기존 총괄 원문은 고정 e685b234 블롭에서 보존했다.
+
+## C2 직접반례·후보와 C4 실행 중 (2026-12-04 19:35 KST)
+
+- c2/h2-before.xml: 실제 H2/주문엔진 명시적거절→FAILED→OPEN복원 뒤 보호선재통과 점검누락1실패·skip0·외부차단시도0을 확인했다.
+- c2/rollback-protection.patch: 고정 bf2514f5a의 재결속 성공/기존감시코인2경로에 runAfterCommit(rtCheckLastMs.remove)2줄만 추가. false-return 가설패치는 계속 미채택이다.
+- h2-candidate.xml=24성공/실패0/skip0·외부차단시도0. 새3건(커밋후점검·복원롤백보존·UNKNOWN중복방지)+기존21대조군. 최종전체시험에서는 복사된21개를 제거해 원래클래스와 중복시키지 않았다.
+- C1 runner 보고보완: preflight 실패사유가 Keeper의 generic 예외로 사라지지 않게 거절문자열과 last_failure에 보존. prepare receipt 실패 stage/consumed도 보존. 변경된 직접영향4건 r8 성공·실패0·skip0(기존전체42를 반복하지 않음).
+- C4 고정운영소스+패치의 web-api 전체검증/bootJar1회가 실행중이다. run_c4.py 자식 session55718, 자기소유 test JVM14544/Gradle4744(다른 Java PID 건드리지 않음). 19:34 Thread.print1회에서 Test worker가 BigDecimal/백테스트를 실제계산중임을 확인. c4-full-build.txt·C4_EXIT.json 생성여부를 먼저 확인하고 같은 전체검증을 재시작하지 않는다. collect_c4.py는 종료뒤1회 실행.
+- Docker 로컬이미지목록 읽기만 수행. 운영Dockerfile의 Java17런타임베이스가 없어 이미지생성0,다른이미지/컨테이너조작0. 이미지핀·실제인수/최초임대는 별도결정. REVIEW_CANDIDATE.md 참조.

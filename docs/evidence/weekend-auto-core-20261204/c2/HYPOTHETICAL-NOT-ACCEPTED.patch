@@ -1,0 +1,27 @@
+--- a/web-api/src/main/java/com/cryptoautotrader/api/service/DynamicTradingService.java
++++ b/web-api/src/main/java/com/cryptoautotrader/api/service/DynamicTradingService.java
+@@ -3677,9 +3677,11 @@
+             if (RealtimeProtectLines.takeProfitHit(price, pos.getTakeProfitPrice())) {
+                 log.info("[Dynamic] 실시간 익절(WS): {} @ {} pnl={}% (id={})",
+                         coinCode, price, pnlPct, session.getId());
+-                executeSell(session, pos, price,
++                if (!executeSell(session, pos, price,
+                         "실시간 익절(WS) — 현재가 " + price + " ≥ " + pos.getTakeProfitPrice(),
+-                        ExitReason.TAKE_PROFIT);
++                        ExitReason.TAKE_PROFIT)) {
++                    next.add(pos.getAvgPrice(), pos.getStopLossPrice(), session.getStopLossPct(), pos.getTakeProfitPrice());
++                }
+                 continue;
+             }
+ 
+@@ -3692,7 +3694,9 @@
+                 log.warn("[Dynamic] 실시간 손절: {} @ {} pnl={}% (id={})",
+                         coinCode, price, pnlPct, session.getId());
+                 telegramService.notifyStopLoss(coinCode, pnlPct.doubleValue(), session.getId());
+-                executeSell(session, pos, price, "실시간 손절 — pnl " + pnlPct + "%", ExitReason.STOP_LOSS);
++                if (!executeSell(session, pos, price, "실시간 손절 — pnl " + pnlPct + "%", ExitReason.STOP_LOSS)) {
++                    next.add(pos.getAvgPrice(), pos.getStopLossPrice(), session.getStopLossPct(), pos.getTakeProfitPrice());
++                }
+                 continue;
+             }
+             // 이번 점검 뒤에도 보유 — 다음 첫 발동 판단의 기준(실제 판정 입력 그대로)

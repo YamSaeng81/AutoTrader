@@ -1,0 +1,5 @@
+PASS fixed=true scenarios=5; no network/DB/app startup; actual pinned handler + cache; clock and dependencies doubled
+WARNING: A terminally deprecated method in java.lang.System has been called
+WARNING: System::setSecurityManager has been called by com.cryptoautotrader.api.service.Probe (file:/C:/Users/SangJoon_Lee/AppData/Local/Temp/tmp_a05hpfz/)
+WARNING: Please consider reporting this to the maintainers of com.cryptoautotrader.api.service.Probe
+WARNING: System::setSecurityManager will be removed in a future release

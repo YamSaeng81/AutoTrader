@@ -1,0 +1,20 @@
+
+    @Test
+    void recoveredFailedSellMustRetainRecrossProtection() {
+        Mockito.when(upbitOrderClient.createOrder(Mockito.anyString(), Mockito.eq("ask"),
+                Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any()))
+            .thenThrow(new com.cryptoautotrader.exchange.upbit.UpbitApiException("synthetic reject",400,
+                "{\"error\":{\"name\":\"insufficient_funds_ask\"}}"));
+        Mockito.when(upbitOrderClient.getOrderByIdentifier(Mockito.anyString())).thenReturn(null);
+        Fx f=holding("DYNAMIC", null);
+        assertThat(tick(f,"300")).isTrue();
+        assertThat(tick(f,"280")).isTrue();
+        assertThat(orderRepository.findBySessionKindAndSessionIdOrderByCreatedAtDesc("DYNAMIC",f.sessionId()))
+            .extracting(o -> o.getState()).containsExactly("FAILED");
+        dynamicTradingService.reconcileDynamicClosingPositions();
+        assertThat(positionRepository.findById(f.positionId()).orElseThrow().getStatus()).isEqualTo("OPEN");
+        assertThat(dynamicRepo.findById(f.sessionId()).orElseThrow().getCurrentCoinPair()).isEqualTo(f.coin());
+        field(f,"rtCheckLastMs").put(f.coin(),System.currentTimeMillis()-1000);
+        assertThat(tick(f,"300")).as("recovery price inside interval").isFalse();
+        assertThat(tick(f,"280")).as("new protection crossing after failed submission recovery").isTrue();
+    }
