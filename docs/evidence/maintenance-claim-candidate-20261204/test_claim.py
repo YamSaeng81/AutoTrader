@@ -96,4 +96,20 @@ class Claim(unittest.TestCase):
         r,a=bundle();rec=json.loads(r);rec['started_epoch']='1796182967.594156'
         with self.assertRaisesRegex(Refused,'APPROVAL_BINDING'):self.call(json.dumps(rec).encode(),a)
 
+    def test_root_json_epoch_preserves_decimal(self):
+        from decimal import Decimal
+        obj=m['strict_json'](b'{"epoch":1796182967.594155}')
+        self.assertIsInstance(obj['epoch'],Decimal)
+        self.assertEqual(obj['epoch'],Decimal('1796182967.594155'))
+    def test_root_leading_zero_batch_rejected(self):
+        for batch in ('pair94-cont-20261204-r01','pair94-cont-20261204-r0','pair94-cont-20261204-r00'):
+            r,a=bundle(predecessor=batch)
+            with self.assertRaisesRegex(Refused,'BATCH_INVALID'):self.call(r,a)
+        self.assertEqual(list(self.root.glob('CLAIM-*')),[])
+    def test_root_impossible_batch_date_rejected(self):
+        for day in ('20261399','20260230','20260001','20261200'):
+            r,a=bundle(predecessor='pair94-cont-'+day+'-r1')
+            with self.assertRaisesRegex(Refused,'BATCH_DATE_INVALID'):self.call(r,a)
+        self.assertEqual(list(self.root.glob('CLAIM-*')),[])
+
 if __name__=='__main__':unittest.main(verbosity=2)

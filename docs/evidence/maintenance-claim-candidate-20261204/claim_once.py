@@ -5,6 +5,7 @@ claim is NOT permission to trade: the future caller must implement the complete
 reviewed runtime/evidence gate and user-direct execution protocol.
 """
 import hashlib,json,os,pathlib,re
+import datetime as dt
 from decimal import Decimal
 
 class Refused(RuntimeError):pass
@@ -19,7 +20,7 @@ def strict_json(raw):
             out[k]=v
         return out
     def reject(_):raise Refused('JSON_CONSTANT_REJECTED')
-    try:return json.loads(raw,object_pairs_hook=pairs,parse_constant=reject)
+    try:return json.loads(raw,object_pairs_hook=pairs,parse_constant=reject,parse_float=Decimal)
     except (ValueError,TypeError,UnicodeError) as exc:raise Refused('JSON_INVALID') from exc
 
 def exact_epoch(v):
@@ -34,8 +35,10 @@ def validate(record_raw,approval_raw):
     if not isinstance(rec,dict) or set(rec)!=fields or rec['schema']!='maintenance-claim-record/1':
         raise Refused('RECORD_SHAPE')
     for k in ('predecessor','successor'):
-        if not isinstance(rec[k],str) or not re.fullmatch(r'pair94-cont-2026[0-9]{4}-r[0-9]{1,2}',rec[k]):
+        if not isinstance(rec[k],str) or not re.fullmatch(r'pair94-cont-2026[0-9]{4}-r[1-9][0-9]?',rec[k]):
             raise Refused('BATCH_INVALID')
+        try:dt.datetime.strptime(rec[k].split('-')[2],'%Y%m%d')
+        except ValueError as exc:raise Refused('BATCH_DATE_INVALID') from exc
     if rec['predecessor']==rec['successor']:raise Refused('SAME_BATCH')
     exact_epoch(rec['started_epoch'])
     for k,n in [('review_pin',64),('source_sha',40),('image_sha',64),('previous_evidence_sha256',64)]:

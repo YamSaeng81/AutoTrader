@@ -1,0 +1,107 @@
+﻿python : test_first_grant_boundary_rechecks_and_leaves_claim (__main__.Integrated.test_first_grant_boundary_rechecks_an
+d_leaves_claim) ... ERROR
+위치 줄:2 문자:1
++ python -B -X utf8 docs/evidence/maintenance-claim-candidate-20261204/ ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (test_first_gran...laim) ... ERROR:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+test_full_history_prepare_and_preflight_no_grant (__main__.Integrated.test_full_history_prepare_and_preflight_no_grant)
+ ... ERROR
+test_hashes_alone_do_not_validate_consumption (__main__.Integrated.test_hashes_alone_do_not_validate_consumption) ... o
+k
+test_history_byte_change_and_added_block (__main__.Integrated.test_history_byte_change_and_added_block) ... ok
+test_process_unknown_not_absence (__main__.Integrated.test_process_unknown_not_absence) ... ERROR
+test_runtime_boundaries (__main__.Integrated.test_runtime_boundaries) ... ok
+
+======================================================================
+ERROR: test_first_grant_boundary_rechecks_and_leaves_claim (__main__.Integrated.test_first_grant_boundary_rechecks_and_
+leaves_claim)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\catwk-core-1204\docs\evidence\maintenance-claim-candid
+ate-20261204\test_offline_gate.py", line 84, in test_first_grant_boundary_rechecks_and_leaves_claim
+    gate.prepare(self.tmp.name, self.raw, self.ap, self.gate, self.clock)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\catwk-core-1204\docs\evidence\maintenance-claim-candid
+ate-20261204\offline_gate.py", line 197, in prepare
+    return claim_once(parent, record_raw, approval_raw, gate, clock)
+  File "C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\catwk-core-1204\docs\evidence\maintenance-claim-candid
+ate-20261204\claim_once.py", line 81, in claim_once
+    check_live(rec,ap,gate,clock)
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\catwk-core-1204\docs\evidence\maintenance-claim-candid
+ate-20261204\claim_once.py", line 63, in check_live
+    if gate(dict(rec)) is not True:raise Refused('LIVE_GATE_REFUSED')
+       ~~~~^^^^^^^^^^^
+  File "C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\catwk-core-1204\docs\evidence\maintenance-claim-candid
+ate-20261204\offline_gate.py", line 186, in __call__
+    old, historical = self.history(rec, state)
+                      ~~~~~~~~~~~~^^^^^^^^^^^^
+  File "C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\catwk-core-1204\docs\evidence\maintenance-claim-candid
+ate-20261204\offline_gate.py", line 111, in history
+    and tr.exact_epoch(observer['baseline_started_epoch']) == exact_epoch(rec['started_epoch'])
+        ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\catwk-core-1204\docs\evidence\transition-r9-20261203\m
+onitor-r9\handover.py", line 126, in exact_epoch
+    raise ValueError('EPOCH_REJECTED')
+ValueError: EPOCH_REJECTED
+
+======================================================================
+ERROR: test_full_history_prepare_and_preflight_no_grant (__main__.Integrated.test_full_history_prepare_and_preflight_no
+_grant)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\catwk-core-1204\docs\evidence\maintenance-claim-candid
+ate-20261204\test_offline_gate.py", line 67, in test_full_history_prepare_and_preflight_no_grant
+    gate.prepare(self.tmp.name, self.raw, self.ap, self.gate, self.clock)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\catwk-core-1204\docs\evidence\maintenance-claim-candid
+ate-20261204\offline_gate.py", line 197, in prepare
+    return claim_once(parent, record_raw, approval_raw, gate, clock)
+  File "C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\catwk-core-1204\docs\evidence\maintenance-claim-candid
+ate-20261204\claim_once.py", line 81, in claim_once
+    check_live(rec,ap,gate,clock)
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\catwk-core-1204\docs\evidence\maintenance-claim-candid
+ate-20261204\claim_once.py", line 63, in check_live
+    if gate(dict(rec)) is not True:raise Refused('LIVE_GATE_REFUSED')
+       ~~~~^^^^^^^^^^^
+  File "C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\catwk-core-1204\docs\evidence\maintenance-claim-candid
+ate-20261204\offline_gate.py", line 186, in __call__
+    old, historical = self.history(rec, state)
+                      ~~~~~~~~~~~~^^^^^^^^^^^^
+  File "C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\catwk-core-1204\docs\evidence\maintenance-claim-candid
+ate-20261204\offline_gate.py", line 111, in history
+    and tr.exact_epoch(observer['baseline_started_epoch']) == exact_epoch(rec['started_epoch'])
+        ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\catwk-core-1204\docs\evidence\transition-r9-20261203\m
+onitor-r9\handover.py", line 126, in exact_epoch
+    raise ValueError('EPOCH_REJECTED')
+ValueError: EPOCH_REJECTED
+
+======================================================================
+ERROR: test_process_unknown_not_absence (__main__.Integrated.test_process_unknown_not_absence)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\catwk-core-1204\docs\evidence\maintenance-claim-candid
+ate-20261204\test_offline_gate.py", line 91, in test_process_unknown_not_absence
+    with self.assertRaises(gate.Refused): self.gate(self.rec)
+                                          ~~~~~~~~~^^^^^^^^^^
+  File "C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\catwk-core-1204\docs\evidence\maintenance-claim-candid
+ate-20261204\offline_gate.py", line 186, in __call__
+    old, historical = self.history(rec, state)
+                      ~~~~~~~~~~~~^^^^^^^^^^^^
+  File "C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\catwk-core-1204\docs\evidence\maintenance-claim-candid
+ate-20261204\offline_gate.py", line 111, in history
+    and tr.exact_epoch(observer['baseline_started_epoch']) == exact_epoch(rec['started_epoch'])
+        ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\catwk-core-1204\docs\evidence\transition-r9-20261203\m
+onitor-r9\handover.py", line 126, in exact_epoch
+    raise ValueError('EPOCH_REJECTED')
+ValueError: EPOCH_REJECTED
+
+----------------------------------------------------------------------
+Ran 6 tests in 7.780s
+
+FAILED (errors=3)
