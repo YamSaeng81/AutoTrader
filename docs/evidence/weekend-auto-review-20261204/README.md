@@ -255,9 +255,14 @@ CHECKPOINT 문서만. G21(새 포지션 캐시 창)을 "수정 안 됨"으로 �
 - G20: `candidate_source_lf_normalized_sha256` b89b9c61… = 13회차 내 LF 계산값, pinned LF fde0c3e1… 일치 → 같은 기준 비교로 바뀜. **해소.**
 - G15: bf2514f5a DynamicTradingService + `rollback-protection.patch`(sha 18ff8afc… 일치)를 내가 직접 적용 → CRLF 바이트 a702e2ec…(기록값과 일치, LF b01aa6c1…). 보존 jar(7adadf37…) 안 `DynamicTradingService.class` sha256 20e42fe8… — 기록된 재컴파일 클래스 해시와 일치(jar는 읽기만). 소스→클래스 결속 **해소**(같은 javac·같은 입력 전제).
 - 참고: C4_SOURCE_BINDING의 소스 해시는 여전히 CRLF 원시값만 있다(LF 병기 없음). G20과 같은 유형이나 이 파일은 패치 해시와 내 재현으로 결속돼 낮음, 별도 번호 없음.
-열린 항목: G10', G11, G13, G21.
 
 ## 24회차 — core caff4564 (2026-12-05 00:55 KST)
 
-23회차 참고사항 반영: C4 소스 LF 정규화 해시 병기. 후보 LF b01aa6c1… = 내 계산값, pinned 427c4862… 일치. 관련 기록 해시도 확인(아래 출력). 새 반례 없음, 시험 0.
+23회차 참고사항 반영: C4 소스 LF 정규화 해시 병기. 후보 LF b01aa6c1… = 내 계산값, pinned 427c4862… 일치. 새 반례 없음, 시험 0.
+
+| ID | 심각도 | 내용 |
+|---|---|---|
+| G26 | low(근거 결속) | `related_record_sha256` e6438732…는 `C4_SOURCE_BINDING.json`의 **CRLF 변환 바이트** 해시다. 저장소 blob(LF)은 b99da200…라 그대로는 불일치(LF→CRLF 변환 시에만 일치). G20/G22와 같은 autocrlf 원인 — 정규화 기록 파일 자체에서 재발 |
+
+열린 항목 갱신: G10', G11, G13, G21, G26.
 열린 항목: G10', G11, G13, G21.

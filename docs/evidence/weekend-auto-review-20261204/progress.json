@@ -159,7 +159,8 @@
   "G10",
   "G11",
   "G13",
-  "G21"
+  "G21",
+  "G26"
  ],
  "round9": {
   "codex_tests_rerun": {
@@ -255,5 +256,10 @@
    "G15",
    "G20"
   ]
+ },
+ "round24": {
+  "findings": {
+   "G26": "low-evidence-crlf"
+  }
  }
 }
