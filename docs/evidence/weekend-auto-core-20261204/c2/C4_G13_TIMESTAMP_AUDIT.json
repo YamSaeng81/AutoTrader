@@ -27,7 +27,421 @@
     "tests": 13,
     "skipped": 13
   },
-  "interpretation": "All suite timestamps fall inside the recorded full-run interval when read as UTC; this weakens the stale-XML explanation but does not explain why the Gradle summary differs. G13 remains unresolved; no skip is reclassified.",
+  "interpretation": "All 140 skips are whole-class skips across 33 suites with no skip-reason messages; there are no partially skipped suites. This makes class-level Gradle/XML accounting a plausible explanation for the 13-count difference, but the exact suite accounting cannot be reconstructed from the preserved console summary, so G13 remains unresolved. The 2 failures remain separate; no skip is treated as success.",
   "limits": "XML timestamps alone are not a proof of task provenance; no task binary results or fresh run was used.",
-  "archive_preserved_in_branch": true
+  "archive_preserved_in_branch": true,
+  "independent_review_commit": "0ce5ba097245530376b865ad28e0b0a528397b97",
+  "skip_suite_audit": {
+    "suite_count": 33,
+    "whole_class_skipped_suites": 33,
+    "partial_skip_suites": 0,
+    "skipped_cases": 140,
+    "cases_with_skip_reason_message": 0,
+    "suites": [
+      {
+        "suite": "com.cryptoautotrader.api.backtest.PullbackMtfBacktestRunner",
+        "tests": 1,
+        "skipped": 1,
+        "all_skipped": true,
+        "skip_reasons": [
+          null
+        ]
+      },
+      {
+        "suite": "com.cryptoautotrader.api.n13.HoldBaselineLoopPgTest",
+        "tests": 4,
+        "skipped": 4,
+        "all_skipped": true,
+        "skip_reasons": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "suite": "com.cryptoautotrader.api.n13.HoldBaselineSqlEquivalencePgTest",
+        "tests": 6,
+        "skipped": 6,
+        "all_skipped": true,
+        "skip_reasons": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "suite": "A+B+C 교차 — 금액/BTC·비용 판정 불가·최소 알림·예약 거절 (격리 PG)",
+        "tests": 1,
+        "skipped": 1,
+        "all_skipped": true,
+        "skip_reasons": [
+          null
+        ]
+      },
+      {
+        "suite": "A/B 실제 연결 — HTTP 생성 8 → 지문 → psql 확인 → 완성 → psql 추출 → 집계, 음성(지문 없음·복수·T0 전 거래·저장값 불일치)",
+        "tests": 1,
+        "skipped": 1,
+        "all_skipped": true,
+        "skip_reasons": [
+          null
+        ]
+      },
+      {
+        "suite": "A/B 실제 연결 v4 — HTTP 생성 8 → 지문 → psql 확인 → 완성 → psql 추출 → 집계, 음성(지문 없음·복수·T0 전 거래·저장값 불일치)",
+        "tests": 1,
+        "skipped": 1,
+        "all_skipped": true,
+        "skip_reasons": [
+          null
+        ]
+      },
+      {
+        "suite": "V96 실제 PG — 조건부 피크 갱신·동시 갱신·정밀도·호출자 롤백·엔티티 저장 불간섭·재기동 복원과 첫 유효 시세 정산 1회",
+        "tests": 5,
+        "skipped": 5,
+        "all_skipped": true,
+        "skip_reasons": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "suite": "I 잔고·목록 RR — 실제 PG 경합: 조회 도중 정산이 커밋돼도 응답은 정산 전 스냅샷 하나, 커밋 뒤 조회는 정산 뒤 하나",
+        "tests": 2,
+        "skipped": 2,
+        "all_skipped": true,
+        "skip_reasons": [
+          null,
+          null
+        ]
+      },
+      {
+        "suite": "v1.158 결정 3 — CLOSING 과 매도 의도 원자성 (로컬 PostgreSQL)",
+        "tests": 5,
+        "skipped": 5,
+        "all_skipped": true,
+        "skip_reasons": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "suite": "v1.158 결정 3 — CLOSING+의도 롤백 계약 (로컬 PostgreSQL)",
+        "tests": 2,
+        "skipped": 2,
+        "all_skipped": true,
+        "skip_reasons": [
+          null,
+          null
+        ]
+      },
+      {
+        "suite": "비용 기준 경계 — 주문 원천 없는 청산·매도 수수료 NULL·자동 해제·미세 손실 (격리 PG)",
+        "tests": 1,
+        "skipped": 1,
+        "all_skipped": true,
+        "skip_reasons": [
+          null
+        ]
+      },
+      {
+        "suite": "비용 기준 후속 경계 — BUY 수량 NULL·매도 대금/수량 NULL·예약 거절 성과 제외 (격리 PG)",
+        "tests": 1,
+        "skipped": 1,
+        "all_skipped": true,
+        "skip_reasons": [
+          null
+        ]
+      },
+      {
+        "suite": "비용 기준 손실 보호 — 부호·크기·0 경계·연속 손실·창 경계·부분 매도·정정·반복·롤백·판정 불가 (격리 PG)",
+        "tests": 1,
+        "skipped": 1,
+        "all_skipped": true,
+        "skip_reasons": [
+          null
+        ]
+      },
+      {
+        "suite": "삭제 보호 PG — 잠금 대기·다건 전체 거절·보호 혼합·대조군·잠금 순서·시작/삭제 경합",
+        "tests": 8,
+        "skipped": 8,
+        "all_skipped": true,
+        "skip_reasons": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "suite": "기대 실행 확인 PG — 다른 연결이 실행 잠금을 쥔 동안 lock_timeout 1s → 503 확인 불가, 변경·취소·잠금 잔존 0",
+        "tests": 5,
+        "skipped": 5,
+        "all_skipped": true,
+        "skip_reasons": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "suite": "기대 실행 식별자 정지 PG — 확인 뒤 끼어든 정지·시작, 시작·복구 재시작 중 자동 정지, 같은/다른 실행",
+        "tests": 7,
+        "skipped": 7,
+        "all_skipped": true,
+        "skip_reasons": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "suite": "v1.154 §3 LIVE 일/주/월 손실 합산 — 세션 매도 확정 손실 (로컬 PostgreSQL)",
+        "tests": 7,
+        "skipped": 7,
+        "all_skipped": true,
+        "skip_reasons": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "suite": "LIVE 새 매수 의도 최대 1회(maxEntries=1) — 옵션 없음 불변·입력 거절·재진입·동시·롤백·UNKNOWN/철회·종류 분리·새 트랜잭션·조회 실패",
+        "tests": 9,
+        "skipped": 9,
+        "all_skipped": true,
+        "skip_reasons": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "suite": "1회 제한 B — 실제 LIVE 경로(생성·시작·매수·매도·재진입 거절·정지·재시작 거절) + 게이트 v3 합성 (격리 PG)",
+        "tests": 2,
+        "skipped": 2,
+        "all_skipped": true,
+        "skip_reasons": [
+          null,
+          null
+        ]
+      },
+      {
+        "suite": "N15 실제 PostgreSQL 잠금 대기 중 E — LIVE 계좌 잠금·DYNAMIC 세션 행 잠금, 차감·의도·슬롯·거래소 0 · 대조군 정상 진입",
+        "tests": 5,
+        "skipped": 5,
+        "all_skipped": true,
+        "skip_reasons": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "suite": "v1.155 §4-1 부분 매도 뒤 실현손익 — 덮어쓰기 없이 다리별 합 (로컬 PostgreSQL)",
+        "tests": 7,
+        "skipped": 7,
+        "all_skipped": true,
+        "skip_reasons": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "suite": "com.cryptoautotrader.api.service.PerformanceSnapshotS5PgTest",
+        "tests": 1,
+        "skipped": 1,
+        "all_skipped": true,
+        "skip_reasons": [
+          null
+        ]
+      },
+      {
+        "suite": "v1.157 §125-7 phantom 추정 청산 — 부분 매도 확정 손익 보존 (로컬 PostgreSQL)",
+        "tests": 4,
+        "skipped": 4,
+        "all_skipped": true,
+        "skip_reasons": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "suite": "공유 풀 REAL 매수 요약 적재 (격리 PG)",
+        "tests": 1,
+        "skipped": 1,
+        "all_skipped": true,
+        "skip_reasons": [
+          null
+        ]
+      },
+      {
+        "suite": "v1.157 §125-6 전역 REAL 확정 손실 — DYNAMIC REAL 손실 실패 재현·판정 변화 (로컬 PostgreSQL)",
+        "tests": 3,
+        "skipped": 3,
+        "all_skipped": true,
+        "skip_reasons": [
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "suite": "v1.158 결정 2 — 실자금 손실 세 보호식 (로컬 PostgreSQL)",
+        "tests": 8,
+        "skipped": 8,
+        "all_skipped": true,
+        "skip_reasons": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "suite": "com.cryptoautotrader.api.service.SettlementRoundingPgTest",
+        "tests": 8,
+        "skipped": 8,
+        "all_skipped": true,
+        "skip_reasons": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "suite": "시작 시각 저장 정밀도 — 실제 PG 에서 나노초 → 마이크로초 반올림(0.5 올림·초 경계), API 목록 = DB 값",
+        "tests": 1,
+        "skipped": 1,
+        "all_skipped": true,
+        "skip_reasons": [
+          null
+        ]
+      },
+      {
+        "suite": "제출 결과와 미해결 제출 해소의 커밋 순서 경합 — 실제 PostgreSQL (v1.167)",
+        "tests": 10,
+        "skipped": 10,
+        "all_skipped": true,
+        "skip_reasons": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "suite": "감시 임대 — 최초 무임대·기동 교체·TTL 만료·유효 승인·동시 갱신/예약·다른 holder/설정 오류·보호 청산/회원 밖 무영향·한도 우선 (격리 PG)",
+        "tests": 12,
+        "skipped": 12,
+        "all_skipped": true,
+        "skip_reasons": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "suite": "시험 누적 매수 원가 한도 — 비활성 불변·LIVE/DYNAMIC 누적·매도 비복원·미확정 상한·무체결 입증·정정·동시·조회 실패·설정 누락/변경·재기동",
+        "tests": 7,
+        "skipped": 7,
+        "all_skipped": true,
+        "skip_reasons": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "suite": "시험 누적 한도 GET (PG) — 동시 수정 중 스냅숏 비혼합(대조군 혼합)·조회 실패 503·계좌 잠금 비간섭",
+        "tests": 3,
+        "skipped": 3,
+        "all_skipped": true,
+        "skip_reasons": [
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "suite": "V96 실제 PG 이행 — V94 기점 + 두 열, 기존 행 불변, validate",
+        "tests": 1,
+        "skipped": 1,
+        "all_skipped": true,
+        "skip_reasons": [
+          null
+        ]
+      }
+    ]
+  }
 }
