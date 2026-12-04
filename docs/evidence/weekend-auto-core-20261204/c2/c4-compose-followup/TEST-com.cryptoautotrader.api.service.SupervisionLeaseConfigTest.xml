@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="감시 임대 설정 해석 — 비활성·부분 설정·형식 오류·정상, 기동 ID 는 인스턴스마다 다름" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-04T14:49:00" hostname="DESKTOP-SF1KUQ5" time="0.006">
+  <properties/>
+  <testcase name="compose 환경변수 4줄 — 운영 compose 에 정확히 있고, 그 이름이 @Value 키(trading.supervision-lease.*)로 묶인다" classname="com.cryptoautotrader.api.service.SupervisionLeaseConfigTest" time="0.006"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

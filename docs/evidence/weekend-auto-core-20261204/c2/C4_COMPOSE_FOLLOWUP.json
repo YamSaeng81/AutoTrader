@@ -1,0 +1,75 @@
+{
+    "source_pin":  "bf2514f5a6cf79196c5ad65de667baf5ebd27497",
+    "scope":  "two previously failing compose-binding test cases, isolated pinned-source scratch tree; no product changes",
+    "full_build_record":  "C4_EXIT.json remains unchanged: full test+bootJar exit 1; these targeted reruns do not convert it into a passing full build",
+    "scratch_compose_sha256":  "04a72a3fcd15132e6da4914955c8699a58e78712f39d2889f528af4616d42fa0",
+    "scratch_compose_git_blob":  "31cc9c0d213dc5bd3e848a11f4484c01f62708ac",
+    "command":  [
+                    "gradlew.bat",
+                    "--offline",
+                    ":web-api:test",
+                    "--tests",
+                    "com.cryptoautotrader.api.service.CapitalPoolRegistrationTest.prodComposeEnvironmentNamesBind",
+                    "--tests",
+                    "com.cryptoautotrader.api.service.SupervisionLeaseConfigTest.composeEnvNamesBind",
+                    "--rerun-tasks",
+                    "--no-daemon"
+                ],
+    "working_directory":  "self-owned %LOCALAPPDATA%/Temp/catwk-core-c2-* pinned-source scratch tree",
+    "exit_code":  0,
+    "totals":  {
+                   "tests":  2,
+                   "failures":  0,
+                   "errors":  0,
+                   "skipped":  0,
+                   "successes":  2
+               },
+    "network_guard":  {
+                          "installed":  true,
+                          "blocked_external_attempts":  0,
+                          "allowed_jndi_nameserver_probes":  0,
+                          "allowed_own_interface_connections":  0
+                      },
+    "test_files":  [
+                       {
+                           "file":  "TEST-com.cryptoautotrader.api.service.CapitalPoolRegistrationTest.xml",
+                           "sha256":  "ce6294707c8cca56d3c6bfe6e0fc25f6d4f8a7fe125adec4da74005ed1f4615e",
+                           "tests":  1,
+                           "failures":  0,
+                           "errors":  0,
+                           "skipped":  0,
+                           "cases":  [
+                                         {
+                                             "name":  "🔴 운영 compose 의 환경변수 이름이 @Value 에 묶인다 — 값이 있으면 등록, 빈 값(.env 미기입)이면 미등록(종전과 같다)",
+                                             "classname":  "com.cryptoautotrader.api.service.CapitalPoolRegistrationTest",
+                                             "failed":  false,
+                                             "skipped":  false
+                                         }
+                                     ]
+                       },
+                       {
+                           "file":  "TEST-com.cryptoautotrader.api.service.SupervisionLeaseConfigTest.xml",
+                           "sha256":  "595867f62319c7cb6a4a9fa91a8bce80961bc3b2395a4f8dd239902f3c36a188",
+                           "tests":  1,
+                           "failures":  0,
+                           "errors":  0,
+                           "skipped":  0,
+                           "cases":  [
+                                         {
+                                             "name":  "compose 환경변수 4줄 — 운영 compose 에 정확히 있고, 그 이름이 @Value 키(trading.supervision-lease.*)로 묶인다",
+                                             "classname":  "com.cryptoautotrader.api.service.SupervisionLeaseConfigTest",
+                                             "failed":  false,
+                                             "skipped":  false
+                                         }
+                                     ]
+                       }
+                   ],
+    "artifact_dir":  "docs/evidence/weekend-auto-core-20261204/c2/c4-compose-followup",
+    "compile_binding":  {
+                            "gradle_compileJava":  "executed in rerun, but scratch contained pinned baseline DynamicTradingService, not the rollback candidate",
+                            "baseline_source_sha256":  "427c4862b734cafa363e6f0d4efce4b0c2f93637cb57007265a41f6cc00d83da",
+                            "baseline_class_sha256":  "9c9491b560c2754954d4d0276868f429b48b6ba64c61ae726785db8770b49826",
+                            "candidate_source_to_class_verified":  false,
+                            "reason":  "targeted compose tests validate configuration binding only; do not use as candidate compile-binding evidence"
+                        }
+}
