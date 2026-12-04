@@ -1,7 +1,7 @@
 {
  "core_branch": "YamSaeng81/catwk-core-1204",
- "core_sha": "6e448f759486fe79be4f2c4785c899addf5e15ef",
- "reviewed_at": "2026-12-05T03:20:00+09:00",
+ "core_sha": "80478ac9fc81872100237e6733f5ab2214de14d9",
+ "reviewed_at": "2026-12-05T03:30:00+09:00",
  "reviewed_scope": [
   "docs/evidence/maintenance-claim-candidate-20261204 (claim_once.py 7645f897, test_claim.py ba9e6baf)",
   "92d6a70f..e685b234: claim_once.py 74c4858b, offline_gate.py 14c7a402, tests",
@@ -41,7 +41,8 @@
   "58e7b43a..a24c0069: checkpoint-only",
   "a24c0069..0dc487b7: G21 cache invalidation candidate (static vs bf2514f5a)",
   "0dc487b7..c61a4448: LIVE settlement lifecycle test for G21 candidate",
-  "c61a4448..6e448f75: G29 non-atomic fill event; Spring afterCommit event delivery probe (delivered)"
+  "c61a4448..6e448f75: G29 non-atomic fill event; Spring afterCommit event delivery probe (delivered)",
+  "6e448f75..80478ac9: G32 root cause (single-result lookup throws on duplicates), LIVE list loop"
  ],
  "not_reviewed": [
   "A2-A4 (manual Claude session)",
@@ -176,7 +177,8 @@
   "G21",
   "G30",
   "G31",
-  "G32"
+  "G33",
+  "G34"
  ],
  "round9": {
   "codex_tests_rerun": {
@@ -314,5 +316,14 @@
    "G29"
   ],
   "probe": "TxEventAfterCommitRepro: delivered, not a counterexample"
+ },
+ "round40": {
+  "resolved": [
+   "G32 (LIVE)"
+  ],
+  "findings": {
+   "G33": "medium-parity",
+   "G34": "low"
+  }
  }
 }

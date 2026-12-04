@@ -371,3 +371,15 @@ CHECKPOINT만: 번호 정정, 반복 재고 중단 합의. 새 반례·시험 �
 - 내 독립 탐침(오프라인, Spring 6.1.6 = Boot 3.2.5 jar, DB·네트워크 없음) `TxEventAfterCommitRepro.java`: 다른 트랜잭션의 afterCommit 콜백 안에서 발행한 이벤트를 AFTER_COMMIT 리스너가 **받는지**. 결과 `received=[C1_no_tx, C2_inside_tx, Q_from_afterCommit]` — 전달됨. 내가 의심한 "afterCommit 안 발행 유실"은 **반례 아님**(원문 `test-tx-event-repro.txt`).
 - G32(같은 세션 2포지션 실패 원인) 설명은 여전히 "fixture가 한 세션을 공유해서"뿐 — 제품이 같은 세션의 추가 포지션을 점검하는지 여부 미판정, 열린 채 유지.
 열린 항목: G11, G13, G21(후보, 미수용), G30(DYNAMIC 수명주기), G31, G32.
+
+## 40회차 — core 80478ac9 (6e448f75..80478ac9, 3커밋, 2026-12-05 03:30 KST)
+
+범위: G32 대응 — Codex가 원인 판정: 같은 LIVE 세션·같은 코인 OPEN 행이 2개면 고정 소스의 단일결과 조회(`findBySessionKindAndSessionIdAndCoinPairAndStatus`, LiveTradingService:3518)가 예외를 던져 `lastSlCheckAt` 기록 전에 처리가 끊긴다(**제품 결함 확인**). 후보는 기존 목록 조회(`...StatusList`, PositionRepository:139 — 고정 소스에 존재 확인)로 바꾸고 행마다 같은 손절 판정. H2 1/1 통과(Codex 원문). 최종 패치 sha 7b2e489f…(커밋 blob). Java 재실행 skip.
+- **G32 원인 확정·LIVE 후보 대응**. 손절식·간격·청산 규칙 불변.
+
+| ID | 심각도 | 내용 |
+|---|---|---|
+| G33 | medium(동등성) | DYNAMIC 처리기의 중복 행 선택자는 **그대로**(Codex 명시). 같은 세션 중복 OPEN 행이 DYNAMIC에서 생기면 같은 유형의 누락/예외 가능 여부가 미검증 — 세 엔진 동일 원칙상 LIVE만 고친 차이 |
+| G34 | low(정적) | 루프 안 `executeSessionSell(session,pos,…)`은 행별 `pos.getSize()`로 매도(:1759~)하므로 중복 행이 같은 보유를 이중으로 나타내는 경우 한 틱에 매도 2회 시도 가능. 두 번째는 거래소 잔량 부족으로 실패→`nextLines.add` 경로일 것이나 미시험. 중복 행 자체가 이상 상태라 낮음 |
+
+열린 항목: G11, G13, G21(후보, 미수용), G30(DYNAMIC), G31, G33, G34.
