@@ -144,7 +144,7 @@ edit(service, [
      "        }"),
 ])
 add_before(service, "    @Transactional\n    public void onRealtimePriceEvent(RealtimePriceEvent event) {",
-    "    @org.springframework.context.event.EventListener\n"
+    "    @org.springframework.transaction.event.TransactionalEventListener(phase = org.springframework.transaction.event.TransactionPhase.AFTER_COMMIT, fallbackExecution = true)\n"
     "    public void onCommittedPositionExposureChanged(PositionExposureChangedEvent event) {\n"
     "        if (!\"LIVE\".equals(event.sessionKind())) return;\n"
     "        rtProtect.invalidate(event.coinPair());\n"
@@ -177,7 +177,7 @@ edit(service, [
      "        runAfterCommit(() -> log.info(\"[Dynamic][PAPER] 매수 체결: id={} {} {}개 @ {} SL={} TP={} (수수료={}, 포지션 {})\","),
 ])
 add_before(service, "    @Transactional\n    public void onRealtimePriceEvent(RealtimePriceEvent event) {",
-    "    @org.springframework.context.event.EventListener\n"
+    "    @org.springframework.transaction.event.TransactionalEventListener(phase = org.springframework.transaction.event.TransactionPhase.AFTER_COMMIT, fallbackExecution = true)\n"
     "    public void onCommittedPositionExposureChanged(PositionExposureChangedEvent event) {\n"
     "        if (!\"DYNAMIC\".equals(event.sessionKind())) return;\n"
     "        rtProtect.invalidate(event.coinPair());\n"
@@ -198,6 +198,40 @@ edit(service, [
      "        }\n"
      "        bufferCommittedBuy(applied);\n        return true;"),
 ])
+
+service = "web-api/src/main/java/com/cryptoautotrader/api/service/OrderExecutionEngine.java"
+edit(service, [
+    ("    @Autowired(required = false)\n    private TelegramNotificationService telegramService;",
+     "    @Autowired(required = false)\n    private TelegramNotificationService telegramService;\n\n"
+     "    @Autowired(required = false)\n"
+     "    private org.springframework.context.ApplicationEventPublisher exposureEventPublisher;"),
+    ("        if (\"BUY\".equalsIgnoreCase(order.getSide())) {\n"
+     "            handleBuyFill(order);\n"
+     "        } else if (\"SELL\".equalsIgnoreCase(order.getSide())) {\n"
+     "            handleSellFill(order);\n"
+     "        }",
+     "        if (\"BUY\".equalsIgnoreCase(order.getSide())) {\n"
+     "            handleBuyFill(order);\n"
+     "            publishPositionExposureAfterCommit(order);\n"
+     "        } else if (\"SELL\".equalsIgnoreCase(order.getSide())) {\n"
+     "            handleSellFill(order);\n"
+     "        }"),
+])
+add_before(service, "    private void handleSellFill(OrderEntity order) {",
+    "    private void publishPositionExposureAfterCommit(OrderEntity order) {\n"
+    "        if (exposureEventPublisher == null || order.getFilledQuantity() == null\n"
+    "                || order.getFilledQuantity().signum() <= 0\n"
+    "                || !OrderSettlementService.isSharedPoolKind(order.getSessionKind())) return;\n"
+    "        Runnable publish = () -> exposureEventPublisher.publishEvent(\n"
+    "                new PositionExposureChangedEvent(order.getSessionKind(), order.getCoinPair()));\n"
+    "        if (TransactionSynchronizationManager.isSynchronizationActive()) {\n"
+    "            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {\n"
+    "                @Override public void afterCommit() { publish.run(); }\n"
+    "            });\n"
+    "        } else {\n"
+    "            publish.run();\n"
+    "        }\n"
+    "    }\n\n")
 
 # Reuse the retained end-to-end H2 probe and add a Spring-published invalidation case.
 probe_path = OUT / "WeekendNewPositionCacheProbeTest.java"
@@ -245,7 +279,12 @@ probe = probe[:probe.rfind("}")] + method + method2 + probe[probe.rfind("}"):]
 
 (OUT / "H2_INVALIDATION_SCRATCH.json").write_text(json.dumps({
     "root": str(ROOT), "source_pin": PIN,
-    "test": "WeekendNewPositionInvalidationProbeTest.committedExposureChangeInvalidatesSameCoinThrottleForLiveAndDynamic",
+    "test_plan": [
+        "WeekendNewPositionInvalidationProbeTest.committedExposureChangeInvalidatesSameCoinThrottleForLiveAndDynamic",
+        "WeekendNewPositionInvalidationProbeTest.staleScanCannotOverwriteCommittedExposureInvalidation",
+        "WeekendNewPositionInvalidationProbeTest.committedSettlementFillInvalidatesNewPositionProtectionCache",
+        "WeekendNewPositionInvalidationProbeTest.nonAtomicLimitBuyFillInvalidatesNewPositionProtectionCacheAfterCommit",
+    ],
     "mode": "isolated H2; offline; exchange clients mocked; existing NetworkIsolationGuard retained",
     "status": "candidate not applied to checkout product sources"
 }, indent=2) + "\n", encoding="utf-8", newline="\n")
@@ -256,6 +295,7 @@ changed_paths = [
     "web-api/src/main/java/com/cryptoautotrader/api/service/LiveTradingService.java",
     "web-api/src/main/java/com/cryptoautotrader/api/service/DynamicTradingService.java",
     "web-api/src/main/java/com/cryptoautotrader/api/service/OrderSettlementService.java",
+    "web-api/src/main/java/com/cryptoautotrader/api/service/OrderExecutionEngine.java",
     "web-api/src/test/java/com/cryptoautotrader/api/service/WeekendNewPositionInvalidationProbeTest.java",
 ]
 patch_parts = []

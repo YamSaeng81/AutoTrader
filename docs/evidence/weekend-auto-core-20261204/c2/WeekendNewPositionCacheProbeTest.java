@@ -59,6 +59,7 @@ class WeekendNewPositionCacheProbeTest extends IntegrationTestBase {
     @Autowired private LiveTradingService liveTradingService;
     @Autowired private DynamicTradingService dynamicTradingService;
     @Autowired private OrderSettlementService settlementService;
+    @Autowired private OrderExecutionEngine orderExecutionEngine;
     @Autowired private LiveTradingSessionRepository liveRepo;
     @Autowired private DynamicSessionRepository dynamicRepo;
     @Autowired private PositionRepository positionRepository;
@@ -600,5 +601,30 @@ class WeekendNewPositionCacheProbeTest extends IntegrationTestBase {
         assertThat(tick(newlyFilled, "299.4"))
                 .as("committed fill invalidates the shared cache and checks the new stop immediately").isTrue();
         assertThat(positionRepository.findById(added.getId()).orElseThrow().getStatus()).isEqualTo("CLOSING");
+    }
+
+    @Test
+    void nonAtomicLimitBuyFillInvalidatesNewPositionProtectionCacheAfterCommit() {
+        String coin = "KRW-LIMIT-" + (System.nanoTime() % 100000);
+        Fx existing = holding("LIVE", null, new BigDecimal("285"), coin);
+        assertThat(tick(existing, "300")).isTrue();
+        Fx added = holding("LIVE", null, new BigDecimal("299.5"), coin);
+        assertThat(tick(added, "299.4"))
+                .as("second session is delayed by the existing per-coin throttle").isFalse();
+
+        OrderEntity limitFill = orderRepository.saveAndFlush(OrderEntity.builder()
+                .coinPair(coin).side("BUY").orderType("LIMIT")
+                .price(new BigDecimal("300")).quantity(new BigDecimal("300"))
+                .filledQuantity(BigDecimal.ONE).executedFunds(new BigDecimal("300"))
+                .state("FILLED").sessionKind("LIVE").sessionId(added.sessionId())
+                .positionId(added.positionId()).exchangeOrderId("offline-limit-" + added.positionId())
+                .clientOrderId("offline-limit-client-" + added.positionId())
+                .createdAt(Instant.now()).submittedAt(Instant.now()).build());
+        orderExecutionEngine.processFilledOrder(limitFill);
+
+        assertThat(positionRepository.findById(added.positionId()).orElseThrow().getSize())
+                .isEqualByComparingTo(SIZE.add(BigDecimal.ONE));
+        assertThat(tick(added, "299.4"))
+                .as("non-atomic filled limit buy invalidates throttle after its transaction commits").isTrue();
     }
 }

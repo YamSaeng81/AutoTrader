@@ -70,7 +70,7 @@
 --- a/web-api/src/main/java/com/cryptoautotrader/api/service/LiveTradingService.java
 +++ b/web-api/src/main/java/com/cryptoautotrader/api/service/LiveTradingService.java
 @@ -3457,0 +3458,8 @@
-+    @org.springframework.context.event.EventListener
++    @org.springframework.transaction.event.TransactionalEventListener(phase = org.springframework.transaction.event.TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
 +    public void onCommittedPositionExposureChanged(PositionExposureChangedEvent event) {
 +        if (!"LIVE".equals(event.sessionKind())) return;
 +        rtProtect.invalidate(event.coinPair());
@@ -98,7 +98,7 @@
 +        runAfterCommit(() -> eventPublisher.publishEvent(
 +                new PositionExposureChangedEvent("DYNAMIC", coinPair)));
 @@ -3617,0 +3620,7 @@
-+    @org.springframework.context.event.EventListener
++    @org.springframework.transaction.event.TransactionalEventListener(phase = org.springframework.transaction.event.TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
 +    public void onCommittedPositionExposureChanged(PositionExposureChangedEvent event) {
 +        if (!"DYNAMIC".equals(event.sessionKind())) return;
 +        rtProtect.invalidate(event.coinPair());
@@ -131,9 +131,33 @@
 +        if (eventPublisher != null && applied.deltaVolume().signum() > 0) {
 +            eventPublisher.publishEvent(new PositionExposureChangedEvent(applied.kind(), applied.coinPair()));
 +        }
+--- a/web-api/src/main/java/com/cryptoautotrader/api/service/OrderExecutionEngine.java
++++ b/web-api/src/main/java/com/cryptoautotrader/api/service/OrderExecutionEngine.java
+@@ -175,0 +176,3 @@
++
++    @Autowired(required = false)
++    private org.springframework.context.ApplicationEventPublisher exposureEventPublisher;
+@@ -2180,0 +2184 @@
++            publishPositionExposureAfterCommit(order);
+@@ -2324,0 +2329,15 @@
++    private void publishPositionExposureAfterCommit(OrderEntity order) {
++        if (exposureEventPublisher == null || order.getFilledQuantity() == null
++                || order.getFilledQuantity().signum() <= 0
++                || !OrderSettlementService.isSharedPoolKind(order.getSessionKind())) return;
++        Runnable publish = () -> exposureEventPublisher.publishEvent(
++                new PositionExposureChangedEvent(order.getSessionKind(), order.getCoinPair()));
++        if (TransactionSynchronizationManager.isSynchronizationActive()) {
++            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
++                @Override public void afterCommit() { publish.run(); }
++            });
++        } else {
++            publish.run();
++        }
++    }
++
 --- /dev/null
 +++ b/web-api/src/test/java/com/cryptoautotrader/api/service/WeekendNewPositionInvalidationProbeTest.java
-@@ -0,0 +1,636 @@
+@@ -0,0 +1,662 @@
 +package com.cryptoautotrader.api.service;
 +
 +import com.cryptoautotrader.api.entity.DynamicSessionEntity;
@@ -196,6 +220,7 @@
 +    @Autowired private LiveTradingService liveTradingService;
 +    @Autowired private DynamicTradingService dynamicTradingService;
 +    @Autowired private OrderSettlementService settlementService;
++    @Autowired private OrderExecutionEngine orderExecutionEngine;
 +    @Autowired private LiveTradingSessionRepository liveRepo;
 +    @Autowired private DynamicSessionRepository dynamicRepo;
 +    @Autowired private PositionRepository positionRepository;
@@ -737,6 +762,31 @@
 +        assertThat(tick(newlyFilled, "299.4"))
 +                .as("committed fill invalidates the shared cache and checks the new stop immediately").isTrue();
 +        assertThat(positionRepository.findById(added.getId()).orElseThrow().getStatus()).isEqualTo("CLOSING");
++    }
++
++    @Test
++    void nonAtomicLimitBuyFillInvalidatesNewPositionProtectionCacheAfterCommit() {
++        String coin = "KRW-LIMIT-" + (System.nanoTime() % 100000);
++        Fx existing = holding("LIVE", null, new BigDecimal("285"), coin);
++        assertThat(tick(existing, "300")).isTrue();
++        Fx added = holding("LIVE", null, new BigDecimal("299.5"), coin);
++        assertThat(tick(added, "299.4"))
++                .as("second session is delayed by the existing per-coin throttle").isFalse();
++
++        OrderEntity limitFill = orderRepository.saveAndFlush(OrderEntity.builder()
++                .coinPair(coin).side("BUY").orderType("LIMIT")
++                .price(new BigDecimal("300")).quantity(new BigDecimal("300"))
++                .filledQuantity(BigDecimal.ONE).executedFunds(new BigDecimal("300"))
++                .state("FILLED").sessionKind("LIVE").sessionId(added.sessionId())
++                .positionId(added.positionId()).exchangeOrderId("offline-limit-" + added.positionId())
++                .clientOrderId("offline-limit-client-" + added.positionId())
++                .createdAt(Instant.now()).submittedAt(Instant.now()).build());
++        orderExecutionEngine.processFilledOrder(limitFill);
++
++        assertThat(positionRepository.findById(added.positionId()).orElseThrow().getSize())
++                .isEqualByComparingTo(SIZE.add(BigDecimal.ONE));
++        assertThat(tick(added, "299.4"))
++                .as("non-atomic filled limit buy invalidates throttle after its transaction commits").isTrue();
 +    }
 +
 +    @Test

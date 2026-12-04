@@ -2,27 +2,30 @@
 
 ## Scope
 
-`new-position-cache-invalidation.patch` is an offline review candidate against pinned product source `bf2514f5a6cf79196c5ad65de667baf5ebd27497`. It is not applied to this branch's product source, accepted, built into an image, or deployed. Patch SHA-256: `c8bb4ba32320624ed366a669bcd2278ef65a6a157f5f8dcf48e087fd667eeb0f`.
+`new-position-cache-invalidation.patch` is an offline review candidate against pinned product source `bf2514f5a6cf79196c5ad65de667baf5ebd27497`. It is not applied to this branch's product source, accepted, built into an image, or deployed. Current candidate patch SHA-256: `079cd8eeaa6f38a6ff67ec90665390b2400d61e813889dd0e54fb9355a3a1484`.
 
-The reproduced G21 window was: an existing same-coin LIVE position establishes the 5-second cache; a second OPEN position with stop 299.5 appears; a valid 299.4 tick crosses its stop but the old coin throttle returns before the second session receives a `lastSlCheckAt` update.
+The reproduced G21 window was: an existing same-coin LIVE position establishes the 5-second cache; a second OPEN position with stop 299.5 appears; a valid 299.4 tick crosses its stop but the old coin throttle returns before the second session receives an `lastSlCheckAt` update.
 
 ## Candidate behavior
 
-- `OrderSettlementService.observeAndApplyBuyFill` emits `PositionExposureChangedEvent` only for a positive committed fill delta. Its `REQUIRES_NEW` settlement transaction returns before the event is published.
-- DYNAMIC PAPER publishes the same event through its existing `runAfterCommit` helper.
-- The matching LIVE or DYNAMIC listener clears that service's protection-line cache and per-coin throttle markers. Stop-loss percentages, predicates, and exit rules are unchanged.
-- A per-coin generation token is captured before the event handler scan. An invalidation increments it; a scan using an older token cannot store its stale protection-line snapshot and clears its throttle marker so the next tick can refresh.
+- `OrderSettlementService.observeAndApplyBuyFill` emits `PositionExposureChangedEvent` only for a positive fill delta after its `REQUIRES_NEW` settlement transaction returns.
+- Generic `OrderExecutionEngine.processFilledOrder` also schedules the event after commit for positive shared-pool BUY fills, covering the separate `handleBuyFill` path used for non-atomic/older fill accounting. DYNAMIC PAPER uses its existing `runAfterCommit` hook.
+- LIVE and DYNAMIC listeners use `@TransactionalEventListener(AFTER_COMMIT, fallbackExecution=true)` and clear only their own protection-line cache and per-coin throttle markers.
+- A per-coin generation token is captured before scanning. Invalidation increments the generation; an older scan cannot restore stale protection lines and clears its throttle markers so a later tick can refresh.
+- Stop-loss percentages, predicates, and exit rules are unchanged.
 
 ## Verification
 
-The patch was applied with `git apply --unidiff-zero` and hash-checked against a fresh archive of the pinned source. The zero-context format avoids whitespace in patch context lines; its application was also checked with `git apply --unidiff-zero --check`.
+The patch was applied with `git apply --unidiff-zero` and hash-checked against a fresh archive of the pinned source. The zero-context format avoids whitespace in patch context lines; application was checked with `git apply --unidiff-zero --check`.
 
-- Earlier candidate patch `5f55adc39c85b4788c6ca49dccf6014996abe25b593c6f5918fbc8e97a022eba`: direct LIVE+DYNAMIC event invalidation, 1/1 pass; stale in-flight scan rejection, 1/1 pass. The final patch's five production-file hashes are identical; only the probe source changed.
-- Final patch `c8bb4ba32320624ed366a669bcd2278ef65a6a157f5f8dcf48e087fd667eeb0f`: positive LIVE fill through `OrderSettlementService.observeAndApplyBuyFill` invalidates a new same-coin stop line, 1/1 pass, 0 failures/errors/skips. Probe source SHA-256: `80e5185105e1b964f73bab3bed45e9d70ce98f272510cf1e6e7f9a1ac6c2f327`.
-- The first settlement-path probe used two positions in one session and failed 1/1 to exercise the cross-session throttle case. Its XML and guard summary are retained; the corrected probe uses separate sessions with the same coin and passes.
+Final candidate patch `079cd8eeaa6f38a6ff67ec90665390b2400d61e813889dd0e54fb9355a3a1484`, probe source SHA `24be4b5458dd1b18348a547741db1b63d59df18a56c2e2805d813d7423a0bba4`:
 
-All successful summaries report 0 blocked external attempts and 3 permitted local JNDI nameserver probes each. Two earlier Gradle selectors ran from the checkout instead of the scratch root and found no tests; one prototype compile failed because the Dynamic helper lacked the generation parameter. Those build attempts did not execute tests. Full counts and artifact hashes are in `C2_NEW_POSITION_INVALIDATION_RESULT.json`.
+- Rechecked direct event invalidation, stale in-flight scan rejection, and positive settlement-service fill against the final listener wiring: 3/3 pass, 0 failures/errors/skips.
+- Rechecked the generic non-atomic `processFilledOrder` LIMIT BUY path with a positive fill and a same-coin position in another LIVE session: 1/1 pass, 0 failures/errors/skips. The committed fill immediately clears the cache/throttle and the next price tick reaches the new stop.
+- Both final test commands ran offline in isolated H2 scratch with exchange clients mocked and `NetworkIsolationGuard` installed: blocked external attempts 0; 3 permitted local JNDI nameserver probes per run. XML and guard summaries are retained beside this file.
+
+Earlier candidate revisions also had passing focused tests; their hashes and outcomes are separated in `C2_NEW_POSITION_INVALIDATION_RESULT.json` and are not presented as final-patch runs. The first settlement-path fixture failed because two positions shared one session; the corrected fixture uses separate sessions. The first G29 follow-up had a wrong expected quantity (expected 19.6 instead of 10.8); its failure XML is retained, and the corrected final-patch run passed. Two selector invocations used the checkout as cwd and found no tests; one prototype compile failed before tests. Those do not count as test results.
 
 ## Limits and next review
 
-The final H2 candidate now exercises the positive LIVE settlement-event lifecycle, but does not establish DYNAMIC REAL/PAPER full lifecycle behavior. The change has not been applied to the current core product tree, whose service files differ from the operational pin. WS/REST failure and recovery, actual held-position SL-check timing, and sell-failure follow-up still need the separate observer evidence in `../C2_READ_REQUEST.md`. Review the event wiring and full lifecycle before accepting the candidate. No operational or server calls were made.
+The final candidate covers the generic non-atomic fill method and the committed settlement path in local probes, but this does not prove which old-order/non-atomic paths are reachable in the live service. DYNAMIC REAL/PAPER full fill lifecycle is not established by these probes. The checkout product tree differs from the operational pin. Observer evidence is still required for WS/REST failure and recovery, actual held-position SL-check timing, and sell-failure follow-up; the read scope is `../C2_READ_REQUEST.md`. A synchronous after-commit listener failure remains a low-probability review edge; no observed failure exists, and it does not alter stop-loss policy. Candidate remains unaccepted/unapplied; no image, deployment, or operational/server calls were made.
