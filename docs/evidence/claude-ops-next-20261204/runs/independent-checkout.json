@@ -142,5 +142,5 @@
  },
  "repro_monitor_all_rc0": true,
  "calls": "서버·SSH·DB·임대·세션 0",
- "rerun_log_differences": "10개 로그는 실행 시간(Ran N tests in X s)과 traceback 의 절대 경로(D:\tmp\\ops-next-repro-33e06b07 대 저장소 경로)만 다르다. tests.json·regress-monitor.json·out/ 재생성은 바이트 동일"
+ "rerun_log_differences": "10개 로그는 실행 시간(Ran N tests in X s)과 traceback 의 절대 경로(D:/tmp\\ops-next-repro-33e06b07 대 저장소 경로)만 다르다. tests.json·regress-monitor.json·out/ 재생성은 바이트 동일"
 }
