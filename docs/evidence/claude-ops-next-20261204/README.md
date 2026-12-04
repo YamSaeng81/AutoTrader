@@ -88,7 +88,7 @@ r8에 같은 원천을 기존 `scan_read` 모양으로 넣으면, 끝에서 잘�
 | phase 경계 원문 / 후보 | **14/14** / **14/14** |
 | 기존 감시 시험 원문 / 후보 | **334/334** / **334/334** |
 
-사본 대조: cause-r9의 segments.py 외 사본 11개는 r8과 같다. monitor-bf-r11의 cont_runner.py·policy-manifest.json 외 10개는 monitor-bf와 같다. `.gitattributes`(`* -text`)는 이전 제출과 같다. `out/`은 cause_summary가 쓰는 그대로다(Windows에서 줄바꿈 CRLF). 독립 체크아웃 재현 결과는 커밋 뒤 [runs/independent-checkout.json](runs/independent-checkout.json)에 적는다.
+사본 대조: cause-r9의 segments.py 외 사본 11개는 r8과 같다. monitor-bf-r11의 cont_runner.py·policy-manifest.json 외 10개는 monitor-bf와 같다. `.gitattributes`(`* -text`)는 이전 제출과 같다. `out/`은 cause_summary가 쓰는 그대로다(Windows에서 줄바꿈 CRLF). 독립 재현([기록](runs/independent-checkout.json)): 커밋 33e06b07을 `git archive`로 D:/tmp에 풀어(작업 사본 생성은 긴 경로·특수 파일명으로 실패) 체크섬 56개 일치, 전체 시험·과거 출력 비교·감시 회귀 334/334×2를 다시 돌려 같은 결과를 얻었다. tests.json·회귀 JSON·out/은 바이트 동일하고 로그 10개는 실행 시간·절대 경로만 다르다. 커밋 블롭·작업 트리·체크섬 56/56 일치.
 
 ## 남은 한계
 
