@@ -1,5 +1,7 @@
 # 12월 제한 실거래 시험 — 현재 계획
 
+**12-04 14:18 실제 반영 확인:** bf2514f5a backend f6ef5ba9/기동14:16:51·재시작0,FE/cron/V96/5만원 유지. 인증GET6·실제전환사전34통과,203/94 RUNNING·새주문/보유미결0. 기존감시14:16 PIN_CHANGED 종료·기존표지보존,94는무임대 신규매수차단/사용자1회전환대기. 서버읽기관측2559214→12-05 08:40/22:14보고보존,WLFI입력경보별도. [결과](evidence/input-integrity-deploy-20261204/RESULT.md) · [사용자 실행](evidence/input-integrity-deploy-20261204/USER_RUNNER.md)
+
 **12-04 r9 총괄 개발 수용:** 제출63개 작업/블롭 일치·직접338/338. 차기bf2514f5a용 감시PRODUCT 한 곳 변경·새핀c9cf1cfe 고정. 기존bf 전체회귀·jar 재사용. 서버이미지f6ef5ba9 준비완료, 현재 계획배포 및 실제HOLD/새boot 인수 진행 중. [검토](evidence/review-transition-r9-20261204/REVIEW.md)
 
 **12-03 16시 최종검증/과거원천확인:** bf2514f5a 전체2066=성공1919/skip147·실패0,LFjar b291fc79/JARN936·예상클래스14차이/미배포.기존운영b2유지·16:02감시임대유효305실패0/새주문보유0.과거fallback보존로그00:01:03활성→18실패→34WS재개,원문N03🔴유지.임대227행추가로입증합계20223.453초/범위10:48설명은12:48로정정. [빌드결과](evidence/input-integrity-final-20261203/RESULT.md) · [r5수용·추가원천·Claude후속](evidence/review-cause-r5-20261203/REVIEW.md)

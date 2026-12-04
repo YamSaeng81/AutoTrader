@@ -1,0 +1,39 @@
+{
+  "files": {
+    "new-record.json": {
+      "sha256": "d6eff42dc635c11f7c236d5f79f8bb3deb8b1751f8f4f08bf07592d6e5380656"
+    },
+    "new-run-config.json": {
+      "sha256": "9d913d933832ddcdca8b2d74834b7d1d025418fb3b7595f256d5a1d7e62cc3fa"
+    },
+    "old-hold.json": {
+      "sha256": "c54c9edae1683ee140d4420812227f96712fb4aecf78e72cc1abd9541eaec44c"
+    },
+    "old-error.json": {
+      "sha256": "c54c9edae1683ee140d4420812227f96712fb4aecf78e72cc1abd9541eaec44c"
+    },
+    "new-block.json": {
+      "sha256": "a386e9946b50b61980e7454220bd3b6cdc43e8dc632f03682180854f129b40cf"
+    }
+  },
+  "startup_log": {
+    "bytes": 101290,
+    "sha256": "57fec6ad162cb970d3d78f6056cc41b2bb989dac1453c06e9448c68fe4f0327b",
+    "counts": {
+      "LINES_WITH_404": 11,
+      "OTHER_REQUIRES_REVIEW": 3,
+      "CANDLE_GUARD": 1,
+      "SCANNING_DIAGNOSTIC_LINES": 2
+    },
+    "markets_404": [
+      "KRW-APENFT",
+      "KRW-BLAST",
+      "KRW-BONK",
+      "KRW-BTC",
+      "KRW-CVC",
+      "KRW-IOTA",
+      "KRW-STORJ"
+    ],
+    "raw_exported": false
+  }
+}

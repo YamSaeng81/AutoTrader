@@ -1,0 +1,1 @@
+{"at": "2026-12-04T05:16:39.311842+00:00", "lease_renewal": "STOPPED", "note": "no stop/liquidation POST; product rejects #94 new buys without a lease, sells/protective exits allowed; operator review required", "reason": "PIN_CHANGED", "sid": 94, "status": "HOLD_NO_LEASE_OPERATOR_REVIEW", "stop_sent_by_this_monitor": false}
