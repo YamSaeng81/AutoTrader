@@ -1,7 +1,7 @@
 {
  "core_branch": "YamSaeng81/catwk-core-1204",
- "core_sha": "e98b4aa840a4753564d23348994ef2b037cfa69c",
- "reviewed_at": "2026-12-05T01:00:00+09:00",
+ "core_sha": "63f286cef7e82e4c1c831b419d8097f8ba5cb779",
+ "reviewed_at": "2026-12-05T01:10:00+09:00",
  "reviewed_scope": [
   "docs/evidence/maintenance-claim-candidate-20261204 (claim_once.py 7645f897, test_claim.py ba9e6baf)",
   "92d6a70f..e685b234: claim_once.py 74c4858b, offline_gate.py 14c7a402, tests",
@@ -27,7 +27,8 @@
   "782ece6c..c4057ff1: checkpoint-only; G20 omitted from Codex open list",
   "c4057ff1..c9ab4a81: LF-normalized parity hashes, jar class binding (re-derived)",
   "c9ab4a81..caff4564: normalized C4 hashes verified",
-  "caff4564..e98b4aa8: G26 resolved"
+  "caff4564..e98b4aa8: G26 resolved",
+  "e98b4aa8..63f286ce: G10 call-path audit accepted; historical patch d8ba30bb = CRLF of 18ff8afc"
  ],
  "not_reviewed": [
   "A2-A4 (manual Claude session)",
@@ -157,7 +158,6 @@
   }
  },
  "open": [
-  "G10",
   "G11",
   "G13",
   "G21"
@@ -260,6 +260,14 @@
  "round24": {
   "findings": {
    "G26": "low-evidence-crlf"
+  }
+ },
+ "round26": {
+  "resolved": [
+   "G10"
+  ],
+  "notes": {
+   "G27": "historical patch hash explained by CRLF"
   }
  }
 }

@@ -270,3 +270,12 @@ CHECKPOINT 문서만. G21(새 포지션 캐시 창)을 "수정 안 됨"으로 �
 
 G26 대응: `related_record_sha256`를 커밋 LF 바이트 b99da200…로 교체, CRLF 값은 감사용으로 기준 명시 보존. 24회차 내 계산값과 일치. **G26 해소.** 새 반례·시험 없음.
 열린 항목: G10', G11, G13, G21.
+
+## 26회차 — core 63f286ce (e98b4aa8..63f286ce, 3커밋, 2026-12-05 01:10 KST)
+
+CHECKPOINT 문서만(G10' 호출 경로 감사, C4 과거 산출물 출처, C2 fallback 경계). 시험·운영 0.
+- G10' 확인: bf2514f5a `public boolean executeSell`에 `@Transactional`(javadoc 앞 선언) 존재 — executePaperSell(:2204/2208)은 이 안에서 호출. Codex 결론(검토한 호출 경로엔 활성 트랜잭션) 수용, **G10' 해소(정적, 해당 경로 한정)**. 클래스 내부 자기호출 시 프록시 우회 가능성은 상위 호출자도 트랜잭션이라 영향 없음으로 봄.
+- **G27(Codex 미해결 표기 정정, low)**: "과거 결과의 패치 SHA `d8ba30bb…`가 도달 가능한 이력에 없다" → 저장된 `rollback-protection.patch`(LF 18ff8afc…)를 CRLF로 바꾸면 정확히 `d8ba30bb7d1f60fa…`. 즉 27분 전체 빌드는 **이 패치 바이트 그대로**(CRLF 작업 사본) 사용했다. 출처 공백은 해소 가능 — G20/G22/G26과 같은 autocrlf 원인.
+- G13(13 skip 차이) 원인은 여전히 미확인.
+- C2 fallback 서술(유효 가격·OPEN 포지션 확인 뒤에만 lastSlCheckAt 기록)은 이전 정적 확인과 일치.
+열린 항목: G11, G13, G21 (G27은 정정 제안, 반례 아님).
