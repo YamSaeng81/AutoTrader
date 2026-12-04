@@ -1,7 +1,7 @@
 {
  "core_branch": "YamSaeng81/catwk-core-1204",
- "core_sha": "e739896254751d1036e72d62e6043b1826be6cbe",
- "reviewed_at": "2026-12-05T05:55:00+09:00",
+ "core_sha": "3aceb76347e13ab5994f49239b164ab44094a03f",
+ "reviewed_at": "2026-12-05T06:35:00+09:00",
  "reviewed_scope": [
   "docs/evidence/maintenance-claim-candidate-20261204 (claim_once.py 7645f897, test_claim.py ba9e6baf)",
   "92d6a70f..e685b234: claim_once.py 74c4858b, offline_gate.py 14c7a402, tests",
@@ -57,7 +57,8 @@
   "f9d0a510..9aad07d1: G35 active-state matrix evidence",
   "9aad07d1..1f5b16ce: docs-only",
   "1f5b16ce..d53c12fc: DYNAMIC PAPER/REAL lifecycle probes; G30 resolved (H2)",
-  "d53c12fc..e7398962: fixed_parent symlink blocked; junction probe refuses correctly"
+  "d53c12fc..e7398962: fixed_parent symlink blocked; junction probe refuses correctly",
+  "e7398962..3aceb763: full candidate stack build verified from zip (1644/0/140)"
  ],
  "not_reviewed": [
   "A2-A4 (manual Claude session)",

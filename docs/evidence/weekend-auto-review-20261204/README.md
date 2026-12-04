@@ -440,3 +440,13 @@ G35 판정 불변: 이 시험은 "막힘이 6상태 모두에서 일관되게 �
 - 대조: 실제 디렉터리 → ACCEPTED.
 결론: Codex가 막힌 symlink 경로 대신 Windows 재분석 지점 거절이 실제 정션으로 확인됨(symlink 자체는 여전히 권한상 미검증). 새 반례 없음.
 열린 항목: G11, G13, G21(후보), G31, G34(의미 결정), G35.
+
+## 49회차 — core 3aceb763 (e7398962..3aceb763, 2026-12-05 06:35 KST)
+
+범위: C4 후보 전체 검증 — bf2514f5a + 패치 3개(new-position-cache-invalidation e23aa6dd, rollback-protection-live 38e338a7, rollback-protection-dynamic-bounded 08367f33; 모두 커밋 blob 해시 일치) + compose 정확 바이트 복원, `:web-api:test :web-api:bootJar --offline --rerun-tasks`, 네트워크 가드.
+독립 확인(재실행 없음, 보존 zip 읽기만): zip sha256 9bea207c…(기록 일치), XML 248 suite / **1644 tests / fail 0 / err 0 / skip 140**, 빌드 로그 `BUILD SUCCESSFUL in 20m 11s`.
+- 앞선 단일 패치 전체 실행(exit 1, 3 실패)은 롤백 패치 없이 롤백 탐침 시험이 포함돼 생긴 것으로 원문 보존 — 3패치 스택에서 0 실패. 실패를 숨기지 않고 두 결과를 분리 기록한 점 정확.
+- compose를 git archive EOL 변환 바이트가 아니라 git show 정확 바이트(04a72a3f…)로 복원 — G22류 문제를 사전 차단.
+- 140 skip은 30회차에서 본 클래스 단위 PG/백테스트 suite와 같은 수. 성공 시 Gradle 요약 줄에 건수가 없어 G13(13건 차이) 대조는 이 실행으로도 불가 — G13은 단일 패치 실행 요약(1631/127 vs XML 1644/140)에서도 같은 13차이 재현.
+**C4 후보 스택 전체 회귀 통과(격리 범위)**. 운영 반영·이미지·배포 아님. 새 반례 없음.
+열린 항목: G11, G13, G21(후보, 미수용), G31, G34(의미 결정), G35.
