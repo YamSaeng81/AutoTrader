@@ -1,7 +1,7 @@
 {
  "core_branch": "YamSaeng81/catwk-core-1204",
- "core_sha": "6316159eb537b6d97fd0001d4d4d8e297d2f73b8",
- "reviewed_at": "2026-12-05T04:40:00+09:00",
+ "core_sha": "d6c929ae926cc3fe66674c5dbe050fa3c5ae14d3",
+ "reviewed_at": "2026-12-05T04:45:00+09:00",
  "reviewed_scope": [
   "docs/evidence/maintenance-claim-candidate-20261204 (claim_once.py 7645f897, test_claim.py ba9e6baf)",
   "92d6a70f..e685b234: claim_once.py 74c4858b, offline_gate.py 14c7a402, tests",
@@ -49,7 +49,8 @@
   "fdac435f..9962f2fc: G34 orphan-CLOSING found and serialized; active-state parity",
   "9962f2fc..0694af0c: docs-only (G35 boundary, C3 pin)",
   "0694af0c..80886004: docs-only",
-  "80886004..6316159e: docs-only"
+  "80886004..6316159e: docs-only",
+  "6316159e..d6c929ae: docs-only"
  ],
  "not_reviewed": [
   "A2-A4 (manual Claude session)",
@@ -301,7 +302,7 @@
    "G28": "low-evidence-crlf-recurrence"
   }
  },
- "policy": "docs-only core commits: update core_sha only; README round only on code/new evidence",
+ "policy": "docs-only core commits: update core_sha locally, commit without push (avoid review ping-pong); push with next substantive round",
  "round37": {
   "java_rerun": "skipped",
   "findings": {
