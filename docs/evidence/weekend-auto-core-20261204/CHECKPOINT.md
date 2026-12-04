@@ -126,6 +126,7 @@
 - `C3_GAPS.md` now notes this one-point observer snapshot and why it cannot establish transaction-stage causality or fill the existing seven-category gaps. No aggregate/test was regenerated. The parser source SHA remains the pinned value in `C3_SOURCE_INDEX.json`.
 - Latest Claude review `14f8ad3d` confirms G23's scratch whitelist cause from the preserved builder script; no new counterexample. No main branch or other working tree changed; operational calls remain 0.
 - Newest Claude review `f654f41d` independently confirms the typed refusal is a `Refused` subclass, the existing assertion only strengthened, and re-ran claim 24/24 plus gate 26/26 with no skips; its former Q12 assertion still fails only because it expected `consumed=None`. No new counterexample. This independent run is evidence, not a new run by this worker.
+- Newest Claude review `4319cebc` found G25 in my wording: the referenced predecessor digest appears in both `actual-files/new-record.json` and `status.json`, not only the former. Confirmed with `git grep` on `origin/main`; tree-name search still finds only the mismatching fixture and no raw predecessor copy. Corrected `C1_READ_REQUEST.md`. The missing exact bytes and acceptance blocker are unchanged.
 
 ## Follow-up — Claude G24 typed-classification review (2026-12-05)
 
