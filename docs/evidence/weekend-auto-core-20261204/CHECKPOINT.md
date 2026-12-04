@@ -266,3 +266,9 @@
 - Latest Claude review remains `015d2210` (review of `3bd849b1`): G28 resolved for that citation, no new counterexample. Main/Claude contain no newer evidence than the prior checkpoint.
 - Read-only inventory of retained `%LOCALAPPDATA%/Temp/catwk-core-c2-*` test-result folders found only the previously documented focused C2 runs and the two-case C4 compose follow-up; no 248-suite Gradle binary result set was present in those folders. The committed XML ZIP remains the only full-run test artifact available here, so G13 cannot be reconciled from local saved results.
 - No new C1 raw predecessor/current observer evidence, C2 runtime stream, or C3 scan source. No tests/builds or operational calls were made; no deployment. C1–C3 remain externally blocked and C4 remains failed/incomplete; no weekend closeout or Monday handoff created at this time.
+
+## Follow-up — latest source and review pins (2026-12-05 01:52 KST)
+
+- Rechecked source identities from Git bytes: `origin/main` CORE_PROMPT SHA-256 `26fdc56e…a1dc2`; `origin/main` `segments_checked_v2.py` SHA-256 `fe6f7bdc…d50879`; current core HEAD's `maintenance-claim-candidate-20261204/ROOT_RESULT.md` SHA-256 `62e2c56e…142e7`. The ROOT_RESULT is in this core candidate tree, not `origin/main`.
+- Latest Claude review `4b12ce79` checks core `db8104b0` only and reports no new counterexample/test; it confirms the resume inventory and leaves G11/G13/G21 open. No newer main commit or watched-defect source appeared.
+- No tests/builds, runtime reads, or operational calls were made. Current work remains dependent on the missing exact C1 predecessor and separate observer data; no completion/handoff artifact created.
