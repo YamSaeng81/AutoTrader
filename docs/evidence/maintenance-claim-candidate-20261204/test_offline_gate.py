@@ -64,8 +64,8 @@ class Integrated(unittest.TestCase):
 
     def test_full_history_prepare_and_preflight_no_grant(self):
         before = list(self.f.events)
-        gate.prepare(self.tmp.name, self.raw, self.ap, self.gate, self.clock)
-        self.assertEqual(gate.preflight(self.tmp.name, self.raw, self.ap, self.gate, self.clock), 'PREFLIGHT_ONLY_NOT_A_LEASE')
+        gate.prepare(pathlib.Path(self.tmp.name).resolve(), self.raw, self.ap, self.gate, self.clock, expected_parent=pathlib.Path(self.tmp.name).resolve())
+        self.assertEqual(gate.preflight(pathlib.Path(self.tmp.name).resolve(), self.raw, self.ap, self.gate, self.clock, expected_parent=pathlib.Path(self.tmp.name).resolve()), 'PREFLIGHT_ONLY_NOT_A_LEASE')
         self.assertEqual(self.f.events, before)
 
     def test_runtime_boundaries(self):
@@ -81,9 +81,9 @@ class Integrated(unittest.TestCase):
         self.state = original
 
     def test_first_grant_boundary_rechecks_and_leaves_claim(self):
-        gate.prepare(self.tmp.name, self.raw, self.ap, self.gate, self.clock)
+        gate.prepare(pathlib.Path(self.tmp.name).resolve(), self.raw, self.ap, self.gate, self.clock, expected_parent=pathlib.Path(self.tmp.name).resolve())
         self.state['pending_orders'] = 1
-        with self.assertRaises(gate.Refused): gate.preflight(self.tmp.name, self.raw, self.ap, self.gate, self.clock)
+        with self.assertRaises(gate.Refused): gate.preflight(pathlib.Path(self.tmp.name).resolve(), self.raw, self.ap, self.gate, self.clock, expected_parent=pathlib.Path(self.tmp.name).resolve())
         self.assertEqual(len(list(pathlib.Path(self.tmp.name).glob('CLAIM-*'))), 1)
 
     def test_process_unknown_not_absence(self):
@@ -133,5 +133,43 @@ class Integrated(unittest.TestCase):
         for mode in (None,'PAPER','UNKNOWN'):
             self.state['session_mode']=mode
             with self.assertRaises(gate.Refused):self.gate(self.rec)
+
+class NewBoundaries(unittest.TestCase):
+    setUp = Integrated.setUp
+    rebind = Integrated.rebind
+    def test_fixed_parent_rejects_alias_and_other_parent(self):
+        parent=pathlib.Path(self.tmp.name).resolve()
+        for supplied in (pathlib.Path('.'), parent.parent, parent/'..'/parent.name):
+            with self.subTest(path=str(supplied)), self.assertRaises(gate.Refused):
+                gate.prepare(supplied,self.raw,self.ap,self.gate,self.clock,expected_parent=parent)
+        self.assertEqual(list(parent.glob('CLAIM-*')), [])
+
+    def test_fixed_parent_reparse_rejected(self):
+        import types
+        parent=pathlib.Path(self.tmp.name).resolve()
+        with patch.object(pathlib.Path,'lstat',return_value=types.SimpleNamespace(st_mode=0o40700,st_file_attributes=0x400)):
+            with self.assertRaisesRegex(gate.Refused,'REPARSE'):
+                gate.fixed_parent(parent,parent)
+
+    def test_review_pid_formats(self):
+        p=self.f.dir/self.rec['predecessor']/'pid.txt'
+        original=p.read_bytes().strip()
+        for raw in (b' '+original+b'\n',b'+'+original,b'0'+original):
+            p.write_bytes(raw);self.rebind()
+            with self.assertRaisesRegex(gate.Refused,'CURRENT_PIDS'):self.gate(self.rec)
+
+    def test_review_phase_numeric_type(self):
+        p=self.f.dir/self.rec['predecessor']/'01-DYNAMIC-94/phase.json'
+        doc=json.loads(p.read_bytes());doc['observer_pid']=float(doc['observer_pid'])
+        p.write_bytes(json.dumps(doc).encode());self.rebind()
+        with self.assertRaisesRegex(gate.Refused,'CURRENT_PIDS'):self.gate(self.rec)
+
+    def test_review_hold_time_classified(self):
+        for name in ('hold.json','error.json'):
+            p=self.f.dir/self.rec['predecessor']/'01-DYNAMIC-94/observer-output'/name
+            doc=json.loads(p.read_bytes());doc['at']='not-a-time'
+            p.write_bytes(json.dumps(doc).encode())
+        self.rebind()
+        with self.assertRaisesRegex(gate.Refused,'GATE_EVIDENCE'):self.gate(self.rec)
 
 if __name__ == '__main__': unittest.main(verbosity=2)

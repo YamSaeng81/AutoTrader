@@ -46,13 +46,13 @@ class Claim(unittest.TestCase):
         self.assertEqual(list(self.root.glob('CLAIM-*')),[])
     def test_gate_changes_after_claim(self):
         values=iter([True,False])
-        with self.assertRaisesRegex(Refused,'LIVE_GATE_REFUSED'):self.call(gate=lambda _:next(values))
+        with self.assertRaisesRegex(Refused,'post_claim_gate'):self.call(gate=lambda _:next(values))
         self.assertEqual(len(list(self.root.glob('CLAIM-*'))),1)
         self.assertEqual(list(self.root.glob('CLAIM-*/receipt.json')),[])
         with self.assertRaisesRegex(Refused,'ALREADY_CONSUMED'):self.call()
     def test_expired_after_write_no_receipt(self):
         values=iter(['1796611201','1796611201','1796611201','1796611800'])
-        with self.assertRaisesRegex(Refused,'EXPIRED'):self.call(clock=lambda:next(values))
+        with self.assertRaisesRegex(Refused,'post_claim_gate'):self.call(clock=lambda:next(values))
         self.assertEqual(list(self.root.glob('CLAIM-*/receipt.json')),[])
         self.assertEqual(len(list(self.root.glob('CLAIM-*'))),1)
     def test_gate_wait_crosses_expiry_before_claim(self):
@@ -85,7 +85,7 @@ class Claim(unittest.TestCase):
         def fail(*_):raise OSError('synthetic record failure')
         m['claim_once'].__globals__['write_exclusive']=fail
         try:
-            with self.assertRaises(OSError):self.call()
+            with self.assertRaisesRegex(Refused,'CLAIM_FAILURE:record'):self.call()
         finally:m['claim_once'].__globals__['write_exclusive']=original
         with self.assertRaisesRegex(Refused,'ALREADY_CONSUMED'):self.call()
     def test_missing_parent_is_not_created(self):
@@ -111,5 +111,36 @@ class Claim(unittest.TestCase):
             r,a=bundle(predecessor='pair94-cont-'+day+'-r1')
             with self.assertRaisesRegex(Refused,'BATCH_DATE_INVALID'):self.call(r,a)
         self.assertEqual(list(self.root.glob('CLAIM-*')),[])
+
+class FailureBoundaries(unittest.TestCase):
+    setUp=Claim.setUp
+    tearDown=Claim.tearDown
+    call=Claim.call
+    def test_gate_exception_after_consumption_classified(self):
+        count=0
+        def check(_):
+            nonlocal count
+            count+=1
+            if count==2: raise ValueError('synthetic evidence failure')
+            return True
+        with self.assertRaises(m['ClaimFailure']) as caught:self.call(gate=check)
+        self.assertEqual(caught.exception.stage,'post_claim_gate')
+        self.assertTrue(caught.exception.consumed)
+        self.assertIsInstance(caught.exception.__cause__,Refused)
+        with self.assertRaisesRegex(Refused,'ALREADY_CONSUMED'):self.call()
+
+    def test_receipt_write_failure_preserves_consumption(self):
+        scope=m['claim_once'].__globals__;original=scope['write_exclusive']
+        def fail(path,raw):
+            if path.name=='receipt.json':raise OSError('synthetic receipt failure')
+            return original(path,raw)
+        scope['write_exclusive']=fail
+        try:
+            with self.assertRaises(m['ClaimFailure']) as caught:self.call()
+        finally:scope['write_exclusive']=original
+        self.assertEqual(caught.exception.stage,'receipt')
+        self.assertTrue(caught.exception.consumed)
+        self.assertEqual(len(list(self.root.glob('CLAIM-*/record.json'))),1)
+        with self.assertRaisesRegex(Refused,'ALREADY_CONSUMED'):self.call()
 
 if __name__=='__main__':unittest.main(verbosity=2)

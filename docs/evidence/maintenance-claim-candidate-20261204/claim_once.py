@@ -10,6 +10,13 @@ from decimal import Decimal
 
 class Refused(RuntimeError):pass
 
+class ClaimFailure(Refused):
+    """Classified failure; consumed paths must never be removed or retried."""
+    def __init__(self, stage, consumed, folder=None):
+        self.stage, self.consumed, self.folder = stage, consumed, folder
+        super().__init__('CLAIM_FAILURE:%s:consumed=%s' % (stage, consumed))
+
+
 def digest(raw):return hashlib.sha256(raw).hexdigest()
 
 def strict_json(raw):
@@ -63,7 +70,10 @@ def check_live(rec,ap,gate,clock):
         raise Refused('APPROVAL_EXPIRED_OR_FUTURE')
     # The caller supplies an independent runtime/evidence check, never a value
     # taken from the approval JSON. This primitive cannot establish that trust.
-    if gate(dict(rec)) is not True:raise Refused('LIVE_GATE_REFUSED')
+    try: accepted=gate(dict(rec))
+    except Refused: raise
+    except Exception as exc: raise Refused('LIVE_GATE_EXCEPTION') from exc
+    if accepted is not True:raise Refused('LIVE_GATE_REFUSED')
     after=exact_epoch(clock())
     if not exact_epoch(ap['approved_at_epoch'])<=after<exact_epoch(ap['expires_at_epoch']):
         raise Refused('APPROVAL_EXPIRED_OR_FUTURE')
@@ -90,11 +100,18 @@ def claim_once(parent,record_raw,approval_raw,gate,clock):
     folder=parent/('CLAIM-'+digest(identity))
     try:folder.mkdir(mode=0o700)
     except FileExistsError as exc:raise Refused('PREDECESSOR_ALREADY_CONSUMED') from exc
-    write_exclusive(folder/'record.json',record_raw)
-    write_exclusive(folder/'approval.json',approval_raw)
-    check_live(rec,ap,gate,clock)
-    receipt={'status':'CLAIM_RECORDED_NOT_A_LEASE','record_sha256':digest(record_raw),
-             'approval_sha256':digest(approval_raw),'predecessor':rec['predecessor'],
-             'successor':rec['successor'],'started_epoch':rec['started_epoch']}
-    write_exclusive(folder/'receipt.json',json.dumps(receipt,sort_keys=True,separators=(',',':')).encode())
+    stage='record'
+    try:
+        write_exclusive(folder/'record.json',record_raw)
+        stage='approval'
+        write_exclusive(folder/'approval.json',approval_raw)
+        stage='post_claim_gate'
+        check_live(rec,ap,gate,clock)
+        receipt={'status':'CLAIM_RECORDED_NOT_A_LEASE','record_sha256':digest(record_raw),
+                 'approval_sha256':digest(approval_raw),'predecessor':rec['predecessor'],
+                 'successor':rec['successor'],'started_epoch':rec['started_epoch']}
+        stage='receipt'
+        write_exclusive(folder/'receipt.json',json.dumps(receipt,sort_keys=True,separators=(',',':')).encode())
+    except Exception as exc:
+        raise ClaimFailure(stage, True, str(folder)) from exc
     return receipt

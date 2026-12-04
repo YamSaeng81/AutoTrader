@@ -5,6 +5,8 @@ validate_approval and chain_checks are reused without raising MAX_LINKS. Runtime
 observations are test data, never an authorization to issue a real lease.
 """
 import pathlib
+import re
+import stat
 import types
 from claim_once import Refused, digest, strict_json, exact_epoch, check_live, validate, claim_once
 
@@ -140,9 +142,11 @@ class OfflineGate:
                 and strict_json(read(out / 'error.json'))['stop_sent_by_this_monitor'] is False
                 and type(strict_json(read(out / 'error.json'))['sid']) is int, 'CURRENT_HOLD_UNVERIFIED')
         phase = strict_json(read(folder / 'phase.json'))
-        require(int(read(pred / 'pid.txt')) == state['predecessor_runner_pid']
+        require(re.fullmatch(rb'[1-9][0-9]*(?:\r?\n)?', read(pred / 'pid.txt')) is not None
+                and int(read(pred / 'pid.txt')) == state['predecessor_runner_pid']
                 and set(phase) == {'phase', 'observer_pid', 'watchdog_pid'}
                 and phase['phase'] in ('ADMITTING', 'OBSERVING')
+                and type(phase['observer_pid']) is int and type(phase['watchdog_pid']) is int
                 and phase['observer_pid'] == state['predecessor_observer_pid']
                 and phase['watchdog_pid'] == state['predecessor_watchdog_pid'], 'CURRENT_PIDS_NOT_LINKED')
         for k in ('predecessor_runner_pid', 'predecessor_observer_pid', 'predecessor_watchdog_pid'):
@@ -178,6 +182,14 @@ class OfflineGate:
         require(linked > 0, 'CURRENT_HOLD_BLOCK_MISSING')
 
     def __call__(self, rec):
+        try:
+            return self._check(rec)
+        except Refused:
+            raise
+        except Exception as exc:
+            raise Refused('GATE_EVIDENCE_OR_OBSERVATION_INVALID') from exc
+
+    def _check(self, rec):
         self.files(rec)
         state = self.observe()
         require(type(state) is dict, 'OBSERVATION_UNKNOWN')
@@ -206,19 +218,40 @@ class OfflineGate:
         return True
 
 
-def prepare(parent, record_raw, approval_raw, gate, clock):
-    return claim_once(parent, record_raw, approval_raw, gate, clock)
+def fixed_parent(parent, expected_parent):
+    """Independent caller pin, never sourced from record/approval. Trusted local
+    filesystem only: this does not provide hostile-filesystem race resistance.
+    Reject reparse points (including Windows junctions) on every component.
+    """
+    parent, expected = pathlib.Path(parent), pathlib.Path(expected_parent)
+    require(parent.is_absolute() and expected.is_absolute(), 'CLAIM_PARENT_NOT_ABSOLUTE')
+    require(parent == expected, 'CLAIM_PARENT_PIN_MISMATCH')
+    for part in (parent, *parent.parents):
+        try:
+            info = part.lstat()
+        except OSError as exc:
+            raise Refused('CLAIM_PARENT_UNCONFIRMED') from exc
+        require(not stat.S_ISLNK(info.st_mode)
+                and not (getattr(info, 'st_file_attributes', 0) & 0x400), 'CLAIM_PARENT_REPARSE')
+    require(parent.is_dir() and parent.resolve() == parent, 'CLAIM_PARENT_UNCONFIRMED')
+    return parent
 
 
-def preflight(parent, record_raw, approval_raw, gate, clock):
+def prepare(parent, record_raw, approval_raw, gate, clock, *, expected_parent):
+    return claim_once(fixed_parent(parent, expected_parent), record_raw, approval_raw, gate, clock)
+
+
+def preflight(parent, record_raw, approval_raw, gate, clock, *, expected_parent):
     """Final file-only recheck. Returns NOT_A_LEASE, never invokes a grant.
 
     The real user-direct runner and atomic server lease are deliberately absent.
     """
+    parent = fixed_parent(parent, expected_parent)
     rec, ap = validate(record_raw, approval_raw)
     import json
     identity = json.dumps([rec['predecessor'], format(exact_epoch(rec['started_epoch']), '.6f')], separators=(',', ':')).encode()
     folder = pathlib.Path(parent) / ('CLAIM-' + digest(identity))
+    fixed_parent(folder, folder)
     require(read(folder / 'record.json') == record_raw and read(folder / 'approval.json') == approval_raw,
             'CLAIM_BYTES_CHANGED')
     receipt = strict_json(read(folder / 'receipt.json'))
