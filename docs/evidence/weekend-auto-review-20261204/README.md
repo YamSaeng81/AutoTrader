@@ -227,3 +227,13 @@ C2_READ_REQUEST는 관측 담당 소관이라 실행 안 함. 새 반례 없음.
 
 범위: 문자열 비교 대신 `PredecessorAlreadyConsumed(Refused)`(consumed=True) 타입 도입, runner 문자열 분기 제거(17회차 참고사항 반영). 기존 단언은 강화만 됨(Refused→하위타입+consumed is True). 4개 파일 해시 기록값과 LF blob 일치. Codex 재실행 claim 24/24, gate 26/26 OK. 내 test_Q12 재실행 결과 계속 FAIL(consumed=True) = 해소 유지. `Refused` 하위 클래스라 기존 `except Refused` 호출자 호환. 새 반례 없음.
 열린 항목: G10', G11, G13, G15, G20, G21.
+
+## 20회차 — core 15ef44d5 (77da3192..15ef44d5, 2026-12-05 00:30 KST)
+
+문서만(cf7dc13c 보존 스냅샷 한계, 15ef44d5 내 19회차 결과 기록). 확인: main c4bbc498의 `final-runtime-101045065045Z.json` sha256 c361e578… = 같은 커밋 SHA256SUMS. 인용 값(granted_once, alive_matching, 15467.93210375, 34532.06789625, runner PID 2562987) 원문에 존재. 스냅샷을 현재 상태로 쓰지 않는다는 판단 타당. 19회차 결과 인용(24/24, 26/26, 새 반례 0) 정확.
+
+| ID | 심각도 | 내용 |
+|---|---|---|
+| G25 | low(서술 정확성) | C1_READ_REQUEST "`7cd34322…`는 new-record.json에서**만** 발견" — c4bbc498 evidence에서 `input-integrity-deploy-20261204/status.json`에도 같은 해시가 있다(git grep 2건). 원 파일 부재 결론은 불변 |
+
+열린 항목: G10', G11, G13, G15, G20, G21, G25.
