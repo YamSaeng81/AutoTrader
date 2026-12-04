@@ -1,0 +1,35 @@
+{
+  "review_only": true,
+  "source_pin": "bf2514f5a6cf79196c5ad65de667baf5ebd27497",
+  "candidate_patch_sha256": "e23aa6ddd1859a391c5b8e60c91d80d1215440f44988d9f6dfc5bc90ef2ade78",
+  "test_source_sha256": "28c5632bfc38c82fbd0aba07a1e1801d62b3b579c91c3ddcf7bb23d68a15a54e",
+  "scratch_root": "C:\\Users\\SangJoon_Lee\\AppData\\Local\\Temp\\catwk-core-c2-dynamic-real-life-0v4nymq9",
+  "command": [
+    "gradlew.bat",
+    "--offline",
+    ":web-api:test",
+    "--tests",
+    "com.cryptoautotrader.api.service.WeekendDynamicRealFillProbeTest.dynamicRealSettlementFillInvalidatesAndChecksNewStopLine",
+    "--no-daemon",
+    "--rerun-tasks"
+  ],
+  "started_epoch": 1796416819.267929,
+  "ended_epoch": 1796416862.5209024,
+  "exit_code": 0,
+  "operational_calls": 0,
+  "scope": "DYNAMIC REAL positive OrderSettlementService fill and next actual stop check; isolated H2 only",
+  "test_result": {
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "xml_sha256": "eaeba69b343fe5274790289fcc63719af21dceb6b84a3a55c9d32d0bcd2cc9f3"
+  },
+  "network_guard": {
+    "sha256": "bde2c97ab66f0fc72519a9c138d8a748eebcb0d9c160159ab16fb3531df804ae",
+    "installed_during_run": true,
+    "blocked_external_attempts": 0,
+    "allowed_local_nameserver_probes": 3
+  },
+  "build_log_sha256": "75229c8663c8f3d85d83acf0ec213a8f2e78d7cbaec0540540c71a71dab93c78"
+}
