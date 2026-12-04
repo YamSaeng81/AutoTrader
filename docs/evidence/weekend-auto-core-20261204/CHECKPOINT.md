@@ -370,3 +370,9 @@
 - Fetched and inspected Claude review `f78502970906bfb71b538c728f11a7686c351451` of core `9962f2fc`. G34 remains a candidate fix only with quantity semantics/reachability unresolved. G35 is classified as a pre-existing fail-closed boundary: an unresolved active SELL such as UNKNOWN can block sibling exits for that session/coin; the candidate preserves sibling OPEN/protection state. No age-based clear/cancel/retry is safe to infer because an exchange-side order may still exist. G36 is a low-severity candidate query-cost issue (whole-session order history scanned per protection pass), not a correctness counterexample.
 - Added exact read-only observation fields for G35 to `C2_READ_REQUEST.md`; this request remains prepared only and was not sent or executed. No C2 source/candidate logic changed.
 - Re-read actual `maintenance-claim-candidate-20261204/ROOT_RESULT.md`; SHA-256 `62e2c56e0480ddf3d62356a772bd507122e161ed79dd5c65ea93f96f8dc142e7` matches the historical manifest. No tests/builds rerun. Operations/image/deployment remain 0.
+
+## Follow-up - refreshed preserved C3 source check (2026-12-05)
+
+- Fetched `origin/main`; it remains `c4bbc4981710b29ed07c96a22fbed626f85ba9a1`. Recomputed Git-byte SHA-256 for `docs/evidence/watched-defect-review-20261204/segments_checked_v2.py`: `fe6f7bdcb6489781795339b3ee8ccf6dc6fa6554a695ef86169d8eec59d50879` (98,834 bytes), matching `C3_SOURCE_INDEX.json`. The pinned history and validation artifacts report preserved-byte checks and existing tests; no new scan source or event-link fields were found.
+- No C3 aggregate or tests were regenerated. Existing segmentation remains the only supported result; missing event links/coverage stay as listed in `C3_GAPS.md`.
+- C4 was not rerun: no finalized product-code change occurred; the prior full-run failure and 13 skip-count discrepancy remain unresolved. No tests/builds or operational calls in this follow-up.
