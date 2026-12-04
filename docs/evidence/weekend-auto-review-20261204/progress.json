@@ -1,6 +1,6 @@
 {
  "core_branch": "YamSaeng81/catwk-core-1204",
- "core_sha": "b85eb5fe144756a53b3d121acce1deeb397ba920",
+ "core_sha": "34b9140691e5b03a5a9cb8a7130b1523da32ff4f",
  "reviewed_at": "2026-12-05T01:15:00+09:00",
  "reviewed_scope": [
   "docs/evidence/maintenance-claim-candidate-20261204 (claim_once.py 7645f897, test_claim.py ba9e6baf)",
@@ -29,7 +29,8 @@
   "c9ab4a81..caff4564: normalized C4 hashes verified",
   "caff4564..e98b4aa8: G26 resolved",
   "e98b4aa8..63f286ce: G10 call-path audit accepted; historical patch d8ba30bb = CRLF of 18ff8afc",
-  "63f286ce..b85eb5fe: G27 closeout matches"
+  "63f286ce..b85eb5fe: G27 closeout matches",
+  "b85eb5fe..34b91406: checkpoint-only"
  ],
  "not_reviewed": [
   "A2-A4 (manual Claude session)",
