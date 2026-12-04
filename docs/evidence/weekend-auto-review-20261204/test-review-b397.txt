@@ -1,0 +1,10 @@
+test_Q12_already_consumed_reported_unknown (__main__.P.test_Q12_already_consumed_reported_unknown) ... ok
+test_preflight_preserves_consumed_state_after_gate_failure (__main__.P.test_preflight_preserves_consumed_state_after_gate_failure) ... ok
+test_prepare_receipt_failure_remains_machine_readable (__main__.P.test_prepare_receipt_failure_remains_machine_readable) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 3.236s
+
+OK
+Q12 Refused PREDECESSOR_ALREADY_CONSUMED
+Q12 last_failure {'stage': 'prepare', 'consumed': None, 'reason': 'PREDECESSOR_ALREADY_CONSUMED'}

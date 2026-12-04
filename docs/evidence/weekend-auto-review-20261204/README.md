@@ -197,3 +197,13 @@ CHECKPOINT.md 문서만. 확인: ROOT_RESULT.md blob sha256 `62e2c56e…` 일치
 | G23 | low(설명 정확성) | "git archive scratch에서 compose 파일이 빠졌다"는 설명과 달리 `git archive bf2514f5a`에는 `docker-compose.prod.yml`이 포함된다(tar 목록 1건). 실제 원인은 scratch 생성 시 경로를 제한한 것으로 보이나 미확인 — 원 전체 빌드 scratch 생성 명령 기록 확인 필요 |
 
 열린 항목: G10', G11, G13, G15, G20, G21, G22, G23.
+
+## 16회차 — core b397e278 (06c6e73d..b397e278, 2026-12-05 00:05 KST)
+
+범위: runner `_claim_consumed` 보존(preflight 실패 시 consumed=None 덮어쓰기 수정). 삭제된 단언 0(diff의 제거 줄은 구현 3줄뿐). 파일 해시 runner 9034ce55·test c417622d — LF blob 그대로 일치(G20/G22 유형 아님). Codex 재실행 claim 24/24, gate 24/24 OK. 독립 `review_b397.py` 3/3 OK.
+
+| ID | 심각도 | 내용 |
+|---|---|---|
+| G24 | low(분류) | 같은 claim을 두 번째 러너가 prepare하면 `Refused('PREDECESSOR_ALREADY_CONSUMED')`인데 `last_failure.consumed=None`(미상)으로 기록된다(test_Q12). 실제로는 소비됨이 확정된 경우라 True(또는 'by_other')가 맞다. fail-closed이며 재시도 금지는 mkdir 거절로 유지됨 |
+
+열린 항목: G10', G11, G13, G15, G20, G21, G22, G23, G24.
