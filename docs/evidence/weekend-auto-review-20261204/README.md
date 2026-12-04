@@ -301,3 +301,13 @@ CHECKPOINT만. 확인: ROOT_RESULT 62e2c56e… 일치, fixed_parent는 41ce5032 
 G13 추가 좁히기(내 독립 집계, 읽기만): skip 140건은 **전부 클래스 단위 전체 skip 33개 suite**(Pg*Test 31개 + PullbackMtfBacktestRunner, n13 HoldBaseline* 2개)이며 `<skipped>`에 사유 메시지가 하나도 없다. 부분 skip suite 0. 따라서 13건 차이는 "클래스 단위로 꺼진 PG/백테스트 suite를 Gradle 요약과 XML이 다르게 세는 방식"에서 올 가능성이 크나, 어느 suite인지 XML만으로 특정 불가 — **G13 미해결 유지**, 실패 판정에 영향 없음(실패 2건은 별개).
 새 반례 없음.
 열린 항목: G11, G13, G21.
+
+## 31회차 — core 6ce40120 (37b6a25b..6ce40120, 2026-12-05 01:40 KST)
+
+문서·감사 JSON만. 30회차 내 집계(33 suite, 140 skip, 부분 skip 0, 사유 0)를 Codex가 재현·기록 — JSON suites 33개/skip 합 140 재확인. C1·C2·C3 재확인 서술은 기존 판정과 일치. 새 시험 없음.
+
+| ID | 심각도 | 내용 |
+|---|---|---|
+| G28 | low(근거 결속, 재발) | CHECKPOINT가 인용한 감사 JSON SHA-256 `2f8944e4…`는 **CRLF 변환 바이트** 기준이다. 커밋 blob(c19a645f·6ce40120 동일)은 LF `a3637994…`라 저장소 원문으로는 불일치. G20/G22/G26과 같은 autocrlf 원인이 네 번째 재발 — 증거 파일 `-text` 지정 또는 `git show` 바이트 기준 해시를 기록 규칙으로 고정 권고 |
+
+열린 항목: G11, G13, G21, G28.
