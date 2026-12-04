@@ -1,5 +1,7 @@
 # 최근 작업 이력
 
+**12-04 Claude r7 최소 후속 제출(운영0, 검토 대기):** ①집계r8: 로그창 min/max→유효창 실제 합집합(접촉·중첩은 연속, 1초 공백도 공백, 역전·누락/형식불명 창 구분), 20분 공백 probe '일치'→미확정(부분합 유지), 신규17/17·r7전 15실패2오류, 완전원천 바이트동일 ②검사기r10: 부여파일 5칸·타입·정책값(DYNAMIC:94·TTL90·first_grant·boot=감시설정) 확정시만 근거→아니면 GRANT_EVIDENCE_INVALID, phase≠OBSERVING이면 별도 상태. 신규16/16·r9시뮬4/4, 옛 합성 부여6건 기대변경. 운영 ADMITTING은 원문상 신호종료(except Exception만)로 남을 수 있음—문서만 ③read11+scan11: 제품 11칸 정확명·정상0/누락/null/형식/중복/한줄잘림 구분 18/18, 서버실행·HEAD고정 bf2514f5a 확인은 Codex. [제출](evidence/claude-r7-followup-20261204/README.md)
+
 **12-04 Codex 운영 반영:** bf2514f5a backend f6ef5ba9/14:16:51 기동,인증GET6·실제r9사전34통과.새주문보유미결0/한도FEcron유지.94는사용자1회전환전무임대,읽기관측내일08:40까지시작. [결과](evidence/input-integrity-deploy-20261204/RESULT.md)
 
 **12-04 Claude 집계r7·r9 전환 인계 제출(운영0, 검토 대기):** ①집계r7: 스캔지표 `or 0` 제거—누락·null·형식오류·중복시각·시각불명행·구역결측을 미확정/미수집으로(r6 반례 '일치'·회차0 재현→r7 24/24), 완전원천 출력 바이트동일, r5시험 31/32(합성문서 EMA200차단 누락 1건 의도변경). read.py가 제품 스캔 11칸 중 6칸 미수집 확인(0 아님, 출력 불변). [제출](evidence/claude-cause-r7-20261204/README.md) ②r9 실패·보류 상태별 인계표+파일전용 검사기(읽기만): 합성28/28+r9시뮬레이터4/4 이상0. 실제 r9 파일 미관측. [제출](evidence/transition-recovery-r9-20261204/README.md)

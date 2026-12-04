@@ -1,0 +1,244 @@
+diff --git a/../claude-cause-r7-20261204/cause-r7/segments.py b/cause-r8/segments.py
+index ed4519e..7267590 100644
+--- a/../claude-cause-r7-20261204/cause-r7/segments.py
++++ b/cause-r8/segments.py
+@@ -52,6 +52,17 @@ r7(12-04, claude-cause-r7-20261204) — 스캔 지표 결측(review-transition-r
+ - 인수 뒤 로그 대 DB: 범위 안 회차의 HOLD·SELL 결측, 같은 시각 중복, 시각 불명 행, 로그 창이 범위를 다 덮지 않음, 구역 결측이면
+   그 쪽 합은 미확정이고 '일치/불일치'를 판정하지 않는다.
+ - 결함이 없으면 출력 칸·값은 r6 와 바이트 동일하다. 결함이 있을 때만 scan_defects 칸을 더한다.
++
++r8(12-04, claude-r7-followup-20261204) — 로그 창 합집합(review-cause-r7 반례1). r7 의 다른 규칙·칸은 그대로.
++- r7 까지 로그 창 포함 여부는 창들의 min(first)~max(last) 만 봤다 → 두 창 사이 공백이 있어도 '전체 덮음'·'일치'였다.
++- 이제 유효 창(first·last 해석 가능, first ≤ last, dyn94_scans 구역 정상)만 정렬해 겹침·경계 접촉(앞 창 last = 뒤 창 first)을
++  잇는 실제 합집합으로 요청 구간 [a, b] 의 연속 포함을 확인한다. 1초라도 떨어지면 공백이다.
++- 시각 결함 창은 합집합에서 빼고 사유를 구분해 적는다: FIRST/LAST_MISSING(키 없음)·_NULL·_INVALID(해석 불가·시간대 없음),
++  LOG_WINDOW_NOT_OBJECT, REVERSED(first > last). 다른 유효 창이 구간을 다 덮으면 판정은 하되 결함은 scan_defects 에 남긴다.
++- 인수 뒤 로그 대 DB: 창 사이 공백('로그 창 사이 공백 시각~시각')·가장자리 미포함('로그 창이 범위 일부만 덮음')이면
++  HOLD·SELL 은 부분합만 쓰고 일치/불일치를 판정하지 않는다.
++- 구간 스캔 표: 덮은 초는 합집합 길이, 구간이 공백 안에만 있으면 '미수집', 창 사이 공백은 log_gaps_kst 로 적는다.
++  개요: 창이 여럿으로 끊기면 log_window_gaps_kst, 제외한 창은 scan_defects. 연속 창이면 출력은 r7 과 바이트 동일.
+ """
+ import hashlib
+ import json
+@@ -263,8 +274,14 @@ def from_scan_read(doc, src, target, item):
+     except ValueError:
+         watch = set()
+     lw = doc.get('log_window') or {}
++    td = 'LOG_WINDOW_NOT_OBJECT' if not isinstance(lw, dict) else None   # r8
++    if td:
++        lw = {}
+     win = {'at': ts(lw.get('first')), 'kind': 'SCAN_LOG_WINDOW', 'first': ts(lw.get('first')), 'last': ts(lw.get('last')),
+            'scope': lw.get('capture_scope'), 'src': src}
++    td = td or ','.join(x for x in (_raw_time_defect(lw, 'first'), _raw_time_defect(lw, 'last')) if x)
++    if td:
++        win['time_defect'] = td
+     events = [win]
+     scans, section, unplaced = scan_rows(doc, src)   # r7
+     if section:
+@@ -365,6 +382,71 @@ def _touches(w, a, b):
+     return w['first'] < b and w['last'] >= a
+ 
+ 
++def _raw_time_defect(lw, key):
++    """r8: 원천 log_window 의 시각 칸 결함 — 키 없음·null·해석 불가(시간대 없음 포함)를 구분한다."""
++    if key not in lw:
++        return key.upper() + '_MISSING'
++    if lw[key] is None:
++        return key.upper() + '_NULL'
++    return key.upper() + '_INVALID' if ts(lw[key]) is None else None
++
++
++def window_defect(w):
++    """r8: 창을 합집합에 못 쓰는 사유(없으면 None)."""
++    if w.get('time_defect'):
++        return w['time_defect']
++    if w.get('first') is None or w.get('last') is None:
++        return 'TIME_UNKNOWN'
++    if w['first'] > w['last']:
++        return 'REVERSED'
++    return None
++
++
++def window_union(windows):
++    """r8: 유효 창(시각 정상·구역 정상)의 실제 합집합 → ([[first, last], ...] 시각순, 제외 창 사유 목록).
++    겹치거나 경계가 닿으면(뒤 창 first ≤ 앞 창 last) 잇는다. 1초라도 떨어지면 따로 둔다."""
++    good, bad = [], []
++    for w in windows:
++        d = window_defect(w)
++        if d:
++            bad.append('%s 로그 창 %s(제외)' % (w.get('src', '?'), d))
++        elif not w.get('scan_section'):
++            good.append((w['first'], w['last']))
++    merged = []
++    for f, l_ in sorted(good):
++        if merged and f <= merged[-1][1]:
++            merged[-1][1] = max(merged[-1][1], l_)
++        else:
++            merged.append([f, l_])
++    return merged, bad
++
++
++def uncovered(merged, a, b):
++    """r8: [a, b] 중 합집합 밖 구간 → [(시작, 끝, 창 사이 여부)]. 양쪽에 유효 창이 있으면 창 사이 공백, 아니면 가장자리."""
++    gaps, cur = [], a
++    for f, l_ in merged:
++        if l_ < cur:
++            continue
++        if f > b:
++            break
++        if f > cur:
++            gaps.append((cur, f))
++        cur = max(cur, l_)
++        if cur >= b:
++            break
++    if cur < b:
++        gaps.append((cur, b))
++    return [(g0, g1, any(l_ <= g0 for _, l_ in merged) and any(f >= g1 for f, _ in merged)) for g0, g1 in gaps]
++
++
++def covered_seconds(merged, a, b):
++    return sum(max(0.0, min(l_, b) - max(f, a)) for f, l_ in merged)
++
++
++def _gap_text(g0, g1, sep='~'):
++    return '%s%s%s' % (kst(g0), sep, kst(g1))
++
++
+ def window_gaps(windows, a, b):
+     """[a, b) 의 로그 쪽 결함 → (구역 결측 목록, 시각 불명 행 수)."""
+     hit = [w for w in windows if _touches(w, a, b)]
+@@ -706,21 +788,33 @@ def required_time(doc, key, label):
+     return t
+ 
+ 
+-def log_side_gap(scan_windows, scans, a, b):
+-    """r7: 로그 쪽 [a, b] 결함 사유(없으면 '').  scan_windows=None 은 창 정보를 넘기지 않는 직접 호출(r5·r6 시험)."""
++def log_side(scan_windows, scans, a, b):
++    """r8: 로그 쪽 [a, b] → (판정을 막는 사유 문자열 또는 '', 판정은 막지 않는 제외 창 사유 목록).
++    scan_windows=None 은 창 정보를 넘기지 않는 직접 호출(r5·r6 시험)."""
+     if scan_windows is None or (not scan_windows and not scans):
+-        return ''
++        return '', []
+     errs, unplaced = window_gaps(scan_windows, a, b)
+-    ws = [w for w in scan_windows if w.get('first') is not None and w.get('last') is not None and not w.get('scan_section')]
++    merged, bad = window_union(scan_windows)
+     why = list(errs)
+     if unplaced:
+         why.append('시각 불명 %d행' % unplaced)
+-    if not ws:
++    if not merged:
++        why += bad
+         if not errs:
+             why.append('로그 창 미수집')
+-    elif min(w['first'] for w in ws) > a or max(w['last'] for w in ws) < b:
++        return ', '.join(why), []
++    gaps = uncovered(merged, a, b)
++    why += ['로그 창 사이 공백 ' + _gap_text(g0, g1) for g0, g1, between in gaps if between]
++    if any(not between for _, _, between in gaps):
+         why.append('로그 창이 범위 일부만 덮음')
+-    return ', '.join(why)
++    if gaps:
++        return ', '.join(why + bad), []
++    return ', '.join(why), bad
++
++
++def log_side_gap(scan_windows, scans, a, b):
++    """r7 이름 유지: 판정을 막는 사유만."""
++    return log_side(scan_windows, scans, a, b)[0]
+ 
+ 
+ def decide(counts, details, spec, scans=(), scan_windows=None):
+@@ -794,7 +888,7 @@ def decide(counts, details, spec, scans=(), scan_windows=None):
+                             '차이 %d — 두 읽기 끝 시각이 다르다(%s / %s)' % (blk_total[k] - day[k]['has_block_reason'], kst(snap), kst(det_at)))
+                         for k in keys}
+     sc = [e for e in scans if split <= e['at'] <= det_at]
+-    gap = log_side_gap(scan_windows, scans, split, det_at)   # r7
++    gap, wnotes = log_side(scan_windows, scans, split, det_at)   # r7·r8
+     if sc and bad('after_user_grant'):
+         xc = UNCONFIRMED + '(DB 쪽 details.after_user_grant 미수집 — 로그 %d회차만 있음)' % len(sc)
+     elif sc:
+@@ -814,7 +908,7 @@ def decide(counts, details, spec, scans=(), scan_windows=None):
+             verdict = '일치' if (log_hold, log_sell) == (after['signals'].get('HOLD'), after['signals'].get('SELL')) else '불일치 — 원인 미확정'
+         xc = {'range_kst': [kst(split), kst(det_at)], 'log_scans': n_scans, 'log_HOLD': log_hold, 'db_HOLD': after['signals'].get('HOLD'),
+               'log_SELL': log_sell, 'db_SELL': after['signals'].get('SELL'), 'verdict': verdict}
+-        defects = _defect_lines(sc, dups, [])
++        defects = _defect_lines(sc, dups, []) + wnotes   # r8: 제외 창(다른 유효 창이 덮어 판정은 함)
+         if defects:
+             xc['scan_defects'] = defects
+     elif gap:
+@@ -934,20 +1028,25 @@ def compute(points, events, tl, inputs=()):
+ 
+ 
+ def _scan_window(quiet):
+-    ws = [e for e in quiet if e['kind'] == 'SCAN_LOG_WINDOW' and e.get('first') is not None and e.get('last') is not None]
++    """개요 표시용 처음~끝. r8: 시각 결함·역전 창은 뺀다(끊김은 log_window_gaps_kst 로 따로 적는다)."""
++    ws = [e for e in _windows(quiet) if window_defect(e) is None]
+     return (min(e['first'] for e in ws), max(e['last'] for e in ws)) if ws else None
+ 
+ 
+ def scans_span(s, quiet):
+-    """r5: 구간 안 #94 스캔 회차. 로그 창이 구간을 다 덮지 않으면 덮인 부분만 말하고 나머지는 미수집으로 적는다."""
+-    win = _scan_window(quiet)
+-    if win is None or win[1] < s['start'] or win[0] >= s['end']:
++    """r5: 구간 안 #94 스캔 회차. 로그 창이 구간을 다 덮지 않으면 덮인 부분만 말하고 나머지는 미수집으로 적는다.
++    r8: 덮음은 min~max 가 아니라 유효 창 합집합으로 잰다."""
++    ws = _windows(quiet)
++    merged, _ = window_union(ws)
++    reach = merged + [[w['first'], w['last']] for w in ws if w.get('scan_section') and window_defect(w) is None]
++    if not any(f < s['end'] and l_ >= s['start'] for f, l_ in reach):
+         return UNCOLLECTED
+-    errs, _ = window_gaps(_windows(quiet), s['start'], s['end'])   # r7
++    errs, _ = window_gaps(ws, s['start'], s['end'])   # r7
+     if errs:
+         return UNCOLLECTED + '(%s)' % ', '.join(errs)
+-    unplaced = [r for w in _windows(quiet) if _touches(w, s['start'], s['end']) for r in w.get('unplaced', ())]
+-    covered = min(s['end'], win[1]) - max(s['start'], win[0])
++    unplaced = [r for w in ws if _touches(w, s['start'], s['end']) for r in w.get('unplaced', ())]
++    covered = covered_seconds(merged, s['start'], s['end'])
++    inner_gaps = [_gap_text(g0, g1, ' ~ ') for g0, g1, between in uncovered(merged, s['start'], s['end']) if between]
+     allsc = [e for e in quiet if e['kind'] == 'SCAN']
+     dups = dup_ats(allsc)
+     sc = [e for e in allsc if s['start'] <= e['at'] < s['end']]
+@@ -987,6 +1086,8 @@ def scans_span(s, quiet):
+                                                      ' [결측 %s]' % ','.join('%s:%s' % kv for kv in scan_issue(e, dups).items())
+                                                      if scan_issue(e, dups) else '')
+                                     for e in shown]}
++    if inner_gaps:   # r8
++        out['log_gaps_kst'] = inner_gaps
+     defects = _defect_lines(sc, dups, unplaced)
+     if defects:
+         out['scan_defects'] = defects
+@@ -1011,8 +1112,11 @@ def scan_overview(quiet):
+                                                     ', 시각 불명 %d행' % len(unplaced) if unplaced else '')
+     else:
+         n_scans = len(allsc)
+-    defects = errs + _defect_lines(allsc, dups, unplaced)
++    merged, bad = window_union(ws)   # r8
++    defects = errs + bad + _defect_lines(allsc, dups, unplaced)
+     res = _scan_overview_body(win, guards, n_scans)
++    if len(merged) > 1:
++        res['log_window_gaps_kst'] = [_gap_text(merged[i][1], merged[i + 1][0], ' ~ ') for i in range(len(merged) - 1)]
+     if defects:
+         res['scan_defects'] = defects
+     return res
+@@ -1220,7 +1324,9 @@ def _md_r5(t):
+                 r['min_gap_seconds'], r['max_gap_seconds'], r.get('rows_used', 0), r['verdict']))
+     if 'scan' in t:
+         sc = t['scan']
+-        out += ['', '### #94 스캔 회차(현 기동 로그 %s ~ %s, 회차 %s)' % (sc['log_window_kst'][0], sc['log_window_kst'][1], sc['scans'])
++        out += ['', '### #94 스캔 회차(현 기동 로그 %s ~ %s%s, 회차 %s)' % (
++                    sc['log_window_kst'][0], sc['log_window_kst'][1],
++                    ', 창 사이 공백 ' + '; '.join(sc['log_window_gaps_kst']) if 'log_window_gaps_kst' in sc else '', sc['scans'])
+                 if isinstance(sc['log_window_kst'], list) else '### #94 스캔 회차(로그 창 미수집)', '',
+                 '| 구간(KST) | 로그 덮음 | 회차 | 평가 있는 회차 | 지표 합 | 평가 회차 |', '|---|---|---|---|---|---|']
+         defects = []
+@@ -1231,7 +1337,8 @@ def _md_r5(t):
+                     out.append('| %s ~ %s | %s | | | | |' % (s['start_kst'], s['end_kst'], x))
+                 continue
+             out.append('| %s ~ %s | %s | %s | %s | %s | %s |' % (
+-                s['start_kst'], s['end_kst'], '전체' if x['log_covers_all'] else '일부 %s초' % x['log_covered_seconds'], x['scans'],
++                s['start_kst'], s['end_kst'], '전체' if x['log_covers_all'] else '일부 %s초%s' % (
++                    x['log_covered_seconds'], '(공백 %s)' % '; '.join(x['log_gaps_kst']) if 'log_gaps_kst' in x else ''), x['scans'],
+                 x['scans_with_evaluation'], ' '.join('%s%s' % kv for kv in x['metric_sums'].items()) or '-',
+                 '; '.join(x['evaluation_scans_kst']) or '-'))
+             defects += [d for d in x.get('scan_defects', ()) if d not in defects]

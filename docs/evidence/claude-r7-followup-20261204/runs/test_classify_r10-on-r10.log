@@ -1,0 +1,24 @@
+CODE_DIR recovery-r10
+test_recovery_doc_lists_new_states (__main__.Doc.test_recovery_doc_lists_new_states) ... ok
+test_boot_reference_unknown (__main__.FieldChecks.test_boot_reference_unknown) ... ok
+test_duplicate_key_and_non_finite (__main__.FieldChecks.test_duplicate_key_and_non_finite) ... ok
+test_each_field_missing (__main__.FieldChecks.test_each_field_missing) ... ok
+test_each_field_null (__main__.FieldChecks.test_each_field_null) ... ok
+test_invalid_grant_blocks_post_grant_states (__main__.FieldChecks.test_invalid_grant_blocks_post_grant_states)
+부여 근거가 없으면 보류·종료 기록이 있어도 '전환 성공 뒤' 상태로 분류하지 않는다. ... ok
+test_not_object_and_extra_key (__main__.FieldChecks.test_not_object_and_extra_key) ... ok
+test_policy_mismatch (__main__.FieldChecks.test_policy_mismatch) ... ok
+test_wrong_types (__main__.FieldChecks.test_wrong_types) ... ok
+test_empty_object (__main__.ReviewCounterexamples.test_empty_object) ... ok
+test_first_grant_false_only (__main__.ReviewCounterexamples.test_first_grant_false_only) ... ok
+test_invalid_json (__main__.ReviewCounterexamples.test_invalid_json) ... ok
+test_phase_missing_or_corrupt (__main__.ValidGrantAndPhase.test_phase_missing_or_corrupt) ... ok
+test_valid_grant_observing (__main__.ValidGrantAndPhase.test_valid_grant_observing) ... ok
+test_valid_grant_post_grant_states_unchanged (__main__.ValidGrantAndPhase.test_valid_grant_post_grant_states_unchanged) ... ok
+test_valid_grant_runner_phase_admitting (__main__.ValidGrantAndPhase.test_valid_grant_runner_phase_admitting)
+운영 12-04 14:26 모양: 유효한 최초 부여 + phase ADMITTING. OBSERVING 으로 추정하지 않는다. ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 2.274s
+
+OK

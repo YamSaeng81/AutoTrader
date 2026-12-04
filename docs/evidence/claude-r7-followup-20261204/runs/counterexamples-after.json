@@ -1,0 +1,47 @@
+[
+  {
+    "case": "disjoint_log_windows_20min_gap",
+    "code": "cause-r8",
+    "actual": {
+      "range_kst": [
+        "12-03 13:20:14",
+        "12-03 14:16:54"
+      ],
+      "log_scans": "미확정(행 2, 로그 창 사이 공백 12-03 13:35:00~12-03 13:55:00)",
+      "log_HOLD": "미확정(부분합 8, 로그 창 사이 공백 12-03 13:35:00~12-03 13:55:00)",
+      "db_HOLD": 8,
+      "log_SELL": "미확정(부분합 0, 로그 창 사이 공백 12-03 13:35:00~12-03 13:55:00)",
+      "db_SELL": 0,
+      "verdict": "미확정(로그 쪽 지표 결측·범위 부분 — 일치/불일치 판정 안 함)"
+    },
+    "incorrect_match": false
+  },
+  {
+    "case": "grant_invalid_json",
+    "code": "recovery-r10",
+    "state": "GRANT_EVIDENCE_INVALID",
+    "anomalies": [
+      "01-DYNAMIC-94/observer-output/lease-granted.json 형식 JSONDecodeError",
+      "최초 부여 파일을 부여 근거로 쓸 수 없음: UNREADABLE_OR_INVALID_JSON"
+    ],
+    "incorrect_admitted": false
+  },
+  {
+    "case": "grant_empty_object",
+    "code": "recovery-r10",
+    "state": "GRANT_EVIDENCE_INVALID",
+    "anomalies": [
+      "최초 부여 파일을 부여 근거로 쓸 수 없음: MISSING:at,MISSING:first_grant,MISSING:product_boot_id,MISSING:target,MISSING:ttl_seconds"
+    ],
+    "incorrect_admitted": false
+  },
+  {
+    "case": "grant_first_grant_false",
+    "code": "recovery-r10",
+    "state": "GRANT_EVIDENCE_INVALID",
+    "anomalies": [
+      "최초 부여 파일을 부여 근거로 쓸 수 없음: MISSING:at,MISSING:product_boot_id,MISSING:target,MISSING:ttl_seconds,NOT_FIRST_GRANT"
+    ],
+    "incorrect_admitted": false
+  }
+]

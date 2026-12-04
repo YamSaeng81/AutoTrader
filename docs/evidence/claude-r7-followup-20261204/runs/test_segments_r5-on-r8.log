@@ -1,0 +1,46 @@
+test_absent_signal_is_zero_and_after_split_separated (__main__.Decisions.test_absent_signal_is_zero_and_after_split_separated) ... ok
+test_block_count_mismatch_is_reported_not_hidden (__main__.Decisions.test_block_count_mismatch_is_reported_not_hidden) ... ok
+test_log_db_cross_check (__main__.Decisions.test_log_db_cross_check) ... ok
+test_new_orders_direct_not_lifetime_and_no_combined_denominator (__main__.Decisions.test_new_orders_direct_not_lifetime_and_no_combined_denominator) ... ok
+test_subtraction_refused_when_after_rows_beyond_first_snapshot (__main__.Decisions.test_subtraction_refused_when_after_rows_beyond_first_snapshot) ... ok
+test_subtraction_refused_without_retention_basis (__main__.Decisions.test_subtraction_refused_without_retention_basis) ... ok
+test_alive_cut_limits_to_last_liveness_evidence (__main__.LeaseRows.test_alive_cut_limits_to_last_liveness_evidence) ... ok
+test_alive_cut_off_keeps_r4_behaviour (__main__.LeaseRows.test_alive_cut_off_keeps_r4_behaviour) ... ok
+test_chain_proves_from_second_row_to_second_last_plus_ttl (__main__.LeaseRows.test_chain_proves_from_second_row_to_second_last_plus_ttl) ... ok
+test_first_grant_after_real_gap_starts_new_piece (__main__.LeaseRows.test_first_grant_after_real_gap_starts_new_piece) ... ok
+test_first_grant_inside_proven_span_is_contradiction (__main__.LeaseRows.test_first_grant_inside_proven_span_is_contradiction) ... ok
+test_next_container_start_cuts_chain (__main__.LeaseRows.test_next_container_start_cuts_chain) ... ok
+test_non_overlapping_pieces_are_not_joined (__main__.LeaseRows.test_non_overlapping_pieces_are_not_joined) ... ok
+test_ok_rows_across_two_boots_are_contradiction (__main__.LeaseRows.test_ok_rows_across_two_boots_are_contradiction) ... ok
+test_one_failed_row_bounded_by_neighbours (__main__.LeaseRows.test_one_failed_row_bounded_by_neighbours) ... ok
+test_remaining_not_ttl_not_used (__main__.LeaseRows.test_remaining_not_ttl_not_used) ... ok
+test_rows_count_as_observations_but_not_r4_anchors (__main__.LeaseRows.test_rows_count_as_observations_but_not_r4_anchors) ... ok
+test_rows_further_than_ttl_apart_prove_nothing_between (__main__.LeaseRows.test_rows_further_than_ttl_apart_prove_nothing_between) ... ok
+test_single_row_or_last_row_alone_is_not_proof (__main__.LeaseRows.test_single_row_or_last_row_alone_is_not_proof) ... ok
+test_two_failed_rows_leave_real_gap (__main__.LeaseRows.test_two_failed_rows_leave_real_gap) ... ok
+test_two_writers_suspected_when_gap_below_spacing (__main__.LeaseRows.test_two_writers_suspected_when_gap_below_spacing) ... ok
+test_r4_sources_identical_to_r4_output (__main__.R4Parity.test_r4_sources_identical_to_r4_output) ... ok
+test_decisions_and_cross_check (__main__.RealFiles.test_decisions_and_cross_check) ... ok
+test_execution_and_lifetime_orders_unchanged (__main__.RealFiles.test_execution_and_lifetime_orders_unchanged) ... ok
+test_guards_split_by_watchlist (__main__.RealFiles.test_guards_split_by_watchlist) ... ok
+test_hash_mismatch_refused (__main__.RealFiles.test_hash_mismatch_refused) ... ok
+test_lease_rows_report (__main__.RealFiles.test_lease_rows_report) ... ok
+test_proven_intervals (__main__.RealFiles.test_proven_intervals) ... ok
+test_r2_gap_before_rows_stays_unproven (__main__.RealFiles.test_r2_gap_before_rows_stays_unproven) ... ok
+test_guard_in_or_out_of_watchlist_at_read_and_not_recovery (__main__.Scans.test_guard_in_or_out_of_watchlist_at_read_and_not_recovery) ... ok
+test_outside_log_window_is_uncollected_and_skip_is_not_evaluation (__main__.Scans.test_outside_log_window_is_uncollected_and_skip_is_not_evaluation) ... ERROR
+test_scan_events_do_not_cut_segments (__main__.Scans.test_scan_events_do_not_cut_segments) ... ok
+
+======================================================================
+ERROR: test_outside_log_window_is_uncollected_and_skip_is_not_evaluation (__main__.Scans.test_outside_log_window_is_uncollected_and_skip_is_not_evaluation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\test_segments_r5.py", line 168, in test_outside_log_window_is_uncollected_and_skip_is_not_evaluation
+    self.assertEqual(sum(s['scans']['scans_with_evaluation'] for s in inside), 2)   # 캔들미갱신만 있는 회차는 평가 아님
+                     ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: unsupported operand type(s) for +: 'int' and 'str'
+
+----------------------------------------------------------------------
+Ran 32 tests in 0.105s
+
+FAILED (errors=1)

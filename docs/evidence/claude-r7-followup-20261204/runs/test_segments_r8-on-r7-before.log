@@ -1,0 +1,193 @@
+CODE_DIR cause-r7
+test_boundary_touch_is_continuous (__main__.LogVsDbWindowUnion.test_boundary_touch_is_continuous) ... ok
+test_disjoint_windows_20min_gap_probe (__main__.LogVsDbWindowUnion.test_disjoint_windows_20min_gap_probe)
+총괄 probe.py 그대로: 13:20~13:35 + 13:55~14:16 두 창, 회차 2개 → r7 은 '일치'. ... FAIL
+test_disjoint_windows_input_order_irrelevant (__main__.LogVsDbWindowUnion.test_disjoint_windows_input_order_irrelevant) ... FAIL
+test_edge_partial_still_reported_as_before (__main__.LogVsDbWindowUnion.test_edge_partial_still_reported_as_before) ... ok
+test_gap_with_no_scans_in_range (__main__.LogVsDbWindowUnion.test_gap_with_no_scans_in_range) ... FAIL
+test_missing_or_invalid_window_time (__main__.LogVsDbWindowUnion.test_missing_or_invalid_window_time) ... 
+  test_missing_or_invalid_window_time (__main__.LogVsDbWindowUnion.test_missing_or_invalid_window_time) (raw={'last': '2026-12-03T05:21:34Z'}) ... FAIL
+  test_missing_or_invalid_window_time (__main__.LogVsDbWindowUnion.test_missing_or_invalid_window_time) (raw={'first': '2026-12-03T04:10:00Z'}) ... FAIL
+  test_missing_or_invalid_window_time (__main__.LogVsDbWindowUnion.test_missing_or_invalid_window_time) (raw={'first': 'yesterday', 'last': '2026-12-03T05:21:34Z'}) ... FAIL
+  test_missing_or_invalid_window_time (__main__.LogVsDbWindowUnion.test_missing_or_invalid_window_time) (raw={'first': '2026-12-03T04:10:00', 'last': '2026-12-03T05:21:34Z'}) ... FAIL
+  test_missing_or_invalid_window_time (__main__.LogVsDbWindowUnion.test_missing_or_invalid_window_time) (raw={'first': '2026-12-03T04:10:00Z', 'last': None}) ... FAIL
+  test_missing_or_invalid_window_time (__main__.LogVsDbWindowUnion.test_missing_or_invalid_window_time) (raw=None) ... FAIL
+test_one_second_gap_is_gap (__main__.LogVsDbWindowUnion.test_one_second_gap_is_gap) ... FAIL
+test_overlap_is_continuous (__main__.LogVsDbWindowUnion.test_overlap_is_continuous) ... ok
+test_overlap_still_detects_mismatch (__main__.LogVsDbWindowUnion.test_overlap_still_detects_mismatch) ... ok
+test_reversed_window_alone_not_coverage (__main__.LogVsDbWindowUnion.test_reversed_window_alone_not_coverage) ... FAIL
+test_reversed_window_with_valid_cover_decides_but_reported (__main__.LogVsDbWindowUnion.test_reversed_window_with_valid_cover_decides_but_reported) ... ERROR
+test_gap_shown (__main__.Markdown.test_gap_shown) ... FAIL
+test_bad_window_listed_in_overview (__main__.ScanSpanAndOverview.test_bad_window_listed_in_overview) ... ERROR
+test_gap_between_sources_counts_only_union (__main__.ScanSpanAndOverview.test_gap_between_sources_counts_only_union) ... FAIL
+test_segment_entirely_in_gap_is_uncollected (__main__.ScanSpanAndOverview.test_segment_entirely_in_gap_is_uncollected) ... FAIL
+test_segment_partly_in_gap (__main__.ScanSpanAndOverview.test_segment_partly_in_gap) ... FAIL
+test_touching_sources_no_gap_field (__main__.ScanSpanAndOverview.test_touching_sources_no_gap_field) ... ok
+
+======================================================================
+ERROR: test_reversed_window_with_valid_cover_decides_but_reported (__main__.LogVsDbWindowUnion.test_reversed_window_with_valid_cover_decides_but_reported)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\test_segments_r8.py", line 110, in test_reversed_window_with_valid_cover_decides_but_reported
+    self.assertIn('bad 로그 창 REVERSED(제외)', x['scan_defects'])
+                                                ~^^^^^^^^^^^^^^^^
+KeyError: 'scan_defects'
+
+======================================================================
+ERROR: test_bad_window_listed_in_overview (__main__.ScanSpanAndOverview.test_bad_window_listed_in_overview)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\test_segments_r8.py", line 207, in test_bad_window_listed_in_overview
+    self.assertIn('src1 로그 창 REVERSED(제외)', r['scan']['scan_defects'])
+                                                 ~~~~~~~~~^^^^^^^^^^^^^^^^
+KeyError: 'scan_defects'
+
+======================================================================
+FAIL: test_disjoint_windows_20min_gap_probe (__main__.LogVsDbWindowUnion.test_disjoint_windows_20min_gap_probe)
+총괄 probe.py 그대로: 13:20~13:35 + 13:55~14:16 두 창, 회차 2개 → r7 은 '일치'.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\test_segments_r8.py", line 65, in test_disjoint_windows_20min_gap_probe
+    self.assert_gap_undecided(x, '로그 창 사이 공백 12-03 13:35:00~12-03 13:55:00')
+    ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\test_segments_r8.py", line 52, in assert_gap_undecided
+    self.assertIsInstance(x['log_HOLD'], str, x)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 8 is not an instance of <class 'str'> : {'range_kst': ['12-03 13:20:14', '12-03 14:16:54'], 'log_scans': 2, 'log_HOLD': 8, 'db_HOLD': 8, 'log_SELL': 0, 'db_SELL': 0, 'verdict': '일치'}
+
+======================================================================
+FAIL: test_disjoint_windows_input_order_irrelevant (__main__.LogVsDbWindowUnion.test_disjoint_windows_input_order_irrelevant)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\test_segments_r8.py", line 71, in test_disjoint_windows_input_order_irrelevant
+    self.assert_gap_undecided(lvd(ALL3, ws), '13:35:00~12-03 13:55:00')
+    ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\test_segments_r8.py", line 52, in assert_gap_undecided
+    self.assertIsInstance(x['log_HOLD'], str, x)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 8 is not an instance of <class 'str'> : {'range_kst': ['12-03 13:20:14', '12-03 14:16:54'], 'log_scans': 3, 'log_HOLD': 8, 'db_HOLD': 8, 'log_SELL': 0, 'db_SELL': 0, 'verdict': '일치'}
+
+======================================================================
+FAIL: test_gap_with_no_scans_in_range (__main__.LogVsDbWindowUnion.test_gap_with_no_scans_in_range)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\test_segments_r8.py", line 136, in test_gap_with_no_scans_in_range
+    self.assertTrue(x.startswith(U + '(로그 쪽 '), x)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : 미수집
+
+======================================================================
+FAIL: test_missing_or_invalid_window_time (__main__.LogVsDbWindowUnion.test_missing_or_invalid_window_time) (raw={'last': '2026-12-03T05:21:34Z'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\test_segments_r8.py", line 126, in test_missing_or_invalid_window_time
+    self.assertIn('w 로그 창 ' + why, x['log_HOLD'])
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'w 로그 창 FIRST_MISSING' not found in '미확정(부분합 8, 로그 창 미수집)'
+
+======================================================================
+FAIL: test_missing_or_invalid_window_time (__main__.LogVsDbWindowUnion.test_missing_or_invalid_window_time) (raw={'first': '2026-12-03T04:10:00Z'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\test_segments_r8.py", line 126, in test_missing_or_invalid_window_time
+    self.assertIn('w 로그 창 ' + why, x['log_HOLD'])
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'w 로그 창 LAST_MISSING' not found in '미확정(부분합 8, 로그 창 미수집)'
+
+======================================================================
+FAIL: test_missing_or_invalid_window_time (__main__.LogVsDbWindowUnion.test_missing_or_invalid_window_time) (raw={'first': 'yesterday', 'last': '2026-12-03T05:21:34Z'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\test_segments_r8.py", line 126, in test_missing_or_invalid_window_time
+    self.assertIn('w 로그 창 ' + why, x['log_HOLD'])
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'w 로그 창 FIRST_INVALID' not found in '미확정(부분합 8, 로그 창 미수집)'
+
+======================================================================
+FAIL: test_missing_or_invalid_window_time (__main__.LogVsDbWindowUnion.test_missing_or_invalid_window_time) (raw={'first': '2026-12-03T04:10:00', 'last': '2026-12-03T05:21:34Z'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\test_segments_r8.py", line 126, in test_missing_or_invalid_window_time
+    self.assertIn('w 로그 창 ' + why, x['log_HOLD'])
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'w 로그 창 FIRST_INVALID' not found in '미확정(부분합 8, 로그 창 미수집)'
+
+======================================================================
+FAIL: test_missing_or_invalid_window_time (__main__.LogVsDbWindowUnion.test_missing_or_invalid_window_time) (raw={'first': '2026-12-03T04:10:00Z', 'last': None})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\test_segments_r8.py", line 126, in test_missing_or_invalid_window_time
+    self.assertIn('w 로그 창 ' + why, x['log_HOLD'])
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'w 로그 창 LAST_NULL' not found in '미확정(부분합 8, 로그 창 미수집)'
+
+======================================================================
+FAIL: test_missing_or_invalid_window_time (__main__.LogVsDbWindowUnion.test_missing_or_invalid_window_time) (raw=None)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\test_segments_r8.py", line 126, in test_missing_or_invalid_window_time
+    self.assertIn('w 로그 창 ' + why, x['log_HOLD'])
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'w 로그 창 FIRST_MISSING' not found in '미확정(부분합 8, 로그 창 미수집)'
+
+======================================================================
+FAIL: test_one_second_gap_is_gap (__main__.LogVsDbWindowUnion.test_one_second_gap_is_gap)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\test_segments_r8.py", line 75, in test_one_second_gap_is_gap
+    self.assert_gap_undecided(lvd(ALL3, ws), '13:35:00~12-03 13:35:01')
+    ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\test_segments_r8.py", line 52, in assert_gap_undecided
+    self.assertIsInstance(x['log_HOLD'], str, x)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 8 is not an instance of <class 'str'> : {'range_kst': ['12-03 13:20:14', '12-03 14:16:54'], 'log_scans': 3, 'log_HOLD': 8, 'db_HOLD': 8, 'log_SELL': 0, 'db_SELL': 0, 'verdict': '일치'}
+
+======================================================================
+FAIL: test_reversed_window_alone_not_coverage (__main__.LogVsDbWindowUnion.test_reversed_window_alone_not_coverage)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\test_segments_r8.py", line 104, in test_reversed_window_alone_not_coverage
+    self.assertIn('s 로그 창 REVERSED', x['log_HOLD'])
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 's 로그 창 REVERSED' not found in '미확정(부분합 8, 로그 창이 범위 일부만 덮음)'
+
+======================================================================
+FAIL: test_gap_shown (__main__.Markdown.test_gap_shown)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\test_segments_r8.py", line 215, in test_gap_shown
+    self.assertIn('창 사이 공백 12-03 13:40:00 ~ 12-03 14:00:00', md)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '창 사이 공백 12-03 13:40:00 ~ 12-03 14:00:00' not found in '\n### #94 스캔 회차(현 기동 로그 12-03 13:10:18 ~ 12-03 14:21:34, 회차 2)\n\n| 구간(KST) | 로그 덮음 | 회차 | 평가 있는 회차 | 지표 합 | 평가 회차 |\n|---|---|---|---|---|---|\n| 12-03 13:10:17 ~ 12-03 14:22:05 | 일부 4276.0초 | 2 | 2 | HOLD13 SELL0 EMA200차단0 캔들부족4 캔들미갱신0 | 12-03 13:11:33 대상9 HOLD6 SELL0 EMA200차단0 캔들부족3 캔들미갱신0; 12-03 14:01:04 대상8 HOLD7 SELL0 EMA200차단0 캔들부족1 캔들미갱신0 |\n\n- 로그 창 밖 구간은 스캔 미수집이다(표에 없음).\n- 입력 경보 마지막 기록: 없음\n- 스캔 지표는 로그 회차 합이다. 캔들부족은 이력 부족·최신성/결측 차단 혼합(원인 미분리), 캔들미갱신은 같은 H1 봉 중복 평가 건너뜀이다. 입력 경보는 마지막 로그 기록이며 매 회차 판정이 아니다. 목록 포함 여부는 읽기 시점 저장 목록 기준이다.'
+
+======================================================================
+FAIL: test_gap_between_sources_counts_only_union (__main__.ScanSpanAndOverview.test_gap_between_sources_counts_only_union)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\test_segments_r8.py", line 168, in test_gap_between_sources_counts_only_union
+    self.assertAlmostEqual(covered, (29 * 60 + 42) + (21 * 60 + 34), places=3)   # 합집합 길이 04:10:18~04:40:00 + 05:00:00~05:21:34(공백 20분 제외)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 4276.0 != 3076 within 3 places (1200.0 difference)
+
+======================================================================
+FAIL: test_segment_entirely_in_gap_is_uncollected (__main__.ScanSpanAndOverview.test_segment_entirely_in_gap_is_uncollected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\test_segments_r8.py", line 185, in test_segment_entirely_in_gap_is_uncollected
+    self.assertEqual(sg.scans_span(seg, quiet), U)   # r7: 두 창의 min~max 로 20분 '전체 덮음, 회차 0'
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'log_covered_seconds': 1200.0, 'log_cove[96 chars]: []} != '미수집'
+
+======================================================================
+FAIL: test_segment_partly_in_gap (__main__.ScanSpanAndOverview.test_segment_partly_in_gap)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\cause-r8\test_segments_r8.py", line 191, in test_segment_partly_in_gap
+    self.assertEqual(x['log_covered_seconds'], 600.0)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1200.0 != 600.0
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.006s
+
+FAILED (failures=15, errors=2)

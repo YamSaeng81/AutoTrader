@@ -1,0 +1,86 @@
+[
+ {
+  "name": "test_segments_r8-on-r8",
+  "rc": 0,
+  "ran": 17,
+  "result": "OK\r",
+  "expected": "통과"
+ },
+ {
+  "name": "test_segments_r8-on-r7-before",
+  "rc": 1,
+  "ran": 17,
+  "result": "FAILED (failures=15, errors=2)\r",
+  "expected": "수정 전 r7 반례 실패 보존"
+ },
+ {
+  "name": "test_segments_r7-on-r8",
+  "rc": 0,
+  "ran": 24,
+  "result": "OK\r",
+  "expected": "통과(완전 원천 바이트 동일 포함)"
+ },
+ {
+  "name": "test_segments_r6-on-r8",
+  "rc": 0,
+  "ran": 16,
+  "result": "OK\r",
+  "expected": "통과"
+ },
+ {
+  "name": "test_segments_r5-on-r8",
+  "rc": 1,
+  "ran": 32,
+  "result": "FAILED (errors=1)\r",
+  "expected": "r7 과 같은 의도된 1건(EMA200차단 결측을 0 으로 안 봄)"
+ },
+ {
+  "name": "test_segments-on-r8",
+  "rc": 0,
+  "ran": 19,
+  "result": "OK\r",
+  "expected": "통과"
+ },
+ {
+  "name": "test_cause-on-r8",
+  "rc": 0,
+  "ran": 22,
+  "result": "OK\r",
+  "expected": "통과"
+ },
+ {
+  "name": "test_classify_r10-on-r10",
+  "rc": 0,
+  "ran": 16,
+  "result": "OK\r",
+  "expected": "통과"
+ },
+ {
+  "name": "test_classify_r10-on-r9-before",
+  "rc": 1,
+  "ran": 16,
+  "result": "FAILED (failures=44, errors=1)\r",
+  "expected": "수정 전 r9 반례 실패 보존"
+ },
+ {
+  "name": "test_classify-on-r10",
+  "rc": 1,
+  "ran": 29,
+  "result": "FAILED (failures=6, skipped=1)\r",
+  "expected": "기대 변경 6건: 옛 합성 부여 파일(target x·boot boot·설정 lease 없음)이 GRANT_EVIDENCE_INVALID"
+ },
+ {
+  "name": "test_classify_r9sim-on-r10",
+  "rc": 0,
+  "ran": 4,
+  "result": "OK\r",
+  "expected": "통과(r9 실제 시뮬레이터 파일)"
+ },
+ {
+  "name": "test_scan11",
+  "rc": 0,
+  "ran": 18,
+  "result": "OK\r",
+  "expected": "통과"
+ }
+]

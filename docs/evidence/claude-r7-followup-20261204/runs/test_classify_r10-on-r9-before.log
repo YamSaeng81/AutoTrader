@@ -1,0 +1,616 @@
+CODE_DIR transition-recovery-r9-20261204
+test_recovery_doc_lists_new_states (__main__.Doc.test_recovery_doc_lists_new_states) ... FAIL
+test_boot_reference_unknown (__main__.FieldChecks.test_boot_reference_unknown) ... FAIL
+test_duplicate_key_and_non_finite (__main__.FieldChecks.test_duplicate_key_and_non_finite) ... 
+  test_duplicate_key_and_non_finite (__main__.FieldChecks.test_duplicate_key_and_non_finite) (raw=b'{"at": 1.0, "at": 2.0, "first_grant": true, "product_boot_id": "0c8b0dc9-ef86-4748-91aa-67adf8e80a13", "target": "DYNAMIC:94", "ttl_seconds": 90}') ... FAIL
+  test_duplicate_key_and_non_finite (__main__.FieldChecks.test_duplicate_key_and_non_finite) (raw=b'{"first_grant": true, "product_boot_id": "0c8b0dc9-ef86-4748-91aa-67adf8e80a13", "target": "DYNAMIC:94", "ttl_seconds": 90, "at": NaN}\n') ... FAIL
+  test_duplicate_key_and_non_finite (__main__.FieldChecks.test_duplicate_key_and_non_finite) (raw=b'{"first_grant": true, "product_boot_id": "0c8b0dc9-ef86-4748-91aa-67adf8e80a13", "target": "DYNAMIC:94", "ttl_seconds": 90, "at": Infinity}\n') ... FAIL
+  test_duplicate_key_and_non_finite (__main__.FieldChecks.test_duplicate_key_and_non_finite) (raw=b'{"first_grant": true, "product_boot_id": "0c8b0dc9-ef86-4748-91aa-67adf8e80a13", "target": "DYNAMIC:94", "ttl_seconds": 90, "at": 1e999}\n') ... FAIL
+test_each_field_missing (__main__.FieldChecks.test_each_field_missing) ... 
+  test_each_field_missing (__main__.FieldChecks.test_each_field_missing) (k='at') ... FAIL
+  test_each_field_missing (__main__.FieldChecks.test_each_field_missing) (k='first_grant') ... FAIL
+  test_each_field_missing (__main__.FieldChecks.test_each_field_missing) (k='product_boot_id') ... FAIL
+  test_each_field_missing (__main__.FieldChecks.test_each_field_missing) (k='target') ... FAIL
+  test_each_field_missing (__main__.FieldChecks.test_each_field_missing) (k='ttl_seconds') ... FAIL
+test_each_field_null (__main__.FieldChecks.test_each_field_null) ... 
+  test_each_field_null (__main__.FieldChecks.test_each_field_null) (k='at') ... FAIL
+  test_each_field_null (__main__.FieldChecks.test_each_field_null) (k='first_grant') ... FAIL
+  test_each_field_null (__main__.FieldChecks.test_each_field_null) (k='product_boot_id') ... FAIL
+  test_each_field_null (__main__.FieldChecks.test_each_field_null) (k='target') ... FAIL
+  test_each_field_null (__main__.FieldChecks.test_each_field_null) (k='ttl_seconds') ... FAIL
+test_invalid_grant_blocks_post_grant_states (__main__.FieldChecks.test_invalid_grant_blocks_post_grant_states)
+부여 근거가 없으면 보류·종료 기록이 있어도 '전환 성공 뒤' 상태로 분류하지 않는다. ... 
+  test_invalid_grant_blocks_post_grant_states (__main__.FieldChecks.test_invalid_grant_blocks_post_grant_states) (extra='hold')
+부여 근거가 없으면 보류·종료 기록이 있어도 '전환 성공 뒤' 상태로 분류하지 않는다. ... FAIL
+  test_invalid_grant_blocks_post_grant_states (__main__.FieldChecks.test_invalid_grant_blocks_post_grant_states) (extra='final')
+부여 근거가 없으면 보류·종료 기록이 있어도 '전환 성공 뒤' 상태로 분류하지 않는다. ... FAIL
+test_not_object_and_extra_key (__main__.FieldChecks.test_not_object_and_extra_key) ... FAIL
+test_policy_mismatch (__main__.FieldChecks.test_policy_mismatch) ... 
+  test_policy_mismatch (__main__.FieldChecks.test_policy_mismatch) (over={'target': 'DYNAMIC:95'}) ... FAIL
+  test_policy_mismatch (__main__.FieldChecks.test_policy_mismatch) (over={'target': 'LIVE:203'}) ... FAIL
+  test_policy_mismatch (__main__.FieldChecks.test_policy_mismatch) (over={'ttl_seconds': 60}) ... FAIL
+  test_policy_mismatch (__main__.FieldChecks.test_policy_mismatch) (over={'product_boot_id': 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee'}) ... FAIL
+test_wrong_types (__main__.FieldChecks.test_wrong_types) ... 
+  test_wrong_types (__main__.FieldChecks.test_wrong_types) (over={'at': '1796361892.7'}) ... FAIL
+  test_wrong_types (__main__.FieldChecks.test_wrong_types) (over={'at': True}) ... FAIL
+  test_wrong_types (__main__.FieldChecks.test_wrong_types) (over={'at': 0}) ... FAIL
+  test_wrong_types (__main__.FieldChecks.test_wrong_types) (over={'at': -5.0}) ... FAIL
+  test_wrong_types (__main__.FieldChecks.test_wrong_types) (over={'first_grant': 1}) ... FAIL
+  test_wrong_types (__main__.FieldChecks.test_wrong_types) (over={'first_grant': 'true'}) ... FAIL
+  test_wrong_types (__main__.FieldChecks.test_wrong_types) (over={'ttl_seconds': 90.0}) ... FAIL
+  test_wrong_types (__main__.FieldChecks.test_wrong_types) (over={'ttl_seconds': '90'}) ... FAIL
+  test_wrong_types (__main__.FieldChecks.test_wrong_types) (over={'ttl_seconds': True}) ... FAIL
+  test_wrong_types (__main__.FieldChecks.test_wrong_types) (over={'target': 94}) ... FAIL
+  test_wrong_types (__main__.FieldChecks.test_wrong_types) (over={'product_boot_id': 'boot'}) ... FAIL
+  test_wrong_types (__main__.FieldChecks.test_wrong_types) (over={'product_boot_id': '0C8B0DC9-EF86-4748-91AA-67ADF8E80A13'}) ... FAIL
+test_empty_object (__main__.ReviewCounterexamples.test_empty_object) ... FAIL
+test_first_grant_false_only (__main__.ReviewCounterexamples.test_first_grant_false_only) ... FAIL
+test_invalid_json (__main__.ReviewCounterexamples.test_invalid_json) ... FAIL
+test_phase_missing_or_corrupt (__main__.ValidGrantAndPhase.test_phase_missing_or_corrupt) ... 
+  test_phase_missing_or_corrupt (__main__.ValidGrantAndPhase.test_phase_missing_or_corrupt) (phase=None) ... FAIL
+  test_phase_missing_or_corrupt (__main__.ValidGrantAndPhase.test_phase_missing_or_corrupt) (phase=b'{bad') ... FAIL
+  test_phase_missing_or_corrupt (__main__.ValidGrantAndPhase.test_phase_missing_or_corrupt) (phase=b'{"phase": null}') ... FAIL
+  test_phase_missing_or_corrupt (__main__.ValidGrantAndPhase.test_phase_missing_or_corrupt) (phase=b'{"phase": 3}') ... FAIL
+  test_phase_missing_or_corrupt (__main__.ValidGrantAndPhase.test_phase_missing_or_corrupt) (phase=b'{"phase": "ARMING"}') ... FAIL
+test_valid_grant_observing (__main__.ValidGrantAndPhase.test_valid_grant_observing) ... ERROR
+test_valid_grant_post_grant_states_unchanged (__main__.ValidGrantAndPhase.test_valid_grant_post_grant_states_unchanged) ... ok
+test_valid_grant_runner_phase_admitting (__main__.ValidGrantAndPhase.test_valid_grant_runner_phase_admitting)
+운영 12-04 14:26 모양: 유효한 최초 부여 + phase ADMITTING. OBSERVING 으로 추정하지 않는다. ... FAIL
+
+======================================================================
+ERROR: test_valid_grant_observing (__main__.ValidGrantAndPhase.test_valid_grant_observing)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 159, in test_valid_grant_observing
+    self.assertEqual(r['report']['grant_evidence'], 'VALID')
+                     ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+KeyError: 'grant_evidence'
+
+======================================================================
+FAIL: test_recovery_doc_lists_new_states (__main__.Doc.test_recovery_doc_lists_new_states)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 210, in test_recovery_doc_lists_new_states
+    self.assertIn(k, cl.GUIDE)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^
+AssertionError: 'GRANT_EVIDENCE_INVALID' not found in {'NOT_RUN': ('러너 실행 흔적 없음', [], '전환 실행 여부는 사용자 직접 1회 실행 계약대로. 이 검사로 실행을 대신하지 않는다'), 'RUNNER_IN_PROGRESS_OR_UNKNOWN': ('run-once 는 있으나 error/표지 없음 — 판정 중이거나 비정상 종료', [], '프로세스 생존을 총괄 읽기 전용으로 확인하기 전 어떤 조치도 하지 않는다'), 'PRE_CONSUME_FAILURE': ('소비 전 실패 — 이 배치의 TRANSITION 표지 없음, 감시기 미기동, 임대 POST 0', [], '원인 해소 뒤 새 배치·새 전환 기록·새 승인으로 한 번 더 할지, 무임대 유지로 둘지 사용자 결정. 다른 배치가 이미 같은 이전 배치를 소비했으면 그 배치의 상태를 따로 분류한다'), 'POST_MARKER_FAILURE': ('첫 표지 뒤 실패 — 이 배치의 TRANSITION 표지 있음, 최초 임대 없음, 감시 보류 기록 없음', ['같은 이전 배치에서 transition 재시도(표지가 있어 영구 거절)', '표지·차단 정리 후 재실행'], '전환 경로는 닫혔다. 무임대 유지 또는 B안(세션 정지→재대조→새 원점 adopt)을 사용자가 별도로 결정'), 'POST_MARKER_IN_PROGRESS_OR_UNKNOWN': ('표지는 있으나 error·보류·임대 기록 없음 — 감시기 기동/인수 대기 중이거나 비정상 종료', ['같은 이전 배치에서 transition 재시도'], '프로세스 생존·임대를 총괄 읽기 전용으로 확인하기 전 어떤 조치도 하지 않는다'), 'PREGRANT_HOLD': ('최초 임대 전 보류 — 감시기가 부여 직전 재확인 거절 또는 인수 대기 초과로 무임대 보류', ['같은 이전 배치에서 transition 재시도', '보류 해제·임대 수동 요청'], '전환 경로는 닫혔다. 보류 사유를 보고하고 무임대 유지 또는 B안을 사용자가 별도로 결정'), 'TRANSITION_ADMITTED_OBSERVING': ('전환 성공 — 최초 임대 부여 기록, 보류·종료 기록 없음(생존은 미확인)', ['이 배치를 이전 배치로 하는 transition·handover(상한 도달, 코드가 거절)'], '다음 계획 배포 전, 배포 뒤 승계 경로가 없다는 점(상한 2고리)을 사용자가 먼저 결정'), 'NEXT_PLANNED_DEPLOY_HOLD': ('전환 성공 뒤 다음 계획 배포 HOLD — 계획 4사유, 무임대', ['이 배치에서 transition·handover 재전환(상한 도달)', '상한 이후 자동 재전환'], '무임대 유지 또는 B안을 사용자가 별도로 결정. 새 승계 설계는 별도 검토'), 'POST_GRANT_HOLD_OTHER': ('전환 성공 뒤 계획 밖 보류', ['이 배치에서 transition·handover 재전환'], '보류 사유를 보고하고 원인 확인 전 조치하지 않는다'), 'POST_GRANT_FINAL': ('전환 성공 뒤 감시 종료 기록(final)', ['이 배치에서 transition·handover 재전환'], '종료 사유·정지 요청 여부를 보고하고 사용자 결정'), 'INCONSISTENT': ('파일 조합이 r9 원문 순서로 설명되지 않음', ['어떤 자동 조치도'], '원문 바이트를 보존하고 총괄 검토'), 'NOT_TRANSITION_BATCH': ('전환 배치가 아님 또는 설정 불명', [], '올바른 배치 폴더로 다시 분류')}
+
+======================================================================
+FAIL: test_boot_reference_unknown (__main__.FieldChecks.test_boot_reference_unknown)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 120, in test_boot_reference_unknown
+    self.assert_invalid(g(), 'BOOT_REFERENCE_UNKNOWN', lease_cfg=False)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 54, in assert_invalid
+    self.assertNotIn(r['state'], SUCCESS, r['state'])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'TRANSITION_ADMITTED_OBSERVING' unexpectedly found in {'NEXT_PLANNED_DEPLOY_HOLD', 'TRANSITION_ADMITTED_OBSERVING', 'POST_GRANT_FINAL', 'POST_GRANT_HOLD_OTHER'} : TRANSITION_ADMITTED_OBSERVING
+
+======================================================================
+FAIL: test_duplicate_key_and_non_finite (__main__.FieldChecks.test_duplicate_key_and_non_finite) (raw=b'{"at": 1.0, "at": 2.0, "first_grant": true, "product_boot_id": "0c8b0dc9-ef86-4748-91aa-67adf8e80a13", "target": "DYNAMIC:94", "ttl_seconds": 90}')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 131, in test_duplicate_key_and_non_finite
+    self.assert_invalid(raw, why)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 54, in assert_invalid
+    self.assertNotIn(r['state'], SUCCESS, r['state'])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'TRANSITION_ADMITTED_OBSERVING' unexpectedly found in {'NEXT_PLANNED_DEPLOY_HOLD', 'TRANSITION_ADMITTED_OBSERVING', 'POST_GRANT_FINAL', 'POST_GRANT_HOLD_OTHER'} : TRANSITION_ADMITTED_OBSERVING
+
+======================================================================
+FAIL: test_duplicate_key_and_non_finite (__main__.FieldChecks.test_duplicate_key_and_non_finite) (raw=b'{"first_grant": true, "product_boot_id": "0c8b0dc9-ef86-4748-91aa-67adf8e80a13", "target": "DYNAMIC:94", "ttl_seconds": 90, "at": NaN}\n')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 131, in test_duplicate_key_and_non_finite
+    self.assert_invalid(raw, why)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 54, in assert_invalid
+    self.assertNotIn(r['state'], SUCCESS, r['state'])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'TRANSITION_ADMITTED_OBSERVING' unexpectedly found in {'NEXT_PLANNED_DEPLOY_HOLD', 'TRANSITION_ADMITTED_OBSERVING', 'POST_GRANT_FINAL', 'POST_GRANT_HOLD_OTHER'} : TRANSITION_ADMITTED_OBSERVING
+
+======================================================================
+FAIL: test_duplicate_key_and_non_finite (__main__.FieldChecks.test_duplicate_key_and_non_finite) (raw=b'{"first_grant": true, "product_boot_id": "0c8b0dc9-ef86-4748-91aa-67adf8e80a13", "target": "DYNAMIC:94", "ttl_seconds": 90, "at": Infinity}\n')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 131, in test_duplicate_key_and_non_finite
+    self.assert_invalid(raw, why)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 54, in assert_invalid
+    self.assertNotIn(r['state'], SUCCESS, r['state'])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'TRANSITION_ADMITTED_OBSERVING' unexpectedly found in {'NEXT_PLANNED_DEPLOY_HOLD', 'TRANSITION_ADMITTED_OBSERVING', 'POST_GRANT_FINAL', 'POST_GRANT_HOLD_OTHER'} : TRANSITION_ADMITTED_OBSERVING
+
+======================================================================
+FAIL: test_duplicate_key_and_non_finite (__main__.FieldChecks.test_duplicate_key_and_non_finite) (raw=b'{"first_grant": true, "product_boot_id": "0c8b0dc9-ef86-4748-91aa-67adf8e80a13", "target": "DYNAMIC:94", "ttl_seconds": 90, "at": 1e999}\n')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 131, in test_duplicate_key_and_non_finite
+    self.assert_invalid(raw, why)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 54, in assert_invalid
+    self.assertNotIn(r['state'], SUCCESS, r['state'])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'TRANSITION_ADMITTED_OBSERVING' unexpectedly found in {'NEXT_PLANNED_DEPLOY_HOLD', 'TRANSITION_ADMITTED_OBSERVING', 'POST_GRANT_FINAL', 'POST_GRANT_HOLD_OTHER'} : TRANSITION_ADMITTED_OBSERVING
+
+======================================================================
+FAIL: test_each_field_missing (__main__.FieldChecks.test_each_field_missing) (k='at')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 89, in test_each_field_missing
+    self.assert_invalid(g(**{k: DROP}), 'MISSING:' + k)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 54, in assert_invalid
+    self.assertNotIn(r['state'], SUCCESS, r['state'])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'TRANSITION_ADMITTED_OBSERVING' unexpectedly found in {'NEXT_PLANNED_DEPLOY_HOLD', 'TRANSITION_ADMITTED_OBSERVING', 'POST_GRANT_FINAL', 'POST_GRANT_HOLD_OTHER'} : TRANSITION_ADMITTED_OBSERVING
+
+======================================================================
+FAIL: test_each_field_missing (__main__.FieldChecks.test_each_field_missing) (k='first_grant')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 89, in test_each_field_missing
+    self.assert_invalid(g(**{k: DROP}), 'MISSING:' + k)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 54, in assert_invalid
+    self.assertNotIn(r['state'], SUCCESS, r['state'])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'TRANSITION_ADMITTED_OBSERVING' unexpectedly found in {'NEXT_PLANNED_DEPLOY_HOLD', 'TRANSITION_ADMITTED_OBSERVING', 'POST_GRANT_FINAL', 'POST_GRANT_HOLD_OTHER'} : TRANSITION_ADMITTED_OBSERVING
+
+======================================================================
+FAIL: test_each_field_missing (__main__.FieldChecks.test_each_field_missing) (k='product_boot_id')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 89, in test_each_field_missing
+    self.assert_invalid(g(**{k: DROP}), 'MISSING:' + k)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 54, in assert_invalid
+    self.assertNotIn(r['state'], SUCCESS, r['state'])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'TRANSITION_ADMITTED_OBSERVING' unexpectedly found in {'NEXT_PLANNED_DEPLOY_HOLD', 'TRANSITION_ADMITTED_OBSERVING', 'POST_GRANT_FINAL', 'POST_GRANT_HOLD_OTHER'} : TRANSITION_ADMITTED_OBSERVING
+
+======================================================================
+FAIL: test_each_field_missing (__main__.FieldChecks.test_each_field_missing) (k='target')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 89, in test_each_field_missing
+    self.assert_invalid(g(**{k: DROP}), 'MISSING:' + k)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 54, in assert_invalid
+    self.assertNotIn(r['state'], SUCCESS, r['state'])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'TRANSITION_ADMITTED_OBSERVING' unexpectedly found in {'NEXT_PLANNED_DEPLOY_HOLD', 'TRANSITION_ADMITTED_OBSERVING', 'POST_GRANT_FINAL', 'POST_GRANT_HOLD_OTHER'} : TRANSITION_ADMITTED_OBSERVING
+
+======================================================================
+FAIL: test_each_field_missing (__main__.FieldChecks.test_each_field_missing) (k='ttl_seconds')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 89, in test_each_field_missing
+    self.assert_invalid(g(**{k: DROP}), 'MISSING:' + k)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 54, in assert_invalid
+    self.assertNotIn(r['state'], SUCCESS, r['state'])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'TRANSITION_ADMITTED_OBSERVING' unexpectedly found in {'NEXT_PLANNED_DEPLOY_HOLD', 'TRANSITION_ADMITTED_OBSERVING', 'POST_GRANT_FINAL', 'POST_GRANT_HOLD_OTHER'} : TRANSITION_ADMITTED_OBSERVING
+
+======================================================================
+FAIL: test_each_field_null (__main__.FieldChecks.test_each_field_null) (k='at')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 96, in test_each_field_null
+    self.assert_invalid(g(**{k: None}), 'NULL:' + k)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 54, in assert_invalid
+    self.assertNotIn(r['state'], SUCCESS, r['state'])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'TRANSITION_ADMITTED_OBSERVING' unexpectedly found in {'NEXT_PLANNED_DEPLOY_HOLD', 'TRANSITION_ADMITTED_OBSERVING', 'POST_GRANT_FINAL', 'POST_GRANT_HOLD_OTHER'} : TRANSITION_ADMITTED_OBSERVING
+
+======================================================================
+FAIL: test_each_field_null (__main__.FieldChecks.test_each_field_null) (k='first_grant')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 96, in test_each_field_null
+    self.assert_invalid(g(**{k: None}), 'NULL:' + k)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 54, in assert_invalid
+    self.assertNotIn(r['state'], SUCCESS, r['state'])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'TRANSITION_ADMITTED_OBSERVING' unexpectedly found in {'NEXT_PLANNED_DEPLOY_HOLD', 'TRANSITION_ADMITTED_OBSERVING', 'POST_GRANT_FINAL', 'POST_GRANT_HOLD_OTHER'} : TRANSITION_ADMITTED_OBSERVING
+
+======================================================================
+FAIL: test_each_field_null (__main__.FieldChecks.test_each_field_null) (k='product_boot_id')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 96, in test_each_field_null
+    self.assert_invalid(g(**{k: None}), 'NULL:' + k)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 54, in assert_invalid
+    self.assertNotIn(r['state'], SUCCESS, r['state'])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'TRANSITION_ADMITTED_OBSERVING' unexpectedly found in {'NEXT_PLANNED_DEPLOY_HOLD', 'TRANSITION_ADMITTED_OBSERVING', 'POST_GRANT_FINAL', 'POST_GRANT_HOLD_OTHER'} : TRANSITION_ADMITTED_OBSERVING
+
+======================================================================
+FAIL: test_each_field_null (__main__.FieldChecks.test_each_field_null) (k='target')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 96, in test_each_field_null
+    self.assert_invalid(g(**{k: None}), 'NULL:' + k)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 54, in assert_invalid
+    self.assertNotIn(r['state'], SUCCESS, r['state'])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'TRANSITION_ADMITTED_OBSERVING' unexpectedly found in {'NEXT_PLANNED_DEPLOY_HOLD', 'TRANSITION_ADMITTED_OBSERVING', 'POST_GRANT_FINAL', 'POST_GRANT_HOLD_OTHER'} : TRANSITION_ADMITTED_OBSERVING
+
+======================================================================
+FAIL: test_each_field_null (__main__.FieldChecks.test_each_field_null) (k='ttl_seconds')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 96, in test_each_field_null
+    self.assert_invalid(g(**{k: None}), 'NULL:' + k)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 54, in assert_invalid
+    self.assertNotIn(r['state'], SUCCESS, r['state'])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'TRANSITION_ADMITTED_OBSERVING' unexpectedly found in {'NEXT_PLANNED_DEPLOY_HOLD', 'TRANSITION_ADMITTED_OBSERVING', 'POST_GRANT_FINAL', 'POST_GRANT_HOLD_OTHER'} : TRANSITION_ADMITTED_OBSERVING
+
+======================================================================
+FAIL: test_invalid_grant_blocks_post_grant_states (__main__.FieldChecks.test_invalid_grant_blocks_post_grant_states) (extra='hold')
+부여 근거가 없으면 보류·종료 기록이 있어도 '전환 성공 뒤' 상태로 분류하지 않는다.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 150, in test_invalid_grant_blocks_post_grant_states
+    r = self.run_(INVALID)
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\transition-recovery-r9-20261204\test_classify.py", line 143, in run_
+    self.assertEqual(r['state'], state, r)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'NEXT_PLANNED_DEPLOY_HOLD' != 'GRANT_EVIDENCE_INVALID'
+- NEXT_PLANNED_DEPLOY_HOLD
++ GRANT_EVIDENCE_INVALID
+ : {'batch': 'pair94-cont-20261205-r3', 'state': 'NEXT_PLANNED_DEPLOY_HOLD', 'evidence': {'run-config.json': {'sha256': '28ea3dcb504f0db3ffaeaa27826549919bc8e4db9135e42fdb03aab386d37f74', 'bytes': 106}, 'transition-record.json': {'sha256': 'd99daf9c27a6793ce78ff4073124803c992831fc45a21f61937b3d35be10764b', 'bytes': 54}, 'transition-approval.used.json': {'sha256': '2df71f79c2aba26b33f5159e5959ba3bcabf1565db8f8c834232c8b8a5d2c8ad', 'bytes': 16}, 'transition-consumed.json': {'sha256': '2670995016bb795d2349b190f0edc94287c9bdc915a323f629697e1b38f5e114', 'bytes': 192}, 'run-once': {'sha256': '0315b4020af3eccab7706679580ac87a710d82970733b8719e70af9b57e7b9e6', 'bytes': 4}, 'pid.txt': {'sha256': 'c27aa0717808fa09ab0065f403921d6713ba15752901cf6a4d70d8a776046046', 'bytes': 6}, 'history.json': {'sha256': 'ab31d4ecf646297acc770b1e55a45a8da256f43e3dfc8c933258f5e7c7725fe7', 'bytes': 27}, 'error.json': '없음', 'final.json': '없음', '01-DYNAMIC-94/observer-config.json': {'sha256': '8897071ada14921f3671fbbf860693f5eda591640f72ebf9315dcc498df63473', 'bytes': 289}, '01-DYNAMIC-94/phase.json': {'sha256': '604e9ba7eff240e8cbad7be54cd7858d94580cd69c387acb55de289b31b99a19', 'bytes': 73}, '01-DYNAMIC-94/observer-output/armed.json': {'sha256': '444cbd9e653749c810fe7932356da3e3e9c882154c83b02735e33d1d5e72f381', 'bytes': 18}, '01-DYNAMIC-94/observer-output/lease-granted.json': {'sha256': '44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a', 'bytes': 2}, '01-DYNAMIC-94/observer-output/hold.json': {'sha256': '3f9e3b423d7d6e2e04d5637d3826bffd1e6a2c33533ccb4c9f426a8a0fdaa225', 'bytes': 146}, '01-DYNAMIC-94/observer-output/error.json': '없음', '01-DYNAMIC-94/observer-output/final.json': '없음', '01-DYNAMIC-94/observer-output/watchdog-held.json': '없음', '01-DYNAMIC-94/observer-output/lease-state.json': '없음', '01-DYNAMIC-94/observer-output/lease.jsonl': {'sha256': 'fd2ded83dc79c66e4c8b0fdc1fc94a21b34768bdd9d52ae50b4ce40f7afbb70b', 'bytes': 144}, 'block/TRANSITION-pair94-cont-20261203-r1-DYNAMIC-94-1796200000.123456': {'sha256': 'e048096ecf0267d20ca12230aeebc5fb741c4cc8cd83d9c9e0bedcd580ff50e4', 'bytes': 151}}, 'anomalies': [], 'report': {'predecessor': 'pair94-cont-20261203-r1', 'runner_pid': 4242, 'runner_error': '없음', 'failed_checks': [], 'expected_marker': 'TRANSITION-pair94-cont-20261203-r1-DYNAMIC-94-1796200000.123456', 'markers': {'transition': 'TRANSITION-pair94-cont-20261203-r1-DYNAMIC-94-1796200000.123456', 'approval': 'TRANSITION-APPROVAL-2df71f79c2aba26b33f5159e5959ba3bcabf1565db8f8c834232c8b8a5d2c8ad'}, 'runner_block': '없음', 'blocked_dynamic': ['BLOCKED-DYNAMIC-94-20261204T130000000000Z.json', 'BLOCKED-DYNAMIC-94-20261205T010000500000Z.json'], 'consumed_record': 'present', 'lease_rows': {'rows': 2, 'ok': 2, 'post_called_failures': 0, 'last_code': None}, 'hold': {'reason': 'PIN_CHANGED', 'at': '2026-12-05T01:00:00Z', 'stop_sent_by_this_monitor': False}, 'first_grant': {'at': None, 'first_grant': None, 'product_boot_id': None, 'ttl_seconds': None}, 'hold_reason_planned': True}, 'unconfirmed_by_design': ['프로세스 생존(/proc 읽지 않음)', 'DB 보유·미결·정산·정리 대기·세션 실행', '서버 임대 상태', '체인 의미 재검증(원점·인계 기록·승인·표지 본문)'], 'meaning': '전환 성공 뒤 다음 계획 배포 HOLD — 계획 4사유, 무임대', 'forbidden': ['RUN-LOCK·ADOPT·HANDOVER·TRANSITION·BLOCKED 표지 삭제·재작성', '배치 기록(error/history/hold/소비 기록) 수정', '같은 배치 러너 재실행(run-once)', '같은 승인 파일 재사용', '세션 정지·시작·청산 자동 실행', 'B안 자동 실행', '이 배치에서 transition·handover 재전환(상한 도달)', '상한 이후 자동 재전환'], 'next_decision': '무임대 유지 또는 B안을 사용자가 별도로 결정. 새 승계 설계는 별도 검토'}
+
+======================================================================
+FAIL: test_invalid_grant_blocks_post_grant_states (__main__.FieldChecks.test_invalid_grant_blocks_post_grant_states) (extra='final')
+부여 근거가 없으면 보류·종료 기록이 있어도 '전환 성공 뒤' 상태로 분류하지 않는다.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 150, in test_invalid_grant_blocks_post_grant_states
+    r = self.run_(INVALID)
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\transition-recovery-r9-20261204\test_classify.py", line 143, in run_
+    self.assertEqual(r['state'], state, r)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'POST_GRANT_FINAL' != 'GRANT_EVIDENCE_INVALID'
+- POST_GRANT_FINAL
++ GRANT_EVIDENCE_INVALID
+ : {'batch': 'pair94-cont-20261205-r3', 'state': 'POST_GRANT_FINAL', 'evidence': {'run-config.json': {'sha256': '28ea3dcb504f0db3ffaeaa27826549919bc8e4db9135e42fdb03aab386d37f74', 'bytes': 106}, 'transition-record.json': {'sha256': 'd99daf9c27a6793ce78ff4073124803c992831fc45a21f61937b3d35be10764b', 'bytes': 54}, 'transition-approval.used.json': {'sha256': '2df71f79c2aba26b33f5159e5959ba3bcabf1565db8f8c834232c8b8a5d2c8ad', 'bytes': 16}, 'transition-consumed.json': {'sha256': '2670995016bb795d2349b190f0edc94287c9bdc915a323f629697e1b38f5e114', 'bytes': 192}, 'run-once': {'sha256': '0315b4020af3eccab7706679580ac87a710d82970733b8719e70af9b57e7b9e6', 'bytes': 4}, 'pid.txt': {'sha256': 'c27aa0717808fa09ab0065f403921d6713ba15752901cf6a4d70d8a776046046', 'bytes': 6}, 'history.json': {'sha256': 'ab31d4ecf646297acc770b1e55a45a8da256f43e3dfc8c933258f5e7c7725fe7', 'bytes': 27}, 'error.json': '없음', 'final.json': '없음', '01-DYNAMIC-94/observer-config.json': {'sha256': '8897071ada14921f3671fbbf860693f5eda591640f72ebf9315dcc498df63473', 'bytes': 289}, '01-DYNAMIC-94/phase.json': {'sha256': '604e9ba7eff240e8cbad7be54cd7858d94580cd69c387acb55de289b31b99a19', 'bytes': 73}, '01-DYNAMIC-94/observer-output/armed.json': {'sha256': '444cbd9e653749c810fe7932356da3e3e9c882154c83b02735e33d1d5e72f381', 'bytes': 18}, '01-DYNAMIC-94/observer-output/lease-granted.json': {'sha256': '44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a', 'bytes': 2}, '01-DYNAMIC-94/observer-output/hold.json': '없음', '01-DYNAMIC-94/observer-output/error.json': '없음', '01-DYNAMIC-94/observer-output/final.json': {'sha256': '4464ae253e3ffc54630faa5b00e5d998a483be37fbd9b8567eedef2446795ddd', 'bytes': 37}, '01-DYNAMIC-94/observer-output/watchdog-held.json': '없음', '01-DYNAMIC-94/observer-output/lease-state.json': '없음', '01-DYNAMIC-94/observer-output/lease.jsonl': {'sha256': 'fd2ded83dc79c66e4c8b0fdc1fc94a21b34768bdd9d52ae50b4ce40f7afbb70b', 'bytes': 144}, 'block/TRANSITION-pair94-cont-20261203-r1-DYNAMIC-94-1796200000.123456': {'sha256': 'e048096ecf0267d20ca12230aeebc5fb741c4cc8cd83d9c9e0bedcd580ff50e4', 'bytes': 151}}, 'anomalies': [], 'report': {'predecessor': 'pair94-cont-20261203-r1', 'runner_pid': 4242, 'runner_error': '없음', 'failed_checks': [], 'expected_marker': 'TRANSITION-pair94-cont-20261203-r1-DYNAMIC-94-1796200000.123456', 'markers': {'transition': 'TRANSITION-pair94-cont-20261203-r1-DYNAMIC-94-1796200000.123456', 'approval': 'TRANSITION-APPROVAL-2df71f79c2aba26b33f5159e5959ba3bcabf1565db8f8c834232c8b8a5d2c8ad'}, 'runner_block': '없음', 'blocked_dynamic': ['BLOCKED-DYNAMIC-94-20261204T130000000000Z.json'], 'consumed_record': 'present', 'lease_rows': {'rows': 2, 'ok': 2, 'post_called_failures': 0, 'last_code': None}, 'first_grant': {'at': None, 'first_grant': None, 'product_boot_id': None, 'ttl_seconds': None}, 'final': {'status': 'STOPPED', 'reason': 'X'}}, 'unconfirmed_by_design': ['프로세스 생존(/proc 읽지 않음)', 'DB 보유·미결·정산·정리 대기·세션 실행', '서버 임대 상태', '체인 의미 재검증(원점·인계 기록·승인·표지 본문)'], 'meaning': '전환 성공 뒤 감시 종료 기록(final)', 'forbidden': ['RUN-LOCK·ADOPT·HANDOVER·TRANSITION·BLOCKED 표지 삭제·재작성', '배치 기록(error/history/hold/소비 기록) 수정', '같은 배치 러너 재실행(run-once)', '같은 승인 파일 재사용', '세션 정지·시작·청산 자동 실행', 'B안 자동 실행', '이 배치에서 transition·handover 재전환'], 'next_decision': '종료 사유·정지 요청 여부를 보고하고 사용자 결정'}
+
+======================================================================
+FAIL: test_not_object_and_extra_key (__main__.FieldChecks.test_not_object_and_extra_key)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 134, in test_not_object_and_extra_key
+    self.assert_invalid(b'[1, 2]\n', 'NOT_OBJECT')
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 54, in assert_invalid
+    self.assertNotIn(r['state'], SUCCESS, r['state'])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'TRANSITION_ADMITTED_OBSERVING' unexpectedly found in {'NEXT_PLANNED_DEPLOY_HOLD', 'TRANSITION_ADMITTED_OBSERVING', 'POST_GRANT_FINAL', 'POST_GRANT_HOLD_OTHER'} : TRANSITION_ADMITTED_OBSERVING
+
+======================================================================
+FAIL: test_policy_mismatch (__main__.FieldChecks.test_policy_mismatch) (over={'target': 'DYNAMIC:95'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 117, in test_policy_mismatch
+    self.assert_invalid(g(**over), why)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 54, in assert_invalid
+    self.assertNotIn(r['state'], SUCCESS, r['state'])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'TRANSITION_ADMITTED_OBSERVING' unexpectedly found in {'NEXT_PLANNED_DEPLOY_HOLD', 'TRANSITION_ADMITTED_OBSERVING', 'POST_GRANT_FINAL', 'POST_GRANT_HOLD_OTHER'} : TRANSITION_ADMITTED_OBSERVING
+
+======================================================================
+FAIL: test_policy_mismatch (__main__.FieldChecks.test_policy_mismatch) (over={'target': 'LIVE:203'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 117, in test_policy_mismatch
+    self.assert_invalid(g(**over), why)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 54, in assert_invalid
+    self.assertNotIn(r['state'], SUCCESS, r['state'])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'TRANSITION_ADMITTED_OBSERVING' unexpectedly found in {'NEXT_PLANNED_DEPLOY_HOLD', 'TRANSITION_ADMITTED_OBSERVING', 'POST_GRANT_FINAL', 'POST_GRANT_HOLD_OTHER'} : TRANSITION_ADMITTED_OBSERVING
+
+======================================================================
+FAIL: test_policy_mismatch (__main__.FieldChecks.test_policy_mismatch) (over={'ttl_seconds': 60})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 117, in test_policy_mismatch
+    self.assert_invalid(g(**over), why)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 54, in assert_invalid
+    self.assertNotIn(r['state'], SUCCESS, r['state'])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'TRANSITION_ADMITTED_OBSERVING' unexpectedly found in {'NEXT_PLANNED_DEPLOY_HOLD', 'TRANSITION_ADMITTED_OBSERVING', 'POST_GRANT_FINAL', 'POST_GRANT_HOLD_OTHER'} : TRANSITION_ADMITTED_OBSERVING
+
+======================================================================
+FAIL: test_policy_mismatch (__main__.FieldChecks.test_policy_mismatch) (over={'product_boot_id': 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 117, in test_policy_mismatch
+    self.assert_invalid(g(**over), why)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 54, in assert_invalid
+    self.assertNotIn(r['state'], SUCCESS, r['state'])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'TRANSITION_ADMITTED_OBSERVING' unexpectedly found in {'NEXT_PLANNED_DEPLOY_HOLD', 'TRANSITION_ADMITTED_OBSERVING', 'POST_GRANT_FINAL', 'POST_GRANT_HOLD_OTHER'} : TRANSITION_ADMITTED_OBSERVING
+
+======================================================================
+FAIL: test_wrong_types (__main__.FieldChecks.test_wrong_types) (over={'at': '1796361892.7'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 108, in test_wrong_types
+    self.assert_invalid(g(**over), why)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 54, in assert_invalid
+    self.assertNotIn(r['state'], SUCCESS, r['state'])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'TRANSITION_ADMITTED_OBSERVING' unexpectedly found in {'NEXT_PLANNED_DEPLOY_HOLD', 'TRANSITION_ADMITTED_OBSERVING', 'POST_GRANT_FINAL', 'POST_GRANT_HOLD_OTHER'} : TRANSITION_ADMITTED_OBSERVING
+
+======================================================================
+FAIL: test_wrong_types (__main__.FieldChecks.test_wrong_types) (over={'at': True})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 108, in test_wrong_types
+    self.assert_invalid(g(**over), why)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 54, in assert_invalid
+    self.assertNotIn(r['state'], SUCCESS, r['state'])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'TRANSITION_ADMITTED_OBSERVING' unexpectedly found in {'NEXT_PLANNED_DEPLOY_HOLD', 'TRANSITION_ADMITTED_OBSERVING', 'POST_GRANT_FINAL', 'POST_GRANT_HOLD_OTHER'} : TRANSITION_ADMITTED_OBSERVING
+
+======================================================================
+FAIL: test_wrong_types (__main__.FieldChecks.test_wrong_types) (over={'at': 0})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 108, in test_wrong_types
+    self.assert_invalid(g(**over), why)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 54, in assert_invalid
+    self.assertNotIn(r['state'], SUCCESS, r['state'])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'TRANSITION_ADMITTED_OBSERVING' unexpectedly found in {'NEXT_PLANNED_DEPLOY_HOLD', 'TRANSITION_ADMITTED_OBSERVING', 'POST_GRANT_FINAL', 'POST_GRANT_HOLD_OTHER'} : TRANSITION_ADMITTED_OBSERVING
+
+======================================================================
+FAIL: test_wrong_types (__main__.FieldChecks.test_wrong_types) (over={'at': -5.0})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 108, in test_wrong_types
+    self.assert_invalid(g(**over), why)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 54, in assert_invalid
+    self.assertNotIn(r['state'], SUCCESS, r['state'])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'TRANSITION_ADMITTED_OBSERVING' unexpectedly found in {'NEXT_PLANNED_DEPLOY_HOLD', 'TRANSITION_ADMITTED_OBSERVING', 'POST_GRANT_FINAL', 'POST_GRANT_HOLD_OTHER'} : TRANSITION_ADMITTED_OBSERVING
+
+======================================================================
+FAIL: test_wrong_types (__main__.FieldChecks.test_wrong_types) (over={'first_grant': 1})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 108, in test_wrong_types
+    self.assert_invalid(g(**over), why)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 54, in assert_invalid
+    self.assertNotIn(r['state'], SUCCESS, r['state'])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'TRANSITION_ADMITTED_OBSERVING' unexpectedly found in {'NEXT_PLANNED_DEPLOY_HOLD', 'TRANSITION_ADMITTED_OBSERVING', 'POST_GRANT_FINAL', 'POST_GRANT_HOLD_OTHER'} : TRANSITION_ADMITTED_OBSERVING
+
+======================================================================
+FAIL: test_wrong_types (__main__.FieldChecks.test_wrong_types) (over={'first_grant': 'true'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 108, in test_wrong_types
+    self.assert_invalid(g(**over), why)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 54, in assert_invalid
+    self.assertNotIn(r['state'], SUCCESS, r['state'])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'TRANSITION_ADMITTED_OBSERVING' unexpectedly found in {'NEXT_PLANNED_DEPLOY_HOLD', 'TRANSITION_ADMITTED_OBSERVING', 'POST_GRANT_FINAL', 'POST_GRANT_HOLD_OTHER'} : TRANSITION_ADMITTED_OBSERVING
+
+======================================================================
+FAIL: test_wrong_types (__main__.FieldChecks.test_wrong_types) (over={'ttl_seconds': 90.0})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 108, in test_wrong_types
+    self.assert_invalid(g(**over), why)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 54, in assert_invalid
+    self.assertNotIn(r['state'], SUCCESS, r['state'])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'TRANSITION_ADMITTED_OBSERVING' unexpectedly found in {'NEXT_PLANNED_DEPLOY_HOLD', 'TRANSITION_ADMITTED_OBSERVING', 'POST_GRANT_FINAL', 'POST_GRANT_HOLD_OTHER'} : TRANSITION_ADMITTED_OBSERVING
+
+======================================================================
+FAIL: test_wrong_types (__main__.FieldChecks.test_wrong_types) (over={'ttl_seconds': '90'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 108, in test_wrong_types
+    self.assert_invalid(g(**over), why)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 54, in assert_invalid
+    self.assertNotIn(r['state'], SUCCESS, r['state'])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'TRANSITION_ADMITTED_OBSERVING' unexpectedly found in {'NEXT_PLANNED_DEPLOY_HOLD', 'TRANSITION_ADMITTED_OBSERVING', 'POST_GRANT_FINAL', 'POST_GRANT_HOLD_OTHER'} : TRANSITION_ADMITTED_OBSERVING
+
+======================================================================
+FAIL: test_wrong_types (__main__.FieldChecks.test_wrong_types) (over={'ttl_seconds': True})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 108, in test_wrong_types
+    self.assert_invalid(g(**over), why)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 54, in assert_invalid
+    self.assertNotIn(r['state'], SUCCESS, r['state'])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'TRANSITION_ADMITTED_OBSERVING' unexpectedly found in {'NEXT_PLANNED_DEPLOY_HOLD', 'TRANSITION_ADMITTED_OBSERVING', 'POST_GRANT_FINAL', 'POST_GRANT_HOLD_OTHER'} : TRANSITION_ADMITTED_OBSERVING
+
+======================================================================
+FAIL: test_wrong_types (__main__.FieldChecks.test_wrong_types) (over={'target': 94})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 108, in test_wrong_types
+    self.assert_invalid(g(**over), why)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 54, in assert_invalid
+    self.assertNotIn(r['state'], SUCCESS, r['state'])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'TRANSITION_ADMITTED_OBSERVING' unexpectedly found in {'NEXT_PLANNED_DEPLOY_HOLD', 'TRANSITION_ADMITTED_OBSERVING', 'POST_GRANT_FINAL', 'POST_GRANT_HOLD_OTHER'} : TRANSITION_ADMITTED_OBSERVING
+
+======================================================================
+FAIL: test_wrong_types (__main__.FieldChecks.test_wrong_types) (over={'product_boot_id': 'boot'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 108, in test_wrong_types
+    self.assert_invalid(g(**over), why)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 54, in assert_invalid
+    self.assertNotIn(r['state'], SUCCESS, r['state'])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'TRANSITION_ADMITTED_OBSERVING' unexpectedly found in {'NEXT_PLANNED_DEPLOY_HOLD', 'TRANSITION_ADMITTED_OBSERVING', 'POST_GRANT_FINAL', 'POST_GRANT_HOLD_OTHER'} : TRANSITION_ADMITTED_OBSERVING
+
+======================================================================
+FAIL: test_wrong_types (__main__.FieldChecks.test_wrong_types) (over={'product_boot_id': '0C8B0DC9-EF86-4748-91AA-67ADF8E80A13'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 108, in test_wrong_types
+    self.assert_invalid(g(**over), why)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 54, in assert_invalid
+    self.assertNotIn(r['state'], SUCCESS, r['state'])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'TRANSITION_ADMITTED_OBSERVING' unexpectedly found in {'NEXT_PLANNED_DEPLOY_HOLD', 'TRANSITION_ADMITTED_OBSERVING', 'POST_GRANT_FINAL', 'POST_GRANT_HOLD_OTHER'} : TRANSITION_ADMITTED_OBSERVING
+
+======================================================================
+FAIL: test_empty_object (__main__.ReviewCounterexamples.test_empty_object)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 77, in test_empty_object
+    self.assert_invalid(b'{}', 'MISSING:at')
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 54, in assert_invalid
+    self.assertNotIn(r['state'], SUCCESS, r['state'])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'TRANSITION_ADMITTED_OBSERVING' unexpectedly found in {'NEXT_PLANNED_DEPLOY_HOLD', 'TRANSITION_ADMITTED_OBSERVING', 'POST_GRANT_FINAL', 'POST_GRANT_HOLD_OTHER'} : TRANSITION_ADMITTED_OBSERVING
+
+======================================================================
+FAIL: test_first_grant_false_only (__main__.ReviewCounterexamples.test_first_grant_false_only)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 80, in test_first_grant_false_only
+    self.assert_invalid(b'{"first_grant":false}', 'NOT_FIRST_GRANT')
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 54, in assert_invalid
+    self.assertNotIn(r['state'], SUCCESS, r['state'])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'TRANSITION_ADMITTED_OBSERVING' unexpectedly found in {'NEXT_PLANNED_DEPLOY_HOLD', 'TRANSITION_ADMITTED_OBSERVING', 'POST_GRANT_FINAL', 'POST_GRANT_HOLD_OTHER'} : TRANSITION_ADMITTED_OBSERVING
+
+======================================================================
+FAIL: test_invalid_json (__main__.ReviewCounterexamples.test_invalid_json)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 74, in test_invalid_json
+    self.assert_invalid(b'not-json', 'JSONDecodeError')
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 54, in assert_invalid
+    self.assertNotIn(r['state'], SUCCESS, r['state'])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'TRANSITION_ADMITTED_OBSERVING' unexpectedly found in {'NEXT_PLANNED_DEPLOY_HOLD', 'TRANSITION_ADMITTED_OBSERVING', 'POST_GRANT_FINAL', 'POST_GRANT_HOLD_OTHER'} : TRANSITION_ADMITTED_OBSERVING
+
+======================================================================
+FAIL: test_phase_missing_or_corrupt (__main__.ValidGrantAndPhase.test_phase_missing_or_corrupt) (phase=None)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 182, in test_phase_missing_or_corrupt
+    r = self.run_(NOT_OBS)
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\transition-recovery-r9-20261204\test_classify.py", line 143, in run_
+    self.assertEqual(r['state'], state, r)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'TRANSITION_ADMITTED_OBSERVING' != 'TRANSITION_GRANTED_RUNNER_PHASE_NOT_OBSERVING'
+- TRANSITION_ADMITTED_OBSERVING
++ TRANSITION_GRANTED_RUNNER_PHASE_NOT_OBSERVING
+ : {'batch': 'pair94-cont-20261205-r3', 'state': 'TRANSITION_ADMITTED_OBSERVING', 'evidence': {'run-config.json': {'sha256': '28ea3dcb504f0db3ffaeaa27826549919bc8e4db9135e42fdb03aab386d37f74', 'bytes': 106}, 'transition-record.json': {'sha256': 'd99daf9c27a6793ce78ff4073124803c992831fc45a21f61937b3d35be10764b', 'bytes': 54}, 'transition-approval.used.json': {'sha256': '2df71f79c2aba26b33f5159e5959ba3bcabf1565db8f8c834232c8b8a5d2c8ad', 'bytes': 16}, 'transition-consumed.json': {'sha256': '2670995016bb795d2349b190f0edc94287c9bdc915a323f629697e1b38f5e114', 'bytes': 192}, 'run-once': {'sha256': '0315b4020af3eccab7706679580ac87a710d82970733b8719e70af9b57e7b9e6', 'bytes': 4}, 'pid.txt': {'sha256': 'c27aa0717808fa09ab0065f403921d6713ba15752901cf6a4d70d8a776046046', 'bytes': 6}, 'history.json': {'sha256': 'ab31d4ecf646297acc770b1e55a45a8da256f43e3dfc8c933258f5e7c7725fe7', 'bytes': 27}, 'error.json': '없음', 'final.json': '없음', '01-DYNAMIC-94/observer-config.json': {'sha256': '8897071ada14921f3671fbbf860693f5eda591640f72ebf9315dcc498df63473', 'bytes': 289}, '01-DYNAMIC-94/phase.json': '없음', '01-DYNAMIC-94/observer-output/armed.json': {'sha256': '444cbd9e653749c810fe7932356da3e3e9c882154c83b02735e33d1d5e72f381', 'bytes': 18}, '01-DYNAMIC-94/observer-output/lease-granted.json': {'sha256': '065d5d0acdc73a09a8f72c4ac78e6aacf1ca1f1d67e9b5207af048822c5a35e6', 'bytes': 150}, '01-DYNAMIC-94/observer-output/hold.json': '없음', '01-DYNAMIC-94/observer-output/error.json': '없음', '01-DYNAMIC-94/observer-output/final.json': '없음', '01-DYNAMIC-94/observer-output/watchdog-held.json': '없음', '01-DYNAMIC-94/observer-output/lease-state.json': '없음', '01-DYNAMIC-94/observer-output/lease.jsonl': {'sha256': 'fd2ded83dc79c66e4c8b0fdc1fc94a21b34768bdd9d52ae50b4ce40f7afbb70b', 'bytes': 144}, 'block/TRANSITION-pair94-cont-20261203-r1-DYNAMIC-94-1796200000.123456': {'sha256': 'e048096ecf0267d20ca12230aeebc5fb741c4cc8cd83d9c9e0bedcd580ff50e4', 'bytes': 151}}, 'anomalies': [], 'report': {'predecessor': 'pair94-cont-20261203-r1', 'runner_pid': 4242, 'runner_error': '없음', 'failed_checks': [], 'expected_marker': 'TRANSITION-pair94-cont-20261203-r1-DYNAMIC-94-1796200000.123456', 'markers': {'transition': 'TRANSITION-pair94-cont-20261203-r1-DYNAMIC-94-1796200000.123456', 'approval': 'TRANSITION-APPROVAL-2df71f79c2aba26b33f5159e5959ba3bcabf1565db8f8c834232c8b8a5d2c8ad'}, 'runner_block': '없음', 'blocked_dynamic': ['BLOCKED-DYNAMIC-94-20261204T130000000000Z.json'], 'consumed_record': 'present', 'lease_rows': {'rows': 2, 'ok': 2, 'post_called_failures': 0, 'last_code': None}, 'first_grant': {'at': 1796361892.7125137, 'first_grant': True, 'product_boot_id': '0c8b0dc9-ef86-4748-91aa-67adf8e80a13', 'ttl_seconds': 90}}, 'unconfirmed_by_design': ['프로세스 생존(/proc 읽지 않음)', 'DB 보유·미결·정산·정리 대기·세션 실행', '서버 임대 상태', '체인 의미 재검증(원점·인계 기록·승인·표지 본문)'], 'meaning': '전환 성공 — 최초 임대 부여 기록, 보류·종료 기록 없음(생존은 미확인)', 'forbidden': ['RUN-LOCK·ADOPT·HANDOVER·TRANSITION·BLOCKED 표지 삭제·재작성', '배치 기록(error/history/hold/소비 기록) 수정', '같은 배치 러너 재실행(run-once)', '같은 승인 파일 재사용', '세션 정지·시작·청산 자동 실행', 'B안 자동 실행', '이 배치를 이전 배치로 하는 transition·handover(상한 도달, 코드가 거절)'], 'next_decision': '다음 계획 배포 전, 배포 뒤 승계 경로가 없다는 점(상한 2고리)을 사용자가 먼저 결정'}
+
+======================================================================
+FAIL: test_phase_missing_or_corrupt (__main__.ValidGrantAndPhase.test_phase_missing_or_corrupt) (phase=b'{bad')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 182, in test_phase_missing_or_corrupt
+    r = self.run_(NOT_OBS)
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\transition-recovery-r9-20261204\test_classify.py", line 143, in run_
+    self.assertEqual(r['state'], state, r)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'TRANSITION_ADMITTED_OBSERVING' != 'TRANSITION_GRANTED_RUNNER_PHASE_NOT_OBSERVING'
+- TRANSITION_ADMITTED_OBSERVING
++ TRANSITION_GRANTED_RUNNER_PHASE_NOT_OBSERVING
+ : {'batch': 'pair94-cont-20261205-r3', 'state': 'TRANSITION_ADMITTED_OBSERVING', 'evidence': {'run-config.json': {'sha256': '28ea3dcb504f0db3ffaeaa27826549919bc8e4db9135e42fdb03aab386d37f74', 'bytes': 106}, 'transition-record.json': {'sha256': 'd99daf9c27a6793ce78ff4073124803c992831fc45a21f61937b3d35be10764b', 'bytes': 54}, 'transition-approval.used.json': {'sha256': '2df71f79c2aba26b33f5159e5959ba3bcabf1565db8f8c834232c8b8a5d2c8ad', 'bytes': 16}, 'transition-consumed.json': {'sha256': '2670995016bb795d2349b190f0edc94287c9bdc915a323f629697e1b38f5e114', 'bytes': 192}, 'run-once': {'sha256': '0315b4020af3eccab7706679580ac87a710d82970733b8719e70af9b57e7b9e6', 'bytes': 4}, 'pid.txt': {'sha256': 'c27aa0717808fa09ab0065f403921d6713ba15752901cf6a4d70d8a776046046', 'bytes': 6}, 'history.json': {'sha256': 'ab31d4ecf646297acc770b1e55a45a8da256f43e3dfc8c933258f5e7c7725fe7', 'bytes': 27}, 'error.json': '없음', 'final.json': '없음', '01-DYNAMIC-94/observer-config.json': {'sha256': '8897071ada14921f3671fbbf860693f5eda591640f72ebf9315dcc498df63473', 'bytes': 289}, '01-DYNAMIC-94/phase.json': {'sha256': '17eed55d881c0dd5fe0935a98d89dd9e52d62aed941f3fb7d17bd490e5aa3e8f', 'bytes': 4}, '01-DYNAMIC-94/observer-output/armed.json': {'sha256': '444cbd9e653749c810fe7932356da3e3e9c882154c83b02735e33d1d5e72f381', 'bytes': 18}, '01-DYNAMIC-94/observer-output/lease-granted.json': {'sha256': '065d5d0acdc73a09a8f72c4ac78e6aacf1ca1f1d67e9b5207af048822c5a35e6', 'bytes': 150}, '01-DYNAMIC-94/observer-output/hold.json': '없음', '01-DYNAMIC-94/observer-output/error.json': '없음', '01-DYNAMIC-94/observer-output/final.json': '없음', '01-DYNAMIC-94/observer-output/watchdog-held.json': '없음', '01-DYNAMIC-94/observer-output/lease-state.json': '없음', '01-DYNAMIC-94/observer-output/lease.jsonl': {'sha256': 'fd2ded83dc79c66e4c8b0fdc1fc94a21b34768bdd9d52ae50b4ce40f7afbb70b', 'bytes': 144}, 'block/TRANSITION-pair94-cont-20261203-r1-DYNAMIC-94-1796200000.123456': {'sha256': 'e048096ecf0267d20ca12230aeebc5fb741c4cc8cd83d9c9e0bedcd580ff50e4', 'bytes': 151}}, 'anomalies': [], 'report': {'predecessor': 'pair94-cont-20261203-r1', 'runner_pid': 4242, 'runner_error': '없음', 'failed_checks': [], 'expected_marker': 'TRANSITION-pair94-cont-20261203-r1-DYNAMIC-94-1796200000.123456', 'markers': {'transition': 'TRANSITION-pair94-cont-20261203-r1-DYNAMIC-94-1796200000.123456', 'approval': 'TRANSITION-APPROVAL-2df71f79c2aba26b33f5159e5959ba3bcabf1565db8f8c834232c8b8a5d2c8ad'}, 'runner_block': '없음', 'blocked_dynamic': ['BLOCKED-DYNAMIC-94-20261204T130000000000Z.json'], 'consumed_record': 'present', 'lease_rows': {'rows': 2, 'ok': 2, 'post_called_failures': 0, 'last_code': None}, 'first_grant': {'at': 1796361892.7125137, 'first_grant': True, 'product_boot_id': '0c8b0dc9-ef86-4748-91aa-67adf8e80a13', 'ttl_seconds': 90}}, 'unconfirmed_by_design': ['프로세스 생존(/proc 읽지 않음)', 'DB 보유·미결·정산·정리 대기·세션 실행', '서버 임대 상태', '체인 의미 재검증(원점·인계 기록·승인·표지 본문)'], 'meaning': '전환 성공 — 최초 임대 부여 기록, 보류·종료 기록 없음(생존은 미확인)', 'forbidden': ['RUN-LOCK·ADOPT·HANDOVER·TRANSITION·BLOCKED 표지 삭제·재작성', '배치 기록(error/history/hold/소비 기록) 수정', '같은 배치 러너 재실행(run-once)', '같은 승인 파일 재사용', '세션 정지·시작·청산 자동 실행', 'B안 자동 실행', '이 배치를 이전 배치로 하는 transition·handover(상한 도달, 코드가 거절)'], 'next_decision': '다음 계획 배포 전, 배포 뒤 승계 경로가 없다는 점(상한 2고리)을 사용자가 먼저 결정'}
+
+======================================================================
+FAIL: test_phase_missing_or_corrupt (__main__.ValidGrantAndPhase.test_phase_missing_or_corrupt) (phase=b'{"phase": null}')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 182, in test_phase_missing_or_corrupt
+    r = self.run_(NOT_OBS)
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\transition-recovery-r9-20261204\test_classify.py", line 143, in run_
+    self.assertEqual(r['state'], state, r)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'TRANSITION_ADMITTED_OBSERVING' != 'TRANSITION_GRANTED_RUNNER_PHASE_NOT_OBSERVING'
+- TRANSITION_ADMITTED_OBSERVING
++ TRANSITION_GRANTED_RUNNER_PHASE_NOT_OBSERVING
+ : {'batch': 'pair94-cont-20261205-r3', 'state': 'TRANSITION_ADMITTED_OBSERVING', 'evidence': {'run-config.json': {'sha256': '28ea3dcb504f0db3ffaeaa27826549919bc8e4db9135e42fdb03aab386d37f74', 'bytes': 106}, 'transition-record.json': {'sha256': 'd99daf9c27a6793ce78ff4073124803c992831fc45a21f61937b3d35be10764b', 'bytes': 54}, 'transition-approval.used.json': {'sha256': '2df71f79c2aba26b33f5159e5959ba3bcabf1565db8f8c834232c8b8a5d2c8ad', 'bytes': 16}, 'transition-consumed.json': {'sha256': '2670995016bb795d2349b190f0edc94287c9bdc915a323f629697e1b38f5e114', 'bytes': 192}, 'run-once': {'sha256': '0315b4020af3eccab7706679580ac87a710d82970733b8719e70af9b57e7b9e6', 'bytes': 4}, 'pid.txt': {'sha256': 'c27aa0717808fa09ab0065f403921d6713ba15752901cf6a4d70d8a776046046', 'bytes': 6}, 'history.json': {'sha256': 'ab31d4ecf646297acc770b1e55a45a8da256f43e3dfc8c933258f5e7c7725fe7', 'bytes': 27}, 'error.json': '없음', 'final.json': '없음', '01-DYNAMIC-94/observer-config.json': {'sha256': '8897071ada14921f3671fbbf860693f5eda591640f72ebf9315dcc498df63473', 'bytes': 289}, '01-DYNAMIC-94/phase.json': {'sha256': '06a4bc05f2dbb0c0fb4f09439baa9975391a397b32043ad35658ab07ca53f527', 'bytes': 15}, '01-DYNAMIC-94/observer-output/armed.json': {'sha256': '444cbd9e653749c810fe7932356da3e3e9c882154c83b02735e33d1d5e72f381', 'bytes': 18}, '01-DYNAMIC-94/observer-output/lease-granted.json': {'sha256': '065d5d0acdc73a09a8f72c4ac78e6aacf1ca1f1d67e9b5207af048822c5a35e6', 'bytes': 150}, '01-DYNAMIC-94/observer-output/hold.json': '없음', '01-DYNAMIC-94/observer-output/error.json': '없음', '01-DYNAMIC-94/observer-output/final.json': '없음', '01-DYNAMIC-94/observer-output/watchdog-held.json': '없음', '01-DYNAMIC-94/observer-output/lease-state.json': '없음', '01-DYNAMIC-94/observer-output/lease.jsonl': {'sha256': 'fd2ded83dc79c66e4c8b0fdc1fc94a21b34768bdd9d52ae50b4ce40f7afbb70b', 'bytes': 144}, 'block/TRANSITION-pair94-cont-20261203-r1-DYNAMIC-94-1796200000.123456': {'sha256': 'e048096ecf0267d20ca12230aeebc5fb741c4cc8cd83d9c9e0bedcd580ff50e4', 'bytes': 151}}, 'anomalies': [], 'report': {'predecessor': 'pair94-cont-20261203-r1', 'runner_pid': 4242, 'runner_error': '없음', 'failed_checks': [], 'expected_marker': 'TRANSITION-pair94-cont-20261203-r1-DYNAMIC-94-1796200000.123456', 'markers': {'transition': 'TRANSITION-pair94-cont-20261203-r1-DYNAMIC-94-1796200000.123456', 'approval': 'TRANSITION-APPROVAL-2df71f79c2aba26b33f5159e5959ba3bcabf1565db8f8c834232c8b8a5d2c8ad'}, 'runner_block': '없음', 'blocked_dynamic': ['BLOCKED-DYNAMIC-94-20261204T130000000000Z.json'], 'consumed_record': 'present', 'lease_rows': {'rows': 2, 'ok': 2, 'post_called_failures': 0, 'last_code': None}, 'first_grant': {'at': 1796361892.7125137, 'first_grant': True, 'product_boot_id': '0c8b0dc9-ef86-4748-91aa-67adf8e80a13', 'ttl_seconds': 90}}, 'unconfirmed_by_design': ['프로세스 생존(/proc 읽지 않음)', 'DB 보유·미결·정산·정리 대기·세션 실행', '서버 임대 상태', '체인 의미 재검증(원점·인계 기록·승인·표지 본문)'], 'meaning': '전환 성공 — 최초 임대 부여 기록, 보류·종료 기록 없음(생존은 미확인)', 'forbidden': ['RUN-LOCK·ADOPT·HANDOVER·TRANSITION·BLOCKED 표지 삭제·재작성', '배치 기록(error/history/hold/소비 기록) 수정', '같은 배치 러너 재실행(run-once)', '같은 승인 파일 재사용', '세션 정지·시작·청산 자동 실행', 'B안 자동 실행', '이 배치를 이전 배치로 하는 transition·handover(상한 도달, 코드가 거절)'], 'next_decision': '다음 계획 배포 전, 배포 뒤 승계 경로가 없다는 점(상한 2고리)을 사용자가 먼저 결정'}
+
+======================================================================
+FAIL: test_phase_missing_or_corrupt (__main__.ValidGrantAndPhase.test_phase_missing_or_corrupt) (phase=b'{"phase": 3}')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 182, in test_phase_missing_or_corrupt
+    r = self.run_(NOT_OBS)
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\transition-recovery-r9-20261204\test_classify.py", line 143, in run_
+    self.assertEqual(r['state'], state, r)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'TRANSITION_ADMITTED_OBSERVING' != 'TRANSITION_GRANTED_RUNNER_PHASE_NOT_OBSERVING'
+- TRANSITION_ADMITTED_OBSERVING
++ TRANSITION_GRANTED_RUNNER_PHASE_NOT_OBSERVING
+ : {'batch': 'pair94-cont-20261205-r3', 'state': 'TRANSITION_ADMITTED_OBSERVING', 'evidence': {'run-config.json': {'sha256': '28ea3dcb504f0db3ffaeaa27826549919bc8e4db9135e42fdb03aab386d37f74', 'bytes': 106}, 'transition-record.json': {'sha256': 'd99daf9c27a6793ce78ff4073124803c992831fc45a21f61937b3d35be10764b', 'bytes': 54}, 'transition-approval.used.json': {'sha256': '2df71f79c2aba26b33f5159e5959ba3bcabf1565db8f8c834232c8b8a5d2c8ad', 'bytes': 16}, 'transition-consumed.json': {'sha256': '2670995016bb795d2349b190f0edc94287c9bdc915a323f629697e1b38f5e114', 'bytes': 192}, 'run-once': {'sha256': '0315b4020af3eccab7706679580ac87a710d82970733b8719e70af9b57e7b9e6', 'bytes': 4}, 'pid.txt': {'sha256': 'c27aa0717808fa09ab0065f403921d6713ba15752901cf6a4d70d8a776046046', 'bytes': 6}, 'history.json': {'sha256': 'ab31d4ecf646297acc770b1e55a45a8da256f43e3dfc8c933258f5e7c7725fe7', 'bytes': 27}, 'error.json': '없음', 'final.json': '없음', '01-DYNAMIC-94/observer-config.json': {'sha256': '8897071ada14921f3671fbbf860693f5eda591640f72ebf9315dcc498df63473', 'bytes': 289}, '01-DYNAMIC-94/phase.json': {'sha256': '6ad50575c2566f59ac781dc9a1a15f5aff3181cd3ddc4b29480cba09ea6a9348', 'bytes': 12}, '01-DYNAMIC-94/observer-output/armed.json': {'sha256': '444cbd9e653749c810fe7932356da3e3e9c882154c83b02735e33d1d5e72f381', 'bytes': 18}, '01-DYNAMIC-94/observer-output/lease-granted.json': {'sha256': '065d5d0acdc73a09a8f72c4ac78e6aacf1ca1f1d67e9b5207af048822c5a35e6', 'bytes': 150}, '01-DYNAMIC-94/observer-output/hold.json': '없음', '01-DYNAMIC-94/observer-output/error.json': '없음', '01-DYNAMIC-94/observer-output/final.json': '없음', '01-DYNAMIC-94/observer-output/watchdog-held.json': '없음', '01-DYNAMIC-94/observer-output/lease-state.json': '없음', '01-DYNAMIC-94/observer-output/lease.jsonl': {'sha256': 'fd2ded83dc79c66e4c8b0fdc1fc94a21b34768bdd9d52ae50b4ce40f7afbb70b', 'bytes': 144}, 'block/TRANSITION-pair94-cont-20261203-r1-DYNAMIC-94-1796200000.123456': {'sha256': 'e048096ecf0267d20ca12230aeebc5fb741c4cc8cd83d9c9e0bedcd580ff50e4', 'bytes': 151}}, 'anomalies': [], 'report': {'predecessor': 'pair94-cont-20261203-r1', 'runner_pid': 4242, 'runner_error': '없음', 'failed_checks': [], 'expected_marker': 'TRANSITION-pair94-cont-20261203-r1-DYNAMIC-94-1796200000.123456', 'markers': {'transition': 'TRANSITION-pair94-cont-20261203-r1-DYNAMIC-94-1796200000.123456', 'approval': 'TRANSITION-APPROVAL-2df71f79c2aba26b33f5159e5959ba3bcabf1565db8f8c834232c8b8a5d2c8ad'}, 'runner_block': '없음', 'blocked_dynamic': ['BLOCKED-DYNAMIC-94-20261204T130000000000Z.json'], 'consumed_record': 'present', 'lease_rows': {'rows': 2, 'ok': 2, 'post_called_failures': 0, 'last_code': None}, 'first_grant': {'at': 1796361892.7125137, 'first_grant': True, 'product_boot_id': '0c8b0dc9-ef86-4748-91aa-67adf8e80a13', 'ttl_seconds': 90}}, 'unconfirmed_by_design': ['프로세스 생존(/proc 읽지 않음)', 'DB 보유·미결·정산·정리 대기·세션 실행', '서버 임대 상태', '체인 의미 재검증(원점·인계 기록·승인·표지 본문)'], 'meaning': '전환 성공 — 최초 임대 부여 기록, 보류·종료 기록 없음(생존은 미확인)', 'forbidden': ['RUN-LOCK·ADOPT·HANDOVER·TRANSITION·BLOCKED 표지 삭제·재작성', '배치 기록(error/history/hold/소비 기록) 수정', '같은 배치 러너 재실행(run-once)', '같은 승인 파일 재사용', '세션 정지·시작·청산 자동 실행', 'B안 자동 실행', '이 배치를 이전 배치로 하는 transition·handover(상한 도달, 코드가 거절)'], 'next_decision': '다음 계획 배포 전, 배포 뒤 승계 경로가 없다는 점(상한 2고리)을 사용자가 먼저 결정'}
+
+======================================================================
+FAIL: test_phase_missing_or_corrupt (__main__.ValidGrantAndPhase.test_phase_missing_or_corrupt) (phase=b'{"phase": "ARMING"}')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 182, in test_phase_missing_or_corrupt
+    r = self.run_(NOT_OBS)
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\transition-recovery-r9-20261204\test_classify.py", line 143, in run_
+    self.assertEqual(r['state'], state, r)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'TRANSITION_ADMITTED_OBSERVING' != 'TRANSITION_GRANTED_RUNNER_PHASE_NOT_OBSERVING'
+- TRANSITION_ADMITTED_OBSERVING
++ TRANSITION_GRANTED_RUNNER_PHASE_NOT_OBSERVING
+ : {'batch': 'pair94-cont-20261205-r3', 'state': 'TRANSITION_ADMITTED_OBSERVING', 'evidence': {'run-config.json': {'sha256': '28ea3dcb504f0db3ffaeaa27826549919bc8e4db9135e42fdb03aab386d37f74', 'bytes': 106}, 'transition-record.json': {'sha256': 'd99daf9c27a6793ce78ff4073124803c992831fc45a21f61937b3d35be10764b', 'bytes': 54}, 'transition-approval.used.json': {'sha256': '2df71f79c2aba26b33f5159e5959ba3bcabf1565db8f8c834232c8b8a5d2c8ad', 'bytes': 16}, 'transition-consumed.json': {'sha256': '2670995016bb795d2349b190f0edc94287c9bdc915a323f629697e1b38f5e114', 'bytes': 192}, 'run-once': {'sha256': '0315b4020af3eccab7706679580ac87a710d82970733b8719e70af9b57e7b9e6', 'bytes': 4}, 'pid.txt': {'sha256': 'c27aa0717808fa09ab0065f403921d6713ba15752901cf6a4d70d8a776046046', 'bytes': 6}, 'history.json': {'sha256': 'ab31d4ecf646297acc770b1e55a45a8da256f43e3dfc8c933258f5e7c7725fe7', 'bytes': 27}, 'error.json': '없음', 'final.json': '없음', '01-DYNAMIC-94/observer-config.json': {'sha256': '8897071ada14921f3671fbbf860693f5eda591640f72ebf9315dcc498df63473', 'bytes': 289}, '01-DYNAMIC-94/phase.json': {'sha256': 'e69e3621c848cc1e80d85284df121835983ed33b036442e56b3d163e790402d5', 'bytes': 19}, '01-DYNAMIC-94/observer-output/armed.json': {'sha256': '444cbd9e653749c810fe7932356da3e3e9c882154c83b02735e33d1d5e72f381', 'bytes': 18}, '01-DYNAMIC-94/observer-output/lease-granted.json': {'sha256': '065d5d0acdc73a09a8f72c4ac78e6aacf1ca1f1d67e9b5207af048822c5a35e6', 'bytes': 150}, '01-DYNAMIC-94/observer-output/hold.json': '없음', '01-DYNAMIC-94/observer-output/error.json': '없음', '01-DYNAMIC-94/observer-output/final.json': '없음', '01-DYNAMIC-94/observer-output/watchdog-held.json': '없음', '01-DYNAMIC-94/observer-output/lease-state.json': '없음', '01-DYNAMIC-94/observer-output/lease.jsonl': {'sha256': 'fd2ded83dc79c66e4c8b0fdc1fc94a21b34768bdd9d52ae50b4ce40f7afbb70b', 'bytes': 144}, 'block/TRANSITION-pair94-cont-20261203-r1-DYNAMIC-94-1796200000.123456': {'sha256': 'e048096ecf0267d20ca12230aeebc5fb741c4cc8cd83d9c9e0bedcd580ff50e4', 'bytes': 151}}, 'anomalies': [], 'report': {'predecessor': 'pair94-cont-20261203-r1', 'runner_pid': 4242, 'runner_error': '없음', 'failed_checks': [], 'expected_marker': 'TRANSITION-pair94-cont-20261203-r1-DYNAMIC-94-1796200000.123456', 'markers': {'transition': 'TRANSITION-pair94-cont-20261203-r1-DYNAMIC-94-1796200000.123456', 'approval': 'TRANSITION-APPROVAL-2df71f79c2aba26b33f5159e5959ba3bcabf1565db8f8c834232c8b8a5d2c8ad'}, 'runner_block': '없음', 'blocked_dynamic': ['BLOCKED-DYNAMIC-94-20261204T130000000000Z.json'], 'consumed_record': 'present', 'lease_rows': {'rows': 2, 'ok': 2, 'post_called_failures': 0, 'last_code': None}, 'first_grant': {'at': 1796361892.7125137, 'first_grant': True, 'product_boot_id': '0c8b0dc9-ef86-4748-91aa-67adf8e80a13', 'ttl_seconds': 90}}, 'unconfirmed_by_design': ['프로세스 생존(/proc 읽지 않음)', 'DB 보유·미결·정산·정리 대기·세션 실행', '서버 임대 상태', '체인 의미 재검증(원점·인계 기록·승인·표지 본문)'], 'meaning': '전환 성공 — 최초 임대 부여 기록, 보류·종료 기록 없음(생존은 미확인)', 'forbidden': ['RUN-LOCK·ADOPT·HANDOVER·TRANSITION·BLOCKED 표지 삭제·재작성', '배치 기록(error/history/hold/소비 기록) 수정', '같은 배치 러너 재실행(run-once)', '같은 승인 파일 재사용', '세션 정지·시작·청산 자동 실행', 'B안 자동 실행', '이 배치를 이전 배치로 하는 transition·handover(상한 도달, 코드가 거절)'], 'next_decision': '다음 계획 배포 전, 배포 뒤 승계 경로가 없다는 점(상한 2고리)을 사용자가 먼저 결정'}
+
+======================================================================
+FAIL: test_valid_grant_runner_phase_admitting (__main__.ValidGrantAndPhase.test_valid_grant_runner_phase_admitting)
+운영 12-04 14:26 모양: 유효한 최초 부여 + phase ADMITTING. OBSERVING 으로 추정하지 않는다.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\recovery-r10\test_classify_r10.py", line 169, in test_valid_grant_runner_phase_admitting
+    r = self.run_(NOT_OBS)
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\transition-recovery-r9-20261204\test_classify.py", line 143, in run_
+    self.assertEqual(r['state'], state, r)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'TRANSITION_ADMITTED_OBSERVING' != 'TRANSITION_GRANTED_RUNNER_PHASE_NOT_OBSERVING'
+- TRANSITION_ADMITTED_OBSERVING
++ TRANSITION_GRANTED_RUNNER_PHASE_NOT_OBSERVING
+ : {'batch': 'pair94-cont-20261205-r3', 'state': 'TRANSITION_ADMITTED_OBSERVING', 'evidence': {'run-config.json': {'sha256': '28ea3dcb504f0db3ffaeaa27826549919bc8e4db9135e42fdb03aab386d37f74', 'bytes': 106}, 'transition-record.json': {'sha256': 'd99daf9c27a6793ce78ff4073124803c992831fc45a21f61937b3d35be10764b', 'bytes': 54}, 'transition-approval.used.json': {'sha256': '2df71f79c2aba26b33f5159e5959ba3bcabf1565db8f8c834232c8b8a5d2c8ad', 'bytes': 16}, 'transition-consumed.json': {'sha256': '2670995016bb795d2349b190f0edc94287c9bdc915a323f629697e1b38f5e114', 'bytes': 192}, 'run-once': {'sha256': '0315b4020af3eccab7706679580ac87a710d82970733b8719e70af9b57e7b9e6', 'bytes': 4}, 'pid.txt': {'sha256': 'c27aa0717808fa09ab0065f403921d6713ba15752901cf6a4d70d8a776046046', 'bytes': 6}, 'history.json': {'sha256': 'ab31d4ecf646297acc770b1e55a45a8da256f43e3dfc8c933258f5e7c7725fe7', 'bytes': 27}, 'error.json': '없음', 'final.json': '없음', '01-DYNAMIC-94/observer-config.json': {'sha256': '8897071ada14921f3671fbbf860693f5eda591640f72ebf9315dcc498df63473', 'bytes': 289}, '01-DYNAMIC-94/phase.json': {'sha256': 'cd457ec42ac4e2c021ff8bde70a328704d647f55147eea5113b95bb1a25c97e9', 'bytes': 73}, '01-DYNAMIC-94/observer-output/armed.json': {'sha256': '444cbd9e653749c810fe7932356da3e3e9c882154c83b02735e33d1d5e72f381', 'bytes': 18}, '01-DYNAMIC-94/observer-output/lease-granted.json': {'sha256': '065d5d0acdc73a09a8f72c4ac78e6aacf1ca1f1d67e9b5207af048822c5a35e6', 'bytes': 150}, '01-DYNAMIC-94/observer-output/hold.json': '없음', '01-DYNAMIC-94/observer-output/error.json': '없음', '01-DYNAMIC-94/observer-output/final.json': '없음', '01-DYNAMIC-94/observer-output/watchdog-held.json': '없음', '01-DYNAMIC-94/observer-output/lease-state.json': '없음', '01-DYNAMIC-94/observer-output/lease.jsonl': {'sha256': 'fd2ded83dc79c66e4c8b0fdc1fc94a21b34768bdd9d52ae50b4ce40f7afbb70b', 'bytes': 144}, 'block/TRANSITION-pair94-cont-20261203-r1-DYNAMIC-94-1796200000.123456': {'sha256': 'e048096ecf0267d20ca12230aeebc5fb741c4cc8cd83d9c9e0bedcd580ff50e4', 'bytes': 151}}, 'anomalies': [], 'report': {'predecessor': 'pair94-cont-20261203-r1', 'runner_pid': 4242, 'runner_error': '없음', 'failed_checks': [], 'expected_marker': 'TRANSITION-pair94-cont-20261203-r1-DYNAMIC-94-1796200000.123456', 'markers': {'transition': 'TRANSITION-pair94-cont-20261203-r1-DYNAMIC-94-1796200000.123456', 'approval': 'TRANSITION-APPROVAL-2df71f79c2aba26b33f5159e5959ba3bcabf1565db8f8c834232c8b8a5d2c8ad'}, 'runner_block': '없음', 'blocked_dynamic': ['BLOCKED-DYNAMIC-94-20261204T130000000000Z.json'], 'consumed_record': 'present', 'lease_rows': {'rows': 2, 'ok': 2, 'post_called_failures': 0, 'last_code': None}, 'first_grant': {'at': 1796361892.7125137, 'first_grant': True, 'product_boot_id': '0c8b0dc9-ef86-4748-91aa-67adf8e80a13', 'ttl_seconds': 90}}, 'unconfirmed_by_design': ['프로세스 생존(/proc 읽지 않음)', 'DB 보유·미결·정산·정리 대기·세션 실행', '서버 임대 상태', '체인 의미 재검증(원점·인계 기록·승인·표지 본문)'], 'meaning': '전환 성공 — 최초 임대 부여 기록, 보류·종료 기록 없음(생존은 미확인)', 'forbidden': ['RUN-LOCK·ADOPT·HANDOVER·TRANSITION·BLOCKED 표지 삭제·재작성', '배치 기록(error/history/hold/소비 기록) 수정', '같은 배치 러너 재실행(run-once)', '같은 승인 파일 재사용', '세션 정지·시작·청산 자동 실행', 'B안 자동 실행', '이 배치를 이전 배치로 하는 transition·handover(상한 도달, 코드가 거절)'], 'next_decision': '다음 계획 배포 전, 배포 뒤 승계 경로가 없다는 점(상한 2고리)을 사용자가 먼저 결정'}
+
+----------------------------------------------------------------------
+Ran 16 tests in 2.149s
+
+FAILED (failures=44, errors=1)
