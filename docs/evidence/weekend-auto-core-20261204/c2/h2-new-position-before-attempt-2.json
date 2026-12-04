@@ -1,0 +1,10 @@
+{
+  "status": "test-assertion-did-not-match-observed-handler",
+  "source_pin": "bf2514f5a",
+  "test_cases_executed": 1,
+  "result": "handler performed a check; the 300 to 288 price move triggered a fast path, so it did not isolate the normal throttle/cache condition",
+  "network_guard_installed": true,
+  "blocked_external_attempts": 0,
+  "allowed_jndi_nameserver_probes": 3,
+  "follow_up": "reduced the price move while retaining a crossed absolute stop line and reran"
+}

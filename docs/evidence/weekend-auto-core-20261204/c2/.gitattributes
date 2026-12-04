@@ -1,0 +1,3 @@
+# Preserve exact Gradle/XML diagnostics; trailing spaces are emitted by the tools.
+h2-*.xml -whitespace
+h2-*-build.txt -whitespace

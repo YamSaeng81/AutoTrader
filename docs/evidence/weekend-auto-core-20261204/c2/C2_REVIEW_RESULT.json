@@ -6,8 +6,8 @@
     "live": "fde0c3e1e617d04b521cdbc42f1caab0a59b8ccec72186f977bc087e61e7b264"
   },
   "candidate_source_sha256": {
-    "dynamic": "427c4862b734cafa363e6f0d4efce4b0c2f93637cb57007265a41f6cc00d83da",
-    "live": "fde0c3e1e617d04b521cdbc42f1caab0a59b8ccec72186f977bc087e61e7b264"
+    "dynamic": "66da946222b54138ae86712a826e39de8868dc36b661ef262a1c26daf9f9ac1c",
+    "live": "a6f0bea68dfb01136e8ec510c4f4d18ae67300127a615c6e0bb8ad1fad26a8a8"
   },
   "patches": {
     "dynamic_bounded": {
@@ -15,7 +15,7 @@
       "sha256": "08367f33cc1bdb393a9ee672e336a9a50962f02f7648f58de97915b02cb02119"
     },
     "live_failed_rollback": {
-      "path": "rollback-protection-live.patch",
+      "path": "rollback-protection-live-failed-only.patch",
       "sha256": "7959b4a7cf35346f92aac0887ad3f693187470471657ed91358b59d0f7e22ea7"
     }
   },
@@ -50,5 +50,14 @@
   },
   "scope": "local H2 and mocks in a self-extracted pinned-source temp tree; no exchange, server, other DB/container, or deployment calls",
   "full_build": "previous 27m54s full command remains exit 1; do not treat targeted H2 tests as full validation",
-  "accepted_or_deployed": false
+  "accepted_or_deployed": false,
+  "candidate_source_binding": {
+    "method": "git archive source bytes at bf2514f5a plus exact review-only patches from commit 332408be",
+    "patch_sha256": {
+      "dynamic_bounded": "08367f33cc1bdb393a9ee672e336a9a50962f02f7648f58de97915b02cb02119",
+      "live_failed_rollback": "7959b4a7cf35346f92aac0887ad3f693187470471657ed91358b59d0f7e22ea7"
+    },
+    "test_rerun": false,
+    "reason": "corrects the prior report field that accidentally hashed unmodified pinned sources"
+  }
 }

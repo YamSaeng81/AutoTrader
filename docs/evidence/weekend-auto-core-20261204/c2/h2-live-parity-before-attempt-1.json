@@ -1,0 +1,13 @@
+{
+  "status": "partial-harness-failure",
+  "source_pin": "bf2514f5a",
+  "command_scope": "two focused LIVE parity cases in isolated H2",
+  "observed": {
+    "no_order_rollback_case": "expected pre-candidate cache-key failure",
+    "partial_fill_case": "harness invoked the unwrapped target directly and encountered null repository dependency"
+  },
+  "network_guard_installed": true,
+  "blocked_external_attempts": 0,
+  "allowed_jndi_nameserver_probes": 3,
+  "follow_up": "partial-fill test now calls the public transactional reconcile method; both cases were rerun in fresh isolated trees"
+}

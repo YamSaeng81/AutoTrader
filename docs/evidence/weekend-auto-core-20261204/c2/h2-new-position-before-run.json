@@ -1,0 +1,21 @@
+{
+  "mode": "before",
+  "source_pin": "bf2514f5a",
+  "source_sha256": "17c5658b1cc949e9181dc65542cf1cb1c72023fd9fea08f06157eb610b42ffbb",
+  "test_source_sha256": "971d5aecda6603079dfc168e7be244d44ee3a087b50609684ca9a4eaf101d414",
+  "command": [
+    "gradlew.bat",
+    "--offline",
+    ":web-api:test",
+    "--tests",
+    "com.cryptoautotrader.api.service.WeekendNewPositionCacheProbeTest.newPositionLineAfterRecentPassWaitsForThrottleWindow",
+    "--no-daemon"
+  ],
+  "exit_code": 0,
+  "started_epoch": 1796394855.6491582,
+  "ended_epoch": 1796394898.6233997,
+  "temporary_root": "C:\\Users\\SANGJO~1\\AppData\\Local\\Temp\\catwk-core-c2-new-position-b4iw7iy0",
+  "test_xml": "h2-new-position-before.xml",
+  "network_guard": "h2-new-position-before-net-guard.txt",
+  "operational_calls": 0
+}

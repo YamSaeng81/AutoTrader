@@ -1,0 +1,9 @@
+{
+  "status": "compile-failed-before-test-execution",
+  "command": "gradlew.bat --offline :web-api:test --tests com.cryptoautotrader.api.service.WeekendNewPositionCacheProbeTest.newPositionLineAfterRecentPassWaitsForThrottleWindow --no-daemon",
+  "error": "test probe called nonexistent PositionEntity.getStopLossPct(); replaced with null because the fixture uses an absolute stop price",
+  "test_cases_executed": 0,
+  "network_guard_installed": false,
+  "source_pin": "bf2514f5a",
+  "follow_up": "Corrected fixture and reran in a fresh self-extracted temp tree"
+}

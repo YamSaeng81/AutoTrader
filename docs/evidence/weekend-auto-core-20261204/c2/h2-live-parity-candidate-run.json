@@ -1,0 +1,23 @@
+{
+  "mode": "candidate",
+  "source_pin": "bf2514f5a",
+  "source_sha256": "dfbe0a097b97d98d0bcde0a2183b8b0eadc425e93b7b8e24b6df3c3d5661c46f",
+  "test_source_sha256": "8fb423c3d34ecf267a1d6dd5b336e9c23f366b7b094a3809f1b96a209c049697",
+  "command": [
+    "gradlew.bat",
+    "--offline",
+    ":web-api:test",
+    "--tests",
+    "com.cryptoautotrader.api.service.WeekendProtectionLiveParityProbeTest.liveNoOrderRollbackInvalidatesThrottleAndChecksPosition",
+    "--tests",
+    "com.cryptoautotrader.api.service.WeekendProtectionLiveParityProbeTest.livePartialFillRetainsAndRechecksResidualPosition",
+    "--no-daemon"
+  ],
+  "exit_code": 0,
+  "started_epoch": 1796394479.583944,
+  "ended_epoch": 1796394521.9493558,
+  "temporary_root": "C:\\Users\\SANGJO~1\\AppData\\Local\\Temp\\catwk-core-c2-live-parity-fo8q4_oy",
+  "test_xml": "h2-live-parity-candidate.xml",
+  "network_guard": "h2-live-parity-candidate-net-guard.txt",
+  "operational_calls": 0
+}

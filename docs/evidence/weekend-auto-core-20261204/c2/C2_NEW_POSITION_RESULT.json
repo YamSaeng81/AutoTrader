@@ -1,0 +1,38 @@
+{
+  "source_pin": "bf2514f5a",
+  "pinned_source_sha256": "fde0c3e1e617d04b521cdbc42f1caab0a59b8ccec72186f977bc087e61e7b264",
+  "candidate_source_sha256": "dfbe0a097b97d98d0bcde0a2183b8b0eadc425e93b7b8e24b6df3c3d5661c46f",
+  "candidate_patch_sha256": "38e338a77fc961a0d1f855676ce06ad053cd0b814935242ae33b19326df1755b",
+  "test_source_sha256": "971d5aecda6603079dfc168e7be244d44ee3a087b50609684ca9a4eaf101d414",
+  "scenario": {
+    "existing_position_last_check": "established at 300, then marker aged by about 1s",
+    "new_same_coin_position": "opened after the last full check with absolute stop 299.5",
+    "next_valid_price": "299.4; crosses new line without the large-move fast path",
+    "observed": "lastSlCheckAt for the new session stays unset until throttle allows a full scan"
+  },
+  "baseline": {
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "successes": 1,
+    "xml_sha256": "72da74e0c705a393866bbc1bedd87bf2ff5414eb1775edbda3525a9f1cc5e207"
+  },
+  "candidate": {
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "successes": 1,
+    "xml_sha256": "8038ba43a3c37be64caf647005cda80773dd0c87b6f067ac8da806ed5f274a42"
+  },
+  "network_guard": {
+    "installed": true,
+    "blocked_external_attempts": 0,
+    "allowed_jndi_nameserver_probes_per_run": 3,
+    "operational_calls": 0
+  },
+  "classification": "reproduced bounded cache limitation; the stop-loss predicate is true but no actual check occurs in this throttle window",
+  "candidate_scope": "the rollback patch does not address protection-line cache refresh after a new buy/fill",
+  "status": "review evidence only; no product source change, image, or deployment"
+}

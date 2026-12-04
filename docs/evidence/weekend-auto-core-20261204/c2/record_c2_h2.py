@@ -3,11 +3,18 @@ import hashlib
 import gzip
 import json
 import pathlib
+import sys
 import subprocess
 import xml.etree.ElementTree as ET
 
 OUT = pathlib.Path(__file__).resolve().parent
 PIN = "bf2514f5a"
+HISTORICAL_PATCH_COMMIT = "332408be"
+
+historical_live_patch = subprocess.check_output([
+    "git", "show", f"{HISTORICAL_PATCH_COMMIT}:docs/evidence/weekend-auto-core-20261204/c2/rollback-protection-live.patch"
+])
+(OUT / "rollback-protection-live-failed-only.patch").write_bytes(historical_live_patch)
 
 
 def sha(data):
@@ -61,8 +68,8 @@ report = {
     "patches": {
         "dynamic_bounded": {"path": "rollback-protection-dynamic-bounded.patch",
                              "sha256": sha((OUT / "rollback-protection-dynamic-bounded.patch").read_bytes())},
-        "live_failed_rollback": {"path": "rollback-protection-live.patch",
-                                 "sha256": sha((OUT / "rollback-protection-live.patch").read_bytes())},
+        "live_failed_rollback": {"path": "rollback-protection-live-failed-only.patch",
+                                 "sha256": sha(historical_live_patch)},
     },
     "test_source_sha256": sha((OUT / "WeekendProtectionRecoveryProbeTest.java").read_bytes()),
     "baseline": before,
@@ -78,5 +85,8 @@ report = {
     "accepted_or_deployed": False,
 }
 (OUT / "C2_REVIEW_RESULT.json").write_text(json.dumps(report, indent=2, ensure_ascii=False)+"\n", encoding="utf-8")
+subprocess.run([sys.executable, str(OUT / "correct_c2_g18_binding.py")], check=True)
+report = json.loads((OUT / "C2_REVIEW_RESULT.json").read_text(encoding="utf-8"))
 print(json.dumps({"baseline": before, "candidate": candidate,
+                  "candidate_source_sha256": report["candidate_source_sha256"],
                   "network_guard": report["network_guard"]}, indent=2, ensure_ascii=False))
