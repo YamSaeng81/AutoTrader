@@ -159,3 +159,23 @@ G8 일부 해소(LIVE FAILED 경로 시험 추가), G9 해소(타임아웃 대�
 - 줄바꿈 변환(LF↔CRLF), 끝 개행 제거, JSON 재직렬화 4종(정렬·압축/기본/ensure_ascii=False) 모두 `7cd34322`가 **아님** → 단순 CRLF·직렬화 차이로 설명되지 않는다. 모든 Git 객체 중 경로에 handover-consumed가 든 blob은 이것 하나.
 판정: Codex의 "fixture는 원문 바이트 근거가 아니며 실제 체인 연결 미수용"은 **타당**. 반례 없음. 요청서의 읽기 범위는 운영 읽기 담당 소관이라 이 예약은 실행하지 않는다.
 열린 항목 변화 없음: G10', G11, G13, G14, G15, G18, G19.
+
+## 13회차 — core 28401da8 (4567fa46..28401da8, 2026-12-04 23:55 KST)
+
+범위: LIVE 매도없음·FAILED·부분체결 롤백 패치(`rollback-protection-live.patch`), LIVE 동등성 H2 2건(기준 2실패→후보 2/2), 새 포지션 캐시 한계 재현 1건, C2_REVIEW_RESULT 후보 해시 정정(G18 대응). Java 재실행 skip. 운영 접촉 0.
+독립 확인: bf2514f5a 원본에 각 패치를 `patch -p1`로 직접 적용해 해시 계산.
+
+| 파일 | 내 LF | 내 CRLF | 기록값 |
+|---|---|---|---|
+| Live 원본 | fde0c3e1 | 17c5658b | pinned fde0c3e1 (LF) |
+| Live + live.patch | b89b9c61 | dfbe0a09 | candidate dfbe0a09 |
+| Dynamic + bounded | b7b9df81 | 66da9462 | candidate 66da9462 |
+| Live + failed-only | 8ae97e14 | a6f0bea6 | candidate a6f0bea6 |
+패치 sha 38e338a7 일치. → **후보 내용은 패치 그대로 맞다(G18 실질 해소)**, G19도 LIVE 매도없음(:2915)·부분체결(:3389) 추가로 해소.
+
+| ID | 심각도 | 내용 |
+|---|---|---|
+| G20 | low(근거 결속) | 기록 해시 기준이 섞였다: pinned는 LF(git show) 바이트, candidate는 임시 트리의 CRLF(autocrlf) 바이트. `record_live_parity.py`의 `assert sha(pin)!=sha(candidate)`는 **패치가 없어도 통과**한다(원본 CRLF 17c5658b ≠ fde0c3e1). 같은 줄바꿈 기준으로 비교하거나 줄바꿈을 함께 기록해야 결속 단언이 의미를 가진다 |
+| G21 | medium(기존 한계, 미해결 인정) | C2_NEW_POSITION: 같은 코인 새 포지션이 마지막 전체 점검 뒤 열리면 손절가 아래 유효 가격에서도 5초 간격 안에선 점검이 안 됨 — 기준·후보 모두 재현(1/1 통과가 "한계 존재" 단언). Codex가 범위 밖으로 명시. 실전 손절 지연 최대 약 5초 |
+
+열린 항목: G10', G11, G13, G14, G15, G20, G21.
