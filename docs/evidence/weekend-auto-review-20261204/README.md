@@ -179,3 +179,8 @@ G8 일부 해소(LIVE FAILED 경로 시험 추가), G9 해소(타임아웃 대�
 | G21 | medium(기존 한계, 미해결 인정) | C2_NEW_POSITION: 같은 코인 새 포지션이 마지막 전체 점검 뒤 열리면 손절가 아래 유효 가격에서도 5초 간격 안에선 점검이 안 됨 — 기준·후보 모두 재현(1/1 통과가 "한계 존재" 단언). Codex가 범위 밖으로 명시. 실전 손절 지연 최대 약 5초 |
 
 열린 항목: G10', G11, G13, G14, G15, G20, G21.
+
+## 14회차 — core 7bab6c77 (2026-12-04 23:50 KST)
+
+CHECKPOINT.md 문서만. 확인: ROOT_RESULT.md blob sha256 `62e2c56e…` 일치(주장 맞음). LIVE `reconcileClosingPositions`가 `@Scheduled(fixedDelay=5000) @Transactional`(LiveTradingService:2897-2899)인 것은 10회차 내 정적 확인과 일치 → LIVE 쪽 G10류 우려는 이 호출자에서 없음. DYNAMIC `executePaperSell` 경로(G10')는 언급 없음, 열린 채 유지. 새 시험·반례 없음.
+열린 항목: G10', G11, G13, G14, G15, G20, G21.

@@ -1,7 +1,7 @@
 {
  "core_branch": "YamSaeng81/catwk-core-1204",
- "core_sha": "28401da8ee1b3fd700498fff4c82267d8db91834",
- "reviewed_at": "2026-12-04T23:55:00+09:00",
+ "core_sha": "7bab6c778b9311258a37713e5c993534d94ef8df",
+ "reviewed_at": "2026-12-04T23:50:00+09:00",
  "reviewed_scope": [
   "docs/evidence/maintenance-claim-candidate-20261204 (claim_once.py 7645f897, test_claim.py ba9e6baf)",
   "92d6a70f..e685b234: claim_once.py 74c4858b, offline_gate.py 14c7a402, tests",
@@ -15,7 +15,8 @@
   "63ae2996..332408be: C2 bounded dynamic + live patches (static), H2 rerun skipped",
   "332408be..0a6c3782: mid-callback rebind restore",
   "0a6c3782..4567fa46: docs-only C1 hash-gap claim independently verified (not CRLF/reserialization)",
-  "4567fa46..28401da8: LIVE parity patch, candidate hash correction (independently re-derived)"
+  "4567fa46..28401da8: LIVE parity patch, candidate hash correction (independently re-derived)",
+  "28401da8..7bab6c77: checkpoint-only, ROOT hash and LIVE tx claim verified"
  ],
  "not_reviewed": [
   "A2-A4 (manual Claude session)",
