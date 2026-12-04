@@ -1,4 +1,9 @@
-"""Bind the focused LIVE parity results to exact pinned and candidate bytes."""
+"""Bind saved LIVE parity evidence using both raw and LF-normalized bytes.
+
+This follow-up deliberately preserves the original C2_LIVE_PARITY_RESULT.json.
+It performs no build or test invocation.
+"""
+import difflib
 import hashlib
 import json
 import pathlib
@@ -11,6 +16,9 @@ REL = "web-api/src/main/java/com/cryptoautotrader/api/service/LiveTradingService
 
 def sha(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
+
+def normalized_source(data: bytes) -> bytes:
+    return data.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
 
 def parse(mode: str) -> dict:
     raw = (OUT / f"h2-live-parity-{mode}.xml").read_bytes()
@@ -32,9 +40,9 @@ def parse(mode: str) -> dict:
 before = parse("before")
 candidate = parse("candidate")
 pin_bytes = subprocess.check_output(["git", "show", f"{PIN}:{REL}"])
-candidate_bytes = pathlib.Path(
-    json.loads((OUT / "h2-live-parity-candidate-run.json").read_text(encoding="utf-8"))["temporary_root"]
-    , REL).read_bytes()
+run = json.loads((OUT / "h2-live-parity-candidate-run.json").read_text(encoding="utf-8"))
+candidate_bytes = pathlib.Path(run["temporary_root"], REL).read_bytes()
+previous = json.loads((OUT / "C2_LIVE_PARITY_RESULT.json").read_text(encoding="utf-8"))
 for mode in ("before", "candidate"):
     guard = (OUT / f"h2-live-parity-{mode}-net-guard.txt").read_text(encoding="utf-8")
     assert "installed_during_run=true" in guard
@@ -43,29 +51,42 @@ for mode in ("before", "candidate"):
 assert before["tests"] == 2 and before["failures"] == 2 and before["errors"] == 0 and before["skipped"] == 0
 assert candidate["tests"] == 2 and candidate["successes"] == 2 and candidate["failures"] == 0
 assert candidate["errors"] == 0 and candidate["skipped"] == 0
-assert sha(pin_bytes) != sha(candidate_bytes)
+pin_normalized = normalized_source(pin_bytes)
+candidate_normalized = normalized_source(candidate_bytes)
+assert sha(pin_bytes) == previous["pinned_source_sha256"]
+assert sha(candidate_bytes) == previous["candidate_source_sha256"]
+assert sha((OUT / "rollback-protection-live.patch").read_bytes()) == previous["candidate_patch_sha256"]
+assert sha((OUT / "WeekendProtectionLiveParityProbeTest.java").read_bytes()) == previous["test_source_sha256"]
+# Raw inequality alone is not evidence: CRLF and LF normalize to the same bytes.
+# Require a source difference after line-ending normalization as well.
+assert pin_normalized != candidate_normalized
+diff_lines = list(difflib.unified_diff(
+    pin_normalized.decode("utf-8").splitlines(),
+    candidate_normalized.decode("utf-8").splitlines(),
+    fromfile="pinned-LF-normalized", tofile="candidate-LF-normalized", lineterm=""))
 
 report = {
     "source_pin": PIN,
     "source_commit": subprocess.check_output(["git", "rev-parse", PIN]).decode().strip(),
     "source_path": REL,
-    "pinned_source_sha256": sha(pin_bytes),
-    "candidate_source_sha256": sha(candidate_bytes),
+    "comparison": "raw hashes retained; equality decision uses LF-normalized source bytes",
+    "pinned_source_raw_sha256": sha(pin_bytes),
+    "candidate_source_raw_sha256": sha(candidate_bytes),
+    "pinned_source_lf_normalized_sha256": sha(pin_normalized),
+    "candidate_source_lf_normalized_sha256": sha(candidate_normalized),
+    "normalized_sources_differ": True,
+    "unified_diff_lines": len(diff_lines),
+    "original_report_sha256": sha((OUT / "C2_LIVE_PARITY_RESULT.json").read_bytes()),
     "candidate_patch": "rollback-protection-live.patch",
-    "candidate_patch_sha256": sha((OUT / "rollback-protection-live.patch").read_bytes()),
-    "test_source_sha256": sha((OUT / "WeekendProtectionLiveParityProbeTest.java").read_bytes()),
-    "baseline": before,
-    "candidate": candidate,
-    "network_guard": {
-        "installed": True,
-        "blocked_external_attempts": 0,
-        "allowed_jndi_nameserver_probes_per_run": 3,
-        "live_network_calls": 0,
-    },
-    "scope": "two focused LIVE cases, H2, self-extracted pinned source, exchange/network isolated",
-    "candidate_status": "review-only; not accepted, applied to product, imaged, or deployed",
-    "limitation": "does not address new-position protection-line cache creation or timeout/UNKNOWN semantics",
+    "candidate_patch_sha256": previous["candidate_patch_sha256"],
+    "test_source_sha256": previous["test_source_sha256"],
+    "saved_test_counts": {"baseline": before, "candidate": candidate},
+    "saved_network_guard": {"installed": True, "blocked_external_attempts": 0,
+                             "live_network_calls": 0},
+    "tests_rerun": 0,
+    "operational_calls": 0,
+    "candidate_status": "review-only; no product acceptance, image, or deployment",
 }
-(OUT / "C2_LIVE_PARITY_RESULT.json").write_text(
-    json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+target = OUT / "C2_LIVE_PARITY_BINDING_FOLLOWUP.json"
+target.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 print(json.dumps(report, indent=2, ensure_ascii=False))

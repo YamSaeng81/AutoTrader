@@ -1,0 +1,49 @@
+{
+  "source_pin": "bf2514f5a",
+  "source_commit": "bf2514f5a6cf79196c5ad65de667baf5ebd27497",
+  "source_path": "web-api/src/main/java/com/cryptoautotrader/api/service/LiveTradingService.java",
+  "comparison": "raw hashes retained; equality decision uses LF-normalized source bytes",
+  "pinned_source_raw_sha256": "fde0c3e1e617d04b521cdbc42f1caab0a59b8ccec72186f977bc087e61e7b264",
+  "candidate_source_raw_sha256": "dfbe0a097b97d98d0bcde0a2183b8b0eadc425e93b7b8e24b6df3c3d5661c46f",
+  "pinned_source_lf_normalized_sha256": "fde0c3e1e617d04b521cdbc42f1caab0a59b8ccec72186f977bc087e61e7b264",
+  "candidate_source_lf_normalized_sha256": "b89b9c614231e66d712f204a3df666f9762e5507016f77c7feb32ec22afaf634",
+  "normalized_sources_differ": true,
+  "unified_diff_lines": 45,
+  "original_report_sha256": "0b596b1d9377fea416e094468593925456503ec218d8eb38a81a43d088b27956",
+  "candidate_patch": "rollback-protection-live.patch",
+  "candidate_patch_sha256": "38e338a77fc961a0d1f855676ce06ad053cd0b814935242ae33b19326df1755b",
+  "test_source_sha256": "8fb423c3d34ecf267a1d6dd5b336e9c23f366b7b094a3809f1b96a209c049697",
+  "saved_test_counts": {
+    "baseline": {
+      "tests": 2,
+      "failures": 2,
+      "errors": 0,
+      "skipped": 0,
+      "successes": 0,
+      "failed_cases": [
+        "liveNoOrderRollbackInvalidatesThrottleAndChecksPosition()",
+        "livePartialFillRetainsAndRechecksResidualPosition()"
+      ],
+      "error_cases": [],
+      "xml_sha256": "79e4bc0dfe811faa135a6fe8c2e4b60d14c542102742d8cc6d9792d88ac0d65b"
+    },
+    "candidate": {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "successes": 2,
+      "failed_cases": [],
+      "error_cases": [],
+      "xml_sha256": "a6488c7fefe83ccf994c237faceba8a1498e2667984faf34e00ca2c89728ad88"
+    }
+  },
+  "saved_network_guard": {
+    "installed": true,
+    "blocked_external_attempts": 0,
+    "live_network_calls": 0
+  },
+  "tests_rerun": 0,
+  "operational_calls": 0,
+  "candidate_status": "review-only; no product acceptance, image, or deployment"
+}
