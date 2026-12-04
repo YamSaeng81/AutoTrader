@@ -36,5 +36,13 @@
     "preserved_unchanged": true,
     "original_claim_once_sha256": "74c4858bc799aa4ede17e175c30a043b978df4bbcae53864b1b6f385ec0ae032",
     "candidate_claim_once_sha256": "0b45959f473a2a414899c5d797aee55bc747e0dc043658cac977116b93c6ecae"
+  },
+  "independent_verification": {
+    "review_commit": "f654f41d77eabfbdb42ab349b9d09f53df037225",
+    "claim_suite": "24/24",
+    "gate_suite": "26/26",
+    "skipped": 0,
+    "counterexample": "old assertion expecting consumed=None still fails as expected",
+    "new_findings": 0
   }
 }
