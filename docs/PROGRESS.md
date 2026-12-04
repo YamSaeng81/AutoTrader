@@ -1,5 +1,7 @@
 # 최근 작업 이력
 
+**12-04 Codex watched_defect 직접보완:** Claude 독립5시험 수용·직접재현,추가6반례는v2 키존재판정2곳수정. 새4+실제파서/손상3+관련131통과·과거5원천출력동일/운영호출0·재빌드불필요. [결과](evidence/watched-defect-review-20261204/README.md)
+
 **12-04 주말 작업 준비:** Codex70/Claude30 역할별 큐·월07:30인계 작성,읽기후속9시험통과·16:21서버PID2712332기동/16:23대기생존확인. 토08:40인수→월08:10예정·운영제어0,임대223실패0/새주문보유0. 개발자동재개는Orca실패로미등록이며실제서버관측과구분. [결과·지시](evidence/weekend-20261204/RESULT.md)
 
 **12-04 Claude 집계보완 독립검토 제출(운영0, 검토 대기):** segments_checked.py 두 조건(결함키·사유, unknown_tokens) 검토. 실제 scan11 출력11모양은 새 거절 미해당·정상행 r9동일, 손상조합363개 중 확정은 '없음/빈값+COMPLETE'뿐 → 범위내 추가반례 없음·수정제안 없음. 범위밖: 거짓값 watched_defect 무시(r9부터 동일, 파서 미생성) 관찰만. 5/5. [제출](evidence/claude-checked-review-20261204/README.md)

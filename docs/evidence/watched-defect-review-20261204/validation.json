@@ -1,0 +1,90 @@
+{
+ "submission_hashes": [
+  {
+   "name": "README.md",
+   "blob_matches": true,
+   "work_matches": true
+  },
+  {
+   "name": "test_review.py",
+   "blob_matches": true,
+   "work_matches": true
+  },
+  {
+   "name": "test_review.txt",
+   "blob_matches": true,
+   "work_matches": true
+  }
+ ],
+ "submission_work_preserved": true,
+ "tests": [
+  {
+   "name": "claude-original-review",
+   "rc": 0,
+   "tail": "nknown_watched_defect_is_conservative) ... ok\r\n\r\n----------------------------------------------------------------------\r\nRan 5 tests in 0.002s\r\n\r\nOK\r\n"
+  },
+  {
+   "name": "watched-boundaries",
+   "rc": 0,
+   "tail": "Watched.test_original_counterexamples) ... ok\r\n\r\n----------------------------------------------------------------------\r\nRan 4 tests in 0.000s\r\n\r\nOK\r\n"
+  },
+  {
+   "name": "actual-parser-and-corruption-on-v2",
+   "rc": 0,
+   "tail": "\uac00 \uc788\uc73c\uba74 '\ud3c9\uac00 \uc5c6\uc74c(False)'\u00b7\uc794\uc5ec 0 \uc73c\ub85c \ud655\uc815\ub418\uc9c0 \uc54a\ub294\ub2e4. ... ok\r\n\r\n----------------------------------------------------------------------\r\nRan 3 tests in 0.002s\r\n\r\nOK\r\n"
+  },
+  {
+   "name": "related-test_segments_r9.py",
+   "rc": 0,
+   "tail": "owDefects.test_value_and_defect_both) ... ok\r\n\r\n----------------------------------------------------------------------\r\nRan 33 tests in 0.388s\r\n\r\nOK\r\n"
+  },
+  {
+   "name": "related-test_segments_r8.py",
+   "rc": 0,
+   "tail": "w.test_touching_sources_no_gap_field) ... ok\r\n\r\n----------------------------------------------------------------------\r\nRan 17 tests in 0.003s\r\n\r\nOK\r\n"
+  },
+  {
+   "name": "related-test_segments_r7.py",
+   "rc": 0,
+   "tail": "amples.test_watched_invalid_reported) ... ok\r\n\r\n----------------------------------------------------------------------\r\nRan 24 tests in 0.152s\r\n\r\nOK\r\n"
+  },
+  {
+   "name": "related-test_segments_r6.py",
+   "rc": 0,
+   "tail": "ndary.test_time_order_and_duplicates) ... ok\r\n\r\n----------------------------------------------------------------------\r\nRan 16 tests in 0.074s\r\n\r\nOK\r\n"
+  },
+  {
+   "name": "related-test_segments.py",
+   "rc": 0,
+   "tail": "est_unknown_clock_not_used_for_proof) ... ok\r\n\r\n----------------------------------------------------------------------\r\nRan 19 tests in 0.038s\r\n\r\nOK\r\n"
+  },
+  {
+   "name": "related-test_cause.py",
+   "rc": 0,
+   "tail": "pped_reason_and_truncation_unchanged) ... ok\r\n\r\n----------------------------------------------------------------------\r\nRan 22 tests in 0.014s\r\n\r\nOK\r\n"
+  }
+ ],
+ "history": [
+  {
+   "source": "sources-20261201.json",
+   "bytes_unchanged": true
+  },
+  {
+   "source": "sources-20261202.json",
+   "bytes_unchanged": true
+  },
+  {
+   "source": "sources-20261203.json",
+   "bytes_unchanged": true
+  },
+  {
+   "source": "sources-20261203-r5.json",
+   "bytes_unchanged": true
+  },
+  {
+   "source": "sources-20261204.json",
+   "bytes_unchanged": true
+  }
+ ],
+ "production_calls": 0
+}

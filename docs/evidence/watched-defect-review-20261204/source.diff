@@ -1,0 +1,18 @@
+--- accepted-v1
++++ codex-v2
+@@ -478,13 +478,13 @@
+             ls = s.get('line_status')
+             if ls not in LINE_STATUSES:
+                 bad[ALL] = 'LINE_STATUS_INVALID:%s' % ls
+-            elif ALL not in bad and (ls == 'COMPLETE') == bool(bad or s.get('watched_defect') or s.get('unknown_tokens')):
++            elif ALL not in bad and (ls == 'COMPLETE') == bool(bad or 'watched_defect' in s or s.get('unknown_tokens')):
+                 bad[ALL] = 'LINE_STATUS_CONFLICT:' + ls
+         if 'unknown_tokens' in s and (not isinstance(s['unknown_tokens'], list) or any(not isinstance(x, str) for x in s['unknown_tokens'])):
+             bad[ALL] = 'UNKNOWN_TOKENS_INVALID'
+         elif s.get('unknown_tokens'):
+             bad[ALL] = 'UNKNOWN_TOKENS'
+-        if not count_ok(s.get('watched')) or s.get('watched_defect'):
++        if not count_ok(s.get('watched')) or 'watched_defect' in s:
+             e['watched_invalid'] = True
+         elif not bad and sum(e['metrics'].values()) > s['watched']:
+             bad[ALL] = 'COUNTS_EXCEED_WATCHED'

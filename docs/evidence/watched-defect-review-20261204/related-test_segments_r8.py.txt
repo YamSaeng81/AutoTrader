@@ -1,0 +1,24 @@
+CODE_DIR fixed
+test_boundary_touch_is_continuous (__main__.LogVsDbWindowUnion.test_boundary_touch_is_continuous) ... ok
+test_disjoint_windows_20min_gap_probe (__main__.LogVsDbWindowUnion.test_disjoint_windows_20min_gap_probe)
+총괄 probe.py 그대로: 13:20~13:35 + 13:55~14:16 두 창, 회차 2개 → r7 은 '일치'. ... ok
+test_disjoint_windows_input_order_irrelevant (__main__.LogVsDbWindowUnion.test_disjoint_windows_input_order_irrelevant) ... ok
+test_edge_partial_still_reported_as_before (__main__.LogVsDbWindowUnion.test_edge_partial_still_reported_as_before) ... ok
+test_gap_with_no_scans_in_range (__main__.LogVsDbWindowUnion.test_gap_with_no_scans_in_range) ... ok
+test_missing_or_invalid_window_time (__main__.LogVsDbWindowUnion.test_missing_or_invalid_window_time) ... ok
+test_one_second_gap_is_gap (__main__.LogVsDbWindowUnion.test_one_second_gap_is_gap) ... ok
+test_overlap_is_continuous (__main__.LogVsDbWindowUnion.test_overlap_is_continuous) ... ok
+test_overlap_still_detects_mismatch (__main__.LogVsDbWindowUnion.test_overlap_still_detects_mismatch) ... ok
+test_reversed_window_alone_not_coverage (__main__.LogVsDbWindowUnion.test_reversed_window_alone_not_coverage) ... ok
+test_reversed_window_with_valid_cover_decides_but_reported (__main__.LogVsDbWindowUnion.test_reversed_window_with_valid_cover_decides_but_reported) ... ok
+test_gap_shown (__main__.Markdown.test_gap_shown) ... ok
+test_bad_window_listed_in_overview (__main__.ScanSpanAndOverview.test_bad_window_listed_in_overview) ... ok
+test_gap_between_sources_counts_only_union (__main__.ScanSpanAndOverview.test_gap_between_sources_counts_only_union) ... ok
+test_segment_entirely_in_gap_is_uncollected (__main__.ScanSpanAndOverview.test_segment_entirely_in_gap_is_uncollected) ... ok
+test_segment_partly_in_gap (__main__.ScanSpanAndOverview.test_segment_partly_in_gap) ... ok
+test_touching_sources_no_gap_field (__main__.ScanSpanAndOverview.test_touching_sources_no_gap_field) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.003s
+
+OK

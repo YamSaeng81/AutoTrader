@@ -1,0 +1,9 @@
+test_absent_marker_unchanged (__main__.Watched.test_absent_marker_unchanged) ... ok
+test_complete_row_rejected_for_present_marker (__main__.Watched.test_complete_row_rejected_for_present_marker) ... ok
+test_defect_row_never_confirms_residual (__main__.Watched.test_defect_row_never_confirms_residual) ... ok
+test_original_counterexamples (__main__.Watched.test_original_counterexamples) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.000s
+
+OK
