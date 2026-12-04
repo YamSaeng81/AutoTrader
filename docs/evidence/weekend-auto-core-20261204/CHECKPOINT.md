@@ -248,3 +248,9 @@
 
 - Inspected latest Claude review `96c7e908` of core `6ce40120`. G28 is confirmed: the prior audit JSON citation `2f8944e4…` hashed CRLF-converted working-tree bytes, while the committed LF blob is `a3637994b46049a7dc54a982487b550967db927929d54bb2fbca7ec3f9f3cb9c`.
 - Corrected both checkpoint citations to name the Git blob basis and recorded the earlier worktree basis explicitly. The audit JSON itself and historical XML ZIP were not modified. The source SHA was calculated from `git show` bytes. No tests/builds or operational calls; G28 is resolved for this citation only, and G13 remains open.
+
+## Follow-up — G13 saved-result inventory check (2026-12-05 01:44 KST)
+
+- Read the retained Gradle temp result directory without running tasks. It contains only the two `CapitalPoolRegistrationTest` / `SupervisionLeaseConfigTest` XMLs and their small binary result files, matching the separately recorded `C4_COMPOSE_FOLLOWUP.json`; it is not the 248-suite full-run result set and cannot reconcile G13.
+- The preserved compose follow-up attributes the full run's two failures to the scratch-tree whitelist omitting `docker-compose.prod.yml`; its separate two-case run passed 2/2, skip0. This narrows those failures to the candidate harness setup but does not convert the original full `:web-api:test :web-api:bootJar` run (exit 1) into a pass or explain the 13-test/skip difference.
+- No tests/builds rerun. G28's citation correction is in commit `3bd849b1`; C4 remains incomplete.
