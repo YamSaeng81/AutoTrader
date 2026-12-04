@@ -112,3 +112,7 @@ Codex 재실행: claim 24/24, gate 20/20 OK. r9 lease_keeper의 쓰기 경로는
 | G15 | low | compileJava UP-TO-DATE — 이 회차는 이전 컴파일 산출을 재사용. 위 lambda 확인으로 패치 포함은 간접 확인했으나 source→class 직접 해시 결속은 없음 |
 
 열린 항목: G8(LIVE 동등성, medium), G9, G10, G11, G12, G14.
+
+## 8회차 — core 585a1adf (2026-12-04 22:30 KST)
+
+변경은 CHECKPOINT.md 문서뿐(코드·시험 변경 0). Claude 7회차 G6~G15 요약이 원 판정·심각도와 일치하고 약화·누락 없음을 대조했다. 새 시험 없음(반복 금지). 열린 항목 그대로: G8, G9, G10, G11, G12, G13, G14, G15.
