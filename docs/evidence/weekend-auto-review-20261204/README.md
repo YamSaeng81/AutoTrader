@@ -149,3 +149,13 @@ G8 일부 해소(LIVE FAILED 경로 시험 추가), G9 해소(타임아웃 대�
 - G17 해소(GET 경로): 내 Q10 시나리오가 Codex 시험으로 들어가 거절·복원 확인.
 - 추가 탐침 Q11: pregrant 실행 중(gate.observe 부작용) `keeper.api` 교체 → pregrant가 항상 비어있지 않은 거절 문자열을 반환하므로 POST 0, granted_once False. **반례 아님(대조로 기록)**. 단, 이 안전은 G6 계약(문자열 반환)에 다시 의존하며 pregrant 뒤 결속 재확인은 없다 — 실제 러너로 바뀌면 재검토.
 새 반례 없음. 열린 항목: G10', G11(직접 tick 기록 의미, Codex가 시험 주석으로 명시), G13, G14, G15, G18, G19.
+
+## 12회차 — core 4567fa46 (0a6c3782..4567fa46, 2026-12-04 23:30 KST)
+
+변경: 문서만(C1_READ_REQUEST.md, README/CHECKPOINT 각 1줄). 코드·시험 변경 0, 실행 0 확인(요청서는 "not executed").
+독립 확인(Git 객체에서 직접 계산, 운영 접촉 0):
+- `input-integrity-deploy-20261204/actual-files/new-record.json`의 `.predecessor.handover_consumed_sha256` = `7cd34322…3df7` — 주장과 일치.
+- fixture `handover-consumed-20261203-r1.from-read.json` blob sha256 = `29021544…d5fb`, CRLF 0, 1278B, 이력 1버전(b84f1000)뿐 — 주장과 일치.
+- 줄바꿈 변환(LF↔CRLF), 끝 개행 제거, JSON 재직렬화 4종(정렬·압축/기본/ensure_ascii=False) 모두 `7cd34322`가 **아님** → 단순 CRLF·직렬화 차이로 설명되지 않는다. 모든 Git 객체 중 경로에 handover-consumed가 든 blob은 이것 하나.
+판정: Codex의 "fixture는 원문 바이트 근거가 아니며 실제 체인 연결 미수용"은 **타당**. 반례 없음. 요청서의 읽기 범위는 운영 읽기 담당 소관이라 이 예약은 실행하지 않는다.
+열린 항목 변화 없음: G10', G11, G13, G14, G15, G18, G19.
