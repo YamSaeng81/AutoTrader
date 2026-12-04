@@ -1,0 +1,14 @@
+{
+  "exit_code": 1,
+  "started_epoch": 1796380318.4110377,
+  "ended_epoch": 1796381992.9392612,
+  "command": [
+    "gradlew.bat",
+    "--offline",
+    ":web-api:test",
+    ":web-api:bootJar",
+    "--no-daemon"
+  ],
+  "source": "bf2514f5a + rollback-protection.patch",
+  "operational_calls": 0
+}

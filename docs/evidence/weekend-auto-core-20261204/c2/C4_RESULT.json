@@ -1,0 +1,53 @@
+{
+  "exit": {
+    "exit_code": 1,
+    "started_epoch": 1796380318.4110377,
+    "ended_epoch": 1796381992.9392612,
+    "command": [
+      "gradlew.bat",
+      "--offline",
+      ":web-api:test",
+      ":web-api:bootJar",
+      "--no-daemon"
+    ],
+    "source": "bf2514f5a + rollback-protection.patch",
+    "operational_calls": 0
+  },
+  "counts": {
+    "tests": 1633,
+    "failures": 2,
+    "errors": 0,
+    "skipped": 140,
+    "successes": 1491
+  },
+  "failures": [
+    {
+      "classname": "com.cryptoautotrader.api.service.CapitalPoolRegistrationTest",
+      "test": "🔴 운영 compose 의 환경변수 이름이 @Value 에 묶인다 — 값이 있으면 등록, 빈 값(.env 미기입)이면 미등록(종전과 같다)",
+      "message": "java.lang.AssertionError: [docker-compose.prod.yml 을 찾지 못했다] \r\nExpecting path:\r\n  docker-compose.prod.yml\r\nto exist (symbolic links were followed)."
+    },
+    {
+      "classname": "com.cryptoautotrader.api.service.SupervisionLeaseConfigTest",
+      "test": "compose 환경변수 4줄 — 운영 compose 에 정확히 있고, 그 이름이 @Value 키(trading.supervision-lease.*)로 묶인다",
+      "message": "java.nio.file.NoSuchFileException: ..\\docker-compose.prod.yml"
+    }
+  ],
+  "xml_files": 248,
+  "source_pin": "bf2514f5a6cf79196c5ad65de667baf5ebd27497",
+  "source_sha256": "427c4862b734cafa363e6f0d4efce4b0c2f93637cb57007265a41f6cc00d83da",
+  "candidate_service_sha256": "a702e2eccf8fb29240ee74852bac1ceaca4965f26065853b61ec8c9ea7f0781d",
+  "patch_sha256": "d8ba30bb7d1f60fa81f8a82405e2d049685f5957d42d45fe0cdb788c9a6a2cc7",
+  "jars": [
+    {
+      "path": "C:\\Users\\SangJoon_Lee\\orca\\workspaces\\crypto-auto-trader\\catwk-core-1204\\build\\weekend-core-candidate-20261204\\web-api-0.1.0.jar",
+      "sha256": "7adadf37513ff6929456176ab00e55ae8b2c5775aa66d36fabd0a234ce241fe1",
+      "bytes": 90951610
+    }
+  ],
+  "xml_archive": {
+    "path": "C:\\Users\\SangJoon_Lee\\orca\\workspaces\\crypto-auto-trader\\catwk-core-1204\\build\\weekend-core-candidate-20261204\\test-results.zip",
+    "sha256": "e222a66873de834c8909881a4123463dbd8ef4c533de652c282b1a4785c6bbdc"
+  },
+  "deployable": false,
+  "reason": "C1 real user-direct/atomic handoff not implemented; image runtime digest absent; final failures must be reviewed"
+}
