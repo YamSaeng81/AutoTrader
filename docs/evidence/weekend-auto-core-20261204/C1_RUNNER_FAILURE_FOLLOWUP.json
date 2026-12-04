@@ -1,0 +1,42 @@
+{
+  "base_head": "06c6e73d6c2ca79201120a1b0e12fffa3b6feb3a",
+  "change_scope": "offline candidate runner failure classification only; no r9/prod source or lease API changes",
+  "files": {
+    "runner_candidate.py": "9034ce55cd8466f9957e3413c4f3f4cf6ab5800ffa302a36cad93a4969a40d64",
+    "test_offline_gate.py": "c417622da4d48071e69b6357a4074b049c87fbb4c08ae4b3a689962383c4fd8c"
+  },
+  "counterexample": "after a prepared/consumed claim, a preflight refusal unconditionally overwrote consumed=true with None; receipt and post-claim-gate failures retained the marker but lost that status in the runner report",
+  "fix": "runner records claim consumption on successful prepare or consumed ClaimFailure and preserves it when later preflight refusal is reported",
+  "corrected_targeted_run": {
+    "command": "python -m unittest -v test_offline_gate.RunnerFailureReport test_offline_gate.RunnerBoundary.test_first_grant_state_change_refused test_offline_gate.RunnerBoundary.test_preflight_reparse_claim_folder_refused",
+    "tests": 4,
+    "successes": 4,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "test_preflight_preserves_consumed_state_after_gate_failure",
+      "test_prepare_receipt_failure_remains_machine_readable",
+      "test_first_grant_state_change_refused",
+      "test_preflight_reparse_claim_folder_refused"
+    ],
+    "external_calls": 0
+  },
+  "attempt_accounting": [
+    {
+      "result": "invalid unittest selectors",
+      "detail": "two valid RunnerFailureReport cases passed; two loader errors because Integrated was specified instead of RunnerBoundary; corrected selector run followed"
+    },
+    {
+      "result": "corrected targeted run",
+      "tests": 4,
+      "successes": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "full_C1_suite_rerun": false,
+  "operational_calls": 0,
+  "lease_or_deploy": false
+}

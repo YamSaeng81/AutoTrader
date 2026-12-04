@@ -11,17 +11,25 @@ class FileOnlyRunner:
         self.record_raw, self.approval_raw = record_raw, approval_raw
         self.gate, self.clock = gate, clock
         self.last_failure = None
+        self._claim_consumed = None
         self._attached_keeper = None
         self._bound_api = None
         self._bound_pregrant = None
 
     def prepare(self):
         try:
-            return prepare(self.parent, self.record_raw, self.approval_raw, self.gate,
-                           self.clock, expected_parent=self.expected_parent)
+            receipt = prepare(self.parent, self.record_raw, self.approval_raw, self.gate,
+                              self.clock, expected_parent=self.expected_parent)
+            self._claim_consumed = True
+            return receipt
         except BaseException as exc:
+            if getattr(exc, 'consumed', None) is True:
+                self._claim_consumed = True
+            consumed = getattr(exc, 'consumed', None)
+            if consumed is None:
+                consumed = self._claim_consumed
             self.last_failure = dict(stage=getattr(exc, 'stage', 'prepare'),
-                                     consumed=getattr(exc, 'consumed', None), reason=str(exc))
+                                     consumed=consumed, reason=str(exc))
             raise
 
     def before_first_grant(self):
@@ -30,7 +38,12 @@ class FileOnlyRunner:
             preflight(self.parent, self.record_raw, self.approval_raw, self.gate,
                       self.clock, expected_parent=self.expected_parent)
         except BaseException as exc:
-            self.last_failure = dict(stage='preflight', consumed=None, reason=str(exc))
+            if getattr(exc, 'consumed', None) is True:
+                self._claim_consumed = True
+            consumed = getattr(exc, 'consumed', None)
+            if consumed is None:
+                consumed = self._claim_consumed
+            self.last_failure = dict(stage='preflight', consumed=consumed, reason=str(exc))
             if not isinstance(exc, Exception):
                 raise
             return 'MAINTENANCE_PREFLIGHT_REFUSED:' + type(exc).__name__ + ':' + str(exc)

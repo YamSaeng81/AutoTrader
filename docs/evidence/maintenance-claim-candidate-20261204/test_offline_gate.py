@@ -312,6 +312,24 @@ class RunnerBoundary(unittest.TestCase):
 class RunnerFailureReport(unittest.TestCase):
     setUp=Integrated.setUp
 
+    def test_preflight_preserves_consumed_state_after_gate_failure(self):
+        import claim_once
+        from runner_candidate import FileOnlyRunner
+        parent=pathlib.Path(self.tmp.name).resolve()
+        calls=[]
+        def gate(_):
+            calls.append(True)
+            return len(calls)==1
+        runner=FileOnlyRunner(parent,self.raw,self.ap,gate,self.clock,expected_parent=parent)
+        with self.assertRaises(claim_once.ClaimFailure) as caught:
+            runner.prepare()
+        self.assertEqual(caught.exception.stage,'post_claim_gate')
+        self.assertTrue(runner.last_failure['consumed'])
+        self.assertIn('MAINTENANCE_PREFLIGHT_REFUSED',runner.before_first_grant())
+        self.assertEqual(runner.last_failure['stage'],'preflight')
+        self.assertTrue(runner.last_failure['consumed'])
+        self.assertEqual(len(list(parent.glob('CLAIM-*'))),1)
+
     def test_prepare_receipt_failure_remains_machine_readable(self):
         import claim_once
         from runner_candidate import FileOnlyRunner
@@ -326,6 +344,8 @@ class RunnerFailureReport(unittest.TestCase):
         self.assertEqual(runner.last_failure['stage'],'receipt')
         self.assertTrue(runner.last_failure['consumed'])
         self.assertIn('MAINTENANCE_PREFLIGHT_REFUSED',runner.before_first_grant())
+        self.assertEqual(runner.last_failure['stage'],'preflight')
+        self.assertTrue(runner.last_failure['consumed'])
         self.assertEqual(len(list(parent.glob('CLAIM-*'))),1)
 
 if __name__ == '__main__': unittest.main(verbosity=2)

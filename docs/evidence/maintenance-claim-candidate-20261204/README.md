@@ -42,3 +42,11 @@ Codex가 직접 설계·구현한 C1의 첫 부품이다. **전체 승계 프로
 독립 검토 `0f8a903b`의 G16에 따라 adapter가 backing API로 POST 메서드를 전달하지 않는 기존 직접 단언을 복원하고, 러너의 falsy `pregrant` 사전 재할당 시험을 별도 assertion으로 유지했다. G17에 따라 read-only GET adapter는 callback 반환 직후 `keeper.api`가 여전히 adapter인지 검사한다. callback 중 재할당되면 안전한 offline callback을 복원한 뒤 거절하여 Keeper가 POST 단계로 진행하지 못한다.
 
 관련 경계 시험 `python -m unittest -v test_offline_gate.RunnerBoundary`: 7/7 통과, skip0. 직접 `keeper.tick()`은 지원 runner seam을 우회할 수 있고, adapter가 POST callback을 거절하면 Keeper 내부에서 `api_post_called=true`로 기록될 수 있다. 이것은 실제 backing API POST가 발생했다는 뜻이 아니다. 이 후보는 동시 thread mutation, 원자적 handoff, 실제 임대를 해결하지 않는다.
+
+## 오프라인 러너 후속 — preflight 실패 시 소비 표지 분류 보존 (2026-12-04)
+
+`prepare()`가 소비 claim을 만든 뒤 게이트 또는 receipt 문제로 첫 preflight가 거절되면 러너가 `consumed=None`으로 덮던 경계를 수정했다. 이제 성공한 prepare 또는 `ClaimFailure(consumed=True)`를 내부 상태에 기록하고, 후속 preflight 예외에서도 그 소비 상태를 유지한다. 기록된 claim 폴더는 지우거나 재시도하지 않는다.
+
+- 오프라인 회귀 4/4, 실패0·오류0·skip0: post-claim gate 거절, receipt 기록 실패 후 preflight, 최초 부여 직전 상태변경, claim 폴더 reparse point 거절.
+- 실행 결과 해시/범위는 `docs/evidence/weekend-auto-core-20261204/C1_RUNNER_FAILURE_FOLLOWUP.json`에 기록했다. 처음 호출은 unittest class selector가 잘못되어 2개 유효 사례 통과 + 2개 loader error였으며, 올바른 `RunnerBoundary` selector로 4/4를 확인했다.
+- 범위는 Python 파일/로컬 fixture 뿐이다. r9·운영·실제 임대·동시성·원자적 handoff에는 적용하지 않았다. 전체 C1 test suite 및 Gradle full build는 반복하지 않았다.
