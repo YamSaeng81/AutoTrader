@@ -47,12 +47,28 @@ class FileOnlyRunner:
         if keeper.granted_once:
             raise Refused('OFFLINE_KEEPER_ALREADY_GRANTED')
         original_api = keeper.api
+        pregrant = self.before_first_grant
+
+        def restore_or_refuse_binding_change():
+            if keeper.api is read_only_api:
+                return
+            # A callback can mutate these attributes while a tick is in progress.
+            # Restore the offline-only callbacks before refusing so the keeper
+            # cannot continue to a POST with a replacement callback.
+            keeper.api = read_only_api
+            keeper.pregrant = pregrant
+            raise Refused('OFFLINE_KEEPER_BINDING_CHANGED_DURING_CALLBACK')
+
         def read_only_api(method, path, body=None):
             if method != 'GET' or body is not None:
                 raise Refused('OFFLINE_KEEPER_WRITE_FORBIDDEN')
-            return original_api(method, path, body)
+            try:
+                result = original_api(method, path, body)
+            finally:
+                restore_or_refuse_binding_change()
+            return result
+
         keeper.api = read_only_api
-        pregrant = self.before_first_grant
         keeper.pregrant = pregrant
         self._attached_keeper = keeper
         self._bound_api = read_only_api

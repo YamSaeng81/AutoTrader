@@ -53,3 +53,14 @@
 - 범위 제한: LIVE timeout, 장기 UNKNOWN, WS/REST 소스 실패 시 실제 연속보호, 신규 포지션이 마지막 전체점검 직후 열린 경우는 확정하지 않았다. `runAfterCommit`은 해당 시험의 트랜잭션 커밋/롤백으로만 확인했다. C4의 기존 27m54s 전체 검증은 exit1과 시험수/skip 차이가 남아 있어 반복하지 않았다.
 - C1 상태: 오프라인 runner G11/G12 지원 진입점 방어는 앞 회차에서 21/21 통과했지만 실제 보존 프로토콜·유효임대/process/DB adapter·운영 handoff는 미구현이며 적용 금지.
 - 다음: 결과·후보 해시와 이 체크포인트를 현재 브랜치에서만 커밋/일반 push한 후, C3 고정 저장 원천과 최신 Claude 증거를 읽는다. C2 패치는 미채택 후보로 남긴다.
+
+## 이어서 수행 — Claude G16/G17 runner 반례 (2026-12-04)
+
+- 최신 독립 근거 `YamSaeng81/catwk-review-1204`의 `0f8a903b`를 `git show`로 확인했다. G16은 기존 adapter 직접 차단 assertion이 지원 entry 거절 assertion으로 교체된 시험 범위 약화였고, G17은 synthetic GET callback이 tick 도중 `keeper.api`/`pregrant`를 재할당해 POST까지 도달하는 반례였다.
+- 수정: `runner_candidate.py`의 read-only GET adapter가 원래 GET callback 반환 직후 `keeper.api` identity를 다시 검사한다. 바뀌었으면 offline API/pregrant로 복구한 뒤 `OFFLINE_KEEPER_BINDING_CHANGED_DURING_CALLBACK` 예외를 내고 Keeper가 POST 단계로 진행하지 못하게 한다. 동시 변경/원자성/실제 handoff를 보장한다고 주장하지 않는다.
+- 시험 변경: adapter가 falsy pregrant 뒤에도 backing API에 쓰기 메서드를 넘기지 않는 기존 assertion을 복원했다. 별도로 `tick_offline()`의 사전 falsy-pregrant 재할당 거절과 GET callback 도중 API/pregrant 재할당 차단을 각각 시험한다.
+- 검증: `python -m unittest -v test_offline_gate.RunnerBoundary` 7/7 통과, skip0. 첫 시도는 새 guard의 실패 분류가 `RENEW_CALL_FAILED`가 아니라 `LEASE_VIEW_READ_FAILED`임을 확인하면서 기대 assertion 1건이 불일치했고, 이에 맞게 시험 기대를 정리한 뒤 재실행 7/7 통과했다. C1 전체 24/24와 통합 21/21은 반복하지 않았다.
+- 한계: 직접 `keeper.tick()`에서는 falsy pregrant가 POST adapter에 도달해 Keeper 내부 `api_post_called=true`로 기록될 수 있으나, read-only adapter가 backing API의 POST를 막는다. 일반 r9 Keeper/log 의미, 동시 thread 변경, 실제 운영 handoff는 수정/검증하지 않았다. `tick_offline()` 지원 경로만 후보 경계다.
+- C3 확인: 현재 `main`은 `dd44c3dc314d4359d8efbb68464be3ff2d8317e3`; `segments_checked_v2.py`와 A2 원천 3개는 기존 `C3_SOURCE_INDEX.json`의 고정 SHA-256과 모두 일치했다. 새 스캔 원천은 없어 집계·시험을 재생성하지 않았고 `C3_GAPS.md`의 누락 필드 상태를 유지했다.
+- 운영/SSH/DB/거래소/임대/세션/주문/배포/cron/Telegram 호출: 0. 실제 임대·배포0.
+- 미완료: C1 실제 보존자료·임대/process/DB adapter·원자적 handoff 부재, C2 후보 사용자 검토 및 나머지 WS/REST·timeout/UNKNOWN 실환경 경계 미확정, C3 필요한 서버 보존 필드 미수집, C4 기존 전체검증 exit1·13 skip 차이·compose test·source/class 연결 미해결. 전체 완료가 아니다.

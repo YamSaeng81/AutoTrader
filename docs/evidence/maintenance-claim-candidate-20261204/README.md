@@ -34,4 +34,10 @@ Codex가 직접 설계·구현한 C1의 첫 부품이다. **전체 승계 프로
 
 `runner_candidate.FileOnlyRunner.tick_offline()`을 오프라인 하네스의 지원 진입점으로 추가했다. 이 진입점은 attach 시 고정한 Keeper/API/pregrant 객체를 비교하고, API 또는 pregrant가 재할당됐으면 Keeper를 실행하기 전에 거절한다. 따라서 지원 진입점에서 falsy pregrant가 POST 분기로 이어져 Keeper가 `api_post_called=true`를 남기는 G11 재현과 G12의 API 교체 우회는 차단된다. 무변경 정상 preflight도 기존처럼 명시적 offline-only 거절로 끝난다.
 
-이것은 r9 Keeper 자체를 봉인하지 않는다. 직접 `keeper.tick()`을 호출하거나 검사와 실행 사이에 동시 변경을 가하는 코드는 이 후보 계약 밖이며, 이 메서드는 원자성/운영 인수/실제 임대 안전성을 제공하지 않는다. 단일 스레드 파일 전용 시험 경로의 방어만 확인했다. G11의 로그는 이 지원 진입점에서 오해를 유발하는 POST 시도 로그를 더 이상 만들지 않지만 r9 원문을 수정해 일반적인 로그 의미를 바꾸지는 않았다.
+이것은 r9 Keeper 자체를 봉인하지 않는다. 직접 `keeper.tick()`을 호출하거나 검사와 실행 사이에 동시 변경을 가하는 코드는 이 후보 계약 밖이며, 이 메서드는 원자성/운영 인수/실제 임대 안전성을 제공하지 않는다. 단일 스레드 파일 전용 시험 경로의 방어만 확인했다. r9 원문과 일반적인 Keeper 로그 의미는 바꾸지 않았다.
+
+## Claude G16/G17 후속 (2026-12-04)
+
+독립 검토 `0f8a903b`의 G16에 따라 adapter가 backing API로 POST 메서드를 전달하지 않는 기존 직접 단언을 복원하고, 러너의 falsy `pregrant` 사전 재할당 시험을 별도 assertion으로 유지했다. G17에 따라 read-only GET adapter는 callback 반환 직후 `keeper.api`가 여전히 adapter인지 검사한다. callback 중 재할당되면 안전한 offline callback을 복원한 뒤 거절하여 Keeper가 POST 단계로 진행하지 못한다.
+
+관련 경계 시험 `python -m unittest -v test_offline_gate.RunnerBoundary`: 7/7 통과, skip0. 직접 `keeper.tick()`은 지원 runner seam을 우회할 수 있고, adapter가 POST callback을 거절하면 Keeper 내부에서 `api_post_called=true`로 기록될 수 있다. 이것은 실제 backing API POST가 발생했다는 뜻이 아니다. 이 후보는 동시 thread mutation, 원자적 handoff, 실제 임대를 해결하지 않는다.

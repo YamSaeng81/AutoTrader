@@ -214,6 +214,28 @@ class RunnerBoundary(unittest.TestCase):
                                    kernel_boot=lambda:'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee')
         runner.attach_offline_keeper(keeper)
         keeper.pregrant=lambda:None
+        result=keeper.tick(1000,1,dict(healthy=True),'synthetic-day')
+        self.assertEqual(calls,['GET'])
+        self.assertEqual(result['code'],'RENEW_CALL_FAILED')
+        # Keeper reports an attempted callback invocation; the offline adapter
+        # refused it before the backing API observed any write method.
+        self.assertTrue(result['api_post_called'])
+        self.assertFalse(keeper.granted_once)
+
+    def test_runner_rejects_falsy_pregrant_reassignment_before_tick(self):
+        import lease_keeper
+        runner=self.runner();runner.prepare()
+        calls=[]
+        def api(method,path,body=None):
+            calls.append(method)
+            if method!='GET':raise AssertionError('UNEXPECTED_POST')
+            return dict(enabled=True,configValid=True,productBootId=self.rec['next_boot'])
+        cfg=dict(holder='offline-candidate',review_pin=self.rec['review_pin'],
+                 accepted_product_boot_id=self.rec['next_boot'],accepted_kernel_boot_id='aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee')
+        keeper=lease_keeper.Keeper(cfg,pathlib.Path(self.tmp.name),api,lambda *_:None,lambda *_:None,
+                                   kernel_boot=lambda:'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee')
+        runner.attach_offline_keeper(keeper)
+        keeper.pregrant=lambda:None
         from claim_once import Refused
         with self.assertRaisesRegex(Refused,'OFFLINE_KEEPER_BINDING_CHANGED'):
             runner.tick_offline(keeper,1000,1,dict(healthy=True),'synthetic-day')
@@ -221,6 +243,33 @@ class RunnerBoundary(unittest.TestCase):
         self.assertEqual(calls,[])
 
         self.assertFalse(keeper.granted_once)
+
+    def test_get_callback_reassignment_is_refused_before_post(self):
+        import lease_keeper
+        runner=self.runner();runner.prepare()
+        calls=[]; holder={}
+        def raw(method,path,body=None):
+            calls.append(method)
+            return dict(enabled=True,configValid=True,productBootId=self.rec['next_boot'],
+                        target='DYNAMIC:94',remainingMillis=90000,firstGrant=True)
+        def api(method,path,body=None):
+            if method=='GET':
+                holder['keeper'].api=raw
+                holder['keeper'].pregrant=lambda:None
+            return raw(method,path,body)
+        cfg=dict(holder='offline-candidate',review_pin=self.rec['review_pin'],
+                 accepted_product_boot_id=self.rec['next_boot'],accepted_kernel_boot_id='aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee')
+        keeper=lease_keeper.Keeper(cfg,pathlib.Path(self.tmp.name),api,lambda *_:None,lambda *_:None,
+                                   kernel_boot=lambda:'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee')
+        holder['keeper']=keeper
+        runner.attach_offline_keeper(keeper)
+        result=runner.tick_offline(keeper,1000,1,dict(healthy=True),'synthetic-day')
+        self.assertEqual(calls,['GET'])
+        self.assertFalse(result['api_post_called'])
+        self.assertEqual(result['code'],'LEASE_VIEW_READ_FAILED')
+        self.assertFalse(keeper.granted_once)
+        self.assertIs(keeper.api,runner._bound_api)
+        self.assertIs(keeper.pregrant,runner._bound_pregrant)
 
     def test_api_reassignment_is_rejected_by_supported_runner_entry(self):
         import lease_keeper
