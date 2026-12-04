@@ -3,7 +3,13 @@
     "archive_listing_check":  {
                                   "command":  "git archive --format=tar bf2514f5a -- docker-compose.prod.yml",
                                   "compose_in_archive":  true,
-                                  "note":  "Corrects prior explanation: archive includes compose; original scratch omission cause is unconfirmed"
+                                  "scratch_builder":  "docs/evidence/weekend-auto-core-20261204/c2/prepare_h2.py",
+                                  "scratch_builder_git_bytes_sha256":  "642a071d8fd49c070ef74cb25b4a5bd32e73341befb87e2fc329445f78b44306",
+                                  "archive_path_whitelist_includes_compose":  false,
+                                  "full_run_uses_scratch_root_from":  "H2_SCRATCH.json via run_c4.py",
+                                  "full_run_root_record_git_bytes_sha256":  "43ccbda63889640e49a089b959f2363d939e979bb922ca9e1ec8e1b39d647f0e",
+                                  "full_run_script_git_bytes_sha256":  "c9b6e94095a5470b3bd33d8fcf773e414ad675bb9a66c124128b2ff9ee97d3f0",
+                                  "note":  "Archive includes compose, but the recorded full-build scratch whitelist omitted it; this explains the two missing-file binding failures"
                               },
     "scope":  "two previously failing compose-binding test cases, isolated pinned-source scratch tree; no product changes",
     "full_build_record":  "C4_EXIT.json remains unchanged: full test+bootJar exit 1; these targeted reruns do not convert it into a passing full build",
