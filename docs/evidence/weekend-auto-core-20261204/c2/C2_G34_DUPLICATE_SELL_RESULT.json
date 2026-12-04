@@ -1,0 +1,44 @@
+{
+  "review_only": true,
+  "source_pin": "bf2514f5a6cf79196c5ad65de667baf5ebd27497",
+  "scratch": "C:\\Users\\SANGJOON~1\\AppData\\Local\\Temp\\catwk-core-c2-invalidate-6xtwyjmk",
+  "candidate_patch_sha256": "cd594aedff1ee4a598dcf150f4d5dee85f2f0805dea1212c84f59d15a427651f",
+  "test_source_sha256": "6ee36f598c12f5d595a63e816166cc9e551b712264183f735a50590084ee4553",
+  "test": "WeekendNewPositionInvalidationProbeTest.committedFillInvalidatesAndKeepsDuplicateSiblingOpenWhileSellIntentPending",
+  "command": ".\\gradlew.bat --offline :web-api:test --tests com.cryptoautotrader.api.service.WeekendNewPositionInvalidationProbeTest.committedFillInvalidatesAndKeepsDuplicateSiblingOpenWhileSellIntentPending --no-daemon --rerun-tasks",
+  "result": {
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "status": "passed",
+    "first_sell_order_position": 2,
+    "first_sell_order_state": "SUBMITTED",
+    "other_open_position_state": "OPEN",
+    "retry_while_sell_pending": "no additional SELL order; sibling stays OPEN"
+  },
+  "network_guard": {
+    "installed_during_run": true,
+    "blocked_external_attempts": 0,
+    "allowed_local_nameserver_probes": 3,
+    "summary_sha256": "bde2c97ab66f0fc72519a9c138d8a748eebcb0d9c160159ab16fb3531df804ae"
+  },
+  "evidence": {
+    "pass_xml": {
+      "path": "h2-g34-pending-sell-sibling-candidate.xml",
+      "sha256": "04d3755465e9b5720a5925ef0e767b13188e57c9ce0b590436c8a6130e0fe5b1"
+    },
+    "pass_guard": "h2-g34-pending-sell-sibling-candidate-net-guard.txt",
+    "original_candidate_failure_xml_sha256": "0cb8f2994c9dd41bdc48c0b5bd64be49857467cb9b0935019d178e092930a94",
+    "second_candidate_failure_xml_sha256": "c8639a3c18fb8ca7dbd79f2429a88447a78888d163f34241fb2babbb33420504",
+    "candidate_position_order_assumption_failure_xml_sha256": "ca9b351eb2078deee049e96e73e0a1f5149488c9c69afc686214baedd6db64ce",
+    "candidate_throttle_expectation_failure_xml_sha256": "34978c616bcc9ad7c42cb91fc6b325b20d58489368a832a0f868d0478957abbb"
+  },
+  "classification": {
+    "confirmed_candidate_defect": "per-row LIVE scan could mark a sibling CLOSING after the session/coin duplicate-order guard had declined to create a corresponding SELL intent",
+    "candidate_change": "serialize stop-exit intent per LIVE session/coin while any matching SELL intent is active; keep sibling OPEN and store its protection line",
+    "runtime_reachability": "unknown; the H2 duplicate-row fixture does not establish production reachability",
+    "exposure_semantics": "unknown; owner/observer evidence must determine whether duplicate rows are additive tranches or overlapping accounting",
+    "candidate_status": "unaccepted, unapplied, no image, no deployment"
+  }
+}

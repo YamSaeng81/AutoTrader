@@ -86,7 +86,7 @@
 @@ -3513 +3522 @@
 -        RealtimeProtectLines.Collector nextLines = rtProtect.collector();   // 이번 점검 뒤에도 OPEN 으로 남는 포지션의 손절 판정 입력
 +        RealtimeProtectLines.Collector nextLines = rtProtect.collector(protectGeneration);   // 이번 점검 뒤에도 OPEN 으로 남는 포지션의 손절 판정 입력
-@@ -3517,5 +3526,11 @@
+@@ -3517,5 +3526,17 @@
 -            Optional<PositionEntity> openPos = positionRepository
 -                    .findBySessionKindAndSessionIdAndCoinPairAndStatus("LIVE", session.getId(), coinCode, "OPEN");
 -            if (openPos.isEmpty()) continue;
@@ -102,8 +102,21 @@
 +                        openPositions.size(), session.getId(),
 +                        openPositions.stream().map(PositionEntity::getId).toList());
 +            }
++            boolean sellIntentPending = orderRepository
++                    .findBySessionKindAndSessionIdOrderByCreatedAtDesc("LIVE", session.getId()).stream()
++                    .anyMatch(order -> "SELL".equalsIgnoreCase(order.getSide())
++                            && coinCode.equals(order.getCoinPair())
++                            && List.of("PENDING", "SUBMITTING", "SUBMITTED", "PARTIAL_FILLED", "UNKNOWN")
++                                    .contains(order.getState()));
 +            for (PositionEntity pos : openPositions) {
-@@ -3585,2 +3600,6 @@
+@@ -3535,0 +3557,6 @@
++                if (sellIntentPending) {
++                    // Keep sibling exposure OPEN and protected while another LIVE SELL intent is unresolved.
++                    nextLines.add(pos.getAvgPrice(), pos.getStopLossPrice(), stopLossPct, null);
++                    continue;
++                }
++                sellIntentPending = true;
+@@ -3585,2 +3612,6 @@
 -        }
 -        nextLines.store(coinCode);
 +            }
@@ -177,7 +190,7 @@
 +
 --- /dev/null
 +++ b/web-api/src/test/java/com/cryptoautotrader/api/service/WeekendNewPositionInvalidationProbeTest.java
-@@ -0,0 +1,698 @@
+@@ -0,0 +1,716 @@
 +package com.cryptoautotrader.api.service;
 +
 +import com.cryptoautotrader.api.entity.DynamicSessionEntity;
@@ -841,7 +854,7 @@
 +    }
 +
 +    @Test
-+    void committedFillInvalidatesAndChecksNewStopWhenSameLiveSessionHasDuplicateOpenRows() {
++    void committedFillInvalidatesAndKeepsDuplicateSiblingOpenWhileSellIntentPending() {
 +        String coin = "KRW-DUP-" + (System.nanoTime() % 100000);
 +        Fx existing = holding("LIVE", null, new BigDecimal("285"), coin);
 +        assertThat(tick(existing, "300")).isTrue();
@@ -873,6 +886,24 @@
 +        assertThat(settlementService.observeAndApplyBuyFill(buy.getId(), fill)).isTrue();
 +        assertThat(tick(newlyFilled, "299.4"))
 +                .as("committed fill invalidates throttle and checks the new duplicate-row stop").isTrue();
-+        assertThat(positionRepository.findById(added.getId()).orElseThrow().getStatus()).isEqualTo("CLOSING");
++        System.out.println("[G34-FIX] positions=" + positionRepository.findBySessionKindAndSessionId("LIVE", existing.sessionId())
++                .stream().map(p -> p.getId() + ":" + p.getStatus()).toList());
++        System.out.println("[G34-FIX] orders=" + orderRepository.findBySessionKindAndSessionIdOrderByCreatedAtDesc("LIVE", existing.sessionId())
++                .stream().map(o -> o.getId() + ":" + o.getSide() + ":" + o.getState() + ":" + o.getPositionId()).toList());
++        List<OrderEntity> submitted = orderRepository.findBySessionKindAndSessionIdOrderByCreatedAtDesc(
++                "LIVE", existing.sessionId());
++        List<OrderEntity> sellOrders = submitted.stream().filter(o -> "SELL".equalsIgnoreCase(o.getSide())).toList();
++        assertThat(submitted).hasSize(2);
++        assertThat(sellOrders).hasSize(1);
++        Long soldPositionId = sellOrders.get(0).getPositionId();
++        Long siblingPositionId = soldPositionId.equals(existing.positionId()) ? added.getId() : existing.positionId();
++        assertThat(positionRepository.findById(soldPositionId).orElseThrow().getStatus()).isEqualTo("CLOSING");
++        assertThat(positionRepository.findById(siblingPositionId).orElseThrow().getStatus())
++                .as("the sibling has no order intent and remains protected OPEN").isEqualTo("OPEN");
++        eventPublisher.publishEvent(new PositionExposureChangedEvent("LIVE", coin));
++        assertThat(tick(newlyFilled, "299.4")).as("pending LIVE SELL blocks another duplicate-row intent").isTrue();
++        assertThat(orderRepository.findBySessionKindAndSessionIdOrderByCreatedAtDesc("LIVE", existing.sessionId()))
++                .hasSize(2);
++        assertThat(positionRepository.findById(siblingPositionId).orElseThrow().getStatus()).isEqualTo("OPEN");
 +    }
 +}

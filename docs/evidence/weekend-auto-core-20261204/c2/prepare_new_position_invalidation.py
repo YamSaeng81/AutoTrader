@@ -156,6 +156,12 @@ edit(service, [
      "                        openPositions.size(), session.getId(),\n"
      "                        openPositions.stream().map(PositionEntity::getId).toList());\n"
      "            }\n"
+     "            boolean sellIntentPending = orderRepository\n"
+     "                    .findBySessionKindAndSessionIdOrderByCreatedAtDesc(\"LIVE\", session.getId()).stream()\n"
+     "                    .anyMatch(order -> \"SELL\".equalsIgnoreCase(order.getSide())\n"
+     "                            && coinCode.equals(order.getCoinPair())\n"
+     "                            && List.of(\"PENDING\", \"SUBMITTING\", \"SUBMITTED\", \"PARTIAL_FILLED\", \"UNKNOWN\")\n"
+     "                                    .contains(order.getState()));\n"
      "            for (PositionEntity pos : openPositions) {\n"
      "            if (pos.getAvgPrice() == null || pos.getAvgPrice().compareTo(BigDecimal.ZERO) <= 0) continue;"),
     ("            }\n"
@@ -165,6 +171,18 @@ edit(service, [
      "            }\n"
      "        }\n"
      "        if (!nextLines.store(coinCode)) {"),
+])
+edit(service, [
+    ("            boolean slTriggered = RealtimeProtectLines.stopHit(price, pos.getAvgPrice(), pos.getStopLossPrice(), stopLossPct);\n\n"
+     "            if (slTriggered) {",
+     "            boolean slTriggered = RealtimeProtectLines.stopHit(price, pos.getAvgPrice(), pos.getStopLossPrice(), stopLossPct);\n\n"
+     "            if (slTriggered) {\n"
+     "                if (sellIntentPending) {\n"
+     "                    // Keep sibling exposure OPEN and protected while another LIVE SELL intent is unresolved.\n"
+     "                    nextLines.add(pos.getAvgPrice(), pos.getStopLossPrice(), stopLossPct, null);\n"
+     "                    continue;\n"
+     "                }\n"
+     "                sellIntentPending = true;")
 ])
 add_before(service, "    @Transactional\n    public void onRealtimePriceEvent(RealtimePriceEvent event) {",
     "    @org.springframework.transaction.event.TransactionalEventListener(phase = org.springframework.transaction.event.TransactionPhase.AFTER_COMMIT, fallbackExecution = true)\n"
@@ -299,7 +317,7 @@ method2 = r'''
 probe = probe[:probe.rfind("}")] + method + method2 + probe[probe.rfind("}"):]
 same_session_method = r'''
     @Test
-    void committedFillInvalidatesAndChecksNewStopWhenSameLiveSessionHasDuplicateOpenRows() {
+    void committedFillInvalidatesAndKeepsDuplicateSiblingOpenWhileSellIntentPending() {
         String coin = "KRW-DUP-" + (System.nanoTime() % 100000);
         Fx existing = holding("LIVE", null, new BigDecimal("285"), coin);
         assertThat(tick(existing, "300")).isTrue();
@@ -331,7 +349,25 @@ same_session_method = r'''
         assertThat(settlementService.observeAndApplyBuyFill(buy.getId(), fill)).isTrue();
         assertThat(tick(newlyFilled, "299.4"))
                 .as("committed fill invalidates throttle and checks the new duplicate-row stop").isTrue();
-        assertThat(positionRepository.findById(added.getId()).orElseThrow().getStatus()).isEqualTo("CLOSING");
+        System.out.println("[G34-FIX] positions=" + positionRepository.findBySessionKindAndSessionId("LIVE", existing.sessionId())
+                .stream().map(p -> p.getId() + ":" + p.getStatus()).toList());
+        System.out.println("[G34-FIX] orders=" + orderRepository.findBySessionKindAndSessionIdOrderByCreatedAtDesc("LIVE", existing.sessionId())
+                .stream().map(o -> o.getId() + ":" + o.getSide() + ":" + o.getState() + ":" + o.getPositionId()).toList());
+        List<OrderEntity> submitted = orderRepository.findBySessionKindAndSessionIdOrderByCreatedAtDesc(
+                "LIVE", existing.sessionId());
+        List<OrderEntity> sellOrders = submitted.stream().filter(o -> "SELL".equalsIgnoreCase(o.getSide())).toList();
+        assertThat(submitted).hasSize(2);
+        assertThat(sellOrders).hasSize(1);
+        Long soldPositionId = sellOrders.get(0).getPositionId();
+        Long siblingPositionId = soldPositionId.equals(existing.positionId()) ? added.getId() : existing.positionId();
+        assertThat(positionRepository.findById(soldPositionId).orElseThrow().getStatus()).isEqualTo("CLOSING");
+        assertThat(positionRepository.findById(siblingPositionId).orElseThrow().getStatus())
+                .as("the sibling has no order intent and remains protected OPEN").isEqualTo("OPEN");
+        eventPublisher.publishEvent(new PositionExposureChangedEvent("LIVE", coin));
+        assertThat(tick(newlyFilled, "299.4")).as("pending LIVE SELL blocks another duplicate-row intent").isTrue();
+        assertThat(orderRepository.findBySessionKindAndSessionIdOrderByCreatedAtDesc("LIVE", existing.sessionId()))
+                .hasSize(2);
+        assertThat(positionRepository.findById(siblingPositionId).orElseThrow().getStatus()).isEqualTo("OPEN");
     }
 '''
 probe = probe[:probe.rfind("}")] + same_session_method + probe[probe.rfind("}"):]
@@ -345,7 +381,7 @@ probe = probe[:probe.rfind("}")] + same_session_method + probe[probe.rfind("}"):
         "WeekendNewPositionInvalidationProbeTest.staleScanCannotOverwriteCommittedExposureInvalidation",
         "WeekendNewPositionInvalidationProbeTest.committedSettlementFillInvalidatesNewPositionProtectionCache",
         "WeekendNewPositionInvalidationProbeTest.nonAtomicLimitBuyFillInvalidatesNewPositionProtectionCacheAfterCommit",
-        "WeekendNewPositionInvalidationProbeTest.committedFillInvalidatesAndChecksNewStopWhenSameLiveSessionHasDuplicateOpenRows",
+        "WeekendNewPositionInvalidationProbeTest.committedFillInvalidatesAndKeepsDuplicateSiblingOpenWhileSellIntentPending",
     ],
     "mode": "isolated H2; offline; exchange clients mocked; existing NetworkIsolationGuard retained",
     "status": "candidate not applied to checkout product sources"
@@ -378,7 +414,7 @@ patch_bytes = "".join(patch_parts).encode("utf-8")
 (OUT / "new-position-cache-invalidation.patch").write_bytes(patch_bytes)
 (OUT / "C2_NEW_POSITION_INVALIDATION_CANDIDATE.json").write_text(json.dumps({
     "source_pin": PIN,
-    "source_revision": "G21 new-position cache plus G32 duplicate LIVE row follow-up",
+    "source_revision": "G21 cache invalidation + G32 duplicate LIVE-row scan + G34 pending-sell sibling guard",
     "product_tree_modified": False,
     "status": "offline review candidate only; not accepted/applied/deployed",
     "changed_file_sha256": hashes,

@@ -345,3 +345,10 @@
 
 - Read latest review `15ceab9d8dfc6609b49fdb7c47cb25a572f12c0d`, which reviewed core `c8f880db`. It confirms the pinned DYNAMIC realtime handler uses the list query plus `pickMonitoredPosition`; LIVE's duplicate-row single-result exception does not apply. G33 is resolved as not the same exception. A legacy fill leaving a stale DYNAMIC pointer remains unverified, so selection policy stays unchanged.
 - Updated `c2/C2_G33_G34_REVIEW.md` to reflect G33's static resolution. G34 remains owner/evidence-dependent because duplicate-row quantity semantics determine whether per-row sell submissions are correct. No tests/builds or product/candidate code changes; operations/deployment: 0.
+
+
+## Follow-up ? C2 G34 pending LIVE sell sibling (2026-12-05 04:11 KST)
+
+- Read current G34 candidate review and preserved run artifacts. Reproduced a candidate defect in isolated H2: the exchange mock had one SELL order but two duplicate LIVE rows became CLOSING. Pinned `markClosingWithSellIntent` marks a position before preparing the intent, so rejecting a duplicate order can leave an orphan CLOSING row.
+- Updated only the review candidate generator and probe: same LIVE session/coin serializes stop SELL intents while an active SELL exists; a sibling with no intent remains OPEN and retains its stop protection line. A fresh invalidation/recheck while the SELL is active confirms no extra order. Focused test passed 1/1, skip0, external attempts0; three permitted local DNS/JNDI probes. XML/guard/patch hashes and failed test iterations are recorded in `c2/C2_G34_DUPLICATE_SELL_RESULT.json`.
+- Candidate patch SHA-256 `cd594aedff1ee4a598dcf150f4d5dee85f2f0805dea1212c84f59d15a427651f`; no product source, image, or deployment changed. G34 remains unresolved for acceptance: duplicate-row reachability and additive-vs-overlapping quantity semantics need owner/observer evidence. C1/C3 blockers and C4 failed full run/skip discrepancy unchanged; no operational calls.

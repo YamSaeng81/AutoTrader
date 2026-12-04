@@ -1,0 +1,42 @@
+    @Test
+    void sameLiveSessionDuplicateStopsKeepSiblingOpenWhileSellIntentPending() {
+        String coin = "KRW-G34-" + (System.nanoTime() % 100000);
+        Fx first = holding("LIVE", null, new BigDecimal("299.5"), coin);
+        PositionEntity firstPosition = positionRepository.findById(first.positionId()).orElseThrow();
+        firstPosition.setStopLossPrice(new BigDecimal("299.5"));
+        positionRepository.saveAndFlush(firstPosition);
+
+        PositionEntity secondPosition = positionRepository.saveAndFlush(PositionEntity.builder()
+                .coinPair(coin).side("BUY").entryPrice(new BigDecimal("300"))
+                .avgPrice(new BigDecimal("300")).size(BigDecimal.ONE)
+                .investedKrw(new BigDecimal("300")).entryAllocationKrw(new BigDecimal("300"))
+                .stopLossPrice(new BigDecimal("299.5")).status("OPEN")
+                .sessionKind("LIVE").sessionId(first.sessionId()).openedAt(Instant.now()).build());
+        Fx second = new Fx("LIVE", first.sessionId(), secondPosition.getId(), coin);
+
+        int before = sells(first);
+        assertThat(tick(first, "299.4")).as("both duplicate rows are examined").isTrue();
+        int submitted = sells(first) - before;
+        System.out.println("[G34] sell_api_calls=" + submitted + " first=" + status(first)
+                + " second=" + status(second));
+        List<OrderEntity> orders = orderRepository.findBySessionKindAndSessionIdOrderByCreatedAtDesc(
+                "LIVE", first.sessionId());
+        System.out.println("[G34] order_rows=" + orders.size() + " position_state="
+                + orders.stream().map(o -> o.getPositionId() + ":" + o.getState()).toList());
+        assertThat(submitted)
+                .as("one session/coin SELL intent is submitted for this tick")
+                .isEqualTo(1);
+        List<OrderEntity> sellOrders = orders.stream().filter(o -> "SELL".equalsIgnoreCase(o.getSide())).toList();
+        assertThat(sellOrders).hasSize(1);
+        Long soldPositionId = sellOrders.get(0).getPositionId();
+        Long siblingPositionId = soldPositionId.equals(first.positionId()) ? second.positionId() : first.positionId();
+        assertThat(positionRepository.findById(soldPositionId).orElseThrow().getStatus()).isEqualTo("CLOSING");
+        assertThat(positionRepository.findById(siblingPositionId).orElseThrow().getStatus())
+                .as("sibling without an order remains OPEN").isEqualTo("OPEN");
+        eventPublisher.publishEvent(new PositionExposureChangedEvent("LIVE", coin));
+        int beforeRetry = sells(first);
+        assertThat(tick(first, "299.4")).isTrue();
+        assertThat(sells(first)).as("unresolved SELL blocks a second sibling intent").isEqualTo(beforeRetry);
+        assertThat(positionRepository.findById(siblingPositionId).orElseThrow().getStatus())
+                .as("sibling remains OPEN after retry tick").isEqualTo("OPEN");
+    }
