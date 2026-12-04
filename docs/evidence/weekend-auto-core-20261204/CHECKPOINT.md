@@ -273,7 +273,8 @@
 - Latest Claude review `4b12ce79` checks core `db8104b0` only and reports no new counterexample/test; it confirms the resume inventory and leaves G11/G13/G21 open. No newer main commit or watched-defect source appeared.
 - No tests/builds, runtime reads, or operational calls were made. Current work remains dependent on the missing exact C1 predecessor and separate observer data; no completion/handoff artifact created.
 
-## Follow-up — Claude round 35 (2026-12-05 01:56 KST)
+## Follow-up — latest Claude review (2026-12-05 02:00 KST)
 
-- Inspected latest review `1cbf12bc` of core `9cc11c42`. It is checkpoint-only, confirms the source-hash basis, and reports no new counterexample/test. Open items remain G11/G13/G21.
-- `origin/main` remains `c4bbc498`; the CORE_PROMPT and C3 source hashes remain the previously pinned values. No new observer/raw-predecessor/scan source appeared. No tests/builds, runtime reads, or operational calls were performed; no deployment or closeout artifact.
+- Inspected review `23d4f689` of core `58e7b43a`. It is checkpoint-only and reports no new counterexample/test. It also noted the previous heading's “round 35” label did not match its review-cycle numbering; the heading is corrected without assigning a cycle number.
+- `origin/main` remains `c4bbc498`; the CORE_PROMPT and C3 source hashes remain the previously pinned values. No new observer/raw-predecessor/scan source appeared. Open items remain G11/G13/G21. No tests/builds, runtime reads, or operational calls were performed; no deployment or closeout artifact.
+- Review notes that further checkpoint-only repetitions add no evidence. Do not repeat this inventory absent a source/observer update or material code change.
