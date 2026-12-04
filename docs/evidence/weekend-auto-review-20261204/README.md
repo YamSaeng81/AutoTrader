@@ -412,3 +412,8 @@ CHECKPOINT만: 번호 정정, 반복 재고 중단 합의. 새 반례·시험 �
 범위: G36 대응 — 활성 SELL 가드를 전체 이력 스트림에서 `existsBySessionKindAndSessionIdAndCoinPairAndSideAndStateIn`(고정 소스 OrderRepository:44에 존재, 엔진 :685와 같은 형태)으로 교체. H2 2/2 통과(XML). 패치 sha 7f7aa633…(커밋 blob). Java 재실행 skip. **G36 해소.**
 참고(low, 번호 없음): 상태 6개를 리터럴로 다시 적어 엔진 `ACTIVE_STATES`(:74)와 이중 정의 — 엔진 쪽 상태 추가 시 어긋날 수 있음(43회차의 INTENT_READY 누락과 같은 유형). 공용 상수 참조 권장. side 비교는 대소문자 무시→정확 일치로 바뀌었으나 엔진 중복 검사와 같은 기준이라 동작 차이 없음으로 판단.
 열린 항목: G11, G13, G21(후보), G30(DYNAMIC), G31, G34(의미 결정), G35.
+
+## 45회차 — core 98872e2c (2026-12-05 05:05 KST)
+
+44회차 참고 반영: 가드가 `OrderExecutionEngine.ACTIVE_STATES` 공용 상수 참조(private→package-private, 같은 패키지 `api.service`라 접근 가능). H2 2/2 통과. 패치 sha e23aa6dd…(커밋 blob). 가시성 확대는 패키지 범위뿐이라 위험 낮음. 새 반례 없음.
+열린 항목: G11, G13, G21(후보), G30(DYNAMIC), G31, G34(의미 결정), G35.
