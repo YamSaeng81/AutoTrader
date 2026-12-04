@@ -1,0 +1,21 @@
+test_C10_extra_or_missing_approval_field_refused (__main__.Control.test_C10_extra_or_missing_approval_field_refused) ... ok
+test_C1_integer_and_zero_fraction_same_identity (__main__.Control.test_C1_integer_and_zero_fraction_same_identity) ... ok
+test_C2_window_boundary_3600_ok_3600_000001_refused (__main__.Control.test_C2_window_boundary_3600_ok_3600_000001_refused) ... ok
+test_C3_now_equal_expiry_refused_now_equal_approved_ok (__main__.Control.test_C3_now_equal_expiry_refused_now_equal_approved_ok) ... ok
+test_C4_bad_clock_values_fail_closed (__main__.Control.test_C4_bad_clock_values_fail_closed) ... ok
+test_C5_unicode_digits_in_epoch_refused (__main__.Control.test_C5_unicode_digits_in_epoch_refused) ... ok
+test_C6_gate_exception_before_mkdir_no_claim (__main__.Control.test_C6_gate_exception_before_mkdir_no_claim) ... ok
+test_C7_gate_cannot_mutate_record_for_identity (__main__.Control.test_C7_gate_cannot_mutate_record_for_identity) ... ok
+test_C8_bytes_subclass_and_str_refused (__main__.Control.test_C8_bytes_subclass_and_str_refused) ... ok
+test_C9_multiprocess_race_one_winner (__main__.Control.test_C9_multiprocess_race_one_winner) ... ok
+test_R1_batch_alias_r01_double_consumes_same_execution (__main__.Repro.test_R1_batch_alias_r01_double_consumes_same_execution) ... ok
+test_R2_invalid_calendar_date_accepted (__main__.Repro.test_R2_invalid_calendar_date_accepted) ... ok
+test_R3_second_parent_is_independent_namespace (__main__.Repro.test_R3_second_parent_is_independent_namespace) ... ok
+test_R4_gate_exception_after_mkdir_is_not_Refused_and_consumes (__main__.Repro.test_R4_gate_exception_after_mkdir_is_not_Refused_and_consumes) ... ok
+test_R5_receipt_write_failure_consumes_without_receipt (__main__.Repro.test_R5_receipt_write_failure_consumes_without_receipt) ... ok
+test_R6_started_epoch_after_approval_not_checked (__main__.Repro.test_R6_started_epoch_after_approval_not_checked) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.681s
+
+OK

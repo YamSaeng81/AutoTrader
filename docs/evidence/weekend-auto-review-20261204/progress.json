@@ -1,0 +1,33 @@
+{
+ "core_branch": "YamSaeng81/catwk-core-1204",
+ "core_sha": "2501546759ae8485846c06a389d794ad23073615",
+ "reviewed_at": "2026-12-04T16:52:00+09:00",
+ "reviewed_scope": [
+  "docs/evidence/maintenance-claim-candidate-20261204 (claim_once.py 7645f897, test_claim.py ba9e6baf)"
+ ],
+ "not_reviewed": [
+  "uncommitted offline_gate.py in core worktree",
+  "A2-A4 (manual Claude session)"
+ ],
+ "codex_tests_rerun": {
+  "total": 17,
+  "ok": 17,
+  "verdicts_match_original": true
+ },
+ "independent_tests": {
+  "total": 16,
+  "repro_counterexamples": 6,
+  "controls": 10,
+  "rc": 0
+ },
+ "counterexamples": {
+  "R1": "medium",
+  "R2": "low",
+  "R3": "precondition",
+  "R4": "low",
+  "R5": "low",
+  "R6": "low"
+ },
+ "production_calls": 0,
+ "next": "review only if core HEAD != core_sha"
+}
