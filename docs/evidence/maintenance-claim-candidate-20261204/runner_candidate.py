@@ -11,6 +11,9 @@ class FileOnlyRunner:
         self.record_raw, self.approval_raw = record_raw, approval_raw
         self.gate, self.clock = gate, clock
         self.last_failure = None
+        self._attached_keeper = None
+        self._bound_api = None
+        self._bound_pregrant = None
 
     def prepare(self):
         try:
@@ -49,5 +52,33 @@ class FileOnlyRunner:
                 raise Refused('OFFLINE_KEEPER_WRITE_FORBIDDEN')
             return original_api(method, path, body)
         keeper.api = read_only_api
-        keeper.pregrant = self.before_first_grant
+        pregrant = self.before_first_grant
+        keeper.pregrant = pregrant
+        self._attached_keeper = keeper
+        self._bound_api = read_only_api
+        self._bound_pregrant = pregrant
         return keeper
+
+    def tick_offline(self, keeper, *args, **kwargs):
+        """Run only through the attached offline seam.
+
+        Keeper exposes mutable callbacks for the preserved r9 simulator. This
+        check prevents accidental callback replacement through this runner; it
+        is not a synchronization primitive and does not make direct
+        ``keeper.tick`` calls or an operational handoff safe.
+        """
+        from claim_once import Refused
+        if keeper is not self._attached_keeper:
+            raise Refused('OFFLINE_KEEPER_NOT_ATTACHED')
+        if keeper.api is not self._bound_api or keeper.pregrant is not self._bound_pregrant:
+            self.last_failure = dict(stage='keeper-binding', consumed=None,
+                                     reason='OFFLINE_KEEPER_BINDING_CHANGED')
+            raise Refused('OFFLINE_KEEPER_BINDING_CHANGED')
+        if keeper.granted_once:
+            raise Refused('OFFLINE_KEEPER_ALREADY_GRANTED')
+        try:
+            return keeper.tick(*args, **kwargs)
+        except BaseException as exc:
+            self.last_failure = dict(stage='keeper-tick', consumed=None,
+                                     reason=type(exc).__name__ + ':' + str(exc))
+            raise

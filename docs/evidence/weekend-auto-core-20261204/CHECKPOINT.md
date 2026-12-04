@@ -33,3 +33,13 @@
 - C3 has no new scan/runtime source. Do not regenerate identical aggregates. Keep missing fields in C3_GAPS.md.
 - Completion criteria are unmet; WEEKEND_DONE is absent. No operational C1 transition without separate read evidence and user decision. Prepare LIVE parity and compose-inclusive validation as separate candidates; do not rerun the failed full build.
 - Operational/SSH/DB/exchange/lease/session/order/deploy/cron/Telegram calls: 0.
+
+## 이어서 수행 — 오프라인 러너 G11/G12 방어 (2026-12-04)
+
+- 변경: `maintenance-claim-candidate-20261204/runner_candidate.py`에 지원 오프라인 진입점 `tick_offline()` 추가. attach 당시 keeper/API/pregrant identity가 그대로인지 확인하고 달라진 경우 Keeper tick 전에 `OFFLINE_KEEPER_BINDING_CHANGED`로 거절한다. 이 seam은 원자적이지 않으며 direct `keeper.tick()`을 보호하지 않는다.
+- 시험: 해당 수정으로 영향받는 `python -m unittest -v test_offline_gate` 21/21 통과. 새 검증은 API 재할당과 falsy pregrant 재할당을 지원 진입점에서 거절하고 외부 API 함수 호출이 0임을 확인. 성공/재확인, 첫부여 직전 상태변경, 기록 실패 분류 테스트도 같은 파일에서 통과했다. 기존 27분 전체 빌드는 반복하지 않음.
+- G11/G12 판단: 지원 러너 경로 내 오해 가능한 Keeper의 POST 시도 로그와 adapter 교체 우회는 거부한다. 보존 r9 코드와 직접 Keeper 호출은 변경하지 않았고, 동시 callback 변경·실제 서버 인수는 여전히 미검증이다.
+- 수정 파일: 위 runner/test 및 후보 README. `claim_once.py`, r9 원문, 운영 파일은 수정하지 않음.
+- 운영/SSH/DB/거래소/임대/세션/주문/배포/cron/Telegram 호출: 0.
+- 미완료: C1 실제 보존자료/유효임대/프로세스/DB adapter 및 러너 인수, C2 G8~G10 LIVE/부분체결/트랜잭션 경계와 후보 수용 결정, C3 새 scan/원인 입력 부재, C4 기존 test count/compose binding/source-class 증거 차이. 전체 완료가 아니다.
+- 다음: 변경 diff 검토 후 이 브랜치에서만 commit/일반 push. 이후 독립 C2 미완료 경계 또는 새 Claude 근거를 계속 확인한다. 사용자 직접 최초 임대·실제 배포는 금지된 상태 유지.
