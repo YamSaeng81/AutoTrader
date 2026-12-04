@@ -2,6 +2,7 @@ package com.cryptoautotrader.api.service;
 
 import com.cryptoautotrader.api.entity.DynamicSessionEntity;
 import com.cryptoautotrader.api.entity.LiveTradingSessionEntity;
+import com.cryptoautotrader.api.entity.OrderEntity;
 import com.cryptoautotrader.api.entity.PositionEntity;
 import com.cryptoautotrader.api.repository.DynamicSessionRepository;
 import com.cryptoautotrader.api.repository.LiveTradingSessionRepository;
@@ -415,6 +416,48 @@ class WeekendProtectionRecoveryProbeTest extends IntegrationTestBase {
     }
 
     @Test
+    void liveFailedSellRollbackRetainsProtectionForFreshRecross() {
+        Mockito.when(upbitOrderClient.createOrder(Mockito.anyString(), Mockito.eq("ask"),
+                Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any()))
+            .thenThrow(new com.cryptoautotrader.exchange.upbit.UpbitApiException("synthetic reject",400,
+                "{\"error\":{\"name\":\"insufficient_funds_ask\"}}"));
+        Mockito.when(upbitOrderClient.getOrderByIdentifier(Mockito.anyString())).thenReturn(null);
+        Fx f=holding("LIVE", null);
+        assertThat(tick(f,"300")).isTrue();
+        assertThat(tick(f,"280")).isTrue();
+        assertThat(orderRepository.findBySessionKindAndSessionIdOrderByCreatedAtDesc("LIVE",f.sessionId()))
+            .extracting(o -> o.getState()).containsExactly("FAILED");
+        liveTradingService.reconcileClosingPositions();
+        assertThat(positionRepository.findById(f.positionId()).orElseThrow().getStatus()).isEqualTo("OPEN");
+        assertThat(tick(f,"300")).as("first fresh check after confirmed failure rollback").isTrue();
+        assertThat(tick(f,"280")).as("new protection crossing after the recovery check").isTrue();
+        assertThat(sells(f)).isEqualTo(2);
+    }
+
+    @Test
+    void liveRollbackDoesNotClearThrottleBeforeDatabaseCommit() {
+        Mockito.when(upbitOrderClient.createOrder(Mockito.anyString(), Mockito.eq("ask"),
+                Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any()))
+            .thenThrow(new com.cryptoautotrader.exchange.upbit.UpbitApiException("synthetic reject",400,
+                "{\"error\":{\"name\":\"insufficient_funds_ask\"}}"));
+        Mockito.when(upbitOrderClient.getOrderByIdentifier(Mockito.anyString())).thenReturn(null);
+        Fx f=holding("LIVE", null);
+        assertThat(tick(f,"300")).isTrue();
+        assertThat(tick(f,"280")).isTrue();
+        assertThat(orderRepository.findBySessionKindAndSessionIdOrderByCreatedAtDesc("LIVE",f.sessionId()))
+            .extracting(o -> o.getState()).containsExactly("FAILED");
+        Long marker=System.currentTimeMillis()-1000;
+        field(f,"rtStopLossLastCheckMs").put(f.coin(),marker);
+        new org.springframework.transaction.support.TransactionTemplate(probeTxManager).execute(status -> {
+            liveTradingService.reconcileClosingPositions();
+            status.setRollbackOnly();
+            return null;
+        });
+        assertThat(positionRepository.findById(f.positionId()).orElseThrow().getStatus()).isEqualTo("CLOSING");
+        assertThat(field(f,"rtStopLossLastCheckMs").get(f.coin())).isEqualTo(marker);
+    }
+
+    @Test
     void rolledBackRecoveryMustNotResetThrottle() {
         Mockito.when(upbitOrderClient.createOrder(Mockito.anyString(), Mockito.eq("ask"),
                 Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any()))
@@ -435,6 +478,52 @@ class WeekendProtectionRecoveryProbeTest extends IntegrationTestBase {
         });
         assertThat(positionRepository.findById(f.positionId()).orElseThrow().getStatus()).isEqualTo("CLOSING");
         assertThat(field(f,"rtCheckLastMs").get(f.coin())).isEqualTo(marker);
+    }
+
+    @Test
+    void timeoutRollbackRetainsThrottleMarker() {
+        Fx f=holding("DYNAMIC", null);
+        assertThat(tick(f,"300")).isTrue();
+        assertThat(tick(f,"280")).isTrue();
+        OrderEntity pending=orderRepository.findBySessionKindAndSessionIdOrderByCreatedAtDesc("DYNAMIC",f.sessionId())
+            .get(0);
+        assertThat(List.of("PENDING","SUBMITTING","SUBMITTED","PARTIAL_FILLED","UNKNOWN"))
+            .contains(pending.getState());
+        PositionEntity pos=positionRepository.findById(f.positionId()).orElseThrow();
+        pos.setClosingAt(Instant.now().minus(1, ChronoUnit.HOURS));
+        positionRepository.saveAndFlush(pos);
+        Long marker=System.currentTimeMillis()-1000;
+        field(f,"rtCheckLastMs").put(f.coin(),marker);
+        dynamicTradingService.reconcileDynamicClosingPositions();
+        assertThat(positionRepository.findById(f.positionId()).orElseThrow().getStatus()).isEqualTo("OPEN");
+        assertThat(field(f,"rtCheckLastMs").get(f.coin())).isEqualTo(marker);
+    }
+
+    @Test
+    void partialFillRecoveryRebuildsStopCheckImmediately() {
+        Fx f=holding("DYNAMIC", null);
+        PositionEntity pos=positionRepository.findById(f.positionId()).orElseThrow();
+        pos.setRealizedPnl(BigDecimal.ZERO);
+        pos.setPositionFee(BigDecimal.ZERO);
+        positionRepository.saveAndFlush(pos);
+        OrderEntity partial=OrderEntity.builder()
+            .positionId(f.positionId()).coinPair(f.coin()).side("SELL").orderType("MARKET")
+            .price(new BigDecimal("280")).quantity(SIZE).filledQuantity(new BigDecimal("4.9"))
+            .state("FILLED").exchangeOrderId("offline-partial-"+f.positionId())
+            .filledAt(Instant.now()).sessionId(f.sessionId()).sessionKind("DYNAMIC")
+            .signalPrice(new BigDecimal("280")).build();
+        orderRepository.saveAndFlush(partial);
+        Long marker=System.currentTimeMillis()-1000;
+        field(f,"rtCheckLastMs").put(f.coin(),marker);
+        new org.springframework.transaction.support.TransactionTemplate(probeTxManager).execute(status -> {
+            ReflectionTestUtils.invokeMethod(target(f),"finalizeDynamicSell",pos,partial);
+            return null;
+        });
+        PositionEntity residual=positionRepository.findById(f.positionId()).orElseThrow();
+        assertThat(residual.getStatus()).isEqualTo("OPEN");
+        assertThat(residual.getSize()).isEqualByComparingTo("4.9");
+        assertThat(field(f,"rtCheckLastMs")).doesNotContainKey(f.coin());
+        assertThat(tick(f,"280")).as("remaining OPEN quantity receives a fresh stop check").isTrue();
     }
 
     @Test

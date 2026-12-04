@@ -43,3 +43,13 @@
 - 운영/SSH/DB/거래소/임대/세션/주문/배포/cron/Telegram 호출: 0.
 - 미완료: C1 실제 보존자료/유효임대/프로세스/DB adapter 및 러너 인수, C2 G8~G10 LIVE/부분체결/트랜잭션 경계와 후보 수용 결정, C3 새 scan/원인 입력 부재, C4 기존 test count/compose binding/source-class 증거 차이. 전체 완료가 아니다.
 - 다음: 변경 diff 검토 후 이 브랜치에서만 commit/일반 push. 이후 독립 C2 미완료 경계 또는 새 Claude 근거를 계속 확인한다. 사용자 직접 최초 임대·실제 배포는 금지된 상태 유지.
+
+## 이어서 수행 — C2 보호 경로 회귀 확인 (2026-12-04)
+
+- 소스 경계: `input-sl-review-20261203/README.md` §3의 기존 22건(신선도·REST 실패·실제 SL 점검 구분)과 pinned `bf2514f5a` LIVE/DYNAMIC 실시간 처리기를 읽어 재사용했다. 기존 22건은 재실행하지 않음. price freshness/validity 검사 후 throttle·보호선 첫 통과 판단, OPEN 포지션 처리 때만 `lastSlCheckAt`이 기록되는 순서를 확인했다.
+- 재현: 고정 운영 소스를 개인 소유 임시 트리에 추출하고 H2/거래소 mock/기존 NetworkIsolationGuard를 사용했다. 명시적 SELL 거절 뒤 LIVE `CLOSING→OPEN` 복원 후 protection cache가 빈 상태에서 `rtStopLossLastCheckMs`가 남아, 첫 복구 시세가 SL 점검되지 않음을 재현했다. 첫 인보크는 작업 디렉터리를 잘못 잡아 `No tests found`였으며 제품/다른 컨테이너를 실행하지 않았음. 올바른 임시 트리의 고정 클래스에서는 수정 전 7개 중 3개 실패( LIVE 실패 복원, DYNAMIC 실패 복원, partial-fill 잔여 포지션 즉시 점검), 0 error/0 skip.
+- 후보: `rollback-protection-live.patch`는 확정 FAILED/CANCELLED 뒤 커밋 후 LIVE throttle을 제거한다. `rollback-protection-dynamic-bounded.patch`는 DYNAMIC no-order/확정 실패와 확정 partial-fill 잔량에서만 커밋 후 제거하고 timeout 경로는 보존한다. 고정핀+두 후보 뒤 같은 7개 7/7, skip0 통과. Partial fill 잔여 OPEN 보호 점검, timeout throttle marker 보존, LIVE/DYNAMIC transaction rollback marker 보존을 대조했다. JSON/XML/소스/patch 해시와 guard 결과는 `c2/C2_REVIEW_RESULT.json` 및 `c2/h2-*.xml`에 기록.
+- 외부 경계: NetworkIsolationGuard installed; blocked external attempts 0; 허용된 로컬 DNS nameserver probes 3. DB는 임시 H2만. SSH/운영DB/거래소/임대/세션/주문/배포/cron/Telegram 호출0. 패치 미채택, 이미지/배포0.
+- 범위 제한: LIVE timeout, 장기 UNKNOWN, WS/REST 소스 실패 시 실제 연속보호, 신규 포지션이 마지막 전체점검 직후 열린 경우는 확정하지 않았다. `runAfterCommit`은 해당 시험의 트랜잭션 커밋/롤백으로만 확인했다. C4의 기존 27m54s 전체 검증은 exit1과 시험수/skip 차이가 남아 있어 반복하지 않았다.
+- C1 상태: 오프라인 runner G11/G12 지원 진입점 방어는 앞 회차에서 21/21 통과했지만 실제 보존 프로토콜·유효임대/process/DB adapter·운영 handoff는 미구현이며 적용 금지.
+- 다음: 결과·후보 해시와 이 체크포인트를 현재 브랜치에서만 커밋/일반 push한 후, C3 고정 저장 원천과 최신 Claude 증거를 읽는다. C2 패치는 미채택 후보로 남긴다.
