@@ -1,0 +1,13 @@
+test_C1_direct_tick_adapter_still_blocks (__main__.P.test_C1_direct_tick_adapter_still_blocks) ... ok
+test_Q10_midtick_reassign_via_get_side_effect (__main__.P.test_Q10_midtick_reassign_via_get_side_effect) ... ok
+test_api_reassignment_is_rejected_by_supported_runner_entry (__main__.P.test_api_reassignment_is_rejected_by_supported_runner_entry) ... ok
+test_falsy_callback_cannot_bypass_offline_write_guard (__main__.P.test_falsy_callback_cannot_bypass_offline_write_guard) ... ok
+test_first_grant_state_change_refused (__main__.P.test_first_grant_state_change_refused) ... ok
+test_preflight_reparse_claim_folder_refused (__main__.P.test_preflight_reparse_claim_folder_refused) ... ok
+test_real_keeper_seam_never_posts_even_after_passing_gate (__main__.P.test_real_keeper_seam_never_posts_even_after_passing_gate) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 8.598s
+
+OK
+Q10 ['GET', 'POST'] True

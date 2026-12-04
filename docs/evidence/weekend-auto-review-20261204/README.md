@@ -116,3 +116,15 @@ Codex 재실행: claim 24/24, gate 20/20 OK. r9 lease_keeper의 쓰기 경로는
 ## 8회차 — core 585a1adf (2026-12-04 22:30 KST)
 
 변경은 CHECKPOINT.md 문서뿐(코드·시험 변경 0). Claude 7회차 G6~G15 요약이 원 판정·심각도와 일치하고 약화·누락 없음을 대조했다. 새 시험 없음(반복 금지). 열린 항목 그대로: G8, G9, G10, G11, G12, G13, G14, G15.
+
+## 9회차 — core 63ae2996 (585a1adf..63ae2996, 2026-12-04 22:55 KST)
+
+범위: runner `tick_offline` 결속 검사(G12 대응). Codex 재실행 claim 24/24, gate 21/21 OK. 독립 `review_63ae.py` 7/7 OK.
+
+| ID | 심각도 | 내용 |
+|---|---|---|
+| G16 | low(시험 범위 약화) | 기존 `test_falsy_callback_cannot_bypass_offline_write_guard`의 단언(직접 `keeper.tick`에서 어댑터가 POST 차단, calls==['GET'])이 `tick_offline` 결속 거절로 **교체**돼, 어댑터 자체 방어를 직접 검증하는 Codex 시험이 사라졌다. 내 대조 test_C1로 어댑터 차단은 여전히 유효함을 확인(직접 tick → calls ['GET']) — 원래 단언은 유지·추가하는 편이 맞다 |
+| G17 | low(전제) | 결속 검사는 tick 시작 시 1회. tick 중 콜백(합성 GET 부작용)이 `keeper.api`/`pregrant`를 바꾸면 POST 도달·granted_once=True(test_Q10). docstring이 동기화 아님을 명시했고 오프라인·합성 전제라 low |
+
+G12는 지원 진입점(tick_offline) 범위에서 해소. G11(직접 tick 시 오해 소지 기록)은 직접 tick 경로에 그대로 남음.
+열린 항목: G8, G9, G10, G11, G13, G14, G15, G16, G17.
