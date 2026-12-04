@@ -1,0 +1,14 @@
+test_changed_loop_rejected (__main__.ReusedLoop.test_changed_loop_rejected) ... ok
+test_read_failure_not_zero_success (__main__.ReusedLoop.test_read_failure_not_zero_success) ... ok
+test_real_main_sample_and_finish (__main__.ReusedLoop.test_real_main_sample_and_finish) ... ok
+test_completed_and_absent (__main__.Schedule.test_completed_and_absent) ... ok
+test_does_not_overlap (__main__.Schedule.test_does_not_overlap) ... ok
+test_end_monday (__main__.Schedule.test_end_monday) ... ok
+test_failed_or_missing_predecessor (__main__.Schedule.test_failed_or_missing_predecessor) ... ok
+test_predecessor_boundary (__main__.Schedule.test_predecessor_boundary) ... ok
+test_report_schedule (__main__.Schedule.test_report_schedule) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.020s
+
+OK

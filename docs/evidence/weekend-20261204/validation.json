@@ -1,0 +1,8 @@
+{
+ "local_tests": 9,
+ "rc": 0,
+ "syntax": "PASS",
+ "production_calls_during_tests": 0,
+ "codex_automation_registered": false,
+ "claude_automation_registered": false
+}
