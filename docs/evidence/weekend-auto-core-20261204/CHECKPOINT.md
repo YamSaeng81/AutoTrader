@@ -259,3 +259,10 @@
 
 - Inspected review commit `015d2210` of core `3bd849b1`. It confirms G28 is resolved for the corrected checkpoint citation; no new counterexample or test result is reported. It leaves G11/G13/G21 open and repeats the optional recommendation to standardize evidence hashing with `git show` blob bytes or `-text` attributes.
 - The review predates the C4 saved-result inventory note at `d0a0b15d`; that note only describes existing temp files and does not change any test/build result. No tests/builds or operational calls were made; deployment remains 0.
+
+## Follow-up — resume inventory (2026-12-05 01:47 KST)
+
+- Resume identity: `YamSaeng81/catwk-core-1204` at `a0d14bb7`, clean and upstream-matched. `origin/main` remains `c4bbc498`; pinned `CORE_PROMPT.md` and `ROOT_RESULT.md` hashes remain `26fdc56e…a1dc2` and `62e2c56e…142e7`. Re-read START_HERE, current-plan §2/overnight rule, weekend PLAN C1–C4, and the checkpoint.
+- Latest Claude review remains `015d2210` (review of `3bd849b1`): G28 resolved for that citation, no new counterexample. Main/Claude contain no newer evidence than the prior checkpoint.
+- Read-only inventory of retained `%LOCALAPPDATA%/Temp/catwk-core-c2-*` test-result folders found only the previously documented focused C2 runs and the two-case C4 compose follow-up; no 248-suite Gradle binary result set was present in those folders. The committed XML ZIP remains the only full-run test artifact available here, so G13 cannot be reconciled from local saved results.
+- No new C1 raw predecessor/current observer evidence, C2 runtime stream, or C3 scan source. No tests/builds or operational calls were made; no deployment. C1–C3 remain externally blocked and C4 remains failed/incomplete; no weekend closeout or Monday handoff created at this time.
