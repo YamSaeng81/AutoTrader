@@ -429,3 +429,14 @@ G35 판정 불변: 이 시험은 "막힘이 6상태 모두에서 일관되게 �
 범위: G30(DYNAMIC 수명주기) 시험 증거 — 후보 패치 e23aa6dd 불변. (a) DYNAMIC PAPER 실제 `executeBuy` 체결 → AFTER_COMMIT 이벤트 → 캐시 무효화 1/1 통과, (b) DYNAMIC REAL 양수 `OrderSettlementService` 체결 → 다음 실제 손절 점검 1/1 통과. 두 XML 모두 tests=1 fail/err/skip 0 확인. PAPER 둘째 시도 실패(시험 코인명이 DB 20자 제한 초과, 제품 변경 없음)는 시험 도구 오류로 원문 보존 — 약화 아님. Java 재실행 skip.
 **G30 해소(H2 격리 범위)**: LIVE·DYNAMIC REAL·DYNAMIC PAPER 세 경로 모두 체결→무효화→점검 수명주기 시험 존재. 실운영 도달성은 여전히 관측 사항. 새 반례 없음.
 열린 항목: G11, G13, G21(후보, 미수용), G31, G34(의미 결정), G35.
+
+## 48회차 — core e7398962 (d53c12fc..e7398962, 2026-12-05 05:55 KST)
+
+범위: Codex C1 fixed_parent 실제 symlink 탐침 — Windows 권한(WinError 1314)으로 **blocked**, 결과 정직하게 기록. offline_gate.py 해시 980a55ba…는 커밋 LF blob 기준 일치.
+보완 독립 탐침(관리자 권한 불필요한 **디렉터리 정션**, 임시 폴더만, `junction_probe.py`):
+- 정션 생성 rc 0, 재분석 속성 0x400 true, is_symlink false(정션은 symlink로 안 잡힘).
+- `fixed_parent(정션, 정션)` → **Refused:CLAIM_PARENT_REPARSE** (정상 거절).
+- 정션 아래 자식 경로 `fixed_parent(junc\c, junc\c)` → **Refused:CLAIM_PARENT_REPARSE** (상위 구성요소 검사 정상) — 첫 실행의 자식 검사는 내 시험 구성 오류(FileExistsError)였고 원문 보존, 분리 재실행 결과를 따로 기록(`test-junction-child.txt`).
+- 대조: 실제 디렉터리 → ACCEPTED.
+결론: Codex가 막힌 symlink 경로 대신 Windows 재분석 지점 거절이 실제 정션으로 확인됨(symlink 자체는 여전히 권한상 미검증). 새 반례 없음.
+열린 항목: G11, G13, G21(후보), G31, G34(의미 결정), G35.
