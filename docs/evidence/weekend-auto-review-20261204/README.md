@@ -95,3 +95,20 @@ Codex 재실행: claim 24/24, gate 20/20 OK. r9 lease_keeper의 쓰기 경로는
 | G12 | low(전제) | 어댑터는 `keeper.api` 속성 교체라 attach 뒤 누가 `keeper.api`를 다시 바꾸면 우회된다(test_Q9, 합성 api에 POST 도달). 오프라인 전용 전제라 low |
 
 대조: falsy 콜백에서 실제 api POST 0(C1).
+
+## 7회차 — core a88beba3 (5a8b5160..a88beba3, 2026-12-04 22:10 KST)
+
+범위: C4 전체 검증 기록(bf2514f5a + rollback-protection.patch, 코드 변경 없음). Codex 작업 사본 산출물은 **읽기만** 했다(해시·zip 집계). 운영 접촉 0. 같은 27분 전체 빌드는 재실행하지 않음.
+
+확인(대조):
+- jar `7adadf37…41fe1`(90,951,610B), test-results.zip `e222a668…bdc` — C4_RESULT.json과 일치.
+- jar 안 DynamicTradingService.class에 `lambda$reattachRolledBackPosition$38~40` 3개 — 원본 1개(balanceUpdater) + 패치 runAfterCommit 2개로 패치 포함과 일치. bootJar는 test보다 먼저 실행돼 시험 실패와 무관하게 생성됨(로그 :19 vs :27).
+- zip XML 집계 248파일/1633 tests/140 skip/2 fail — C4_RESULT와 일치.
+
+| ID | 심각도 | 내용 |
+|---|---|---|
+| G13 | low(근거 정합) | Gradle 요약은 `1620 tests completed, 2 failed, 127 skipped`(c4-full-build.txt:182)인데 XML 집계는 1633/140 — 차이 13건이 모두 skip. 같은 표시명 suite 중복 1건(v1.155 §4-2 실시간 점검 간격) 확인. 원인(중첩 클래스 이중 집계 vs 이전 회차 잔존 XML) **미확인**. 성공 수 1491 산정은 XML 기준이라 Gradle 기준과 다를 수 있음 |
+| G14 | medium(전제) | 실패 2건(CapitalPoolRegistrationTest, SupervisionLeaseConfigTest)은 임시 추출 폴더에 `docker-compose.prod.yml`이 없어서다 — 환경 원인이 맞지만 그 결과 **운영 compose 환경변수 ↔ @Value 결속(임대 설정 포함) 검증이 이 후보에서 한 번도 통과하지 않았다**. 배포 후보 판정 전 compose 포함 재실행 필요 |
+| G15 | low | compileJava UP-TO-DATE — 이 회차는 이전 컴파일 산출을 재사용. 위 lambda 확인으로 패치 포함은 간접 확인했으나 source→class 직접 해시 결속은 없음 |
+
+열린 항목: G8(LIVE 동등성, medium), G9, G10, G11, G12, G14.

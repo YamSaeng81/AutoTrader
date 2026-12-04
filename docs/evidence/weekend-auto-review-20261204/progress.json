@@ -1,14 +1,15 @@
 {
  "core_branch": "YamSaeng81/catwk-core-1204",
- "core_sha": "5a8b51607f4c97f91b4a3a389b0fb4ca82596105",
- "reviewed_at": "2026-12-04T20:10:00+09:00",
+ "core_sha": "a88beba3a6975958b1ab56cb38fc7af194279d57",
+ "reviewed_at": "2026-12-04T22:10:00+09:00",
  "reviewed_scope": [
   "docs/evidence/maintenance-claim-candidate-20261204 (claim_once.py 7645f897, test_claim.py ba9e6baf)",
   "92d6a70f..e685b234: claim_once.py 74c4858b, offline_gate.py 14c7a402, tests",
   "e685b234..41ce5032: ClaimFailure, fixed_parent, PID canonical",
   "41ce5032..f326406c: runner_candidate, keeper pregrant seam, BaseException/mkdir classification",
   "f326406c..f1fb6fbf: runner failure report, C2 rollback-protection.patch (static vs bf2514f5a)",
-  "f1fb6fbf..5a8b5160: offline keeper read-only adapter, cancellation semantics"
+  "f1fb6fbf..5a8b5160: offline keeper read-only adapter, cancellation semantics",
+  "5a8b5160..a88beba3: C4 full validation record, jar/zip hash + class lambda check (read-only)"
  ],
  "not_reviewed": [
   "A2-A4 (manual Claude session)",
@@ -122,5 +123,29 @@
    "G9",
    "G10"
   ]
- }
+ },
+ "round7": {
+  "rebuild": "skipped (not repeated)",
+  "controls": [
+   "jar sha match",
+   "zip sha match",
+   "xml counts match",
+   "patched lambdas present"
+  ],
+  "findings": {
+   "G13": "low-unconfirmed",
+   "G14": "medium-precondition",
+   "G15": "low"
+  }
+ },
+ "open": [
+  "G8",
+  "G9",
+  "G10",
+  "G11",
+  "G12",
+  "G13",
+  "G14",
+  "G15"
+ ]
 }
