@@ -1,0 +1,14 @@
+test_completed_work_skips (__main__.Gate.test_completed_work_skips) ... ok
+test_different_workspace_does_not_block (__main__.Gate.test_different_workspace_does_not_block) ... ok
+test_expired_skips (__main__.Gate.test_expired_skips) ... ok
+test_fresh_workspace (__main__.Gate.test_fresh_workspace) ... ok
+test_idle_or_done (__main__.Gate.test_idle_or_done) ... ok
+test_malformed_inventory_skips (__main__.Gate.test_malformed_inventory_skips) ... ok
+test_naive_clock_skips (__main__.Gate.test_naive_clock_skips) ... ok
+test_unknown_state_skips (__main__.Gate.test_unknown_state_skips) ... ok
+test_working_skips (__main__.Gate.test_working_skips) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.000s
+
+OK

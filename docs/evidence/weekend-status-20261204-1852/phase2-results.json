@@ -1,0 +1,16 @@
+{
+ "at_utc": "2026-12-04T10:06:25.893726+00:00",
+ "tests": [
+  {
+   "test": "test_claim.py",
+   "rc": 0,
+   "tail": " (__main__.Claim.test_same_boot_not_a_new_maintenance) ... ok\r\ntest_time_precision_is_exact (__main__.Claim.test_time_precision_is_exact) ... ok\r\n\r\n----------------------------------------------------------------------\r\nRan 20 tests in 0.111s\r\n\r\nOK\r\n"
+  },
+  {
+   "test": "test_offline_gate.py",
+   "rc": 0,
+   "tail": "main__.Integrated.test_root_mode_unknown_or_paper_rejected) ... ok\r\ntest_runtime_boundaries (__main__.Integrated.test_runtime_boundaries) ... ok\r\n\r\n----------------------------------------------------------------------\r\nRan 10 tests in 9.252s\r\n\r\nOK\r\n"
+  }
+ ],
+ "production_calls": 0
+}

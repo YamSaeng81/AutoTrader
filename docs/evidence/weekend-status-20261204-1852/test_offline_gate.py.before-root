@@ -1,0 +1,108 @@
+"""New C1 integration boundaries, using the preserved r9 simulator only."""
+import copy
+import json
+import pathlib
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parent / 'transition-r9-20261203' / 'monitor-r9'))
+import test_transition as fixture
+import offline_gate as gate
+from test_claim import bundle
+
+
+class Integrated(unittest.TestCase):
+    def setUp(self):
+        self.blocks = [patch('socket.socket', side_effect=AssertionError('EXTERNAL_SOCKET')),
+                       patch('subprocess.Popen', side_effect=AssertionError('EXTERNAL_PROCESS')),
+                       patch('subprocess.run', side_effect=AssertionError('EXTERNAL_PROCESS'))]
+        for p in self.blocks:
+            p.start()
+            self.addCleanup(p.stop)
+        self.f = fixture.TransitionBase()
+        self.f.setUp()
+        self.addCleanup(self.f.tearDown)
+        self.f.prepare_chain()
+        root, _ = self.f.accept()
+        self.f.pins['backend']['image'] = 'sha256:' + 'ef' * 32
+        self.f.lease.boot = '12345678-1234-1234-1234-123456789012'
+        self.f.lease.granted = False
+        self.f.sim.run(until=lambda: all(p.rc is not None for p in self.f.procs.values())
+                       and self.f.runner.rc is not None, max_seconds=1800)
+        self.rec, _ = bundle(predecessor=root.name, prior_boot=fixture.th.NEW2_BOOT)
+        self.rec = json.loads(self.rec)
+        old = json.loads((root / fixture.tr.RECORD).read_bytes())
+        phase = json.loads((root / '01-DYNAMIC-94' / 'phase.json').read_bytes())
+        pids = [int((root / 'pid.txt').read_bytes()), phase['observer_pid'], phase['watchdog_pid']]
+        hp = json.loads((self.f.pred / fixture.ho.RECORD).read_bytes())['predecessor']
+        allpids = pids + [old['predecessor'][k] for k in ('runner_pid', 'observer_pid', 'watchdog_pid')]
+        allpids += [hp[k] for k in ('runner_pid', 'observer_pid', 'watchdog_pid')]
+        now = format(fixture.D(str(self.f.clock.wall())), '.6f')
+        self.clock = lambda: now
+        self.expected = dict(kernel_boot='synthetic-kernel', session_status='RUNNING', order_ids=old['execution']['dyn94_order_ids'],
+                             predecessor_runner_pid=pids[0], predecessor_observer_pid=pids[1], predecessor_watchdog_pid=pids[2])
+        self.state = dict(self.expected, batch=root.name, product_boot=self.rec['next_boot'],
+                          review_pin=self.rec['review_pin'], source_sha=self.rec['source_sha'], image_sha=self.rec['image_sha'],
+                          started_epoch=self.rec['started_epoch'], observed_epoch=now, db_epoch=now,
+                          open_positions=0, closing_positions=0, pending_orders=0, unsettled=0, cleanup_pending=0,
+                          lease_valid=False, lease_contract_ok=True, control_processes=[], process_read_ok=True, db_read_ok=True,
+                          historical_processes={str(p): 'dead' for p in allpids}, block_dir_expected=fixture.ho.listing(self.f.dir / 'blocks'))
+        self.manifest = {p.relative_to(self.f.dir).as_posix(): gate.digest(p.read_bytes())
+                         for p in self.f.dir.rglob('*') if p.is_file()}
+        self.rec['previous_evidence_sha256'] = gate.digest(json.dumps(self.manifest, sort_keys=True, separators=(',', ':')).encode())
+        self.raw = json.dumps(self.rec).encode()
+        nowd = fixture.D(now)
+        self.ap = json.dumps(dict(schema='maintenance-user-approval/1', record_sha256=gate.digest(self.raw), nonce='integration-approval',
+                                  approved_at_epoch=str(nowd-1), expires_at_epoch=str(nowd+600), user_statement='synthetic')).encode()
+        self.gate = gate.OfflineGate(self.f.dir, self.manifest, fixture.tr, lambda: copy.deepcopy(self.state), self.expected, self.clock)
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+
+    def test_full_history_prepare_and_preflight_no_grant(self):
+        before = list(self.f.events)
+        gate.prepare(self.tmp.name, self.raw, self.ap, self.gate, self.clock)
+        self.assertEqual(gate.preflight(self.tmp.name, self.raw, self.ap, self.gate, self.clock), 'PREFLIGHT_ONLY_NOT_A_LEASE')
+        self.assertEqual(self.f.events, before)
+
+    def test_runtime_boundaries(self):
+        changes = dict(product_boot='99999999-1111-2222-3333-444444444444', started_epoch='1796182968',
+                       open_positions=1, closing_positions=1, pending_orders=1, unsettled=1, cleanup_pending=1,
+                       lease_valid=True, lease_contract_ok=False, control_processes=[123], process_read_ok=False,
+                       db_read_ok=False, order_ids=[999], session_status='STOPPED', kernel_boot='changed', db_epoch='1796182967')
+        original = copy.deepcopy(self.state)
+        for key, value in changes.items():
+            with self.subTest(key=key):
+                self.state = dict(copy.deepcopy(original), **{key: value})
+                with self.assertRaises(gate.Refused): self.gate(self.rec)
+        self.state = original
+
+    def test_first_grant_boundary_rechecks_and_leaves_claim(self):
+        gate.prepare(self.tmp.name, self.raw, self.ap, self.gate, self.clock)
+        self.state['pending_orders'] = 1
+        with self.assertRaises(gate.Refused): gate.preflight(self.tmp.name, self.raw, self.ap, self.gate, self.clock)
+        self.assertEqual(len(list(pathlib.Path(self.tmp.name).glob('CLAIM-*'))), 1)
+
+    def test_process_unknown_not_absence(self):
+        self.state['historical_processes'][str(self.expected['predecessor_runner_pid'])] = 'permission-error'
+        with self.assertRaises(gate.Refused): self.gate(self.rec)
+
+    def test_history_byte_change_and_added_block(self):
+        path = self.f.dir / 'blocks' / 'UNKNOWN'
+        path.write_bytes(b'new')
+        with self.assertRaisesRegex(gate.Refused, 'HISTORY_BYTES_OR_LIST_CHANGED'): self.gate(self.rec)
+
+    def test_hashes_alone_do_not_validate_consumption(self):
+        path = self.f.root / fixture.tr.CONSUMED
+        doc = json.loads(path.read_bytes()); doc['markers'].reverse()
+        path.write_bytes(json.dumps(doc).encode())
+        self.manifest[path.relative_to(self.f.dir).as_posix()] = gate.digest(path.read_bytes())
+        self.gate.manifest = self.manifest
+        self.rec['previous_evidence_sha256'] = gate.digest(json.dumps(self.manifest, sort_keys=True, separators=(',', ':')).encode())
+        with self.assertRaisesRegex(gate.Refused, 'OLD_CONSUMPTION_NOT_LINKED'): self.gate(self.rec)
+
+
+if __name__ == '__main__': unittest.main(verbosity=2)

@@ -1,0 +1,55 @@
+test_first_grant_boundary_rechecks_and_leaves_claim (__main__.Integrated.test_first_grant_boundary_rechecks_and_leaves_claim) ... ERROR
+test_full_history_prepare_and_preflight_no_grant (__main__.Integrated.test_full_history_prepare_and_preflight_no_grant) ... ERROR
+test_hashes_alone_do_not_validate_consumption (__main__.Integrated.test_hashes_alone_do_not_validate_consumption) ... ok
+test_history_byte_change_and_added_block (__main__.Integrated.test_history_byte_change_and_added_block) ... ok
+test_process_unknown_not_absence (__main__.Integrated.test_process_unknown_not_absence) ... ok
+test_runtime_boundaries (__main__.Integrated.test_runtime_boundaries) ... ok
+
+======================================================================
+ERROR: test_first_grant_boundary_rechecks_and_leaves_claim (__main__.Integrated.test_first_grant_boundary_rechecks_and_leaves_claim)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\catwk-core-1204\docs\evidence\maintenance-claim-candidate-20261204\test_offline_gate.py", line 84, in test_first_grant_boundary_rechecks_and_leaves_claim
+    gate.prepare(self.tmp.name, self.raw, self.ap, self.gate, self.clock)
+  File "C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\catwk-core-1204\docs\evidence\maintenance-claim-candidate-20261204\offline_gate.py", line 197, in prepare
+    return claim_once(parent, record_raw, approval_raw, gate, clock)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\catwk-core-1204\docs\evidence\maintenance-claim-candidate-20261204\claim_once.py", line 84, in claim_once
+    check_live(rec,ap,gate,clock)
+  File "C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\catwk-core-1204\docs\evidence\maintenance-claim-candidate-20261204\claim_once.py", line 66, in check_live
+    if gate(dict(rec)) is not True:raise Refused('LIVE_GATE_REFUSED')
+       ^^^^^^^^^^^^^^^
+  File "C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\catwk-core-1204\docs\evidence\maintenance-claim-candidate-20261204\offline_gate.py", line 192, in __call__
+    self.current_hold(rec, state, historical)
+  File "C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\catwk-core-1204\docs\evidence\maintenance-claim-candidate-20261204\offline_gate.py", line 135, in current_hold
+    require(set(hold) == tr.ho.HOLD_KEYS and hold['status'] == tr.ho.HOLD_STATUS
+  File "C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\catwk-core-1204\docs\evidence\maintenance-claim-candidate-20261204\offline_gate.py", line 14, in require
+    raise Refused(reason)
+claim_once.Refused: CURRENT_HOLD_UNVERIFIED
+
+======================================================================
+ERROR: test_full_history_prepare_and_preflight_no_grant (__main__.Integrated.test_full_history_prepare_and_preflight_no_grant)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\catwk-core-1204\docs\evidence\maintenance-claim-candidate-20261204\test_offline_gate.py", line 67, in test_full_history_prepare_and_preflight_no_grant
+    gate.prepare(self.tmp.name, self.raw, self.ap, self.gate, self.clock)
+  File "C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\catwk-core-1204\docs\evidence\maintenance-claim-candidate-20261204\offline_gate.py", line 197, in prepare
+    return claim_once(parent, record_raw, approval_raw, gate, clock)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\catwk-core-1204\docs\evidence\maintenance-claim-candidate-20261204\claim_once.py", line 84, in claim_once
+    check_live(rec,ap,gate,clock)
+  File "C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\catwk-core-1204\docs\evidence\maintenance-claim-candidate-20261204\claim_once.py", line 66, in check_live
+    if gate(dict(rec)) is not True:raise Refused('LIVE_GATE_REFUSED')
+       ^^^^^^^^^^^^^^^
+  File "C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\catwk-core-1204\docs\evidence\maintenance-claim-candidate-20261204\offline_gate.py", line 192, in __call__
+    self.current_hold(rec, state, historical)
+  File "C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\catwk-core-1204\docs\evidence\maintenance-claim-candidate-20261204\offline_gate.py", line 135, in current_hold
+    require(set(hold) == tr.ho.HOLD_KEYS and hold['status'] == tr.ho.HOLD_STATUS
+  File "C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\catwk-core-1204\docs\evidence\maintenance-claim-candidate-20261204\offline_gate.py", line 14, in require
+    raise Refused(reason)
+claim_once.Refused: CURRENT_HOLD_UNVERIFIED
+
+----------------------------------------------------------------------
+Ran 6 tests in 6.113s
+
+FAILED (errors=2)

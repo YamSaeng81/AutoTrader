@@ -1,5 +1,5 @@
 """Fail-closed, finite scheduled development admission; never controls trading."""
-import datetime as dt,json,pathlib,subprocess,sys
+import datetime as dt,json,pathlib,subprocess,sys,runpy
 R=pathlib.Path(__file__).resolve().parent
 END=dt.datetime(2026,12,6,23,0,tzinfo=dt.timezone.utc)
 ORCA='C:/Users/SangJoon_Lee/AppData/Local/Programs/orca/resources/bin/orca.exe'
@@ -18,6 +18,9 @@ def main(role):
     cfg=json.loads((R/'config.json').read_bytes())
     target=cfg[role];now=dt.datetime.now(dt.timezone.utc)
     if now>=END:print('WEEKEND_ENDED');return 1
+    recovery=target.get('quota_recovery')
+    if recovery and now<dt.datetime.fromisoformat(recovery['retry_after_utc']):
+        print('QUOTA_WAIT_UNTIL_18_49_KST');return 1
     p=subprocess.run([ORCA,'agent','list','--json'],capture_output=True,timeout=12)
     if p.returncode:return 1
     data=json.loads(p.stdout)
@@ -25,7 +28,13 @@ def main(role):
     if data.get('result',{}).get('truncated') is True:return 1
     agents=data['result']['agents']
     done=(pathlib.Path(target['path'])/'WEEKEND_DONE.json').is_file()
-    if not admit(now,agents,target['workspace_id'],done):print('BUSY_UNKNOWN_OR_DONE');return 1
+    normal=admit(now,agents,target['workspace_id'],done)
+    if not normal:
+        recovered=False
+        if recovery and not done:
+            helper=runpy.run_path(str(R/'quota_recovery.py'))
+            recovered=helper['admit_once'](R,ORCA,target,agents,recovery,now)
+        if not recovered:print('BUSY_UNKNOWN_OR_DONE');return 1
     if role=='review':
         p=subprocess.run(['git','rev-parse',cfg['core']['branch']],cwd=target['path'],capture_output=True,timeout=8)
         if p.returncode:return 1

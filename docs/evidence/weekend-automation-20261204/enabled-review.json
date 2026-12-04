@@ -1,0 +1,60 @@
+{
+  "id": "863aad6e-b716-439d-8c69-4366ef54480b",
+  "ok": true,
+  "result": {
+    "automation": {
+      "id": "f86391dd-afbc-4cd4-b6e9-f454bcf2d6c5",
+      "name": "CAT weekend review 1204-1207",
+      "prompt": "사용자가 승인한 주말 Claude 독립검토 재개다. 기간은12-07 월요일08:00 KST까지이며 Codex70/Claude30 분담에서 보조 검토만 맡는다. 별도 작업 사본의 자기 브랜치에 근거·시험만 커밋/일반push한다. main·Codex 작업 사본·핵심 제품 구현은 바꾸지 않는다.\n\ndocs/START_HERE.md와 현재 계획의 최신 항목을 읽고, Codex 브랜치 YamSaeng81/catwk-core-1204의 HEAD와 이전 검토 진척을 비교한다. 진행 파일은 docs/evidence/weekend-auto-review-20261204/progress.json이며 core_sha에 실제로 검토 완료한 커밋을 기록한다. 새 core 커밋이 없으면 같은 전체 시험을 반복하지 않는다. 초기에는 maintenance-claim-candidate-20261204의 승인 소비·마이크로초·동시성·기록실패 부품을 검토한다.\n\nCodex가 추가한 게이트·승계 연결·손절 후보의 변경 범위만 독립적으로 검토하고, 실제 통과하는 단언을 약하게 만들어 성공시키지 않는다. 반례와 대조군·전제·심각도·재현을 제출한다. 핵심 수정은 Codex가 담당한다. 독립 검토가 끝나면 검토한 정확한 core_sha를 progress.json에 기록해 다음 예약이 중복하지 않게 한다.\n\n기존 수동 Claude 세션은 weekend-20261204/CLAUDE_WEEKEND.md의 A2~A4(자료계약·전략검토)를 맡으므로 이 예약은 그 작업을 중복하지 않는다. A1 집계 검토는 이미 완료됐고 watched_defect도 Codex가 보완했다. 현재 서버/SSH/DB/계좌/임대/세션/주문/배포/핀/cron/텔레그램은 모두 건드리지 않는다. 네트워크/외부 주문을 막은 파일·합성·이미 가능한 격리 시험만 한다. 다른 에이전트를 생성하지 않는다.\n\n실패·skip·미확인은 그대로 남기고 원문·체크섬을 보존한다. 새 검토가 없으면 종료하고 예약을 기다린다. 일요일23시 이후 큰 새 범위는 시작하지 않으며 월요일07:30~08시에는 자신의 후보/반례/미완료를 인계한다. 08시 이후 새 작업은 시작하지 않는다. 모든 본인 허용 검토가 종료됐으면 WEEKEND_DONE.json으로 완료를 표시한다.\n",
+      "precheck": {
+        "command": "C:/Users/SangJoon_Lee/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe -I -B -X utf8 \"D:\\Claude Code\\projects\\crypto-auto-trader\\docs\\evidence\\weekend-automation-20261204\\precheck.py\" review",
+        "timeoutSeconds": 25
+      },
+      "agentId": "claude",
+      "runContext": {
+        "kind": "workspace-run",
+        "projectId": "github:yamsaeng81/autotrader",
+        "hostId": "local",
+        "projectHostSetupId": "c254d140-68f3-4ceb-bda4-72ead65e1bf1",
+        "repoId": "c254d140-68f3-4ceb-bda4-72ead65e1bf1",
+        "path": "D:/Claude Code/projects/crypto-auto-trader"
+      },
+      "sourceContext": {
+        "kind": "task-source",
+        "provider": "github",
+        "projectId": "github:yamsaeng81/autotrader",
+        "hostId": "local",
+        "projectHostSetupId": "c254d140-68f3-4ceb-bda4-72ead65e1bf1",
+        "repoId": "c254d140-68f3-4ceb-bda4-72ead65e1bf1",
+        "providerIdentity": {
+          "provider": "github",
+          "owner": "YamSaeng81",
+          "repo": "AutoTrader"
+        },
+        "accountLabel": null
+      },
+      "projectId": "c254d140-68f3-4ceb-bda4-72ead65e1bf1",
+      "executionTargetType": "local",
+      "executionTargetId": "local",
+      "schedulerOwner": "local_host_service",
+      "workspaceMode": "existing",
+      "workspaceId": "c254d140-68f3-4ceb-bda4-72ead65e1bf1::C:/Users/SangJoon_Lee/orca/workspaces/crypto-auto-trader/catwk-review-1204",
+      "baseBranch": null,
+      "reuseSession": true,
+      "timezone": "Asia/Seoul",
+      "rrule": "2-59/5 * * * *",
+      "dtstart": 1796370330092,
+      "enabled": true,
+      "nextRunAt": 1796370420000,
+      "missedRunPolicy": "run_once_within_grace",
+      "missedRunGraceMinutes": 720,
+      "createdAt": 1796370221388,
+      "updatedAt": 1796370330101,
+      "timezoneExplicit": true,
+      "launchSetup": {}
+    }
+  },
+  "_meta": {
+    "runtimeId": "a0e92760-1263-4596-b392-120c2dba17f9"
+  }
+}

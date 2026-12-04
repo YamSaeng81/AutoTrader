@@ -1,0 +1,9 @@
+{
+ "before_sha256": "8e1bead82a4a07efa986497db39fa511ac72e187ac68a15e1ed4202c85f60065",
+ "restored_sha256": "14c7a402d934eb7225a528695c02e876cff9509682c66f15b0adf96ee73fa8fd",
+ "restored_from": "e685b234",
+ "rc": 0,
+ "tests": 10,
+ "preserved_stale_edit": true,
+ "production_calls": 0
+}

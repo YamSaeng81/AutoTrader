@@ -1,5 +1,7 @@
 사용자가 승인한 12-07 월요일08:00 KST까지의 주말 Codex 핵심 개발 재개다. 이 예약은 기존 채팅과 다른 독립 작업 사본에서 실행된다. 자신의 현재 브랜치만 수정·커밋·일반push하며 main이나 다른 작업 사본을 바꾸지 않는다. 강제push·reset·표지삭제·권한완화는 금지다.
 
+**총괄이 직접 고친 최신 기점:** core 브랜치 e685b234(코드92d6a70f)에 기본20/통합10 통과 결과와 docs/evidence/weekend-auto-core-20261204/CHECKPOINT.md가 있다. 이는 총괄이 예약을 정지하고 idle을 확인한 뒤 한 의도된 수정이다. 예전 대화의 'Decimal 오류/체크포인트 없음' 판단은 현재 상태가 아니다. 새 세션에서 실제 HEAD·CHECKPOINT·ROOT_RESULT.md를 먼저 읽는다. parse_float=Decimal 보존과 HOLD/error의 '각각 고정해시+엄격 JSON 의미 일치'를 되돌리거나 float 비교로 바꾸지 않는다. 추가 테스트는 총괄이 작성한 정상 원문이며 출처 불명 변경으로 취급하지 않는다. 다음은 체크포인트에 적힌 고정 부모 경로·게이트/영수증 실패 분류·러너 연결이다. 해당 연결이 끝나기 전 운영에 쓰지 않는다.
+
 docs/START_HERE.md와 현재 계획, docs/evidence/weekend-20261204/PLAN.md를 필요한 절만 읽고 진행한다. main은 다른 작업자가 갱신할 수 있으므로 최신 지시는 git show main:docs/evidence/weekend-automation-20261204/CORE_PROMPT.md로 확인할 수 있다. 자신의 진행 상태는 docs/evidence/weekend-auto-core-20261204/CHECKPOINT.md에 보존한다. 매 실행은 그 지점부터 시작하며 끝난 시험을 반복하지 않는다.
 
 중요: 운영 bf2514f5a/감시 c9cf1cfe/#203/#94는 그대로다. 예약 개발 작업자는 SSH·운영DB·거래소·임대·세션·주문·배포·cron·텔레그램을 호출하지 않는다. 서버 읽기 관측은 별도 배치가 맡는다. 최초 임대 사용자 직접 계약과 누적매수+수수료5만원, 전환상한2·기존표지 보존을 우회하지 않는다. 실제 변경이 필요하면 월요일 검토용 후보/이미지/해시/복구안까지 준비한다.

@@ -1,0 +1,33 @@
+{
+ "at_utc": "2026-12-04T09:58:20.454106+00:00",
+ "agents": [
+  {
+   "orcaSessionId": "7edeb621-4c38-4811-8d0d-4097343c7a59",
+   "kind": "terminal",
+   "agent": "codex",
+   "state": "done",
+   "worktreeId": "c254d140-68f3-4ceb-bda4-72ead65e1bf1::C:/Users/SangJoon_Lee/orca/workspaces/crypto-auto-trader/catwk-core-1204",
+   "workspace": "catwk-core-1204",
+   "repo": "crypto-auto-trader",
+   "hostId": "local",
+   "paneKey": "2e4953a2-16c6-4c1f-a766-38a6849f4042:8d263e08-4e9f-4e73-b4fd-ebbf38f3b544",
+   "title": "CAT weekend core 1204-1207 run 1",
+   "lastAssistantMessage": "이번 실행에서도 C1 통합시험을 통과시키지 못했습니다. 남은 실패 원인을 더 확인해야 하며, C2·C3·C4와 체크포인트·월요일 인계도 미완료입니다. 현재까지의 진행과 시험 결과는 작업 파일에 남아 있으나, 완료·커밋·push로 기록하지 않았습니다.",
+   "updatedAt": 1796378165380
+  },
+  {
+   "orcaSessionId": "319b8a40-d33a-4e5b-bb58-6a0543b753e9",
+   "kind": "terminal",
+   "agent": "claude",
+   "state": "done",
+   "worktreeId": "c254d140-68f3-4ceb-bda4-72ead65e1bf1::C:/Users/SangJoon_Lee/orca/workspaces/crypto-auto-trader/catwk-review-1204",
+   "workspace": "catwk-review-1204",
+   "repo": "crypto-auto-trader",
+   "hostId": "local",
+   "paneKey": "fe679a19-a783-4f6a-a138-54c2ed03f34f:50733c41-0e69-4b4c-9aa1-2538814e6327",
+   "title": "CAT weekend review 1204-1207 run 1",
+   "lastAssistantMessage": "Codex core 브랜치에서 지금 검토할 수 있는 커밋(`25015467`)은 모두 독립검토했고, `progress.json`의 `core_sha`에 이 커밋을 기록했습니다. 대상은 `maintenance-claim-candidate-20261204`의 승인 1회 소비 부품입니다. 결과는 제 브랜치에 커밋(`a61a77e6`)하고 일반 push로 올렸습니다. 서버·SSH·DB·계좌·임대·세션·주문·배포 호출은 0회입니다.\n\n**확인 결과**\n- Codex 원본 체크섬 7개가 모두 맞고, Codex 시험 17개를 직접 다시 돌려 17/17 통과했습니다. 시험별 판정도 원본 기록과 같습니다.\n- 제가 따로 짠 시험 16개는 모두 통과했습니다. 이 중 10개는 Codex가 주장한 성질을 확인하는 대조 시험이고, 6개는 반례가 실제로 재현되는지 보는 시험입니다.\n- 대조 시험으로 확인된 성질: 시각 표기 차이(정수·`.0`·`.000000`)는 같은 실행으로 처리됩니다. 승인 창은 60분 정각까지만 허용되고 0.000001초라도 넘으면 거절됩니다. 잘못된 시각 값은 기록을 만들기 전에 거절됩니다. 실제 프로세스 8개를 동시에 경쟁시키면 1개만 성공합니다.\n\n**반례** (부품 단독 기준, 수정은 Codex 담당)\n- **R1 (중, 러너 연결 전에 보완 필요):** 배치 이름 규칙이 `r1`과 `r01`을 모두 받습니다. 그래서 같은 이전 실행에 대해 소비 기록이 2개 생기고 영수증도 2번 나옵니다. 시각 표기는 맞췄지만 이름 표기는 맞추지 않은 것입니다. \"같은 이전 실행을 한 번만 소비한다\"는 이 부품의 핵심 주장이 깨집니다. 문서에 나오는 실제 이름은 모두 앞자리 0 없는 `r1`~`r9`입니다.\n- **R2 (하):** `20261399`처럼 달력에 없는 날짜도 받아들입니다.\n- **R3 (전제):** 기록을 두는 상위 폴더가 다르면 같은 승인으로 영수증이 다시 나옵니다. 러너가 고정 절대경로 하나만 쓰도록 해야 합니다.\n- **R4 (하):** 소비 기록을 만든 뒤 두 번째 확인 함수가 예외를 내면, 거절이 아닌 원래 예외가 그대로 나가고 소비 상태는 남습니다. 안전 쪽으로 멈추긴 하지만, 호출자가 거절 예외만 잡으면 이 경우를 놓칩니다.\n- **R5 (하):** 영수증 파일 쓰기가 실패하면 영수증 없이 소비된 상태로 남습니다. 설계와는 맞지만 Codex 시험은 첫 파일 쓰기 실패만 다룹니다.\n- **R6 (하):** 이전 실행 시작 시각이 미래여도 이 부품은 허용합니다. 실제 확인은 아직 연결되지 않은 확인 함수의 몫입니다.\n\n**미검토**\n- Codex 작업 사본에 커밋되지 않은 `offline_gate.py`가 있어 검토하지 않았습니다.\n- Codex core 브랜치는 원격에 올라와 있지 않아, 같은 컴퓨터의 로컬 브랜치를 기준으로 검토했습니다.\n- `PROGRESS.md`는 Codex가 쓰는 공유 문서와 충돌할 수 있어 갱신하지 않았습니다.\n\n새 core 커밋이 없으므로 이번 회차는 여기서 마칩니다. 다음 예약에서는 core HEAD가 `25015467`과 다를 때만 새 범위를 검토합니다. 주말 기간이 남아 있어 `WEEKEND_DONE.json`은 아직 만들지 않았습니다.\n\n근거: `docs/evidence/weekend-auto-review-20261204/README.md`, `review_claim.py`, `test-review-claim.txt`, `test-codex-claim-rerun.txt`, `SHA256SUMS`",
+   "updatedAt": 1796370757794
+  }
+ ]
+}

@@ -1,0 +1,55 @@
+{
+  "id": "15ff2d3d-ca19-4c5f-a80e-5caf9f33bd02",
+  "ok": true,
+  "result": {
+    "run": {
+      "id": "7b58cff2-a018-4943-8207-1a882bf2fdab",
+      "automationId": "4f26169d-76f9-419b-9496-80d2818f474e",
+      "runNumber": 28,
+      "runContext": {
+        "kind": "workspace-run",
+        "projectId": "github:yamsaeng81/autotrader",
+        "hostId": "local",
+        "projectHostSetupId": "c254d140-68f3-4ceb-bda4-72ead65e1bf1",
+        "repoId": "c254d140-68f3-4ceb-bda4-72ead65e1bf1",
+        "path": "D:/Claude Code/projects/crypto-auto-trader"
+      },
+      "sourceContext": {
+        "kind": "task-source",
+        "provider": "github",
+        "projectId": "github:yamsaeng81/autotrader",
+        "hostId": "local",
+        "projectHostSetupId": "c254d140-68f3-4ceb-bda4-72ead65e1bf1",
+        "repoId": "c254d140-68f3-4ceb-bda4-72ead65e1bf1",
+        "providerIdentity": {
+          "provider": "github",
+          "owner": "YamSaeng81",
+          "repo": "AutoTrader"
+        },
+        "accountLabel": null
+      },
+      "title": "CAT weekend core 1204-1207 run 28",
+      "scheduledFor": 1796378996880,
+      "status": "pending",
+      "trigger": "manual",
+      "workspaceId": "c254d140-68f3-4ceb-bda4-72ead65e1bf1::C:/Users/SangJoon_Lee/orca/workspaces/crypto-auto-trader/catwk-core-1204",
+      "workspaceDisplayName": "catwk-core-1204",
+      "sessionKind": "terminal",
+      "chatSessionId": null,
+      "terminalSessionId": null,
+      "terminalPaneKey": null,
+      "terminalPtyId": null,
+      "outputSnapshot": null,
+      "precheckResult": null,
+      "usage": null,
+      "error": null,
+      "startedAt": null,
+      "dispatchedAt": null,
+      "createdAt": 1796378996880
+    },
+    "runId": "7b58cff2-a018-4943-8207-1a882bf2fdab"
+  },
+  "_meta": {
+    "runtimeId": "a0e92760-1263-4596-b392-120c2dba17f9"
+  }
+}

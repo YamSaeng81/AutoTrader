@@ -2,7 +2,13 @@
   "core": {
     "workspace_id": "c254d140-68f3-4ceb-bda4-72ead65e1bf1::C:/Users/SangJoon_Lee/orca/workspaces/crypto-auto-trader/catwk-core-1204",
     "path": "C:/Users/SangJoon_Lee/orca/workspaces/crypto-auto-trader/catwk-core-1204",
-    "branch": "YamSaeng81/catwk-core-1204"
+    "branch": "YamSaeng81/catwk-core-1204",
+    "quota_recovery": {
+      "session_id": "7edeb621-4c38-4811-8d0d-4097343c7a59",
+      "retry_after_utc": "2026-12-04T09:49:00+00:00",
+      "displayed_reset": "6:49 PM",
+      "source": "user screenshot: quota until 18:49 KST"
+    }
   },
   "review": {
     "workspace_id": "c254d140-68f3-4ceb-bda4-72ead65e1bf1::C:/Users/SangJoon_Lee/orca/workspaces/crypto-auto-trader/catwk-review-1204",

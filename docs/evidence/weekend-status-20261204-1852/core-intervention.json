@@ -1,0 +1,24 @@
+{
+ "at_utc": "2026-12-04T10:02:20.764207+00:00",
+ "branch": "YamSaeng81/catwk-core-1204",
+ "source_before_sha256": "7645f89794d4e493541977811037c8dcca0c3642552f27e181b50657d10fd04b",
+ "source_after_sha256": "74c4858bc799aa4ede17e175c30a043b978df4bbcae53864b1b6f385ec0ae032",
+ "repairs": [
+  "preserve JSON decimal epoch",
+  "reject leading-zero batch revisions",
+  "validate batch calendar dates"
+ ],
+ "tests": [
+  {
+   "test": "test_claim.py",
+   "rc": 0,
+   "tail": "play) ... ok\r\ntest_same_boot_not_a_new_maintenance (__main__.Claim.test_same_boot_not_a_new_maintenance) ... ok\r\ntest_time_precision_is_exact (__main__.Claim.test_time_precision_is_exact) ... ok\r\n\r\n----------------------------------------------------------------------\r\nRan 20 tests in 0.114s\r\n\r\nOK\r\n"
+  },
+  {
+   "test": "test_offline_gate.py",
+   "rc": 1,
+   "tail": "der\\catwk-core-1204\\docs\\evidence\\maintenance-claim-candidate-20261204\\offline_gate.py\", line 14, in require\r\n    raise Refused(reason)\r\nclaim_once.Refused: CURRENT_HOLD_UNVERIFIED\r\n\r\n----------------------------------------------------------------------\r\nRan 6 tests in 6.113s\r\n\r\nFAILED (errors=2)\r\n"
+  }
+ ],
+ "production_calls": 0
+}

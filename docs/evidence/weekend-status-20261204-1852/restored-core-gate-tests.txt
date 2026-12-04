@@ -1,0 +1,15 @@
+test_first_grant_boundary_rechecks_and_leaves_claim (__main__.Integrated.test_first_grant_boundary_rechecks_and_leaves_claim) ... ok
+test_full_history_prepare_and_preflight_no_grant (__main__.Integrated.test_full_history_prepare_and_preflight_no_grant) ... ok
+test_hashes_alone_do_not_validate_consumption (__main__.Integrated.test_hashes_alone_do_not_validate_consumption) ... ok
+test_history_byte_change_and_added_block (__main__.Integrated.test_history_byte_change_and_added_block) ... ok
+test_process_unknown_not_absence (__main__.Integrated.test_process_unknown_not_absence) ... ok
+test_root_admitting_with_proven_grant (__main__.Integrated.test_root_admitting_with_proven_grant) ... ok
+test_root_error_boolean_zero_rejected (__main__.Integrated.test_root_error_boolean_zero_rejected) ... ok
+test_root_missing_or_corrupt_first_grant (__main__.Integrated.test_root_missing_or_corrupt_first_grant) ... ok
+test_root_mode_unknown_or_paper_rejected (__main__.Integrated.test_root_mode_unknown_or_paper_rejected) ... ok
+test_runtime_boundaries (__main__.Integrated.test_runtime_boundaries) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 8.873s
+
+OK
