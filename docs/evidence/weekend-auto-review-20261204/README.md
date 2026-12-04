@@ -393,3 +393,16 @@ CHECKPOINT만: 번호 정정, 반복 재고 중단 합의. 새 반례·시험 �
 
 문서(C2_G33_G34_REVIEW.md). 확인: bf2514f5a DYNAMIC은 목록 조회(`...StatusList`, :2525/:1461/:3663 근처) + `pickMonitoredPosition`(:1419, currentPositionId 우선·없으면 가장 오래된 행)이라 LIVE의 단일결과 예외는 **발생하지 않는다**. → G33의 "같은 유형 예외" 가능성은 정적으로 배제, **G33 해소(반례 아님)**. 남는 것은 의도된 정책 차이(LIVE=모든 행 점검, DYNAMIC=감시 행 1개)로, 중복 행이 독립 보유인지 중복 회계인지에 따라 옳은 처리가 반대라는 Codex 판단에 동의 — G34와 함께 **소유자 결정/관측 근거 필요** 항목으로 유지. 새 시험 없음.
 열린 항목: G11, G13, G21(후보), G30(DYNAMIC), G31, G34(+엔진 간 중복 행 정책 결정).
+
+## 43회차 — core 9962f2fc (fdac435f..9962f2fc, 3커밋, 2026-12-05 04:25 KST)
+
+범위: G34 구체화 — Codex H2 재현: 같은 LIVE 세션 중복 OPEN 2행이 모두 손절 발동 시 SELL 주문은 1건인데 **두 행 모두 CLOSING**(두 번째 행 주문 없는 고아 CLOSING). 원인: `markClosingWithSellIntent`가 `markClosingIfOpen` 후 `prepareIntent`, 엔진이 같은 세션·코인·방향 활성 주문 중복을 거부(OrderExecutionEngine:681-689). 후보는 같은 세션·코인 활성 SELL(엔진 ACTIVE_STATES와 같은 6상태, :74 — INTENT_READY 추가 후 일치) 있으면 형제 행을 OPEN·보호선 유지로 직렬화. H2 2/2 통과, 실패 원문 4종 보존. 최종 패치 sha f1b321a4…(커밋 blob). Java 재실행 skip.
+- 기존 단언 변경 검토: 이전 시험의 "추가 행 CLOSING" 단언이 "SELL 1건·해당 행 CLOSING·형제 OPEN·재점검 시 주문 추가 없음"으로 바뀜 — 고아 CLOSING을 막는 더 강한 단언이라 **약화 아님**.
+- **G34: 후보 측 고아 CLOSING 반례는 해소**. 중복 행이 독립 보유인지 중복 회계인지는 여전히 소유자/관측 결정 사항(Codex 동일 판단).
+
+| ID | 심각도 | 내용 |
+|---|---|---|
+| G35 | medium(기존 동작, 후보 회귀 아님) | 같은 세션·코인에 UNKNOWN 등 활성 SELL이 해소되지 않고 남으면 엔진 중복 거부(:681-689) 때문에 그 코인의 **다른 행 손절 청산이 계속 막힌다**. 후보는 이를 명시적으로 보이게(형제 OPEN 유지)만 할 뿐 원래부터 있던 차단. 활성 SELL이 오래 남는 경우의 상한·경보 근거 필요 |
+| G36 | low(성능) | 가드가 점검 때마다 `findBySessionKindAndSessionIdOrderByCreatedAtDesc`로 세션 **전체 주문 이력**을 읽어 스트림 필터 — 세션 이력이 길면 5초마다 비용 증가. 상태·코인 조건 쿼리(엔진 :685와 같은 형태) 권장 |
+
+열린 항목: G11, G13, G21(후보), G30(DYNAMIC), G31, G34(의미 결정), G35, G36.

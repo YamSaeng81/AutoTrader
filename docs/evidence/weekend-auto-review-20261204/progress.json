@@ -1,7 +1,7 @@
 {
  "core_branch": "YamSaeng81/catwk-core-1204",
- "core_sha": "fdac435fcf22eaeb0e39a83665a204700f2d6d62",
- "reviewed_at": "2026-12-05T03:40:00+09:00",
+ "core_sha": "9962f2fcfc97803dc86841123b9061f558c7fd37",
+ "reviewed_at": "2026-12-05T04:25:00+09:00",
  "reviewed_scope": [
   "docs/evidence/maintenance-claim-candidate-20261204 (claim_once.py 7645f897, test_claim.py ba9e6baf)",
   "92d6a70f..e685b234: claim_once.py 74c4858b, offline_gate.py 14c7a402, tests",
@@ -45,7 +45,8 @@
   "6e448f75..80478ac9: G32 root cause (single-result lookup throws on duplicates), LIVE list loop",
   "80478ac9..27446319: duplicate-row error log",
   "27446319..c8f880db: G33 statically excluded (DYNAMIC list+selector), G34 needs owner decision",
-  "c8f880db..fdac435f: docs-only (G33 closeout recorded)"
+  "c8f880db..fdac435f: docs-only (G33 closeout recorded)",
+  "fdac435f..9962f2fc: G34 orphan-CLOSING found and serialized; active-state parity"
  ],
  "not_reviewed": [
   "A2-A4 (manual Claude session)",
@@ -180,7 +181,9 @@
   "G21",
   "G30",
   "G31",
-  "G34"
+  "G34",
+  "G35",
+  "G36"
  ],
  "round9": {
   "codex_tests_rerun": {
@@ -332,5 +335,11 @@
   "resolved": [
    "G33"
   ]
+ },
+ "round43": {
+  "findings": {
+   "G35": "medium-preexisting",
+   "G36": "low-perf"
+  }
  }
 }
