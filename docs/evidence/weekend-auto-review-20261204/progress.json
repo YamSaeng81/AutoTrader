@@ -1,7 +1,7 @@
 {
  "core_branch": "YamSaeng81/catwk-core-1204",
- "core_sha": "782ece6cdae727ebf6ad1b0b6ef482bb788fdebc",
- "reviewed_at": "2026-12-05T00:35:00+09:00",
+ "core_sha": "c4057ff1583e3dcda5b080bdf4d6fc013e8061c2",
+ "reviewed_at": "2026-12-05T00:40:00+09:00",
  "reviewed_scope": [
   "docs/evidence/maintenance-claim-candidate-20261204 (claim_once.py 7645f897, test_claim.py ba9e6baf)",
   "92d6a70f..e685b234: claim_once.py 74c4858b, offline_gate.py 14c7a402, tests",
@@ -23,7 +23,8 @@
   "6c8b2fcc..2c86c0de: compose scratch cause confirmed (whitelist)",
   "2c86c0de..77da3192: typed PredecessorAlreadyConsumed",
   "77da3192..15ef44d5: docs-only snapshot limits verified",
-  "15ef44d5..782ece6c: G25 wording fix"
+  "15ef44d5..782ece6c: G25 wording fix",
+  "782ece6c..c4057ff1: checkpoint-only; G20 omitted from Codex open list"
  ],
  "not_reviewed": [
   "A2-A4 (manual Claude session)",
