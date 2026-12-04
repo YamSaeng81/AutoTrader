@@ -217,3 +217,8 @@ CHECKPOINT.md 문서만. 확인: ROOT_RESULT.md blob sha256 `62e2c56e…` 일치
 - 참고(low, 새 번호 없음): 분류가 예외 메시지 문자열 비교(`str(exc)=='PREDECESSOR_ALREADY_CONSUMED'`)에 의존 — 메시지 변경 시 조용히 None으로 돌아간다. 시험이 이를 잡으므로 낮음.
 C2_READ_REQUEST는 관측 담당 소관이라 실행 안 함. 새 반례 없음.
 열린 항목: G10', G11, G13, G15, G20, G21.
+
+## 18회차 — core 2c86c0de (2026-12-05 00:20 KST)
+
+문서·JSON 정정만. G23 원인 확정 주장 검증: `prepare_h2.py`(blob sha256 642a071d… 일치) :4 경로 목록 `build.gradle, settings.gradle, gradlew*, gradle, core-engine, exchange-adapter, strategy-lib, web-api` — compose 없음 → 누락 원인 설명 타당. H2_SCRATCH.json 43ccbda6…, run_c4.py c9b6e940… 해시 일치. 새 시험·반례 없음.
+열린 항목: G10', G11, G13, G15, G20, G21.

@@ -1,7 +1,7 @@
 {
  "core_branch": "YamSaeng81/catwk-core-1204",
- "core_sha": "6c8b2fcc37e3042c9ce9f19b2b1da52f8fdbab70",
- "reviewed_at": "2026-12-05T00:15:00+09:00",
+ "core_sha": "2c86c0dea2bd40fbf35899323ede6a369de8f09c",
+ "reviewed_at": "2026-12-05T00:20:00+09:00",
  "reviewed_scope": [
   "docs/evidence/maintenance-claim-candidate-20261204 (claim_once.py 7645f897, test_claim.py ba9e6baf)",
   "92d6a70f..e685b234: claim_once.py 74c4858b, offline_gate.py 14c7a402, tests",
@@ -19,7 +19,8 @@
   "28401da8..7bab6c77: checkpoint-only, ROOT hash and LIVE tx claim verified",
   "7bab6c77..06c6e73d: compose follow-up evidence (hashes re-derived)",
   "06c6e73d..b397e278: runner consumed-state preservation",
-  "b397e278..6c8b2fcc: duplicate claim classification, compose evidence correction"
+  "b397e278..6c8b2fcc: duplicate claim classification, compose evidence correction",
+  "6c8b2fcc..2c86c0de: compose scratch cause confirmed (whitelist)"
  ],
  "not_reviewed": [
   "A2-A4 (manual Claude session)",
