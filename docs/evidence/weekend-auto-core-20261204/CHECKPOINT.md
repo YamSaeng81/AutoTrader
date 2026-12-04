@@ -23,41 +23,13 @@
 
 통과 여부와 무관하게 이 체크포인트에 원인·수정 파일·실행한 시험·실패/skip·다음 명령을 남긴다. 후보/실패 근거를 구분해 자기 브랜치에 소규모 커밋·일반push한다. 커밋하지 않으면 Claude는 새 범위를 검토할 수 없다. main과 다른 작업 사본은 수정하지 않는다. 지시를 다른 에이전트에게 직접 재전송하지 않는다.
 
-## 2026-12-04 재개 결과 (진행 중)
+## Latest independent review recorded: d971786f
 
-- 기점 e685b234·ROOT_RESULT 확인. Decimal/HOLD 의미 계약 보존. 41ce5032로 C1 고정부모·소비후실패분류·9337be91의 PID/시각 반례 수정, 일반push 완료.
-- prepare/preflight는 독립 expected_parent 필수. 상대/다른/비정규 경로·조상 symlink/Windows reparse 거절. 긴 canonical 절대경로를 핀해야 한다. 적대적 FS 교체경쟁 해결 주장은 없음.
-- 소비후 record/approval/post_claim_gate/receipt 실패는 ClaimFailure(stage,consumed=True,folder), 원인예외 보존. 새 검토 a93b76f7에 따라 KeyboardInterrupt도 분류, mkdir 오류는 consumed=None(불명·자동재시도금지). Q5는 독립시험에서 미확인이나 새 mkdir 거절시험을 직접 추가했다.
-- r4=37 중 실패1/오류3(Windows 짧은 임시경로·CRLF), r5=37성공/실패0/skip0. r6=40 중 오류1(시험 kernel UUID 형식 불일치), r7=42성공/실패0/skip0·종료0. 실패로그 보존, 기존 socket/subprocess 차단 유지. r5 PowerShell 파이프 종료1은 stderr 포장이고 unittest 본문OK; r7은 원시 자식 종료값을 수집했다.
-- 파일전용 runner_candidate는 prepare→최초부여직전 preflight를 보존 r9 Keeper 콜백에 연결했다. 성공해도 OFFLINE_ONLY 거절을 반환한다. GET은 대역1회·POST0·그후Keeper정지 확인. 실제 러너 설치/실제 최초임대·원자적서버인수는 미구현·운영사용금지.
-- C2: 고정 bf2514f5a 실제 처리기/캐시 추출 대역으로 재통과공백 확인. false 반환 가설은 실제 비동기실패경로와 달라 미채택. HYPOTHETICAL-NOT-ACCEPTED.patch 적용금지. 기존 H2와 네트워크격리 확장이 있어 별도 자기소유 임시소스에서 실제 주문엔진 명시적거절→복원 시험 진행 중. c2/H2_SCRATCH.json·h2-before-build.txt 참조.
-- C3: 고정 main의 v2/A2 원천해시만 연결, 새 scan 원천없어 동일집계 재생성0. C3_GAPS.md에 입력/판단/승인/제출/체결/정산·기간/세션과 미수집필드 기록.
-- 다음: H2 자식프로세스 결과회수→확인된 실제반례만 최소수정후 직접영향검증→확정 후보의 C4 필요검증1회. 새 서버자료는 별도담당 영역. 운영·SSH·운영DB·거래소·임대·세션·주문·배포 호출0. 전체완료아님·WEEKEND_DONE 미생성.
-- 앞 41ce5032의 추가 체크포인트 한국어가 PowerShell→Python 파이프 인코딩으로 손상돼 이 절로 바로잡았다. 기존 총괄 원문은 고정 e685b234 블롭에서 보존했다.
-
-## C2 직접반례·후보와 C4 실행 중 (2026-12-04 19:35 KST)
-
-- c2/h2-before.xml: 실제 H2/주문엔진 명시적거절→FAILED→OPEN복원 뒤 보호선재통과 점검누락1실패·skip0·외부차단시도0을 확인했다.
-- c2/rollback-protection.patch: 고정 bf2514f5a의 재결속 성공/기존감시코인2경로에 runAfterCommit(rtCheckLastMs.remove)2줄만 추가. false-return 가설패치는 계속 미채택이다.
-- h2-candidate.xml=24성공/실패0/skip0·외부차단시도0. 새3건(커밋후점검·복원롤백보존·UNKNOWN중복방지)+기존21대조군. 최종전체시험에서는 복사된21개를 제거해 원래클래스와 중복시키지 않았다.
-- C1 runner 보고보완: preflight 실패사유가 Keeper의 generic 예외로 사라지지 않게 거절문자열과 last_failure에 보존. prepare receipt 실패 stage/consumed도 보존. 변경된 직접영향4건 r8 성공·실패0·skip0(기존전체42를 반복하지 않음).
-- C4 고정운영소스+패치의 web-api 전체검증/bootJar1회가 실행중이다. run_c4.py 자식 session55718, 자기소유 test JVM14544/Gradle4744(다른 Java PID 건드리지 않음). 19:34 Thread.print1회에서 Test worker가 BigDecimal/백테스트를 실제계산중임을 확인. c4-full-build.txt·C4_EXIT.json 생성여부를 먼저 확인하고 같은 전체검증을 재시작하지 않는다. collect_c4.py는 종료뒤1회 실행.
-- Docker 로컬이미지목록 읽기만 수행. 운영Dockerfile의 Java17런타임베이스가 없어 이미지생성0,다른이미지/컨테이너조작0. 이미지핀·실제인수/최초임대는 별도결정. REVIEW_CANDIDATE.md 참조.
-
-## 독립검토 e2ce5949 반영 (C1 후속)
-
-- G6: r9 Keeper는 pregrant의 거짓값을 통과로 해석한다. 원본 r9는 보존하고, FileOnlyRunner.attach_offline_keeper에 GET전용 API 어댑터를 추가했다. 정상콜백과 실수로None인콜백 모두 실제 API POST0. None 대조군은 Keeper 내부 POST시도1이 어댑터에서 차단돼 RENEW_CALL_FAILED이며 외부연결시도와 구분한다. 운영연결금지 유지.
-- G7: 소비후 KeyboardInterrupt/SystemExit는 원래 BaseException에 stage/consumed/folder·중단메모를 붙여 그대로 전파한다. Refused/Exception 처리기가 Ctrl+C를 삼키지 않는다. 일반기록/게이트예외는 ClaimFailure 분류 그대로다. prepare의 last_failure에도 같은메타데이터가 남는다.
-- 변경직접영향4건 runner-guard-r9.txt 성공/실패0/skip0. 기존r7·r8 결과를 대체하지 않고 추가범위로 연결했다. C2 고정후전체검증은 재시작하지 않고 계속 회수중.
-
-
-## C4 ?? ?? ??
-
-- C4? 1? ?? ??, `c2/C4_EXIT.json`, `C4_RESULT.json`, `c4-full-build.txt`, `c4-net-guard.txt`? ????. `bf2514f5a + rollback-protection.patch`, `:web-api:test :web-api:bootJar --offline --no-daemon`, ??1.
-- XML?? 1,633 tests: ??1491, ??2, ??0, skip140. ? ??? `CapitalPoolRegistrationTest`, `SupervisionLeaseConfigTest`? ?? ????? ?? `docker-compose.prod.yml`? ??? ??/??? ?? ???. ?? ??? ??? ??? ?? ??? ????? ???. 248 XML ??.
-- ?? ???? ??, ?? ????0. ?? ???/JNDI ??? NET-GUARD ?? ?? ??. ??/??? ??0.
-- bootJar ???? ?? ??? ???? ??? ???? ?? ?? ??? ???: SHA `7adadf37513ff6929456176ab00e55ae8b2c5775aa66d36fabd0a234ce241fe1`, 90,951,610 bytes. ?? Runtime base ??? ??? ?? ???0. ???? ?? ? C1 ????? ?????? ????.
-- ?? ???? ? ?? e2ce5949?? G6/G7 ????? ??. ??? 5a8b5160? ??? Claude ?? ??? ?? ?? ???. C1? ????/???? ???? ??, ????????? ? ?????? ?? ??? ???.
-- C2 ????? 24/24 ??? ?? H2 ??+?? ??. C2 ?? ??? ?? ??? ? ???? ? ??? ????? ???? ???.
-- C3? ???? ???? ??. ? ?? ?? ??????? ?? ?? ?? ??.
-- ?? ?? ????? ?? ??? ?? ???. WEEKEND_DONE ???. ??? C1 ?? ?? ? ??? ?? ??? ??, C2 ?? ??/?? ?? ??, C3 ?? ???? ???. ???23?/???07:30 ?? ??? ?? ? ??.
+- Actual core HEAD at review start: a88beba3; working tree was clean. Latest main CORE_PROMPT and Claude round 7 evidence were inspected. Root baseline e685b234 and ROOT_RESULT were read from committed UTF-8 source.
+- C1 G6/G7 are mitigated only for the offline seam. Real runner, user-direct first lease, and atomic server handoff remain unimplemented; operational use is prohibited.
+- C2 rollback-protection.patch remains unaccepted. G8 LIVE parity is untested; G9 partial-fill/timeout rollback controls are absent; G10 caller transaction assumptions for runAfterCommit are unconfirmed. The DYNAMIC FAILED recovery H2 24/24 result supports only that scope.
+- C1 G11: the adapter can block POST while Keeper records api_post_called=true/RENEW_CALL_FAILED and may repeat alerts. G12: replacing keeper.api can be bypassed by later reassignment. Audit semantics and adapter sealing remain offline-candidate limitations.
+- C4 G13: Gradle summary 1620 tests/127 skipped differs from XML 1633/140 skipped by 13 skips; cause is unknown. G14: two compose binding tests failed because the file was absent, so those bindings were not validated. G15: compileJava was UP-TO-DATE; direct source-to-class binding is unverified. Do not repeat the existing 27-minute run.
+- C3 has no new scan/runtime source. Do not regenerate identical aggregates. Keep missing fields in C3_GAPS.md.
+- Completion criteria are unmet; WEEKEND_DONE is absent. No operational C1 transition without separate read evidence and user decision. Prepare LIVE parity and compose-inclusive validation as separate candidates; do not rerun the failed full build.
+- Operational/SSH/DB/exchange/lease/session/order/deploy/cron/Telegram calls: 0.
