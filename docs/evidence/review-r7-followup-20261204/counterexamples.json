@@ -1,0 +1,29 @@
+[
+ {
+  "case": "20min_gap",
+  "result": {
+   "range_kst": [
+    "12-03 13:20:14",
+    "12-03 14:16:54"
+   ],
+   "log_scans": "미확정(행 2, 로그 창 사이 공백 12-03 13:35:00~12-03 13:55:00)",
+   "log_HOLD": "미확정(부분합 8, 로그 창 사이 공백 12-03 13:35:00~12-03 13:55:00)",
+   "db_HOLD": 8,
+   "log_SELL": "미확정(부분합 0, 로그 창 사이 공백 12-03 13:35:00~12-03 13:55:00)",
+   "db_SELL": 0,
+   "verdict": "미확정(로그 쪽 지표 결측·범위 부분 — 일치/불일치 판정 안 함)"
+  }
+ },
+ {
+  "case": "invalid_json",
+  "state": "GRANT_EVIDENCE_INVALID"
+ },
+ {
+  "case": "empty_object",
+  "state": "GRANT_EVIDENCE_INVALID"
+ },
+ {
+  "case": "first_grant_false",
+  "state": "GRANT_EVIDENCE_INVALID"
+ }
+]

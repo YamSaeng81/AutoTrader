@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\claude-r7-followup-20261204\scan-read11\read11.py", line 13, in <module>
+    import control
+ModuleNotFoundError: No module named 'control'

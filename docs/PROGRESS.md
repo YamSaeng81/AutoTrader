@@ -1,5 +1,7 @@
 # 최근 작업 이력
 
+**12-04 14:51 후속 검토 수용:** e1015f41 체크섬40 작업/블롭 일치, 기존4반례 해소·관련시험 재현. 집계r8/검사기r10/11칸파서 수용; read11 모듈경로 결함은 별도 해시고정 진입점으로 보완해 실제33줄/11칸 정상수집.14:50 임대유효47·실패0/주보조생존·새주문보유미결0,WLFI 입력경보 유지·재빌드불필요. [검토](evidence/review-r7-followup-20261204/REVIEW.md)
+
 **12-04 Claude r7 최소 후속 제출(운영0, 검토 대기):** ①집계r8: 로그창 min/max→유효창 실제 합집합(접촉·중첩은 연속, 1초 공백도 공백, 역전·누락/형식불명 창 구분), 20분 공백 probe '일치'→미확정(부분합 유지), 신규17/17·r7전 15실패2오류, 완전원천 바이트동일 ②검사기r10: 부여파일 5칸·타입·정책값(DYNAMIC:94·TTL90·first_grant·boot=감시설정) 확정시만 근거→아니면 GRANT_EVIDENCE_INVALID, phase≠OBSERVING이면 별도 상태. 신규16/16·r9시뮬4/4, 옛 합성 부여6건 기대변경. 운영 ADMITTING은 원문상 신호종료(except Exception만)로 남을 수 있음—문서만 ③read11+scan11: 제품 11칸 정확명·정상0/누락/null/형식/중복/한줄잘림 구분 18/18, 서버실행·HEAD고정 bf2514f5a 확인은 Codex. [제출](evidence/claude-r7-followup-20261204/README.md)
 
 **12-04 Codex 운영 반영:** bf2514f5a backend f6ef5ba9/14:16:51 기동,인증GET6·실제r9사전34통과.새주문보유미결0/한도FEcron유지.94는사용자1회전환전무임대,읽기관측내일08:40까지시작. [결과](evidence/input-integrity-deploy-20261204/RESULT.md)

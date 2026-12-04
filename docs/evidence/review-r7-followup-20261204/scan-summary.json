@@ -1,0 +1,26 @@
+{
+ "at": "2026-12-04T05:51:44.597757+00:00",
+ "window": {
+  "since": "2026-12-04T05:16:51.421692006Z",
+  "first": "2026-12-04T05:16:52.977011995Z",
+  "last": "2026-12-04T05:51:23.144277008Z",
+  "bytes": 307347,
+  "sha256": "b1e31fedbb62fee26067ddb2f519f862b730354e1a3d199f69943571ede88c42",
+  "capture_scope": "current container only"
+ },
+ "rows": 33,
+ "metric_sums": {
+  "HOLD": 8,
+  "SELL": 0,
+  "EMA200\ucc28\ub2e8": 0,
+  "RANGE\ucc28\ub2e8": 0,
+  "\ube14\ub799\uc2a4\uc644\ucc28\ub2e8": 0,
+  "BTC\uae09\ub77d\ucc28\ub2e8": 0,
+  "\uc190\uc2e4\ucfe8\ub2e4\uc6b4\ucc28\ub2e8": 0,
+  "\ub3d9\uc77c\ucf54\uc778\ucc28\ub2e8": 0,
+  "WF\ubbf8\uac80\uc99d\ucc28\ub2e8": 0,
+  "\uce94\ub4e4\ubd80\uc871": 33,
+  "\uce94\ub4e4\ubbf8\uac31\uc2e0": 223
+ },
+ "scope": "Only logged no-entry SCANNING completion rows; BUY-entry ticks absent."
+}

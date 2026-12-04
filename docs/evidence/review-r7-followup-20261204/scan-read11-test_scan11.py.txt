@@ -1,0 +1,25 @@
+test_counts_and_scope (__main__.Collect.test_counts_and_scope) ... ok
+test_rows_feed_r8_without_zero_fill (__main__.Collect.test_rows_feed_r8_without_zero_fill)
+새 행을 기존 집계(cause-r8 scan_rows)에 넣어도 잘린 칸·null 이 0 이 되지 않는다. ... ok
+test_cut_after_field (__main__.PartialLine.test_cut_after_field) ... ok
+test_cut_inside_header (__main__.PartialLine.test_cut_inside_header) ... ok
+test_cut_inside_value_or_name (__main__.PartialLine.test_cut_inside_value_or_name) ... ok
+test_out_of_order_tail_missing_is_missing_not_truncated (__main__.PartialLine.test_out_of_order_tail_missing_is_missing_not_truncated) ... ok
+test_code_shape (__main__.Read11Remote.test_code_shape) ... ok
+test_head_pin_enforced (__main__.Read11Remote.test_head_pin_enforced) ... ok
+test_remote_code_with_fake_server (__main__.Read11Remote.test_remote_code_with_fake_server) ... ok
+test_checksum_and_eleven_fields (__main__.RealProductLines.test_checksum_and_eleven_fields) ... ok
+test_legacy_regex_collects_only_five (__main__.RealProductLines.test_legacy_regex_collects_only_five)
+원본 read.py 정규식(그 파일에서 읽어 옴)은 실제 줄에서 5칸만 잡는다 → 6칸은 그 원천에서 미수집. ... ok
+test_other_session_not_collected (__main__.RealProductLines.test_other_session_not_collected) ... ok
+test_duplicate_key (__main__.Values.test_duplicate_key) ... ok
+test_missing_middle_field (__main__.Values.test_missing_middle_field) ... ok
+test_normal_zero_complete (__main__.Values.test_normal_zero_complete) ... ok
+test_null_and_invalid (__main__.Values.test_null_and_invalid) ... ok
+test_positive_and_mojibake_separator (__main__.Values.test_positive_and_mojibake_separator) ... ok
+test_unknown_key_and_watched (__main__.Values.test_unknown_key_and_watched) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.023s
+
+OK
