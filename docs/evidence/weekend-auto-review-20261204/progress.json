@@ -1,7 +1,7 @@
 {
  "core_branch": "YamSaeng81/catwk-core-1204",
- "core_sha": "d6c929ae926cc3fe66674c5dbe050fa3c5ae14d3",
- "reviewed_at": "2026-12-05T04:45:00+09:00",
+ "core_sha": "d8a59ad5c070d5066b40c7fafcf75155d3f88c5e",
+ "reviewed_at": "2026-12-05T04:55:00+09:00",
  "reviewed_scope": [
   "docs/evidence/maintenance-claim-candidate-20261204 (claim_once.py 7645f897, test_claim.py ba9e6baf)",
   "92d6a70f..e685b234: claim_once.py 74c4858b, offline_gate.py 14c7a402, tests",
@@ -50,7 +50,8 @@
   "9962f2fc..0694af0c: docs-only (G35 boundary, C3 pin)",
   "0694af0c..80886004: docs-only",
   "80886004..6316159e: docs-only",
-  "6316159e..d6c929ae: docs-only"
+  "6316159e..d6c929ae: docs-only",
+  "d6c929ae..d8a59ad5: G36 narrowed query"
  ],
  "not_reviewed": [
   "A2-A4 (manual Claude session)",
@@ -186,8 +187,7 @@
   "G30",
   "G31",
   "G34",
-  "G35",
-  "G36"
+  "G35"
  ],
  "round9": {
   "codex_tests_rerun": {
