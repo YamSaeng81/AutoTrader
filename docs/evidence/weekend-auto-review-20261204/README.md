@@ -68,3 +68,17 @@ Codex 재실행: claim 24/24, gate 18/18 OK(`test-codex-f326-rerun.txt`). 3회�
 | G7 | low | claim_once가 BaseException(KeyboardInterrupt/SystemExit)을 ClaimFailure(RuntimeError)로 바꾼다 → `except Refused`/`except Exception` 호출자가 Ctrl+C를 삼킬 수 있음. 분류는 맞지만 재발생 의미 손실 |
 
 대조: 러너 문자열 반환 시 POST 0(C1), preflight 거절 시 POST 0(C2).
+
+## 5회차 — core f1fb6fbf (f326406c..f1fb6fbf, 2026-12-04 20:00 KST)
+
+범위: runner_candidate 실패 기록/preflight 예외→반환 문자열, C2 손절 후보(`weekend-auto-core-20261204/c2/rollback-protection.patch`, 고정 bf2514f5a, DynamicTradingService sha256 427c4862… 내가 직접 추출해 일치 확인). C3_GAPS는 문서 정리라 A2~A4 중복 방지로 제외. 운영 접촉 0.
+Codex Python 재실행: `test-codex-f1fb-rerun.txt`. Java H2 회귀(h2-candidate.xml 24/24)는 **재실행하지 않음(skip)** — Gradle 오프라인 빌드 비용이 크고 Codex 원문이 보존돼 있어, 아래는 원본 대조 정적 검토다.
+
+| ID | 심각도 | 내용 | 근거 |
+|---|---|---|---|
+| G8 | medium(동등성) | 같은 실패 매도→OPEN 롤백 경로가 LIVE `reconcile`(LiveTradingService:2944-2951, 2914-2915, 2961)에도 있고 `rtStopLossLastCheckMs` 5초 간격(:3507-3510)도 같은데 후보는 DYNAMIC만 고친다. 세 엔진 동일 로직 원칙 위배 가능. LIVE에서 같은 반례가 나는지는 **미확인**(시험 없음) | 정적 대조 |
+| G9 | low | 패치의 첫 경로("이미 이 코인 감시 중" return)는 부분체결 재결속(:3337)·타임아웃 롤백에서도 불려 간격표지를 지운다 — 추가 점검 1회뿐이라 반복 매도 위험은 낮으나, h2 시험은 FAILED 경로만 덮고 부분체결·타임아웃 경로 대조군은 없음 | :3008/3040/3051/3337 |
+| G10 | low | `runAfterCommit`은 동기화가 없으면 즉시 실행(:2058-2061). 현재 reconcile은 @Transactional이라 커밋 뒤 실행되지만, 비트랜잭션 호출자(부분체결 경로 상위가 다르면)는 커밋 전 제거 → 롤백 시 간격 보존 계약이 깨짐. 호출 상위 트랜잭션 여부 미확인 | :2988-2990 |
+| G6' | medium 유지 | runner가 preflight의 모든 예외를 반환 문자열로 바꿔 keeper 거짓=통과 계약에 계속 의존. 지금은 항상 비어있지 않은 문자열이라 POST 0. BaseException도 삼킴(G7 확장: Ctrl+C가 거절 문자열로 바뀜) | runner_candidate.py |
+
+반례 재현은 G6만 4회차 test_Q7로 있음. G8~G10은 정적 근거·미확인으로 남긴다.
