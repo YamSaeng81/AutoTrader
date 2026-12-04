@@ -1,0 +1,11 @@
+test_parser_rows (__main__.A_ParserShapes.test_parser_rows) ... ok
+test_only_clean_meaning_is_confirmed (__main__.B_DamagedMatrix.test_only_clean_meaning_is_confirmed) ... ok
+test_zero_row_not_confirmed_zero_when_unknown (__main__.B_DamagedMatrix.test_zero_row_not_confirmed_zero_when_unknown)
+모든 칸 0·감시 수 = 0 행: 해석 못한 자료가 있으면 '평가 없음(False)'·잔여 0 으로 확정되지 않는다. ... ok
+test_falsy_watched_defect_is_ignored (__main__.C_OutOfScopeWatchedDefect.test_falsy_watched_defect_is_ignored) ... ok
+test_truthy_unknown_watched_defect_is_conservative (__main__.C_OutOfScopeWatchedDefect.test_truthy_unknown_watched_defect_is_conservative) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.003s
+
+OK
