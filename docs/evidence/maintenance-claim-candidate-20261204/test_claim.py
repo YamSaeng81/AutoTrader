@@ -153,10 +153,10 @@ class InterruptBoundary(unittest.TestCase):
         def interrupt(*_):raise KeyboardInterrupt('synthetic cancellation')
         scope['write_exclusive']=interrupt
         try:
-            with self.assertRaises(m['ClaimFailure']) as caught:self.call()
+            with self.assertRaises(KeyboardInterrupt) as caught:self.call()
         finally:scope['write_exclusive']=original
         self.assertTrue(caught.exception.consumed)
-        self.assertIsInstance(caught.exception.__cause__,KeyboardInterrupt)
+        self.assertEqual(caught.exception.stage,'record')
         with self.assertRaisesRegex(Refused,'ALREADY_CONSUMED'):self.call()
 
     def test_mkdir_failure_unknown_consumption_no_retry(self):

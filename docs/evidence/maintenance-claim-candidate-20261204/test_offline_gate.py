@@ -192,12 +192,33 @@ class RunnerBoundary(unittest.TestCase):
                  accepted_product_boot_id=self.rec['next_boot'],accepted_kernel_boot_id='aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee')
         keeper=lease_keeper.Keeper(cfg,pathlib.Path(self.tmp.name),api,lambda *_:None,lambda *_:None,
                                    kernel_boot=lambda:'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee')
-        keeper.pregrant=runner.before_first_grant
+        runner.attach_offline_keeper(keeper)
         result=keeper.tick(1000,1,dict(healthy=True),'synthetic-day')
         self.assertFalse(result['api_post_called'])
         self.assertIn('MAINTENANCE_OFFLINE_ONLY',result['code'])
         self.assertEqual(calls,['GET'])
         self.assertIsNone(keeper.tick(1030,2,dict(healthy=True),'synthetic-day'))
+        self.assertFalse(keeper.granted_once)
+
+    def test_falsy_callback_cannot_bypass_offline_write_guard(self):
+        import lease_keeper
+        runner=self.runner();runner.prepare()
+        calls=[]
+        def api(method,path,body=None):
+            calls.append(method)
+            if method!='GET':raise AssertionError('UNEXPECTED_POST')
+            return dict(enabled=True,configValid=True,productBootId=self.rec['next_boot'])
+        cfg=dict(holder='offline-candidate',review_pin=self.rec['review_pin'],
+                 accepted_product_boot_id=self.rec['next_boot'],accepted_kernel_boot_id='aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee')
+        keeper=lease_keeper.Keeper(cfg,pathlib.Path(self.tmp.name),api,lambda *_:None,lambda *_:None,
+                                   kernel_boot=lambda:'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee')
+        runner.attach_offline_keeper(keeper)
+        keeper.pregrant=lambda:None
+        result=keeper.tick(1000,1,dict(healthy=True),'synthetic-day')
+        self.assertTrue(result['api_post_called'])  # attempt blocked by adapter, underlying API never called
+        self.assertEqual(result['code'],'RENEW_CALL_FAILED')
+        self.assertEqual(calls,['GET'])
+
         self.assertFalse(keeper.granted_once)
 
     def test_preflight_reparse_claim_folder_refused(self):

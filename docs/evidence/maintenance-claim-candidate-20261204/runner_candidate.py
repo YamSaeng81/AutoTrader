@@ -22,11 +22,32 @@ class FileOnlyRunner:
             raise
 
     def before_first_grant(self):
-        # Exceptions remain classified for the caller; no retry/cleanup.
+        # Keep refusal details visible to the keeper; never retry/cleanup.
         try:
             preflight(self.parent, self.record_raw, self.approval_raw, self.gate,
                       self.clock, expected_parent=self.expected_parent)
         except BaseException as exc:
             self.last_failure = dict(stage='preflight', consumed=None, reason=str(exc))
+            if not isinstance(exc, Exception):
+                raise
             return 'MAINTENANCE_PREFLIGHT_REFUSED:' + type(exc).__name__ + ':' + str(exc)
         return 'MAINTENANCE_OFFLINE_ONLY_USER_DIRECT_AND_ATOMIC_GRANT_UNIMPLEMENTED'
+
+    def attach_offline_keeper(self, keeper):
+        """Defense independent of pregrant return truthiness. Never operational.
+
+        GET may reach the supplied file/double API. All writes are forbidden even
+        if a future callback accidentally returns None, False or an empty string.
+        Original r9 source and its production callback contract stay unchanged.
+        """
+        from claim_once import Refused
+        if keeper.granted_once:
+            raise Refused('OFFLINE_KEEPER_ALREADY_GRANTED')
+        original_api = keeper.api
+        def read_only_api(method, path, body=None):
+            if method != 'GET' or body is not None:
+                raise Refused('OFFLINE_KEEPER_WRITE_FORBIDDEN')
+            return original_api(method, path, body)
+        keeper.api = read_only_api
+        keeper.pregrant = self.before_first_grant
+        return keeper

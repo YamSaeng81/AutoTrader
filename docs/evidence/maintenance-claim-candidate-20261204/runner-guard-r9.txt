@@ -1,0 +1,9 @@
+test_keyboard_interrupt_after_consumption_is_classified (test_claim.InterruptBoundary.test_keyboard_interrupt_after_consumption_is_classified) ... ok
+test_mkdir_failure_unknown_consumption_no_retry (test_claim.InterruptBoundary.test_mkdir_failure_unknown_consumption_no_retry) ... ok
+test_real_keeper_seam_never_posts_even_after_passing_gate (test_offline_gate.RunnerBoundary.test_real_keeper_seam_never_posts_even_after_passing_gate) ... ok
+test_falsy_callback_cannot_bypass_offline_write_guard (test_offline_gate.RunnerBoundary.test_falsy_callback_cannot_bypass_offline_write_guard) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 2.408s
+
+OK

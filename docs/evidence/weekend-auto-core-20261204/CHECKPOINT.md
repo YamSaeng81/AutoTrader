@@ -43,3 +43,9 @@
 - C1 runner 보고보완: preflight 실패사유가 Keeper의 generic 예외로 사라지지 않게 거절문자열과 last_failure에 보존. prepare receipt 실패 stage/consumed도 보존. 변경된 직접영향4건 r8 성공·실패0·skip0(기존전체42를 반복하지 않음).
 - C4 고정운영소스+패치의 web-api 전체검증/bootJar1회가 실행중이다. run_c4.py 자식 session55718, 자기소유 test JVM14544/Gradle4744(다른 Java PID 건드리지 않음). 19:34 Thread.print1회에서 Test worker가 BigDecimal/백테스트를 실제계산중임을 확인. c4-full-build.txt·C4_EXIT.json 생성여부를 먼저 확인하고 같은 전체검증을 재시작하지 않는다. collect_c4.py는 종료뒤1회 실행.
 - Docker 로컬이미지목록 읽기만 수행. 운영Dockerfile의 Java17런타임베이스가 없어 이미지생성0,다른이미지/컨테이너조작0. 이미지핀·실제인수/최초임대는 별도결정. REVIEW_CANDIDATE.md 참조.
+
+## 독립검토 e2ce5949 반영 (C1 후속)
+
+- G6: r9 Keeper는 pregrant의 거짓값을 통과로 해석한다. 원본 r9는 보존하고, FileOnlyRunner.attach_offline_keeper에 GET전용 API 어댑터를 추가했다. 정상콜백과 실수로None인콜백 모두 실제 API POST0. None 대조군은 Keeper 내부 POST시도1이 어댑터에서 차단돼 RENEW_CALL_FAILED이며 외부연결시도와 구분한다. 운영연결금지 유지.
+- G7: 소비후 KeyboardInterrupt/SystemExit는 원래 BaseException에 stage/consumed/folder·중단메모를 붙여 그대로 전파한다. Refused/Exception 처리기가 Ctrl+C를 삼키지 않는다. 일반기록/게이트예외는 ClaimFailure 분류 그대로다. prepare의 last_failure에도 같은메타데이터가 남는다.
+- 변경직접영향4건 runner-guard-r9.txt 성공/실패0/skip0. 기존r7·r8 결과를 대체하지 않고 추가범위로 연결했다. C2 고정후전체검증은 재시작하지 않고 계속 회수중.

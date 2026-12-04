@@ -114,5 +114,11 @@ def claim_once(parent,record_raw,approval_raw,gate,clock):
         stage='receipt'
         write_exclusive(folder/'receipt.json',json.dumps(receipt,sort_keys=True,separators=(',',':')).encode())
     except BaseException as exc:
+        if not isinstance(exc, Exception):
+            # Preserve cancellation control flow while attaching consumed-state
+            # metadata. A caller catching Refused must not swallow Ctrl+C/exit.
+            exc.stage, exc.consumed, exc.folder = stage, True, str(folder)
+            exc.add_note('Consumed claim preserved; never retry or remove: ' + str(folder))
+            raise
         raise ClaimFailure(stage, True, str(folder)) from exc
     return receipt
