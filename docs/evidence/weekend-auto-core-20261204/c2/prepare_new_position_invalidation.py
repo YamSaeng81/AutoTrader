@@ -157,11 +157,8 @@ edit(service, [
      "                        openPositions.stream().map(PositionEntity::getId).toList());\n"
      "            }\n"
      "            boolean sellIntentPending = orderRepository\n"
-     "                    .findBySessionKindAndSessionIdOrderByCreatedAtDesc(\"LIVE\", session.getId()).stream()\n"
-     "                    .anyMatch(order -> \"SELL\".equalsIgnoreCase(order.getSide())\n"
-     "                            && coinCode.equals(order.getCoinPair())\n"
-     "                            && List.of(\"PENDING\", \"INTENT_READY\", \"SUBMITTING\", \"SUBMITTED\", \"PARTIAL_FILLED\", \"UNKNOWN\")\n"
-     "                                    .contains(order.getState()));\n"
+     "                    .existsBySessionKindAndSessionIdAndCoinPairAndSideAndStateIn(\"LIVE\", session.getId(), coinCode,\n"
+     "                            \"SELL\", List.of(\"PENDING\", \"INTENT_READY\", \"SUBMITTING\", \"SUBMITTED\", \"PARTIAL_FILLED\", \"UNKNOWN\"));\n"
      "            for (PositionEntity pos : openPositions) {\n"
      "            if (pos.getAvgPrice() == null || pos.getAvgPrice().compareTo(BigDecimal.ZERO) <= 0) continue;"),
     ("            }\n"
@@ -442,7 +439,7 @@ patch_bytes = "".join(patch_parts).encode("utf-8")
 (OUT / "new-position-cache-invalidation.patch").write_bytes(patch_bytes)
 (OUT / "C2_NEW_POSITION_INVALIDATION_CANDIDATE.json").write_text(json.dumps({
     "source_pin": PIN,
-    "source_revision": "G21 cache invalidation + G32 LIVE duplicate-row scan + G34 serialized active-sell guard (including INTENT_READY)",
+    "source_revision": "G21 cache invalidation + G32 LIVE duplicate-row scan + G34 serialized active-sell guard (including INTENT_READY) + G36 query narrowed to matching session/coin/side/active states",
     "product_tree_modified": False,
     "status": "offline review candidate only; not accepted/applied/deployed",
     "changed_file_sha256": hashes,

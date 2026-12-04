@@ -34,3 +34,11 @@ Static comparison found the candidate's active SELL list omitted `INTENT_READY`,
 - Added the missing observation detail to the existing prepared-only request: capture the active SELL intent/order state and created/updated times, exchange/client order IDs, quantity, reconciliation/cancel result, sibling position state/protection-line retention, and the subsequent actual SL-check timestamp. Keep this within the already approved read-only observer batch; this Codex worker did not request/perform runtime calls.
 - Re-read actual `maintenance-claim-candidate-20261204/ROOT_RESULT.md`; SHA-256 remains `62e2c56e0480ddf3d62356a772bd507122e161ed79dd5c65ea93f96f8dc142e7`, matching the historical `ROOT_SHA256SUMS` entry. The review branch is evidence only and was not merged.
 - No tests/builds rerun. No operational calls, image, or deployment. C2 candidate remains unaccepted; G34 quantity/reachability and G35 recovery semantics still need owner/observer evidence.
+
+### G36 follow-up — bounded active-SELL exists query (2026-12-05)
+
+The isolated candidate no longer materializes every order for a LIVE session on each protection pass. It now calls the already-present pinned `OrderRepository.existsBySessionKindAndSessionIdAndCoinPairAndSideAndStateIn` method with the same session, coin, SELL side, and six active states. This changes only the review-candidate generator/patch; production checkout remains untouched.
+
+A fresh archive of source pin `bf2514f5a6cf79196c5ad65de667baf5ebd27497` was patched and compiled offline. The focused H2 cases for a pending active SELL and `INTENT_READY` SELL both passed (2/2, failures/errors/skips 0). `NetworkIsolationGuard` was installed; blocked external attempts 0; three permitted local DNS/JNDI probes. XML, guard, patch, generator, source and repository blob hashes are recorded in `C2_G36_ACTIVE_QUERY_RESULT.json`. This does not measure a database query plan or production load. The pre-G36 candidate patch and manifest are preserved separately.
+
+G36's obvious full-session materialization concern is addressed in the review candidate. G34 quantity/reachability and G35 unresolved-active-SELL recovery semantics remain owner/observer dependencies; candidate is not accepted or applied.

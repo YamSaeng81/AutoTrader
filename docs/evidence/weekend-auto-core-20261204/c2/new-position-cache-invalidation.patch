@@ -86,7 +86,7 @@
 @@ -3513 +3522 @@
 -        RealtimeProtectLines.Collector nextLines = rtProtect.collector();   // 이번 점검 뒤에도 OPEN 으로 남는 포지션의 손절 판정 입력
 +        RealtimeProtectLines.Collector nextLines = rtProtect.collector(protectGeneration);   // 이번 점검 뒤에도 OPEN 으로 남는 포지션의 손절 판정 입력
-@@ -3517,5 +3526,17 @@
+@@ -3517,5 +3526,14 @@
 -            Optional<PositionEntity> openPos = positionRepository
 -                    .findBySessionKindAndSessionIdAndCoinPairAndStatus("LIVE", session.getId(), coinCode, "OPEN");
 -            if (openPos.isEmpty()) continue;
@@ -103,20 +103,17 @@
 +                        openPositions.stream().map(PositionEntity::getId).toList());
 +            }
 +            boolean sellIntentPending = orderRepository
-+                    .findBySessionKindAndSessionIdOrderByCreatedAtDesc("LIVE", session.getId()).stream()
-+                    .anyMatch(order -> "SELL".equalsIgnoreCase(order.getSide())
-+                            && coinCode.equals(order.getCoinPair())
-+                            && List.of("PENDING", "INTENT_READY", "SUBMITTING", "SUBMITTED", "PARTIAL_FILLED", "UNKNOWN")
-+                                    .contains(order.getState()));
++                    .existsBySessionKindAndSessionIdAndCoinPairAndSideAndStateIn("LIVE", session.getId(), coinCode,
++                            "SELL", List.of("PENDING", "INTENT_READY", "SUBMITTING", "SUBMITTED", "PARTIAL_FILLED", "UNKNOWN"));
 +            for (PositionEntity pos : openPositions) {
-@@ -3535,0 +3557,6 @@
+@@ -3535,0 +3554,6 @@
 +                if (sellIntentPending) {
 +                    // Keep sibling exposure OPEN and protected while another LIVE SELL intent is unresolved.
 +                    nextLines.add(pos.getAvgPrice(), pos.getStopLossPrice(), stopLossPct, null);
 +                    continue;
 +                }
 +                sellIntentPending = true;
-@@ -3585,2 +3612,6 @@
+@@ -3585,2 +3609,6 @@
 -        }
 -        nextLines.store(coinCode);
 +            }

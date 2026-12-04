@@ -1,0 +1,38 @@
+{
+  "review_only": true,
+  "finding": "G36 low-severity candidate query cost",
+  "source_pin": "bf2514f5a6cf79196c5ad65de667baf5ebd27497",
+  "candidate_patch_sha256": "7f7aa63384e7f96e28ec8342a61855bffe9b3d06469b0949a3efba94dfe33229",
+  "generator_sha256": "39f9b8a31c1cd4ce6bf55c056b2a33fa6a67c4d879492d09c8931a04f06f15f5",
+  "pinned_repository_method": "existsBySessionKindAndSessionIdAndCoinPairAndSideAndStateIn",
+  "pinned_repository_git_blob": "d269e51479eeaf8b97fb994513543651daaf9b64",
+  "scratch": "C:\\Users\\SANGJO~1\\AppData\\Local\\Temp\\catwk-core-c2-invalidate-9rppiv0a",
+  "command": ".\\gradlew.bat --offline :web-api:test --tests com.cryptoautotrader.api.service.WeekendNewPositionInvalidationProbeTest.committedFillInvalidatesAndKeepsDuplicateSiblingOpenWhileSellIntentPending --tests com.cryptoautotrader.api.service.WeekendNewPositionInvalidationProbeTest.intentReadyLiveSellKeepsDuplicateSiblingOpen --no-daemon --rerun-tasks",
+  "result": {
+    "exit_code": 0,
+    "tests": 2,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "status": "passed"
+  },
+  "network_guard": {
+    "installed_during_run": true,
+    "blocked_external_attempts": 0,
+    "allowed_local_nameserver_probes": 3,
+    "summary_sha256": "bde2c97ab66f0fc72519a9c138d8a748eebcb0d9c160159ab16fb3531df804ae"
+  },
+  "test_source_sha256": "3690325d9a0f40c3da2bcff89aa3c45615ca7ecbe649c910ccfa1f0f756b278e",
+  "candidate_live_service_sha256": "9d3751b71d04c8531228b68cc853d87b587085c507e7d3345778d615b778cf3c",
+  "xml": {
+    "path": "h2-g36-active-query.xml",
+    "sha256": "0e9dc18cc6b909ba948f600dc32ca32cd5dd93331bae48fba933f913a883e872"
+  },
+  "limits": [
+    "The candidate uses an existing pinned repository exists-query with session, coin pair, SELL side, and the six pinned active states; the entire session order list is no longer materialized by this guard.",
+    "The focused H2 cases verify pending and INTENT_READY sibling protection behavior, not a database query plan or production load.",
+    "Review candidate only; not accepted/applied to product; no image or deployment."
+  ],
+  "operational_calls": 0
+}
+
