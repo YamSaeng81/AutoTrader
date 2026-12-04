@@ -1,0 +1,30 @@
+{
+  "review_commit": "b1598325a1bd693bbbb431ea098e5cc6b5dd8788",
+  "finding": "G24: a second runner reports predecessor already consumed but last_failure.consumed was unknown",
+  "files": {
+    "runner_candidate.py": "5fb82b401e648edf97bbbf594c4183252d54a5d81941fe0a03530e1959c08a73",
+    "test_offline_gate.py": "c3264afa953c67b743e3f03385fe192e5757c4f8465f0d4ec87b5c87a7bd58b9"
+  },
+  "test_command": [
+    "python",
+    "-m",
+    "unittest",
+    "-v",
+    "test_offline_gate.RunnerFailureReport"
+  ],
+  "result": {
+    "tests": 4,
+    "passed": 4,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "assertions": [
+    "second runner reports consumed=true",
+    "claim marker and receipt remain present",
+    "pre-claim refusal remains unknown and creates no marker"
+  ],
+  "scope": "offline temporary filesystem fixture and preserved simulator only",
+  "operational_calls": 0,
+  "actual_lease_or_deploy": false
+}

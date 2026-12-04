@@ -26,6 +26,14 @@ class FileOnlyRunner:
             if getattr(exc, 'consumed', None) is True:
                 self._claim_consumed = True
             consumed = getattr(exc, 'consumed', None)
+            # A competing runner's FileExistsError proves that this
+            # predecessor was already consumed in the pinned namespace.
+            # Keep the refusal fail-closed, but report that known fact instead
+            # of exposing it as unknown to callers.
+            from claim_once import Refused
+            if isinstance(exc, Refused) and str(exc) == 'PREDECESSOR_ALREADY_CONSUMED':
+                self._claim_consumed = True
+                consumed = True
             if consumed is None:
                 consumed = self._claim_consumed
             self.last_failure = dict(stage=getattr(exc, 'stage', 'prepare'),

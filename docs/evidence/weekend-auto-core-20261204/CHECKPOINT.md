@@ -99,3 +99,20 @@
 - 수정: `runner_candidate.py`가 성공 prepare 및 `ClaimFailure(consumed=True)`를 `_claim_consumed`에 보존하고 preflight 실패의 `last_failure.consumed`로 전파한다. 표지 제거·재시도 없음.
 - 회귀: `RunnerFailureReport` 2건 + `RunnerBoundary`의 first-grant state-change 및 reparse 사례, 4/4 통과, skip0. 첫 호출의 2개 잘못 지정된 unittest selector는 loader error로 기록하고 성공에 합산하지 않았다. 올바른 selector로 다시 실행한 결과만 4/4 통과다. `C1_RUNNER_FAILURE_FOLLOWUP.json`에 현 runner/test 해시와 결과를 기록.
 - 전체 C1 suite는 반복하지 않았다. 운영/SSH/DB/거래소/임대/세션/주문/배포/cron/Telegram 호출0. 실제 임대·배포0.
+
+## Follow-up — Claude G24 classification and C4 evidence correction (2026-12-05)
+
+- Inspected latest independent review commit `b1598325a` with `git show`. When a second runner sees `PREDECESSOR_ALREADY_CONSUMED`, the marker is preserved but `last_failure.consumed=None`; Claude recorded this as G24.
+- Fix: `runner_candidate.py` classifies only the exact `Refused('PREDECESSOR_ALREADY_CONSUMED')` as known consumed and reports `consumed=True`. Other `Refused` errors remain unknown. No marker removal, retry, or actual lease.
+- Regression: targeted `RunnerFailureReport` cases (pre-claim unknown, second runner, post-claim preflight failure, receipt write failure): 4/4 passed, skip0. The second runner leaves the original claim and receipt intact; a pre-claim refusal remains unknown. No full C1 suite or full build rerun.
+- Also inspected Claude `0e99760a8` (G22/G23). `git archive bf2514f5a -- docker-compose.prod.yml` includes the compose file; the prior checkpoint's explanation that the archive omitted it was inaccurate. The precise scratch-tree construction command is not preserved, so the original omission cause remains unknown. The two compose-binding tests passed 2/2 in the compose-inclusive scratch tree.
+- G22: recorded XML SHA values match the checked-out CRLF artifact bytes. Committed LF byte hashes are CapitalPoolRegistrationTest `3306dcbae7a528357112b06eb2aca70c05438f336395248a6cb3abf13dec9588` and SupervisionLeaseConfigTest `8e470560b973563bba9a4a65139e5d7756e1aa796891156837117fc514e9726c`; both are now recorded in `C4_COMPOSE_FOLLOWUP.json`.
+- C4 remains incomplete: original full `:web-api:test :web-api:bootJar` exit1, 13-count Gradle/XML skip discrepancy, and source-to-class binding unverified. The 27-minute full run was not repeated. Image/deploy and operational calls: 0.
+- C1/C2/C3 outstanding items and external/user decision dependencies remain open. Operational/SSH/DB/exchange/lease/session/order/deploy/cron/Telegram calls: 0.
+
+## C2/C3 follow-up — bounded cache window and pinned source (2026-12-05)
+
+- Re-read the existing C2 preserved results and the pinned `bf2514f5a` `LiveTradingService` path around `firstHit`, per-coin `rtStopLossLastCheckMs`, and `recordSlCheck`. The H2 scenario already demonstrates the bounded new-position case: an existing same-coin scan establishes the cache, a new session opens with a stop at 299.5, and a valid 299.4 event crosses the predicate while the throttle returns before that new session gets `lastSlCheckAt`. The 1/1 baseline and candidate results are preserved in `C2_NEW_POSITION_RESULT.json`; not rerun. This establishes a possible within-window delay, not a live incident or permission to alter strategy/SL rules. Existing rollback patch does not cover it.
+- WS/REST fallback failure, WS recovery, `lastSlCheckAt` for a held position during source failure, and sell-failure next-check live evidence are not present in the preserved input review. Prepared `C2_READ_REQUEST.md` for a separate authorized observer with exact fields and no-trigger/no-write boundaries; not executed.
+- C3 main pin reconfirmed: `main=dd44c3dc314d4359d8efbb68464be3ff2d8317e3`, latest parser change `2836d8fb`, raw parser SHA256 `fe6f7bdcb6489781795339b3ee8ccf6dc6fa6554a695ef86169d8eec59d50879`, matching `C3_SOURCE_INDEX.json`. No new scan/runtime source; aggregate and tests were not regenerated. Existing `C3_GAPS.md` remains the required field list.
+- C2 patch acceptance and live evidence remain external decisions. No product strategy or stop-loss threshold changed; no operational calls.

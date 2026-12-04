@@ -312,6 +312,30 @@ class RunnerBoundary(unittest.TestCase):
 class RunnerFailureReport(unittest.TestCase):
     setUp=Integrated.setUp
 
+    def test_preclaim_refusal_remains_unknown(self):
+        from runner_candidate import FileOnlyRunner
+        parent=pathlib.Path(self.tmp.name).resolve()
+        self.state['pending_orders']=1
+        runner=FileOnlyRunner(parent,self.raw,self.ap,self.gate,self.clock,expected_parent=parent)
+        with self.assertRaises(gate.Refused):
+            runner.prepare()
+        self.assertEqual(runner.last_failure['stage'],'prepare')
+        self.assertIsNone(runner.last_failure['consumed'])
+        self.assertEqual(list(parent.glob('CLAIM-*')),[])
+
+    def test_second_runner_reports_predecessor_already_consumed(self):
+        from runner_candidate import FileOnlyRunner
+        parent=pathlib.Path(self.tmp.name).resolve()
+        first=FileOnlyRunner(parent,self.raw,self.ap,self.gate,self.clock,expected_parent=parent)
+        first.prepare()
+        second=FileOnlyRunner(parent,self.raw,self.ap,self.gate,self.clock,expected_parent=parent)
+        with self.assertRaisesRegex(gate.Refused, 'PREDECESSOR_ALREADY_CONSUMED'):
+            second.prepare()
+        self.assertEqual(second.last_failure, dict(
+            stage='prepare', consumed=True, reason='PREDECESSOR_ALREADY_CONSUMED'))
+        self.assertEqual(len(list(parent.glob('CLAIM-*'))),1)
+        self.assertTrue((next(parent.glob('CLAIM-*'))/'receipt.json').is_file())
+
     def test_preflight_preserves_consumed_state_after_gate_failure(self):
         import claim_once
         from runner_candidate import FileOnlyRunner

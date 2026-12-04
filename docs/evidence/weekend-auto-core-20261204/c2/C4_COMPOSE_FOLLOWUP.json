@@ -1,5 +1,10 @@
 {
     "source_pin":  "bf2514f5a6cf79196c5ad65de667baf5ebd27497",
+    "archive_listing_check":  {
+                                  "command":  "git archive --format=tar bf2514f5a -- docker-compose.prod.yml",
+                                  "compose_in_archive":  true,
+                                  "note":  "Corrects prior explanation: archive includes compose; original scratch omission cause is unconfirmed"
+                              },
     "scope":  "two previously failing compose-binding test cases, isolated pinned-source scratch tree; no product changes",
     "full_build_record":  "C4_EXIT.json remains unchanged: full test+bootJar exit 1; these targeted reruns do not convert it into a passing full build",
     "scratch_compose_sha256":  "04a72a3fcd15132e6da4914955c8699a58e78712f39d2889f528af4616d42fa0",
@@ -34,6 +39,7 @@
                        {
                            "file":  "TEST-com.cryptoautotrader.api.service.CapitalPoolRegistrationTest.xml",
                            "sha256":  "ce6294707c8cca56d3c6bfe6e0fc25f6d4f8a7fe125adec4da74005ed1f4615e",
+                           "committed_lf_bytes_sha256":  "3306dcbae7a528357112b06eb2aca70c05438f336395248a6cb3abf13dec9588",
                            "tests":  1,
                            "failures":  0,
                            "errors":  0,
@@ -50,6 +56,7 @@
                        {
                            "file":  "TEST-com.cryptoautotrader.api.service.SupervisionLeaseConfigTest.xml",
                            "sha256":  "595867f62319c7cb6a4a9fa91a8bce80961bc3b2395a4f8dd239902f3c36a188",
+                           "committed_lf_bytes_sha256":  "8e470560b973563bba9a4a65139e5d7756e1aa796891156837117fc514e9726c",
                            "tests":  1,
                            "failures":  0,
                            "errors":  0,
