@@ -1,0 +1,61 @@
+{
+  "source_pin": "bf2514f5a6cf79196c5ad65de667baf5ebd27497",
+  "candidate_status": "offline review candidate only; not accepted/applied/deployed",
+  "product_checkout_modified": false,
+  "candidate_patch_sha256": "7b2e489fcd76ba06991649757b890f47b6b8c59f370f92e1b8e1e688253eb2f1",
+  "candidate_changed_file_sha256": {
+    "web-api/src/main/java/com/cryptoautotrader/api/service/PositionExposureChangedEvent.java": "1d7cf160d6a0b8ee8864e2b7c7d2f908ecda52cdfac65a365ad49b602cb30d01",
+    "web-api/src/main/java/com/cryptoautotrader/api/service/RealtimeProtectLines.java": "6ac2be179345b11f980279d483de171aa4bafb153d1db8cd8104bb5de8209e5a",
+    "web-api/src/main/java/com/cryptoautotrader/api/service/LiveTradingService.java": "f7d80547c4214c90b670e8c17f99fd637f66f9b70b24349241426a4b45b09181",
+    "web-api/src/main/java/com/cryptoautotrader/api/service/DynamicTradingService.java": "652551d182e92cd70345e7b6b0a9a22d0ef7d677f11485c9f00ebd1a31a5bbf0",
+    "web-api/src/main/java/com/cryptoautotrader/api/service/OrderSettlementService.java": "b1a5bbed72b3d3a7df955a9a72a0384d3c8803de594cede9d3217909410b9bd2",
+    "web-api/src/main/java/com/cryptoautotrader/api/service/OrderExecutionEngine.java": "203262910ecee0174df88b3351ea09e7014fb3193dc9765e6d8255d6b8d603b0",
+    "web-api/src/test/java/com/cryptoautotrader/api/service/WeekendNewPositionInvalidationProbeTest.java": "c0ea98f883d44c461644abaa69918ed995dad4dfae17f7006aeaa30c7b2b0180"
+  },
+  "test_source_sha256": "c0ea98f883d44c461644abaa69918ed995dad4dfae17f7006aeaa30c7b2b0180",
+  "current_patch_test": {
+    "scenario": "same LIVE session and coin with two OPEN rows; positive settlement fill; next valid price checks and closes the new row",
+    "method": "committedFillInvalidatesAndChecksNewStopWhenSameLiveSessionHasDuplicateOpenRows",
+    "command": [
+      "gradlew.bat",
+      "--offline",
+      ":web-api:test",
+      "--tests",
+      "com.cryptoautotrader.api.service.WeekendNewPositionInvalidationProbeTest.committedFillInvalidatesAndChecksNewStopWhenSameLiveSessionHasDuplicateOpenRows",
+      "--no-daemon",
+      "--rerun-tasks"
+    ],
+    "scratch_root": "C:\\Users\\SangJoon_Lee\\AppData\\Local\\Temp\\catwk-core-c2-invalidate-hhduhr_s",
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "xml_sha256": "ccd41179faf8dd912a1df62229a9d75182d069d643428a287f65d06cd6f7e9be",
+    "network_guard_sha256": "bde2c97ab66f0fc72519a9c138d8a748eebcb0d9c160159ab16fb3531df804ae",
+    "network_guard_installed": true,
+    "blocked_external_attempts": 0,
+    "allowed_jndi_nameserver_probes": 3
+  },
+  "prior_candidate_counterexample": {
+    "tests": 1,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 0,
+    "xml_sha256": "8553567cdf2100eda6b548a19cf6eb63b8f18ab1de932e1db515f0f58bc0e62a",
+    "guard_sha256": "bde2c97ab66f0fc72519a9c138d8a748eebcb0d9c160159ab16fb3531df804ae",
+    "classification": "candidate used a single-result LIVE position query, which threw on duplicate OPEN rows before lastSlCheckAt; corrected candidate iterates the existing list query"
+  },
+  "fixture_setup_failure_not_counted_as_product_result": {
+    "tests": 1,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 0,
+    "xml_sha256": "2afd20f3b2446f9562360c9c088cc9ae939d05ab86a0536f29062d4f363befec",
+    "guard_sha256": "bde2c97ab66f0fc72519a9c138d8a748eebcb0d9c160159ab16fb3531df804ae",
+    "cause": "test coin KRW-SAME-SESSION-... exceeded LIVE coin_pair varchar(20); changed to KRW-DUP-... before the passing run"
+  },
+  "patch_application": "git apply --unidiff-zero --check plus apply on a fresh git archive; all candidate file hashes matched",
+  "full_build_or_suite": "not run",
+  "operational_calls": 0,
+  "deployment": 0
+}

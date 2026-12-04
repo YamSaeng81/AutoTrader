@@ -142,6 +142,24 @@ edit(service, [
      "            rtStopLossLastCheckMs.remove(coinCode);\n"
      "            spikeCheckLastMs.remove(coinCode);\n"
      "        }"),
+    ("            Optional<PositionEntity> openPos = positionRepository\n"
+     "                    .findBySessionKindAndSessionIdAndCoinPairAndStatus(\"LIVE\", session.getId(), coinCode, \"OPEN\");\n"
+     "            if (openPos.isEmpty()) continue;\n\n"
+     "            PositionEntity pos = openPos.get();\n"
+     "            if (pos.getAvgPrice() == null || pos.getAvgPrice().compareTo(BigDecimal.ZERO) <= 0) continue;",
+     "            List<PositionEntity> openPositions = positionRepository\n"
+     "                    .findBySessionKindAndSessionIdAndCoinPairAndStatusList(\"LIVE\", session.getId(), coinCode, \"OPEN\");\n"
+     "            if (openPositions.isEmpty()) continue;\n\n"
+     "            // Duplicate OPEN rows are anomalous, but each retained protection line must still be checked.\n"
+     "            for (PositionEntity pos : openPositions) {\n"
+     "            if (pos.getAvgPrice() == null || pos.getAvgPrice().compareTo(BigDecimal.ZERO) <= 0) continue;"),
+    ("            }\n"
+     "        }\n"
+     "        if (!nextLines.store(coinCode)) {",
+     "            }\n"
+     "            }\n"
+     "        }\n"
+     "        if (!nextLines.store(coinCode)) {"),
 ])
 add_before(service, "    @Transactional\n    public void onRealtimePriceEvent(RealtimePriceEvent event) {",
     "    @org.springframework.transaction.event.TransactionalEventListener(phase = org.springframework.transaction.event.TransactionPhase.AFTER_COMMIT, fallbackExecution = true)\n"
@@ -274,6 +292,44 @@ method2 = r'''
     }
 '''
 probe = probe[:probe.rfind("}")] + method + method2 + probe[probe.rfind("}"):]
+same_session_method = r'''
+    @Test
+    void committedFillInvalidatesAndChecksNewStopWhenSameLiveSessionHasDuplicateOpenRows() {
+        String coin = "KRW-DUP-" + (System.nanoTime() % 100000);
+        Fx existing = holding("LIVE", null, new BigDecimal("285"), coin);
+        assertThat(tick(existing, "300")).isTrue();
+
+        PositionEntity added = positionRepository.saveAndFlush(PositionEntity.builder()
+                .coinPair(coin).side("BUY").entryPrice(new BigDecimal("300"))
+                .avgPrice(new BigDecimal("300")).size(BigDecimal.ZERO)
+                .investedKrw(BigDecimal.ZERO).entryAllocationKrw(new BigDecimal("300"))
+                .stopLossPrice(new BigDecimal("299.5")).status("OPEN")
+                .sessionKind("LIVE").sessionId(existing.sessionId()).openedAt(Instant.now()).build());
+        Fx newlyFilled = new Fx("LIVE", existing.sessionId(), added.getId(), coin);
+
+        assertThat(tick(newlyFilled, "299.4"))
+                .as("the existing protection cache throttles before the new fill").isFalse();
+        OrderEntity buy = orderRepository.saveAndFlush(OrderEntity.builder()
+                .coinPair(coin).side("BUY").orderType("MARKET")
+                .quantity(new BigDecimal("300")).reservedKrw(new BigDecimal("300"))
+                .state("SUBMITTED").sessionKind("LIVE").sessionId(existing.sessionId())
+                .positionId(added.getId()).exchangeOrderId("offline-duplicate-fill-" + added.getId())
+                .clientOrderId("offline-duplicate-client-" + added.getId())
+                .feeSource(OrderExecutionEngine.FEE_SOURCE_PENDING)
+                .createdAt(Instant.now()).submittedAt(Instant.now()).build());
+        OrderResponse fill = new OrderResponse();
+        fill.setUuid(buy.getExchangeOrderId());
+        fill.setSide("bid"); fill.setOrdType("price"); fill.setState("done"); fill.setMarket(coin);
+        fill.setPrice(new BigDecimal("300")); fill.setExecutedVolume(BigDecimal.ONE);
+        fill.setExecutedFunds(new BigDecimal("300")); fill.setPaidFee(new BigDecimal("0.15"));
+
+        assertThat(settlementService.observeAndApplyBuyFill(buy.getId(), fill)).isTrue();
+        assertThat(tick(newlyFilled, "299.4"))
+                .as("committed fill invalidates throttle and checks the new duplicate-row stop").isTrue();
+        assertThat(positionRepository.findById(added.getId()).orElseThrow().getStatus()).isEqualTo("CLOSING");
+    }
+'''
+probe = probe[:probe.rfind("}")] + same_session_method + probe[probe.rfind("}"):]
 (ROOT / "web-api/src/test/java/com/cryptoautotrader/api/service/WeekendNewPositionInvalidationProbeTest.java").write_text(
     probe, encoding="utf-8", newline="\n")
 
@@ -284,6 +340,7 @@ probe = probe[:probe.rfind("}")] + method + method2 + probe[probe.rfind("}"):]
         "WeekendNewPositionInvalidationProbeTest.staleScanCannotOverwriteCommittedExposureInvalidation",
         "WeekendNewPositionInvalidationProbeTest.committedSettlementFillInvalidatesNewPositionProtectionCache",
         "WeekendNewPositionInvalidationProbeTest.nonAtomicLimitBuyFillInvalidatesNewPositionProtectionCacheAfterCommit",
+        "WeekendNewPositionInvalidationProbeTest.committedFillInvalidatesAndChecksNewStopWhenSameLiveSessionHasDuplicateOpenRows",
     ],
     "mode": "isolated H2; offline; exchange clients mocked; existing NetworkIsolationGuard retained",
     "status": "candidate not applied to checkout product sources"

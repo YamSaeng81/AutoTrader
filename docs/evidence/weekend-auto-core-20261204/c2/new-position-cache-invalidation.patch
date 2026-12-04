@@ -86,8 +86,23 @@
 @@ -3513 +3522 @@
 -        RealtimeProtectLines.Collector nextLines = rtProtect.collector();   // 이번 점검 뒤에도 OPEN 으로 남는 포지션의 손절 판정 입력
 +        RealtimeProtectLines.Collector nextLines = rtProtect.collector(protectGeneration);   // 이번 점검 뒤에도 OPEN 으로 남는 포지션의 손절 판정 입력
-@@ -3586 +3595,4 @@
+@@ -3517,5 +3526,6 @@
+-            Optional<PositionEntity> openPos = positionRepository
+-                    .findBySessionKindAndSessionIdAndCoinPairAndStatus("LIVE", session.getId(), coinCode, "OPEN");
+-            if (openPos.isEmpty()) continue;
+-
+-            PositionEntity pos = openPos.get();
++            List<PositionEntity> openPositions = positionRepository
++                    .findBySessionKindAndSessionIdAndCoinPairAndStatusList("LIVE", session.getId(), coinCode, "OPEN");
++            if (openPositions.isEmpty()) continue;
++
++            // Duplicate OPEN rows are anomalous, but each retained protection line must still be checked.
++            for (PositionEntity pos : openPositions) {
+@@ -3585,2 +3595,6 @@
+-        }
 -        nextLines.store(coinCode);
++            }
++        }
 +        if (!nextLines.store(coinCode)) {
 +            rtStopLossLastCheckMs.remove(coinCode);
 +            spikeCheckLastMs.remove(coinCode);
@@ -157,7 +172,7 @@
 +
 --- /dev/null
 +++ b/web-api/src/test/java/com/cryptoautotrader/api/service/WeekendNewPositionInvalidationProbeTest.java
-@@ -0,0 +1,662 @@
+@@ -0,0 +1,698 @@
 +package com.cryptoautotrader.api.service;
 +
 +import com.cryptoautotrader.api.entity.DynamicSessionEntity;
@@ -818,5 +833,41 @@
 +        eventPublisher.publishEvent(new PositionExposureChangedEvent("LIVE", coin));
 +        assertThat(staleScan.store(coin)).as("an older scan cannot republish stale protection lines").isFalse();
 +        assertThat(tick(added, "299.4")).as("the throttle marker was invalidated with the stale scan").isTrue();
++    }
++
++    @Test
++    void committedFillInvalidatesAndChecksNewStopWhenSameLiveSessionHasDuplicateOpenRows() {
++        String coin = "KRW-DUP-" + (System.nanoTime() % 100000);
++        Fx existing = holding("LIVE", null, new BigDecimal("285"), coin);
++        assertThat(tick(existing, "300")).isTrue();
++
++        PositionEntity added = positionRepository.saveAndFlush(PositionEntity.builder()
++                .coinPair(coin).side("BUY").entryPrice(new BigDecimal("300"))
++                .avgPrice(new BigDecimal("300")).size(BigDecimal.ZERO)
++                .investedKrw(BigDecimal.ZERO).entryAllocationKrw(new BigDecimal("300"))
++                .stopLossPrice(new BigDecimal("299.5")).status("OPEN")
++                .sessionKind("LIVE").sessionId(existing.sessionId()).openedAt(Instant.now()).build());
++        Fx newlyFilled = new Fx("LIVE", existing.sessionId(), added.getId(), coin);
++
++        assertThat(tick(newlyFilled, "299.4"))
++                .as("the existing protection cache throttles before the new fill").isFalse();
++        OrderEntity buy = orderRepository.saveAndFlush(OrderEntity.builder()
++                .coinPair(coin).side("BUY").orderType("MARKET")
++                .quantity(new BigDecimal("300")).reservedKrw(new BigDecimal("300"))
++                .state("SUBMITTED").sessionKind("LIVE").sessionId(existing.sessionId())
++                .positionId(added.getId()).exchangeOrderId("offline-duplicate-fill-" + added.getId())
++                .clientOrderId("offline-duplicate-client-" + added.getId())
++                .feeSource(OrderExecutionEngine.FEE_SOURCE_PENDING)
++                .createdAt(Instant.now()).submittedAt(Instant.now()).build());
++        OrderResponse fill = new OrderResponse();
++        fill.setUuid(buy.getExchangeOrderId());
++        fill.setSide("bid"); fill.setOrdType("price"); fill.setState("done"); fill.setMarket(coin);
++        fill.setPrice(new BigDecimal("300")); fill.setExecutedVolume(BigDecimal.ONE);
++        fill.setExecutedFunds(new BigDecimal("300")); fill.setPaidFee(new BigDecimal("0.15"));
++
++        assertThat(settlementService.observeAndApplyBuyFill(buy.getId(), fill)).isTrue();
++        assertThat(tick(newlyFilled, "299.4"))
++                .as("committed fill invalidates throttle and checks the new duplicate-row stop").isTrue();
++        assertThat(positionRepository.findById(added.getId()).orElseThrow().getStatus()).isEqualTo("CLOSING");
 +    }
 +}
