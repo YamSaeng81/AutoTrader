@@ -357,3 +357,10 @@
 
 - Compared the candidate active SELL guard against the pinned engine's `ACTIVE_STATES`; caught and fixed the omission of `INTENT_READY`. Added an H2 regression with a ready SELL and OPEN sibling. G34 behavior test + ready-state test passed 2/2, skip0; external attempts0, local DNS/JNDI probes3. Exact hashes/result are in `c2/C2_G34_ACTIVE_INTENT_READY_RESULT.json`.
 - Updated review candidate patch SHA-256 `f1b321a45d74fcc71e866f50ee0ab04bba600ab22f7f1cfd9128bac58fd326b3`. Candidate only, not accepted/applied; no product/image/deploy. G34 duplicate-row reachability/quantity semantics remain an owner/observer dependency.
+
+## Follow-up - refreshed instructions and source refs (2026-12-05 04:18 KST)
+
+- Fetched origin/main and re-read the current CORE_PROMPT.md; main remains c4bbc4981710b29ed07c96a22fbed626f85ba9a1. CORE_PROMPT Git-blob SHA-256 remains 26fdc56edd7f2d9f31f7ac2a8afc0fa33799692b5850318c7a8c25c7fc6a1dc2. The pinned C3 segments_checked_v2.py Git-blob SHA-256 remains fe6f7bdcb6489781795339b3ee8ccf6dc6fa6554a695ef86169d8eec59d50879; no new watched-defect source appeared. No aggregate was regenerated.
+- Latest Claude review ref remains 7018eb89, a docs-only review of fdac435f; it predates current G34 commits 07bd3135 and 09fb5234 and contains no newer candidate evidence.
+- C1 exact predecessor bytes remain unavailable in preserved evidence; the fixture hash mismatch and separate observer-owned current-state requirement remain blockers. C3 still lacks event-link fields. C2 candidate remains review-only, with G34 H2 and INTENT_READY state coverage recorded; runtime duplicate-row reachability/quantity semantics and observer-owned WS/REST/actual SL timing/sell-failure data remain external. C4 existing failed full run and skip-count discrepancy are unchanged; no rerun was done.
+- Current core HEAD at this check is 09fb5234088acc38e5727a65e9d0b6d664b46e53; no SSH, production DB, exchange, lease/session/order, deploy, cron, or Telegram call. Deployment remains 0.
