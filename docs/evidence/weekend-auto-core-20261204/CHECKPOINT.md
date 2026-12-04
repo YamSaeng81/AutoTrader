@@ -376,3 +376,9 @@
 - Fetched `origin/main`; it remains `c4bbc4981710b29ed07c96a22fbed626f85ba9a1`. Recomputed Git-byte SHA-256 for `docs/evidence/watched-defect-review-20261204/segments_checked_v2.py`: `fe6f7bdcb6489781795339b3ee8ccf6dc6fa6554a695ef86169d8eec59d50879` (98,834 bytes), matching `C3_SOURCE_INDEX.json`. The pinned history and validation artifacts report preserved-byte checks and existing tests; no new scan source or event-link fields were found.
 - No C3 aggregate or tests were regenerated. Existing segmentation remains the only supported result; missing event links/coverage stay as listed in `C3_GAPS.md`.
 - C4 was not rerun: no finalized product-code change occurred; the prior full-run failure and 13 skip-count discrepancy remain unresolved. No tests/builds or operational calls in this follow-up.
+
+## Follow-up - latest Claude review metadata (2026-12-05)
+
+- Fetched and inspected Claude commit `b9b20aa93cbd9cd63d2431344c6c154a85259f31`; it only advances review metadata to core `0694af0c` and adds no new test or code finding. The previously audited G35/G36 classifications remain unchanged.
+- Rechecked current plan §2 and the approved worker boundary: operational observer data is a separate batch responsibility; this worker did not issue runtime requests. C1 still lacks exact predecessor bytes and observer-owned state; C2's unresolved recovery/SL timing and G34 quantity semantics require those observer/owner inputs; C3 has no new scan source; C4 has no finalized product-code change to justify another full run.
+- ROOT_RESULT SHA-256 remains `62e2c56e0480ddf3d62356a772bd507122e161ed79dd5c65ea93f96f8dc142e7`. No tests/builds repeated, no product changes, and deployment remains 0.
