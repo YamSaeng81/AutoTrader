@@ -116,3 +116,10 @@
 - WS/REST fallback failure, WS recovery, `lastSlCheckAt` for a held position during source failure, and sell-failure next-check live evidence are not present in the preserved input review. Prepared `C2_READ_REQUEST.md` for a separate authorized observer with exact fields and no-trigger/no-write boundaries; not executed.
 - C3 main pin reconfirmed: `main=dd44c3dc314d4359d8efbb68464be3ff2d8317e3`, latest parser change `2836d8fb`, raw parser SHA256 `fe6f7bdcb6489781795339b3ee8ccf6dc6fa6554a695ef86169d8eec59d50879`, matching `C3_SOURCE_INDEX.json`. No new scan/runtime source; aggregate and tests were not regenerated. Existing `C3_GAPS.md` remains the required field list.
 - C2 patch acceptance and live evidence remain external decisions. No product strategy or stop-loss threshold changed; no operational calls.
+
+## Follow-up — Claude G24 typed-classification review (2026-12-05)
+
+- Latest independent review `d602bc99b` confirmed G22–G24 corrections and independently reran the core claim/gate suites (24/24 and 26/26). Its own G24 assertion now fails because it expected the old `consumed=None`; the report notes one remaining low concern: the new branch classified consumption by matching an exception message.
+- Replaced that text inference with typed metadata in candidate `claim_once.py`: `PredecessorAlreadyConsumed(Refused)` carries `consumed=True` while preserving the existing refusal text. `FileOnlyRunner` now uses the exception metadata already handled by its generic consumed-state path. No grant, cleanup, retry, or production integration was added.
+- After the typed change, `python -m unittest -v test_claim.Claim test_offline_gate.RunnerFailureReport` passed 24/24, skip0. This reran the claim suite affected by `claim_once.py` and the runner failure-report cases; the full gate/integration suite was not repeated. `C1_G24_FOLLOWUP.json` records source hashes and results. Historical `ROOT_SHA256SUMS` remains unchanged; the file now records baseline and candidate `claim_once.py` hashes separately.
+- Operational/SSH/DB/exchange/lease/session/order/deploy/cron/Telegram calls: 0.

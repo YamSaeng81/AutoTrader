@@ -1,6 +1,7 @@
 import concurrent.futures,hashlib,json,pathlib,runpy,tempfile,threading,unittest
 m=runpy.run_path(str(pathlib.Path(__file__).with_name('claim_once.py')))
 Refused=m['Refused']
+PredecessorAlreadyConsumed=m['PredecessorAlreadyConsumed']
 
 def bundle(**changes):
     rec=dict(schema='maintenance-claim-record/1',predecessor='pair94-cont-20261204-r1',successor='pair94-cont-20261207-r1',
@@ -26,7 +27,8 @@ class Claim(unittest.TestCase):
         self.assertEqual((self.root/'OLD-MARKER').read_bytes(),b'unchanged')
     def test_same_approval_no_replay(self):
         self.call()
-        with self.assertRaisesRegex(Refused,'ALREADY_CONSUMED'):self.call()
+        with self.assertRaisesRegex(PredecessorAlreadyConsumed,'ALREADY_CONSUMED') as caught:self.call()
+        self.assertIs(caught.exception.consumed,True)
     def test_changed_successor_and_nonce_still_one_predecessor(self):
         self.call();r,a=bundle(successor='pair94-cont-20261207-r2')
         ap=json.loads(a);ap['nonce']='second-approval'

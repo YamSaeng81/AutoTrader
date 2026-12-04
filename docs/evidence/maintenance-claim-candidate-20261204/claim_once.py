@@ -10,6 +10,11 @@ from decimal import Decimal
 
 class Refused(RuntimeError):pass
 
+class PredecessorAlreadyConsumed(Refused):
+    """Typed refusal so callers need not infer consumption from the text."""
+    consumed = True
+    def __init__(self):super().__init__('PREDECESSOR_ALREADY_CONSUMED')
+
 class ClaimFailure(Refused):
     """Classified failure; consumed paths must never be removed or retried."""
     def __init__(self, stage, consumed, folder=None):
@@ -99,7 +104,7 @@ def claim_once(parent,record_raw,approval_raw,gate,clock):
     identity=json.dumps([rec['predecessor'],format(exact_epoch(rec['started_epoch']),'.6f')],separators=(',',':')).encode()
     folder=parent/('CLAIM-'+digest(identity))
     try:folder.mkdir(mode=0o700)
-    except FileExistsError as exc:raise Refused('PREDECESSOR_ALREADY_CONSUMED') from exc
+    except FileExistsError as exc:raise PredecessorAlreadyConsumed() from exc
     except OSError as exc:raise ClaimFailure('mkdir', None, str(folder)) from exc
     stage='record'
     try:

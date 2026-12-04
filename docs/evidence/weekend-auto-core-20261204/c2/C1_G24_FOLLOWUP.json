@@ -1,30 +1,40 @@
 {
-  "review_commit": "b1598325a1bd693bbbb431ea098e5cc6b5dd8788",
-  "finding": "G24: a second runner reports predecessor already consumed but last_failure.consumed was unknown",
+  "review_commit": "d602bc99ba9e18248190a7e2460ea6cae258081a",
+  "finding": "G24 follow-up: string-based consumed classification is fragile; use typed refusal metadata",
   "files": {
-    "runner_candidate.py": "5fb82b401e648edf97bbbf594c4183252d54a5d81941fe0a03530e1959c08a73",
-    "test_offline_gate.py": "c3264afa953c67b743e3f03385fe192e5757c4f8465f0d4ec87b5c87a7bd58b9"
+    "runner_candidate.py": "9034ce55cd8466f9957e3413c4f3f4cf6ab5800ffa302a36cad93a4969a40d64",
+    "test_offline_gate.py": "c3264afa953c67b743e3f03385fe192e5757c4f8465f0d4ec87b5c87a7bd58b9",
+    "claim_once.py": "0b45959f473a2a414899c5d797aee55bc747e0dc043658cac977116b93c6ecae",
+    "test_claim.py": "9271432d22869166088295df819e05052bb15241195077ff4d9a0cf908428e07"
   },
   "test_command": [
     "python",
     "-m",
     "unittest",
     "-v",
+    "test_claim.Claim",
     "test_offline_gate.RunnerFailureReport"
   ],
   "result": {
-    "tests": 4,
-    "passed": 4,
+    "tests": 24,
+    "passed": 24,
     "failures": 0,
     "errors": 0,
     "skipped": 0
   },
   "assertions": [
-    "second runner reports consumed=true",
-    "claim marker and receipt remain present",
-    "pre-claim refusal remains unknown and creates no marker"
+    "typed PredecessorAlreadyConsumed carries consumed=true while retaining the refusal message",
+    "second runner reports consumed=true and leaves claim/receipt intact",
+    "pre-claim refusal remains unknown and creates no marker",
+    "post-claim gate and receipt failures remain classified consumed",
+    "parse_float=Decimal behavior still passes its existing test"
   ],
   "scope": "offline temporary filesystem fixture and preserved simulator only",
   "operational_calls": 0,
-  "actual_lease_or_deploy": false
+  "actual_lease_or_deploy": false,
+  "historical_root_manifest": {
+    "preserved_unchanged": true,
+    "original_claim_once_sha256": "74c4858bc799aa4ede17e175c30a043b978df4bbcae53864b1b6f385ec0ae032",
+    "candidate_claim_once_sha256": "0b45959f473a2a414899c5d797aee55bc747e0dc043658cac977116b93c6ecae"
+  }
 }
