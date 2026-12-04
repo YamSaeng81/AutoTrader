@@ -24,3 +24,7 @@
 - 기존 `input-sl-review-20261203/README.md`의 이번 기동 창에서 fallback 활성/실패·WS 재개·보유 포지션 SL 미점검 고정 로그 0건은 해당 창의 관측일 뿐, 주말 전체/연속 보호 증거가 아니다.
 - `C2_NEW_POSITION_RESULT.json`의 격리 H2 재현은 새 포지션 stop predicate가 참이어도 같은 코인 이전 점검의 throttle 구간에서 새 세션의 `lastSlCheckAt`이 미설정으로 남는 한계를 보인다. 이는 재현된 코드 경계이며 실운영 사고나 손절 정책 변경 근거가 아니다.
 - 현재 rollback 후보는 실패 복원/부분체결 범위의 검토용이다. 새 포지션 cache, WS/REST 이중 실패, timeout/UNKNOWN의 연속 보호를 해결했다고 보지 않는다.
+
+## Additional G35 stuck-active-SELL observation fields (prepared only)
+
+For an unresolved active SELL, include the SELL intent/order state and every observed state transition timestamp, intent/order `createdAt` and `updatedAt`, exchange and client order IDs, submitted/filled/remaining quantity, reconciliation or cancel outcome, the sibling position state and whether its existing protection line remains present, and the next actual `lastSlCheckAt`. This distinguishes a genuinely unresolved exchange order from a stale local marker without authorizing cancellation, retry, or release. No runtime request was issued by the development worker.
