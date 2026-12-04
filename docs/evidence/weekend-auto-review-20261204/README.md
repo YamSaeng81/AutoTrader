@@ -237,3 +237,8 @@ C2_READ_REQUEST는 관측 담당 소관이라 실행 안 함. 새 반례 없음.
 | G25 | low(서술 정확성) | C1_READ_REQUEST "`7cd34322…`는 new-record.json에서**만** 발견" — c4bbc498 evidence에서 `input-integrity-deploy-20261204/status.json`에도 같은 해시가 있다(git grep 2건). 원 파일 부재 결론은 불변 |
 
 열린 항목: G10', G11, G13, G15, G20, G21, G25.
+
+## 21회차 — core 782ece6c (2026-12-05 00:35 KST)
+
+문서 1줄 정정: G25 반영(new-record.json·status.json 두 곳 명시). 20회차 내 git grep 결과와 일치. **G25 해소.** 새 시험·반례 없음.
+열린 항목: G10', G11, G13, G15, G20, G21.

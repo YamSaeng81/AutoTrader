@@ -1,7 +1,7 @@
 {
  "core_branch": "YamSaeng81/catwk-core-1204",
- "core_sha": "15ef44d552415237d54ffe0c194623bacb49a387",
- "reviewed_at": "2026-12-05T00:30:00+09:00",
+ "core_sha": "782ece6cdae727ebf6ad1b0b6ef482bb788fdebc",
+ "reviewed_at": "2026-12-05T00:35:00+09:00",
  "reviewed_scope": [
   "docs/evidence/maintenance-claim-candidate-20261204 (claim_once.py 7645f897, test_claim.py ba9e6baf)",
   "92d6a70f..e685b234: claim_once.py 74c4858b, offline_gate.py 14c7a402, tests",
@@ -22,7 +22,8 @@
   "b397e278..6c8b2fcc: duplicate claim classification, compose evidence correction",
   "6c8b2fcc..2c86c0de: compose scratch cause confirmed (whitelist)",
   "2c86c0de..77da3192: typed PredecessorAlreadyConsumed",
-  "77da3192..15ef44d5: docs-only snapshot limits verified"
+  "77da3192..15ef44d5: docs-only snapshot limits verified",
+  "15ef44d5..782ece6c: G25 wording fix"
  ],
  "not_reviewed": [
   "A2-A4 (manual Claude session)",
@@ -157,8 +158,7 @@
   "G13",
   "G15",
   "G20",
-  "G21",
-  "G25"
+  "G21"
  ],
  "round9": {
   "codex_tests_rerun": {
