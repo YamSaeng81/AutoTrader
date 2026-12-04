@@ -1,0 +1,55 @@
+test_changed_successor_and_nonce_still_one_predecessor (__main__.Claim.test_changed_successor_and_nonce_still_one_predecessor) ... ok
+test_concurrent_distinct_approvals (__main__.Claim.test_concurrent_distinct_approvals) ... ok
+test_duplicate_and_nonfinite_json (__main__.Claim.test_duplicate_and_nonfinite_json) ... ok
+test_equivalent_epoch_text_cannot_duplicate_claim (__main__.Claim.test_equivalent_epoch_text_cannot_duplicate_claim) ... FAIL
+test_execution_epoch_change_requires_new_approval (__main__.Claim.test_execution_epoch_change_requires_new_approval) ... ok
+test_expired_after_write_no_receipt (__main__.Claim.test_expired_after_write_no_receipt) ... FAIL
+test_failure_during_write_leaves_consumed_claim (__main__.Claim.test_failure_during_write_leaves_consumed_claim) ... ok
+test_gate_changes_after_claim (__main__.Claim.test_gate_changes_after_claim) ... ok
+test_gate_false_before_claim (__main__.Claim.test_gate_false_before_claim) ... ok
+test_gate_wait_crosses_expiry_before_claim (__main__.Claim.test_gate_wait_crosses_expiry_before_claim) ... FAIL
+test_missing_parent_is_not_created (__main__.Claim.test_missing_parent_is_not_created) ... ok
+test_one_receipt_not_lease (__main__.Claim.test_one_receipt_not_lease) ... ok
+test_overlong_approval (__main__.Claim.test_overlong_approval) ... ok
+test_record_mutation_not_approved (__main__.Claim.test_record_mutation_not_approved) ... ok
+test_same_approval_no_replay (__main__.Claim.test_same_approval_no_replay) ... ok
+test_same_boot_not_a_new_maintenance (__main__.Claim.test_same_boot_not_a_new_maintenance) ... ok
+test_time_precision_is_exact (__main__.Claim.test_time_precision_is_exact) ... ok
+
+======================================================================
+FAIL: test_equivalent_epoch_text_cannot_duplicate_claim (__main__.Claim.test_equivalent_epoch_text_cannot_duplicate_claim)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\SANGJO~1\AppData\Local\Temp\tmp556esb0c\test_claim.py", line 65, in test_equivalent_epoch_text_cannot_duplicate_claim
+    with self.assertRaisesRegex(Refused,'ALREADY_CONSUMED'):self.call(r,a)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Refused not raised
+
+======================================================================
+FAIL: test_expired_after_write_no_receipt (__main__.Claim.test_expired_after_write_no_receipt)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\SANGJO~1\AppData\Local\Temp\tmp556esb0c\test_claim.py", line 55, in test_expired_after_write_no_receipt
+    with self.assertRaisesRegex(Refused,'EXPIRED'):self.call(clock=lambda:next(values))
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Refused not raised
+
+======================================================================
+FAIL: test_gate_wait_crosses_expiry_before_claim (__main__.Claim.test_gate_wait_crosses_expiry_before_claim)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\SANGJO~1\AppData\Local\Temp\tmp556esb0c\test_claim.py", line 61, in test_gate_wait_crosses_expiry_before_claim
+    self.assertEqual(list(self.root.glob('CLAIM-*')),[])
+AssertionError: Lists differ: [WindowsPath('C:/Users/SANGJO~1/AppData/Lo[89 chars]2a')] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+WindowsPath('C:/Users/SANGJO~1/AppData/Local/Temp/tmpsi3fimj9/CLAIM-7059a673f7dc2692d1e5801030bb3848b6519f02e6d935a6214ca8e78639002a')
+
+- [WindowsPath('C:/Users/SANGJO~1/AppData/Local/Temp/tmpsi3fimj9/CLAIM-7059a673f7dc2692d1e5801030bb3848b6519f02e6d935a6214ca8e78639002a')]
++ []
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.114s
+
+FAILED (failures=3)
