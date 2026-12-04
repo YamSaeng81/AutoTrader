@@ -1,7 +1,7 @@
 {
  "core_branch": "YamSaeng81/catwk-core-1204",
- "core_sha": "0dc487b70667bc7dc0cecbcedf738c83aa36ad2d",
- "reviewed_at": "2026-12-05T03:00:00+09:00",
+ "core_sha": "c61a4448237cc02a4178244050a18df5a859ebde",
+ "reviewed_at": "2026-12-05T03:05:00+09:00",
  "reviewed_scope": [
   "docs/evidence/maintenance-claim-candidate-20261204 (claim_once.py 7645f897, test_claim.py ba9e6baf)",
   "92d6a70f..e685b234: claim_once.py 74c4858b, offline_gate.py 14c7a402, tests",
@@ -39,7 +39,8 @@
   "db8104b0..9cc11c42: checkpoint-only pins",
   "9cc11c42..58e7b43a: checkpoint-only",
   "58e7b43a..a24c0069: checkpoint-only",
-  "a24c0069..0dc487b7: G21 cache invalidation candidate (static vs bf2514f5a)"
+  "a24c0069..0dc487b7: G21 cache invalidation candidate (static vs bf2514f5a)",
+  "0dc487b7..c61a4448: LIVE settlement lifecycle test for G21 candidate"
  ],
  "not_reviewed": [
   "A2-A4 (manual Claude session)",
@@ -174,7 +175,8 @@
   "G21",
   "G29",
   "G30",
-  "G31"
+  "G31",
+  "G32"
  ],
  "round9": {
   "codex_tests_rerun": {
@@ -297,5 +299,14 @@
    "G30": "low",
    "G31": "low"
   }
+ },
+ "round38": {
+  "java_rerun": "skipped",
+  "findings": {
+   "G32": "medium-unexplained-failure"
+  },
+  "partially_resolved": [
+   "G30"
+  ]
  }
 }
