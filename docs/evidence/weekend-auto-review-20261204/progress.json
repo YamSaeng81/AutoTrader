@@ -1,6 +1,6 @@
 {
  "core_branch": "YamSaeng81/catwk-core-1204",
- "core_sha": "c8f880db4a4dd27b13f87d80c4d16199d5064e3a",
+ "core_sha": "fdac435fcf22eaeb0e39a83665a204700f2d6d62",
  "reviewed_at": "2026-12-05T03:40:00+09:00",
  "reviewed_scope": [
   "docs/evidence/maintenance-claim-candidate-20261204 (claim_once.py 7645f897, test_claim.py ba9e6baf)",
@@ -44,7 +44,8 @@
   "c61a4448..6e448f75: G29 non-atomic fill event; Spring afterCommit event delivery probe (delivered)",
   "6e448f75..80478ac9: G32 root cause (single-result lookup throws on duplicates), LIVE list loop",
   "80478ac9..27446319: duplicate-row error log",
-  "27446319..c8f880db: G33 statically excluded (DYNAMIC list+selector), G34 needs owner decision"
+  "27446319..c8f880db: G33 statically excluded (DYNAMIC list+selector), G34 needs owner decision",
+  "c8f880db..fdac435f: docs-only (G33 closeout recorded)"
  ],
  "not_reviewed": [
   "A2-A4 (manual Claude session)",
