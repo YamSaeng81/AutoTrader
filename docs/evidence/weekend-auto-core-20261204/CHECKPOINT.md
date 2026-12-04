@@ -382,3 +382,9 @@
 - Fetched and inspected Claude commit `b9b20aa93cbd9cd63d2431344c6c154a85259f31`; it only advances review metadata to core `0694af0c` and adds no new test or code finding. The previously audited G35/G36 classifications remain unchanged.
 - Rechecked current plan §2 and the approved worker boundary: operational observer data is a separate batch responsibility; this worker did not issue runtime requests. C1 still lacks exact predecessor bytes and observer-owned state; C2's unresolved recovery/SL timing and G34 quantity semantics require those observer/owner inputs; C3 has no new scan source; C4 has no finalized product-code change to justify another full run.
 - ROOT_RESULT SHA-256 remains `62e2c56e0480ddf3d62356a772bd507122e161ed79dd5c65ea93f96f8dc142e7`. No tests/builds repeated, no product changes, and deployment remains 0.
+
+## Follow-up - Claude review of core 80886004 (2026-12-05 04:35 KST)
+
+- Inspected review commit `901116f4f3d09da4ccac3f4453d7cd0e74423308`. It changes only `progress.json`, recording review of core `80886004` and the prior verified evidence inventory; it adds no test result, code change, or new counterexample. Its scope still lists real runner/lease/I/O wiring as unimplemented and A2-A4 as separate work.
+- Therefore no candidate patch was made. C1 exact r9 predecessor/current observer evidence, C2 observer-owned runtime/recovery facts and owner decision, C3 new scan source, and C4 a finalized code candidate remain the same blockers. ROOT_RESULT remains pinned at SHA-256 `62e2c56e0480ddf3d62356a772bd507122e161ed79dd5c65ea93f96f8dc142e7`.
+- No tests/builds or operational calls. No deployment. The worker tree was clean before this note.
