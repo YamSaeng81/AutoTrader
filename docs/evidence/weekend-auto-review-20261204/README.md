@@ -450,3 +450,9 @@ G35 판정 불변: 이 시험은 "막힘이 6상태 모두에서 일관되게 �
 - 140 skip은 30회차에서 본 클래스 단위 PG/백테스트 suite와 같은 수. 성공 시 Gradle 요약 줄에 건수가 없어 G13(13건 차이) 대조는 이 실행으로도 불가 — G13은 단일 패치 실행 요약(1631/127 vs XML 1644/140)에서도 같은 13차이 재현.
 **C4 후보 스택 전체 회귀 통과(격리 범위)**. 운영 반영·이미지·배포 아님. 새 반례 없음.
 열린 항목: G11, G13, G21(후보, 미수용), G31, G34(의미 결정), G35.
+
+## Round 50 — core c28a45fb (C1 predecessor byte search, docs-only)
+
+- Codex recorded that its broad recursive hash scan timed out (not counted). Independent completion: every blob under `docs/evidence` at tree `c28a45fb` (34348 blobs via `git ls-tree -r` + `git cat-file --batch`) was SHA-256 hashed as stored (LF) and with LF→CRLF conversion, against target `7cd34322cdc1481f6d7d5a225bd7ffe49c4a86c402ece5c9661658f4da7f3df7`.
+- Result: scanned 34348, hits 0. Supports Codex's fail-closed C1 conclusion: the exact predecessor bytes are not in tracked evidence at this commit. Scope limit: untracked/working-tree-only files and other branches were not scanned.
+- No tests/builds; no operational access.
