@@ -1,6 +1,6 @@
 {
  "core_branch": "YamSaeng81/catwk-core-1204",
- "core_sha": "c28a45fba883e8b1dfab55560f67ee870d33e895",
+ "core_sha": "4127a3a96fc0010e65a434ced6ff3bb98f10f688",
  "reviewed_at": "2026-12-05T07:00:00+09:00",
  "reviewed_scope": [
   "docs/evidence/maintenance-claim-candidate-20261204 (claim_once.py 7645f897, test_claim.py ba9e6baf)",
