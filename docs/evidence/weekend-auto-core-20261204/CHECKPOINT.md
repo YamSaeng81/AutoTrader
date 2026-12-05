@@ -482,3 +482,8 @@
 
 - Read-only inventory of evidence files named `*handover-consumed*` found one tracked fixture, `transition-r9-20261203/fixtures/handover-consumed-20261203-r1.from-read.json`, SHA-256 `29021544b969a37b3cdde8a8eed08d58a5d66fd38e24e77942dbe73a3c1ed5fb`; it does not match the transition-pinned `7cd34322cdc1481f6d7d5a225bd7ffe49c4a86c402ece5c9661658f4da7f3df7`. No exact predecessor bytes were found in this named-file inventory, so the C1 chain stays fail-closed.
 - A broader recursive hash scan of all evidence files did not complete within the 30-second command window and produced no result; it is not counted as a completed search. The focused filename/hash check did complete. No tests/builds or operational reads/calls were made; no files outside this checkpoint were changed.
+
+## Independent review - C1 tracked evidence hash scan (2026-12-05 13:56 KST)
+
+- Read Claude review commit `63c98081a42f413946f22ecf43378c18aec0750d` on `YamSaeng81/catwk-review-1204`. It reports a completed independent SHA-256 inventory of all 34,348 tracked blobs under `docs/evidence` at core tree `c28a45fb`, checking stored LF bytes and LF-to-CRLF form against the predecessor pin `7cd34322cdc1481f6d7d5a225bd7ffe49c4a86c402ece5c9661658f4da7f3df7`; zero hits. This confirms no exact predecessor copy in tracked evidence at that tree, so C1 remains fail-closed.
+- Review scope excludes untracked/working-tree-only material and other branches. No attempt was made here to scan other worktrees/branches or to synthesize the missing file. No new C1 runtime snapshot, C2 observer/owner input, or C3 event-linked scan source was provided. No tests/builds or operational calls; deployment remains 0.
