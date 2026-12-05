@@ -1,7 +1,7 @@
 {
  "core_branch": "YamSaeng81/catwk-core-1204",
- "core_sha": "62b1611524f4a25b5d2d0218426ac4360cc3e3de",
- "reviewed_at": "2026-12-05T07:00:00+09:00",
+ "core_sha": "6515051192d147a516f82a62fd24052440cf46b4",
+ "reviewed_at": "2026-12-06T08:03:00+09:00",
  "reviewed_scope": [
   "docs/evidence/maintenance-claim-candidate-20261204 (claim_once.py 7645f897, test_claim.py ba9e6baf)",
   "92d6a70f..e685b234: claim_once.py 74c4858b, offline_gate.py 14c7a402, tests",
@@ -60,7 +60,8 @@
   "d53c12fc..e7398962: fixed_parent symlink blocked; junction probe refuses correctly",
   "e7398962..3aceb763: full candidate stack build verified from zip (1644/0/140)",
   "3aceb763..4ed69db1: docs-only",
-  "4ed69db1..97f5282a: docs-only"
+  "4ed69db1..97f5282a: docs-only",
+  "62b16115..65150511: CHECKPOINT.md only; main c4bbc498 observer/README blob hashes 38d060ea/c7d36832 verified, no non-docs diff, no tests"
  ],
  "not_reviewed": [
   "A2-A4 (manual Claude session)",
