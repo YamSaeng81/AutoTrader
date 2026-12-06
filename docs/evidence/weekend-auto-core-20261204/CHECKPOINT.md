@@ -522,3 +522,10 @@
 - Closeout JSON initial parse rejected existing UTF-8 BOM; read with utf-8-sig and preserved all status fields while updating review metadata. JSON validation and diff check completed.
 - No tests/builds repeated, product/runtime changes or operational calls; deployment0. External dependencies remain; see MONDAY_HANDOFF.
 - Updated handoff SHA-256: `4c1a76e6f6092e4aea151042a61dfb70b96e7de4671adda941092737de76b7dc`; closeout SHA-256: `89fac9946ee07744ef16a36bd2111e13ac5a95c606daad49c3d8ab73a5fa5f37`.
+
+
+## Resume review - 2026-12-07 07:40 KST
+
+- Own HEAD `edf48e3774111697467e4b5ec1d907bc776ac6aa`, clean at entry. Read START_HERE, relevant plan closeout/night rules, checkpoint and maintenance-candidate ROOT_RESULT. Refreshed main/review refs; main remains `c4bbc4981710b29ed07c96a22fbed626f85ba9a1`, with no CORE_PROMPT difference from local main.
+- New Claude review `21da666318f58dbe1ed6d388891e861501f69437` confirms the corrected C4 handoff matches the preserved complete-stack receipt. It is docs-only and supplies no new counterexample or C1-C3 observer/owner evidence. Historical discrepancies and open review boundaries remain retained.
+- Existing MONDAY_HANDOFF and external-evidence-required WEEKEND_DONE remain applicable. No code changes, repeated tests/builds, operational calls or deployment. Further candidate progress requires the already listed external evidence/decisions; no time-filling reruns.
