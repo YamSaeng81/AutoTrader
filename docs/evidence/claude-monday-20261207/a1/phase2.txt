@@ -1,0 +1,1 @@
+pid=7104 signals=2 intents=1 submitsThisJvm=1 closed=[2026-12-06T22:11:34Z, 2026-12-06T22:11:34Z] blocked=[BTC_MARKET_GUARD 판정 불가 — BTC 캔들 판정 불가(캔들 없음) — 급락 여부를 모른다, null]

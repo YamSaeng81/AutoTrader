@@ -1,0 +1,4 @@
+RestartBuyIntentReevalTest > P 반례 ? 메모리 비움: 이익 청산 뒤 같은 봉에서 두 번째 의도·제출이 생긴다(신호2·의도2·제출2) FAILED
+5 tests completed, 1 failed
+> Task :web-api:test FAILED
+BUILD FAILED in 43s
