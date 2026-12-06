@@ -1,7 +1,7 @@
 {
   "core_branch": "YamSaeng81/catwk-core-1204",
-  "core_sha": "edf48e3774111697467e4b5ec1d907bc776ac6aa",
-  "reviewed_at": "2026-12-07T07:40:00+09:00",
+  "core_sha": "57e90ed6e02aa15089c1a26d3a52dfa330f1bd9b",
+  "reviewed_at": "2026-12-07T07:43:00+09:00",
   "reviewed_scope": [
     "docs/evidence/maintenance-claim-candidate-20261204 (claim_once.py 7645f897, test_claim.py ba9e6baf)",
     "92d6a70f..e685b234: claim_once.py 74c4858b, offline_gate.py 14c7a402, tests",
@@ -365,5 +365,10 @@
     "scope": "docs-only (CHECKPOINT/MONDAY_HANDOFF/WEEKEND_DONE); no tests rerun",
     "checks": "C4 summary matches c2/C4_CANDIDATE_FULL_RESULT.json (pin bf2514f5, 3 patches, exit0, 1644 tests/0F/0E/140 skip/248 suites, --rerun-tasks, bootJar); recorded SHA-256s 4c1a76e6/89fac994 reproduce only on CRLF checkout bytes (git blob LF: 697321cd/92e0af67)",
     "finding": "nit: handoff hashes are of Windows CRLF working-tree bytes, not git blob; state the byte form. No counterexample."
+  },
+  "round46": {
+    "core_sha": "57e90ed6e02aa15089c1a26d3a52dfa330f1bd9b",
+    "scope": "docs-only CHECKPOINT note acknowledging review 21da6663; no tests",
+    "finding": "none"
   }
 }
