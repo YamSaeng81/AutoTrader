@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.cryptoautotrader.api.service.EvaluationAttemptLedgerReviewTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-06T23:47:31" hostname="DESKTOP-SF1KUQ5" time="1.393">
+  <properties/>
+  <testcase name="R4_jvmDefaultZoneChangeKeepsSameKey()" classname="com.cryptoautotrader.api.service.EvaluationAttemptLedgerReviewTest" time="0.282"/>
+  <testcase name="R2_modeIsCallerSuppliedSecondNamespace()" classname="com.cryptoautotrader.api.service.EvaluationAttemptLedgerReviewTest" time="0.009"/>
+  <testcase name="R1_sameRuleTwoFingerprintSpellingsBothWin()" classname="com.cryptoautotrader.api.service.EvaluationAttemptLedgerReviewTest" time="0.006"/>
+  <testcase name="R3_poolExhaustionFailsClosedButOutsideFiveSecondTimeout()" classname="com.cryptoautotrader.api.service.EvaluationAttemptLedgerReviewTest" time="1.095"/>
+  <system-out><![CDATA[R4 UTC=true Asia/Seoul 재청구=false
+R2 DYNAMIC/REAL=true DYNAMIC/PAPER(같은 세션94)=true LIVE/PAPER 허용=true
+R1 12자=true 64자(같은 접두)=true
+08:47:31.499 [Test worker] INFO com.zaxxer.hikari.HikariDataSource -- HikariPool-1 - Starting...
+08:47:31.513 [Test worker] INFO com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - Added connection conn10: url=jdbc:h2:mem:review167b31db-171a-4043-9953-715eb705f62e user=
+08:47:31.516 [Test worker] INFO com.zaxxer.hikari.HikariDataSource -- HikariPool-1 - Start completed.
+R3 waitedMs=1014 error=org.springframework.transaction.CannotCreateTransactionException
+08:47:32.583 [Test worker] INFO com.zaxxer.hikari.HikariDataSource -- HikariPool-1 - Shutdown initiated...
+08:47:32.583 [Test worker] INFO com.zaxxer.hikari.HikariDataSource -- HikariPool-1 - Shutdown completed.
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
