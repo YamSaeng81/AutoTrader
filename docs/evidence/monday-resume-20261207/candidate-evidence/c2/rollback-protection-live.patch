@@ -1,0 +1,45 @@
+--- a/web-api/src/main/java/com/cryptoautotrader/api/service/LiveTradingService.java
++++ b/web-api/src/main/java/com/cryptoautotrader/api/service/LiveTradingService.java
+@@ -2750,6 +2750,18 @@
+         }
+     }
+
++    /** Clear transient throttling only after a confirmed failed-sell rollback commits. */
++    private static void runAfterCommit(Runnable action) {
++        if (!org.springframework.transaction.support.TransactionSynchronizationManager.isSynchronizationActive()) {
++            action.run();
++            return;
++        }
++        org.springframework.transaction.support.TransactionSynchronizationManager.registerSynchronization(
++                new org.springframework.transaction.support.TransactionSynchronization() {
++                    @Override public void afterCommit() { action.run(); }
++                });
++    }
++
+     /**
+      * §9 — SL 점검 시각 기록 (onRealtimePriceEvent 내부에서 호출).
+      */
+@@ -2915,6 +2927,7 @@
+                 pos.setStatus("OPEN");
+                 pos.setClosingAt(null);
+                 positionRepository.save(pos);
++                runAfterCommit(() -> rtStopLossLastCheckMs.remove(pos.getCoinPair()));
+                 continue;
+             }
+
+@@ -2948,6 +2961,7 @@
+                     pos.setStatus("OPEN");
+                     pos.setClosingAt(null);
+                     positionRepository.save(pos);
++                    runAfterCommit(() -> rtStopLossLastCheckMs.remove(pos.getCoinPair()));
+                 }
+                 default -> {
+                     // PENDING/SUBMITTED/PARTIAL_FILLED — 체결 대기
+@@ -3389,6 +3403,7 @@
+             pos.setPositionFee(pos.getPositionFee().add(fee));
+             pos.setStatus("OPEN");
+             pos.setClosingAt(null);
++            runAfterCommit(() -> rtStopLossLastCheckMs.remove(pos.getCoinPair()));
+         } else {
+             // 🔴 앞 부분 매도 손익에 더한다 (총괄 v1.155 §4-1, 2026-11-12) — 덮어쓰면 부분 매도 뒤 최종 매도가 앞 다리 손익을
+             //    지워 연속 손실·성과가 마지막 다리만 본다(실제 PG: −1,000.50 + −2,000 이 −2,000 으로, 손실→이익이면 이익으로).

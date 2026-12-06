@@ -1,0 +1,51 @@
+{
+  "candidate_receipt_sha256": "492132ee9b0dbad973c7ff7ba3d3362e18bc3cb6a0d5aee9fbb22228942de946",
+  "artifact_checks": [
+    {
+      "path": "new-position-cache-invalidation.patch",
+      "sha256": "e23aa6ddd1859a391c5b8e60c91d80d1215440f44988d9f6dfc5bc90ef2ade78"
+    },
+    {
+      "path": "rollback-protection-live.patch",
+      "sha256": "38e338a77fc961a0d1f855676ce06ad053cd0b814935242ae33b19326df1755b"
+    },
+    {
+      "path": "rollback-protection-dynamic-bounded.patch",
+      "sha256": "08367f33cc1bdb393a9ee672e336a9a50962f02f7648f58de97915b02cb02119"
+    },
+    {
+      "path": "c4-candidate-full-test-results.zip",
+      "sha256": "9bea207c7da95f58bbc5ad51beb8963b77ef6ad0ac0edc45d540901b28e47347"
+    },
+    {
+      "path": "c4-candidate-full-build.txt",
+      "sha256": "f7c93a8c6a77e838615e6d887562c683b3a672b9ef660ced2f20c316c306d456"
+    },
+    {
+      "path": "c4-candidate-full-test-report.html",
+      "sha256": "285ee880e4bd9a2b030956e7b5fd44f10c7e9c7c85e612fed401b1f2fcdf4f7d"
+    },
+    {
+      "path": "c4-candidate-network-guard-1.txt",
+      "sha256": "48e4bcf62d0bb16b0741c91ba0f22b9b3bdb27cda5350fea01cd50d82cd90283"
+    }
+  ],
+  "xml_totals": {
+    "tests": 1644,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 140,
+    "suites": 248
+  },
+  "non_skipped": 1504,
+  "predecessor_sha256": "7cd34322cdc1481f6d7d5a225bd7ffe49c4a86c402ece5c9661658f4da7f3df7",
+  "predecessor_exact_bytes_recovered": true,
+  "new_test_runs": 0,
+  "new_builds": 0,
+  "deployment": 0,
+  "limits": [
+    "historical byte recovery does not establish a current handover gate",
+    "candidate complete-stack tests do not accept unresolved duplicate-position semantics",
+    "old failed runs remain failed; skipped tests remain skipped"
+  ]
+}
