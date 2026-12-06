@@ -1,7 +1,7 @@
 {
   "core_branch": "YamSaeng81/catwk-core-1204",
-  "core_sha": "57e90ed6e02aa15089c1a26d3a52dfa330f1bd9b",
-  "reviewed_at": "2026-12-07T07:43:00+09:00",
+  "core_sha": "be1bd96c560fc067b06ab875655d00758f971b45",
+  "reviewed_at": "2026-12-07T07:48:00+09:00",
   "reviewed_scope": [
     "docs/evidence/maintenance-claim-candidate-20261204 (claim_once.py 7645f897, test_claim.py ba9e6baf)",
     "92d6a70f..e685b234: claim_once.py 74c4858b, offline_gate.py 14c7a402, tests",
@@ -369,6 +369,11 @@
   "round46": {
     "core_sha": "57e90ed6e02aa15089c1a26d3a52dfa330f1bd9b",
     "scope": "docs-only CHECKPOINT note acknowledging review 21da6663; no tests",
+    "finding": "none"
+  },
+  "round47": {
+    "core_sha": "be1bd96c560fc067b06ab875655d00758f971b45",
+    "scope": "docs-only CHECKPOINT resume note; no tests",
     "finding": "none"
   }
 }
