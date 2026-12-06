@@ -1,358 +1,363 @@
 {
- "core_branch": "YamSaeng81/catwk-core-1204",
- "core_sha": "6515051192d147a516f82a62fd24052440cf46b4",
- "reviewed_at": "2026-12-06T08:03:00+09:00",
- "reviewed_scope": [
-  "docs/evidence/maintenance-claim-candidate-20261204 (claim_once.py 7645f897, test_claim.py ba9e6baf)",
-  "92d6a70f..e685b234: claim_once.py 74c4858b, offline_gate.py 14c7a402, tests",
-  "e685b234..41ce5032: ClaimFailure, fixed_parent, PID canonical",
-  "41ce5032..f326406c: runner_candidate, keeper pregrant seam, BaseException/mkdir classification",
-  "f326406c..f1fb6fbf: runner failure report, C2 rollback-protection.patch (static vs bf2514f5a)",
-  "f1fb6fbf..5a8b5160: offline keeper read-only adapter, cancellation semantics",
-  "5a8b5160..a88beba3: C4 full validation record, jar/zip hash + class lambda check (read-only)",
-  "a88beba3..585a1adf: CHECKPOINT.md only; findings transcription verified, no tests",
-  "585a1adf..63ae2996: tick_offline binding",
-  "63ae2996..332408be: C2 bounded dynamic + live patches (static), H2 rerun skipped",
-  "332408be..0a6c3782: mid-callback rebind restore",
-  "0a6c3782..4567fa46: docs-only C1 hash-gap claim independently verified (not CRLF/reserialization)",
-  "4567fa46..28401da8: LIVE parity patch, candidate hash correction (independently re-derived)",
-  "28401da8..7bab6c77: checkpoint-only, ROOT hash and LIVE tx claim verified",
-  "7bab6c77..06c6e73d: compose follow-up evidence (hashes re-derived)",
-  "06c6e73d..b397e278: runner consumed-state preservation",
-  "b397e278..6c8b2fcc: duplicate claim classification, compose evidence correction",
-  "6c8b2fcc..2c86c0de: compose scratch cause confirmed (whitelist)",
-  "2c86c0de..77da3192: typed PredecessorAlreadyConsumed",
-  "77da3192..15ef44d5: docs-only snapshot limits verified",
-  "15ef44d5..782ece6c: G25 wording fix",
-  "782ece6c..c4057ff1: checkpoint-only; G20 omitted from Codex open list",
-  "c4057ff1..c9ab4a81: LF-normalized parity hashes, jar class binding (re-derived)",
-  "c9ab4a81..caff4564: normalized C4 hashes verified",
-  "caff4564..e98b4aa8: G26 resolved",
-  "e98b4aa8..63f286ce: G10 call-path audit accepted; historical patch d8ba30bb = CRLF of 18ff8afc",
-  "63f286ce..b85eb5fe: G27 closeout matches",
-  "b85eb5fe..34b91406: checkpoint-only",
-  "34b91406..6bb7da3f: checkpoint-only, G21 remediation constraints reviewed",
-  "6bb7da3f..37b6a25b: C4 zip preserved, G13 narrowed to 33 whole-class skipped suites",
-  "37b6a25b..6ce40120: skip-suite audit recorded, matches round 30",
-  "6ce40120..3bd849b1: G28 resolved",
-  "3bd849b1..db8104b0: checkpoint-only inventory",
-  "db8104b0..9cc11c42: checkpoint-only pins",
-  "9cc11c42..58e7b43a: checkpoint-only",
-  "58e7b43a..a24c0069: checkpoint-only",
-  "a24c0069..0dc487b7: G21 cache invalidation candidate (static vs bf2514f5a)",
-  "0dc487b7..c61a4448: LIVE settlement lifecycle test for G21 candidate",
-  "c61a4448..6e448f75: G29 non-atomic fill event; Spring afterCommit event delivery probe (delivered)",
-  "6e448f75..80478ac9: G32 root cause (single-result lookup throws on duplicates), LIVE list loop",
-  "80478ac9..27446319: duplicate-row error log",
-  "27446319..c8f880db: G33 statically excluded (DYNAMIC list+selector), G34 needs owner decision",
-  "c8f880db..fdac435f: docs-only (G33 closeout recorded)",
-  "fdac435f..9962f2fc: G34 orphan-CLOSING found and serialized; active-state parity",
-  "9962f2fc..0694af0c: docs-only (G35 boundary, C3 pin)",
-  "0694af0c..80886004: docs-only",
-  "80886004..6316159e: docs-only",
-  "6316159e..d6c929ae: docs-only",
-  "d6c929ae..d8a59ad5: G36 narrowed query",
-  "d8a59ad5..98872e2c: shared ACTIVE_STATES",
-  "98872e2c..f9d0a510: docs-only",
-  "f9d0a510..9aad07d1: G35 active-state matrix evidence",
-  "9aad07d1..1f5b16ce: docs-only",
-  "1f5b16ce..d53c12fc: DYNAMIC PAPER/REAL lifecycle probes; G30 resolved (H2)",
-  "d53c12fc..e7398962: fixed_parent symlink blocked; junction probe refuses correctly",
-  "e7398962..3aceb763: full candidate stack build verified from zip (1644/0/140)",
-  "3aceb763..4ed69db1: docs-only",
-  "4ed69db1..97f5282a: docs-only",
-  "62b16115..65150511: CHECKPOINT.md only; main c4bbc498 observer/README blob hashes 38d060ea/c7d36832 verified, no non-docs diff, no tests"
- ],
- "not_reviewed": [
-  "A2-A4 (manual Claude session)",
-  "runner/lease/real I-O wiring (not implemented in core)"
- ],
- "codex_tests_rerun": {
-  "total": 17,
-  "ok": 17,
-  "verdicts_match_original": true
- },
- "independent_tests": {
-  "total": 16,
-  "repro_counterexamples": 6,
-  "controls": 10,
-  "rc": 0
- },
- "counterexamples": {
-  "R1": "medium",
-  "R2": "low",
-  "R3": "precondition",
-  "R4": "low",
-  "R5": "low",
-  "R6": "low"
- },
- "production_calls": 0,
- "next": "review only if core HEAD != core_sha",
- "round2": {
+  "core_branch": "YamSaeng81/catwk-core-1204",
+  "core_sha": "1bf233e3697250fe506c613188b257d6640be7d0",
+  "reviewed_at": "2026-12-07T07:33:00+09:00",
+  "reviewed_scope": [
+    "docs/evidence/maintenance-claim-candidate-20261204 (claim_once.py 7645f897, test_claim.py ba9e6baf)",
+    "92d6a70f..e685b234: claim_once.py 74c4858b, offline_gate.py 14c7a402, tests",
+    "e685b234..41ce5032: ClaimFailure, fixed_parent, PID canonical",
+    "41ce5032..f326406c: runner_candidate, keeper pregrant seam, BaseException/mkdir classification",
+    "f326406c..f1fb6fbf: runner failure report, C2 rollback-protection.patch (static vs bf2514f5a)",
+    "f1fb6fbf..5a8b5160: offline keeper read-only adapter, cancellation semantics",
+    "5a8b5160..a88beba3: C4 full validation record, jar/zip hash + class lambda check (read-only)",
+    "a88beba3..585a1adf: CHECKPOINT.md only; findings transcription verified, no tests",
+    "585a1adf..63ae2996: tick_offline binding",
+    "63ae2996..332408be: C2 bounded dynamic + live patches (static), H2 rerun skipped",
+    "332408be..0a6c3782: mid-callback rebind restore",
+    "0a6c3782..4567fa46: docs-only C1 hash-gap claim independently verified (not CRLF/reserialization)",
+    "4567fa46..28401da8: LIVE parity patch, candidate hash correction (independently re-derived)",
+    "28401da8..7bab6c77: checkpoint-only, ROOT hash and LIVE tx claim verified",
+    "7bab6c77..06c6e73d: compose follow-up evidence (hashes re-derived)",
+    "06c6e73d..b397e278: runner consumed-state preservation",
+    "b397e278..6c8b2fcc: duplicate claim classification, compose evidence correction",
+    "6c8b2fcc..2c86c0de: compose scratch cause confirmed (whitelist)",
+    "2c86c0de..77da3192: typed PredecessorAlreadyConsumed",
+    "77da3192..15ef44d5: docs-only snapshot limits verified",
+    "15ef44d5..782ece6c: G25 wording fix",
+    "782ece6c..c4057ff1: checkpoint-only; G20 omitted from Codex open list",
+    "c4057ff1..c9ab4a81: LF-normalized parity hashes, jar class binding (re-derived)",
+    "c9ab4a81..caff4564: normalized C4 hashes verified",
+    "caff4564..e98b4aa8: G26 resolved",
+    "e98b4aa8..63f286ce: G10 call-path audit accepted; historical patch d8ba30bb = CRLF of 18ff8afc",
+    "63f286ce..b85eb5fe: G27 closeout matches",
+    "b85eb5fe..34b91406: checkpoint-only",
+    "34b91406..6bb7da3f: checkpoint-only, G21 remediation constraints reviewed",
+    "6bb7da3f..37b6a25b: C4 zip preserved, G13 narrowed to 33 whole-class skipped suites",
+    "37b6a25b..6ce40120: skip-suite audit recorded, matches round 30",
+    "6ce40120..3bd849b1: G28 resolved",
+    "3bd849b1..db8104b0: checkpoint-only inventory",
+    "db8104b0..9cc11c42: checkpoint-only pins",
+    "9cc11c42..58e7b43a: checkpoint-only",
+    "58e7b43a..a24c0069: checkpoint-only",
+    "a24c0069..0dc487b7: G21 cache invalidation candidate (static vs bf2514f5a)",
+    "0dc487b7..c61a4448: LIVE settlement lifecycle test for G21 candidate",
+    "c61a4448..6e448f75: G29 non-atomic fill event; Spring afterCommit event delivery probe (delivered)",
+    "6e448f75..80478ac9: G32 root cause (single-result lookup throws on duplicates), LIVE list loop",
+    "80478ac9..27446319: duplicate-row error log",
+    "27446319..c8f880db: G33 statically excluded (DYNAMIC list+selector), G34 needs owner decision",
+    "c8f880db..fdac435f: docs-only (G33 closeout recorded)",
+    "fdac435f..9962f2fc: G34 orphan-CLOSING found and serialized; active-state parity",
+    "9962f2fc..0694af0c: docs-only (G35 boundary, C3 pin)",
+    "0694af0c..80886004: docs-only",
+    "80886004..6316159e: docs-only",
+    "6316159e..d6c929ae: docs-only",
+    "d6c929ae..d8a59ad5: G36 narrowed query",
+    "d8a59ad5..98872e2c: shared ACTIVE_STATES",
+    "98872e2c..f9d0a510: docs-only",
+    "f9d0a510..9aad07d1: G35 active-state matrix evidence",
+    "9aad07d1..1f5b16ce: docs-only",
+    "1f5b16ce..d53c12fc: DYNAMIC PAPER/REAL lifecycle probes; G30 resolved (H2)",
+    "d53c12fc..e7398962: fixed_parent symlink blocked; junction probe refuses correctly",
+    "e7398962..3aceb763: full candidate stack build verified from zip (1644/0/140)",
+    "3aceb763..4ed69db1: docs-only",
+    "4ed69db1..97f5282a: docs-only",
+    "62b16115..65150511: CHECKPOINT.md only; main c4bbc498 observer/README blob hashes 38d060ea/c7d36832 verified, no non-docs diff, no tests"
+  ],
+  "not_reviewed": [
+    "A2-A4 (manual Claude session)",
+    "runner/lease/real I-O wiring (not implemented in core)"
+  ],
   "codex_tests_rerun": {
-   "claim": "20/20",
-   "gate": "10/10"
+    "total": 17,
+    "ok": 17,
+    "verdicts_match_original": true
   },
-  "independent": {
-   "controls": 2,
-   "counterexamples": 3,
-   "rc": 0
+  "independent_tests": {
+    "total": 16,
+    "repro_counterexamples": 6,
+    "controls": 10,
+    "rc": 0
   },
   "counterexamples": {
-   "G1": "low",
-   "G2": "low",
-   "G3": "low-fail-closed"
-  }
- },
- "round3": {
-  "codex_tests_rerun": {
-   "claim": "22/22",
-   "gate": "15/15"
+    "R1": "medium",
+    "R2": "low",
+    "R3": "precondition",
+    "R4": "low",
+    "R5": "low",
+    "R6": "low"
   },
-  "independent": {
-   "total": 5,
-   "ok": 4,
-   "fail": 1
+  "production_calls": 0,
+  "next": "review only if core HEAD != core_sha",
+  "round2": {
+    "codex_tests_rerun": {
+      "claim": "20/20",
+      "gate": "10/10"
+    },
+    "independent": {
+      "controls": 2,
+      "counterexamples": 3,
+      "rc": 0
+    },
+    "counterexamples": {
+      "G1": "low",
+      "G2": "low",
+      "G3": "low-fail-closed"
+    }
   },
-  "round2_fixed": [
-   "G1",
-   "G2",
-   "G3"
+  "round3": {
+    "codex_tests_rerun": {
+      "claim": "22/22",
+      "gate": "15/15"
+    },
+    "independent": {
+      "total": 5,
+      "ok": 4,
+      "fail": 1
+    },
+    "round2_fixed": [
+      "G1",
+      "G2",
+      "G3"
+    ],
+    "findings": {
+      "G4": "low-fail-closed",
+      "G5": "low",
+      "Q5": "unconfirmed (probe setup)"
+    }
+  },
+  "round4": {
+    "codex_tests_rerun": {
+      "claim": "24/24",
+      "gate": "18/18"
+    },
+    "independent": {
+      "total": 6,
+      "ok": 6
+    },
+    "fixed": [
+      "G5",
+      "Q5-covered"
+    ],
+    "findings": {
+      "G6": "medium-design",
+      "G7": "low"
+    }
+  },
+  "round5": {
+    "python_rerun": "test-codex-f1fb-rerun.txt",
+    "java_h2_rerun": "skipped",
+    "findings": {
+      "G8": "medium-parity-unconfirmed",
+      "G9": "low",
+      "G10": "low-unconfirmed",
+      "G6": "medium-still-open"
+    }
+  },
+  "round6": {
+    "codex_tests_rerun": {
+      "claim": "24/24",
+      "gate": "20/20"
+    },
+    "independent": {
+      "total": 7,
+      "ok": 7
+    },
+    "resolved_offline": [
+      "G6",
+      "G7"
+    ],
+    "findings": {
+      "G11": "low",
+      "G12": "low"
+    },
+    "open_from_round5": [
+      "G8",
+      "G9",
+      "G10"
+    ]
+  },
+  "round7": {
+    "rebuild": "skipped (not repeated)",
+    "controls": [
+      "jar sha match",
+      "zip sha match",
+      "xml counts match",
+      "patched lambdas present"
+    ],
+    "findings": {
+      "G13": "low-unconfirmed",
+      "G14": "medium-precondition",
+      "G15": "low"
+    }
+  },
+  "open": [
+    "G11",
+    "G13",
+    "G21",
+    "G31",
+    "G34",
+    "G35"
   ],
-  "findings": {
-   "G4": "low-fail-closed",
-   "G5": "low",
-   "Q5": "unconfirmed (probe setup)"
-  }
- },
- "round4": {
-  "codex_tests_rerun": {
-   "claim": "24/24",
-   "gate": "18/18"
+  "round9": {
+    "codex_tests_rerun": {
+      "claim": "24/24",
+      "gate": "21/21"
+    },
+    "independent": {
+      "total": 7,
+      "ok": 7
+    },
+    "resolved": [
+      "G12 (supported entry only)"
+    ],
+    "findings": {
+      "G16": "low-test-weakened",
+      "G17": "low"
+    }
   },
-  "independent": {
-   "total": 6,
-   "ok": 6
+  "round10": {
+    "java_rerun": "skipped",
+    "resolved": [
+      "G9",
+      "G8 partially"
+    ],
+    "findings": {
+      "G18": "medium-evidence",
+      "G19": "medium-parity",
+      "G10": "low-unconfirmed"
+    }
   },
-  "fixed": [
-   "G5",
-   "Q5-covered"
-  ],
-  "findings": {
-   "G6": "medium-design",
-   "G7": "low"
-  }
- },
- "round5": {
-  "python_rerun": "test-codex-f1fb-rerun.txt",
-  "java_h2_rerun": "skipped",
-  "findings": {
-   "G8": "medium-parity-unconfirmed",
-   "G9": "low",
-   "G10": "low-unconfirmed",
-   "G6": "medium-still-open"
-  }
- },
- "round6": {
-  "codex_tests_rerun": {
-   "claim": "24/24",
-   "gate": "20/20"
+  "round11": {
+    "codex_tests_rerun": {
+      "claim": "24/24",
+      "gate": "23/23"
+    },
+    "independent": {
+      "total": 8,
+      "ok": 8
+    },
+    "resolved": [
+      "G16",
+      "G17"
+    ],
+    "new_findings": 0
   },
-  "independent": {
-   "total": 7,
-   "ok": 7
+  "round13": {
+    "java_rerun": "skipped",
+    "resolved": [
+      "G18",
+      "G19"
+    ],
+    "findings": {
+      "G20": "low-evidence",
+      "G21": "medium-known-limitation"
+    }
   },
-  "resolved_offline": [
-   "G6",
-   "G7"
-  ],
-  "findings": {
-   "G11": "low",
-   "G12": "low"
+  "round15": {
+    "resolved": [
+      "G14"
+    ],
+    "findings": {
+      "G22": "low-evidence-crlf",
+      "G23": "low-explanation"
+    }
   },
-  "open_from_round5": [
-   "G8",
-   "G9",
-   "G10"
-  ]
- },
- "round7": {
-  "rebuild": "skipped (not repeated)",
-  "controls": [
-   "jar sha match",
-   "zip sha match",
-   "xml counts match",
-   "patched lambdas present"
-  ],
-  "findings": {
-   "G13": "low-unconfirmed",
-   "G14": "medium-precondition",
-   "G15": "low"
-  }
- },
- "open": [
-  "G11",
-  "G13",
-  "G21",
-  "G31",
-  "G34",
-  "G35"
- ],
- "round9": {
-  "codex_tests_rerun": {
-   "claim": "24/24",
-   "gate": "21/21"
+  "round16": {
+    "codex_tests_rerun": {
+      "claim": "24/24",
+      "gate": "24/24"
+    },
+    "independent": {
+      "total": 3,
+      "ok": 3
+    },
+    "findings": {
+      "G24": "low"
+    }
   },
-  "independent": {
-   "total": 7,
-   "ok": 7
+  "round17": {
+    "codex_tests_rerun": {
+      "claim": "24/24",
+      "gate": "26/26"
+    },
+    "own_counterexample_rerun": "test_Q12 FAIL = counterexample no longer holds",
+    "resolved": [
+      "G22",
+      "G23",
+      "G24"
+    ]
   },
-  "resolved": [
-   "G12 (supported entry only)"
-  ],
-  "findings": {
-   "G16": "low-test-weakened",
-   "G17": "low"
-  }
- },
- "round10": {
-  "java_rerun": "skipped",
-  "resolved": [
-   "G9",
-   "G8 partially"
-  ],
-  "findings": {
-   "G18": "medium-evidence",
-   "G19": "medium-parity",
-   "G10": "low-unconfirmed"
-  }
- },
- "round11": {
-  "codex_tests_rerun": {
-   "claim": "24/24",
-   "gate": "23/23"
+  "round23": {
+    "resolved": [
+      "G15",
+      "G20"
+    ]
   },
-  "independent": {
-   "total": 8,
-   "ok": 8
+  "round24": {
+    "findings": {
+      "G26": "low-evidence-crlf"
+    }
   },
-  "resolved": [
-   "G16",
-   "G17"
-  ],
-  "new_findings": 0
- },
- "round13": {
-  "java_rerun": "skipped",
-  "resolved": [
-   "G18",
-   "G19"
-  ],
-  "findings": {
-   "G20": "low-evidence",
-   "G21": "medium-known-limitation"
-  }
- },
- "round15": {
-  "resolved": [
-   "G14"
-  ],
-  "findings": {
-   "G22": "low-evidence-crlf",
-   "G23": "low-explanation"
-  }
- },
- "round16": {
-  "codex_tests_rerun": {
-   "claim": "24/24",
-   "gate": "24/24"
+  "round26": {
+    "resolved": [
+      "G10"
+    ],
+    "notes": {
+      "G27": "historical patch hash explained by CRLF"
+    }
   },
-  "independent": {
-   "total": 3,
-   "ok": 3
+  "round31": {
+    "findings": {
+      "G28": "low-evidence-crlf-recurrence"
+    }
   },
-  "findings": {
-   "G24": "low"
-  }
- },
- "round17": {
-  "codex_tests_rerun": {
-   "claim": "24/24",
-   "gate": "26/26"
+  "policy": "docs-only core commits: update core_sha locally, commit without push (avoid review ping-pong); push with next substantive round",
+  "round37": {
+    "java_rerun": "skipped",
+    "findings": {
+      "G29": "medium-scope-unconfirmed",
+      "G30": "low",
+      "G31": "low"
+    }
   },
-  "own_counterexample_rerun": "test_Q12 FAIL = counterexample no longer holds",
-  "resolved": [
-   "G22",
-   "G23",
-   "G24"
-  ]
- },
- "round23": {
-  "resolved": [
-   "G15",
-   "G20"
-  ]
- },
- "round24": {
-  "findings": {
-   "G26": "low-evidence-crlf"
-  }
- },
- "round26": {
-  "resolved": [
-   "G10"
-  ],
-  "notes": {
-   "G27": "historical patch hash explained by CRLF"
-  }
- },
- "round31": {
-  "findings": {
-   "G28": "low-evidence-crlf-recurrence"
-  }
- },
- "policy": "docs-only core commits: update core_sha locally, commit without push (avoid review ping-pong); push with next substantive round",
- "round37": {
-  "java_rerun": "skipped",
-  "findings": {
-   "G29": "medium-scope-unconfirmed",
-   "G30": "low",
-   "G31": "low"
-  }
- },
- "round38": {
-  "java_rerun": "skipped",
-  "findings": {
-   "G32": "medium-unexplained-failure"
+  "round38": {
+    "java_rerun": "skipped",
+    "findings": {
+      "G32": "medium-unexplained-failure"
+    },
+    "partially_resolved": [
+      "G30"
+    ]
   },
-  "partially_resolved": [
-   "G30"
-  ]
- },
- "round39": {
-  "resolved": [
-   "G29"
-  ],
-  "probe": "TxEventAfterCommitRepro: delivered, not a counterexample"
- },
- "round40": {
-  "resolved": [
-   "G32 (LIVE)"
-  ],
-  "findings": {
-   "G33": "medium-parity",
-   "G34": "low"
+  "round39": {
+    "resolved": [
+      "G29"
+    ],
+    "probe": "TxEventAfterCommitRepro: delivered, not a counterexample"
+  },
+  "round40": {
+    "resolved": [
+      "G32 (LIVE)"
+    ],
+    "findings": {
+      "G33": "medium-parity",
+      "G34": "low"
+    }
+  },
+  "round42": {
+    "resolved": [
+      "G33"
+    ]
+  },
+  "round43": {
+    "findings": {
+      "G35": "medium-preexisting",
+      "G36": "low-perf"
+    }
+  },
+  "round44": {
+    "core_sha": "1bf233e3697250fe506c613188b257d6640be7d0",
+    "scope": "docs-only (CHECKPOINT.md, MONDAY_HANDOFF.md, WEEKEND_DONE.json); no product source change; no tests rerun",
+    "finding": "handoff statuses consistent with prior rounds; no new counterexample"
   }
- },
- "round42": {
-  "resolved": [
-   "G33"
-  ]
- },
- "round43": {
-  "findings": {
-   "G35": "medium-preexisting",
-   "G36": "low-perf"
-  }
- }
 }
