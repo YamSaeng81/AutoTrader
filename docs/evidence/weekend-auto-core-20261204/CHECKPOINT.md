@@ -513,3 +513,12 @@
 - Created `MONDAY_HANDOFF.md` and `WEEKEND_DONE.json` because remaining C1–C3 work depends on separate observer/owner evidence and C4 requires later discrepancy resolution. Handoff records candidate SHA, test discrepancy/skip status, blockers, deployment 0, user decision boundary, and next read-only command. JSON parsed successfully; it does not authorize operational action.
 - Handoff SHA-256: `eeedac5c7c71e8d927a137f12f70889e4405b580976923e767855c67cae2ee9b`; closeout JSON SHA-256: `8209cfca53b16514556f5805cfac150c89325d6afab203a3abbb03371fcb852e`.
 - No tests/builds repeated, no product/runtime/image change, no external request sent, and no production action. Deployment remains 0. No development starts after 08:00 KST.
+
+
+## Monday receipt clarification ? 2026-12-07 07:37 KST
+
+- Resumed clean own branch at `1bf233e3697250fe506c613188b257d6640be7d0`; ROOT_RESULT read from maintenance-candidate directory after initial core-path file-not-found. Fetched main/review refs; main unchanged, latest Claude `7ab97a8cbb16c5a7099b1a2da9eaca292ff2c2af` is docs-only, no new counterexample.
+- Corrected handoff C4 against existing final receipt: complete three-patch run exit0, HTML/XML 1644 tests/0 failures/0 errors/140 skips, compileJava executed and bootJar completed. Older missing-compose/UP-TO-DATE/count-discrepancy runs remain distinct historical evidence. No receipt regenerated.
+- Closeout JSON initial parse rejected existing UTF-8 BOM; read with utf-8-sig and preserved all status fields while updating review metadata. JSON validation and diff check completed.
+- No tests/builds repeated, product/runtime changes or operational calls; deployment0. External dependencies remain; see MONDAY_HANDOFF.
+- Updated handoff SHA-256: `4c1a76e6f6092e4aea151042a61dfb70b96e7de4671adda941092737de76b7dc`; closeout SHA-256: `89fac9946ee07744ef16a36bd2111e13ac5a95c606daad49c3d8ab73a5fa5f37`.
