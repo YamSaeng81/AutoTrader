@@ -1,5 +1,7 @@
 # 12월 제한 실거래 시험 — 현재 계획
 
+**12-07 Codex 다음단계 직접완료:** 후보a409c32d는단조cursor/정규봉시각추가,H2 15/실제Java+PG15.17 15 모두통과·임시컨테이너제거. 엔진미연결/미배포,다음총괄은활성봉·엔진평가/보호매도경계연결. Claude는고정후보독립검토만. [구현상태·범위](evidence/evaluation-attempt-r3-20261207/README.md) · [Claude다음지시](evidence/evaluation-attempt-r3-20261207/CLAUDE_NEXT.md)
+
 **12-07 원장독립검토 반영:** Claude5근거작업/블롭일치. Codex후보4ae0d99b에서12자지문·실제세션모드/실행대조·지문/모드가바뀌어도같은실행/봉재청구불가로보완,H2 12/12·격리PG키/8경쟁1성공확인. 엔진미연결·보호경로/풀획득상한/봉단조성미완료·운영반영0. [r2계약·근거](evidence/evaluation-attempt-r2-20261207/README.md)
 
 **12-07 08:33 실제 작업:** Codex영속원장 후보3830c030(신규서비스/V97/직접시험) H2 7통과·격리PG15.17 DDL/동시8요청1성공·컨테이너제거. 엔진미연결/미배포. 과거경보6종은현재94목록밖,현재스캔입력차단AZTEC1확인.08:10주말관측285/오류0정상종료·08:17실거래감시/임대유지. [제품부품·미완료](evidence/evaluation-attempt-core-20261207/README.md) · [실제입력영향](evidence/monday-resume-20261207/README.md)
