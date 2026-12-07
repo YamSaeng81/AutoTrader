@@ -23,6 +23,7 @@ class EvaluationAttemptLedgerPgTest extends EvaluationAttemptLedgerTest {
         try(var in=getClass().getResourceAsStream("/db/migration/V97__evaluation_attempt.sql")) {
             jdbc.execute(new String(in.readAllBytes(),StandardCharsets.UTF_8));
         }
-        ledger=new EvaluationAttemptLedger(jdbc,tm);
+        testClock=new EntryClock();testClock.setForTest(java.time.Clock.fixed(candle.plusSeconds(7200),java.time.ZoneOffset.UTC));
+        ledger=new EvaluationAttemptLedger(jdbc,tm,testClock);
     }
 }

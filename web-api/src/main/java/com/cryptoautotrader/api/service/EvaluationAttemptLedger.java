@@ -6,6 +6,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.Objects;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -47,9 +48,16 @@ public final class EvaluationAttemptLedger {
 
     private final JdbcTemplate jdbc;
     private final TransactionTemplate independent;
+    private final EntryClock judgmentClock;
 
     public EvaluationAttemptLedger(JdbcTemplate jdbc, PlatformTransactionManager transactionManager) {
+        this(jdbc,transactionManager,new EntryClock());
+    }
+
+    @Autowired
+    public EvaluationAttemptLedger(JdbcTemplate jdbc, PlatformTransactionManager transactionManager, EntryClock judgmentClock) {
         this.jdbc = jdbc;
+        this.judgmentClock = Objects.requireNonNull(judgmentClock,"judgmentClock");
         independent = new TransactionTemplate(transactionManager);
         independent.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
         independent.setIsolationLevel(TransactionDefinition.ISOLATION_READ_COMMITTED);
@@ -63,6 +71,7 @@ public final class EvaluationAttemptLedger {
      */
     public boolean tryClaim(Key key) {
         Objects.requireNonNull(key, "key");
+        requireClosed(key);
         Integer count = independent.execute(status -> {
             verifyOwner(key);
             jdbc.update("""
@@ -74,6 +83,7 @@ public final class EvaluationAttemptLedger {
                 SELECT last_closed_candle_time FROM evaluation_cursor
                 WHERE engine=? AND session_id=? AND run_started_at=? AND coin_pair=? AND timeframe=? FOR UPDATE
                 """,Timestamp.class,key.engine().name(),key.sessionId(),Timestamp.from(key.runStartedAt()),key.coinPair(),key.timeframe());
+            requireClosed(key); // Clock may have moved while acquiring a connection/cursor lock.
             if (last != null && !key.closedCandleTime().isAfter(last.toInstant())) return 0;
             int inserted = jdbc.update("""
             INSERT INTO evaluation_attempt
@@ -95,6 +105,13 @@ public final class EvaluationAttemptLedger {
         if (count == null || (count != 0 && count != 1))
             throw new IllegalStateException("Evaluation claim outcome unconfirmed");
         return count == 1;
+    }
+
+    private void requireClosed(Key key) {
+        Instant now=Objects.requireNonNull(judgmentClock.now(),"judgment time");
+        Instant closesAt=key.closedCandleTime().plusSeconds(com.cryptoautotrader.api.util.TimeframeUtils.toMinutes(key.timeframe())*60);
+        if (closesAt.isAfter(now))
+            throw new IllegalArgumentException("Evaluation candle is not closed at judgment time");
     }
 
     /** Read committed owner facts without locking caller-owned session rows. */

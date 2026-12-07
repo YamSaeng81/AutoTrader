@@ -18,6 +18,7 @@ class EvaluationAttemptLedgerTest {
     JdbcTemplate jdbc;
     DataSourceTransactionManager tm;
     EvaluationAttemptLedger ledger;
+    EntryClock testClock;
     final Instant start=Instant.parse("2026-12-02T03:42:47.594155Z");
     final Instant candle=Instant.parse("2026-12-07T00:00:00Z");
     EvaluationAttemptLedger.Key key() {
@@ -33,12 +34,13 @@ class EvaluationAttemptLedgerTest {
         try(var in=getClass().getResourceAsStream("/db/migration/V97__evaluation_attempt.sql")) {
             jdbc.execute(new String(in.readAllBytes(),StandardCharsets.UTF_8));
         }
-        ledger=new EvaluationAttemptLedger(jdbc,tm);
+        testClock=new EntryClock();testClock.setForTest(java.time.Clock.fixed(candle.plusSeconds(7200),java.time.ZoneOffset.UTC));
+        ledger=new EvaluationAttemptLedger(jdbc,tm,testClock);
     }
     @Test void repeatedAndRecreatedServiceCannotReclaim() {
         assertThat(ledger.tryClaim(key())).isTrue();
         assertThat(ledger.tryClaim(key())).isFalse();
-        assertThat(new EvaluationAttemptLedger(jdbc,tm).tryClaim(key())).isFalse();
+        assertThat(new EvaluationAttemptLedger(jdbc,tm,testClock).tryClaim(key())).isFalse();
     }
     @Test void callerRollbackDoesNotRestoreClaim() {
         TransactionTemplate outer=new TransactionTemplate(tm);
@@ -115,7 +117,7 @@ class EvaluationAttemptLedgerTest {
     }
     @Test void unseenOlderCandleCannotReappearAfterServiceRecreation() {
         var k=key();assertThat(ledger.tryClaim(k)).isTrue();
-        var recreated=new EvaluationAttemptLedger(jdbc,tm);
+        var recreated=new EvaluationAttemptLedger(jdbc,tm,testClock);
         assertThat(recreated.tryClaim(new EvaluationAttemptLedger.Key(k.engine(),k.mode(),94,start,
             k.rulesetHash(),k.coinPair(),k.timeframe(),candle.minusSeconds(3600)))).isFalse();
         assertThat(jdbc.queryForObject("SELECT count(*) FROM evaluation_attempt",Integer.class)).isEqualTo(1);
@@ -136,5 +138,30 @@ class EvaluationAttemptLedgerTest {
         assertThatThrownBy(()->ledger.tryClaim(future)).isInstanceOf(org.springframework.dao.DataAccessException.class);
         jdbc.execute("ALTER TABLE evaluation_attempt DROP CONSTRAINT fail_future");
         assertThat(ledger.tryClaim(future)).isTrue();
+    }
+    @Test void futureCandleCannotPoisonCursor() {
+        var k=key();
+        var future=new EvaluationAttemptLedger.Key(k.engine(),k.mode(),94,start,k.rulesetHash(),k.coinPair(),k.timeframe(),candle.plusSeconds(86400));
+        assertThatThrownBy(()->ledger.tryClaim(future)).isInstanceOf(IllegalArgumentException.class);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM evaluation_cursor",Integer.class)).isZero();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM evaluation_attempt",Integer.class)).isZero();
+        assertThat(ledger.tryClaim(k)).isTrue();
+    }
+    @Test void closeBoundaryUsesTheAuthoritativeEntryClock() {
+        testClock.setForTest(java.time.Clock.fixed(candle.plusSeconds(3600).minusNanos(1),java.time.ZoneOffset.UTC));
+        assertThatThrownBy(()->ledger.tryClaim(key())).isInstanceOf(IllegalArgumentException.class);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM evaluation_cursor",Integer.class)).isZero();
+        testClock.setForTest(java.time.Clock.fixed(candle.plusSeconds(3600),java.time.ZoneOffset.UTC));
+        assertThat(ledger.tryClaim(key())).isTrue();
+    }
+    @Test void clockRollbackDuringAcquisitionDoesNotConsumeCursor() {
+        EntryClock moving=new EntryClock(){
+            int calls;
+            @Override public Instant now(){return ++calls==1 ? candle.plusSeconds(3601) : candle.plusSeconds(3600).minusNanos(1);}
+        };
+        var guarded=new EvaluationAttemptLedger(jdbc,tm,moving);
+        assertThatThrownBy(()->guarded.tryClaim(key())).isInstanceOf(IllegalArgumentException.class);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM evaluation_cursor",Integer.class)).isZero();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM evaluation_attempt",Integer.class)).isZero();
     }
 }
