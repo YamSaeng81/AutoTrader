@@ -2,6 +2,8 @@
 
 12-07 Codex: 원장 연결709cfd4d 전체2121/실패0/skip167·LF jar81c85ff4, 보호 패치 통합73통과·C1 원문34연결/미배포. [실제 결과](evidence/evaluation-full-r7-20261207/RESULT.md) · [승계 자료](evidence/maintenance-history-read-20261207/README.md)
 
+**12-07 Claude 12칸 집계·읽기 연결 제출(운영0, 검토 대기):** 새 사본 segments v3(scan_read12: 전체 제품SHA→계약, 709/14c 동일 12칸·bf2514f5a 11칸, 미지SHA·핀/해시 불일치 미수집, 원장차단 HOLD/DB오류와 분리·혼합 시 11칸 미수집)·read12(전체SHA 선택, 파서/control 해시 SSH 전 확인). 16/16·관련131/131·과거5원천 v2 바이트동일. [제출](evidence/claude-scan12-integration-20261207/README.md)
+
 **12-04 저녁 총괄개입:** 운영19:10 임대538실패0·주보조생존/새주문보유미결0·주말관측생존. 개발C1반복실패직접수정·기본20/통합10통과,core e685b234 push/체크포인트고정. 구세션문맥재편집은보존·복원후fresh-session전환,운영반영0. [근거](evidence/weekend-status-20261204-1852/README.md)
 
 **12-04 Codex 핵심C1 후보:** 이전실행당1회 승인소비 부품을직접구현·17/17,12동시경쟁1성공·나머지거절/시각표기중복·확인중만료차단. 전체승계연결전/운영0. [코드·검증·한계](evidence/maintenance-claim-candidate-20261204/README.md)

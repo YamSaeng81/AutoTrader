@@ -1,0 +1,6 @@
+test_segments_r9.py rc=0 Ran 33 tests in 0.329s OK
+test_segments_r8.py rc=0 Ran 17 tests in 0.003s OK
+test_segments_r7.py rc=0 Ran 24 tests in 0.148s OK
+test_segments_r6.py rc=0 Ran 16 tests in 0.079s OK
+test_segments.py rc=0 Ran 19 tests in 0.030s OK
+test_cause.py rc=0 Ran 22 tests in 0.010s OK
