@@ -38,6 +38,8 @@ services:
         condition: service_healthy
     environment:
       SPRING_PROFILES_ACTIVE: prod
+      # Explicit JVM properties for the durable evaluation guard (default off).
+      JAVA_TOOL_OPTIONS: "-Dtrading.evaluation-attempt.enabled=${EVALUATION_ATTEMPT_ENABLED:-false} -Dtrading.evaluation-attempt.activate-after=${EVALUATION_ATTEMPT_ACTIVATE_AFTER:-}"
       DB_URL: jdbc:postgresql://db:5432/crypto_auto_trader
       DB_PASSWORD: ${DB_PASSWORD}
       REDIS_HOST: redis
