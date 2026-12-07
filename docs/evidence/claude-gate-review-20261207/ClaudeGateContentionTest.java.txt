@@ -1,0 +1,30 @@
+package com.cryptoautotrader.api.service;
+
+import static org.assertj.core.api.Assertions.*;
+import java.time.Instant;
+import java.util.*;
+import java.util.concurrent.*;
+import org.junit.jupiter.api.Test;
+
+/** Claude 독립 반례: DB가 정상(200ms 이내, 예산 500ms 안)이어도 동시 호출 3개면 하나는 WORKERS_BUSY→UNCONFIRMED. */
+class ClaudeGateContentionTest {
+    EvaluationAttemptLedger.Key key(long sid) {
+        return new EvaluationAttemptLedger.Key(EvaluationAttemptLedger.Engine.DYNAMIC,
+                EvaluationAttemptLedger.Mode.REAL,sid,Instant.parse("2026-12-02T03:42:47Z"),
+                "123456abcdef","KRW-BTC","H1",Instant.parse("2026-12-07T00:00:00Z"));
+    }
+    @Test void healthyDatabaseStillRejectsThirdConcurrentEngine() throws Exception {
+        CyclicBarrier start=new CyclicBarrier(3);
+        try(var gate=new EvaluationAttemptGate(k->{
+                try{Thread.sleep(200);}catch(InterruptedException e){Thread.currentThread().interrupt();}
+                return true;},true,"2026-12-07T00:00:00Z",500)) {
+            ExecutorService engines=Executors.newFixedThreadPool(3);
+            List<Future<EvaluationAttemptGate.Decision>> out=new ArrayList<>();
+            for (long sid=1;sid<=3;sid++){long s=sid;out.add(engines.submit(()->{start.await();return gate.decide(()->key(s));}));}
+            List<EvaluationAttemptGate.Decision> d=new ArrayList<>();for(var f:out)d.add(f.get(5,TimeUnit.SECONDS));
+            assertThat(d).filteredOn(x->x==EvaluationAttemptGate.Decision.CLAIMED).hasSize(2);
+            assertThat(d).filteredOn(x->x==EvaluationAttemptGate.Decision.UNCONFIRMED).hasSize(1);
+            engines.shutdownNow();
+        }
+    }
+}

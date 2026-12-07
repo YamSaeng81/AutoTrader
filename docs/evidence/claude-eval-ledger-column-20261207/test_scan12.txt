@@ -1,0 +1,16 @@
+test_collect_counts (__main__.Scan12.test_collect_counts) ... ok
+test_counts_exceed_watched (__main__.Scan12.test_counts_exceed_watched) ... ok
+test_duplicate_ledger (__main__.Scan12.test_duplicate_ledger) ... ok
+test_mid_line_missing (__main__.Scan12.test_mid_line_missing) ... ok
+test_missing_ledger_in_12_source_is_not_zero (__main__.Scan12.test_missing_ledger_in_12_source_is_not_zero) ... ok
+test_normal_12 (__main__.Scan12.test_normal_12) ... ok
+test_null_and_invalid (__main__.Scan12.test_null_and_invalid) ... ok
+test_old_parser_rejects_new_line_instead_of_zero (__main__.Scan12.test_old_parser_rejects_new_line_instead_of_zero) ... ok
+test_past_11_output_preserved_and_not_filled (__main__.Scan12.test_past_11_output_preserved_and_not_filled) ... ok
+test_truncated_name_and_empty_value (__main__.Scan12.test_truncated_name_and_empty_value) ... ok
+test_zero_ledger_is_real_zero (__main__.Scan12.test_zero_ledger_is_real_zero) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.001s
+
+OK
