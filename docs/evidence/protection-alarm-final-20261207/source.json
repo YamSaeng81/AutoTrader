@@ -1,0 +1,9 @@
+{
+  "source": "9c056d605e6cb01f46581ea514c28e155880dbb9",
+  "parent": "5ba31072ed7602be573338ba9ba3691fb3ca55c7",
+  "paths": [
+    "web-api/src/main/java/com/cryptoautotrader/api/service/LiveTradingService.java",
+    "web-api/src/test/java/com/cryptoautotrader/api/service/UnknownSellProtectionAlarmTest.java"
+  ],
+  "automatic_unblock": false
+}

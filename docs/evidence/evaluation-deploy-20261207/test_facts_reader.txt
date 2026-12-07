@@ -1,0 +1,17 @@
+test_changed_container_refused (__main__.FactsTest.test_changed_container_refused) ... ok
+test_counts_missing_null_boolean_negative_rejected (__main__.FactsTest.test_counts_missing_null_boolean_negative_rejected) ... ok
+test_db_error_refused (__main__.FactsTest.test_db_error_refused) ... ok
+test_duplicate_json_refused (__main__.FactsTest.test_duplicate_json_refused) ... ok
+test_invalid_lease_contract_refused (__main__.FactsTest.test_invalid_lease_contract_refused) ... ok
+test_missing_unknown_session_refused (__main__.FactsTest.test_missing_unknown_session_refused) ... ok
+test_order_ids_refused (__main__.FactsTest.test_order_ids_refused) ... ok
+test_pin_missing_duplicate_refused (__main__.FactsTest.test_pin_missing_duplicate_refused) ... ok
+test_time_missing_or_invalid_refused (__main__.FactsTest.test_time_missing_or_invalid_refused) ... ok
+test_unknown_duplicate_missing_target_refused (__main__.FactsTest.test_unknown_duplicate_missing_target_refused) ... ok
+test_valid_inactive_lease_is_read_only (__main__.FactsTest.test_valid_inactive_lease_is_read_only) ... ok
+test_valid_lease_is_not_downgraded_to_absent (__main__.FactsTest.test_valid_lease_is_not_downgraded_to_absent) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.003s
+
+OK

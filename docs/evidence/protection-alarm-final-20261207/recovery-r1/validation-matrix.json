@@ -1,0 +1,18 @@
+{
+  "final_source": "9c056d605e6cb01f46581ea514c28e155880dbb9",
+  "full_suite_on_final_source": true,
+  "full_totals": {
+    "tests": 2140,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 167
+  },
+  "targeted": {
+    "tests": 83,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "automatic_unblock": false,
+  "production_calls": 0
+}

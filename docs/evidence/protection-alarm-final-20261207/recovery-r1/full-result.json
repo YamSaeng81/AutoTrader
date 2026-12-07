@@ -1,0 +1,19 @@
+{
+  "source": "9c056d605e6cb01f46581ea514c28e155880dbb9",
+  "rc": 0,
+  "totals": {
+    "tests": 2140,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 167
+  },
+  "network": {
+    "installed_during_run": "true",
+    "disabled_reason": "null",
+    "classes_checked": "217",
+    "blocked_external_attempts": "0",
+    "allowed_jndi_nameserver_probes": "3",
+    "allowed_own_interface_connections": "90",
+    "restored_security_manager": "null"
+  }
+}

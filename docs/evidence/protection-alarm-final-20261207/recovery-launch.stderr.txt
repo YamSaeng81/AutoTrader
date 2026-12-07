@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\protection-final-20261207\resume_alarm_validation.py", line 53, in <module>
+    main()
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\protection-final-20261207\resume_alarm_validation.py", line 45, in main
+    jar = runpy.run_path(str(path), run_name='recovery_lf')['build'](pin, matrix)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\protection-alarm-final-20261207\recovery-r1\build_lf_alarm.py", line 52, in build
+    (old,old_jarm),(new,new_jarm)=contents(baseline,'old'),contents(jar,'new')
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\protection-alarm-final-20261207\recovery-r1\build_lf_alarm.py", line 47, in contents
+    if process.returncode or process.stderr:raise RuntimeError('REVIEWED_JARM_FAILED')
+                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: REVIEWED_JARM_FAILED

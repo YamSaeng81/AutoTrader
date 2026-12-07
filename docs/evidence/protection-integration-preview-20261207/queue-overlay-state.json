@@ -1,0 +1,15 @@
+{
+  "status": "PASS_REQUIRES_FINAL_SOURCE_FREEZE",
+  "source": "14c8d600b062aac5471a4932e2b7951a9dd33894",
+  "scratch": "C:\\Users\\SANGJO~1\\AppData\\Local\\Temp\\protection-14c-validate-vgbcr3xe",
+  "rc": 0,
+  "totals": {
+    "tests": 80,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "production_calls": 0,
+  "full_suite": false,
+  "jar_built": false
+}

@@ -1,0 +1,102 @@
+
+C:\Users\SANGJO~1\AppData\Local\Temp\protection-14c-validate-vgbcr3xe>if "Windows_NT" == "Windows_NT" setlocal
+
+C:\Users\SANGJO~1\AppData\Local\Temp\protection-14c-validate-vgbcr3xe>set DIRNAME=C:\Users\SANGJO~1\AppData\Local\Temp\protection-14c-validate-vgbcr3xe\ 
+
+C:\Users\SANGJO~1\AppData\Local\Temp\protection-14c-validate-vgbcr3xe>if "C:\Users\SANGJO~1\AppData\Local\Temp\protection-14c-validate-vgbcr3xe\" == "" set DIRNAME=. 
+
+C:\Users\SANGJO~1\AppData\Local\Temp\protection-14c-validate-vgbcr3xe>set APP_BASE_NAME=gradlew 
+
+C:\Users\SANGJO~1\AppData\Local\Temp\protection-14c-validate-vgbcr3xe>set APP_HOME=C:\Users\SANGJO~1\AppData\Local\Temp\protection-14c-validate-vgbcr3xe\ 
+
+C:\Users\SANGJO~1\AppData\Local\Temp\protection-14c-validate-vgbcr3xe>for %i in ("C:\Users\SANGJO~1\AppData\Local\Temp\protection-14c-validate-vgbcr3xe\") do set APP_HOME=%~fi 
+
+C:\Users\SANGJO~1\AppData\Local\Temp\protection-14c-validate-vgbcr3xe>set APP_HOME=C:\Users\SANGJO~1\AppData\Local\Temp\protection-14c-validate-vgbcr3xe\ 
+
+C:\Users\SANGJO~1\AppData\Local\Temp\protection-14c-validate-vgbcr3xe>set DEFAULT_JVM_OPTS="-Xmx64m" "-Xms64m" 
+
+C:\Users\SANGJO~1\AppData\Local\Temp\protection-14c-validate-vgbcr3xe>if defined JAVA_HOME goto findJavaFromJavaHome 
+
+C:\Users\SANGJO~1\AppData\Local\Temp\protection-14c-validate-vgbcr3xe>set JAVA_HOME=C:/Program Files/Java/jdk-17 
+
+C:\Users\SANGJO~1\AppData\Local\Temp\protection-14c-validate-vgbcr3xe>set JAVA_EXE=C:/Program Files/Java/jdk-17/bin/java.exe 
+
+C:\Users\SANGJO~1\AppData\Local\Temp\protection-14c-validate-vgbcr3xe>if exist "C:/Program Files/Java/jdk-17/bin/java.exe" goto execute 
+
+C:\Users\SANGJO~1\AppData\Local\Temp\protection-14c-validate-vgbcr3xe>"C:/Program Files/Java/jdk-17/bin/java.exe" "-Xmx64m" "-Xms64m"   "-Dorg.gradle.appname=gradlew" -jar "C:\Users\SANGJO~1\AppData\Local\Temp\protection-14c-validate-vgbcr3xe\\gradle\wrapper\gradle-wrapper.jar" --offline :web-api:test --tests com.cryptoautotrader.api.service.WeekendNewPositionInvalidationProbeTest --tests com.cryptoautotrader.api.service.RealtimeProtectionFairnessTest --tests com.cryptoautotrader.api.service.RealtimeProtectionSaturationTest --tests com.cryptoautotrader.api.service.RealtimeProtectLinesTest --tests com.cryptoautotrader.api.service.RealtimeThrottleCrossingTest --tests com.cryptoautotrader.api.service.StaleRealtimeExitTest --tests com.cryptoautotrader.api.service.EvaluationAttemptProtectionTest --tests com.cryptoautotrader.api.service.EvaluationAttemptGateTest --tests com.cryptoautotrader.api.service.GateQueueTest --tests com.cryptoautotrader.api.service.EvaluationAttemptRestartRegressionTest --no-daemon 
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.7/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :strategy-lib:compileJava
+> Task :strategy-lib:processResources NO-SOURCE
+> Task :strategy-lib:classes
+> Task :strategy-lib:jar
+> Task :core-engine:compileJava
+> Task :core-engine:processResources NO-SOURCE
+> Task :core-engine:classes
+> Task :core-engine:jar
+> Task :exchange-adapter:compileJava
+> Task :exchange-adapter:processResources NO-SOURCE
+> Task :exchange-adapter:classes
+> Task :exchange-adapter:jar
+> Task :web-api:compileJava
+> Task :web-api:processResources
+> Task :web-api:classes
+
+> Task :web-api:compileTestJava
+C:\Users\SangJoon_Lee\AppData\Local\Temp\protection-14c-validate-vgbcr3xe\web-api\src\test\java\com\cryptoautotrader\api\support\NetworkIsolationExtension.java:66: warning: [removal] getSecurityManager() in System has been deprecated and marked for removal
+                    + "\nrestored_security_manager=" + System.getSecurityManager()
+                                                             ^
+C:\Users\SangJoon_Lee\AppData\Local\Temp\protection-14c-validate-vgbcr3xe\web-api\src\test\java\com\cryptoautotrader\api\support\NetworkIsolationGuard.java:33: warning: [removal] SecurityManager in java.lang has been deprecated and marked for removal
+    private static volatile SecurityManager previous;
+                            ^
+C:\Users\SangJoon_Lee\AppData\Local\Temp\protection-14c-validate-vgbcr3xe\web-api\src\test\java\com\cryptoautotrader\api\support\NetworkIsolationGuard.java:74: warning: [removal] getSecurityManager() in System has been deprecated and marked for removal
+        previous = System.getSecurityManager();
+                         ^
+C:\Users\SangJoon_Lee\AppData\Local\Temp\protection-14c-validate-vgbcr3xe\web-api\src\test\java\com\cryptoautotrader\api\support\NetworkIsolationGuard.java:75: warning: [removal] setSecurityManager(SecurityManager) in System has been deprecated and marked for removal
+        System.setSecurityManager(new Guard());
+              ^
+C:\Users\SangJoon_Lee\AppData\Local\Temp\protection-14c-validate-vgbcr3xe\web-api\src\test\java\com\cryptoautotrader\api\support\NetworkIsolationGuard.java:136: warning: [removal] getSecurityManager() in System has been deprecated and marked for removal
+        if (System.getSecurityManager() instanceof Guard) {
+                  ^
+C:\Users\SangJoon_Lee\AppData\Local\Temp\protection-14c-validate-vgbcr3xe\web-api\src\test\java\com\cryptoautotrader\api\support\NetworkIsolationGuard.java:137: warning: [removal] setSecurityManager(SecurityManager) in System has been deprecated and marked for removal
+            System.setSecurityManager(previous);
+                  ^
+C:\Users\SangJoon_Lee\AppData\Local\Temp\protection-14c-validate-vgbcr3xe\web-api\src\test\java\com\cryptoautotrader\api\support\NetworkIsolationGuard.java:143: warning: [removal] getSecurityManager() in System has been deprecated and marked for removal
+        return installed && System.getSecurityManager() instanceof Guard;
+                                  ^
+C:\Users\SangJoon_Lee\AppData\Local\Temp\protection-14c-validate-vgbcr3xe\web-api\src\test\java\com\cryptoautotrader\api\support\NetworkIsolationGuard.java:236: warning: [removal] SecurityManager in java.lang has been deprecated and marked for removal
+    private static final class Guard extends SecurityManager {
+                                             ^
+8 warnings
+
+> Task :web-api:processTestResources
+> Task :web-api:testClasses
+WARNING: A terminally deprecated method in java.lang.System has been called
+WARNING: System::setSecurityManager has been called by com.cryptoautotrader.api.support.NetworkIsolationGuard (file:/C:/Users/SangJoon_Lee/AppData/Local/Temp/protection-14c-validate-vgbcr3xe/web-api/build/classes/java/test/)
+WARNING: Please consider reporting this to the maintainers of com.cryptoautotrader.api.support.NetworkIsolationGuard
+WARNING: System::setSecurityManager will be removed in a future release
+Java HotSpot(TM) 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+> Task :web-api:test
+
+12:50:30.709 [SpringApplicationShutdownHook] DEBUG o.s.b.a.ApplicationAvailabilityBean - Application availability state ReadinessState changed from ACCEPTING_TRAFFIC to REFUSING_TRAFFIC
+12:50:30.709 [SpringApplicationShutdownHook] DEBUG o.s.b.w.s.c.AnnotationConfigServletWebServerApplicationContext - Closing org.springframework.boot.web.servlet.context.AnnotationConfigServletWebServerApplicationContext@2ee83775, started on Mon Dec 07 12:49:44 KST 2026
+12:50:30.757 [SpringApplicationShutdownHook] INFO  o.s.o.j.LocalContainerEntityManagerFactoryBean - Closing JPA EntityManagerFactory for persistence unit 'default'
+12:50:30.759 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown initiated...
+12:50:30.760 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown completed.
+12:50:30.766 [SpringApplicationShutdownHook] DEBUG o.s.b.a.ApplicationAvailabilityBean - Application availability state ReadinessState changed from ACCEPTING_TRAFFIC to REFUSING_TRAFFIC
+12:50:30.766 [SpringApplicationShutdownHook] DEBUG o.s.b.w.s.c.AnnotationConfigServletWebServerApplicationContext - Closing org.springframework.boot.web.servlet.context.AnnotationConfigServletWebServerApplicationContext@7ff3944c, started on Mon Dec 07 12:50:00 KST 2026
+12:50:30.781 [SpringApplicationShutdownHook] INFO  o.s.o.j.LocalContainerEntityManagerFactoryBean - Closing JPA EntityManagerFactory for persistence unit 'default'
+12:50:30.782 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-2 - Shutdown initiated...
+12:50:30.782 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-2 - Shutdown completed.
+12:50:30.783 [SpringApplicationShutdownHook] DEBUG o.s.b.a.ApplicationAvailabilityBean - Application availability state ReadinessState changed from ACCEPTING_TRAFFIC to REFUSING_TRAFFIC
+12:50:30.783 [SpringApplicationShutdownHook] DEBUG o.s.b.w.s.c.AnnotationConfigServletWebServerApplicationContext - Closing org.springframework.boot.web.servlet.context.AnnotationConfigServletWebServerApplicationContext@bd165f9, started on Mon Dec 07 12:50:15 KST 2026
+12:50:30.798 [SpringApplicationShutdownHook] INFO  o.s.o.j.LocalContainerEntityManagerFactoryBean - Closing JPA EntityManagerFactory for persistence unit 'default'
+12:50:30.799 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-3 - Shutdown initiated...
+12:50:30.799 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-3 - Shutdown completed.
+
+BUILD SUCCESSFUL in 1m 17s
+11 actionable tasks: 11 executed
+
+C:\Users\SANGJO~1\AppData\Local\Temp\protection-14c-validate-vgbcr3xe>if 0 EQU 0 goto mainEnd 
+
+C:\Users\SANGJO~1\AppData\Local\Temp\protection-14c-validate-vgbcr3xe>if "Windows_NT" == "Windows_NT" endlocal

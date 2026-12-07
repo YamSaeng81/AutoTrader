@@ -1,0 +1,29 @@
+{
+  "at": "2026-12-07T06:03:00.050513+00:00",
+  "status": "IMAGE_STAGED_RESTART_BLOCKED_BY_UNFINISHED_MAINTENANCE_ADMISSION",
+  "stage": {
+    "status": "BACKEND_IMAGE_STAGED_NOT_ACTIVATED",
+    "at": "2026-12-07T05:56:56.227966+00:00",
+    "image": "sha256:60c5da7d71441998150d943d1db89b3806bdf9593fd7000292d1487c9ec24c52",
+    "tag": "autotrader-backend:eval-ledger-9c056d60-r1",
+    "jar_sha256": "b12eb42d6adc8ea78f4dbd9c242e8f891b9a1d2167e1511d1c752318b6962107",
+    "runtime_unchanged": true,
+    "product": "9c056d605e6cb01f46581ea514c28e155880dbb9"
+  },
+  "local_tests": [
+    {
+      "file": "test_facts_reader.py",
+      "rc": 0,
+      "preserved_log": "test_facts_reader.txt"
+    },
+    {
+      "file": "test_runtime_observer.py",
+      "rc": 0,
+      "first_attempt": "isolated interpreter omitted sibling import path; preserved"
+    }
+  ],
+  "collector_production_read": "AUTO_REVIEW_REJECTED_NOT_EXECUTED",
+  "restart": false,
+  "lease_grants": 0,
+  "session_controls": 0
+}

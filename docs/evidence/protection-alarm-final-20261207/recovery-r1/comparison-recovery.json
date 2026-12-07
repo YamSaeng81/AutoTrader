@@ -1,0 +1,7 @@
+{
+  "at": "2026-12-07T05:52:57.926630+00:00",
+  "fix": "Comparator path resolved from evidence root instead of nested recovery parent",
+  "tests_repeated": false,
+  "build_repeated": false,
+  "production_calls": 0
+}

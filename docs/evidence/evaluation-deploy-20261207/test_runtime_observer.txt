@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\maintenance-runtime-adapter-20261207\test_runtime_observer.py", line 5, in <module>
+    from runtime_observer import ProcReader, RuntimeObserver, Refused
+ModuleNotFoundError: No module named 'runtime_observer'

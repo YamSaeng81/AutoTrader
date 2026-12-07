@@ -1,0 +1,52 @@
+
+C:\Users\SANGJO~1\AppData\Local\Temp\eval-full-r7-lf-0c9027f66dde42ec91ded88d0bec3cb4>if "Windows_NT" == "Windows_NT" setlocal
+
+C:\Users\SANGJO~1\AppData\Local\Temp\eval-full-r7-lf-0c9027f66dde42ec91ded88d0bec3cb4>set DIRNAME=C:\Users\SANGJO~1\AppData\Local\Temp\eval-full-r7-lf-0c9027f66dde42ec91ded88d0bec3cb4\ 
+
+C:\Users\SANGJO~1\AppData\Local\Temp\eval-full-r7-lf-0c9027f66dde42ec91ded88d0bec3cb4>if "C:\Users\SANGJO~1\AppData\Local\Temp\eval-full-r7-lf-0c9027f66dde42ec91ded88d0bec3cb4\" == "" set DIRNAME=. 
+
+C:\Users\SANGJO~1\AppData\Local\Temp\eval-full-r7-lf-0c9027f66dde42ec91ded88d0bec3cb4>set APP_BASE_NAME=gradlew 
+
+C:\Users\SANGJO~1\AppData\Local\Temp\eval-full-r7-lf-0c9027f66dde42ec91ded88d0bec3cb4>set APP_HOME=C:\Users\SANGJO~1\AppData\Local\Temp\eval-full-r7-lf-0c9027f66dde42ec91ded88d0bec3cb4\ 
+
+C:\Users\SANGJO~1\AppData\Local\Temp\eval-full-r7-lf-0c9027f66dde42ec91ded88d0bec3cb4>for %i in ("C:\Users\SANGJO~1\AppData\Local\Temp\eval-full-r7-lf-0c9027f66dde42ec91ded88d0bec3cb4\") do set APP_HOME=%~fi 
+
+C:\Users\SANGJO~1\AppData\Local\Temp\eval-full-r7-lf-0c9027f66dde42ec91ded88d0bec3cb4>set APP_HOME=C:\Users\SANGJO~1\AppData\Local\Temp\eval-full-r7-lf-0c9027f66dde42ec91ded88d0bec3cb4\ 
+
+C:\Users\SANGJO~1\AppData\Local\Temp\eval-full-r7-lf-0c9027f66dde42ec91ded88d0bec3cb4>set DEFAULT_JVM_OPTS="-Xmx64m" "-Xms64m" 
+
+C:\Users\SANGJO~1\AppData\Local\Temp\eval-full-r7-lf-0c9027f66dde42ec91ded88d0bec3cb4>if defined JAVA_HOME goto findJavaFromJavaHome 
+
+C:\Users\SANGJO~1\AppData\Local\Temp\eval-full-r7-lf-0c9027f66dde42ec91ded88d0bec3cb4>set JAVA_HOME=C:/Program Files/Java/jdk-17 
+
+C:\Users\SANGJO~1\AppData\Local\Temp\eval-full-r7-lf-0c9027f66dde42ec91ded88d0bec3cb4>set JAVA_EXE=C:/Program Files/Java/jdk-17/bin/java.exe 
+
+C:\Users\SANGJO~1\AppData\Local\Temp\eval-full-r7-lf-0c9027f66dde42ec91ded88d0bec3cb4>if exist "C:/Program Files/Java/jdk-17/bin/java.exe" goto execute 
+
+C:\Users\SANGJO~1\AppData\Local\Temp\eval-full-r7-lf-0c9027f66dde42ec91ded88d0bec3cb4>"C:/Program Files/Java/jdk-17/bin/java.exe" "-Xmx64m" "-Xms64m"   "-Dorg.gradle.appname=gradlew" -jar "C:\Users\SANGJO~1\AppData\Local\Temp\eval-full-r7-lf-0c9027f66dde42ec91ded88d0bec3cb4\\gradle\wrapper\gradle-wrapper.jar" --offline :web-api:bootJar --no-daemon 
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.7/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :strategy-lib:compileJava
+> Task :strategy-lib:processResources NO-SOURCE
+> Task :strategy-lib:classes
+> Task :strategy-lib:jar
+> Task :core-engine:compileJava
+> Task :core-engine:processResources NO-SOURCE
+> Task :core-engine:classes
+> Task :core-engine:jar
+> Task :exchange-adapter:compileJava
+> Task :exchange-adapter:processResources NO-SOURCE
+> Task :exchange-adapter:classes
+> Task :exchange-adapter:jar
+> Task :web-api:compileJava
+> Task :web-api:processResources
+> Task :web-api:classes
+> Task :web-api:resolveMainClassName
+> Task :web-api:bootJar
+
+BUILD SUCCESSFUL in 24s
+10 actionable tasks: 10 executed
+
+C:\Users\SANGJO~1\AppData\Local\Temp\eval-full-r7-lf-0c9027f66dde42ec91ded88d0bec3cb4>if 0 EQU 0 goto mainEnd 
+
+C:\Users\SANGJO~1\AppData\Local\Temp\eval-full-r7-lf-0c9027f66dde42ec91ded88d0bec3cb4>if "Windows_NT" == "Windows_NT" endlocal

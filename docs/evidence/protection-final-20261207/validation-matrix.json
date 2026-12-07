@@ -1,0 +1,11 @@
+{
+  "final_source": "5ba31072ed7602be573338ba9ba3691fb3ca55c7",
+  "full_suite_on_final_source": true,
+  "full_totals": {
+    "tests": 2137,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 167
+  },
+  "production_calls": 0
+}

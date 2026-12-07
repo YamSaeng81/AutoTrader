@@ -1,0 +1,8 @@
+{
+  "original_sha256": "93fe5e550eb100f83ab69b1acf5128fdbb4ff0b3b7859173d70cd6bc3dcd1ea7",
+  "derived_sha256": "3bb903029364d205d0cb8421c994be315fe5516feb8b5cc5fefcd0218f9bebc8",
+  "changes": [
+    "output directory",
+    "reviewed protection class allowlist"
+  ]
+}
