@@ -1,0 +1,24 @@
+{
+  "final_source": "709cfd4d4e0401deca62a7560057cf828eecdab3",
+  "full_suite_on_final_source": true,
+  "full_totals": {
+    "tests": 2121,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 167
+  },
+  "owner_red": {
+    "tests": 2,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 0
+  },
+  "targeted": {
+    "tests": 40,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "pg_tests": 20,
+  "deployment": 0
+}

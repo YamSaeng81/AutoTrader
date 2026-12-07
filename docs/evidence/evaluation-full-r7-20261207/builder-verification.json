@@ -1,0 +1,7 @@
+{
+  "builder_ast": true,
+  "tool_matches_committed_blob": true,
+  "tool_sha256": "a9fbb48cfa363b5ba5bd77d04c0f0d1acce11c777ac989eb05b5f96bac8a7d61",
+  "baseline_JARM": "dcab6379f3dca24d91dfd00802cf0077601c61a50cb517277786548c6b902f91",
+  "baseline_JARN": 936
+}

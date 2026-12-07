@@ -1,0 +1,67 @@
+--- a/web-api/src/main/java/com/cryptoautotrader/api/service/DynamicTradingService.java
++++ b/web-api/src/main/java/com/cryptoautotrader/api/service/DynamicTradingService.java
+@@ -3005,7 +3005,7 @@
+                 pos.setStatus("OPEN");
+                 pos.setClosingAt(null);
+                 positionRepository.save(pos);
+-                reattachRolledBackPosition(pos);
++                reattachRolledBackPosition(pos, true);
+                 continue;
+             }
+
+@@ -3037,7 +3037,7 @@
+                     pos.setStatus("OPEN");
+                     pos.setClosingAt(null);
+                     positionRepository.save(pos);
+-                    reattachRolledBackPosition(pos);
++                    reattachRolledBackPosition(pos, true);
+                 }
+                 default -> {
+                     Instant closingAt = pos.getClosingAt();
+@@ -3048,7 +3048,7 @@
+                         pos.setStatus("OPEN");
+                         pos.setClosingAt(null);
+                         positionRepository.save(pos);
+-                        reattachRolledBackPosition(pos);
++                        reattachRolledBackPosition(pos, false);
+                     }
+                 }
+             }
+@@ -3138,7 +3138,7 @@
+      * 보고 있다. 이 재결속이 없으면 롤백된 포지션은 SL/TP 감시·매도 재시도 없이 영구
+      * 방치되고(WS 구독에서도 빠짐), 세션이 남은 KRW로 두 번째 코인을 사버릴 수도 있다.</p>
+      */
+-    private void reattachRolledBackPosition(PositionEntity pos) {
++    private void reattachRolledBackPosition(PositionEntity pos, boolean resetThrottleAfterCommit) {
+         Long sessionId = pos.getSessionId();
+         if (sessionId == null) return;
+
+@@ -3155,6 +3155,9 @@
+         }
+
+         if (pos.getCoinPair().equals(session.getCurrentCoinPair())) {
++            if (resetThrottleAfterCommit) {
++                runAfterCommit(() -> rtCheckLastMs.remove(pos.getCoinPair()));
++            }
+             return; // 이미 이 코인을 감시 중 — 다음 tick에서 SL/TP·매도 재시도됨
+         }
+
+@@ -3164,6 +3167,9 @@
+                 s.setCurrentCoinPair(pos.getCoinPair());
+                 s.setCurrentPositionId(pos.getId());
+             });
++            if (resetThrottleAfterCommit) {
++                runAfterCommit(() -> rtCheckLastMs.remove(pos.getCoinPair()));
++            }
+             refreshWsSubscription();
+             log.warn("[Dynamic] 매도 롤백 포지션 재결속: {} → POSITION_MONITORING 복귀 (posId={}, sessionId={})",
+                     pos.getCoinPair(), pos.getId(), sessionId);
+@@ -3334,7 +3340,7 @@
+             if (isPartial) {
+                 // executeSell()이 매도 제출과 동시에 세션을 이미 SCANNING으로 돌려놓았으므로,
+                 // 팔리지 않은 잔여분을 계속 감시하도록 재결속한다 (전체 롤백과 동일 원칙).
+-                reattachRolledBackPosition(pos);
++                reattachRolledBackPosition(pos, true);
+             }
+             log.info("[Dynamic] 매도 체결 확정 (sessionId={}, posId={}, partial={}): {} {}개 @ {} 손익={} 수수료={}",
+                     sessionId, pos.getId(), isPartial, pos.getCoinPair(), soldQty, fillPrice, realizedPnl, fee);

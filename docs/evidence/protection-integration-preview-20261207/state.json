@@ -1,0 +1,11 @@
+{
+  "status": "INTEGRATION_TARGETED_PASS_REVIEW_REQUIRED",
+  "at": "2026-12-07T01:37:19.165878+00:00",
+  "deployment": 0,
+  "totals": {
+    "tests": 73,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "base": "bf2514f5a6cf79196c5ad65de667baf5ebd27497",
+  "candidate": "709cfd4d4e0401deca62a7560057cf828eecdab3",
+  "patches": {
+    "new-position-cache-invalidation.patch": "e23aa6ddd1859a391c5b8e60c91d80d1215440f44988d9f6dfc5bc90ef2ade78",
+    "rollback-protection-live.patch": "38e338a77fc961a0d1f855676ce06ad053cd0b814935242ae33b19326df1755b",
+    "rollback-protection-dynamic-bounded.patch": "08367f33cc1bdb393a9ee672e336a9a50962f02f7648f58de97915b02cb02119"
+  },
+  "scratch": "C:\\Users\\SANGJO~1\\AppData\\Local\\Temp\\protection-709-preview-74pr4ikw",
+  "rows": [
+    {
+      "path": "web-api/src/main/java/com/cryptoautotrader/api/service/DynamicTradingService.java",
+      "merge_rc": 1,
+      "candidate_changed_since_base": true,
+      "sha256": "2fad84aaf31b99fd9d09ee27c4879143f4e982ff86d2d322066bcacb7ffa0f73"
+    },
+    {
+      "path": "web-api/src/main/java/com/cryptoautotrader/api/service/LiveTradingService.java",
+      "merge_rc": 1,
+      "candidate_changed_since_base": true,
+      "sha256": "0f67d0d6ba3bf6499405275b1248a92c285bd62fa50fb9a5476b03f32a1faaf4"
+    },
+    {
+      "path": "web-api/src/main/java/com/cryptoautotrader/api/service/OrderExecutionEngine.java",
+      "merge_rc": 0,
+      "candidate_changed_since_base": false,
+      "sha256": "e965c3298c9ce7227294a20f27e0befaa53ef650371d0146ece74a9b4ed7d146"
+    },
+    {
+      "path": "web-api/src/main/java/com/cryptoautotrader/api/service/OrderSettlementService.java",
+      "merge_rc": 0,
+      "candidate_changed_since_base": false,
+      "sha256": "ced59696d9712b1614d9d2176c283a44845caf59e0474e1542c0781ebda3a712"
+    },
+    {
+      "path": "web-api/src/main/java/com/cryptoautotrader/api/service/PositionExposureChangedEvent.java",
+      "merge_rc": 0,
+      "candidate_changed_since_base": false,
+      "sha256": "71d6f95af6bdf1541e6ef443374349e96b5e96e0dd7aac454311a424bc3a828c"
+    },
+    {
+      "path": "web-api/src/main/java/com/cryptoautotrader/api/service/RealtimeProtectLines.java",
+      "merge_rc": 0,
+      "candidate_changed_since_base": false,
+      "sha256": "4ea90d18f8b490b5dfa5dc3432754b02d569c04c1a9c8699f7d1c11313127db3"
+    },
+    {
+      "path": "web-api/src/test/java/com/cryptoautotrader/api/service/WeekendNewPositionInvalidationProbeTest.java",
+      "merge_rc": 0,
+      "candidate_changed_since_base": false,
+      "sha256": "5e48c48d3b228e8a3d8e2656ed1972f0bfef42fe872b8f679d5ce266c8bb9742"
+    }
+  ],
+  "clean_merge": false,
+  "compiled": false,
+  "tests_run": 0,
+  "product_worktree_changed": false,
+  "deployment": 0
+}

@@ -1,5 +1,5 @@
 """Compile a jar from exact commit blobs after explicit composite validation."""
-import hashlib,json,os,pathlib,subprocess,uuid,zipfile
+import hashlib,json,os,pathlib,subprocess,sys,uuid,zipfile
 R=pathlib.Path(__file__).resolve().parent
 W=pathlib.Path('C:/Users/SangJoon_Lee/orca/workspaces/crypto-auto-trader/cat-eval-attempt-1207')
 def build(pin,validation):
@@ -38,12 +38,19 @@ def build(pin,validation):
     if p.returncode==0:
         baseline=pathlib.Path('D:/tmp/cat-input-integrity-20261203/web-api/build/libs/web-api-0.1.0.jar')
         if hashlib.sha256(baseline.read_bytes()).hexdigest()!='b291fc79b9b76217036d25d4289a3994223809503917927d4d8c72aaeaae5c59':raise RuntimeError('BASELINE_JAR_CHANGED')
-        def contents(path):
-            with zipfile.ZipFile(path) as z:
-                names=z.namelist()
-                if len(set(names))!=len(names):raise RuntimeError('DUPLICATE_JAR_ENTRY')
-                return {n:hashlib.sha256(z.read(n)).hexdigest() for n in names if not n.endswith('/')}
-        old,new=contents(baseline),contents(jar)
+        # Use the reviewed comparator: flatten own nested jars and reject duplicates.
+        # Raw nested-zip hashes would mistake repackaging timestamps for code changes.
+        tool=R.parent/'d81b-exp1-src-20261125/jarcmp/jarm_u1.py'
+        def contents(path,label):
+            code="import runpy,sys;sys.stdout.reconfigure(encoding='utf-8',newline='\\n');sys.argv=sys.argv[1:];runpy.run_path(sys.argv[0],run_name='__main__')"
+            process=subprocess.run([sys.executable,'-I','-B','-X','utf8','-c',code,str(tool),str(path)],capture_output=True,timeout=45)
+            if process.returncode or process.stderr:raise RuntimeError('REVIEWED_JARM_FAILED')
+            raw=process.stdout;(R/(label+'-jarm.txt')).write_bytes(raw)
+            rows=[line.split('\t',1) for line in raw.decode('utf-8').splitlines()]
+            if len(dict(rows))!=len(rows):raise RuntimeError('DUPLICATE_JARM_ENTRY')
+            return dict(rows),hashlib.sha256(raw).hexdigest()
+        (old,old_jarm),(new,new_jarm)=contents(baseline,'old'),contents(jar,'new')
+        if len(old)!=936 or old_jarm!='dcab6379f3dca24d91dfd00802cf0077601c61a50cb517277786548c6b902f91':raise RuntimeError('BASELINE_JARM_CHANGED')
         changed=sorted(n for n in old.keys()&new.keys() if old[n]!=new[n])
         added=sorted(new.keys()-old.keys());deleted=sorted(old.keys()-new.keys())
         prefix='BOOT-INF/classes/com/cryptoautotrader/api/service/'
@@ -51,7 +58,9 @@ def build(pin,validation):
         def allowed(n):
             return n=='BOOT-INF/classes/db/migration/V97__evaluation_attempt.sql' or any(n==prefix+c+'.class' or n.startswith(prefix+c+'$') and n.endswith('.class') for c in allowed_classes)
         unexpected=[n for n in changed+added+deleted if not allowed(n)]
-        comparison=dict(baseline_sha256=hashlib.sha256(baseline.read_bytes()).hexdigest(),candidate_sha256=result['jar_sha256'],changed=changed,added=added,deleted=deleted,unexpected=unexpected)
+        comparison=dict(baseline_sha256=hashlib.sha256(baseline.read_bytes()).hexdigest(),candidate_sha256=result['jar_sha256'],JARM=new_jarm,JARN=len(new),old_JARM=old_jarm,old_JARN=len(old),changed=changed,added=added,deleted=deleted,unexpected=unexpected)
         (R/'jar-comparison.json').write_text(json.dumps(comparison,indent=2)+'\n',encoding='utf-8')
         if deleted or unexpected:raise RuntimeError('JAR_UNEXPECTED_DIFF')
+        result.update(JARM=new_jarm,JARN=len(new),old_JARM=old_jarm,old_JARN=len(old))
+        (R/'lf-jar-result.json').write_text(json.dumps(result,indent=2)+'\n',encoding='utf-8')
     return result

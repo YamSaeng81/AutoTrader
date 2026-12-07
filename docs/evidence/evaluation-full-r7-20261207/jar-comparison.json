@@ -1,0 +1,40 @@
+{
+  "baseline_sha256": "b291fc79b9b76217036d25d4289a3994223809503917927d4d8c72aaeaae5c59",
+  "candidate_sha256": "81c85ff4055796f665f0224fe9a6edcf6c1587c2c5798db8af5a5a8b21b05cea",
+  "JARM": "213a815aa7c18dc264c17e026cdde6a7b39e18cd24e214595588e45e6a880175",
+  "JARN": 944,
+  "old_JARM": "dcab6379f3dca24d91dfd00802cf0077601c61a50cb517277786548c6b902f91",
+  "old_JARN": 936,
+  "changed": [
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/DynamicTradingService$1.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/DynamicTradingService$2.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/DynamicTradingService$3.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/DynamicTradingService$BlackSwanGateDecision.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/DynamicTradingService$BuyCandidate.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/DynamicTradingService$EmptyPositionOutcome.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/DynamicTradingService.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/LiveTradingService$1.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/LiveTradingService$EmptyPositionOutcome.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/LiveTradingService$PriceSnapshot.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/LiveTradingService.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/PaperTradingService$1.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/PaperTradingService$2.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/PaperTradingService$AlignedEntryExpired.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/PaperTradingService$RiskMetrics.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/PaperTradingService$SessionValuation.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/PaperTradingService.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/RulesetRegistry.class"
+  ],
+  "added": [
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/EvaluationAttemptGate$Decision.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/EvaluationAttemptGate.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/EvaluationAttemptLedger$1.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/EvaluationAttemptLedger$Engine.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/EvaluationAttemptLedger$Key.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/EvaluationAttemptLedger$Mode.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/EvaluationAttemptLedger.class",
+    "BOOT-INF/classes/db/migration/V97__evaluation_attempt.sql"
+  ],
+  "deleted": [],
+  "unexpected": []
+}

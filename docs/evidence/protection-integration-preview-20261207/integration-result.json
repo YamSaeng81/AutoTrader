@@ -1,0 +1,81 @@
+{
+  "ledger_source": "709cfd4d4e0401deca62a7560057cf828eecdab3",
+  "overlay_rows": [
+    {
+      "path": "web-api/src/main/java/com/cryptoautotrader/api/service/DynamicTradingService.java",
+      "merge_rc": 0,
+      "sha256": "23332f90fcf8c7041a595fe6700351285a40537bdef2cdfa169847885c6b9696",
+      "base_crlf": 0,
+      "current_crlf": 0,
+      "patched_base_crlf": 3968
+    },
+    {
+      "path": "web-api/src/main/java/com/cryptoautotrader/api/service/LiveTradingService.java",
+      "merge_rc": 0,
+      "sha256": "5592c9ff9ac51dfc062696327800129d4c328479949b561e994a006e3c488cec",
+      "base_crlf": 0,
+      "current_crlf": 0,
+      "patched_base_crlf": 3871
+    },
+    {
+      "path": "web-api/src/main/java/com/cryptoautotrader/api/service/OrderExecutionEngine.java",
+      "merge_rc": 0,
+      "sha256": "c8204b657f1318c19691549d31c3b2ea3fc8fb14825f62fc0ce59b149fcbc457",
+      "base_crlf": 0,
+      "current_crlf": 0,
+      "patched_base_crlf": 2715
+    },
+    {
+      "path": "web-api/src/main/java/com/cryptoautotrader/api/service/OrderSettlementService.java",
+      "merge_rc": 0,
+      "sha256": "b1a5bbed72b3d3a7df955a9a72a0384d3c8803de594cede9d3217909410b9bd2",
+      "base_crlf": 0,
+      "current_crlf": 0,
+      "patched_base_crlf": 712
+    },
+    {
+      "path": "web-api/src/main/java/com/cryptoautotrader/api/service/PositionExposureChangedEvent.java",
+      "merge_rc": 0,
+      "sha256": "1d7cf160d6a0b8ee8864e2b7c7d2f908ecda52cdfac65a365ad49b602cb30d01",
+      "base_crlf": 0,
+      "current_crlf": 0,
+      "patched_base_crlf": 4
+    },
+    {
+      "path": "web-api/src/main/java/com/cryptoautotrader/api/service/RealtimeProtectLines.java",
+      "merge_rc": 0,
+      "sha256": "6ac2be179345b11f980279d483de171aa4bafb153d1db8cd8104bb5de8209e5a",
+      "base_crlf": 0,
+      "current_crlf": 0,
+      "patched_base_crlf": 116
+    },
+    {
+      "path": "web-api/src/test/java/com/cryptoautotrader/api/service/WeekendNewPositionInvalidationProbeTest.java",
+      "merge_rc": 0,
+      "sha256": "3690325d9a0f40c3da2bcff89aa3c45615ca7ecbe649c910ccfa1f0f756b278e",
+      "base_crlf": 0,
+      "current_crlf": 0,
+      "patched_base_crlf": 741
+    }
+  ],
+  "rc": 0,
+  "totals": {
+    "tests": 73,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "scratch": "C:\\Users\\SANGJO~1\\AppData\\Local\\Temp\\protection-709-validate-4wor4_ee",
+  "network_guard": {
+    "installed_during_run": "true",
+    "disabled_reason": "null",
+    "classes_checked": "8",
+    "blocked_external_attempts": "0",
+    "allowed_jndi_nameserver_probes": "3",
+    "allowed_own_interface_connections": "0",
+    "restored_security_manager": "null"
+  },
+  "full_suite_on_overlay": false,
+  "jar_built_on_overlay": false,
+  "production_calls": 0
+}

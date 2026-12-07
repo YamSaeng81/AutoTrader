@@ -1,0 +1,1292 @@
+{
+  "rc": 0,
+  "totals": {
+    "tests": 2121,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 167
+  },
+  "source": "709cfd4d4e0401deca62a7560057cf828eecdab3",
+  "xml": [
+    {
+      "path": "core-engine\\build\\test-results\\test\\TEST-com.cryptoautotrader.core.backtest.BacktestEngineTest.xml",
+      "sha256": "500d9d1c1a8655aa5d3d9b6f61f1d4f6b17964ffa5e13446af2fdae7ada09f2e"
+    },
+    {
+      "path": "core-engine\\build\\test-results\\test\\TEST-com.cryptoautotrader.core.backtest.BacktestEvalContextTest.xml",
+      "sha256": "1276b6476cf385920d0a18e4748d2edb703632d99c64c910994bba93ef8ed396"
+    },
+    {
+      "path": "core-engine\\build\\test-results\\test\\TEST-com.cryptoautotrader.core.backtest.BacktestExitRuleParityTest.xml",
+      "sha256": "b5d8714f4c67ceb9b68cf0aed6c11fed9125ad3029cb6c960f77c25d7ade2ce6"
+    },
+    {
+      "path": "core-engine\\build\\test-results\\test\\TEST-com.cryptoautotrader.core.backtest.BtcGuardLookAheadTest.xml",
+      "sha256": "64b1f5dc152b4aa5ea04ef5f6d53f02dec3eac05d101ce3bac9f3433e0895bf9"
+    },
+    {
+      "path": "core-engine\\build\\test-results\\test\\TEST-com.cryptoautotrader.core.backtest.FillSimulatorTest.xml",
+      "sha256": "cb8ccd3a93c3347b7997389cbd80793a39365dd03f0d0b2a6c9a93dd067ba8ea"
+    },
+    {
+      "path": "core-engine\\build\\test-results\\test\\TEST-com.cryptoautotrader.core.backtest.HeikinAshiStochBacktestRunner.xml",
+      "sha256": "6a714641cc0fb45ffa3db3b6f3d019a98839c72e76108cf41600b5175d8f5867"
+    },
+    {
+      "path": "core-engine\\build\\test-results\\test\\TEST-com.cryptoautotrader.core.backtest.SignalExitGateAbBacktestRunner.xml",
+      "sha256": "ffcf20ad2ffd93cd7c2637f35e5c01424a96f515fb62c05e71f5a1fc70f6f8d5"
+    },
+    {
+      "path": "core-engine\\build\\test-results\\test\\TEST-com.cryptoautotrader.core.backtest.StrategyReviewAbBacktestRunner.xml",
+      "sha256": "304f0681db4cf4ce9ac6e9baa547a546900989676ece0cd67af9be598d2a1fd5"
+    },
+    {
+      "path": "core-engine\\build\\test-results\\test\\TEST-com.cryptoautotrader.core.backtest.SupertrendFilterGateRunner.xml",
+      "sha256": "92b70341aafad04a39a3067acb580c11ef79e69b538afbb75ca5bb6914ff6a0e"
+    },
+    {
+      "path": "core-engine\\build\\test-results\\test\\TEST-com.cryptoautotrader.core.backtest.SupertrendFilterQ2Runner.xml",
+      "sha256": "7caa3409d9194593cc83b37af386813433d1bbe9929b07fae7daaf22405b0266"
+    },
+    {
+      "path": "core-engine\\build\\test-results\\test\\TEST-com.cryptoautotrader.core.backtest.SupertrendValidationRunner.xml",
+      "sha256": "1f419572f097372e51f19d098c0df516752df81aa2ca2f0a3864ce2685bfb937"
+    },
+    {
+      "path": "core-engine\\build\\test-results\\test\\TEST-com.cryptoautotrader.core.backtest.UnrealizedPnlInMetricsTest.xml",
+      "sha256": "6206239805f40eab8fb47686d2c288ff1a9c8aa620395b9e69fc60940b023834"
+    },
+    {
+      "path": "core-engine\\build\\test-results\\test\\TEST-com.cryptoautotrader.core.backtest.WalkForwardHoldOutGateTest.xml",
+      "sha256": "8b5f7f0d3e33556a497b2ee47473dc3f3f35f5b9cea2ba20dfb3190c7310c31d"
+    },
+    {
+      "path": "core-engine\\build\\test-results\\test\\TEST-com.cryptoautotrader.core.backtest.WalkForwardTestRunnerTest.xml",
+      "sha256": "2e7efc367fc1085a6f358dbb06e5068c5cc7b9611a298ca89c209dae63f0ddc4"
+    },
+    {
+      "path": "core-engine\\build\\test-results\\test\\TEST-com.cryptoautotrader.core.backtest.WalkForwardVerdictSampleFloorTest.xml",
+      "sha256": "f9ff13cbdd80d5a0746c73641b12ce2bccb5151c49eed35001e6d13ab7c49d3a"
+    },
+    {
+      "path": "core-engine\\build\\test-results\\test\\TEST-com.cryptoautotrader.core.backtest.WeakThresholdAbBacktestRunner.xml",
+      "sha256": "88c6155e93a6b3ba30d303ea3aa245cbbc5994c63d17552d63d25941fdbfbd95"
+    },
+    {
+      "path": "core-engine\\build\\test-results\\test\\TEST-com.cryptoautotrader.core.metrics.MetricsCalculatorTest.xml",
+      "sha256": "4f11d269afac1b19e02c4f41d554c735056f2d0b8b0b14225588cc3721bf10f3"
+    },
+    {
+      "path": "core-engine\\build\\test-results\\test\\TEST-com.cryptoautotrader.core.MinimumCandleContractTest.xml",
+      "sha256": "a897242f3b6cd254211dde512b4773a6aed2aec55607fc0fc5da35d2f95a7b56"
+    },
+    {
+      "path": "core-engine\\build\\test-results\\test\\TEST-com.cryptoautotrader.core.portfolio.PortfolioManagerTest.xml",
+      "sha256": "b9f33693d7d68a58b535a316c969974aa05177924b35fc99fdb9037ab549718d"
+    },
+    {
+      "path": "core-engine\\build\\test-results\\test\\TEST-com.cryptoautotrader.core.regime.MarketRegimeDetectorTest.xml",
+      "sha256": "e3985dabebd269851dad1074033ffb0c1a952cb95bcb669f0e0235af8af40623"
+    },
+    {
+      "path": "core-engine\\build\\test-results\\test\\TEST-com.cryptoautotrader.core.regime.MarketRegimeFilterTest.xml",
+      "sha256": "ee77ee3cfef9dcd878d331ed8b1f2b940f2d27c96d1b9f7dbd15e818e9f0249b"
+    },
+    {
+      "path": "core-engine\\build\\test-results\\test\\TEST-com.cryptoautotrader.core.risk.ExitRuleCheckerTest$CalculateInvestAmount.xml",
+      "sha256": "fdf0d1379ca8dfd0478847d766b7fc8492b46857aa1685eb2651d52544a9b92e"
+    },
+    {
+      "path": "core-engine\\build\\test-results\\test\\TEST-com.cryptoautotrader.core.risk.ExitRuleCheckerTest$CalculateStopLevels.xml",
+      "sha256": "ae9382f27a23f98b1cfa06bba748dbf79a1922f3274d6b136b9d76e07142fd14"
+    },
+    {
+      "path": "core-engine\\build\\test-results\\test\\TEST-com.cryptoautotrader.core.risk.ExitRuleCheckerTest$CheckCandleExit.xml",
+      "sha256": "751ffc7042eb684825471b18cc2f17ab449803dd16397526b8e1adff522b5134"
+    },
+    {
+      "path": "core-engine\\build\\test-results\\test\\TEST-com.cryptoautotrader.core.risk.ExitRuleCheckerTest$CheckCandleExitWithPath.xml",
+      "sha256": "31f122b0b304c999b8d28b8eebde79a8b121676346f1d258bc307984a3c13293"
+    },
+    {
+      "path": "core-engine\\build\\test-results\\test\\TEST-com.cryptoautotrader.core.risk.ExitRuleCheckerTest$CheckPriceExit.xml",
+      "sha256": "ba9f1080a78969d1fcfc5cbcbeac80890e23caeafd91e03c15ed66d2cde79b43"
+    },
+    {
+      "path": "core-engine\\build\\test-results\\test\\TEST-com.cryptoautotrader.core.risk.ExitRuleCheckerTest$UpdateTrailingStops.xml",
+      "sha256": "42bb8d2a634dc43f3f0a524a75c5998935fe055acf69a1eeb437ea3def9f736e"
+    },
+    {
+      "path": "core-engine\\build\\test-results\\test\\TEST-com.cryptoautotrader.core.risk.RiskEngineTest.xml",
+      "sha256": "552b6016805af658a710b37fe64572333247b31a633f32be2200b371171f0dba"
+    },
+    {
+      "path": "core-engine\\build\\test-results\\test\\TEST-com.cryptoautotrader.core.selector.BlackSwanGuardTest.xml",
+      "sha256": "a17e200779b3d8df3a5db72fde1fc183cec02638f1e1486db2af30ff48366ee7"
+    },
+    {
+      "path": "core-engine\\build\\test-results\\test\\TEST-com.cryptoautotrader.core.selector.BtcMarketGuardTest.xml",
+      "sha256": "ab2f2d5970ec7338a2866fd48b4d75692b70f93a645f8e233c38dd19b66256c8"
+    },
+    {
+      "path": "core-engine\\build\\test-results\\test\\TEST-com.cryptoautotrader.core.selector.CandleDownsamplerBoundaryTest.xml",
+      "sha256": "4db655d355de2c449793d7655437f54ca963c18ed573035aa2280c7fca84c71a"
+    },
+    {
+      "path": "core-engine\\build\\test-results\\test\\TEST-com.cryptoautotrader.core.selector.CandleDownsamplerClosedOnlyTest.xml",
+      "sha256": "851ad1c83d51cad19eed9f4b05e8b3a008665cc6eface8c55ecb9851e93aba2e"
+    },
+    {
+      "path": "core-engine\\build\\test-results\\test\\TEST-com.cryptoautotrader.core.selector.CmiV2GridCompositeImpactTest.xml",
+      "sha256": "116bb09c2909614fe24cf21e016743e38e74570dee60b8358b4b750ee0feb3be"
+    },
+    {
+      "path": "core-engine\\build\\test-results\\test\\TEST-com.cryptoautotrader.core.selector.CompositePresetParityTest.xml",
+      "sha256": "b0f3641784e8a5b25df74b59431698c31c7f95774924233daf48018c82fa4988"
+    },
+    {
+      "path": "core-engine\\build\\test-results\\test\\TEST-com.cryptoautotrader.core.selector.CompositePullbackMtfStrategyTest.xml",
+      "sha256": "6a9bd771eec67d8c06a295d845c5eb2b8f9397dc658e710ef44832bd112af232"
+    },
+    {
+      "path": "core-engine\\build\\test-results\\test\\TEST-com.cryptoautotrader.core.selector.CompositeStrategyEmaDeadbandTest.xml",
+      "sha256": "aed7cce745d54efd874c155b5b898d209f6e29da4a084b38261ca49255f16c01"
+    },
+    {
+      "path": "core-engine\\build\\test-results\\test\\TEST-com.cryptoautotrader.core.selector.CompositeStrategyTest.xml",
+      "sha256": "ac6ecaf11c6fd3cd8374efa82aae47f68663e495c7711e64c3ddea3f9145da31"
+    },
+    {
+      "path": "core-engine\\build\\test-results\\test\\TEST-com.cryptoautotrader.core.selector.Ema200RegimeGateTest.xml",
+      "sha256": "cf340d8b3a82320bb8ebdb744babed88458875bba626bdcff11a8fbbcc1f559f"
+    },
+    {
+      "path": "core-engine\\build\\test-results\\test\\TEST-com.cryptoautotrader.core.selector.MtfConfirmedStrategyTest.xml",
+      "sha256": "7d57ce01c597d5d368ae85dfa5135c232fdf8c5a375e32ddbc8473150b3f5b84"
+    },
+    {
+      "path": "core-engine\\build\\test-results\\test\\TEST-com.cryptoautotrader.core.selector.MultiTimeframeFilterTest.xml",
+      "sha256": "c74cfada67da42c986995c867061fca6892254f2bce97bcad8d79e0714bab73b"
+    },
+    {
+      "path": "core-engine\\build\\test-results\\test\\TEST-com.cryptoautotrader.core.selector.RangeRegimeGateArmParityTest.xml",
+      "sha256": "4074f3c3b9b1ac17761c4e67407eec8d57f28ba4b6d4e06ddd52561e185db734"
+    },
+    {
+      "path": "core-engine\\build\\test-results\\test\\TEST-com.cryptoautotrader.core.selector.SignalQualityDampenGateFingerprintTest.xml",
+      "sha256": "0d3f3fcb622ae01c4ba3c03a8c8da866d781fedbe30f5dcd7853c3ede8bec0ed"
+    },
+    {
+      "path": "core-engine\\build\\test-results\\test\\TEST-com.cryptoautotrader.core.selector.SignalQualityDampenGateTest.xml",
+      "sha256": "c3fc0b37da68b84057a43688764cb2ef7ecd8f7861ba52ef8171876ccfb1118b"
+    },
+    {
+      "path": "core-engine\\build\\test-results\\test\\TEST-com.cryptoautotrader.core.selector.StrategySelectorTest.xml",
+      "sha256": "11918237124973a504351f81a208a99338825a2df3d5e1ac124b0ae7299493a8"
+    },
+    {
+      "path": "core-engine\\build\\test-results\\test\\TEST-com.cryptoautotrader.core.selector.SupertrendStrictHtfNoOpTest.xml",
+      "sha256": "c63e1e69f10c2a8e8f7ac3dbba382c955e8020698ebeb006fa18695beeb23d75"
+    },
+    {
+      "path": "core-engine\\build\\test-results\\test\\TEST-com.cryptoautotrader.core.selector.WatchlistQualityGateTest.xml",
+      "sha256": "71d46230067b2bea98c62f18fc8d21e535881fb6ffbabf720f876e1a396a1576"
+    },
+    {
+      "path": "core-engine\\build\\test-results\\test\\TEST-com.cryptoautotrader.core.selector.WeightOverrideTimeframeTest.xml",
+      "sha256": "c5c6542674cacd7e70ad33acdccf338be3674c3c09bb93d2ac3fbb126dea0c48"
+    },
+    {
+      "path": "core-engine\\build\\test-results\\test\\TEST-com.cryptoautotrader.core.StrategyBehaviourFingerprintTest.xml",
+      "sha256": "96a3c077511ddfa9937eba24e62e65185d263d98e15fbbcd2a03cd4f06f72e5c"
+    },
+    {
+      "path": "strategy-lib\\build\\test-results\\test\\TEST-com.cryptoautotrader.strategy.atrbreakout.AtrBreakoutStrategyTest.xml",
+      "sha256": "556374f004b5896e053a79bc68abc831033b60a1d3db3880f4eb7b8c1badf443"
+    },
+    {
+      "path": "strategy-lib\\build\\test-results\\test\\TEST-com.cryptoautotrader.strategy.bollinger.BollingerStrategyTest.xml",
+      "sha256": "f830e519906f15c775246e5bd54786bba3d59ad4251c339cc1d53f608f8a4057"
+    },
+    {
+      "path": "strategy-lib\\build\\test-results\\test\\TEST-com.cryptoautotrader.strategy.ConflictingSignalTest.xml",
+      "sha256": "37168a45e8c9770fee91ca99283868a705c4eec2cbc1a732022f3ffe5ff85b12"
+    },
+    {
+      "path": "strategy-lib\\build\\test-results\\test\\TEST-com.cryptoautotrader.strategy.dailysma.DailySmaTrendStrategyTest.xml",
+      "sha256": "7de19558e510d292602b80f155a87cc0658cb135d5c7989aac531f27cf3586b7"
+    },
+    {
+      "path": "strategy-lib\\build\\test-results\\test\\TEST-com.cryptoautotrader.strategy.ema.EmaCrossStrategyTest.xml",
+      "sha256": "89dd48f37ffe0684b81bcbb05b2cd16d4059fd8364cb6af45ddfae3cd21861d4"
+    },
+    {
+      "path": "strategy-lib\\build\\test-results\\test\\TEST-com.cryptoautotrader.strategy.grid.GridStrategyLevelReleaseTest.xml",
+      "sha256": "28f24b8669533c1199c08f31a6b19e39b82d9ab45771151d9a6f9956cbdb85ce"
+    },
+    {
+      "path": "strategy-lib\\build\\test-results\\test\\TEST-com.cryptoautotrader.strategy.grid.GridVoteStateRestartReproTest.xml",
+      "sha256": "9a8ca95961e6aa59c8a80fabc219e9334f485b248448686960adb9ca3eb04c82"
+    },
+    {
+      "path": "strategy-lib\\build\\test-results\\test\\TEST-com.cryptoautotrader.strategy.heikinashi.HeikinAshiStochStrategyTest.xml",
+      "sha256": "cdc14924ee41e118b6ef91cf23fbdc8c5d4548fe222a7e66d7eddff7ad029ab7"
+    },
+    {
+      "path": "strategy-lib\\build\\test-results\\test\\TEST-com.cryptoautotrader.strategy.macd.MacdStrategyTest.xml",
+      "sha256": "b84bcea2914f69d7022e91a396b59aa4acc9b1f982612beedc8339ffad7d1a6b"
+    },
+    {
+      "path": "strategy-lib\\build\\test-results\\test\\TEST-com.cryptoautotrader.strategy.macdstochbb.MacdStochBbStrategyCooldownTest.xml",
+      "sha256": "bc532d35febe8b3f5754849f314970960e5d1dd597d770f0c375428c0b63ea7c"
+    },
+    {
+      "path": "strategy-lib\\build\\test-results\\test\\TEST-com.cryptoautotrader.strategy.orderbook.OrderbookImbalanceStrategyTest.xml",
+      "sha256": "6c5ff3d7bea539c7a3f0a5bcc022388c246afa6036c71affcebe788089dd7b88"
+    },
+    {
+      "path": "strategy-lib\\build\\test-results\\test\\TEST-com.cryptoautotrader.strategy.PercentUnitConsistencyTest.xml",
+      "sha256": "9711557134dcb053bf44d1950fa44d8e06320ccb1a1f7382254c26be9eab11c0"
+    },
+    {
+      "path": "strategy-lib\\build\\test-results\\test\\TEST-com.cryptoautotrader.strategy.rsi.RsiStrategyTest.xml",
+      "sha256": "6ccbc5cfebd9dc975f57532525d2385787bcba8495eedbeacb822d2daf9b60db"
+    },
+    {
+      "path": "strategy-lib\\build\\test-results\\test\\TEST-com.cryptoautotrader.strategy.RsiSingleSourceTest.xml",
+      "sha256": "b4cd50ecb17521043385b00aca0d5122030fda4fa6d1a976c98b3b0fc8331a7d"
+    },
+    {
+      "path": "strategy-lib\\build\\test-results\\test\\TEST-com.cryptoautotrader.strategy.supertrend.SupertrendStrategyTest.xml",
+      "sha256": "9937d0d3624af08339b11b81c90882166c121f93440082cb0785134e99f4387f"
+    },
+    {
+      "path": "strategy-lib\\build\\test-results\\test\\TEST-com.cryptoautotrader.strategy.volumedelta.VolumeDeltaStrategyTest.xml",
+      "sha256": "cdfd57cd2897a28c3964d148364d598f55af1506a56c04f9675e27504ca74a8c"
+    },
+    {
+      "path": "strategy-lib\\build\\test-results\\test\\TEST-com.cryptoautotrader.strategy.vwap.VwapStrategyTest.xml",
+      "sha256": "b75a806b5c3532ea1bda4c56dbe78c25c0c31241baa8f3263860fe79fc504781"
+    },
+    {
+      "path": "strategy-lib\\build\\test-results\\test\\TEST-com.cryptoautotrader.strategy.ZeroMovementBoundaryTest.xml",
+      "sha256": "a3e74e37e52ee42aa592c3f12a2ecd99cdabd59f037be2ce4aa5114cf2621fee"
+    },
+    {
+      "path": "exchange-adapter\\build\\test-results\\test\\TEST-com.cryptoautotrader.exchange.TestHooksTest.xml",
+      "sha256": "964e70da2658c9747700a0e0cf46b117a0e1baa16a5751c3880407ec4ec5620f"
+    },
+    {
+      "path": "exchange-adapter\\build\\test-results\\test\\TEST-com.cryptoautotrader.exchange.upbit.UpbitRequestLimiterTest.xml",
+      "sha256": "254f52b13f5129957ca07bce5d556bee7728745f9aa26833e46822516d6ff183"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.backtest.P1ChangesBacktestVerification.xml",
+      "sha256": "f19c076ab5636f9b5b4d1373906961d04cb24ba446eca93b76077de5cdd77fd1"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.backtest.PullbackMtfBacktestRunner.xml",
+      "sha256": "82fbf232d14bde037d14227a688e08f42cf7e65ab8c8417ef80d53462477acbd"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.config.CompositeMeanRevPresetTest.xml",
+      "sha256": "6dc623e0beca38a63c44085b69850e584251a63c642b3be205ff845380e7725a"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.controller.BacktestControllerIntegrationTest.xml",
+      "sha256": "5e5d71cf98012fe73db856193f16f6ece55f0203c1d1f49d663904608f43f090"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.controller.DataControllerIntegrationTest.xml",
+      "sha256": "fc26b6ee2dae1e8ab59773710cf43d7f27182f82a6dd4ea7d2f31ae3af60f76b"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.controller.DynamicSessionPaperVisibilityTest.xml",
+      "sha256": "cb9b0826a1486297f970f7eac18f3f2540979b3a2d0aaacd5a8363fa0617d865"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.controller.ReadApiErrorStatusTest.xml",
+      "sha256": "4cdfb4d18c186f36b8bb27cf47864e453253b4ed5e0a5310e42d5edf03b1ab30"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.controller.SessionOrderReadApiTest.xml",
+      "sha256": "cf628ebfb1e4e66aa20d57aa53b44be4218adf586d36236c2b8bae0fd383ec72"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.controller.StrategyControllerIntegrationTest.xml",
+      "sha256": "8d56648c3d33d405efbfb102acfe33d43905642483cdfd832bc83e9c01ee7fa3"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.controller.SystemControllerIntegrationTest.xml",
+      "sha256": "7cc45d3d9d12c7006f6a4bc053e050d8cd6da649d59af8497e04d6bdcd0cadb0"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.llm.provider.ClaudeProviderHttpTest.xml",
+      "sha256": "31bc1ab7307448889293c5cde2281aa96dbae2338ac002554f1566b527002f82"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.llm.provider.ClaudeResponseParsingTest.xml",
+      "sha256": "694e97d7ff23b37f24facdef0bc4340ed754e91e161cd245467f41d58aea7b5b"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.n13.HoldBaselineLoopPgTest.xml",
+      "sha256": "ab516e04e78f7f96ab13fd92fe1602aea337d25e4435db3db5f0a10197db4028"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.n13.HoldBaselineSqlEquivalencePgTest.xml",
+      "sha256": "6d85c144c90aeabbb1fa86a9329c8d3054e83c7262918c783f68fec885d3826c"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.news.NewsFetchGapReproTest.xml",
+      "sha256": "74f2100e6d5a6cc6f934f63a8f3629b2349085d2176f1bf3c218fc879a0ec067"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.news.NewsFetchResultContractTest.xml",
+      "sha256": "8c88110d84dd148cb5637668eb5b1363a25ac55f3940960cc5a2479cf87f5f45"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.news.NewsHttpErrorLogTest.xml",
+      "sha256": "0378ce115bbb18f0319d0db4fed68eb761e39be60727e0f5ba1e86e7233f9042"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.news.NewsResponseShapeTest.xml",
+      "sha256": "da1ec1c82e236ea987f84ed2576efdc3ddc6ff79b38c415d53133fab98e24571"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.report.BlockedReasonNormalizerTest.xml",
+      "sha256": "6f3807b80304d8f38f2d454dd3a2b449bb60faf467f18af47c30adfa70906d08"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.report.FilterTagClassifierTest.xml",
+      "sha256": "33116c650ba1f959d8a681b1b9d4a8cd02db6d0b8c7be2c9b543bec1a8f0a404"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.report.MarketTrendScannerTest.xml",
+      "sha256": "47ef1c6d8dcaaf9cfb2045a46de9bb13be2d27498d3035ecde902b092efe5ffc"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.AbcCrossPgTest.xml",
+      "sha256": "ebd976cdfcd4466456ab739e86b19833425d4d3f35181eda3f2513f6195548c0"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.AbChainPgTest.xml",
+      "sha256": "144aa75da067c241a81839dc02a9c5d0a5311f5d6705a2c72485fed435e44f94"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.AbChainV4PgTest.xml",
+      "sha256": "3b57f9a6b837346b04b2ec8feb2321c253d94b9a7f26004b154411b423907dae"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.AiPipelineTest$LlmTaskRouterTest.xml",
+      "sha256": "a0635f8442db5b3ed178137930bcf50314dfb585fe9786f8dabf28897e268447"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.AiPipelineTest$NewsAggregatorServiceTest.xml",
+      "sha256": "b17d4eb28b27e916f984e826e763818a77eeefb59abddd016f3393e9ac1e65b7"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.AiPipelineTest$ReportComposerTest.xml",
+      "sha256": "486e0a50b41c38d8167defb14eb1e855ce752e6ddcecb5a2f7fd5ae0b2e277ee"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.AlignedRestartContextTest.xml",
+      "sha256": "7a2f60a2a65f42df3d7085c46ec3e77d7aebadacbd3df2eea606e145687742a6"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.AlignedRoundBoundaryProbeTest.xml",
+      "sha256": "622da06944870e9274e6b8a2fa0dbb00f278822d6ac7e5f9c3f4460c89b24b58"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.AlignedV147FixesTest.xml",
+      "sha256": "4da229cab12ddb88045ca7c4dc3de112389c25bfab1d53a85c3cad74c33b31e5"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.AlignedV148FixesTest.xml",
+      "sha256": "ae555ecfcc49267199755d40078faaf4481c4d31174b253aa87c8e1db53b2981"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.AlignedV150FixesTest.xml",
+      "sha256": "ee87b960d53a8362f87f5581a02ba70277dc9bf1c34bebd7575175fedf0a2e0c"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.AlignedV96PgBehaviorTest.xml",
+      "sha256": "a160577bb2311a152349624c3540f16508c6bd17c620ddbf3e01b948d9a69ce3"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.AtomicPathBypassTest.xml",
+      "sha256": "ebabc06b2278b87c50edf834cb158a974299d99d6518f2873460ef3f2a93ac70"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.B01RealNextSellBarTest.xml",
+      "sha256": "cfd0b80d452219c76af46c9528b664e1387de735ff546e79d0c0816e30003757"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.BalanceAmountsTest.xml",
+      "sha256": "470b659522bb878459b21b2b763a95867a5b997e7ab9dcd9c55c6c6d68b05af1"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.BalanceListSnapshotPgTest.xml",
+      "sha256": "87a5d0d5818bf89b681d146bab078faa89c44b2b4534d16830943f87a3f2dcd3"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.BenchmarkAlphaServiceTest.xml",
+      "sha256": "47a43a2e09afdbbaadac6b41411ec4f336716a9b51d5a2781b4ff975234ec06d"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.BtcGateSupplyEndToEndTest.xml",
+      "sha256": "f0339f6e8dbc07d50981b6de7c9ceced9332bf68e3b830b3cca2c7786a70d4d8"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.BtcGateUnknownEntryTest.xml",
+      "sha256": "1f2ec869342aaa618e7c1a66279edf02de85f7f6df96c4beccd12fdc2896587b"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.BtcRoundSecondKeyCollisionTest.xml",
+      "sha256": "e0d632e3e698027e5f7a61ef97b352a9b604678138d9ddd23c1e51710f1c5ea9"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.BuySettlementEdgeTest.xml",
+      "sha256": "38421affd2bf487345bdcb07fdb2f81c2a967fb44293346d0135c89da811f02d"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.CancelConfirmAndLateFillCleanupTest.xml",
+      "sha256": "fc52d20a0f872032434a2ef1ba02eff540cee415444b4f16883c41950c14b105"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.CancelOutcomeUnknownTest.xml",
+      "sha256": "c8f39099fa08f2bb434b0cc8e1d64346ea326f43c217e99ce49305eadc63112d"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.CandleDataFreshnessSchedulerTest.xml",
+      "sha256": "1023413fb56f9918c7b76013ea985a5c396adbc78bf11550d9ce1483d3279e02"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.CandleFreshnessGuardTest.xml",
+      "sha256": "0b11292567c7a08a2ff8e244c3226ce1a6c1e787e36760f750719ed21652dca1"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.CandleGapBackfillTest.xml",
+      "sha256": "de5edad634f87fd2b70079b6a88d91246210a85ab625c65a79ed56d090281f23"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.CandleGapExitTest.xml",
+      "sha256": "0debe3a5b7fc59fb0d63089c2c35d7fe70be9ea8071871f66c695004eed57e18"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.CandleMaintenanceGapTest.xml",
+      "sha256": "b5dd8ace81da12481fc3f1cfafaa9f8fb1ccf7ed52da820bb4aa82b1eaffdd8a"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.CandleRefreshReportRetryTest.xml",
+      "sha256": "d1bd778b74d5350abac9649b95eb1e43af2a1e937776f18d2b414a4c8d8f1f88"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.CapitalPoolLimitTest.xml",
+      "sha256": "9c31dda6166210dd8c77b12ae52184488a6e3b7bd05a4cbbcd522c9bc2402b05"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.CapitalPoolRegistrationTest.xml",
+      "sha256": "8a34aa3722c55de9d6e7602e7fcea300088a411701ed3dc19e8e8a7bdb419756"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.ClaimAndUnknownTrackingTest.xml",
+      "sha256": "abc353c99f15bc378c0f2454416dad6e7764eedfb32efcd698101951fad98a4b"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.ClosingIntentAtomicityPgTest.xml",
+      "sha256": "b600e3c7e415c85d08da0f02fb61f58ac8443d5b12d1b955d94f4a0ace120eaf"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.ClosingIntentRollbackPgTest.xml",
+      "sha256": "7b56237c16b519de6ecf647f4b97b5ea45d365f750df34abaa404b9c3635b2d5"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.ConcurrentEntryCapTest.xml",
+      "sha256": "979c8d0c41dd25b75299ca3e27c2fbf8f8fc0b8aa7aa47c797f965135fde2bbd"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.ConcurrentFillSettlementTest.xml",
+      "sha256": "a0670d7659b1591b8bdef06a977d1d63b2748469dfc0ee5a04ba1df060bdf19f"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.CostBasisBoundaryPgTest.xml",
+      "sha256": "e07902248fec5dde47a54e718eadb6cb3c60b6a132bf0efcae571852e5b8f429"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.CostBasisFollowupPgTest.xml",
+      "sha256": "7d302a180952c9d14f4dd9d2037f6afe7d1aa2f1a1c41cb5a9bbf28b10f39f3a"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.CostBasisRiskPgTest.xml",
+      "sha256": "e6c03abf020b5114cde7a7e5df08636595e4c3b1f29108948d80bc04b6c19740"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.CrossSessionExposureTest.xml",
+      "sha256": "afeebdc5b16b5acea97ef777034452f9f363cb78c820e3a8c6724aee590448a1"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.DailySma20LiveOrderPathTest.xml",
+      "sha256": "82d64a8f4db9ce07f21e2466ff4856dbc0844409109ebf081d348538275f64d1"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.DailySma20PaperForwardPathTest.xml",
+      "sha256": "364f45a3e59c47748b8f466fcf7658308465e6e51dee4acc030623c94e9693ef"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.DbResetPasswordTest.xml",
+      "sha256": "250ee1cd3b256f79d128418e7a30c864a7b59cd0c14e10d3fc29e8448c8636ef"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.DeleteGuardFollowupTest.xml",
+      "sha256": "73b331b2e5d0404d92f06e2db54b92a5c70e640ca73906160e01db6c9385afa3"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.DeleteGuardPgTest.xml",
+      "sha256": "c157132077c65bef31226efb2e7eaf1fefa95befffdde2fef07589a863cc3112"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.DeletionGuardTest.xml",
+      "sha256": "4e4f95321f65dfae3676ac2be7e9cb45dec33f65ae01ad3b7e2757bcbfe33beb"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.DoubleSellGuardTest.xml",
+      "sha256": "044e4d6c3bf534f176a8b5b043176abe3a8a5233d61d13eaea5aa44592498d33"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.DynamicBalanceLeakTest.xml",
+      "sha256": "8bd1b5a85f90d7a0fc90cce5e5debbeaa2b710b98f677b1bc7ff282fb9da1371"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.DynamicBlackSwanCooldownCrossKindTest.xml",
+      "sha256": "1fa24d73a2b410a4be1abbcad6836afebf0f74a6d489d14a362b82d3debe7ec7"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.DynamicBlackSwanCooldownRestoreTest.xml",
+      "sha256": "23704de8b52348d441e8a05ac44dba398bb348487251e7eaba216f7bf75ca5c3"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.DynamicBlackSwanPriceGuardTest.xml",
+      "sha256": "1fabd5c2315d773c89cd3083da519078fb872e67ed3b82abff430ba0dc82004b"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.DynamicBuyCompletesConsistentlyTest.xml",
+      "sha256": "879ba91647189a64a615c53714c7842da844c134d538b8239f4fd42bab4c14fb"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.DynamicBuyExternalSubmissionBoundaryTest.xml",
+      "sha256": "617f0252b79a30229f072eb3c3d04bce6f613c5d8ec75b246cda705ded11bc8e"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.DynamicBuyOuterWriteOrderingTest.xml",
+      "sha256": "7b6ac68c72ed9fee6a0e0ecc6ea945b0fc5cee77d4b86e6eadff7677486b2e75"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.DynamicCircuitBreakerTest.xml",
+      "sha256": "93bf5871204f0ab0e4dfc3b73f246d68d45d44eb29328d3a697b4b0f5440bc7d"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.DynamicDuplicatePositionTest.xml",
+      "sha256": "8b5097ca9009091a44e07aac77598b842da4829bf885e767805ca7c9ce797a0f"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.DynamicEntryLimitsTest.xml",
+      "sha256": "9828d4bf8a582acdda35f66b2d65a6ec9b8ba921e1e4199892d02ce977e35ef2"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.DynamicFillAccountingTest.xml",
+      "sha256": "18fac983e1b53e41192dc4d1a54b530cd33f5535cd05b159cabf80fed0114b66"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.DynamicGhostPositionTest.xml",
+      "sha256": "5959dd44652a2ad03615c2a20a202bfc249d8d7320863b70cb81049116ab35c9"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.DynamicInsufficientCandleBreakdownTest.xml",
+      "sha256": "884ef00e38fd86853cad998d4a9a799d6e6f824f9d5992c884e9da9b0904d093"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.DynamicJudgeClockTest.xml",
+      "sha256": "66e8a429ba3dc94cbe3dd12dd2efec103f75855ec45746930604ccb716bd624a"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.DynamicMinimumCandleGuardTest.xml",
+      "sha256": "c73faf3cae0ab63a54f507a39bedc240901be25edd1a2ef13bc85f16b2ab8161"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.DynamicPaperBuySameTickWatchlistTest.xml",
+      "sha256": "0dc03c7b11d096f067655590a07eadc390270567d24cfb8ed7c7d3a9092e79c4"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.DynamicPaperLiveRuleParityTest.xml",
+      "sha256": "f916a72d6704dc046e7a9724b9a48ade08f00c58819d387c74aad9fde794ecef"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.DynamicPaperTradingTest.xml",
+      "sha256": "773eed92b3c9eee37d72bdcd2d9b7fee0a6258d6bf44fd34ccf32596aa367df9"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.DynamicPoolReservationTest.xml",
+      "sha256": "7a956d7057adedb1169ca7df2d655ea2cb561ac60518ded53e940998c281494f"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.DynamicScanSelectionTest.xml",
+      "sha256": "32cc455db9c6d1487f169d2b482a49ba0f563ee75631eb7aedef21289b1041a3"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.DynamicScanTransitionGuardTest.xml",
+      "sha256": "808d1d04c07fd7613234a0329b33460ac9d66b869048407b2551b9bdadbd2538"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.DynamicSessionRowLockContentionTest.xml",
+      "sha256": "4cee85bddc56034022be6eca64935ff66dceb80ae7819bf1b6d285b7222154bf"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.DynamicSlWatchdogNoiseTest.xml",
+      "sha256": "9e7b47eb8d781d7cfe81caa73b5270da65b3abfc08e682d09d647edf69db6fe8"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.DynamicStopLossWidthTest.xml",
+      "sha256": "707d49eb5b30a16cbcdf5885b2018acbe4bcade931374a32b013ba96ba9e7b34"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.DynamicStopOptimisticLockTest.xml",
+      "sha256": "87a79409cc83ce8d455da020c5b3ec012f714fc5812927348c7f1987b4eabf01"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.DynamicStopRaceTest.xml",
+      "sha256": "9d88d6f1ef282564068287c8cd860124e77affa5c342f9c338593073ba7fd570"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.DynamicTakeProfitCapTest.xml",
+      "sha256": "d808875f99a998214c7650d380d7d460064abeff56d7d85da7d5c611bfe75594"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.DynamicTradingModeInputTest.xml",
+      "sha256": "e2ff1fd74d56238e6d926ef91fedb55b8ed0f4888f02cc1515b7c325a0eecb2b"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.DynamicTradingSlWatchdogRecoveryTest.xml",
+      "sha256": "8d1109fde3a2dc3a9787c82d5f63403f0304ddb28203018974f7919b988f33e1"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.DynamicUnlockedCapitalTest.xml",
+      "sha256": "cb185c6db55d88d48ad42ce7ed07fa4fee9275ff73ca2cba80b617ce439c16f9"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.EngineConstantParityTest.xml",
+      "sha256": "ccfb01e9fae02fc66ef2368b539882129d98764ceeab6b21a8b74a9f7e1e9ee3"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.EngineParityTest.xml",
+      "sha256": "09bf33a90b84e80488464bbcacacd2e10d4466ae8f3f8a4ccc0d1ac4064aca7c"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.EntryPriorityEndToEndTest.xml",
+      "sha256": "4d62b3ce3a7cc00f329982cdf1a37e173e12c87f19be625746c65c9550005acd"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.EntryPriorityRoundsTest.xml",
+      "sha256": "ad1da921e0546444d29cde4c2d20b86e3e61e4c6257f6f4297d885e3c3667b6a"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.EntryRoundsCrossRoundPaperDelayTest.xml",
+      "sha256": "33df6f6682fbadfc490eab8009121812df035c425cd75bdb938b6e19068fa4be"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.EvaluationAttemptGateTest.xml",
+      "sha256": "5b78116a5246390d6140b12ec52bc4850f31bd30361c71587d24ddeffa268cbe"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.EvaluationAttemptLedgerPgTest.xml",
+      "sha256": "7ff7292a7c9a1a12bae66843ff81cf4676829179e9e57ca7a3a7639897cf8636"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.EvaluationAttemptLedgerTest.xml",
+      "sha256": "b85c5f50409d0c47066fe7ab78aa26d15b202496caf0526b721143ecdb32cc57"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.EvaluationAttemptProtectionTest.xml",
+      "sha256": "ec83d4a6ede99190fdd1860bfb741d6c1a9e0966fb9d79b18dd15327df69091a"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.EvaluationAttemptRestartRegressionTest.xml",
+      "sha256": "fd46059e4bb4bd4ea5af06814b865aeb244f4edac40a07ba9703c75964ee3b4e"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.ExchangeHealthRecoveryEventTest.xml",
+      "sha256": "a58d4b43fff571d9658729b0704d9e991e73936193810679c578f9c42ee35907"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.ExchangeRecoveryRestartTest.xml",
+      "sha256": "e942ba092469c38d301ce1373f211d4d97f95dad9e414700e91476f48e4dc2db"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.ExecutionDriftTrackerTest.xml",
+      "sha256": "6f282907806e39cd785e4ab42ac159e988aad58476ae076766b6fb456eefdf24"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.ExitAbArmContractTest.xml",
+      "sha256": "9dde64ebb10516ac2bd27015aec0a52a2acea2815a647ec159d8386a7ca5f19b"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.ExitReasonRecordingTest.xml",
+      "sha256": "f0feee849a0ec168f48b9a65dd837a762d4b85807a253f60490bd8be7d6247ed"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.ExitRuleCalculatorTest.xml",
+      "sha256": "a871bac88ee12c8756d07dfb83f0006538adbd9a8fb0c7ddb67e06dfdccdd5ba"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.ExitRuleOverridesTest.xml",
+      "sha256": "2bd64524e509db3638cba5d11f07ba0853d6b605ffe957ded7052abdb104bad9"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.ExpectedExecutionCheckUnavailablePgTest.xml",
+      "sha256": "ae641c5efd0441db6a9a07aa52f9b20e61d4cc75e7abc282686a5306df4ace08"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.ExpectedExecutionStopPgTest.xml",
+      "sha256": "683e121ee6c66819ac17e5c8ee39087c90c605d8d728c793e241e333f4bd6617"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.ExpectedExecutionStopTest.xml",
+      "sha256": "be239ccce1859bda2d4b870d3cb0fc264c85012be865523ac81df6cd530ce3bc"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.FillProcessingFailureTest.xml",
+      "sha256": "91a8885ee730b3fbcc2d00e6967ad543242a77e20822a998a9fcec78b432f55f"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.G1SubmitBoundaryDiagTest.xml",
+      "sha256": "ea0912e881cce1551ea7dc80b8fdcf8b5757f45174c58caeac1e455e3f7c7fa4"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.InsufficientCandleTallyTest.xml",
+      "sha256": "79dfd5cae9dc5d30ccad748755b6af80f500d72993ee4895dc2b3626d77c470a"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.IntentPrecommitAndOnceOnlyTest.xml",
+      "sha256": "bfe3a1d2b293cfac665a712edf953840c7e5b573b513c4a7e86bf0a3f2d752c2"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.KillCriteriaPaperVisibilityTest.xml",
+      "sha256": "e82fdcfb46a2beeee5d7fb5a1af6c302e5b1bcfc5c3c8738299f43354826942e"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.KillCriteriaStrategyDisableTest.xml",
+      "sha256": "9f48d24de5ec74218c74cd8c02f7bc4a2aa3bcefc35f59aec876e8b43b1a4bf6"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.KillCriteriaTimeframeDisableTest.xml",
+      "sha256": "555e6603cd50ffed3031ca7bbe6332a532d599e88be39ca3ad4e552e9e4a0d5c"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.KrwRestoreRollbackRetryTest.xml",
+      "sha256": "068d632ddb45a31974baa5335f24aed3d0d65a91e9d0d915af4d9b69aa85b37a"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.LateFillCorrectionTest.xml",
+      "sha256": "b9b0a87de4a54c1b4adbd7b3691fb641b057a443f8a0f9ef9d89cfcf75058c12"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.LateOrderSubmissionAfterStopTest.xml",
+      "sha256": "0227967a8cd266b453cbee75fecc0dbc2ed89ea580a033151c5b213ad485cea5"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.LegacySellPolicyTest.xml",
+      "sha256": "15d5f838312c05460e1ca5e017f4a1e1d5d2d46e6c532176b2cf0235dee2eaa2"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.LimitedTestExchangeRecoveryTest.xml",
+      "sha256": "765e91d054dd3db248efa707dbc82037e227265fe3da38e79ca6c7b84b419baf"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.LiveEmergencyStopUnderConcurrentWriteTest.xml",
+      "sha256": "5f8054aa7dcea3df7ceee8a922ce7c3ac27c2b540b66b92e0d29e2069584d405"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.LiveLossWindowPgTest.xml",
+      "sha256": "2003bf5c09e0176b2cbaa19cdfb797136466fbd0974eec6cf42323abf93a0694"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.LiveOneEntryLimitPgTest.xml",
+      "sha256": "23c8a47b2c9acae2c3df0331e32ea1e5937fd492e2d9424fc84ac67f3c921760"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.LiveOneEntryParamsTest.xml",
+      "sha256": "8151637e485093bbd2db5b90cd6055c631068abe45667ff830ff90c7fdc950e6"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.LiveOneEntrySmokePathPgTest.xml",
+      "sha256": "bd3d872695fc7cda841b7a328a76bc50714bfd33883b8a1039c15a35dffe7b68"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.LiveSellIdempotencyTest.xml",
+      "sha256": "0e93980f0317c3a18d871de58343572b5ddfbf30ad55a275a422c0a985cac2af"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.LiveStopUnderConcurrentWriteTest.xml",
+      "sha256": "e15f109c9317aa8e815d5775d49f67b5f7603150b0d4370c6556ef37db34f99c"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.LiveTradingMaxHoldHoursTest.xml",
+      "sha256": "72e651a75622ea033cbd1991587d2e0861b84e4cba3fe1b3cafdb2bb88d9f78e"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.LiveTradingReliabilityTest.xml",
+      "sha256": "54d3a89e8c78e19a2889179d176458c019b76909e995ad0ad796dfaee9a41abd"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.LiveTradingSlWatchdogRecoveryTest.xml",
+      "sha256": "9d2115f088007642323dd306756bbf324ef5e96061b5c1bf4b3aba234b62acc6"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.MarketBuyUnusedFundsTest.xml",
+      "sha256": "2d89ff6cf895ba6dde1c35760d254f63153231e60a21d73e86b8b86a9275e3c2"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.MarketDataCacheCoverageTest.xml",
+      "sha256": "dc705dbe6634a4517ed7287238c539d787f8250633a8876c34e8e42665f22b5e"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.MarketDataFetchFallbackTest.xml",
+      "sha256": "dd576a8191c5f8a02fc4402001c267388117b168dd44e5812bea3739e210ceaa"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.MarketDataUpsertIsolationTest.xml",
+      "sha256": "75665ea80e3ede64da398e622f53dac277303c56ac67a42d3a21089ddb593771"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.N15EntryExpiryTest.xml",
+      "sha256": "552e3826615ae1d71cc44de416c20110487102ca3a00f87796354e7df19ebc17"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.N15FinalApprovalBoundaryTest.xml",
+      "sha256": "a283adef2cab357dfb552b20d3e61d75af25c85f9511fa81f78bb8adf74670ef"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.N15PgLockWaitExpiryTest.xml",
+      "sha256": "abb623b114babdf0d36abf3de6d0a019ce210516470c3db2d78b1bf870495cfc"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.N16InvalidPriceReproTest.xml",
+      "sha256": "909c121ed5143d45612f9893e539234bfd7aac4dae2480a8d0f81e39a65feea3"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.N17RestInvalidPriceTest.xml",
+      "sha256": "921955c631a7e2a0915007c3519a28bdbf425137764c5e60fb93e68fda69d96f"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.N19RestFallbackItemDefenseTest.xml",
+      "sha256": "77bd2fa2566f6d7aa31b1118370cac607cde99d50734a4787bed554a25ed8434"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.N20HeldMarkItemIsolationTest.xml",
+      "sha256": "afe97f32c591d3d0ffa1a20ea181d17de4dbce515b16d75ee24a4f8cfadfa22e"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.O1O3LogContractTest.xml",
+      "sha256": "e2a756f711849a105bfd18bac57dd684f076f6b8914fcafc52be54414036ba7f"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.OperationalHealthCheckServiceTest.xml",
+      "sha256": "a05bcd6a7c2e1bae02380869243855d55948b9e564cbf05c5bccedad423c3522"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.OrderExecutionEngineSellPriceTest.xml",
+      "sha256": "9f236485754c8ed2a9ae17c613fdd2f0e8e29f8adf1767b91e023b5445ceae77"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.OrderExecutionEngineTest.xml",
+      "sha256": "475414a5e98e64bf05840e26c1e657cb3383d41178821530f5be07525ba5667a"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.OrderExecutorDrainPredicateGapTest.xml",
+      "sha256": "9646fb20558c0f9fd020c5ebb2ebe85821b71346a02fa65cca555c89375155ed"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.OrderSubmitAfterCommitTest.xml",
+      "sha256": "91e678fefa31b32a05ee242e37c7fe223fb399caf2da79cd5f117aebb818d254"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.PaperLiveAlignmentTest.xml",
+      "sha256": "a2ef880b43810a53089d634d870b002be1bbef38ac83356f565ebcb5a4c53725"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.PaperSessionStrategyParamsTest.xml",
+      "sha256": "6aeb213f789a483b7276a7e66ce3e0607a25caf7b60e4a4f087d225863b8733f"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.PaperStopUnderConcurrentWriteTest.xml",
+      "sha256": "c9aa06905ef87746f1a7161d45c3aad86111ffc61ca9c06e8ed3b87ad13b4561"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.PartialSellRealizedPnlPgTest.xml",
+      "sha256": "157cae8d92d1f9a01c59ecce1d643bde3f1062ea0e8daeaa7918578d6d612e41"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.PerformanceSnapshotS5PgTest.xml",
+      "sha256": "53e948f678a434d1de05d38cf1e63276f5eb8075bcb2a5dd5aa022ccf13fe7b5"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.PhantomKeepsConfirmedPnlPgTest.xml",
+      "sha256": "1ca21ed3cdeee4137d2bad9fde0bfdffa0c9a3100ca9858e886f9cc8f2c53f4a"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.PoolLossLimitTest.xml",
+      "sha256": "0732ccba9f067fda6a271052e2081d184798e18da4a69a666ea40601e713228d"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.PositionLimitTest.xml",
+      "sha256": "477cc5fe74f85dbd29372ba8e230aed1210489d5a57f150d46539b1566fb6cdf"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.PositionLostUpdateTest.xml",
+      "sha256": "6d3be9fdd9e69504a09ef1f35125b270605fa48f46a78f114646e5a188a30b4b"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.PositionStateTransitionNoAmbientTxTest.xml",
+      "sha256": "2ad551b7c449d52d16719b1d3d10aa86a484394a92690e60f434317ad8008546"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.PreStartLimitedTestCandleSupplyTest.xml",
+      "sha256": "2624176eaf529927f9113e18726633b6c54a338a865a0370d3756cb39611e48d"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.R5RealCashflowRiskTest.xml",
+      "sha256": "ec4b24f76f96827a596e9f72141479e1fa8d7e13e6310d850a6ca33a6825d36d"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.RateLimiterEmergencyStopTest.xml",
+      "sha256": "ae15460bc359f41d5a05228517a7cf4c8254d267bffddc77e267ffe973d073cb"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.RealBuySummaryPgTest.xml",
+      "sha256": "9f6bdae30fe196ca67526b8fbabf9ddbc87a31d7f7c15f20cb54ebca81819cf4"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.RealLossGlobalPgTest.xml",
+      "sha256": "9203dedd2dc9b55da78662dbc61bd84d753f3ef72d3fdfaab3c1dfb49ac8b3e8"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.RealLossThreeFormulaPgTest.xml",
+      "sha256": "8b26e28876ea803c458eabd5d7fc45e50e9a6d9596e9a366216b463407f6abaa"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.RealNextBarClockTest.xml",
+      "sha256": "2f85d3435dbaa14e7e1af9125c9dc0339d000731c5a44095586747506a64e119"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.RealtimeProtectionFairnessTest.xml",
+      "sha256": "a3d22bd3d4bcc1cf76d1b88f84a84764259ba5e3efe36644e7f64b42cdea12b1"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.RealtimeProtectionSaturationTest.xml",
+      "sha256": "135695cacea6737181b6c4e14ea18f2440df46730e07e971210d41b9a0b456cb"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.RealtimeProtectLinesTest.xml",
+      "sha256": "2d8682c367666e00c504e3d31561e826a3ec46e09145f7e3fb6db528f01b11b2"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.RealtimeThrottleCrossingTest.xml",
+      "sha256": "e8c9d0675888ae8c2fee8b2f1b09a51efa93e60050074494754e814e15c62263"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.RequestedFundsFallbackImpactTest.xml",
+      "sha256": "c7f37205b3b5f0abc884b002def123c7779211fb897515091e6104af3e95e855"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.ReservedInputCreateGuardTest.xml",
+      "sha256": "1475ea93c6ce63f083e632613dd1e1f10faeb1b5cb216f8cf33e5466ac237080"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.RiskCircuitBreakerOrderTest.xml",
+      "sha256": "3144417296ccc63eb770a38af0bceabece4d53bb4e13cced78a281aa6cbccae7"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.RiskConfigMissingTest.xml",
+      "sha256": "bfd010ab603f759155944b6005e21ac0311dc3e95466092fdbc56c5807bd1deb"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.RiskManagementServiceTest.xml",
+      "sha256": "8da3cc80de7eb81a8f3c2ba741cd5bbff26acce6829d61217521064c96977115"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.RulesetFingerprintTest.xml",
+      "sha256": "c556d140ab7e572bd81ef2a6969b2e5eff951656e677898ae3f5cf8fb6243804"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.RulesetRegistryCompositionTest.xml",
+      "sha256": "5212715e5e7abf89c9894a3fdd12303ab1638ca070a0a6efe917a90641e83089"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.SchedulerProfileCleanupTest.xml",
+      "sha256": "217fdbcd071ff197db01db8796d236800b31b8244165cbacbe343d879b10a091"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.SellQuarantineReleaseTest.xml",
+      "sha256": "e8f629fd471eb060ca122128cd3e0448168d90a6ee503d27786ed2a099913a4e"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.SessionBalanceUpdaterTest.xml",
+      "sha256": "2e608f11a4a98b7d73d833b7e437196fdc7ec08168411f402164a7a0521bcdbe"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.SessionCapitalGuardTest.xml",
+      "sha256": "d65d6849d6899864957af918a35e817016cc2a65a26d911894b7d14f431772d7"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.SessionKindIsolationTest.xml",
+      "sha256": "ff08a1390e655824ceea98d01620e88a367775791b8a38d4bf6a31aadd5b49d1"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.SessionLlmTelegramDeliveryTest.xml",
+      "sha256": "8cf70443dad4f691c94a7a1fe6efca2160c180886cc11d0bea53d0833a069920"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.SettlementAtomicityTest.xml",
+      "sha256": "d9f88b2e618581d2b3684e0dc32f041a45d7cf6acbeb840d81d9cf56f4673d98"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.SettlementIdempotencyTest.xml",
+      "sha256": "6ef10bb73c1fe1e05804efc1af074a566655e82c935f785a0bf380a825fef38a"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.SettlementRoundingPgTest.xml",
+      "sha256": "f1591b70a0b8ee71540f931b1baf4bce360243c774074de019deb55466e6a363"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.SharedLoopRoundsActiveTest.xml",
+      "sha256": "05618bd2d517c2875054babbecf115b82c74358adc602ed5dae9733b47d4ead2"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.SharedMarketDataExecutorSaturationTest.xml",
+      "sha256": "c22d396d702ac6464214e372a48086b93e3bb95fb13fbc7adb1ad8daad1e09c3"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.SharedPaperLoopIsolationTest.xml",
+      "sha256": "f96f863da6bbb51fddd094c004236a74329417d2dc7924c60857c83681fa1822"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.SharedUniverseServiceTest.xml",
+      "sha256": "3d65174d7085033b64557c38e53909acaa716dd1213d6b194dcf9e3b652320f5"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.SignalQualityDelistedMarketTest.xml",
+      "sha256": "b3ab1c113439956bf021118b581138209250148cc45ebbe6d7541427af5e91cf"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.SignalQualityHoldBaselineTest.xml",
+      "sha256": "56a10afa0dc29ccc6bb28007e61162ba7cb33cb4cab098a2f26a3882c6031f68"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.SlWatchdogFreshnessTest.xml",
+      "sha256": "426655fcd6aa04b8375ca840d27ccdf2e11f1dd9ab342dde0ceebcd1de3969d5"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.Sma20LiveAlignedGapsTest.xml",
+      "sha256": "bb856e24afc70bc6c05ce06897d7fa907864837989789c7849bddd16e512f8f3"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.Sma20LiveAlignedPaperSameInputTest.xml",
+      "sha256": "defbf429295590f6e58874216d6cfafaced27e30bb0bae028992fbc1469586f7"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.Sma20LivePaperSameInputTest.xml",
+      "sha256": "6cf6a79a48c3e7a98b774c167f5d8431e3df7906bfb769a88616a238a1c067cc"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.SnapshotBoundaryRaceTest.xml",
+      "sha256": "bdba5fcc3fc26959de86c0d19abab542a99fa3af88f13afa64333ca4491cf70a"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.StaleRealtimeExitTest.xml",
+      "sha256": "68bcca37c95dbb7b5bee1718a1bf7ea8d0bcc0fd3e8240f703f4dfb2d01303e0"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.StartedAtPrecisionPgTest.xml",
+      "sha256": "8965c14fae3990b8fa7b9e00f58dc0dd08cb92e83f80f61313e830066942e86f"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.StopVersusInFlightExitRaceTest.xml",
+      "sha256": "ad30970fea6bdd3ef6c469d79556a9b786ce1a0a297e5ef3b3a19a2b6f445fb6"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.StrategyEnablementGateTest.xml",
+      "sha256": "2a32cfea6fbac4cbbb884fb17f74df06a3aa1f79f54cf06570cb63cdd6a64463"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.StrategyKillCriteriaDecisionTest$CapitalProtection.xml",
+      "sha256": "879d2a87775b73164899879ddb3da060f5af3d64f547358af4a355e861037d7c"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.StrategyKillCriteriaDecisionTest$EdgeSafetyNet.xml",
+      "sha256": "39a7fa3adbf75b39ddbbc1776af7a5c43a4eebf1239a839ba2b2b22a3ea03898"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.StrategyKillCriteriaDecisionTest.xml",
+      "sha256": "2f667387c30e4b213d5bc69890db748c70693bab05b8f7f4d50ee2f31f0212d3"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.StrategyLiveStatusRegistryTest.xml",
+      "sha256": "18308d4e40438b3f3c12d49e27eb286827429ab36284b9c10393a12be0d526ac"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.StrategyLogTimeframeTest.xml",
+      "sha256": "585455084c53663e84987cebbac7584a3bec4ab80b44cb173b23f671b0b50061"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.StrategyStrictDeprecatedAndListStatusTest.xml",
+      "sha256": "8c540349ded9fa7691d679408e92283e5d875ce519e86fa57190c2184da53ce1"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.StrategyWeightOptimizerTest.xml",
+      "sha256": "942a5be8b5aa5bb1269502a3705016a02124b5225d2a34c21dd434599d9337e8"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.SubmitOrderBoundaryProbeTest.xml",
+      "sha256": "0ef4e615cca182149de05a6f301157444a258efc49356ff7f9ac9778c7491782"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.SubmitPollRacePgTest.xml",
+      "sha256": "d32a2847d00d74c394ba153a6e9afa2c284dbe3d80e865669f3f596e766d9ce5"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.SubmitPollRaceTest.xml",
+      "sha256": "e47bc3ffa911a9f820dc23d9b97088d4b77ea7a81b173104bdfb80fdeec24c31"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.SubmitRejectionClassificationTest.xml",
+      "sha256": "8064000889eb8822ba40dad4bcf97a96b14329111f136b1b74cb6143ae8310a0"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.SubmitResponseUnknownTest.xml",
+      "sha256": "1fca6ca4e19d6f441b3c2d2729c007dcd1cf290f49aa98e4b820041c82eebc76"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.SupervisionLeaseApiTest.xml",
+      "sha256": "3eba4ebea55871dce98a1c4e46db3180177e3ef8f5e944d86904f2567aff4bd4"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.SupervisionLeaseConfigTest.xml",
+      "sha256": "58d69550c5ac3426f90f8dafd428e6a64229e33ffe4ffdd25d68f5a79ca55fc1"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.SupervisionLeaseFingerprintTest.xml",
+      "sha256": "d85c7aa5523a5e3d986abcf623db229ae841a4c615c0eca0fc7eae6ac1bddba9"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.SupervisionLeasePgTest.xml",
+      "sha256": "228b686a11857f1f14f2fb49d4a8d655c1a3ffba0f383d18d3a70781f9e38b71"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.TelegramCriticalRetryTest.xml",
+      "sha256": "7633bd6a79f1f9c7edffc0633ac77890f24d783ab90f7d0523e8a1594b57358d"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.TelegramMarkdownFallbackTest.xml",
+      "sha256": "2504d709ba11aece4508285e8972b2a115ecd98b14b1187ed1c93f4b3a7b66b3"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.TelegramMinimalAlertTest.xml",
+      "sha256": "c833ce867fbdc9f5320d10ff05f2384b06b7daf58c1adc9cf96920907bf9b547"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.TelegramQueueRejectTxIntegrationTest.xml",
+      "sha256": "cc12576b93fa4f8222ba8a68b4bffbe34a8221d9c8e6d93acef8204d6424a96d"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.TelegramQueueSaturationTest.xml",
+      "sha256": "65a6e40df01721899dab98d34f5285e3d9209f6e03999eb9da8120539b4f9112"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.TelegramRiskLimitRetryHttpTest.xml",
+      "sha256": "6a7670553fe23d5eb360a448663d7b742cc0b45291b15dfd1369cece321d92b9"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.TelegramTestIsolationTest$SchedulerProfile.xml",
+      "sha256": "a775257906bef087c65693198a7f474b6bf0e36bb24e8f44fb7926e59c4a4700"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.TelegramTestIsolationTest$TestProfile.xml",
+      "sha256": "5bc6fabc5937dd888351d101e564fb455e384cb1b8ae07a9daed47d6a10d400b"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.TimestampConventionTest.xml",
+      "sha256": "96d2176e69a043867a63f104760180b01dd20258bc76e0b38a7bf239d8d5dc01"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.TrialCostCapPgTest.xml",
+      "sha256": "5f7ed4f534bead3931cecdf102c06b133b617c501279c41aaa850c727adf87de"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.TrialCostCapReadApiTest.xml",
+      "sha256": "cb895b9394982b326b4cce6c112d68ec8af580466c0772ad769e92bfe828f3f5"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.TrialCostCapReadPgTest.xml",
+      "sha256": "d7527cf92baa12c287922ebf293493b5a317c7dd8560af33f716e5b62242616b"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.TrialCostLedgerTest.xml",
+      "sha256": "7bedef732ee62cccbbd318d7b72c8689a55cc96916ff902bd433fb210b2daedd"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.UnknownOrderAdjustmentTest.xml",
+      "sha256": "b18cbd5e768609ea37559c5e8cd7795f75645376bccd975be2795295575e7358"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.V96MigrationPgTest.xml",
+      "sha256": "e518c2755e5280b15e2f8ba2009aba357fa7faacd9ac669426e6ed3c497a17b2"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.WalkForwardGateDisabledSessionCreationTest.xml",
+      "sha256": "ae2a22ef809f18934563609da2a6b50c3801d77cf5826a6e8e88aaa9ed42e5a4"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.WalkForwardGateEnabledSessionCreationTest.xml",
+      "sha256": "199d33d85c3cc3b2e6ecb0062302c1520b18dc2d58819ded67262090bdf8714a"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.WalkForwardGateTimeframeTest.xml",
+      "sha256": "f1386014ec8b965b32e08d7b5694df7effaa80b120b6ea6f3fea8d2f2f3d4f69"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.WalkForwardValidationGateTest.xml",
+      "sha256": "16b693afbf20dcd5c4323d2ca423d1ee6f23cd137e8ef549e4f35e322b0b0398"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.WatchlistSpreadFilterTest.xml",
+      "sha256": "91ad2601443f2fc13b338074934bea38a2255094dcd3de5cf4b646a242386d7e"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.WsFallbackTest.xml",
+      "sha256": "88ace0a4ee51f033f479b34ecdea77e1447066403cf9c4347832e9d034f5cbba"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.WsSubscriptionUnionTest.xml",
+      "sha256": "405425b1d110302124da983db68b8a7a6ff38e52f7bc7b913e4b875910b969ad"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.support.ExecutorBarrierPremiseProbeTest.xml",
+      "sha256": "fe555a1a5231ff28624ba5a6ceda3fa9980acad29885c165c9c637680b1a7801"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.support.ExecutorBarrierTest.xml",
+      "sha256": "14b8a219666d57303d67fea0afcfb2b9c28857d4e59e4537fc3304a2ef354bc1"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.support.sqltrace.SqlTraceSelfTest.xml",
+      "sha256": "37dec97ce884f31b0ca8728eef3b1073a372aaef2b0d44d68d38b470895d4d54"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.util.OrderAmountsTest.xml",
+      "sha256": "9f98b0b8d782f9cf2f40303ebcf9581f13034cf6892dd80f5a25ad1a48581e65"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.util.TickCandleCacheTest.xml",
+      "sha256": "6db89dbd2427fb49e5e1bff2713aa8275c1f97af633adbe15025895bd7e750e4"
+    }
+  ]
+}
