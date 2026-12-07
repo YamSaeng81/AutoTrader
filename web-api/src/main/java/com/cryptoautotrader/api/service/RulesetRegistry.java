@@ -38,6 +38,9 @@ import java.util.concurrent.ConcurrentHashMap;
 @Slf4j
 public class RulesetRegistry {
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private EvaluationAttemptGate evaluationAttemptGate;
+
     private final RulesetSnapshotRepository snapshotRepo;
     private final RiskManagementService riskManagementService;
 
@@ -233,6 +236,8 @@ public class RulesetRegistry {
                     e.getMessage());
             b.put("config.unavailable", true);
         }
+        if (evaluationAttemptGate != null && evaluationAttemptGate.fingerprintRule() != null)
+            b.put("engine.evaluationAttempt",evaluationAttemptGate.fingerprintRule());
         return b;
     }
 

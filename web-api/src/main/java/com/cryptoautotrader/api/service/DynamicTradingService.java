@@ -271,6 +271,9 @@ public class DynamicTradingService {
     private boolean strategySignalExitEnabled;
     private final OrderExecutionEngine orderExecutionEngine;
     private final TelegramNotificationService telegramService;
+    @org.springframework.beans.factory.annotation.Autowired
+    private EvaluationAttemptGate evaluationAttemptGate;
+
     private final RulesetRegistry rulesetRegistry;
     private final ObjectMapper objectMapper;
     private final DynamicSessionBalanceUpdater balanceUpdater;
@@ -1080,6 +1083,7 @@ public class DynamicTradingService {
         InsufficientCandleTally insufficientTally = new InsufficientCandleTally();
         Instant scanAt = judgeNow();
         int staleCandle = 0;
+        int attemptBlocked = 0;
         int holdCount = 0;
         int sellCount = 0;
         int ema200Blocked = 0;
@@ -1155,6 +1159,7 @@ public class DynamicTradingService {
                 log.debug("[Dynamic] 닫힌 캔들 미갱신 스킵: {}", coinPair);
                 continue;
             }
+            if (!evaluationDecision(session,coinPair,closedTime).permits()) { attemptBlocked++; continue; }
             lastEvaluatedClosedCandle.put(candleKey, closedTime);
 
             // 전역 risk_config 값을 깔고, 세션 오버라이드(V74)가 있으면 덮는다.
@@ -1364,10 +1369,10 @@ public class DynamicTradingService {
 
         if (buyCandidates.isEmpty()) {
             log.info("[Dynamic] SCANNING 완료: 진입 조건 없음 (id={}, 감시 {}개) — "
-                            + "HOLD={} SELL={} EMA200차단={} RANGE차단={} 블랙스완차단={} BTC급락차단={} 손실쿨다운차단={} 동일코인차단={} WF미검증차단={} 캔들부족={} 캔들미갱신={}",
+                            + "HOLD={} SELL={} EMA200차단={} RANGE차단={} 블랙스완차단={} BTC급락차단={} 손실쿨다운차단={} 동일코인차단={} WF미검증차단={} 캔들부족={} 캔들미갱신={} 평가원장차단={}",
                     sid, watchlist.size(), holdCount, sellCount, ema200Blocked, rangeBlocked,
                     blackSwanBlocked, btcMarketGuardBlocked, lossCooldownBlocked, crossSessionBlocked,
-                    walkForwardBlocked, insufficientCandles, staleCandle);
+                    walkForwardBlocked, insufficientCandles, staleCandle, attemptBlocked);
             return;
         }
 
@@ -1621,6 +1626,7 @@ public class DynamicTradingService {
         Instant closedTime = evalCandles.get(evalCandles.size() - 1).getTime();
         Instant prevEval = lastEvaluatedClosedCandle.get(candleKey);
         if (prevEval != null && !closedTime.isAfter(prevEval)) return;
+        if (!evaluationDecision(session,coinPair,closedTime).permits()) return;
         lastEvaluatedClosedCandle.put(candleKey, closedTime);
 
         Strategy strategy = resolveStrategy(sid, coinPair, session.getStrategyType());
@@ -3949,4 +3955,13 @@ public class DynamicTradingService {
         Instant t = RealtimePriceEvent.tradeTime(ticker);
         return t != null ? t : Instant.EPOCH;
     }
+    private EvaluationAttemptGate.Decision evaluationDecision(DynamicSessionEntity session, String coin, Instant closed) {
+        if (evaluationAttemptGate == null) return EvaluationAttemptGate.Decision.LEGACY;
+        EvaluationAttemptGate.Decision decision=evaluationAttemptGate.decide(()->new EvaluationAttemptLedger.Key(
+                EvaluationAttemptLedger.Engine.DYNAMIC, EvaluationAttemptLedger.Mode.valueOf(session.getTradingMode()), session.getId(), session.getStartedAt(),
+                rulesetRegistry.hashFor(session),coin,session.getTimeframe(),closed));
+        if (!decision.permits()) log.warn("Evaluation attempt blocked: engine=DYNAMIC sid={} coin={} decision={}",session.getId(),coin,decision);
+        return decision;
+    }
+
 }

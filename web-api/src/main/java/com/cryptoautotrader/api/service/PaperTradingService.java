@@ -123,6 +123,9 @@ public class PaperTradingService {
     private final TelegramNotificationService telegramService;
     /** 정지 중 동시 쓰기와 충돌하면 트랜잭션 단위로 재시도한다 (2026-10-07). */
     private final OptimisticRetry optimisticRetry;
+    @org.springframework.beans.factory.annotation.Autowired
+    private EvaluationAttemptGate evaluationAttemptGate;
+
     private final RulesetRegistry rulesetRegistry;
     private final StrategyLogRepository strategyLogRepo;
     private final RiskManagementService riskManagementService;
@@ -935,6 +938,8 @@ public class PaperTradingService {
         } else if (!newClosedCandle) {
             // 이미 평가한 닫힌 캔들 — 전략 평가 스킵. 손절/익절/타임스톱 감시는 아래에서 계속된다.
             signal = StrategySignal.hold("닫힌 캔들 미갱신 — 전략 평가 스킵");
+        } else if (!evaluationDecision(session,coinPair,closedCandleTime).permits()) {
+            signal = StrategySignal.hold("Evaluation attempt blocked — strategy skipped; protection continues");
         } else {
             lastEvaluatedClosedCandle.put(sessionId, closedCandleTime);
 
@@ -2109,5 +2114,14 @@ public class PaperTradingService {
         return BigDecimal.ZERO;
     }
 
+
+    private EvaluationAttemptGate.Decision evaluationDecision(com.cryptoautotrader.api.entity.paper.VirtualBalanceEntity session, String coin, Instant closed) {
+        if (evaluationAttemptGate == null) return EvaluationAttemptGate.Decision.LEGACY;
+        EvaluationAttemptGate.Decision decision=evaluationAttemptGate.decide(()->new EvaluationAttemptLedger.Key(
+                EvaluationAttemptLedger.Engine.PAPER, EvaluationAttemptLedger.Mode.PAPER, session.getId(), session.getStartedAt(),
+                rulesetRegistry.hashFor(session),coin,session.getTimeframe(),closed));
+        if (!decision.permits()) log.warn("Evaluation attempt blocked: engine=PAPER sid={} coin={} decision={}",session.getId(),coin,decision);
+        return decision;
+    }
 
 }

@@ -221,6 +221,9 @@ public class LiveTradingService {
     private final PositionService positionService;
     private final ExchangeHealthMonitor exchangeHealthMonitor;
     private final TelegramNotificationService telegramService;
+    @org.springframework.beans.factory.annotation.Autowired
+    private EvaluationAttemptGate evaluationAttemptGate;
+
     private final RulesetRegistry rulesetRegistry;
     private final StrategyLogRepository strategyLogRepository;
     private final RiskManagementService riskManagementService;
@@ -1249,6 +1252,8 @@ public class LiveTradingService {
             log.debug("닫힌 캔들 미갱신 — 전략 평가 스킵 (sessionId={}, closedCandle={})",
                     sessionId, closedCandleTime);
             signal = StrategySignal.hold("닫힌 캔들 미갱신 — 전략 평가 스킵");
+        } else if (!evaluationDecision(session,coinPair,closedCandleTime).permits()) {
+            signal = StrategySignal.hold("Evaluation attempt blocked — strategy skipped; protection continues");
         } else {
             lastEvaluatedClosedCandle.put(sessionId, closedCandleTime);
             com.cryptoautotrader.strategy.Strategy strategyInstance =
@@ -3825,4 +3830,13 @@ public class LiveTradingService {
         Instant t = RealtimePriceEvent.tradeTime(ticker);
         return t != null ? t : Instant.EPOCH;
     }
+    private EvaluationAttemptGate.Decision evaluationDecision(LiveTradingSessionEntity session, String coin, Instant closed) {
+        if (evaluationAttemptGate == null) return EvaluationAttemptGate.Decision.LEGACY;
+        EvaluationAttemptGate.Decision decision=evaluationAttemptGate.decide(()->new EvaluationAttemptLedger.Key(
+                EvaluationAttemptLedger.Engine.LIVE, EvaluationAttemptLedger.Mode.REAL, session.getId(), session.getStartedAt(),
+                rulesetRegistry.hashFor(session),coin,session.getTimeframe(),closed));
+        if (!decision.permits()) log.warn("Evaluation attempt blocked: engine=LIVE sid={} coin={} decision={}",session.getId(),coin,decision);
+        return decision;
+    }
+
 }
