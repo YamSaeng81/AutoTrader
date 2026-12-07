@@ -1,0 +1,6 @@
+﻿{
+    "ProcessId":  54896,
+    "ParentProcessId":  18232,
+    "Name":  "python.exe",
+    "CommandLine":  "\"C:\\Users\\SangJoon_Lee\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe\" -I -B -X utf8 docs/evidence/evaluation-attempt-r5-20261207/after_full.py"
+}

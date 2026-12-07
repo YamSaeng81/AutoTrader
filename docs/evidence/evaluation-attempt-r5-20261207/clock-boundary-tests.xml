@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.cryptoautotrader.api.service.EvaluationAttemptLedgerTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-07T00:43:14" hostname="DESKTOP-SF1KUQ5" time="0.366">
+  <properties/>
+  <testcase name="clockRollbackDuringAcquisitionDoesNotConsumeCursor()" classname="com.cryptoautotrader.api.service.EvaluationAttemptLedgerTest" time="0.328"/>
+  <testcase name="futureCandleCannotPoisonCursor()" classname="com.cryptoautotrader.api.service.EvaluationAttemptLedgerTest" time="0.013"/>
+  <testcase name="closeBoundaryUsesTheAuthoritativeEntryClock()" classname="com.cryptoautotrader.api.service.EvaluationAttemptLedgerTest" time="0.009"/>
+  <testcase name="repeatedAndRecreatedServiceCannotReclaim()" classname="com.cryptoautotrader.api.service.EvaluationAttemptLedgerTest" time="0.014"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

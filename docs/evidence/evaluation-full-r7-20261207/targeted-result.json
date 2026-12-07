@@ -1,0 +1,32 @@
+{
+  "rc": 0,
+  "totals": {
+    "tests": 40,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "source": "53a2f6f85746a9615e6e2db771a284a9c359cc8d",
+  "xml": [
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.EvaluationAttemptGateTest.xml",
+      "sha256": "8ab8d23018188b4d635cf9fd0df91164de053ba282068ff861412c3c43581b0e"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.EvaluationAttemptLedgerTest.xml",
+      "sha256": "02cf6395d4fc2779b7d1103d30809bfa695c85a36e2405d95c8a4bcd3b3a6180"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.EvaluationAttemptProtectionTest.xml",
+      "sha256": "7ce7a1e180d62590bb576c61dafaff4329f63ae669c1f1ec753ab75e6c15d41f"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.EvaluationAttemptRestartRegressionTest.xml",
+      "sha256": "bac5a9535126a582dd4d4e7d3fae3a7cc98e1b7ca97a15bf2626da135e112f44"
+    },
+    {
+      "path": "web-api\\build\\test-results\\test\\TEST-com.cryptoautotrader.api.service.TimestampConventionTest.xml",
+      "sha256": "8673f14d125dc586d5ae03767c4309d302804b65a1f41e1cb8da67eaeea660dc"
+    }
+  ]
+}

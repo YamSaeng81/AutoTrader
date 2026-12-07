@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.cryptoautotrader.api.service.EvaluationAttemptLedgerTest" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-12-07T00:38:59" hostname="DESKTOP-SF1KUQ5" time="0.373">
+  <properties/>
+  <testcase name="nonCanonicalTimeframeAndCandleAreRejected()" classname="com.cryptoautotrader.api.service.EvaluationAttemptLedgerTest" time="0.186"/>
+  <testcase name="missingStoppedOrStaleOwnerDoesNotConsume()" classname="com.cryptoautotrader.api.service.EvaluationAttemptLedgerTest" time="0.051"/>
+  <testcase name="futureCandleCannotPoisonCursor()" classname="com.cryptoautotrader.api.service.EvaluationAttemptLedgerTest" time="0.011"/>
+  <testcase name="microsecondPrecisionSurvivesJvmTimestampDifferences()" classname="com.cryptoautotrader.api.service.EvaluationAttemptLedgerTest" time="0.01"/>
+  <testcase name="historyFailureRollsBackCursorAdvance()" classname="com.cryptoautotrader.api.service.EvaluationAttemptLedgerTest" time="0.017"/>
+  <testcase name="unseenOlderCandleCannotReappearAfterServiceRecreation()" classname="com.cryptoautotrader.api.service.EvaluationAttemptLedgerTest" time="0.008"/>
+  <testcase name="onlyCanonicalFingerprintIsAccepted()" classname="com.cryptoautotrader.api.service.EvaluationAttemptLedgerTest" time="0.005"/>
+  <testcase name="evenOwnerModeMutationCannotCreateAnotherClaimNamespace()" classname="com.cryptoautotrader.api.service.EvaluationAttemptLedgerTest" time="0.008"/>
+  <testcase name="parallelRequestsHaveOneWinner()" classname="com.cryptoautotrader.api.service.EvaluationAttemptLedgerTest" time="0.012"/>
+  <testcase name="invalidIdentityFailsBeforeDatabaseUse()" classname="com.cryptoautotrader.api.service.EvaluationAttemptLedgerTest" time="0.005"/>
+  <testcase name="changedFingerprintDoesNotRestoreTheSameRunBar()" classname="com.cryptoautotrader.api.service.EvaluationAttemptLedgerTest" time="0.007"/>
+  <testcase name="callerRollbackDoesNotRestoreClaim()" classname="com.cryptoautotrader.api.service.EvaluationAttemptLedgerTest" time="0.009"/>
+  <testcase name="closeBoundaryUsesTheAuthoritativeEntryClock()" classname="com.cryptoautotrader.api.service.EvaluationAttemptLedgerTest" time="0.006"/>
+  <testcase name="callerModeMustMatchCommittedOwner()" classname="com.cryptoautotrader.api.service.EvaluationAttemptLedgerTest" time="0.005"/>
+  <testcase name="repeatedAndRecreatedServiceCannotReclaim()" classname="com.cryptoautotrader.api.service.EvaluationAttemptLedgerTest" time="0.006"/>
+  <testcase name="databaseFailureDoesNotPermitEvaluation()" classname="com.cryptoautotrader.api.service.EvaluationAttemptLedgerTest" time="0.008"/>
+  <testcase name="independentRunsMarketsAndCandlesRemainIndependent()" classname="com.cryptoautotrader.api.service.EvaluationAttemptLedgerTest" time="0.008"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

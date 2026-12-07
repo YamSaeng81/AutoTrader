@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.cryptoautotrader.api.service.EvaluationAttemptLedgerPgTest" tests="20" skipped="0" failures="0" errors="0" timestamp="2026-12-07T01:14:49" hostname="DESKTOP-SF1KUQ5" time="1.984">
+  <properties/>
+  <testcase name="nonCanonicalTimeframeAndCandleAreRejected()" classname="com.cryptoautotrader.api.service.EvaluationAttemptLedgerPgTest" time="0.243"/>
+  <testcase name="missingStoppedOrStaleOwnerDoesNotConsume()" classname="com.cryptoautotrader.api.service.EvaluationAttemptLedgerPgTest" time="0.174"/>
+  <testcase name="clockRollbackDuringAcquisitionDoesNotConsumeCursor()" classname="com.cryptoautotrader.api.service.EvaluationAttemptLedgerPgTest" time="0.079"/>
+  <testcase name="livePaperAndUnknownOwnerCannotBeRelabeledReal()" classname="com.cryptoautotrader.api.service.EvaluationAttemptLedgerPgTest" time="0.188"/>
+  <testcase name="futureCandleCannotPoisonCursor()" classname="com.cryptoautotrader.api.service.EvaluationAttemptLedgerPgTest" time="0.073"/>
+  <testcase name="microsecondPrecisionSurvivesJvmTimestampDifferences()" classname="com.cryptoautotrader.api.service.EvaluationAttemptLedgerPgTest" time="0.077"/>
+  <testcase name="historyFailureRollsBackCursorAdvance()" classname="com.cryptoautotrader.api.service.EvaluationAttemptLedgerPgTest" time="0.12"/>
+  <testcase name="unseenOlderCandleCannotReappearAfterServiceRecreation()" classname="com.cryptoautotrader.api.service.EvaluationAttemptLedgerPgTest" time="0.085"/>
+  <testcase name="onlyCanonicalFingerprintIsAccepted()" classname="com.cryptoautotrader.api.service.EvaluationAttemptLedgerPgTest" time="0.049"/>
+  <testcase name="evenOwnerModeMutationCannotCreateAnotherClaimNamespace()" classname="com.cryptoautotrader.api.service.EvaluationAttemptLedgerPgTest" time="0.082"/>
+  <testcase name="parallelRequestsHaveOneWinner()" classname="com.cryptoautotrader.api.service.EvaluationAttemptLedgerPgTest" time="0.083"/>
+  <testcase name="invalidIdentityFailsBeforeDatabaseUse()" classname="com.cryptoautotrader.api.service.EvaluationAttemptLedgerPgTest" time="0.06"/>
+  <testcase name="changedFingerprintDoesNotRestoreTheSameRunBar()" classname="com.cryptoautotrader.api.service.EvaluationAttemptLedgerPgTest" time="0.085"/>
+  <testcase name="callerRollbackDoesNotRestoreClaim()" classname="com.cryptoautotrader.api.service.EvaluationAttemptLedgerPgTest" time="0.079"/>
+  <testcase name="closeBoundaryUsesTheAuthoritativeEntryClock()" classname="com.cryptoautotrader.api.service.EvaluationAttemptLedgerPgTest" time="0.066"/>
+  <testcase name="callerModeMustMatchCommittedOwner()" classname="com.cryptoautotrader.api.service.EvaluationAttemptLedgerPgTest" time="0.063"/>
+  <testcase name="repeatedAndRecreatedServiceCannotReclaim()" classname="com.cryptoautotrader.api.service.EvaluationAttemptLedgerPgTest" time="0.085"/>
+  <testcase name="liveRealOwnerCanClaim()" classname="com.cryptoautotrader.api.service.EvaluationAttemptLedgerPgTest" time="0.094"/>
+  <testcase name="databaseFailureDoesNotPermitEvaluation()" classname="com.cryptoautotrader.api.service.EvaluationAttemptLedgerPgTest" time="0.066"/>
+  <testcase name="independentRunsMarketsAndCandlesRemainIndependent()" classname="com.cryptoautotrader.api.service.EvaluationAttemptLedgerPgTest" time="0.121"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

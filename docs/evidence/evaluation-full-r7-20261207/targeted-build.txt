@@ -1,0 +1,70 @@
+
+C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\cat-eval-attempt-1207>if "Windows_NT" == "Windows_NT" setlocal
+
+C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\cat-eval-attempt-1207>set DIRNAME=C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\cat-eval-attempt-1207\ 
+
+C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\cat-eval-attempt-1207>if "C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\cat-eval-attempt-1207\" == "" set DIRNAME=. 
+
+C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\cat-eval-attempt-1207>set APP_BASE_NAME=gradlew 
+
+C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\cat-eval-attempt-1207>set APP_HOME=C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\cat-eval-attempt-1207\ 
+
+C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\cat-eval-attempt-1207>for %i in ("C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\cat-eval-attempt-1207\") do set APP_HOME=%~fi 
+
+C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\cat-eval-attempt-1207>set APP_HOME=C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\cat-eval-attempt-1207\ 
+
+C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\cat-eval-attempt-1207>set DEFAULT_JVM_OPTS="-Xmx64m" "-Xms64m" 
+
+C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\cat-eval-attempt-1207>if defined JAVA_HOME goto findJavaFromJavaHome 
+
+C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\cat-eval-attempt-1207>set JAVA_HOME=C:/Program Files/Java/jdk-17 
+
+C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\cat-eval-attempt-1207>set JAVA_EXE=C:/Program Files/Java/jdk-17/bin/java.exe 
+
+C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\cat-eval-attempt-1207>if exist "C:/Program Files/Java/jdk-17/bin/java.exe" goto execute 
+
+C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\cat-eval-attempt-1207>"C:/Program Files/Java/jdk-17/bin/java.exe" "-Xmx64m" "-Xms64m"   "-Dorg.gradle.appname=gradlew" -jar "C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\cat-eval-attempt-1207\\gradle\wrapper\gradle-wrapper.jar" --offline :web-api:test --tests com.cryptoautotrader.api.service.EvaluationAttemptLedgerTest --tests com.cryptoautotrader.api.service.EvaluationAttemptGateTest --tests com.cryptoautotrader.api.service.EvaluationAttemptProtectionTest --tests com.cryptoautotrader.api.service.EvaluationAttemptRestartRegressionTest --tests com.cryptoautotrader.api.service.TimestampConventionTest --no-daemon 
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.7/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :strategy-lib:compileJava UP-TO-DATE
+> Task :strategy-lib:processResources NO-SOURCE
+> Task :strategy-lib:classes UP-TO-DATE
+> Task :strategy-lib:jar UP-TO-DATE
+> Task :core-engine:compileJava UP-TO-DATE
+> Task :core-engine:processResources NO-SOURCE
+> Task :core-engine:classes UP-TO-DATE
+> Task :core-engine:jar UP-TO-DATE
+> Task :exchange-adapter:compileJava UP-TO-DATE
+> Task :exchange-adapter:processResources NO-SOURCE
+> Task :exchange-adapter:classes UP-TO-DATE
+> Task :exchange-adapter:jar UP-TO-DATE
+> Task :web-api:compileJava
+> Task :web-api:processResources
+> Task :web-api:classes
+> Task :web-api:compileTestJava
+> Task :web-api:processTestResources UP-TO-DATE
+> Task :web-api:testClasses
+WARNING: A terminally deprecated method in java.lang.System has been called
+WARNING: System::setSecurityManager has been called by com.cryptoautotrader.api.support.NetworkIsolationGuard (file:/C:/Users/SangJoon_Lee/orca/workspaces/crypto-auto-trader/cat-eval-attempt-1207/web-api/build/classes/java/test/)
+WARNING: Please consider reporting this to the maintainers of com.cryptoautotrader.api.support.NetworkIsolationGuard
+WARNING: System::setSecurityManager will be removed in a future release
+Java HotSpot(TM) 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+> Task :web-api:test
+
+10:14:39.212 [SpringApplicationShutdownHook] DEBUG o.s.b.a.ApplicationAvailabilityBean - Application availability state ReadinessState changed from ACCEPTING_TRAFFIC to REFUSING_TRAFFIC
+10:14:39.213 [SpringApplicationShutdownHook] DEBUG o.s.b.w.s.c.AnnotationConfigServletWebServerApplicationContext - Closing org.springframework.boot.web.servlet.context.AnnotationConfigServletWebServerApplicationContext@7dee835, started on Mon Dec 07 10:14:09 KST 2026
+10:14:39.240 [SpringApplicationShutdownHook] INFO  o.s.o.j.LocalContainerEntityManagerFactoryBean - Closing JPA EntityManagerFactory for persistence unit 'default'
+10:14:39.241 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown initiated...
+10:14:39.242 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown completed.
+10:14:39.248 [SpringApplicationShutdownHook] DEBUG o.s.b.a.ApplicationAvailabilityBean - Application availability state ReadinessState changed from ACCEPTING_TRAFFIC to REFUSING_TRAFFIC
+10:14:39.248 [SpringApplicationShutdownHook] DEBUG o.s.b.w.s.c.AnnotationConfigServletWebServerApplicationContext - Closing org.springframework.boot.web.servlet.context.AnnotationConfigServletWebServerApplicationContext@3ef9039c, started on Mon Dec 07 10:14:24 KST 2026
+10:14:39.263 [SpringApplicationShutdownHook] INFO  o.s.o.j.LocalContainerEntityManagerFactoryBean - Closing JPA EntityManagerFactory for persistence unit 'default'
+10:14:39.263 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-2 - Shutdown initiated...
+10:14:39.264 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-2 - Shutdown completed.
+
+BUILD SUCCESSFUL in 43s
+11 actionable tasks: 4 executed, 7 up-to-date
+
+C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\cat-eval-attempt-1207>if 0 EQU 0 goto mainEnd 
+
+C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\cat-eval-attempt-1207>if "Windows_NT" == "Windows_NT" endlocal

@@ -1,0 +1,7 @@
+{
+  "status": "STOPPED_UNCONFIRMED",
+  "at": "2026-12-07T01:07:51.762833+00:00",
+  "deployment": 0,
+  "category": "RuntimeError",
+  "reason": "PARENT_FULL_NOT_ACCEPTABLE"
+}

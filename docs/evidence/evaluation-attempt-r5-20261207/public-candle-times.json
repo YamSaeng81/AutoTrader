@@ -1,0 +1,53 @@
+{
+  "observed_at": "2026-12-07T00:41:21.558471+00:00",
+  "unauthenticated_gets": 2,
+  "account_calls": 0,
+  "db_writes": 0,
+  "scope": "KRW-BTC public samples only, not a universal alignment guarantee",
+  "results": [
+    {
+      "timeframe": "H4",
+      "url": "https://api.upbit.com/v1/candles/minutes/240?market=KRW-BTC&count=2",
+      "status": 200,
+      "body_sha256": "17ed8a42b9df18550dcd3fff45b94c8409608666db9deae24f044f1a63a7cc96",
+      "timestamps": [
+        {
+          "market": "KRW-BTC",
+          "utc": "2026-12-07T00:00:00",
+          "kst": "2026-12-07T09:00:00"
+        },
+        {
+          "market": "KRW-BTC",
+          "utc": "2026-12-06T20:00:00",
+          "kst": "2026-12-07T05:00:00"
+        }
+      ],
+      "on_utc_grid": [
+        true,
+        true
+      ]
+    },
+    {
+      "timeframe": "D1",
+      "url": "https://api.upbit.com/v1/candles/days?market=KRW-BTC&count=2",
+      "status": 200,
+      "body_sha256": "29ce01d6956ce8e0e0e28f11c5fcc4cc5e7abe4dcc4f888b1de87fd281e06b87",
+      "timestamps": [
+        {
+          "market": "KRW-BTC",
+          "utc": "2026-12-07T00:00:00",
+          "kst": "2026-12-07T09:00:00"
+        },
+        {
+          "market": "KRW-BTC",
+          "utc": "2026-12-06T00:00:00",
+          "kst": "2026-12-06T09:00:00"
+        }
+      ],
+      "on_utc_grid": [
+        true,
+        true
+      ]
+    }
+  ]
+}

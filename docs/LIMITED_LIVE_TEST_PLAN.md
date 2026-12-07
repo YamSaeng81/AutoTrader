@@ -1,5 +1,9 @@
 # 12월 제한 실거래 시험 — 현재 계획
 
+**12-07 10:16 계속 진행:** 운영203/94 실행·임대7673/실패0·주보조 생존·추가주문/보유미결0. 10시 RED 11건 원인 구분 보존. 후보709cfd4d 관련40/실제PG20 통과 후 전체 회귀→LF jar·차이 검사 실제 실행 중. [개발·실패 보존](evidence/evaluation-full-r7-20261207/README.md) · [운영 읽기](evidence/n03-read-20261207-1000/README.md) · [Claude 후속](evidence/evaluation-full-r7-20261207/CLAUDE_NEXT.md)
+
+**12-07 총괄계속실행:** Claude신규검토를직접읽어미래봉/대기중시계후퇴를EntryClock으로보완,후보53a2f6f8 연결35·추가4/실제PG18 통과. 이전2a 전체회차중단보존,53a 전체회귀실행중. LIVE모드실제열1줄보완은회귀후반례/검증/고정/LFjar자동후속으로실제등록,미완료·미배포. [시계보완](evidence/evaluation-attempt-r5-20261207/README.md) · [현재후속상태](evidence/evaluation-owner-r6-20261207/README.md)
+
 **12-07 엔진연결 실제진행:** 후보2a67c677에서세엔진전략평가·활성봉마감기준·500ms대기예산연결. Gate10/실제보호3/재진입회귀5 경계확인(실패/래퍼제한별도보존). 고정후보전체회귀1회+통과시LFjar1회자동후속을실제실행중,미완료·미배포.09:26운영임대7580실패0·추가주문/보유0. [실행·실패·남은조건](evidence/evaluation-attempt-r4-20261207/README.md) · [Claude후속](evidence/evaluation-attempt-r4-20261207/CLAUDE_NEXT.md)
 
 **12-07 Codex 다음단계 직접완료:** 후보a409c32d는단조cursor/정규봉시각추가,H2 15/실제Java+PG15.17 15 모두통과·임시컨테이너제거. 엔진미연결/미배포,다음총괄은활성봉·엔진평가/보호매도경계연결. Claude는고정후보독립검토만. [구현상태·범위](evidence/evaluation-attempt-r3-20261207/README.md) · [Claude다음지시](evidence/evaluation-attempt-r3-20261207/CLAUDE_NEXT.md)
