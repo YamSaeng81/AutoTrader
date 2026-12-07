@@ -2674,6 +2674,34 @@ public class LiveTradingService {
     private volatile boolean restFallbackActive = false;
     /** 세션별 마지막 SL 점검 시각 — 미점검 경고용 */
     private final Map<Long, Instant> lastSlCheckAt = new ConcurrentHashMap<>();
+
+    // A checked price is not proof that a protective SELL was submitted.
+    private final Map<Long, Long> protectionSellBlockedAlertAt = new ConcurrentHashMap<>();
+
+    private void warnProtectionSellBlocked(Long sessionId, Long positionId, String coinCode) {
+        runAfterCommit(() -> {
+            long now = System.currentTimeMillis();
+            java.util.concurrent.atomic.AtomicBoolean report = new java.util.concurrent.atomic.AtomicBoolean();
+            protectionSellBlockedAlertAt.compute(positionId, (id, last) -> {
+                if (last == null || now < last || now - last >= 60_000L) {
+                    report.set(true);
+                    return now;
+                }
+                return last;
+            });
+            if (!report.get()) return;
+            log.warn("보호 매도 보류: sessionId={} posId={} coin={} reason=ACTIVE_SELL_UNRESOLVED — 손절 조건 충족, 기존 매도 대조 필요; 신규 매도 미제출",
+                    sessionId, positionId, coinCode);
+            try {
+                telegramService.sendCustomNotification(String.format(
+                        "⚠️ 보호 매도 보류: LIVE#%d %s (포지션 %d). 손절 조건은 충족됐지만 기존 미확정/진행 중 매도 때문에 추가 제출하지 않았습니다. 주문·잔고를 대조하세요.",
+                        sessionId, coinCode, positionId));
+            } catch (RuntimeException failure) {
+                log.warn("보호 매도 보류 알림 전달 실패: sessionId={} posId={}; 주문 대조 필요", sessionId, positionId);
+            }
+        });
+    }
+
     /** SL 미점검 경고 임계값 */
     private static final long SL_STALE_WARN_MINUTES = TradingConstants.SL_STALE_WARN_MINUTES;
 
@@ -3572,6 +3600,7 @@ public class LiveTradingService {
 
             if (slTriggered) {
                 if (sellIntentPending) {
+                    warnProtectionSellBlocked(session.getId(), pos.getId(), coinCode);
                     // Keep sibling exposure OPEN and protected while another LIVE SELL intent is unresolved.
                     nextLines.add(pos.getAvgPrice(), pos.getStopLossPrice(), stopLossPct, null);
                     continue;
