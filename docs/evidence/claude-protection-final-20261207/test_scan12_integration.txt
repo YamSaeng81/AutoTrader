@@ -1,0 +1,21 @@
+test_12_sum_exceeds_watched (__main__.A_Aggregate12.test_12_sum_exceeds_watched) ... ok
+test_14c_same_contract_as_709 (__main__.A_Aggregate12.test_14c_same_contract_as_709) ... ok
+test_end_column_missing_not_zero (__main__.A_Aggregate12.test_end_column_missing_not_zero) ... ok
+test_mixed_11_12_ledger_uncollected_for_11 (__main__.A_Aggregate12.test_mixed_11_12_ledger_uncollected_for_11) ... ok
+test_normal_12_ledger_separate_from_hold (__main__.A_Aggregate12.test_normal_12_ledger_separate_from_hold) ... ok
+test_pin_and_parser_hash_tamper (__main__.A_Aggregate12.test_pin_and_parser_hash_tamper) ... ok
+test_row_defects_propagate_strict (__main__.A_Aggregate12.test_row_defects_propagate_strict) ... ok
+test_time_unknown_and_window_gap (__main__.A_Aggregate12.test_time_unknown_and_window_gap) ... ok
+test_untrusted_product_sha (__main__.A_Aggregate12.test_untrusted_product_sha) ... ok
+test_wrong_parser_version_under_12_sha (__main__.A_Aggregate12.test_wrong_parser_version_under_12_sha) ... ok
+test_v2_v3_identical_on_history_and_real11 (__main__.B_HistoryUnchanged.test_v2_v3_identical_on_history_and_real11) ... ok
+test_check_only_selects_by_full_sha (__main__.C_Runner.test_check_only_selects_by_full_sha) ... ok
+test_rejects_prefix_upper_unknown_and_missing_arg (__main__.C_Runner.test_rejects_prefix_upper_unknown_and_missing_arg) ... ok
+test_remote_code_uses_pinned_parser_and_head (__main__.C_Runner.test_remote_code_uses_pinned_parser_and_head) ... ok
+test_ssh_reached_only_through_standin (__main__.C_Runner.test_ssh_reached_only_through_standin) ... ok
+test_tampered_parser_or_entry_rejected_before_ssh (__main__.C_Runner.test_tampered_parser_or_entry_rejected_before_ssh) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 2.396s
+
+OK

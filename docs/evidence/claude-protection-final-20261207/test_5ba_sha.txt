@@ -1,0 +1,10 @@
+test_aggregator_new_sha_selects_12 (__main__.T.test_aggregator_new_sha_selects_12) ... ok
+test_aggregator_old_contracts_unchanged (__main__.T.test_aggregator_old_contracts_unchanged) ... ok
+test_aggregator_rejects_similar (__main__.T.test_aggregator_rejects_similar) ... ok
+test_read12_new_and_similar (__main__.T.test_read12_new_and_similar) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.640s
+
+OK
+[read12 new] 0 {"product_sha": "5ba31072ed7602be573338ba9ba3691fb3ca55c7", "parser": "scan12/1", "scan_parser_sha256": "fe7549447c6d6ee31451b62c7f64f066a8086ce97f7080795e520a556d88b94a", "control_sha256": "69b6ee4ea48c09ddbb1e71e3eacbffc9e0c394ea6211981a7a712499c7f5850b", "read12_sha256": "0264f2f2f0016dc0ea31a907 
