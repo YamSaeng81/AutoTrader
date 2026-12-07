@@ -1,0 +1,14 @@
+{
+  "source": "7b246403b5d74d0d20de5971de0340c7554d70f3",
+  "rc": 0,
+  "tests": 5,
+  "audit_blocked_operations": [
+    "socket.*",
+    "subprocess.Popen",
+    "os.system",
+    "os.exec"
+  ],
+  "fresh_committed_copy": true,
+  "scratch": "C:\\Users\\SANGJO~1\\AppData\\Local\\Temp\\maintenance-history-repro-ur62bskd",
+  "admission_authorized": false
+}
