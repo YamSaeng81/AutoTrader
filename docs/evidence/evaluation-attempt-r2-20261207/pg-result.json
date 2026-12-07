@@ -1,0 +1,16 @@
+{
+  "image": "sha256:fceb6f86328c36f2438fae3b851b0cc57c4a7e69a58c866d9ce24281f2cf0c9c",
+  "production_calls": 0,
+  "tests": [
+    "exact migration and duplicate claim",
+    "fingerprint and mode cannot restore the consumed run/bar",
+    "independent session and market",
+    "eight PostgreSQL sessions exactly one winner",
+    "DDL rejects invalid owner"
+  ],
+  "version": "15.17",
+  "migration_sha256": "bb8c4728de943377a02338e4c4964e4d0172faf55c91d482f250abd56442477e",
+  "rows": 4,
+  "status": "PASS",
+  "container_removed": true
+}

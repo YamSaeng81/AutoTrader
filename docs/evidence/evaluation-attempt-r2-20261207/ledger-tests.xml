@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.cryptoautotrader.api.service.EvaluationAttemptLedgerTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-06T23:59:15" hostname="DESKTOP-SF1KUQ5" time="0.441">
+  <properties/>
+  <testcase name="missingStoppedOrStaleOwnerDoesNotConsume()" classname="com.cryptoautotrader.api.service.EvaluationAttemptLedgerTest" time="0.334"/>
+  <testcase name="microsecondPrecisionSurvivesJvmTimestampDifferences()" classname="com.cryptoautotrader.api.service.EvaluationAttemptLedgerTest" time="0.01"/>
+  <testcase name="onlyCanonicalFingerprintIsAccepted()" classname="com.cryptoautotrader.api.service.EvaluationAttemptLedgerTest" time="0.006"/>
+  <testcase name="evenOwnerModeMutationCannotCreateAnotherClaimNamespace()" classname="com.cryptoautotrader.api.service.EvaluationAttemptLedgerTest" time="0.008"/>
+  <testcase name="parallelRequestsHaveOneWinner()" classname="com.cryptoautotrader.api.service.EvaluationAttemptLedgerTest" time="0.011"/>
+  <testcase name="invalidIdentityFailsBeforeDatabaseUse()" classname="com.cryptoautotrader.api.service.EvaluationAttemptLedgerTest" time="0.006"/>
+  <testcase name="changedFingerprintDoesNotRestoreTheSameRunBar()" classname="com.cryptoautotrader.api.service.EvaluationAttemptLedgerTest" time="0.011"/>
+  <testcase name="callerRollbackDoesNotRestoreClaim()" classname="com.cryptoautotrader.api.service.EvaluationAttemptLedgerTest" time="0.01"/>
+  <testcase name="callerModeMustMatchCommittedOwner()" classname="com.cryptoautotrader.api.service.EvaluationAttemptLedgerTest" time="0.006"/>
+  <testcase name="repeatedAndRecreatedServiceCannotReclaim()" classname="com.cryptoautotrader.api.service.EvaluationAttemptLedgerTest" time="0.006"/>
+  <testcase name="databaseFailureDoesNotPermitEvaluation()" classname="com.cryptoautotrader.api.service.EvaluationAttemptLedgerTest" time="0.018"/>
+  <testcase name="independentRunsMarketsAndCandlesRemainIndependent()" classname="com.cryptoautotrader.api.service.EvaluationAttemptLedgerTest" time="0.006"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
