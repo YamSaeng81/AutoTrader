@@ -1,0 +1,9 @@
+test_A_forged_approval_relinked_without_fixed_pin (preserved_counterexamples.Counterexamples.test_A_forged_approval_relinked_without_fixed_pin) ... ok
+test_B_forged_lease_identity_and_first_grant (preserved_counterexamples.Counterexamples.test_B_forged_lease_identity_and_first_grant) ... ok
+test_C_unlinked_history_file_counted_as_checked (preserved_counterexamples.Counterexamples.test_C_unlinked_history_file_counted_as_checked) ... ok
+test_D_extra_unrelated_file_inflates_count (preserved_counterexamples.Counterexamples.test_D_extra_unrelated_file_inflates_count) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.350s
+
+OK

@@ -1,0 +1,16 @@
+{
+  "baseline": {
+    "tests": 4,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "corrected": {
+    "tests": 5,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "note": "Baseline success means four defects reproduced; corrected mutation test contains four rejection subcases.",
+  "production_calls": 0
+}

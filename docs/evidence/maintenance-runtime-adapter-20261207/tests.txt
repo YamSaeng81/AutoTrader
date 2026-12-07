@@ -1,0 +1,17 @@
+test_actual_control_detected (test_runtime_observer.RuntimeTests.test_actual_control_detected) ... ok
+test_boot_changed (test_runtime_observer.RuntimeTests.test_boot_changed) ... ok
+test_clock_rollback (test_runtime_observer.RuntimeTests.test_clock_rollback) ... ok
+test_dead_and_no_controls (test_runtime_observer.RuntimeTests.test_dead_and_no_controls) ... ok
+test_fresh_read_every_time (test_runtime_observer.RuntimeTests.test_fresh_read_every_time) ... ok
+test_old_future_and_missing_time (test_runtime_observer.RuntimeTests.test_old_future_and_missing_time) ... ok
+test_partial_pid_not_dead (test_runtime_observer.RuntimeTests.test_partial_pid_not_dead) ... ok
+test_permission_error_never_dead (test_runtime_observer.RuntimeTests.test_permission_error_never_dead) ... ok
+test_process_facts_cannot_be_injected (test_runtime_observer.RuntimeTests.test_process_facts_cannot_be_injected) ... ok
+test_read_success_not_truthy (test_runtime_observer.RuntimeTests.test_read_success_not_truthy) ... ok
+test_reused_pid_still_alive (test_runtime_observer.RuntimeTests.test_reused_pid_still_alive) ... ok
+test_truncated_cmdline (test_runtime_observer.RuntimeTests.test_truncated_cmdline) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.095s
+
+OK

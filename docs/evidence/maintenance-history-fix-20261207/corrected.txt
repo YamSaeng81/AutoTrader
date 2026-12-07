@@ -1,0 +1,10 @@
+test_bytes_changed_under_original_manifest (test_history_checked.Corrected.test_bytes_changed_under_original_manifest) ... ok
+test_marker_semantics_independent_of_manifest_pin (test_history_checked.Corrected.test_marker_semantics_independent_of_manifest_pin) ... ok
+test_original_four_mutations_rejected (test_history_checked.Corrected.test_original_four_mutations_rejected) ... ok
+test_preserved_snapshot_and_scoped_result (test_history_checked.Corrected.test_preserved_snapshot_and_scoped_result) ... ok
+test_unregistered_file_rejected_without_manifest_edit (test_history_checked.Corrected.test_unregistered_file_rejected_without_manifest_edit) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.369s
+
+OK
