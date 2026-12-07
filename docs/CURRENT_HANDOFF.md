@@ -1,4 +1,4 @@
-**12-07 15:40 현재 인계:**581994e6/BE60c5da7d·V97·평가원장활성으로실제배포/재기동완료.94STOPPED/기존기록보존,새95 REAL1만원/H1 15:37 RUNNING·주/보조/임대갱신유효5실패0·203 RUNNING.한도50000/옛94회원·사용액유지.서버읽기관측16:15까지실행중이며현재C1승계를실행하지않음. [실제 결과·다음회수](evidence/evaluation-deploy-20261207/DEPLOYED.md)
+**12-08 현재 인계:**95 RUNNING/감시·임대유효·거래0이나,203은02:10通信timeout비상정지/재개금지유지.95야간캐시숫자초과→tick롤백260·원장/판단차이24로전체정상판정불가.운영변경0·핵심H2반례재현완료/제품수정미착수. [실제 근거·담당](evidence/morning-check-20261208/README.md)
 
 12-07 Codex: 원장 연결709cfd4d 전체2121/실패0/skip167·LF jar81c85ff4, 보호 패치 통합73통과·C1 원문34연결/미배포. [실제 결과](evidence/evaluation-full-r7-20261207/RESULT.md) · [승계 자료](evidence/maintenance-history-read-20261207/README.md)
 

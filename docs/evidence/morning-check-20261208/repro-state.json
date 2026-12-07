@@ -1,0 +1,12 @@
+{
+  "status": "REPRO_COMPLETED",
+  "source": "581994e630a84910d8409d9388114c87774482f1",
+  "rc": 1,
+  "tests": 2,
+  "failures": 1,
+  "errors": 0,
+  "skipped": 0,
+  "production_calls": 0,
+  "product_code_changes": 0,
+  "note": "The overflow contract is expected to fail on the deployed baseline; H2 is not PostgreSQL validation"
+}

@@ -1,0 +1,62 @@
+package com.cryptoautotrader.api.service;
+
+import com.cryptoautotrader.api.entity.MarketDataCacheEntity;
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.List;
+import javax.sql.DataSource;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.dao.DataAccessException;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
+import org.springframework.jdbc.datasource.DriverManagerDataSource;
+import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.annotation.EnableTransactionManagement;
+import org.springframework.transaction.support.TransactionTemplate;
+import static org.junit.jupiter.api.Assertions.*;
+
+@SpringJUnitConfig(CacheUpsertRollbackReproTest.Config.class)
+class CacheUpsertRollbackReproTest {
+    @Configuration @EnableTransactionManagement
+    static class Config {
+        @Bean DataSource dataSource() {return new DriverManagerDataSource("jdbc:h2:mem:cache_overflow_repro;DB_CLOSE_DELAY=-1","sa","");}
+        @Bean JdbcTemplate jdbc(DataSource ds) {return new JdbcTemplate(ds);}
+        @Bean PlatformTransactionManager transactionManager(DataSource ds) {return new DataSourceTransactionManager(ds);}
+        @Bean MarketDataUpsertService upsert(JdbcTemplate jdbc) {return new MarketDataUpsertService(jdbc);}
+    }
+    @Autowired JdbcTemplate jdbc;
+    @Autowired MarketDataUpsertService upsert;
+    @Autowired PlatformTransactionManager tm;
+    @BeforeEach void setup() {
+        jdbc.execute("CREATE TABLE IF NOT EXISTS market_data_cache(time TIMESTAMP,coin_pair VARCHAR(20),timeframe VARCHAR(10),open NUMERIC(20,8),high NUMERIC(20,8),low NUMERIC(20,8),close NUMERIC(20,8),volume NUMERIC(20,8),PRIMARY KEY(time,coin_pair,timeframe))");
+        jdbc.execute("CREATE TABLE IF NOT EXISTS business_marker(id INT PRIMARY KEY)");
+        jdbc.execute("DELETE FROM market_data_cache");jdbc.execute("DELETE FROM business_marker");
+    }
+    MarketDataCacheEntity candle(String volume) {
+        return MarketDataCacheEntity.builder().time(Instant.parse("2026-12-07T10:00:00Z"))
+            .coinPair("KRW-XEC").timeframe("H1").open(new BigDecimal("0.014"))
+            .high(new BigDecimal("0.015")).low(new BigDecimal("0.013"))
+            .close(new BigDecimal("0.014")).volume(new BigDecimal(volume)).build();
+    }
+    @Test void ordinaryCacheWriteCommitsWithCaller() {
+        new TransactionTemplate(tm).executeWithoutResult(status->{
+            jdbc.update("INSERT INTO business_marker VALUES (1)");
+            upsert.upsert("KRW-XEC","H1",List.of(candle("1000")));
+        });
+        assertEquals(1,jdbc.queryForObject("SELECT count(*) FROM business_marker",Integer.class));
+        assertEquals(1,jdbc.queryForObject("SELECT count(*) FROM market_data_cache",Integer.class));
+    }
+    @Test void unrelatedCacheOverflowMustNotRollBackEarlierBusinessWrite() {
+        assertDoesNotThrow(()->new TransactionTemplate(tm).executeWithoutResult(status->{
+            jdbc.update("INSERT INTO business_marker VALUES (1)");
+            assertThrows(DataAccessException.class,()->upsert.upsert("KRW-XEC","H1",List.of(candle("1000000000000"))));
+            jdbc.update("INSERT INTO business_marker VALUES (2)");
+        }));
+        assertEquals(2,jdbc.queryForObject("SELECT count(*) FROM business_marker",Integer.class));
+    }
+}

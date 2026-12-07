@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.cryptoautotrader.api.service.CacheUpsertRollbackReproTest" tests="2" skipped="0" failures="1" errors="0" timestamp="2026-12-07T23:34:43" hostname="DESKTOP-SF1KUQ5" time="5.185">
+  <properties/>
+  <testcase name="unrelatedCacheOverflowMustNotRollBackEarlierBusinessWrite()" classname="com.cryptoautotrader.api.service.CacheUpsertRollbackReproTest" time="5.136">
+    <failure message="org.opentest4j.AssertionFailedError: Unexpected exception thrown: org.springframework.transaction.UnexpectedRollbackException: Transaction rolled back because it has been marked as rollback-only" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: Unexpected exception thrown: org.springframework.transaction.UnexpectedRollbackException: Transaction rolled back because it has been marked as rollback-only
+	at app//org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:152)
+	at app//org.junit.jupiter.api.AssertDoesNotThrow.createAssertionFailedError(AssertDoesNotThrow.java:84)
+	at app//org.junit.jupiter.api.AssertDoesNotThrow.assertDoesNotThrow(AssertDoesNotThrow.java:53)
+	at app//org.junit.jupiter.api.AssertDoesNotThrow.assertDoesNotThrow(AssertDoesNotThrow.java:36)
+	at app//org.junit.jupiter.api.Assertions.assertDoesNotThrow(Assertions.java:3168)
+	at app//com.cryptoautotrader.api.service.CacheUpsertRollbackReproTest.unrelatedCacheOverflowMustNotRollBackEarlierBusinessWrite(CacheUpsertRollbackReproTest.java:55)
+	at java.base@17.0.12/java.lang.reflect.Method.invoke(Method.java:568)
+	at java.base@17.0.12/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base@17.0.12/java.util.ArrayList.forEach(ArrayList.java:1511)
+Caused by: org.springframework.transaction.UnexpectedRollbackException: Transaction rolled back because it has been marked as rollback-only
+	at app//org.springframework.transaction.support.AbstractPlatformTransactionManager.processRollback(AbstractPlatformTransactionManager.java:937)
+	at app//org.springframework.transaction.support.AbstractPlatformTransactionManager.commit(AbstractPlatformTransactionManager.java:753)
+	at app//org.springframework.transaction.support.TransactionTemplate.execute(TransactionTemplate.java:152)
+	at app//org.springframework.transaction.support.TransactionOperations.executeWithoutResult(TransactionOperations.java:67)
+	at app//com.cryptoautotrader.api.service.CacheUpsertRollbackReproTest.lambda$unrelatedCacheOverflowMustNotRollBackEarlierBusinessWrite$3(CacheUpsertRollbackReproTest.java:55)
+	at app//org.junit.jupiter.api.AssertDoesNotThrow.assertDoesNotThrow(AssertDoesNotThrow.java:49)
+	... 6 more
+</failure>
+  </testcase>
+  <testcase name="ordinaryCacheWriteCommitsWithCaller()" classname="com.cryptoautotrader.api.service.CacheUpsertRollbackReproTest" time="0.048"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
