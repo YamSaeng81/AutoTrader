@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-07T00:28:58.450396+00:00",
+  "source": "2a67c677a49a14b1cbb128c057c731f62fb435f3",
+  "command": [
+    "C:\\Users\\SangJoon_Lee\\orca\\workspaces\\crypto-auto-trader\\cat-eval-attempt-1207\\gradlew.bat",
+    "--offline",
+    "test",
+    "--no-daemon"
+  ],
+  "production_calls": 0
+}

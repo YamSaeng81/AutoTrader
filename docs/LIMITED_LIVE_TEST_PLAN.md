@@ -1,5 +1,7 @@
 # 12월 제한 실거래 시험 — 현재 계획
 
+**12-07 엔진연결 실제진행:** 후보2a67c677에서세엔진전략평가·활성봉마감기준·500ms대기예산연결. Gate10/실제보호3/재진입회귀5 경계확인(실패/래퍼제한별도보존). 고정후보전체회귀1회+통과시LFjar1회자동후속을실제실행중,미완료·미배포.09:26운영임대7580실패0·추가주문/보유0. [실행·실패·남은조건](evidence/evaluation-attempt-r4-20261207/README.md) · [Claude후속](evidence/evaluation-attempt-r4-20261207/CLAUDE_NEXT.md)
+
 **12-07 Codex 다음단계 직접완료:** 후보a409c32d는단조cursor/정규봉시각추가,H2 15/실제Java+PG15.17 15 모두통과·임시컨테이너제거. 엔진미연결/미배포,다음총괄은활성봉·엔진평가/보호매도경계연결. Claude는고정후보독립검토만. [구현상태·범위](evidence/evaluation-attempt-r3-20261207/README.md) · [Claude다음지시](evidence/evaluation-attempt-r3-20261207/CLAUDE_NEXT.md)
 
 **12-07 원장독립검토 반영:** Claude5근거작업/블롭일치. Codex후보4ae0d99b에서12자지문·실제세션모드/실행대조·지문/모드가바뀌어도같은실행/봉재청구불가로보완,H2 12/12·격리PG키/8경쟁1성공확인. 엔진미연결·보호경로/풀획득상한/봉단조성미완료·운영반영0. [r2계약·근거](evidence/evaluation-attempt-r2-20261207/README.md)
