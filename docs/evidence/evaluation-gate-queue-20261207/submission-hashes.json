@@ -1,0 +1,34 @@
+[
+  {
+    "path": "claude-eval-ledger-column-20261207\\README.md",
+    "ok": true
+  },
+  {
+    "path": "claude-eval-ledger-column-20261207\\scan12.py",
+    "ok": true
+  },
+  {
+    "path": "claude-eval-ledger-column-20261207\\test_scan12.py",
+    "ok": true
+  },
+  {
+    "path": "claude-eval-ledger-column-20261207\\test_scan12.txt",
+    "ok": true
+  },
+  {
+    "path": "claude-gate-review-20261207\\build.txt",
+    "ok": true
+  },
+  {
+    "path": "claude-gate-review-20261207\\ClaudeGateContentionTest.java.txt",
+    "ok": true
+  },
+  {
+    "path": "claude-gate-review-20261207\\README.md",
+    "ok": true
+  },
+  {
+    "path": "claude-gate-review-20261207\\TEST-com.cryptoautotrader.api.service.ClaudeGateContentionTest.xml",
+    "ok": true
+  }
+]

@@ -1,0 +1,86 @@
+
+C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\cat-eval-attempt-1207>if "Windows_NT" == "Windows_NT" setlocal
+
+C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\cat-eval-attempt-1207>set DIRNAME=C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\cat-eval-attempt-1207\ 
+
+C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\cat-eval-attempt-1207>if "C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\cat-eval-attempt-1207\" == "" set DIRNAME=. 
+
+C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\cat-eval-attempt-1207>set APP_BASE_NAME=gradlew 
+
+C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\cat-eval-attempt-1207>set APP_HOME=C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\cat-eval-attempt-1207\ 
+
+C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\cat-eval-attempt-1207>for %i in ("C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\cat-eval-attempt-1207\") do set APP_HOME=%~fi 
+
+C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\cat-eval-attempt-1207>set APP_HOME=C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\cat-eval-attempt-1207\ 
+
+C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\cat-eval-attempt-1207>set DEFAULT_JVM_OPTS="-Xmx64m" "-Xms64m" 
+
+C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\cat-eval-attempt-1207>if defined JAVA_HOME goto findJavaFromJavaHome 
+
+C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\cat-eval-attempt-1207>set JAVA_HOME=C:/Program Files/Java/jdk-17 
+
+C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\cat-eval-attempt-1207>set JAVA_EXE=C:/Program Files/Java/jdk-17/bin/java.exe 
+
+C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\cat-eval-attempt-1207>if exist "C:/Program Files/Java/jdk-17/bin/java.exe" goto execute 
+
+C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\cat-eval-attempt-1207>"C:/Program Files/Java/jdk-17/bin/java.exe" "-Xmx64m" "-Xms64m"   "-Dorg.gradle.appname=gradlew" -jar "C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\cat-eval-attempt-1207\\gradle\wrapper\gradle-wrapper.jar" --offline :web-api:test --no-daemon --tests com.cryptoautotrader.api.service.GateQueueTest 
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.7/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :strategy-lib:compileJava UP-TO-DATE
+> Task :strategy-lib:processResources NO-SOURCE
+> Task :strategy-lib:classes UP-TO-DATE
+> Task :strategy-lib:jar UP-TO-DATE
+> Task :core-engine:compileJava UP-TO-DATE
+> Task :core-engine:processResources NO-SOURCE
+> Task :core-engine:classes UP-TO-DATE
+> Task :core-engine:jar UP-TO-DATE
+> Task :exchange-adapter:compileJava UP-TO-DATE
+> Task :exchange-adapter:processResources NO-SOURCE
+> Task :exchange-adapter:classes UP-TO-DATE
+> Task :exchange-adapter:jar UP-TO-DATE
+> Task :web-api:compileJava UP-TO-DATE
+> Task :web-api:processResources UP-TO-DATE
+> Task :web-api:classes UP-TO-DATE
+> Task :web-api:compileTestJava
+> Task :web-api:processTestResources UP-TO-DATE
+> Task :web-api:testClasses
+WARNING: A terminally deprecated method in java.lang.System has been called
+WARNING: System::setSecurityManager has been called by com.cryptoautotrader.api.support.NetworkIsolationGuard (file:/C:/Users/SangJoon_Lee/orca/workspaces/crypto-auto-trader/cat-eval-attempt-1207/web-api/build/classes/java/test/)
+WARNING: Please consider reporting this to the maintainers of com.cryptoautotrader.api.support.NetworkIsolationGuard
+WARNING: System::setSecurityManager will be removed in a future release
+
+> Task :web-api:test FAILED
+
+GateQueueTest > threeHealthyConcurrentClaimsFitTheSharedBudget() FAILED
+    org.opentest4j.AssertionFailedError at GateQueueTest.java:25
+
+GateQueueTest > cancelledQueuedWorkNeverBuildsAKeyOrCallsTheLedger() FAILED
+    org.opentest4j.AssertionFailedError at GateQueueTest.java:44
+
+2 tests completed, 2 failed
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':web-api:test'.
+> There were failing tests. See the report at: file:///C:/Users/SangJoon_Lee/orca/workspaces/crypto-auto-trader/cat-eval-attempt-1207/web-api/build/reports/tests/test/index.html
+
+* Try:
+> Run with --scan to get full insights.
+
+BUILD FAILED in 10s
+11 actionable tasks: 2 executed, 9 up-to-date
+
+C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\cat-eval-attempt-1207>if 1 EQU 0 goto mainEnd 
+
+C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\cat-eval-attempt-1207>rem Set variable GRADLE_EXIT_CONSOLE if you need the _script_ return code instead of 
+
+C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\cat-eval-attempt-1207>rem the _cmd.exe /c_ return code! 
+
+C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\cat-eval-attempt-1207>set EXIT_CODE=1 
+
+C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\cat-eval-attempt-1207>if 1 EQU 0 set EXIT_CODE=1 
+
+C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\cat-eval-attempt-1207>if not "" == "" exit 1 
+
+C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\cat-eval-attempt-1207>exit /b 1 

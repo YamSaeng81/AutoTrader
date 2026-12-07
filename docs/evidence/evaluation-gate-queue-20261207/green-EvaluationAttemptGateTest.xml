@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.cryptoautotrader.api.service.EvaluationAttemptGateTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-07T02:13:16" hostname="DESKTOP-SF1KUQ5" time="0.202">
+  <properties/>
+  <testcase name="duplicateAndDbFailureNeverPermit()" classname="com.cryptoautotrader.api.service.EvaluationAttemptGateTest" time="0.004"/>
+  <testcase name="firstNewCloseAfterStopDoesNotWaitAnAdditionalPeriod()" classname="com.cryptoautotrader.api.service.EvaluationAttemptGateTest" time="0.001"/>
+  <testcase name="slowConnectionDoesNotWaitForDatabaseTimeout()" classname="com.cryptoautotrader.api.service.EvaluationAttemptGateTest" time="0.052"/>
+  <testcase name="activationBoundarySkipsEarlierBarsWithoutClaiming()" classname="com.cryptoautotrader.api.service.EvaluationAttemptGateTest" time="0.001"/>
+  <testcase name="disabledNeverBuildsKeyOrTouchesDb()" classname="com.cryptoautotrader.api.service.EvaluationAttemptGateTest" time="0.003"/>
+  <testcase name="firstActivationBarCanBeClaimed()" classname="com.cryptoautotrader.api.service.EvaluationAttemptGateTest" time="0.002"/>
+  <testcase name="saturatedWorkersRejectWithoutQueuing()" classname="com.cryptoautotrader.api.service.EvaluationAttemptGateTest" time="0.129"/>
+  <testcase name="malformedKeySourceNeverPermits()" classname="com.cryptoautotrader.api.service.EvaluationAttemptGateTest" time="0.002"/>
+  <testcase name="enabledRequiresExplicitActivation()" classname="com.cryptoautotrader.api.service.EvaluationAttemptGateTest" time="0.003"/>
+  <testcase name="nullResultIsUnconfirmedRatherThanAnInventedDuplicate()" classname="com.cryptoautotrader.api.service.EvaluationAttemptGateTest" time="0.001"/>
+  <system-out><![CDATA[11:13:16.293 [Test worker] INFO com.cryptoautotrader.api.service.EvaluationAttemptGate -- Evaluation attempt guard: enabled=true activateAfter=2026-12-07T00:00:00Z waitBudgetMillis=100
+11:13:16.296 [Test worker] INFO com.cryptoautotrader.api.service.EvaluationAttemptGate -- Evaluation attempt guard: enabled=true activateAfter=2026-12-07T00:00:00Z waitBudgetMillis=100
+11:13:16.297 [Test worker] WARN com.cryptoautotrader.api.service.EvaluationAttemptGate -- Evaluation attempt unconfirmed: CLAIM_FAILED
+11:13:16.298 [Test worker] INFO com.cryptoautotrader.api.service.EvaluationAttemptGate -- Evaluation attempt guard: enabled=true activateAfter=2026-12-07T00:30:12.123456Z waitBudgetMillis=100
+11:13:16.300 [Test worker] INFO com.cryptoautotrader.api.service.EvaluationAttemptGate -- Evaluation attempt guard: enabled=true activateAfter=2026-12-07T00:00:00Z waitBudgetMillis=40
+11:13:16.350 [Test worker] WARN com.cryptoautotrader.api.service.EvaluationAttemptGate -- Evaluation attempt unconfirmed: WAIT_BUDGET_EXCEEDED
+11:13:16.352 [Test worker] INFO com.cryptoautotrader.api.service.EvaluationAttemptGate -- Evaluation attempt guard: enabled=true activateAfter=2026-12-07T01:00:00Z waitBudgetMillis=100
+11:13:16.353 [Test worker] INFO com.cryptoautotrader.api.service.EvaluationAttemptGate -- Evaluation attempt guard: enabled=false activateAfter=null waitBudgetMillis=50
+11:13:16.357 [Test worker] INFO com.cryptoautotrader.api.service.EvaluationAttemptGate -- Evaluation attempt guard: enabled=true activateAfter=2026-12-07T00:00:00Z waitBudgetMillis=100
+11:13:16.359 [Test worker] INFO com.cryptoautotrader.api.service.EvaluationAttemptGate -- Evaluation attempt guard: enabled=true activateAfter=2026-12-07T00:00:00Z waitBudgetMillis=30
+11:13:16.397 [Test worker] WARN com.cryptoautotrader.api.service.EvaluationAttemptGate -- Evaluation attempt unconfirmed: WAIT_BUDGET_EXCEEDED
+11:13:16.442 [Test worker] WARN com.cryptoautotrader.api.service.EvaluationAttemptGate -- Evaluation attempt unconfirmed: WAIT_BUDGET_EXCEEDED
+11:13:16.487 [Test worker] WARN com.cryptoautotrader.api.service.EvaluationAttemptGate -- Evaluation attempt unconfirmed: WAIT_BUDGET_EXCEEDED
+11:13:16.488 [Test worker] INFO com.cryptoautotrader.api.service.EvaluationAttemptGate -- Evaluation attempt guard: enabled=true activateAfter=2026-12-07T00:00:00Z waitBudgetMillis=100
+11:13:16.489 [Test worker] WARN com.cryptoautotrader.api.service.EvaluationAttemptGate -- Evaluation attempt unconfirmed: CLAIM_FAILED
+11:13:16.494 [Test worker] INFO com.cryptoautotrader.api.service.EvaluationAttemptGate -- Evaluation attempt guard: enabled=true activateAfter=2026-12-07T00:00:00Z waitBudgetMillis=100
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
