@@ -28,6 +28,8 @@ class EvaluationAttemptLedgerTest {
         JdbcDataSource ds=new JdbcDataSource();
         ds.setURL("jdbc:h2:mem:attempt"+UUID.randomUUID()+";MODE=PostgreSQL;DB_CLOSE_DELAY=-1;LOCK_TIMEOUT=2000");
         jdbc=new JdbcTemplate(ds);tm=new DataSourceTransactionManager(ds);
+        jdbc.execute("CREATE TABLE dynamic_session(id BIGINT PRIMARY KEY, trading_mode VARCHAR(10), started_at TIMESTAMP WITH TIME ZONE, status VARCHAR(30))");
+        jdbc.update("INSERT INTO dynamic_session VALUES (94,'REAL',?,'RUNNING')",java.sql.Timestamp.from(start));
         try(var in=getClass().getResourceAsStream("/db/migration/V97__evaluation_attempt.sql")) {
             jdbc.execute(new String(in.readAllBytes(),StandardCharsets.UTF_8));
         }
@@ -56,7 +58,9 @@ class EvaluationAttemptLedgerTest {
     }
     @Test void independentRunsMarketsAndCandlesRemainIndependent() {
         var k=key();assertThat(ledger.tryClaim(k)).isTrue();
+        jdbc.update("UPDATE dynamic_session SET started_at=? WHERE id=94",java.sql.Timestamp.from(start.plusSeconds(1)));
         assertThat(ledger.tryClaim(new EvaluationAttemptLedger.Key(k.engine(),k.mode(),94,start.plusSeconds(1),k.rulesetHash(),k.coinPair(),k.timeframe(),candle))).isTrue();
+        jdbc.update("UPDATE dynamic_session SET started_at=? WHERE id=94",java.sql.Timestamp.from(start));
         assertThat(ledger.tryClaim(new EvaluationAttemptLedger.Key(k.engine(),k.mode(),94,start,k.rulesetHash(),"KRW-XRP",k.timeframe(),candle))).isTrue();
         assertThat(ledger.tryClaim(new EvaluationAttemptLedger.Key(k.engine(),k.mode(),94,start,k.rulesetHash(),k.coinPair(),k.timeframe(),candle.plusSeconds(3600)))).isTrue();
     }
@@ -74,5 +78,39 @@ class EvaluationAttemptLedgerTest {
             .isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(()->new EvaluationAttemptLedger.Key(key().engine(),key().mode(),94,null,
             "123456abcdef","KRW-BTC","H1",candle)).isInstanceOf(NullPointerException.class);
+    }
+    @Test void onlyCanonicalFingerprintIsAccepted() {
+        var k=key();
+        assertThatThrownBy(()->new EvaluationAttemptLedger.Key(k.engine(),k.mode(),94,start,
+            k.rulesetHash()+"0".repeat(52),k.coinPair(),k.timeframe(),candle)).isInstanceOf(IllegalArgumentException.class);
+    }
+    @Test void changedFingerprintDoesNotRestoreTheSameRunBar() {
+        var k=key();assertThat(ledger.tryClaim(k)).isTrue();
+        assertThat(ledger.tryClaim(new EvaluationAttemptLedger.Key(k.engine(),k.mode(),94,start,
+            "abcdef123456",k.coinPair(),k.timeframe(),candle))).isFalse();
+        assertThat(jdbc.queryForObject("SELECT ruleset_hash FROM evaluation_attempt",String.class)).isEqualTo(k.rulesetHash());
+    }
+    @Test void callerModeMustMatchCommittedOwner() {
+        var k=key();
+        assertThatThrownBy(()->ledger.tryClaim(new EvaluationAttemptLedger.Key(k.engine(),EvaluationAttemptLedger.Mode.PAPER,
+            94,start,k.rulesetHash(),k.coinPair(),k.timeframe(),candle))).isInstanceOf(IllegalStateException.class);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM evaluation_attempt",Integer.class)).isZero();
+        assertThatThrownBy(()->new EvaluationAttemptLedger.Key(EvaluationAttemptLedger.Engine.LIVE,EvaluationAttemptLedger.Mode.PAPER,
+            94,start,k.rulesetHash(),k.coinPair(),k.timeframe(),candle)).isInstanceOf(IllegalArgumentException.class);
+    }
+    @Test void evenOwnerModeMutationCannotCreateAnotherClaimNamespace() {
+        var k=key();assertThat(ledger.tryClaim(k)).isTrue();
+        jdbc.update("UPDATE dynamic_session SET trading_mode='PAPER' WHERE id=94");
+        assertThat(ledger.tryClaim(new EvaluationAttemptLedger.Key(k.engine(),EvaluationAttemptLedger.Mode.PAPER,
+            94,start,k.rulesetHash(),k.coinPair(),k.timeframe(),candle))).isFalse();
+    }
+    @Test void missingStoppedOrStaleOwnerDoesNotConsume() {
+        for(String change:new String[]{"UPDATE dynamic_session SET status='STOPPED' WHERE id=94",
+                "UPDATE dynamic_session SET status='RUNNING',started_at=NULL WHERE id=94",
+                "DELETE FROM dynamic_session WHERE id=94"}) {
+            jdbc.update(change);
+            assertThatThrownBy(()->ledger.tryClaim(key())).isInstanceOf(IllegalStateException.class);
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM evaluation_attempt",Integer.class)).isZero();
+        }
     }
 }
