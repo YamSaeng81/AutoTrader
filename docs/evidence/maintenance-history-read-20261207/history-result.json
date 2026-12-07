@@ -1,0 +1,12 @@
+{
+  "status": "HISTORICAL_BYTES_LINKED_NOT_ADMISSION",
+  "files_checked": 34,
+  "fixed_references": 8,
+  "block_markers_checked": 8,
+  "first_grant_evidence": true,
+  "current_lease": "NOT_CHECKED",
+  "current_processes": "NOT_CHECKED",
+  "current_db": "NOT_CHECKED",
+  "planned_hold": "NOT_CHECKED",
+  "admission_authorized": false
+}

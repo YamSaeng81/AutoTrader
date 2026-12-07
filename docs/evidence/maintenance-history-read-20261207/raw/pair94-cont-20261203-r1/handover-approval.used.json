@@ -1,0 +1,9 @@
+{
+ "approved_at_kst": "2026-12-03T13:20:12.286077+09:00",
+ "approver_statement": "\uc0ac\uc6a9\uc790\uac00 \uc774 \uba85\ub839\uc744 \uc9c1\uc811 \uc2e4\ud589\ud558\uc5ec \uace0\uc815\ub41c \uc778\uacc4 \uae30\ub85d\uc758 1\ud68c \uc2b9\uacc4\ub97c \uc2b9\uc778\ud568",
+ "expires_at_kst": "2026-12-03T14:20:12.286077+09:00",
+ "handover_record_sha256": "fe5dd42f72f3d689a3495a72052918c6dc4f2cb4835d01bcb593749b809754f0",
+ "nonce": "0f0ad1765aaa46b78a2f7c2ca4f85b06",
+ "schema": "pair94-handover-operator-approval/1",
+ "successor_batch": "pair94-cont-20261203-r1"
+}

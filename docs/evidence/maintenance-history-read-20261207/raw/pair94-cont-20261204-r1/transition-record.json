@@ -1,0 +1,57 @@
+{
+ "block_dir": {
+  "ADOPT-DYNAMIC-94-1796182967.594155": "b5b6d7010411a449a2ecbd75c4e39ef5233e95877af4f72a5ceaa6bbb40debde",
+  "BLOCKED-DYNAMIC-94-20261203T040109054958Z.json": "0e51090a95b297e2baed0a80cfb0bc02ae79bdb1e3a6aeedc984b338255191aa",
+  "BLOCKED-DYNAMIC-94-20261204T051639314069Z.json": "a386e9946b50b61980e7454220bd3b6cdc43e8dc632f03682180854f129b40cf",
+  "HANDOVER-APPROVAL-617b31ce094d1be95f30a79e01be1a596fc728a37acc02c670b5ea307f25c404": "a2e7c608d1f27c1d71c386e3dc744712fcaa8fdcbe990e4238b8721e649ed63e",
+  "HANDOVER-pair94-cont-20261202-r2-DYNAMIC-94-1796182967.594155": "a2e7c608d1f27c1d71c386e3dc744712fcaa8fdcbe990e4238b8721e649ed63e",
+  "RUN-LOCK": "8785c42c77150daabcbaea426da316a12f00d3f39e83f6da62b45b0f6ad59505"
+ },
+ "deploy": {
+  "window": {
+   "begin_kst": "2026-12-04T14:12:43.263357+09:00",
+   "end_kst": "2026-12-04T14:17:09.030474+09:00"
+  }
+ },
+ "execution": {
+  "dyn94_order_ids": [
+   12341,
+   12344
+  ],
+  "session": {
+   "id": 94,
+   "kind": "DYNAMIC",
+   "trading_mode": "REAL"
+  },
+  "started_at_kst": "2026-12-02T12:42:47.594155+09:00",
+  "started_epoch": "1796182967.594155"
+ },
+ "hold": {
+  "at": "2026-12-04T05:16:39.311842+00:00",
+  "error_sha256": "c54c9edae1683ee140d4420812227f96712fb4aecf78e72cc1abd9541eaec44c",
+  "hold_sha256": "c54c9edae1683ee140d4420812227f96712fb4aecf78e72cc1abd9541eaec44c",
+  "reason": "PIN_CHANGED",
+  "root_error_sha256": null,
+  "watchdog_held_sha256": null
+ },
+ "origin": {
+  "batch": "pair94-cont-20261202-r2",
+  "run_config_sha256": "d6e000708814c5430d48887464d147cb155e075aefbefd429ec23b6935a97742"
+ },
+ "predecessor": {
+  "batch": "pair94-cont-20261203-r1",
+  "handover_approval_sha256": "617b31ce094d1be95f30a79e01be1a596fc728a37acc02c670b5ea307f25c404",
+  "handover_consumed_sha256": "7cd34322cdc1481f6d7d5a225bd7ffe49c4a86c402ece5c9661658f4da7f3df7",
+  "handover_record_sha256": "fe5dd42f72f3d689a3495a72052918c6dc4f2cb4835d01bcb593749b809754f0",
+  "observer_config_sha256": "b72522e519f6af838fd8f8f88d22608a58e40e0e8e0a26a7a3669bbf7acda497",
+  "observer_pid": 656296,
+  "run_config_sha256": "86175a990f3a1d164fca9cbef098947c118a4bff2d22afc555260fb6510f2310",
+  "runner_pid": 656194,
+  "watchdog_pid": 656591
+ },
+ "schema": "pair94-planned-transition/1",
+ "successor": {
+  "batch": "pair94-cont-20261204-r1",
+  "review_pin": "c9cf1cfe7576e1418a87b04d940682c76e7ca7e9a8cbd8f9aa7edc7f0607433c"
+ }
+}

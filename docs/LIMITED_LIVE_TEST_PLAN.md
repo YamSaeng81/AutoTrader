@@ -1,6 +1,6 @@
 # 12월 제한 실거래 시험 — 현재 계획
 
-**12-07 10:16 계속 진행:** 운영203/94 실행·임대7673/실패0·주보조 생존·추가주문/보유미결0. 10시 RED 11건 원인 구분 보존. 후보709cfd4d 관련40/실제PG20 통과 후 전체 회귀→LF jar·차이 검사 실제 실행 중. [개발·실패 보존](evidence/evaluation-full-r7-20261207/README.md) · [운영 읽기](evidence/n03-read-20261207-1000/README.md) · [Claude 후속](evidence/evaluation-full-r7-20261207/CLAUDE_NEXT.md)
+**12-07 Codex 핵심 검증 완료:** 후보709cfd4d 전체2121(실패0/오류0/skip167)·LF jar81c85ff4/JARN944·예상 밖 차이0. 별도 보호 패치 통합73/73 통과. 실제 과거 승계 원문34개·8참조/8표지 연결·새5경계 확인, 현재 승계 허가는 아님. 운영 미변경. [최종 결과](evidence/evaluation-full-r7-20261207/RESULT.md) · [C1 실제 원문 연결](evidence/maintenance-history-read-20261207/README.md) · [Claude 후속](evidence/evaluation-full-r7-20261207/CLAUDE_NEXT.md)
 
 **12-07 총괄계속실행:** Claude신규검토를직접읽어미래봉/대기중시계후퇴를EntryClock으로보완,후보53a2f6f8 연결35·추가4/실제PG18 통과. 이전2a 전체회차중단보존,53a 전체회귀실행중. LIVE모드실제열1줄보완은회귀후반례/검증/고정/LFjar자동후속으로실제등록,미완료·미배포. [시계보완](evidence/evaluation-attempt-r5-20261207/README.md) · [현재후속상태](evidence/evaluation-owner-r6-20261207/README.md)
 

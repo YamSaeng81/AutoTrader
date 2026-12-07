@@ -1,0 +1,10 @@
+{
+ "approved_at_kst": "2026-12-04T14:24:50.713771+09:00",
+ "approver_statement": "\uc0ac\uc6a9\uc790\uac00 \uc774 \uba85\ub839\uc744 \uc9c1\uc811 \uc2e4\ud589\ud558\uc5ec \uace0\uc815\ub41c \uc778\uacc4 \uae30\ub85d\uc758 1\ud68c \uc2b9\uacc4\ub97c \uc2b9\uc778\ud568",
+ "expires_at_kst": "2026-12-04T15:24:50.713771+09:00",
+ "nonce": "5ecc1c5ac7e045e4b2c245a53cf92d1c",
+ "predecessor_batch": "pair94-cont-20261203-r1",
+ "schema": "pair94-transition-operator-approval/1",
+ "successor_batch": "pair94-cont-20261204-r1",
+ "transition_record_sha256": "d6eff42dc635c11f7c236d5f79f8bb3deb8b1751f8f4f08bf07592d6e5380656"
+}

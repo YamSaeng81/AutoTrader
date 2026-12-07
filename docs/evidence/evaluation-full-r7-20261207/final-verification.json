@@ -1,0 +1,14 @@
+{
+  "evidence_files": {
+    "evaluation-attempt-r5-20261207": 32,
+    "evaluation-owner-r6-20261207": 10,
+    "n03-read-20261207-1000": 23,
+    "evaluation-full-r7-20261207": 46,
+    "protection-integration-preview-20261207": 30
+  },
+  "local_mismatches": 0,
+  "committed_blob_mismatches": 0,
+  "jar_matches": true,
+  "jar_resource_blobs_checked": 98,
+  "deployment": 0
+}

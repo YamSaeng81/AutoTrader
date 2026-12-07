@@ -1,0 +1,36 @@
+{
+ "backend": {
+  "image": "sha256:f4ab5abff9d16221c1f42e66398482b6284818009734eaa6e94d0f7e6d7dfef2",
+  "restarts": 0,
+  "started_at": "2026-12-02T07:32:11.200007691Z"
+ },
+ "dyn94_order_ids": [
+  12341,
+  12344
+ ],
+ "evidence": [
+  {
+   "file": "current.json",
+   "sha256": "4670b79eb7df2440aa93421df946d4728b1c48bd275c18cb00c02c20f3dc313f"
+  }
+ ],
+ "frontend": {
+  "image": "sha256:0eb3f975295438172062b5e6534695ed77374cfdcf723d57fef5fd480a03fcc5",
+  "restarts": 0,
+  "started_at": "2026-12-02T07:32:28.926916884Z"
+ },
+ "kernel_boot_id": "b85f4f8d-2fce-4a2f-bfd7-124ed5492d07",
+ "observed_at_kst": "2026-12-02T16:39:14.150240+09:00",
+ "product_boot_id": "0e517376-ed85-48b2-a19b-733e6a6a7372",
+ "product_commit": "43e13c767ed63e83ba46cfc97c2ab344bc03fcaf",
+ "schema": "pair94-user-start-adoption/1",
+ "session": {
+  "id": 94,
+  "kind": "DYNAMIC",
+  "trading_mode": "REAL"
+ },
+ "started_at_kst": "2026-12-02T12:42:47.594155+09:00",
+ "started_epoch": "1796182967.594155",
+ "user_started": true,
+ "user_statement": "User reported directly restarting DYNAMIC94 via UI on 2026-12-02; observed start 12:42:47.594155 KST"
+}

@@ -1,5 +1,7 @@
 # 최근 작업 이력
 
+12-07 Codex: 원장 연결709cfd4d 전체2121/실패0/skip167·LF jar81c85ff4, 보호 패치 통합73통과·C1 원문34연결/미배포. [실제 결과](evidence/evaluation-full-r7-20261207/RESULT.md) · [승계 자료](evidence/maintenance-history-read-20261207/README.md)
+
 **12-04 저녁 총괄개입:** 운영19:10 임대538실패0·주보조생존/새주문보유미결0·주말관측생존. 개발C1반복실패직접수정·기본20/통합10통과,core e685b234 push/체크포인트고정. 구세션문맥재편집은보존·복원후fresh-session전환,운영반영0. [근거](evidence/weekend-status-20261204-1852/README.md)
 
 **12-04 Codex 핵심C1 후보:** 이전실행당1회 승인소비 부품을직접구현·17/17,12동시경쟁1성공·나머지거절/시각표기중복·확인중만료차단. 전체승계연결전/운영0. [코드·검증·한계](evidence/maintenance-claim-candidate-20261204/README.md)

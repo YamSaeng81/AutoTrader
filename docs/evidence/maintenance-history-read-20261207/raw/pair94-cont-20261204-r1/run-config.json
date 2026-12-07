@@ -1,0 +1,22 @@
+{
+ "allow_emergency_escalation": true,
+ "backend_image": "sha256:f6ef5ba9e1c923eb35b0ff356b040d440566ab01fa70fd32d2e5f07601674194",
+ "backend_started_at": "2026-12-04T05:16:51.421692006Z",
+ "batch_name": "pair94-cont-20261204-r1",
+ "frontend_image": "sha256:0eb3f975295438172062b5e6534695ed77374cfdcf723d57fef5fd480a03fcc5",
+ "frontend_started_at": "2026-12-02T07:32:28.926916884Z",
+ "interval_budget": "11027.50",
+ "lease": {
+  "accepted_kernel_boot_id": "b85f4f8d-2fce-4a2f-bfd7-124ed5492d07",
+  "accepted_product_boot_id": "0c8b0dc9-ef86-4748-91aa-67adf8e80a13",
+  "holder": "pair94-cont",
+  "review_pin": "c9cf1cfe7576e1418a87b04d940682c76e7ca7e9a8cbd8f9aa7edc7f0607433c"
+ },
+ "live203_reserve": "20050",
+ "mode": "transition",
+ "no_decision_grace_seconds": 4200,
+ "predecessor": "pair94-cont-20261203-r1",
+ "transition": {
+  "record_sha256": "d6eff42dc635c11f7c236d5f79f8bb3deb8b1751f8f4f08bf07592d6e5380656"
+ }
+}

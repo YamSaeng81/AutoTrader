@@ -1,0 +1,47 @@
+{
+ "block_dir": {
+  "ADOPT-DYNAMIC-94-1796182967.594155": "b5b6d7010411a449a2ecbd75c4e39ef5233e95877af4f72a5ceaa6bbb40debde",
+  "BLOCKED-DYNAMIC-94-20261203T040109054958Z.json": "0e51090a95b297e2baed0a80cfb0bc02ae79bdb1e3a6aeedc984b338255191aa",
+  "RUN-LOCK": "8785c42c77150daabcbaea426da316a12f00d3f39e83f6da62b45b0f6ad59505"
+ },
+ "deploy": {
+  "window": {
+   "begin_kst": "2026-12-03T12:57:45.001469+09:00",
+   "end_kst": "2026-12-03T13:10:34.329945+09:00"
+  }
+ },
+ "execution": {
+  "dyn94_order_ids": [
+   12341,
+   12344
+  ],
+  "session": {
+   "id": 94,
+   "kind": "DYNAMIC",
+   "trading_mode": "REAL"
+  },
+  "started_at_kst": "2026-12-02T12:42:47.594155+09:00",
+  "started_epoch": "1796182967.594155"
+ },
+ "hold": {
+  "at": "2026-12-03T04:01:09.052994+00:00",
+  "error_sha256": "df6e3c110722f2076a5078b6d9df74829e3299c377ad26f84111ff0746e9a9bb",
+  "hold_sha256": "df6e3c110722f2076a5078b6d9df74829e3299c377ad26f84111ff0746e9a9bb",
+  "reason": "PIN_CHANGED",
+  "root_error_sha256": null,
+  "watchdog_held_sha256": null
+ },
+ "predecessor": {
+  "batch": "pair94-cont-20261202-r2",
+  "observer_config_sha256": "1eb4c551d44a71ad756353606c9e181651c47277f823ef66f8429bea05038871",
+  "observer_pid": 282399,
+  "run_config_sha256": "d6e000708814c5430d48887464d147cb155e075aefbefd429ec23b6935a97742",
+  "runner_pid": 282298,
+  "watchdog_pid": 282703
+ },
+ "schema": "pair94-planned-handover/2",
+ "successor": {
+  "batch": "pair94-cont-20261203-r1",
+  "review_pin": "2aa3670ecace8ec22a190ea9edd4eab7c38dbc402c7fb1b1182d27f03f7b550e"
+ }
+}
