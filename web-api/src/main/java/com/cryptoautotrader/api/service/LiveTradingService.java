@@ -2755,6 +2755,18 @@ public class LiveTradingService {
         }
     }
 
+    /** Clear transient throttling only after a confirmed failed-sell rollback commits. */
+    private static void runAfterCommit(Runnable action) {
+        if (!org.springframework.transaction.support.TransactionSynchronizationManager.isSynchronizationActive()) {
+            action.run();
+            return;
+        }
+        org.springframework.transaction.support.TransactionSynchronizationManager.registerSynchronization(
+                new org.springframework.transaction.support.TransactionSynchronization() {
+                    @Override public void afterCommit() { action.run(); }
+                });
+    }
+
     /**
      * §9 — SL 점검 시각 기록 (onRealtimePriceEvent 내부에서 호출).
      */
@@ -2920,6 +2932,7 @@ public class LiveTradingService {
                 pos.setStatus("OPEN");
                 pos.setClosingAt(null);
                 positionRepository.save(pos);
+                runAfterCommit(() -> rtStopLossLastCheckMs.remove(pos.getCoinPair()));
                 continue;
             }
 
@@ -2953,6 +2966,7 @@ public class LiveTradingService {
                     pos.setStatus("OPEN");
                     pos.setClosingAt(null);
                     positionRepository.save(pos);
+                    runAfterCommit(() -> rtStopLossLastCheckMs.remove(pos.getCoinPair()));
                 }
                 default -> {
                     // PENDING/SUBMITTED/PARTIAL_FILLED — 체결 대기
@@ -3394,6 +3408,7 @@ public class LiveTradingService {
             pos.setPositionFee(pos.getPositionFee().add(fee));
             pos.setStatus("OPEN");
             pos.setClosingAt(null);
+            runAfterCommit(() -> rtStopLossLastCheckMs.remove(pos.getCoinPair()));
         } else {
             // 🔴 앞 부분 매도 손익에 더한다 (총괄 v1.155 §4-1, 2026-11-12) — 덮어쓰면 부분 매도 뒤 최종 매도가 앞 다리 손익을
             //    지워 연속 손실·성과가 마지막 다리만 본다(실제 PG: −1,000.50 + −2,000 이 −2,000 으로, 손실→이익이면 이익으로).
@@ -3460,6 +3475,14 @@ public class LiveTradingService {
      * <p>2026-11-12 (총괄 v1.153 F): 이벤트 수신·실행기 접수는 {@link RealtimeProtectionDispatcher} 가 한다(같은 marketDataExecutor 스레드에서
      * 이 메서드를 프록시로 부른다). 실행기 포화의 접수 거절이 발행 쪽·다른 리스너로 번지지 않게 하려는 것이다. 처리 내용·트랜잭션은 그대로다.</p>
      */
+    @org.springframework.transaction.event.TransactionalEventListener(phase = org.springframework.transaction.event.TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
+    public void onCommittedPositionExposureChanged(PositionExposureChangedEvent event) {
+        if (!"LIVE".equals(event.sessionKind())) return;
+        rtProtect.invalidate(event.coinPair());
+        rtStopLossLastCheckMs.remove(event.coinPair());
+        spikeCheckLastMs.remove(event.coinPair());
+    }
+
     @Transactional
     public void onRealtimePriceEvent(RealtimePriceEvent event) {
         try {
@@ -3471,6 +3494,7 @@ public class LiveTradingService {
 
     private void doOnRealtimePriceEvent(RealtimePriceEvent event) {
         String coinCode = event.getCoinCode();
+        long protectGeneration = rtProtect.generation(coinCode);
         BigDecimal price = event.getPrice();
         long now = System.currentTimeMillis();
 
@@ -3499,7 +3523,7 @@ public class LiveTradingService {
 
         // 3. throttle — 급등락 시 1초, 평상시 5초. 단, 남은 보호선을 실제 손절 판정 규칙대로 처음 발동하는 유효 시세는
         //    간격과 무관하게 한 번 점검한다(v1.155 §4-2 → v1.157 §125: 근사선 조기 점검이 실제 첫 발동을 소비하지 않는다).
-        boolean firstCross = rtProtect.firstHit(coinCode, price);
+        boolean firstCross = rtProtect.firstHit(coinCode, price, protectGeneration);
         if (firstCross) {
             log.info("보호선 첫 발동 — 점검 간격과 무관하게 점검: {} {}", coinCode, price);
         } else if (spikeDown || spikeUp) {
@@ -3515,15 +3539,24 @@ public class LiveTradingService {
         rtStopLossLastCheckMs.put(coinCode, now);
 
         List<LiveTradingSessionEntity> sessions = sessionRepository.findByStatus("RUNNING");
-        RealtimeProtectLines.Collector nextLines = rtProtect.collector();   // 이번 점검 뒤에도 OPEN 으로 남는 포지션의 손절 판정 입력
+        RealtimeProtectLines.Collector nextLines = rtProtect.collector(protectGeneration);   // 이번 점검 뒤에도 OPEN 으로 남는 포지션의 손절 판정 입력
         for (LiveTradingSessionEntity session : sessions) {
             if (!coinCode.equals(session.getCoinPair())) continue;
 
-            Optional<PositionEntity> openPos = positionRepository
-                    .findBySessionKindAndSessionIdAndCoinPairAndStatus("LIVE", session.getId(), coinCode, "OPEN");
-            if (openPos.isEmpty()) continue;
+            List<PositionEntity> openPositions = positionRepository
+                    .findBySessionKindAndSessionIdAndCoinPairAndStatusList("LIVE", session.getId(), coinCode, "OPEN");
+            if (openPositions.isEmpty()) continue;
 
-            PositionEntity pos = openPos.get();
+            // Duplicate OPEN rows are anomalous, but each retained protection line must still be checked.
+            if (openPositions.size() > 1) {
+                log.error("🔴 LIVE 중복 OPEN 포지션 {}건 — 보호선은 모두 점검하고 수동 확인 필요 (id={}, posIds={})",
+                        openPositions.size(), session.getId(),
+                        openPositions.stream().map(PositionEntity::getId).toList());
+            }
+            boolean sellIntentPending = orderRepository
+                    .existsBySessionKindAndSessionIdAndCoinPairAndSideAndStateIn("LIVE", session.getId(), coinCode,
+                            "SELL", OrderExecutionEngine.ACTIVE_STATES);
+            for (PositionEntity pos : openPositions) {
             if (pos.getAvgPrice() == null || pos.getAvgPrice().compareTo(BigDecimal.ZERO) <= 0) continue;
 
             BigDecimal pnlPct = RealtimeProtectLines.pnlPct(price, pos.getAvgPrice());
@@ -3538,6 +3571,12 @@ public class LiveTradingService {
             boolean slTriggered = RealtimeProtectLines.stopHit(price, pos.getAvgPrice(), pos.getStopLossPrice(), stopLossPct);
 
             if (slTriggered) {
+                if (sellIntentPending) {
+                    // Keep sibling exposure OPEN and protected while another LIVE SELL intent is unresolved.
+                    nextLines.add(pos.getAvgPrice(), pos.getStopLossPrice(), stopLossPct, null);
+                    continue;
+                }
+                sellIntentPending = true;
                 // O3 (2026-11-07 총괄 v1.134): REST 폴백 시세도 이 처리기를 지난다 — 출처를 단정하지 않는 '실시간 손절'.
                 log.warn("실시간 손절 발동: sessionId={}, {}, 손익={}%",
                         session.getId(), coinCode, pnlPct);
@@ -3587,8 +3626,12 @@ public class LiveTradingService {
                     positionRepository.save(pos);
                 }
             }
+            }
         }
-        nextLines.store(coinCode);
+        if (!nextLines.store(coinCode)) {
+            rtStopLossLastCheckMs.remove(coinCode);
+            spikeCheckLastMs.remove(coinCode);
+        }
     }
 
     private void updatePriceHistory(String coin, BigDecimal price, long nowMs) {

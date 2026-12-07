@@ -71,7 +71,7 @@ public class OrderExecutionEngine {
      * <p>{@code PENDING} 은 V84 이전 주문을 위해 남긴다 — 신규 주문은 {@code INTENT_READY} 로
      * 시작한다.</p>
      */
-    private static final List<String> ACTIVE_STATES = List.of(
+    static final List<String> ACTIVE_STATES = List.of(
             "PENDING", "INTENT_READY", "SUBMITTING", "UNKNOWN", "SUBMITTED", "PARTIAL_FILLED");
 
     /**
@@ -173,6 +173,9 @@ public class OrderExecutionEngine {
 
     @Autowired(required = false)
     private TelegramNotificationService telegramService;
+
+    @Autowired(required = false)
+    private org.springframework.context.ApplicationEventPublisher exposureEventPublisher;
 
     @Autowired(required = false)
     private LiveTradingSessionRepository sessionRepository;
@@ -2178,6 +2181,7 @@ public class OrderExecutionEngine {
 
         if ("BUY".equalsIgnoreCase(order.getSide())) {
             handleBuyFill(order);
+            publishPositionExposureAfterCommit(order);
         } else if ("SELL".equalsIgnoreCase(order.getSide())) {
             handleSellFill(order);
         }
@@ -2319,6 +2323,21 @@ public class OrderExecutionEngine {
             order.setPositionId(pos.getId());
             orderRepository.save(order);
             log.info("새 포지션 생성: posId={}, {} @ {}", pos.getId(), order.getCoinPair(), avgFillPrice);
+        }
+    }
+
+    private void publishPositionExposureAfterCommit(OrderEntity order) {
+        if (exposureEventPublisher == null || order.getFilledQuantity() == null
+                || order.getFilledQuantity().signum() <= 0
+                || !OrderSettlementService.isSharedPoolKind(order.getSessionKind())) return;
+        Runnable publish = () -> exposureEventPublisher.publishEvent(
+                new PositionExposureChangedEvent(order.getSessionKind(), order.getCoinPair()));
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override public void afterCommit() { publish.run(); }
+            });
+        } else {
+            publish.run();
         }
     }
 

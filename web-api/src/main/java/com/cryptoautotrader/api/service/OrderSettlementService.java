@@ -110,6 +110,9 @@ public class OrderSettlementService {
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     private TelegramNotificationService telegramService;
 
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private org.springframework.context.ApplicationEventPublisher eventPublisher;
+
     /** 한 번의 회계 반영이 커밋한 매수 증가분 — 요약 적재 입력. 수량 증가 0 이면 반영은 했지만 적재하지 않는다(수수료·대금만 정정). */
     private record BuyIncrement(String kind, Long sessionId, String coinPair, BigDecimal deltaVolume,
                                 BigDecimal deltaFunds, BigDecimal deltaFee, String reason) {}
@@ -362,6 +365,9 @@ public class OrderSettlementService {
         BuyIncrement applied = settlementTx.execute(st -> applyBuyFillAccounting(orderId));
         if (applied == null) return false;
         // 🔴 여기는 REQUIRES_NEW 트랜잭션이 **커밋된 뒤**다 — 롤백된 반영·권한을 얻지 못한 반영·변화 없는 반복 응답은 위에서 null 이다.
+        if (eventPublisher != null && applied.deltaVolume().signum() > 0) {
+            eventPublisher.publishEvent(new PositionExposureChangedEvent(applied.kind(), applied.coinPair()));
+        }
         bufferCommittedBuy(applied);
         return true;
     }

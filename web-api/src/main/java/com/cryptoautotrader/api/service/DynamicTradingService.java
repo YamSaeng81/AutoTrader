@@ -2055,6 +2055,8 @@ public class DynamicTradingService {
         Long posId = pos.getId();
         BigDecimal sl = pos.getStopLossPrice();
         BigDecimal tp = pos.getTakeProfitPrice();
+        runAfterCommit(() -> eventPublisher.publishEvent(
+                new PositionExposureChangedEvent("DYNAMIC", coinPair)));
         runAfterCommit(() -> log.info("[Dynamic][PAPER] 매수 체결: id={} {} {}개 @ {} SL={} TP={} (수수료={}, 포지션 {})",
                 sid, coinPair, quantity, fillPrice, sl, tp, fee, posId));
         return null;
@@ -3011,7 +3013,7 @@ public class DynamicTradingService {
                 pos.setStatus("OPEN");
                 pos.setClosingAt(null);
                 positionRepository.save(pos);
-                reattachRolledBackPosition(pos);
+                reattachRolledBackPosition(pos, true);
                 continue;
             }
 
@@ -3043,7 +3045,7 @@ public class DynamicTradingService {
                     pos.setStatus("OPEN");
                     pos.setClosingAt(null);
                     positionRepository.save(pos);
-                    reattachRolledBackPosition(pos);
+                    reattachRolledBackPosition(pos, true);
                 }
                 default -> {
                     Instant closingAt = pos.getClosingAt();
@@ -3054,7 +3056,7 @@ public class DynamicTradingService {
                         pos.setStatus("OPEN");
                         pos.setClosingAt(null);
                         positionRepository.save(pos);
-                        reattachRolledBackPosition(pos);
+                        reattachRolledBackPosition(pos, false);
                     }
                 }
             }
@@ -3144,7 +3146,7 @@ public class DynamicTradingService {
      * 보고 있다. 이 재결속이 없으면 롤백된 포지션은 SL/TP 감시·매도 재시도 없이 영구
      * 방치되고(WS 구독에서도 빠짐), 세션이 남은 KRW로 두 번째 코인을 사버릴 수도 있다.</p>
      */
-    private void reattachRolledBackPosition(PositionEntity pos) {
+    private void reattachRolledBackPosition(PositionEntity pos, boolean resetThrottleAfterCommit) {
         Long sessionId = pos.getSessionId();
         if (sessionId == null) return;
 
@@ -3161,6 +3163,9 @@ public class DynamicTradingService {
         }
 
         if (pos.getCoinPair().equals(session.getCurrentCoinPair())) {
+            if (resetThrottleAfterCommit) {
+                runAfterCommit(() -> rtCheckLastMs.remove(pos.getCoinPair()));
+            }
             return; // 이미 이 코인을 감시 중 — 다음 tick에서 SL/TP·매도 재시도됨
         }
 
@@ -3170,6 +3175,9 @@ public class DynamicTradingService {
                 s.setCurrentCoinPair(pos.getCoinPair());
                 s.setCurrentPositionId(pos.getId());
             });
+            if (resetThrottleAfterCommit) {
+                runAfterCommit(() -> rtCheckLastMs.remove(pos.getCoinPair()));
+            }
             refreshWsSubscription();
             log.warn("[Dynamic] 매도 롤백 포지션 재결속: {} → POSITION_MONITORING 복귀 (posId={}, sessionId={})",
                     pos.getCoinPair(), pos.getId(), sessionId);
@@ -3340,7 +3348,7 @@ public class DynamicTradingService {
             if (isPartial) {
                 // executeSell()이 매도 제출과 동시에 세션을 이미 SCANNING으로 돌려놓았으므로,
                 // 팔리지 않은 잔여분을 계속 감시하도록 재결속한다 (전체 롤백과 동일 원칙).
-                reattachRolledBackPosition(pos);
+                reattachRolledBackPosition(pos, true);
             }
             log.info("[Dynamic] 매도 체결 확정 (sessionId={}, posId={}, partial={}): {} {}개 @ {} 손익={} 수수료={}",
                     sessionId, pos.getId(), isPartial, pos.getCoinPair(), soldQty, fillPrice, realizedPnl, fee);
@@ -3621,6 +3629,13 @@ public class DynamicTradingService {
      * <p>2026-11-12 (총괄 v1.153 F): 이벤트 수신·실행기 접수는 {@link RealtimeProtectionDispatcher} 가 한다(같은 marketDataExecutor 스레드에서
      * 이 메서드를 프록시로 부른다). 처리 내용·트랜잭션은 그대로다.</p>
      */
+    @org.springframework.transaction.event.TransactionalEventListener(phase = org.springframework.transaction.event.TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
+    public void onCommittedPositionExposureChanged(PositionExposureChangedEvent event) {
+        if (!"DYNAMIC".equals(event.sessionKind())) return;
+        rtProtect.invalidate(event.coinPair());
+        rtCheckLastMs.remove(event.coinPair());
+    }
+
     @Transactional
     public void onRealtimePriceEvent(RealtimePriceEvent event) {
         try {
@@ -3633,6 +3648,7 @@ public class DynamicTradingService {
 
     private void doOnRealtimePriceEvent(RealtimePriceEvent event) {
         String coinCode = event.getCoinCode();
+        long protectGeneration = rtProtect.generation(coinCode);
         BigDecimal price = event.getPrice();
         long now = System.currentTimeMillis();
 
@@ -3651,12 +3667,12 @@ public class DynamicTradingService {
             return;
         }
 
-        boolean firstCross = protectFirstCross(coinCode, price);   // v1.155 §4-2
+        boolean firstCross = protectFirstCross(coinCode, price, protectGeneration);   // v1.155 §4-2
         Long lastMs = rtCheckLastMs.get(coinCode);
         if (!firstCross && lastMs != null && now - lastMs < RT_CHECK_INTERVAL_MS) return;
         rtCheckLastMs.put(coinCode, now);
 
-        RealtimeProtectLines.Collector next = rtProtect.collector();
+        RealtimeProtectLines.Collector next = rtProtect.collector(protectGeneration);
         List<DynamicSessionEntity> sessions = dynamicSessionRepo.findByStatus("RUNNING");
         for (DynamicSessionEntity session : sessions) {
             // 2026-08-31: PAPER 도 여기 들어온다 — LIVE 와 같은 5초 주기로 SL/TP 를 본다.
@@ -3704,15 +3720,15 @@ public class DynamicTradingService {
             // 이번 점검 뒤에도 보유 — 다음 첫 발동 판단의 기준(실제 판정 입력 그대로)
             next.add(pos.getAvgPrice(), pos.getStopLossPrice(), session.getStopLossPct(), pos.getTakeProfitPrice());
         }
-        next.store(coinCode);
+        if (!next.store(coinCode)) rtCheckLastMs.remove(coinCode);
     }
 
     /**
      * v1.157 §125 — 이번 유효 시세가 남아 있는 보호선 중 하나를 실제 판정 규칙대로 처음 발동하는가(직전 유효 시세에서는 미발동).
      * 직전 유효 시세를 갱신한다(낡은·비가격 시세는 이 앞에서 버려져 여기 오지 않는다).
      */
-    private boolean protectFirstCross(String coinCode, BigDecimal price) {
-        boolean hit = rtProtect.firstHit(coinCode, price);
+    private boolean protectFirstCross(String coinCode, BigDecimal price, long protectGeneration) {
+        boolean hit = rtProtect.firstHit(coinCode, price, protectGeneration);
         if (hit) log.info("[Dynamic] 보호선 첫 발동 — 점검 간격과 무관하게 점검: {} {}", coinCode, price);
         return hit;
     }

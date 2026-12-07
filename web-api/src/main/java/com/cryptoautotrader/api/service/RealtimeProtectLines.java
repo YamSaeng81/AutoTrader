@@ -33,6 +33,23 @@ final class RealtimeProtectLines {
 
     private final Map<String, List<Line>> lines = new ConcurrentHashMap<>();
     private final Map<String, BigDecimal> lastValidPrice = new ConcurrentHashMap<>();
+    private final Map<String, Long> generations = new ConcurrentHashMap<>();
+    private final Map<String, Object> coinLocks = new ConcurrentHashMap<>();
+
+    private Object lock(String coinCode) { return coinLocks.computeIfAbsent(coinCode, k -> new Object()); }
+
+    long generation(String coinCode) {
+        synchronized (lock(coinCode)) { return generations.getOrDefault(coinCode, 0L); }
+    }
+
+    /** Invalidate after a committed exposure change; generation prevents an older scan publishing stale lines. */
+    void invalidate(String coinCode) {
+        synchronized (lock(coinCode)) {
+            generations.put(coinCode, generations.getOrDefault(coinCode, 0L) + 1L);
+            lines.remove(coinCode);
+            lastValidPrice.remove(coinCode);
+        }
+    }
 
     /** 실시간 손익률(%) — 처리기 로그·판정에 쓰는 기존 식 그대로: (가격−평균)/평균 을 6자리 HALF_UP 반올림 뒤 ×100. */
     static BigDecimal pnlPct(BigDecimal price, BigDecimal avgPrice) {
@@ -55,30 +72,45 @@ final class RealtimeProtectLines {
      * 직전 유효 시세를 이번 시세로 바꾼다(점검 여부와 무관).
      */
     boolean firstHit(String coinCode, BigDecimal price) {
-        BigDecimal prev = lastValidPrice.put(coinCode, price);
-        List<Line> ls = lines.get(coinCode);
-        if (ls == null) return false;
-        for (Line l : ls) {
-            if (l.hit(price) && (prev == null || !l.hit(prev))) return true;
+        return firstHit(coinCode, price, generation(coinCode));
+    }
+
+    boolean firstHit(String coinCode, BigDecimal price, long expectedGeneration) {
+        synchronized (lock(coinCode)) {
+            if (generations.getOrDefault(coinCode, 0L) != expectedGeneration) return true;
+            BigDecimal prev = lastValidPrice.put(coinCode, price);
+            List<Line> ls = lines.get(coinCode);
+            if (ls == null) return false;
+            for (Line l : ls) {
+                if (l.hit(price) && (prev == null || !l.hit(prev))) return true;
+            }
+            return false;
         }
-        return false;
     }
 
     /** 한 번의 전체 점검에서 모은, 점검 뒤에도 OPEN 으로 남은 포지션의 보호선. */
-    Collector collector() {
-        return new Collector();
+    Collector collector() { return new Collector(-1L); }
+
+    Collector collector(Long expectedGeneration) {
+        return new Collector(expectedGeneration == null ? -1L : expectedGeneration);
     }
 
     final class Collector {
+        private final long expectedGeneration;
+        private Collector(long expectedGeneration) { this.expectedGeneration = expectedGeneration; }
         private final List<Line> next = new ArrayList<>();
 
         void add(BigDecimal avgPrice, BigDecimal stopLossPrice, BigDecimal stopLossPct, BigDecimal takeProfitPrice) {
             next.add(new Line(avgPrice, stopLossPrice, stopLossPct, takeProfitPrice));
         }
 
-        void store(String coinCode) {
-            if (next.isEmpty()) lines.remove(coinCode);
-            else lines.put(coinCode, List.copyOf(next));
+        boolean store(String coinCode) {
+            synchronized (lock(coinCode)) {
+                if (expectedGeneration >= 0L && generations.getOrDefault(coinCode, 0L) != expectedGeneration) return false;
+                if (next.isEmpty()) lines.remove(coinCode);
+                else lines.put(coinCode, List.copyOf(next));
+                return true;
+            }
         }
     }
 }
