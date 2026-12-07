@@ -1,0 +1,116 @@
+{
+  "observed_at": "2026-12-07T07:19:08.311752+00:00",
+  "observer_final": {
+    "status": "OBSERVATIONS_FINISHED",
+    "at": "2026-12-07T07:15:00.016780+00:00",
+    "samples": 63,
+    "read_errors": 0,
+    "controls": 0
+  },
+  "first_sample": "2026-12-07T06:42:29.073302+00:00",
+  "last_sample": "2026-12-07T07:14:37.783168+00:00",
+  "max_sample_gap_seconds": 31.178364992141724,
+  "all_sampled_leases_valid": true,
+  "all_sampled_lease_failures_zero": true,
+  "decisions95": {
+    "HOLD": 5
+  },
+  "evaluation_claims95": 5,
+  "new_orders95": 0,
+  "new_orders203": 0,
+  "lease_now": {
+    "enabled": true,
+    "configValid": true,
+    "configProblem": null,
+    "productBootId": "765db447-9f3e-43f3-8f08-39ec9894bf88",
+    "ttlMaxSeconds": 90,
+    "holder": "pair95-cont",
+    "settleGraceSeconds": 900,
+    "targets": [
+      {
+        "target": "DYNAMIC:95",
+        "valid": true,
+        "leaseHolder": "pair95-cont",
+        "remainingMillis": 86484,
+        "renewCount": 79,
+        "consecutiveFailures": 0,
+        "lastFailureCode": null
+      }
+    ]
+  },
+  "scan_groups": {
+    "before_1600": {
+      "rows": 23,
+      "metrics": {
+        "HOLD": 0,
+        "SELL": 0,
+        "EMA200차단": 0,
+        "RANGE차단": 0,
+        "블랙스완차단": 0,
+        "BTC급락차단": 0,
+        "손실쿨다운차단": 0,
+        "동일코인차단": 0,
+        "WF미검증차단": 0,
+        "캔들부족": 69,
+        "캔들미갱신": 0,
+        "평가원장차단": 115
+      }
+    },
+    "after_1600": {
+      "rows": 18,
+      "metrics": {
+        "HOLD": 5,
+        "SELL": 0,
+        "EMA200차단": 0,
+        "RANGE차단": 0,
+        "블랙스완차단": 0,
+        "BTC급락차단": 0,
+        "손실쿨다운차단": 0,
+        "동일코인차단": 0,
+        "WF미검증차단": 0,
+        "캔들부족": 54,
+        "캔들미갱신": 85,
+        "평가원장차단": 0
+      }
+    }
+  },
+  "scope": "63 point observations; scan counters are repeated coin events, not independent trade opportunities",
+  "source_schema_verified_against": "14c8d600b062aac5471a4932e2b7951a9dd33894",
+  "parser_sha256": "fe7549447c6d6ee31451b62c7f64f066a8086ce97f7080795e520a556d88b94a",
+  "input_details": {
+    "at": "2026-12-07T07:20:50.901629+00:00",
+    "rest_errors": [
+      {
+        "at": "2026-12-07T06:34:31.474387419Z",
+        "markets": [
+          "KRW-BLAST"
+        ],
+        "public_candle": true,
+        "http404": true,
+        "raw_message_collected": false
+      },
+      {
+        "at": "2026-12-07T06:34:31.598534741Z",
+        "markets": [
+          "KRW-BONK"
+        ],
+        "public_candle": true,
+        "http404": true,
+        "raw_message_collected": false
+      },
+      {
+        "at": "2026-12-07T06:34:31.725324578Z",
+        "markets": [
+          "KRW-STORJ"
+        ],
+        "public_candle": true,
+        "http404": true,
+        "raw_message_collected": false
+      }
+    ],
+    "diagnostic_lines": 43,
+    "first_diagnostic": "2026-12-07T06:37:23.925161797Z 06:37:23.924 [scheduler-2] INFO  c.c.a.service.DynamicTradingService - [Dynamic] 캔들부족 내역: kind=DYNAMIC id=95 timeframe=H1 평가시각=2026-12-07T06:37:22.324368154Z — 이력부족=1 입력차단=2 원인미확인=0 (합 3 = 캔들부족) | KRW-STABLE=이력부족(조회73/사용73/요구100); KRW-WLFI=입력차단(조회496/사용0/요구100, 판정불가 시작기록: 2026-12-07T06:37:23.092754293Z 결측 4칸(허용 2) — 완료 봉 495개 / 기대 499개 (2026-11-16T11:00:00Z ~ 2026-12-07T05:00:00Z)); KRW-BSV=입력차단(조회490/사용0/요구100, 판정불가 시작기록: 2026-12-07T06:37:23.417611285Z 결측 10칸(허용 2) — 완료 봉 489개 / 기대 499개 (2026-11-16T11:00:00Z ~ 2026-12-07T05:00:00Z))",
+    "latest_diagnostic": "2026-12-07T07:20:31.441686431Z 07:20:31.441 [scheduler-4] INFO  c.c.a.service.DynamicTradingService - [Dynamic] 캔들부족 내역: kind=DYNAMIC id=95 timeframe=H1 평가시각=2026-12-07T07:20:30.109578828Z — 이력부족=1 입력차단=2 원인미확인=0 (합 3 = 캔들부족) | KRW-STABLE=이력부족(조회74/사용74/요구100); KRW-WLFI=입력차단(조회496/사용0/요구100, 판정불가 시작기록: 2026-12-07T06:37:23.092754293Z 결측 4칸(허용 2) — 완료 봉 495개 / 기대 499개 (2026-11-16T11:00:00Z ~ 2026-12-07T05:00:00Z)); KRW-BSV=입력차단(조회490/사용0/요구100, 판정불가 시작기록: 2026-12-07T06:37:23.417611285Z 결측 10칸(허용 2) — 완료 봉 489개 / 기대 499개 (2026-11-16T11:00:00Z ~ 2026-12-07T05:00:00Z))",
+    "latest_watch": "[\"KRW-BTC\",\"KRW-XRP\",\"KRW-ETH\",\"KRW-NEAR\",\"KRW-STABLE\",\"KRW-WLFI\",\"KRW-DOGE\",\"KRW-BSV\",\"KRW-XPL\",\"KRW-ONDO\"]"
+  }
+}
