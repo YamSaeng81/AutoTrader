@@ -66,7 +66,7 @@ class EvaluationAttemptLedgerTest {
     }
     @Test void microsecondPrecisionSurvivesJvmTimestampDifferences() {
         var k=key();assertThat(ledger.tryClaim(k)).isTrue();
-        assertThat(ledger.tryClaim(new EvaluationAttemptLedger.Key(k.engine(),k.mode(),94,start.plusNanos(99),k.rulesetHash(),k.coinPair(),k.timeframe(),candle.plusNanos(99)))).isFalse();
+        assertThat(ledger.tryClaim(new EvaluationAttemptLedger.Key(k.engine(),k.mode(),94,start.plusNanos(99),k.rulesetHash(),k.coinPair(),k.timeframe(),candle))).isFalse();
     }
     @Test void databaseFailureDoesNotPermitEvaluation() {
         jdbc.execute("DROP TABLE evaluation_attempt");
@@ -112,5 +112,29 @@ class EvaluationAttemptLedgerTest {
             assertThatThrownBy(()->ledger.tryClaim(key())).isInstanceOf(IllegalStateException.class);
             assertThat(jdbc.queryForObject("SELECT count(*) FROM evaluation_attempt",Integer.class)).isZero();
         }
+    }
+    @Test void unseenOlderCandleCannotReappearAfterServiceRecreation() {
+        var k=key();assertThat(ledger.tryClaim(k)).isTrue();
+        var recreated=new EvaluationAttemptLedger(jdbc,tm);
+        assertThat(recreated.tryClaim(new EvaluationAttemptLedger.Key(k.engine(),k.mode(),94,start,
+            k.rulesetHash(),k.coinPair(),k.timeframe(),candle.minusSeconds(3600)))).isFalse();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM evaluation_attempt",Integer.class)).isEqualTo(1);
+    }
+    @Test void nonCanonicalTimeframeAndCandleAreRejected() {
+        var k=key();
+        assertThatThrownBy(()->new EvaluationAttemptLedger.Key(k.engine(),k.mode(),94,start,k.rulesetHash(),
+            k.coinPair(),"H01",candle)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(()->new EvaluationAttemptLedger.Key(k.engine(),k.mode(),94,start,k.rulesetHash(),
+            k.coinPair(),"H1",candle.plusSeconds(1))).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(()->new EvaluationAttemptLedger.Key(k.engine(),k.mode(),94,start,k.rulesetHash(),
+            k.coinPair(),"H1",candle.plusNanos(1))).isInstanceOf(IllegalArgumentException.class);
+    }
+    @Test void historyFailureRollsBackCursorAdvance() {
+        var k=key();assertThat(ledger.tryClaim(k)).isTrue();
+        jdbc.execute("ALTER TABLE evaluation_attempt ADD CONSTRAINT fail_future CHECK (closed_candle_time <= TIMESTAMP WITH TIME ZONE '2026-12-07 00:00:00+00')");
+        var future=new EvaluationAttemptLedger.Key(k.engine(),k.mode(),94,start,k.rulesetHash(),k.coinPair(),k.timeframe(),candle.plusSeconds(3600));
+        assertThatThrownBy(()->ledger.tryClaim(future)).isInstanceOf(org.springframework.dao.DataAccessException.class);
+        jdbc.execute("ALTER TABLE evaluation_attempt DROP CONSTRAINT fail_future");
+        assertThat(ledger.tryClaim(future)).isTrue();
     }
 }
