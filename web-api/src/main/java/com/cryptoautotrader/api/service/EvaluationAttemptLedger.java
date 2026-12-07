@@ -118,7 +118,7 @@ public final class EvaluationAttemptLedger {
     private void verifyOwner(Key key) {
         String query = switch (key.engine()) {
             case DYNAMIC -> "SELECT trading_mode, started_at, status FROM dynamic_session WHERE id = ?";
-            case LIVE -> "SELECT 'REAL' AS trading_mode, started_at, status FROM live_trading_session WHERE id = ?";
+            case LIVE -> "SELECT session_type AS trading_mode, started_at, status FROM live_trading_session WHERE id = ?";
             case PAPER -> "SELECT 'PAPER' AS trading_mode, started_at, status FROM paper_trading.virtual_balance WHERE id = ?";
         };
         var owners = jdbc.query(query, (rs, n) -> {

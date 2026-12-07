@@ -164,4 +164,24 @@ class EvaluationAttemptLedgerTest {
         assertThat(jdbc.queryForObject("SELECT count(*) FROM evaluation_cursor",Integer.class)).isZero();
         assertThat(jdbc.queryForObject("SELECT count(*) FROM evaluation_attempt",Integer.class)).isZero();
     }
+    void liveOwner(String mode) {
+        jdbc.execute("CREATE TABLE IF NOT EXISTS live_trading_session(id BIGINT PRIMARY KEY,session_type VARCHAR(10),started_at TIMESTAMP WITH TIME ZONE,status VARCHAR(30))");
+        jdbc.update("DELETE FROM live_trading_session");
+        jdbc.update("INSERT INTO live_trading_session VALUES(203,?,?,'RUNNING')",mode,java.sql.Timestamp.from(start));
+    }
+    EvaluationAttemptLedger.Key liveKey() {
+        return new EvaluationAttemptLedger.Key(EvaluationAttemptLedger.Engine.LIVE,EvaluationAttemptLedger.Mode.REAL,
+                203,start,"123456abcdef","KRW-BTC","H1",candle);
+    }
+    @Test void liveRealOwnerCanClaim() {
+        liveOwner("REAL");assertThat(ledger.tryClaim(liveKey())).isTrue();
+    }
+    @Test void livePaperAndUnknownOwnerCannotBeRelabeledReal() {
+        for(String mode:new String[]{"PAPER",null,"MYSTERY"}) {
+            liveOwner(mode);
+            assertThatThrownBy(()->ledger.tryClaim(liveKey())).isInstanceOf(IllegalStateException.class);
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM evaluation_attempt",Integer.class)).isZero();
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM evaluation_cursor",Integer.class)).isZero();
+        }
+    }
 }

@@ -136,7 +136,8 @@ class EvaluationAttemptRestartRegressionTest extends IntegrationTestBase {
         for (Long id : dynIds) {
             orderRepository.findBySessionKindAndSessionIdOrderByCreatedAtDesc("DYNAMIC", id).forEach(orderRepository::delete);
             positionRepository.findBySessionKindAndSessionId("DYNAMIC", id).forEach(positionRepository::delete);
-            strategyLogRepository.findAll().stream().filter(l -> COIN.equals(l.getCoinPair())).forEach(strategyLogRepository::delete);
+            strategyLogRepository.findAll().stream().filter(l -> "DYNAMIC".equals(l.getSessionType())
+                    && id.equals(l.getSessionId()) && COIN.equals(l.getCoinPair())).forEach(strategyLogRepository::delete);
             dynamicRepo.findById(id).ifPresent(dynamicRepo::delete);
         }
         jdbc.update("DELETE FROM capital_stage_baseline WHERE stage = ?", limits.getStage());
@@ -222,7 +223,8 @@ class EvaluationAttemptRestartRegressionTest extends IntegrationTestBase {
     private Counts counts(Long id) throws InterruptedException {
         int sub = submits(id);
         List<StrategyLogEntity> logs = strategyLogRepository.findAll().stream()
-                .filter(l -> COIN.equals(l.getCoinPair()) && "BUY".equals(l.getSignal())).toList();
+                .filter(l -> "DYNAMIC".equals(l.getSessionType()) && id.equals(l.getSessionId())
+                        && COIN.equals(l.getCoinPair()) && "BUY".equals(l.getSignal())).toList();
         List<OrderEntity> buys = orderRepository.findBySessionKindAndSessionIdOrderByCreatedAtDesc("DYNAMIC", id).stream()
                 .filter(o -> "BUY".equals(o.getSide())).toList();
         return new Counts(logs.size(), buys.size(), sub,
