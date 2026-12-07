@@ -1,0 +1,8 @@
+{
+  "jar_source": "9c056d605e6cb01f46581ea514c28e155880dbb9",
+  "deployment_source": "581994e630a84910d8409d9388114c87774482f1",
+  "only_difference": "docker-compose.prod.yml",
+  "java_resource_changes": 0,
+  "jar_rebuilt": false,
+  "jar_sha256": "b12eb42d6adc8ea78f4dbd9c242e8f891b9a1d2167e1511d1c752318b6962107"
+}

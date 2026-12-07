@@ -1,0 +1,22 @@
+test_created_arms_and_starts_under_live_lease (test_fresh95.FreshArm.test_created_arms_and_starts_under_live_lease) ... ok
+test_old_member_is_required_and_cost_does_not_reset (test_fresh95.FreshArm.test_old_member_is_required_and_cost_does_not_reset) ... ERROR
+test_past_order_is_not_fresh (test_fresh95.FreshArm.test_past_order_is_not_fresh) ... ok
+test_started_created_is_not_fresh (test_fresh95.FreshArm.test_started_created_is_not_fresh) ... ok
+test_existing_controller_refused (test_fresh95.FreshHistory.test_existing_controller_refused) ... ok
+test_fresh_only (test_fresh95.FreshHistory.test_fresh_only) ... ok
+test_old_history_and_residual_preserved (test_fresh95.FreshHistory.test_old_history_and_residual_preserved) ... ok
+test_running_or_previously_started_refused (test_fresh95.FreshHistory.test_running_or_previously_started_refused) ... ok
+
+======================================================================
+ERROR: test_old_member_is_required_and_cost_does_not_reset (test_fresh95.FreshArm.test_old_member_is_required_and_cost_does_not_reset)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Claude Code\projects\crypto-auto-trader\docs\evidence\evaluation-deploy-20261207\monitor95-r2\test_fresh95.py", line 27, in test_old_member_is_required_and_cost_does_not_reset
+    v=self.w.cap();self.assertIsNone(pl.check_cap_view(v)[0])
+      ^^^^^^^^^^
+AttributeError: 'World' object has no attribute 'cap'
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.106s
+
+FAILED (errors=1)

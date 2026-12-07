@@ -1,0 +1,37 @@
+{
+  "product": "581994e630a84910d8409d9388114c87774482f1",
+  "pin": "baf287c60af4c554d471df30aff299e31665627a2e6f349bc8b5b0d0c6f2bd41",
+  "sources": {
+    "cont_runner.py": "0757320fda2f59b7e4030164b56ad22c737b453a18e29b198a7b74c5ac7b5351",
+    "cont_monitor.py": "34afa8240f1a7ccb9260641485826beebe2c17436affcf4619c87842b97e5004",
+    "pair_monitor.py": "4ef6cf1e1244db2477d9521be6719986b812c13ffd4b6d282dcf54f47b1be26b",
+    "pair_ledger.py": "a5fde30a894277a5b0b56e461a03fb480bff18ea307a7bcbbb14b04b61aaa169",
+    "safe_api.py": "ba07325b68d95ca4918f6861fc048e7cffc8d9d481dd2a00eb9fb89f459778f0",
+    "lease_api.py": "3e8849b419435424f2e1d3e617d7a006ade30fd86d049b952f2b424562ce5911",
+    "lease_keeper.py": "1678be4ea26c16f53383b3d25c5c153de31c0148dae71c7aefa424a99293c9a1",
+    "dyn_gate_check.py": "6498fe8ef87cc1b39a1a87682ccf82894938bdf16c7a569534a97d30e8978d89",
+    "gate-dynamic.sql": "8b0c7f98ac3c5d0bae974d2bfe56d7fce45344a32cb4ce8d5f96cc04636d6785",
+    "handover.py": "43c1d84516d73d7ca90c6319e2286f17cc1297a6ba873755408dcaa592f229ae",
+    "transition.py": "49f404b4fe1482837664c888cf073346f0dd7c45c5275906e06b794d49305ede"
+  },
+  "target": 95,
+  "cost_members": [
+    [
+      "LIVE",
+      203
+    ],
+    [
+      "LIVE",
+      215
+    ],
+    [
+      "DYNAMIC",
+      94
+    ],
+    [
+      "DYNAMIC",
+      95
+    ]
+  ],
+  "old_files_modified": false
+}

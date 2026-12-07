@@ -1,5 +1,7 @@
 # 최근 작업 이력
 
+12-07 Codex: 사용자 명시승인으로94정지/잔여0·95 REAL1만원/H1 생성,581994e6/BE60c5da7d backend재기동·V97/평가원장활성 인수·95시작1회 완료.15:39:59 주보조/임대정상·203/95 RUNNING·신규주문0,옛94비용/기록·누적50000 유지.신규감시 관련69통과·기존전체2140/실패0/skip167연결,최초renewCount null 판정오류는재기동 없이 회복. [결과](evidence/evaluation-deploy-20261207/DEPLOYED.md)
+
 12-07 Codex: 원장 연결709cfd4d 전체2121/실패0/skip167·LF jar81c85ff4, 보호 패치 통합73통과·C1 원문34연결/미배포. [실제 결과](evidence/evaluation-full-r7-20261207/RESULT.md) · [승계 자료](evidence/maintenance-history-read-20261207/README.md)
 
 **12-07 Claude 12칸 집계·읽기 연결 제출(운영0, 검토 대기):** 새 사본 segments v3(scan_read12: 전체 제품SHA→계약, 709/14c 동일 12칸·bf2514f5a 11칸, 미지SHA·핀/해시 불일치 미수집, 원장차단 HOLD/DB오류와 분리·혼합 시 11칸 미수집)·read12(전체SHA 선택, 파서/control 해시 SSH 전 확인). 16/16·관련131/131·과거5원천 v2 바이트동일. [제출](evidence/claude-scan12-integration-20261207/README.md)

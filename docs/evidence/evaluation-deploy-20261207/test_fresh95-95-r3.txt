@@ -1,0 +1,17 @@
+test_created_arms_and_starts_under_live_lease (test_fresh95.FreshArm.test_created_arms_and_starts_under_live_lease) ... ok
+test_old_member_is_required_and_cost_does_not_reset (test_fresh95.FreshArm.test_old_member_is_required_and_cost_does_not_reset) ... ok
+test_past_order_is_not_fresh (test_fresh95.FreshArm.test_past_order_is_not_fresh) ... ok
+test_started_created_is_not_fresh (test_fresh95.FreshArm.test_started_created_is_not_fresh) ... ok
+test_existing_controller_refused (test_fresh95.FreshHistory.test_existing_controller_refused) ... ok
+test_fresh_only (test_fresh95.FreshHistory.test_fresh_only) ... ok
+test_old_history_and_residual_preserved (test_fresh95.FreshHistory.test_old_history_and_residual_preserved) ... ok
+test_running_or_previously_started_refused (test_fresh95.FreshHistory.test_running_or_previously_started_refused) ... ok
+test_grant_refused_or_get_only_never_starts (test_fresh95.FreshRunnerIntegration.test_grant_refused_or_get_only_never_starts) ... ok
+test_lease_passed_identically_then_first_grant_then_single_start_then_periodic_renew (test_fresh95.FreshRunnerIntegration.test_lease_passed_identically_then_first_grant_then_single_start_then_periodic_renew) ... ok
+test_new_product_boot_at_start_no_grant_no_start_hold (test_fresh95.FreshRunnerIntegration.test_new_product_boot_at_start_no_grant_no_start_hold) ... ok
+test_watchdog_not_ready_no_lease_no_start (test_fresh95.FreshRunnerIntegration.test_watchdog_not_ready_no_lease_no_start) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.919s
+
+OK

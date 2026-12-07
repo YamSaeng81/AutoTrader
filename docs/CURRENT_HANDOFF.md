@@ -1,4 +1,4 @@
-**12-04 19:10 현재 인계:**203/94 RUNNING·임대538/실패0·주보조생존/새주문보유미결0,WLFI입력경보별도·기동한도불변. 읽기관측59/오류0·주말후속대기생존. C1반복실패는총괄이직접수정(core e685b234/20+10통과),구문맥재편집보존·복원/새문맥재시작. 전체승계/운영반영미완료. [결과·다음작업](evidence/weekend-status-20261204-1852/README.md)
+**12-07 15:40 현재 인계:**581994e6/BE60c5da7d·V97·평가원장활성으로실제배포/재기동완료.94STOPPED/기존기록보존,새95 REAL1만원/H1 15:37 RUNNING·주/보조/임대갱신유효5실패0·203 RUNNING.한도50000/옛94회원·사용액유지.서버읽기관측16:15까지실행중이며현재C1승계를실행하지않음. [실제 결과·다음회수](evidence/evaluation-deploy-20261207/DEPLOYED.md)
 
 12-07 Codex: 원장 연결709cfd4d 전체2121/실패0/skip167·LF jar81c85ff4, 보호 패치 통합73통과·C1 원문34연결/미배포. [실제 결과](evidence/evaluation-full-r7-20261207/RESULT.md) · [승계 자료](evidence/maintenance-history-read-20261207/README.md)
 

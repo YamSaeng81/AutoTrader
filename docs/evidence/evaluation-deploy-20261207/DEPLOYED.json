@@ -1,0 +1,84 @@
+{
+  "status": "DEPLOYED_AND_FRESH95_RUNNING",
+  "sealed_at": "2026-12-07T06:47:13.283641+00:00",
+  "runtime_evidence": "status95-064620685514Z.json",
+  "observed_at": "2026-12-07T06:46:21.654564+00:00",
+  "source": "581994e630a84910d8409d9388114c87774482f1",
+  "backend": {
+    "image": "sha256:60c5da7d71441998150d943d1db89b3806bdf9593fd7000292d1487c9ec24c52",
+    "started": "2026-12-07T06:34:07.824558018Z",
+    "running": true,
+    "restarts": 0
+  },
+  "frontend": {
+    "image": "sha256:0eb3f975295438172062b5e6534695ed77374cfdcf723d57fef5fd480a03fcc5",
+    "started": "2026-12-02T07:32:28.926916884Z",
+    "running": true,
+    "restarts": 0
+  },
+  "old_id": 94,
+  "new_id": 95,
+  "lease": {
+    "enabled": true,
+    "configValid": true,
+    "configProblem": null,
+    "productBootId": "765db447-9f3e-43f3-8f08-39ec9894bf88",
+    "ttlMaxSeconds": 90,
+    "holder": "pair95-cont",
+    "settleGraceSeconds": 900,
+    "targets": [
+      {
+        "target": "DYNAMIC:95",
+        "valid": true,
+        "leaseHolder": "pair95-cont",
+        "remainingMillis": 81112,
+        "renewCount": 17,
+        "consecutiveFailures": 0,
+        "lastFailureCode": null
+      }
+    ]
+  },
+  "cap_usage": {
+    "includesPriorKrw": true,
+    "boundKrw": 15467.93210375,
+    "confirmedKrw": 15456.93132836,
+    "memberRowsBoundKrw": 5513.75,
+    "rows": 1,
+    "confirmedRows": 1,
+    "unconfirmedRows": 0,
+    "provenZeroRows": 0,
+    "remainingBoundKrw": 34532.06789625,
+    "exceeded": false
+  },
+  "monitor_tests": 69,
+  "full_suite": {
+    "source": "9c056d605e6cb01f46581ea514c28e155880dbb9",
+    "tests": 2140,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 167
+  },
+  "compose_only_deployment_delta": true,
+  "restarts": 0,
+  "finite_observer": {
+    "launch": {
+      "pid": 3905732,
+      "job": "/home/manicstr/work-batches/postdeploy95-observe-20261207-r1",
+      "sha256": "af1c7f59dcc2b07f8e5be7b777658dca747c0884992f29e0aa48b21c72fec497",
+      "read_only": true,
+      "end_utc": "2026-12-07T07:15:00Z"
+    },
+    "state": {
+      "status": "OBSERVING_READ_ONLY",
+      "at": "2026-12-07T06:44:33.499323+00:00",
+      "samples": 5,
+      "read_errors": 0,
+      "end_utc": "2026-12-07T07:15:00Z",
+      "controls": 0
+    },
+    "final": null,
+    "alive_matching": true
+  },
+  "forced_buy_requests": 0,
+  "history_deleted": false
+}
