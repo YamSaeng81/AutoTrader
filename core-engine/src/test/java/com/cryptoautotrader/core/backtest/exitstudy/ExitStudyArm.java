@@ -121,4 +121,31 @@ public final class ExitStudyArm {
                     false, 0, false, BigDecimal.ZERO, true, false, new BigDecimal("5.0"),
                     SimultaneousTouchMode.SL_FIRST)
     );
+
+    /**
+     * DAILY_SMA20 다중 코인 확장 및 3요소 단계적 인과 분리 팔 목록
+     * ({@code docs/DAILY_SMA20_EXPANSION_PREREG_20261208.md} §2).
+     */
+    public static final List<ArmSpec> DAILY_EXPANSION_ARMS = List.of(
+            new ArmSpec(
+                    "B0_L_SL_FIRST", Track.TRACK_B, "DAILY_SMA20",
+                    true, 0, false, BigDecimal.ZERO, true, true, null,
+                    SimultaneousTouchMode.SL_FIRST),
+            new ArmSpec(
+                    "B0_L_TP_FIRST", Track.TRACK_B, "DAILY_SMA20",
+                    true, 0, false, BigDecimal.ZERO, true, true, null,
+                    SimultaneousTouchMode.TP_FIRST),
+            new ArmSpec(
+                    "A1_D", Track.TRACK_B, "DAILY_SMA20",
+                    false, 0, false, BigDecimal.ZERO, true, true, null,
+                    SimultaneousTouchMode.SL_FIRST),
+            new ArmSpec(
+                    "A3_D", Track.TRACK_B, "DAILY_SMA20",
+                    false, 0, false, BigDecimal.ZERO, true, true, new BigDecimal("5.0"),
+                    SimultaneousTouchMode.SL_FIRST),
+            new ArmSpec(
+                    "A2_D", Track.TRACK_B, "DAILY_SMA20",
+                    false, 0, false, BigDecimal.ZERO, true, false, new BigDecimal("5.0"),
+                    SimultaneousTouchMode.SL_FIRST)
+    );
 }

@@ -63,6 +63,9 @@ class ExitStudyRunner {
         Path rosterPath = Path.of(System.getProperty("exitstudy.roster"));
         Path outBaseDir = Path.of(System.getProperty("exitstudy.out"));
         String phase = System.getProperty("exitstudy.phase", "DEV").toUpperCase();
+        String study = System.getProperty("exitstudy.study", "EXIT_STUDY").toUpperCase();
+        boolean isDailyExpansion = "DAILY_EXPANSION".equals(study);
+        String filePrefix = isDailyExpansion ? "daily_" : "";
 
         Instant evalStart;
         Instant evalEnd;
@@ -109,19 +112,32 @@ class ExitStudyRunner {
         CompositePresets.ensureRegistered();
 
         List<TaskSpec> tasks = new ArrayList<>();
-        for (String panelName : List.of("G", "M")) {
-            List<String> targets = "G".equals(panelName) ? panelG : panelM;
-            for (String coin : targets) {
-                for (CostAxis cost : CostAxis.values()) {
-                    for (ArmSpec arm : ExitStudyArm.TRACK_A_ARMS) {
-                        tasks.add(new TaskSpec(panelName, coin, cost, arm));
+        if (isDailyExpansion) {
+            for (String panelName : List.of("G", "M")) {
+                List<String> targets = "G".equals(panelName) ? panelG : panelM;
+                for (String coin : targets) {
+                    for (CostAxis cost : CostAxis.values()) {
+                        for (ArmSpec arm : ExitStudyArm.DAILY_EXPANSION_ARMS) {
+                            tasks.add(new TaskSpec(panelName, coin, cost, arm));
+                        }
                     }
                 }
             }
-        }
-        for (CostAxis cost : CostAxis.values()) {
-            for (ArmSpec arm : ExitStudyArm.TRACK_B_ARMS) {
-                tasks.add(new TaskSpec("B_BTC", "KRW-BTC", cost, arm));
+        } else {
+            for (String panelName : List.of("G", "M")) {
+                List<String> targets = "G".equals(panelName) ? panelG : panelM;
+                for (String coin : targets) {
+                    for (CostAxis cost : CostAxis.values()) {
+                        for (ArmSpec arm : ExitStudyArm.TRACK_A_ARMS) {
+                            tasks.add(new TaskSpec(panelName, coin, cost, arm));
+                        }
+                    }
+                }
+            }
+            for (CostAxis cost : CostAxis.values()) {
+                for (ArmSpec arm : ExitStudyArm.TRACK_B_ARMS) {
+                    tasks.add(new TaskSpec("B_BTC", "KRW-BTC", cost, arm));
+                }
             }
         }
 
@@ -179,10 +195,10 @@ class ExitStudyRunner {
         Files.createDirectories(cacheOutDir);
         Files.createDirectories(resultsOutDir);
 
-        Path summaryPath = resultsOutDir.resolve(phaseLower + "_summary.csv");
-        Path equityGzPath = cacheOutDir.resolve(phaseLower + "_equity_daily.csv.gz");
-        Path tradesGzPath = cacheOutDir.resolve(phaseLower + "_trades.csv.gz");
-        Path metaPath = resultsOutDir.resolve(phaseLower + "_run_meta.json");
+        Path summaryPath = resultsOutDir.resolve(filePrefix + phaseLower + "_summary.csv");
+        Path equityGzPath = cacheOutDir.resolve(filePrefix + phaseLower + "_equity_daily.csv.gz");
+        Path tradesGzPath = cacheOutDir.resolve(filePrefix + phaseLower + "_trades.csv.gz");
+        Path metaPath = resultsOutDir.resolve(filePrefix + phaseLower + "_run_meta.json");
 
         Files.write(summaryPath, summaryLines, StandardCharsets.UTF_8);
         writeGzipLines(equityGzPath, equityLines);

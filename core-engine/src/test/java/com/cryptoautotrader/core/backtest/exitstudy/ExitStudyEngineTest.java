@@ -509,4 +509,28 @@ class ExitStudyEngineTest {
         assertThat(res.trades().get(0).exitPrice()).isEqualByComparingTo("1018.98000000");
         assertThat(res.ambiguousCount()).isZero();
     }
+
+    @Test
+    @DisplayName("12. DAILY_EXPANSION_ARMS 5팔(B0_L SL/TP, A1_D, A3_D, A2_D) 2×2 분해 사양 검증")
+    void dailyExpansionArmSpecsMatchPrereg() {
+        List<ArmSpec> arms = ExitStudyArm.DAILY_EXPANSION_ARMS;
+        assertThat(arms).extracting(ArmSpec::armId)
+                .containsExactly("B0_L_SL_FIRST", "B0_L_TP_FIRST", "A1_D", "A3_D", "A2_D");
+        assertThat(arms).allMatch(a -> "DAILY_SMA20".equals(a.strategyName()) && a.strategySellEnabled() && a.maxHoldHours() == 0);
+
+        ArmSpec a1 = arms.get(2); // TP 해제만
+        assertThat(a1.fixedTpEnabled()).isFalse();
+        assertThat(a1.fixedStopLossPct()).isNull();
+        assertThat(a1.signalExitGateEnabled()).isTrue();
+
+        ArmSpec a3 = arms.get(3); // TP 해제 + SL 5% 고정 + 게이트 ON
+        assertThat(a3.fixedTpEnabled()).isFalse();
+        assertThat(a3.fixedStopLossPct()).isEqualByComparingTo("5.0");
+        assertThat(a3.signalExitGateEnabled()).isTrue();
+
+        ArmSpec a2 = arms.get(4); // TP 해제 + SL 5% 고정 + 게이트 OFF
+        assertThat(a2.fixedTpEnabled()).isFalse();
+        assertThat(a2.fixedStopLossPct()).isEqualByComparingTo("5.0");
+        assertThat(a2.signalExitGateEnabled()).isFalse();
+    }
 }
