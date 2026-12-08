@@ -1,0 +1,24 @@
+{
+  "scope": "local Java -> SSH loopback tunnel -> disposable PG only",
+  "production_db_access": false,
+  "container": {
+    "name": "codex-cache-boundary-20261208-r2",
+    "id": "b2a72cf3aae318166782ca4a7f596ee038550588e19984b41d5c67501eab67c4",
+    "image": "sha256:b26180320dea45a27190318903f63cc2839f190315663a53b6429a937dd02196",
+    "endpoint": "127.0.0.1:32769",
+    "version": "15.13",
+    "production_db_access": false
+  },
+  "rc": 0,
+  "tests": {
+    "tests": 5,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "cleanup": {
+    "name": "codex-cache-boundary-20261208-r2",
+    "removed": true,
+    "production_db_access": false
+  }
+}

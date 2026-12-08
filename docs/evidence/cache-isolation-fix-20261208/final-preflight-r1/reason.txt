@@ -1,0 +1,1 @@
+Source verification rejected git archive autocrlf conversion before Gradle started. No full regression or jar ran. r2 restores exact candidate blobs before verification.

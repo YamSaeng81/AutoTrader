@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.cryptoautotrader.api.service.MarketDataCacheTransactionBoundaryTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-08T00:32:34" hostname="DESKTOP-SF1KUQ5" time="0.802">
+  <properties/>
+  <testcase name="committedCacheIsIndependentOfLaterBusinessRollback()" classname="com.cryptoautotrader.api.service.MarketDataCacheTransactionBoundaryTest" time="0.422"/>
+  <testcase name="restCollectionDoesNotRunInsideBusinessTransaction()" classname="com.cryptoautotrader.api.service.MarketDataCacheTransactionBoundaryTest" time="0.03"/>
+  <testcase name="repositoryFailureThroughFetchProxyDoesNotMarkOuterRollbackOnly()" classname="com.cryptoautotrader.api.service.MarketDataCacheTransactionBoundaryTest" time="0.013"/>
+  <testcase name="cacheFailureThroughFullFetchProxyDoesNotPoisonBusinessAndNextCoin()" classname="com.cryptoautotrader.api.service.MarketDataCacheTransactionBoundaryTest" time="0.285"/>
+  <testcase name="full497RowBatchStoresLargeVolumeWithoutTruncation()" classname="com.cryptoautotrader.api.service.MarketDataCacheTransactionBoundaryTest" time="0.047"/>
+  <system-out><![CDATA[09:32:34.805 [Test worker] INFO com.cryptoautotrader.exchange.upbit.UpbitCandleCollector -- 캔들 수집 완료: KRW-REST H1 0 건
+09:32:34.967 [Test worker] INFO com.cryptoautotrader.exchange.upbit.UpbitCandleCollector -- 캔들 수집 완료: KRW-BAD H1 1 건
+09:32:35.103 [Test worker] INFO com.cryptoautotrader.exchange.upbit.UpbitCandleCollector -- 캔들 수집 완료: KRW-GOOD H1 1 건
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

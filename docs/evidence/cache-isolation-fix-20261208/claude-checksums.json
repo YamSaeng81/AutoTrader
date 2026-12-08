@@ -1,0 +1,44 @@
+[
+  {
+    "file": "README.md",
+    "expected": "b661f053046296d1f15f8980069085f96af2927ddec9b14335a026e1849b5681",
+    "local": "b661f053046296d1f15f8980069085f96af2927ddec9b14335a026e1849b5681",
+    "blob": "b661f053046296d1f15f8980069085f96af2927ddec9b14335a026e1849b5681",
+    "lf_equal": true
+  },
+  {
+    "file": "ClaudeCacheFixResidualTest.java.txt",
+    "expected": "b2b4091b9a94e730f1dcb419fbaaccdb4efd00a3b4f12ed890e959b52692676e",
+    "local": "b2b4091b9a94e730f1dcb419fbaaccdb4efd00a3b4f12ed890e959b52692676e",
+    "blob": "b2b4091b9a94e730f1dcb419fbaaccdb4efd00a3b4f12ed890e959b52692676e",
+    "lf_equal": true
+  },
+  {
+    "file": "residual-test.xml",
+    "expected": "2c79909c4b3359f2b9221623a967eff0ed5cbfa4876bb9e1d4da833c13269fbb",
+    "local": "2c79909c4b3359f2b9221623a967eff0ed5cbfa4876bb9e1d4da833c13269fbb",
+    "blob": "dade20c59329df3139b22fee1afc179719a1580ab3e8bce83a5db6a16bcc099d",
+    "lf_equal": true
+  },
+  {
+    "file": "residual-build.txt",
+    "expected": "58109b4c2cd06d4432aefc3be99baa2b366931de25758d1fd8ab76cae7785964",
+    "local": "58109b4c2cd06d4432aefc3be99baa2b366931de25758d1fd8ab76cae7785964",
+    "blob": "58109b4c2cd06d4432aefc3be99baa2b366931de25758d1fd8ab76cae7785964",
+    "lf_equal": true
+  },
+  {
+    "file": "tick_attribution.py",
+    "expected": "5851b022bb129dacc617177f48deafc3d8149042e4ba7c81b14afe3ad800972f",
+    "local": "5851b022bb129dacc617177f48deafc3d8149042e4ba7c81b14afe3ad800972f",
+    "blob": "5851b022bb129dacc617177f48deafc3d8149042e4ba7c81b14afe3ad800972f",
+    "lf_equal": true
+  },
+  {
+    "file": "tick-attribution.json",
+    "expected": "4e8045b990d6a732873d9890c48dac5f0c13d8593006c57ce001b2bae98423f1",
+    "local": "4e8045b990d6a732873d9890c48dac5f0c13d8593006c57ce001b2bae98423f1",
+    "blob": "4f6b0244fe9005ddd57a1f1ba98ed359e8894a7b2cfa3616af3546c16758176a",
+    "lf_equal": true
+  }
+]

@@ -1,0 +1,12 @@
+{
+  "rc": 1,
+  "suites": [
+    {
+      "name": "com.cryptoautotrader.api.service.MarketDataCacheTransactionBoundaryTest",
+      "tests": 5,
+      "failures": 5,
+      "errors": 0,
+      "skipped": 0
+    }
+  ]
+}

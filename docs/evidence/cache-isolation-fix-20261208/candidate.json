@@ -1,0 +1,15 @@
+{
+  "source": "d7e582c991c93378849dfb1bf361334f157ffa9d",
+  "base": "581994e630a84910d8409d9388114c87774482f1",
+  "branch": "refs/heads/candidate/cache-isolation-581994e6",
+  "files": [
+    "web-api/src/main/java/com/cryptoautotrader/api/service/MarketDataSyncService.java",
+    "web-api/src/main/java/com/cryptoautotrader/api/service/MarketDataUpsertService.java",
+    "web-api/src/main/java/com/cryptoautotrader/api/entity/MarketDataCacheEntity.java",
+    "web-api/src/main/resources/db/migration/V98__market_data_cache_volume_capacity.sql",
+    "web-api/src/test/java/com/cryptoautotrader/api/service/MarketDataCacheTransactionBoundaryTest.java",
+    "web-api/src/test/java/com/cryptoautotrader/api/service/MarketDataCacheJpaBoundaryTest.java"
+  ],
+  "tree": "20f08e352b5442b74352fa8ede71342269b57afa",
+  "shared_worktree_switched": false
+}

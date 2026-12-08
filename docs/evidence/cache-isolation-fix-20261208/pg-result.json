@@ -1,0 +1,4 @@
+{
+  "scope": "local Java -> SSH loopback tunnel -> disposable PG only",
+  "production_db_access": false
+}

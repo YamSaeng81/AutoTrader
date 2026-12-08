@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.cryptoautotrader.api.service.MarketDataCacheTransactionBoundaryTest" tests="5" skipped="0" failures="5" errors="0" timestamp="2026-12-08T00:31:19" hostname="DESKTOP-SF1KUQ5" time="0.738">
+  <properties/>
+  <testcase name="committedCacheIsIndependentOfLaterBusinessRollback()" classname="com.cryptoautotrader.api.service.MarketDataCacheTransactionBoundaryTest" time="0.371">
+    <failure message="org.opentest4j.AssertionFailedError: expected: &lt;1&gt; but was: &lt;0&gt;" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: expected: &lt;1&gt; but was: &lt;0&gt;
+	at app//org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at app//org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at app//org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at app//org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:182)
+	at app//org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:177)
+	at app//org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:538)
+	at app//com.cryptoautotrader.api.service.MarketDataCacheTransactionBoundaryTest.committedCacheIsIndependentOfLaterBusinessRollback(MarketDataCacheTransactionBoundaryTest.java:111)
+	at java.base@17.0.12/java.lang.reflect.Method.invoke(Method.java:568)
+	at java.base@17.0.12/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base@17.0.12/java.util.ArrayList.forEach(ArrayList.java:1511)
+</failure>
+  </testcase>
+  <testcase name="restCollectionDoesNotRunInsideBusinessTransaction()" classname="com.cryptoautotrader.api.service.MarketDataCacheTransactionBoundaryTest" time="0.04">
+    <failure message="org.opentest4j.AssertionFailedError: expected: &lt;false&gt; but was: &lt;true&gt;" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: expected: &lt;false&gt; but was: &lt;true&gt;
+	at app//org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at app//org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at app//org.junit.jupiter.api.AssertFalse.failNotFalse(AssertFalse.java:63)
+	at app//org.junit.jupiter.api.AssertFalse.assertFalse(AssertFalse.java:36)
+	at app//org.junit.jupiter.api.AssertFalse.assertFalse(AssertFalse.java:31)
+	at app//org.junit.jupiter.api.Assertions.assertFalse(Assertions.java:231)
+	at app//com.cryptoautotrader.api.service.MarketDataCacheTransactionBoundaryTest.lambda$restCollectionDoesNotRunInsideBusinessTransaction$6(MarketDataCacheTransactionBoundaryTest.java:101)
+	at app//org.mockito.internal.stubbing.StubbedInvocationMatcher.answer(StubbedInvocationMatcher.java:42)
+	at app//org.mockito.internal.handler.MockHandlerImpl.handle(MockHandlerImpl.java:103)
+	at app//org.mockito.internal.handler.NullResultGuardian.handle(NullResultGuardian.java:29)
+	at app//org.mockito.internal.handler.InvocationNotifierHandler.handle(InvocationNotifierHandler.java:34)
+	at app//org.mockito.internal.creation.bytebuddy.MockMethodInterceptor.doIntercept(MockMethodInterceptor.java:82)
+	at app//org.mockito.internal.creation.bytebuddy.MockMethodAdvice.handle(MockMethodAdvice.java:134)
+	at app//com.cryptoautotrader.exchange.upbit.UpbitRestClient.getCandles(UpbitRestClient.java:71)
+	at app//com.cryptoautotrader.exchange.upbit.UpbitCandleCollector.fetchCandles(UpbitCandleCollector.java:49)
+	at app//com.cryptoautotrader.api.service.MarketDataSyncService.fetchWithCache(MarketDataSyncService.java:226)
+	at java.base@17.0.12/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base@17.0.12/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+	at java.base@17.0.12/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base@17.0.12/java.lang.reflect.Method.invoke(Method.java:568)
+	at app//org.springframework.aop.support.AopUtils.invokeJoinpointUsingReflection(AopUtils.java:354)
+	at app//org.springframework.aop.framework.ReflectiveMethodInvocation.invokeJoinpoint(ReflectiveMethodInvocation.java:196)
+	at app//org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:163)
+	at app//org.springframework.aop.framework.CglibAopProxy$CglibMethodInvocation.proceed(CglibAopProxy.java:768)
+	at app//org.springframework.transaction.interceptor.TransactionInterceptor$1.proceedWithInvocation(TransactionInterceptor.java:123)
+	at app//org.springframework.transaction.interceptor.TransactionAspectSupport.invokeWithinTransaction(TransactionAspectSupport.java:392)
+	at app//org.springframework.transaction.interceptor.TransactionInterceptor.invoke(TransactionInterceptor.java:119)
+	at app//org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:184)
+	at app//org.springframework.aop.framework.CglibAopProxy$CglibMethodInvocation.proceed(CglibAopProxy.java:768)
+	at app//org.springframework.aop.framework.CglibAopProxy$DynamicAdvisedInterceptor.intercept(CglibAopProxy.java:720)
+	at app//com.cryptoautotrader.api.service.MarketDataSyncService$$SpringCGLIB$$0.fetchWithCache(&lt;generated&gt;)
+	at app//com.cryptoautotrader.api.service.MarketDataCacheTransactionBoundaryTest.lambda$restCollectionDoesNotRunInsideBusinessTransaction$7(MarketDataCacheTransactionBoundaryTest.java:103)
+	at app//org.springframework.transaction.support.TransactionOperations.lambda$executeWithoutResult$0(TransactionOperations.java:68)
+	at app//org.springframework.transaction.support.TransactionTemplate.execute(TransactionTemplate.java:140)
+	at app//org.springframework.transaction.support.TransactionOperations.executeWithoutResult(TransactionOperations.java:67)
+	at app//com.cryptoautotrader.api.service.MarketDataCacheTransactionBoundaryTest.restCollectionDoesNotRunInsideBusinessTransaction(MarketDataCacheTransactionBoundaryTest.java:103)
+	at java.base@17.0.12/java.lang.reflect.Method.invoke(Method.java:568)
+	at java.base@17.0.12/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base@17.0.12/java.util.ArrayList.forEach(ArrayList.java:1511)
+</failure>
+  </testcase>
+  <testcase name="repositoryFailureThroughFetchProxyDoesNotMarkOuterRollbackOnly()" classname="com.cryptoautotrader.api.service.MarketDataCacheTransactionBoundaryTest" time="0.01">
+    <failure message="org.opentest4j.AssertionFailedError: Unexpected exception thrown: org.opentest4j.AssertionFailedError: expected: &lt;false&gt; but was: &lt;true&gt;" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: Unexpected exception thrown: org.opentest4j.AssertionFailedError: expected: &lt;false&gt; but was: &lt;true&gt;
+	at app//org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:152)
+	at app//org.junit.jupiter.api.AssertDoesNotThrow.createAssertionFailedError(AssertDoesNotThrow.java:84)
+	at app//org.junit.jupiter.api.AssertDoesNotThrow.assertDoesNotThrow(AssertDoesNotThrow.java:53)
+	at app//org.junit.jupiter.api.AssertDoesNotThrow.assertDoesNotThrow(AssertDoesNotThrow.java:36)
+	at app//org.junit.jupiter.api.Assertions.assertDoesNotThrow(Assertions.java:3168)
+	at app//com.cryptoautotrader.api.service.MarketDataCacheTransactionBoundaryTest.repositoryFailureThroughFetchProxyDoesNotMarkOuterRollbackOnly(MarketDataCacheTransactionBoundaryTest.java:92)
+	at java.base@17.0.12/java.lang.reflect.Method.invoke(Method.java:568)
+	at java.base@17.0.12/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base@17.0.12/java.util.ArrayList.forEach(ArrayList.java:1511)
+Caused by: org.opentest4j.AssertionFailedError: expected: &lt;false&gt; but was: &lt;true&gt;
+	at app//org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at app//org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at app//org.junit.jupiter.api.AssertFalse.failNotFalse(AssertFalse.java:63)
+	at app//org.junit.jupiter.api.AssertFalse.assertFalse(AssertFalse.java:36)
+	at app//org.junit.jupiter.api.AssertFalse.assertFalse(AssertFalse.java:31)
+	at app//org.junit.jupiter.api.Assertions.assertFalse(Assertions.java:231)
+	at app//com.cryptoautotrader.api.service.MarketDataCacheTransactionBoundaryTest.lambda$repositoryFailureThroughFetchProxyDoesNotMarkOuterRollbackOnly$4(MarketDataCacheTransactionBoundaryTest.java:95)
+	at app//org.springframework.transaction.support.TransactionOperations.lambda$executeWithoutResult$0(TransactionOperations.java:68)
+	at app//org.springframework.transaction.support.TransactionTemplate.execute(TransactionTemplate.java:140)
+	at app//org.springframework.transaction.support.TransactionOperations.executeWithoutResult(TransactionOperations.java:67)
+	at app//com.cryptoautotrader.api.service.MarketDataCacheTransactionBoundaryTest.lambda$repositoryFailureThroughFetchProxyDoesNotMarkOuterRollbackOnly$5(MarketDataCacheTransactionBoundaryTest.java:92)
+	at app//org.junit.jupiter.api.AssertDoesNotThrow.assertDoesNotThrow(AssertDoesNotThrow.java:49)
+	... 6 more
+</failure>
+  </testcase>
+  <testcase name="cacheFailureThroughFullFetchProxyDoesNotPoisonBusinessAndNextCoin()" classname="com.cryptoautotrader.api.service.MarketDataCacheTransactionBoundaryTest" time="0.264">
+    <failure message="org.opentest4j.AssertionFailedError: Unexpected exception thrown: org.opentest4j.AssertionFailedError: expected: &lt;false&gt; but was: &lt;true&gt;" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: Unexpected exception thrown: org.opentest4j.AssertionFailedError: expected: &lt;false&gt; but was: &lt;true&gt;
+	at app//org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:152)
+	at app//org.junit.jupiter.api.AssertDoesNotThrow.createAssertionFailedError(AssertDoesNotThrow.java:84)
+	at app//org.junit.jupiter.api.AssertDoesNotThrow.assertDoesNotThrow(AssertDoesNotThrow.java:53)
+	at app//org.junit.jupiter.api.AssertDoesNotThrow.assertDoesNotThrow(AssertDoesNotThrow.java:36)
+	at app//org.junit.jupiter.api.Assertions.assertDoesNotThrow(Assertions.java:3168)
+	at app//com.cryptoautotrader.api.service.MarketDataCacheTransactionBoundaryTest.cacheFailureThroughFullFetchProxyDoesNotPoisonBusinessAndNextCoin(MarketDataCacheTransactionBoundaryTest.java:80)
+	at java.base@17.0.12/java.lang.reflect.Method.invoke(Method.java:568)
+	at java.base@17.0.12/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base@17.0.12/java.util.ArrayList.forEach(ArrayList.java:1511)
+Caused by: org.opentest4j.AssertionFailedError: expected: &lt;false&gt; but was: &lt;true&gt;
+	at app//org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at app//org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at app//org.junit.jupiter.api.AssertFalse.failNotFalse(AssertFalse.java:63)
+	at app//org.junit.jupiter.api.AssertFalse.assertFalse(AssertFalse.java:36)
+	at app//org.junit.jupiter.api.AssertFalse.assertFalse(AssertFalse.java:31)
+	at app//org.junit.jupiter.api.Assertions.assertFalse(Assertions.java:231)
+	at app//com.cryptoautotrader.api.service.MarketDataCacheTransactionBoundaryTest.lambda$cacheFailureThroughFullFetchProxyDoesNotPoisonBusinessAndNextCoin$1(MarketDataCacheTransactionBoundaryTest.java:84)
+	at app//org.springframework.transaction.support.TransactionOperations.lambda$executeWithoutResult$0(TransactionOperations.java:68)
+	at app//org.springframework.transaction.support.TransactionTemplate.execute(TransactionTemplate.java:140)
+	at app//org.springframework.transaction.support.TransactionOperations.executeWithoutResult(TransactionOperations.java:67)
+	at app//com.cryptoautotrader.api.service.MarketDataCacheTransactionBoundaryTest.lambda$cacheFailureThroughFullFetchProxyDoesNotPoisonBusinessAndNextCoin$2(MarketDataCacheTransactionBoundaryTest.java:80)
+	at app//org.junit.jupiter.api.AssertDoesNotThrow.assertDoesNotThrow(AssertDoesNotThrow.java:49)
+	... 6 more
+</failure>
+  </testcase>
+  <testcase name="full497RowBatchStoresLargeVolumeWithoutTruncation()" classname="com.cryptoautotrader.api.service.MarketDataCacheTransactionBoundaryTest" time="0.045">
+    <failure message="org.springframework.dao.DataIntegrityViolationException: PreparedStatementCallback; SQL [MERGE INTO market_data_cache (time, coin_pair, timeframe, open, high, low, close, volume) KEY (time, coin_pair, timeframe) VALUES (?, ?, ?, ?, ?, ?, ?, ?)]; Value too long for column &quot;VOLUME NUMERIC(20, 8)&quot;: &quot;1000000000000.12345678 (21)&quot;; SQL statement:&#10;MERGE INTO market_data_cache (time, coin_pair, timeframe, open, high, low, close, volume) KEY (time, coin_pair, timeframe) VALUES (?, ?, ?, ?, ?, ?, ?, ?) [22001-224]" type="org.springframework.dao.DataIntegrityViolationException">org.springframework.dao.DataIntegrityViolationException: PreparedStatementCallback; SQL [MERGE INTO market_data_cache (time, coin_pair, timeframe, open, high, low, close, volume) KEY (time, coin_pair, timeframe) VALUES (?, ?, ?, ?, ?, ?, ?, ?)]; Value too long for column &quot;VOLUME NUMERIC(20, 8)&quot;: &quot;1000000000000.12345678 (21)&quot;; SQL statement:
+MERGE INTO market_data_cache (time, coin_pair, timeframe, open, high, low, close, volume) KEY (time, coin_pair, timeframe) VALUES (?, ?, ?, ?, ?, ?, ?, ?) [22001-224]
+	at app//org.springframework.jdbc.support.SQLStateSQLExceptionTranslator.doTranslate(SQLStateSQLExceptionTranslator.java:118)
+	at app//org.springframework.jdbc.support.AbstractFallbackSQLExceptionTranslator.translate(AbstractFallbackSQLExceptionTranslator.java:107)
+	at app//org.springframework.jdbc.support.AbstractFallbackSQLExceptionTranslator.translate(AbstractFallbackSQLExceptionTranslator.java:116)
+	at app//org.springframework.jdbc.core.JdbcTemplate.translateException(JdbcTemplate.java:1548)
+	at app//org.springframework.jdbc.core.JdbcTemplate.execute(JdbcTemplate.java:677)
+	at app//org.springframework.jdbc.core.JdbcTemplate.execute(JdbcTemplate.java:701)
+	at app//org.springframework.jdbc.core.JdbcTemplate.batchUpdate(JdbcTemplate.java:1101)
+	at app//com.cryptoautotrader.api.service.MarketDataUpsertService.upsert(MarketDataUpsertService.java:70)
+	at java.base@17.0.12/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base@17.0.12/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+	at java.base@17.0.12/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base@17.0.12/java.lang.reflect.Method.invoke(Method.java:568)
+	at app//org.springframework.aop.support.AopUtils.invokeJoinpointUsingReflection(AopUtils.java:354)
+	at app//org.springframework.aop.framework.ReflectiveMethodInvocation.invokeJoinpoint(ReflectiveMethodInvocation.java:196)
+	at app//org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:163)
+	at app//org.springframework.aop.framework.CglibAopProxy$CglibMethodInvocation.proceed(CglibAopProxy.java:768)
+	at app//org.springframework.transaction.interceptor.TransactionInterceptor$1.proceedWithInvocation(TransactionInterceptor.java:123)
+	at app//org.springframework.transaction.interceptor.TransactionAspectSupport.invokeWithinTransaction(TransactionAspectSupport.java:392)
+	at app//org.springframework.transaction.interceptor.TransactionInterceptor.invoke(TransactionInterceptor.java:119)
+	at app//org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:184)
+	at app//org.springframework.aop.framework.CglibAopProxy$CglibMethodInvocation.proceed(CglibAopProxy.java:768)
+	at app//org.springframework.aop.framework.CglibAopProxy$DynamicAdvisedInterceptor.intercept(CglibAopProxy.java:720)
+	at app//com.cryptoautotrader.api.service.MarketDataUpsertService$$SpringCGLIB$$0.upsert(&lt;generated&gt;)
+	at app//com.cryptoautotrader.api.service.MarketDataCacheTransactionBoundaryTest.full497RowBatchStoresLargeVolumeWithoutTruncation(MarketDataCacheTransactionBoundaryTest.java:73)
+	at java.base@17.0.12/java.lang.reflect.Method.invoke(Method.java:568)
+	at java.base@17.0.12/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base@17.0.12/java.util.ArrayList.forEach(ArrayList.java:1511)
+Caused by: org.h2.jdbc.JdbcBatchUpdateException: Value too long for column &quot;VOLUME NUMERIC(20, 8)&quot;: &quot;1000000000000.12345678 (21)&quot;; SQL statement:
+MERGE INTO market_data_cache (time, coin_pair, timeframe, open, high, low, close, volume) KEY (time, coin_pair, timeframe) VALUES (?, ?, ?, ?, ?, ?, ?, ?) [22001-224]
+	at org.h2.jdbc.JdbcPreparedStatement.executeBatch(JdbcPreparedStatement.java:1282)
+	at org.springframework.jdbc.core.JdbcTemplate.lambda$batchUpdate$4(JdbcTemplate.java:1117)
+	at org.springframework.jdbc.core.JdbcTemplate.execute(JdbcTemplate.java:658)
+	... 22 more
+</failure>
+  </testcase>
+  <system-out><![CDATA[09:31:20.329 [Test worker] INFO com.cryptoautotrader.exchange.upbit.UpbitCandleCollector -- 캔들 수집 완료: KRW-BAD H1 1 건
+09:31:20.458 [Test worker] INFO com.cryptoautotrader.exchange.upbit.UpbitCandleCollector -- 캔들 수집 완료: KRW-GOOD H1 1 건
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

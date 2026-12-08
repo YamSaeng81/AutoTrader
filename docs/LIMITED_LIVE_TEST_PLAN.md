@@ -1,5 +1,7 @@
 # 12월 제한 실거래 시험 — 현재 계획
 
+**12-08 09:41 Codex 핵심 보완:** 캐시 NOT_SUPPORTED/독립 upsert·volume38,8 후보d7e582c9 고정, 운영원본 새5경계 전부실패→후보H2/JPA11·격리PG15.13 5통과/임시컨테이너제거.실제XEC 과거거래량 초과2행확인·전체회귀→통과시LFjar 실제실행중/운영미반영.09:31 95감시·임대정상/새주문보유미결0,203재개금지유지. [구현·검증 상태](evidence/cache-isolation-fix-20261208/README.md) · [Claude 독립 검토](evidence/cache-isolation-fix-20261208/CLAUDE_NEXT.md)
+
 **12-08 아침 실제 확인:** 운영기동/소스유지·95RUNNING/주보조/임대유효·신규주문보유미결0·한도유지.203은02:10 거래소点검3연속timeout→EMERGENCY_STOPPED,02:12복구뒤DAILY제한시험 재개금지로 정지유지/자동재시작0.95야간tick rollback260(20:00~05:29)·캐시NUMERIC20,8초과선행확인;현재저장HOLD95/원장119 차이24미확인.실서비스H2최소2시험 정상1통과/오염반례1실패재현·제품수정/운영변경0. [근거·해야할핵심](evidence/morning-check-20261208/README.md) · [Claude 지시/미전달](evidence/morning-check-20261208/CLAUDE_NEXT.md)
 
 **12-07 16:20 첫 H1 실제 확인:** 16:15 유한관측63/읽기오류0 정상종료.상시95주보조/임대는유지(갱신79/실패0),203/95 RUNNING·새주문보유미결0.16:01 XRP/NEAR/DOGE/XPL/ONDO 5실제평가·원장5행/전부점수미달HOLD.별도STABLE74<100이력부족·WLFI4/BSV10 결측으로3종평가제외,정상HOLD와분리.12칸41줄직접검증·입력경보/N03🔴유지·추가운영변경0. [관측/원인/원문](evidence/postdeploy95-result-20261207/README.md)

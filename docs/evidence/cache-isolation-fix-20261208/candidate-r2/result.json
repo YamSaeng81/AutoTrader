@@ -1,0 +1,33 @@
+{
+  "rc": 0,
+  "suites": [
+    {
+      "name": "com.cryptoautotrader.api.service.MarketDataCacheJpaBoundaryTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.cryptoautotrader.api.service.MarketDataCacheTransactionBoundaryTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "\uce94\ub4e4 \uce90\uc2dc \u2014 REST \uc2e4\ud328 \uc2dc \uce90\uc2dc\ub85c \ub300\uc2e0, \uc6d0\uc790\uc801 upsert",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.cryptoautotrader.api.service.MarketDataUpsertIsolationTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ]
+}

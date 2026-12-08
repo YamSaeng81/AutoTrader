@@ -1,0 +1,1 @@
+{"owned": {"rc": 0, "value": "c4398c1600fd Exited (2) About a minute ago", "stderr_bytes": 0}, "db_image": {"rc": 0, "value": "sha256:b26180320dea45a27190318903f63cc2839f190315663a53b6429a937dd02196", "stderr_bytes": 0}, "pg_images": {"rc": 0, "value": ["timescale/timescaledb:latest-pg15 b26180320dea"], "stderr_bytes": 0}}

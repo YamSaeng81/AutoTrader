@@ -1,4 +1,4 @@
-**12-08 현재 인계:**95 RUNNING/감시·임대유효·거래0이나,203은02:10通信timeout비상정지/재개금지유지.95야간캐시숫자초과→tick롤백260·원장/판단차이24로전체정상판정불가.운영변경0·핵심H2반례재현완료/제품수정미착수. [실제 근거·담당](evidence/morning-check-20261208/README.md)
+**12-08 현재 인계:**候補d7e582c9 캐시범위·업무TX격리 구현/H2·JPA11/실제PG5통과,전체회귀→성공시LFjar 실행중/운영미반영.09:31 95 RUNNING/주보조·임대유효·새주문보유미결0,203은02:10통신timeout비상정지/재개금지유지.24건을정상HOLD로집계하지않음.다음은최종검증과95감시핀·새기동인수절차고정. [근거·상태·Claude지시](evidence/cache-isolation-fix-20261208/README.md)
 
 12-07 Codex: 원장 연결709cfd4d 전체2121/실패0/skip167·LF jar81c85ff4, 보호 패치 통합73통과·C1 원문34연결/미배포. [실제 결과](evidence/evaluation-full-r7-20261207/RESULT.md) · [승계 자료](evidence/maintenance-history-read-20261207/README.md)
 

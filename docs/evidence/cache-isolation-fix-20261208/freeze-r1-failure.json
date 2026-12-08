@@ -1,0 +1,10 @@
+{
+  "reason": "LF guard rejected Windows patch line endings before commit/ref creation",
+  "normalized_to_LF": [
+    "web-api/src/main/java/com/cryptoautotrader/api/service/MarketDataSyncService.java",
+    "web-api/src/main/java/com/cryptoautotrader/api/service/MarketDataUpsertService.java",
+    "web-api/src/main/java/com/cryptoautotrader/api/entity/MarketDataCacheEntity.java"
+  ],
+  "semantic_changes": 0,
+  "candidate_commit_created": false
+}
