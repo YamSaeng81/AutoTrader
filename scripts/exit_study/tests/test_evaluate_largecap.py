@@ -60,7 +60,7 @@ def test_judge_largecap_study_decision_matrix() -> None:
                 BASELINE_ARM: {
                     "DEV": {"portfolio": {"cum_return_pct": 20.0}, "trades": {}},
                     "HOLDOUT": {"portfolio": {"cum_return_pct": 5.0}, "trades": {}},
-                    "FULL": {"portfolio": {"cum_return_pct": 26.0, "mdd_pct": -30.0}},
+                    "FULL": {"portfolio": {"cum_return_pct": 26.0, "portfolio_mdd_pct": -30.0}},
                 },
                 ALTERNATIVE_ARM: {
                     "DEV": {"portfolio": {"cum_return_pct": 55.0}, "trades": {}},
@@ -74,7 +74,7 @@ def test_judge_largecap_study_decision_matrix() -> None:
                     "FULL": {
                         "portfolio": {
                             "cum_return_pct": 70.0,
-                            "mdd_pct": alt_mdd,
+                            "portfolio_mdd_pct": alt_mdd,
                             "top_month_conc_positive_pct": top_month_conc,
                         }
                     },

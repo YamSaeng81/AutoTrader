@@ -193,8 +193,8 @@ def evaluate_panel_full(
             f_tr = pd.concat([d_tr, h_tr], ignore_index=True)
             f_sum = pd.concat([d_sum, h_sum], ignore_index=True)
 
-            d_dates, d_rets = build_portfolio_returns_from_equity(d_eq, len(coins))
-            h_dates, h_rets = build_portfolio_returns_from_equity(h_eq, len(coins))
+            d_dates, d_rets = build_portfolio_returns_from_equity(d_eq)
+            h_dates, h_rets = build_portfolio_returns_from_equity(h_eq)
             f_dates = list(d_dates) + list(h_dates)
             f_rets = np.concatenate([d_rets, h_rets])
 
@@ -367,8 +367,8 @@ def judge_largecap_study(
     )
     ga_2_holdout = (ho_diff_main > 0.0) and (ho_diff_stress > 0.0)
 
-    base_mdd = abs(float(base_main["FULL"]["portfolio"]["mdd_pct"]))
-    alt_mdd = abs(float(alt_main["FULL"]["portfolio"]["mdd_pct"]))
+    base_mdd = abs(float(base_main["FULL"]["portfolio"]["portfolio_mdd_pct"]))
+    alt_mdd = abs(float(alt_main["FULL"]["portfolio"]["portfolio_mdd_pct"]))
     mdd_ratio = (alt_mdd / base_mdd) if base_mdd > 0.0 else float("inf")
     ga_3_mdd = mdd_ratio <= MDD_RATIO_LIMIT
     ga_4_dir = bool(direction_main["passed"])
@@ -477,19 +477,19 @@ def run_evaluation(
     recent_coins: list[str] = list(roster["panel_l_unseen_recent"])
 
     # B2②: 로드 직후 ALLOWED_ARMS만 필터링하여 A3_D/A2_D를 완전히 배제
-    def _load_filtered(name: str) -> pd.DataFrame:
-        df = pd.read_csv(out_dir / name)
+    def _load_filtered(rel_path: str) -> pd.DataFrame:
+        df = pd.read_csv(out_dir / rel_path)
         return df[df["arm"].isin(ALLOWED_ARMS)].copy()
 
-    dev_eq = _load_filtered("daily_dev_equity.csv")
-    ho_eq = _load_filtered("daily_holdout_equity.csv")
-    dev_tr = _load_filtered("daily_dev_trades.csv")
-    ho_tr = _load_filtered("daily_holdout_trades.csv")
-    dev_sum = _load_filtered("daily_dev_summary.csv")
-    ho_sum = _load_filtered("daily_holdout_summary.csv")
+    dev_eq = _load_filtered("cache/daily_dev_equity_daily.csv.gz")
+    ho_eq = _load_filtered("cache/daily_holdout_equity_daily.csv.gz")
+    dev_tr = _load_filtered("cache/daily_dev_trades.csv.gz")
+    ho_tr = _load_filtered("cache/daily_holdout_trades.csv.gz")
+    dev_sum = _load_filtered("results/daily_dev_summary.csv")
+    ho_sum = _load_filtered("results/daily_holdout_summary.csv")
 
-    dev_meta = json.loads((out_dir / "daily_dev_meta.json").read_text(encoding="utf-8"))
-    ho_meta = json.loads((out_dir / "daily_holdout_meta.json").read_text(encoding="utf-8"))
+    dev_meta = json.loads((out_dir / "results/daily_dev_run_meta.json").read_text(encoding="utf-8"))
+    ho_meta = json.loads((out_dir / "results/daily_holdout_run_meta.json").read_text(encoding="utf-8"))
 
     full_metrics = evaluate_panel_full(
         dev_eq, ho_eq, dev_tr, ho_tr, dev_sum, ho_sum, full_coins

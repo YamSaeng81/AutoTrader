@@ -2,7 +2,7 @@
 
 **12-08 15:25~15:32 운영 읽기 전용 실조회 및 오프라인 연구 완료:**
 - **실조회·코드감사:** Flyway V97·보유/미결/정리/정산 0·66세션(`522~587`) RUNNING 63 / STOPPED 3(`576~578` BLAST, 중간 성과 비열람 준수). **주의:** `LIVE #203`이 `12-08 02:10:12 KST` `EXCHANGE_DOWN`(02:12:42 복구)으로 `EMERGENCY_STOPPED`(`20,200 KRW`, 손실 0)이며, 배포본 `581994e6`의 56일 제한시험 보호(`LIMITED_TEST_STRATEGIES`)로 **재기동 불가(409, 의도된 동작)**. `DYNAMIC #95`는 장애 리스너 누락으로 `RUNNING`(15:01 HOLD) 유지. SSH `infra_preflight` 및 `U-4`/`U-9` 코드 감사 통과(`grafana 0.0.0.0:3001` 축소 대상 추가). 운영 변경 0건. [실조회·감사 근거](evidence/live-readonly-check-20261208/README.md)
-- **오프라인 전략 연구 (Claude 교차검증 완료):** `CMI_V2` 청산 연구 기각([EXIT_EXPERIMENT_REPORT_20261208.md](EXIT_EXPERIMENT_REPORT_20261208.md)) · `DAILY_SMA20` 다중 코인 확장 공식 기각 `REJECT_OR_HOLD_KEEP_CURRENT_203`([DAILY_SMA20_EXPANSION_REPORT_20261208.md](DAILY_SMA20_EXPANSION_REPORT_20261208.md)). 운영 반영/코드 수정 0건.
+- **오프라인 전략 연구:** `CMI_V2` 청산 연구 기각([EXIT_EXPERIMENT_REPORT_20261208.md](EXIT_EXPERIMENT_REPORT_20261208.md)) · `DAILY_SMA20` 일반 알트 확장 기각([DAILY_SMA20_EXPANSION_REPORT_20261208.md](DAILY_SMA20_EXPANSION_REPORT_20261208.md)) · `DAILY_SMA20 + A1_D` 미관측 대형주 12종 검증 기각 `REJECT_OR_HOLD_KEEP_CURRENT_203`([DAILY_SMA20_LARGECAP_REPORT_20261208.md](DAILY_SMA20_LARGECAP_REPORT_20261208.md)). 운영 반영/코드 수정 0건.
 
 **12-07 16:20 첫 H1 실제 확인:** 16:15 유한관측 63표본/읽기오류0 정상종료. 상시 #95 주/보조 생존·임대유효(갱신79/실패0), #203/#95 RUNNING·새주문/보유/미결0. 16:01 XRP/NEAR/DOGE/XPL/ONDO 5실제평가·원장5행/전부 점수미달 HOLD. STABLE(74<100) 이력부족·WLFI(4칸)/BSV(10칸) 결측 3종은 평가제외로 정상 HOLD와 분리. 12칸 41줄 직접검증·입력경보/N03🔴 유지·추가운영변경0. [관측/원인/원문](evidence/postdeploy95-result-20261207/README.md)
 

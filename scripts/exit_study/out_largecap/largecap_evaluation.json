@@ -1,0 +1,1646 @@
+{
+  "generated_at_utc": "2026-12-08T07:10:47Z",
+  "prereg_doc": "docs/DAILY_SMA20_LARGECAP_PREREG_20261208.md",
+  "runner_git_sha": {
+    "dev": "45bf5f5a3e96fc7aca28d507452280cbf4e394b1",
+    "holdout": "45bf5f5a3e96fc7aca28d507452280cbf4e394b1"
+  },
+  "bootstrap_seed": 20261210,
+  "allowed_arms": [
+    "B0_L_SL_FIRST",
+    "B0_L_TP_FIRST",
+    "A1_D"
+  ],
+  "excluded_arms_not_analyzed": [
+    "A3_D",
+    "A2_D"
+  ],
+  "panel_l_unseen_full": [
+    "KRW-SAND",
+    "KRW-MANA",
+    "KRW-BORA",
+    "KRW-QTUM",
+    "KRW-ETC",
+    "KRW-DOGE",
+    "KRW-CHZ",
+    "KRW-BAT",
+    "KRW-STX",
+    "KRW-XEC",
+    "KRW-ADA",
+    "KRW-HUNT"
+  ],
+  "panel_l_unseen_recent": [
+    "KRW-MMT",
+    "KRW-TRUST",
+    "KRW-VIRTUAL",
+    "KRW-FIL",
+    "KRW-MON",
+    "KRW-KITE",
+    "KRW-XPL",
+    "KRW-TRUMP",
+    "KRW-ENA",
+    "KRW-AVNT"
+  ],
+  "judgment": {
+    "verdict_label": "REJECT_OR_HOLD",
+    "matrix_decision": "REJECT_OR_HOLD_KEEP_CURRENT_203",
+    "pass_ga": false,
+    "pass_na": false,
+    "ga_checks": {
+      "ga_1_bootstrap_l30_main": {
+        "passed": false,
+        "theta_pct_pt": 53.4113,
+        "p_one_sided": 0.093953,
+        "alpha": 0.05
+      },
+      "ga_2_holdout_point_estimate": {
+        "passed": false,
+        "ho_diff_main_pct_pt": -1.6905,
+        "ho_diff_stress_pct_pt": 0.8474
+      },
+      "ga_3_mdd_ratio": {
+        "passed": false,
+        "base_mdd_pct": -40.8367,
+        "alt_mdd_pct": -52.1273,
+        "ratio": 1.2765,
+        "limit": 1.25
+      },
+      "ga_4_direction_agreement": {
+        "passed": true,
+        "positive_count": 8,
+        "required_count": 8,
+        "n_coins": 12
+      }
+    },
+    "na_checks": {
+      "na_1_stress_positive": {
+        "passed": false,
+        "dev_stress_cum_return_pct": 21.3507,
+        "ho_stress_cum_return_pct": -12.7773,
+        "dev_stress_expectancy_pct": 0.6997,
+        "ho_stress_expectancy_pct": -0.6638
+      },
+      "na_2_holdout_sample_size": {
+        "passed": true,
+        "ho_completed_round_trips_total": 224,
+        "ho_completed_round_trips_median": 19.0,
+        "min_total": 30,
+        "min_median": 2.0
+      },
+      "na_3_top_month_concentration": {
+        "passed": true,
+        "top_month_conc_pct": 31.0876,
+        "limit_pct": 80.0
+      }
+    }
+  },
+  "direction_agreement_full": {
+    "MAIN": {
+      "n_coins": 12,
+      "positive_count": 8,
+      "required_count": 8,
+      "agreement_rate": 0.666667,
+      "passed": true,
+      "per_coin": [
+        {
+          "coin": "KRW-SAND",
+          "base_cum_return_pct": -29.944,
+          "alt_cum_return_pct": -9.6053,
+          "diff_pct_pt": 20.3387,
+          "improved": true
+        },
+        {
+          "coin": "KRW-MANA",
+          "base_cum_return_pct": -67.622,
+          "alt_cum_return_pct": -8.9206,
+          "diff_pct_pt": 58.7014,
+          "improved": true
+        },
+        {
+          "coin": "KRW-BORA",
+          "base_cum_return_pct": -30.8294,
+          "alt_cum_return_pct": -60.9361,
+          "diff_pct_pt": -30.1067,
+          "improved": false
+        },
+        {
+          "coin": "KRW-QTUM",
+          "base_cum_return_pct": -41.6513,
+          "alt_cum_return_pct": -25.017,
+          "diff_pct_pt": 16.6343,
+          "improved": true
+        },
+        {
+          "coin": "KRW-ETC",
+          "base_cum_return_pct": -81.9158,
+          "alt_cum_return_pct": -40.0464,
+          "diff_pct_pt": 41.8694,
+          "improved": true
+        },
+        {
+          "coin": "KRW-DOGE",
+          "base_cum_return_pct": 202.6783,
+          "alt_cum_return_pct": 441.4159,
+          "diff_pct_pt": 238.7376,
+          "improved": true
+        },
+        {
+          "coin": "KRW-CHZ",
+          "base_cum_return_pct": -30.8146,
+          "alt_cum_return_pct": -30.9749,
+          "diff_pct_pt": -0.1603,
+          "improved": false
+        },
+        {
+          "coin": "KRW-BAT",
+          "base_cum_return_pct": -32.3165,
+          "alt_cum_return_pct": -47.1792,
+          "diff_pct_pt": -14.8627,
+          "improved": false
+        },
+        {
+          "coin": "KRW-STX",
+          "base_cum_return_pct": -33.1045,
+          "alt_cum_return_pct": 283.3339,
+          "diff_pct_pt": 316.4384,
+          "improved": true
+        },
+        {
+          "coin": "KRW-XEC",
+          "base_cum_return_pct": -75.8497,
+          "alt_cum_return_pct": -69.3696,
+          "diff_pct_pt": 6.4801,
+          "improved": true
+        },
+        {
+          "coin": "KRW-ADA",
+          "base_cum_return_pct": 39.3217,
+          "alt_cum_return_pct": 43.4283,
+          "diff_pct_pt": 4.1066,
+          "improved": true
+        },
+        {
+          "coin": "KRW-HUNT",
+          "base_cum_return_pct": 39.3804,
+          "alt_cum_return_pct": -45.4588,
+          "diff_pct_pt": -84.8392,
+          "improved": false
+        }
+      ]
+    },
+    "STRESS": {
+      "n_coins": 12,
+      "positive_count": 9,
+      "required_count": 8,
+      "agreement_rate": 0.75,
+      "passed": true,
+      "per_coin": [
+        {
+          "coin": "KRW-SAND",
+          "base_cum_return_pct": -54.5913,
+          "alt_cum_return_pct": -31.8001,
+          "diff_pct_pt": 22.7912,
+          "improved": true
+        },
+        {
+          "coin": "KRW-MANA",
+          "base_cum_return_pct": -78.8771,
+          "alt_cum_return_pct": -26.4955,
+          "diff_pct_pt": 52.3816,
+          "improved": true
+        },
+        {
+          "coin": "KRW-BORA",
+          "base_cum_return_pct": -55.7078,
+          "alt_cum_return_pct": -66.5466,
+          "diff_pct_pt": -10.8388,
+          "improved": false
+        },
+        {
+          "coin": "KRW-QTUM",
+          "base_cum_return_pct": -54.8356,
+          "alt_cum_return_pct": -34.0918,
+          "diff_pct_pt": 20.7438,
+          "improved": true
+        },
+        {
+          "coin": "KRW-ETC",
+          "base_cum_return_pct": -87.882,
+          "alt_cum_return_pct": -52.7729,
+          "diff_pct_pt": 35.1091,
+          "improved": true
+        },
+        {
+          "coin": "KRW-DOGE",
+          "base_cum_return_pct": 49.2344,
+          "alt_cum_return_pct": 303.7802,
+          "diff_pct_pt": 254.5458,
+          "improved": true
+        },
+        {
+          "coin": "KRW-CHZ",
+          "base_cum_return_pct": -55.9147,
+          "alt_cum_return_pct": -38.1237,
+          "diff_pct_pt": 17.791,
+          "improved": true
+        },
+        {
+          "coin": "KRW-BAT",
+          "base_cum_return_pct": -49.5343,
+          "alt_cum_return_pct": -53.7438,
+          "diff_pct_pt": -4.2095,
+          "improved": false
+        },
+        {
+          "coin": "KRW-STX",
+          "base_cum_return_pct": -59.0565,
+          "alt_cum_return_pct": 239.7447,
+          "diff_pct_pt": 298.8012,
+          "improved": true
+        },
+        {
+          "coin": "KRW-XEC",
+          "base_cum_return_pct": -81.8438,
+          "alt_cum_return_pct": -76.3758,
+          "diff_pct_pt": 5.468,
+          "improved": true
+        },
+        {
+          "coin": "KRW-ADA",
+          "base_cum_return_pct": -7.5595,
+          "alt_cum_return_pct": 27.6311,
+          "diff_pct_pt": 35.1906,
+          "improved": true
+        },
+        {
+          "coin": "KRW-HUNT",
+          "base_cum_return_pct": 0.2055,
+          "alt_cum_return_pct": -49.4028,
+          "diff_pct_pt": -49.6083,
+          "improved": false
+        }
+      ]
+    }
+  },
+  "bootstrap_a1_vs_b0_tp_first": {
+    "MAIN": {
+      "L30": {
+        "block_days": 30,
+        "k_blocks": 61,
+        "n_days": 1801,
+        "n_boot": 2000,
+        "seed": 20261210,
+        "theta_pct_pt": 53.411261217113164,
+        "ci_low_pct_pt": -19.147702735682042,
+        "ci_high_pct_pt": 134.5214212578767,
+        "p_one_sided": 0.09395302348825588
+      },
+      "L14": {
+        "block_days": 14,
+        "k_blocks": 129,
+        "n_days": 1801,
+        "n_boot": 2000,
+        "seed": 20261210,
+        "theta_pct_pt": 53.411261217113164,
+        "ci_low_pct_pt": -18.959005664966057,
+        "ci_high_pct_pt": 132.38720498147714,
+        "p_one_sided": 0.08495752123938032
+      },
+      "L60": {
+        "block_days": 60,
+        "k_blocks": 31,
+        "n_days": 1801,
+        "n_boot": 2000,
+        "seed": 20261210,
+        "theta_pct_pt": 53.411261217113164,
+        "ci_low_pct_pt": -25.36029862906044,
+        "ci_high_pct_pt": 145.57770802265014,
+        "p_one_sided": 0.12443778110944528
+      }
+    },
+    "STRESS": {
+      "L30": {
+        "block_days": 30,
+        "k_blocks": 61,
+        "n_days": 1801,
+        "n_boot": 2000,
+        "seed": 20261210,
+        "theta_pct_pt": 77.05531837579883,
+        "ci_low_pct_pt": -0.40213966836981746,
+        "ci_high_pct_pt": 163.05412099359336,
+        "p_one_sided": 0.04097951024487756
+      },
+      "L14": {
+        "block_days": 14,
+        "k_blocks": 129,
+        "n_days": 1801,
+        "n_boot": 2000,
+        "seed": 20261210,
+        "theta_pct_pt": 77.05531837579883,
+        "ci_low_pct_pt": 0.7551083555510836,
+        "ci_high_pct_pt": 161.0626444856393,
+        "p_one_sided": 0.035982008995502246
+      },
+      "L60": {
+        "block_days": 60,
+        "k_blocks": 31,
+        "n_days": 1801,
+        "n_boot": 2000,
+        "seed": 20261210,
+        "theta_pct_pt": 77.05531837579883,
+        "ci_low_pct_pt": -7.611465311361646,
+        "ci_high_pct_pt": 177.0747188569159,
+        "p_one_sided": 0.06896551724137931
+      }
+    }
+  },
+  "panel_l_unseen_full_metrics": {
+    "MAIN": {
+      "B0_L_SL_FIRST": {
+        "DEV": {
+          "portfolio": {
+            "days": 1461,
+            "cum_return_pct": -8.325397825666759,
+            "cagr_pct": -2.1482226899589008,
+            "portfolio_mdd_pct": -30.85573590791903,
+            "avg_coin_mdd_pct": -58.6989728354161,
+            "calmar": -0.06962150234788489,
+            "sharpe_daily": -0.0032057450325565983,
+            "sortino_daily": -0.004552407833084368,
+            "monthly_count": 48,
+            "monthly_positive_count": 15,
+            "monthly_best_pct": 29.18668537897546,
+            "monthly_worst_pct": -9.844499305098275,
+            "monthly_median_pct": -1.3777169324482474,
+            "top_month_conc_positive_pct": 22.53648408233955,
+            "top_month_conc_net_pct": null
+          },
+          "trades": {
+            "round_trips": 2681,
+            "completed_non_period_end": 2681,
+            "win_rate_pct": 37.82170831779187,
+            "win_loss_ratio": 1.6212230631275677,
+            "profit_factor": 0.9861548806306861,
+            "expectancy_entry_pct": -0.03858612458038029,
+            "expectancy_capital_pct": -0.03726399623555182,
+            "avg_hold_hours": 41.45691906005222,
+            "median_hold_hours": 24.0,
+            "exposure_pct": 26.42980316686039,
+            "ambiguous_count": 4,
+            "signal_exit_blocked_count": 9,
+            "signal_exit_blocked_min_hold_count": 0,
+            "signal_exit_blocked_breakeven_count": 9,
+            "exit_counts": {
+              "SL": 1361,
+              "TP": 1009,
+              "TIME_STOP": 0,
+              "TRAILING": 0,
+              "STRATEGY_SELL": 311,
+              "PERIOD_END": 0
+            },
+            "exit_pcts": {
+              "SL": 50.76464005967922,
+              "TP": 37.63521074226035,
+              "TIME_STOP": 0.0,
+              "TRAILING": 0.0,
+              "STRATEGY_SELL": 11.600149198060425,
+              "PERIOD_END": 0.0
+            },
+            "completed_round_trips": 2681
+          }
+        },
+        "HOLDOUT": {
+          "portfolio": {
+            "days": 340,
+            "cum_return_pct": -8.500136125000147,
+            "cagr_pct": -9.095848764762016,
+            "portfolio_mdd_pct": -23.329320630500337,
+            "avg_coin_mdd_pct": -33.41040980137356,
+            "calmar": -0.3898891403151391,
+            "sharpe_daily": -0.4712587826522074,
+            "sortino_daily": -0.710623700053445,
+            "monthly_count": 12,
+            "monthly_positive_count": 3,
+            "monthly_best_pct": 9.915405270185595,
+            "monthly_worst_pct": -8.187270761693444,
+            "monthly_median_pct": -1.6235479101718076,
+            "top_month_conc_positive_pct": 48.63052174891328,
+            "top_month_conc_net_pct": null
+          },
+          "trades": {
+            "round_trips": 489,
+            "completed_non_period_end": 489,
+            "win_rate_pct": 34.56032719836401,
+            "win_loss_ratio": 1.7157792392968478,
+            "profit_factor": 0.9061459107536478,
+            "expectancy_entry_pct": -0.18952842535787312,
+            "expectancy_capital_pct": -0.20859229754322683,
+            "avg_hold_hours": 48.08997955010225,
+            "median_hold_hours": 24.0,
+            "exposure_pct": 24.07145730405454,
+            "ambiguous_count": 0,
+            "signal_exit_blocked_count": 2,
+            "signal_exit_blocked_min_hold_count": 0,
+            "signal_exit_blocked_breakeven_count": 2,
+            "exit_counts": {
+              "SL": 221,
+              "TP": 168,
+              "TIME_STOP": 0,
+              "TRAILING": 0,
+              "STRATEGY_SELL": 100,
+              "PERIOD_END": 0
+            },
+            "exit_pcts": {
+              "SL": 45.194274028629856,
+              "TP": 34.355828220858896,
+              "TIME_STOP": 0.0,
+              "TRAILING": 0.0,
+              "STRATEGY_SELL": 20.449897750511248,
+              "PERIOD_END": 0.0
+            },
+            "completed_round_trips": 489,
+            "completed_round_trips_by_coin": {
+              "KRW-SAND": 46,
+              "KRW-MANA": 41,
+              "KRW-BORA": 43,
+              "KRW-QTUM": 37,
+              "KRW-ETC": 37,
+              "KRW-DOGE": 27,
+              "KRW-CHZ": 42,
+              "KRW-BAT": 48,
+              "KRW-STX": 52,
+              "KRW-XEC": 41,
+              "KRW-ADA": 41,
+              "KRW-HUNT": 34
+            },
+            "completed_round_trips_median": 41.0
+          }
+        },
+        "FULL": {
+          "portfolio": {
+            "days": 1801,
+            "cum_return_pct": -16.117863802537435,
+            "cagr_pct": -3.4993005091198737,
+            "portfolio_mdd_pct": -41.48762066317915,
+            "avg_coin_mdd_pct": -64.06694713657069,
+            "calmar": -0.08434565427430145,
+            "sharpe_daily": -0.07920016174748583,
+            "sortino_daily": -0.11334783280336631,
+            "monthly_count": 60,
+            "monthly_positive_count": 18,
+            "monthly_best_pct": 29.18668537897546,
+            "monthly_worst_pct": -9.844499305098275,
+            "monthly_median_pct": -1.3777169324482474,
+            "top_month_conc_positive_pct": 19.932969393910852,
+            "top_month_conc_net_pct": null
+          },
+          "trades": {
+            "round_trips": 3170,
+            "completed_non_period_end": 3170,
+            "win_rate_pct": 37.31861198738171,
+            "win_loss_ratio": 1.6387825697997611,
+            "profit_factor": 0.9756818218787706,
+            "expectancy_entry_pct": -0.061870283911671764,
+            "expectancy_capital_pct": -0.06369287299878625,
+            "avg_hold_hours": 42.4801261829653,
+            "median_hold_hours": 24.0,
+            "exposure_pct": 25.98737231545605,
+            "ambiguous_count": 4,
+            "signal_exit_blocked_count": 11,
+            "signal_exit_blocked_min_hold_count": 0,
+            "signal_exit_blocked_breakeven_count": 11,
+            "exit_counts": {
+              "SL": 1582,
+              "TP": 1177,
+              "TIME_STOP": 0,
+              "TRAILING": 0,
+              "STRATEGY_SELL": 411,
+              "PERIOD_END": 0
+            },
+            "exit_pcts": {
+              "SL": 49.905362776025235,
+              "TP": 37.12933753943218,
+              "TIME_STOP": 0.0,
+              "TRAILING": 0.0,
+              "STRATEGY_SELL": 12.965299684542586,
+              "PERIOD_END": 0.0
+            },
+            "completed_round_trips": 3170
+          },
+          "coin_cum_return_pct": {
+            "KRW-SAND": -29.944,
+            "KRW-MANA": -67.622,
+            "KRW-BORA": -37.5975,
+            "KRW-QTUM": -41.6513,
+            "KRW-ETC": -81.9158,
+            "KRW-DOGE": 202.6783,
+            "KRW-CHZ": -30.8146,
+            "KRW-BAT": -38.939,
+            "KRW-STX": -33.1045,
+            "KRW-XEC": -78.2127,
+            "KRW-ADA": 39.3217,
+            "KRW-HUNT": 25.7427
+          }
+        }
+      },
+      "B0_L_TP_FIRST": {
+        "DEV": {
+          "portfolio": {
+            "days": 1461,
+            "cum_return_pct": -5.706676900500229,
+            "cagr_pct": -1.4572671856908914,
+            "portfolio_mdd_pct": -30.19174463595068,
+            "avg_coin_mdd_pct": -57.99217302902601,
+            "calmar": -0.04826707443582632,
+            "sharpe_daily": 0.030320384671728217,
+            "sortino_daily": 0.043165976795757344,
+            "monthly_count": 48,
+            "monthly_positive_count": 15,
+            "monthly_best_pct": 30.18594455692407,
+            "monthly_worst_pct": -9.911138738895408,
+            "monthly_median_pct": -1.411453584073119,
+            "top_month_conc_positive_pct": 23.0622242563706,
+            "top_month_conc_net_pct": null
+          },
+          "trades": {
+            "round_trips": 2681,
+            "completed_non_period_end": 2681,
+            "win_rate_pct": 37.97090637821709,
+            "win_loss_ratio": 1.618301483507345,
+            "profit_factor": 0.9906379496154404,
+            "expectancy_entry_pct": -0.019219321148824905,
+            "expectancy_capital_pct": -0.02554275375114128,
+            "avg_hold_hours": 41.45691906005222,
+            "median_hold_hours": 24.0,
+            "exposure_pct": 26.42980316686039,
+            "ambiguous_count": 4,
+            "signal_exit_blocked_count": 9,
+            "signal_exit_blocked_min_hold_count": 0,
+            "signal_exit_blocked_breakeven_count": 9,
+            "exit_counts": {
+              "SL": 1357,
+              "TP": 1013,
+              "TIME_STOP": 0,
+              "TRAILING": 0,
+              "STRATEGY_SELL": 311,
+              "PERIOD_END": 0
+            },
+            "exit_pcts": {
+              "SL": 50.61544199925401,
+              "TP": 37.78440880268556,
+              "TIME_STOP": 0.0,
+              "TRAILING": 0.0,
+              "STRATEGY_SELL": 11.600149198060425,
+              "PERIOD_END": 0.0
+            },
+            "completed_round_trips": 2681
+          }
+        },
+        "HOLDOUT": {
+          "portfolio": {
+            "days": 340,
+            "cum_return_pct": -8.500136125000147,
+            "cagr_pct": -9.095848764762016,
+            "portfolio_mdd_pct": -23.329320630500337,
+            "avg_coin_mdd_pct": -33.41040980137356,
+            "calmar": -0.3898891403151391,
+            "sharpe_daily": -0.4712587826522074,
+            "sortino_daily": -0.710623700053445,
+            "monthly_count": 12,
+            "monthly_positive_count": 3,
+            "monthly_best_pct": 9.915405270185595,
+            "monthly_worst_pct": -8.187270761693444,
+            "monthly_median_pct": -1.6235479101718076,
+            "top_month_conc_positive_pct": 48.63052174891328,
+            "top_month_conc_net_pct": null
+          },
+          "trades": {
+            "round_trips": 489,
+            "completed_non_period_end": 489,
+            "win_rate_pct": 34.56032719836401,
+            "win_loss_ratio": 1.7157792392968478,
+            "profit_factor": 0.9061459107536478,
+            "expectancy_entry_pct": -0.18952842535787312,
+            "expectancy_capital_pct": -0.20859229754322683,
+            "avg_hold_hours": 48.08997955010225,
+            "median_hold_hours": 24.0,
+            "exposure_pct": 24.07145730405454,
+            "ambiguous_count": 0,
+            "signal_exit_blocked_count": 2,
+            "signal_exit_blocked_min_hold_count": 0,
+            "signal_exit_blocked_breakeven_count": 2,
+            "exit_counts": {
+              "SL": 221,
+              "TP": 168,
+              "TIME_STOP": 0,
+              "TRAILING": 0,
+              "STRATEGY_SELL": 100,
+              "PERIOD_END": 0
+            },
+            "exit_pcts": {
+              "SL": 45.194274028629856,
+              "TP": 34.355828220858896,
+              "TIME_STOP": 0.0,
+              "TRAILING": 0.0,
+              "STRATEGY_SELL": 20.449897750511248,
+              "PERIOD_END": 0.0
+            },
+            "completed_round_trips": 489,
+            "completed_round_trips_by_coin": {
+              "KRW-SAND": 46,
+              "KRW-MANA": 41,
+              "KRW-BORA": 43,
+              "KRW-QTUM": 37,
+              "KRW-ETC": 37,
+              "KRW-DOGE": 27,
+              "KRW-CHZ": 42,
+              "KRW-BAT": 48,
+              "KRW-STX": 52,
+              "KRW-XEC": 41,
+              "KRW-ADA": 41,
+              "KRW-HUNT": 34
+            },
+            "completed_round_trips_median": 41.0
+          }
+        },
+        "FULL": {
+          "portfolio": {
+            "days": 1801,
+            "cum_return_pct": -13.721737720743866,
+            "cagr_pct": -2.9468930048433872,
+            "portfolio_mdd_pct": -40.83669204637037,
+            "avg_coin_mdd_pct": -63.49622117517696,
+            "calmar": -0.07216287258275396,
+            "sharpe_daily": -0.051481791461948874,
+            "sortino_daily": -0.07384555162458657,
+            "monthly_count": 60,
+            "monthly_positive_count": 18,
+            "monthly_best_pct": 30.18594455692407,
+            "monthly_worst_pct": -9.911138738895408,
+            "monthly_median_pct": -1.411453584073119,
+            "top_month_conc_positive_pct": 20.392619480912717,
+            "top_month_conc_net_pct": null
+          },
+          "trades": {
+            "round_trips": 3170,
+            "completed_non_period_end": 3170,
+            "win_rate_pct": 37.444794952681384,
+            "win_loss_ratio": 1.636698505683969,
+            "profit_factor": 0.9797080818188961,
+            "expectancy_entry_pct": -0.04549097791798092,
+            "expectancy_capital_pct": -0.05377973385029897,
+            "avg_hold_hours": 42.4801261829653,
+            "median_hold_hours": 24.0,
+            "exposure_pct": 25.98737231545605,
+            "ambiguous_count": 4,
+            "signal_exit_blocked_count": 11,
+            "signal_exit_blocked_min_hold_count": 0,
+            "signal_exit_blocked_breakeven_count": 11,
+            "exit_counts": {
+              "SL": 1578,
+              "TP": 1181,
+              "TIME_STOP": 0,
+              "TRAILING": 0,
+              "STRATEGY_SELL": 411,
+              "PERIOD_END": 0
+            },
+            "exit_pcts": {
+              "SL": 49.77917981072555,
+              "TP": 37.25552050473186,
+              "TIME_STOP": 0.0,
+              "TRAILING": 0.0,
+              "STRATEGY_SELL": 12.965299684542586,
+              "PERIOD_END": 0.0
+            },
+            "completed_round_trips": 3170
+          },
+          "coin_cum_return_pct": {
+            "KRW-SAND": -29.944,
+            "KRW-MANA": -67.622,
+            "KRW-BORA": -30.8294,
+            "KRW-QTUM": -41.6513,
+            "KRW-ETC": -81.9158,
+            "KRW-DOGE": 202.6783,
+            "KRW-CHZ": -30.8146,
+            "KRW-BAT": -32.3165,
+            "KRW-STX": -33.1045,
+            "KRW-XEC": -75.8497,
+            "KRW-ADA": 39.3217,
+            "KRW-HUNT": 39.3804
+          }
+        }
+      },
+      "A1_D": {
+        "DEV": {
+          "portfolio": {
+            "days": 1461,
+            "cum_return_pct": 44.066040963583305,
+            "cagr_pct": 9.550224785884499,
+            "portfolio_mdd_pct": -37.3165787851518,
+            "avg_coin_mdd_pct": -58.24032190818604,
+            "calmar": 0.2559244469025257,
+            "sharpe_daily": 0.4517596418079884,
+            "sortino_daily": 0.6670077505253749,
+            "monthly_count": 48,
+            "monthly_positive_count": 18,
+            "monthly_best_pct": 76.49134403833564,
+            "monthly_worst_pct": -11.008602484923092,
+            "monthly_median_pct": -2.8189453378122176,
+            "top_month_conc_positive_pct": 34.360071930670316,
+            "top_month_conc_net_pct": 209.93043829892258
+          },
+          "trades": {
+            "round_trips": 1005,
+            "completed_non_period_end": 1004,
+            "win_rate_pct": 17.412935323383085,
+            "win_loss_ratio": 5.532289176793962,
+            "profit_factor": 1.1664465131794497,
+            "expectancy_entry_pct": 0.9282974129353235,
+            "expectancy_capital_pct": 0.5261616831477776,
+            "avg_hold_hours": 154.20099502487562,
+            "median_hold_hours": 55.0,
+            "exposure_pct": 36.855957394104536,
+            "ambiguous_count": 0,
+            "signal_exit_blocked_count": 23,
+            "signal_exit_blocked_min_hold_count": 0,
+            "signal_exit_blocked_breakeven_count": 23,
+            "exit_counts": {
+              "SL": 470,
+              "TP": 0,
+              "TIME_STOP": 0,
+              "TRAILING": 0,
+              "STRATEGY_SELL": 534,
+              "PERIOD_END": 1
+            },
+            "exit_pcts": {
+              "SL": 46.766169154228855,
+              "TP": 0.0,
+              "TIME_STOP": 0.0,
+              "TRAILING": 0.0,
+              "STRATEGY_SELL": 53.13432835820896,
+              "PERIOD_END": 0.09950248756218905
+            },
+            "completed_round_trips": 1004
+          }
+        },
+        "HOLDOUT": {
+          "portfolio": {
+            "days": 340,
+            "cum_return_pct": -10.190587207083379,
+            "cagr_pct": -10.897551095943136,
+            "portfolio_mdd_pct": -32.00884806839221,
+            "avg_coin_mdd_pct": -37.43669675309447,
+            "calmar": -0.3404543353968475,
+            "sharpe_daily": -0.39360166871003294,
+            "sortino_daily": -0.6316947254824783,
+            "monthly_count": 12,
+            "monthly_positive_count": 4,
+            "monthly_best_pct": 9.892383196866605,
+            "monthly_worst_pct": -9.565389141757418,
+            "monthly_median_pct": -1.8930434032284837,
+            "top_month_conc_positive_pct": 41.46298347260405,
+            "top_month_conc_net_pct": null
+          },
+          "trades": {
+            "round_trips": 224,
+            "completed_non_period_end": 224,
+            "win_rate_pct": 17.410714285714285,
+            "win_loss_ratio": 3.4800538995876624,
+            "profit_factor": 0.7336329842373991,
+            "expectancy_entry_pct": -0.46505714285714295,
+            "expectancy_capital_pct": -0.5459243146616461,
+            "avg_hold_hours": 137.20982142857142,
+            "median_hold_hours": 50.0,
+            "exposure_pct": 31.504956009612904,
+            "ambiguous_count": 0,
+            "signal_exit_blocked_count": 5,
+            "signal_exit_blocked_min_hold_count": 0,
+            "signal_exit_blocked_breakeven_count": 5,
+            "exit_counts": {
+              "SL": 76,
+              "TP": 0,
+              "TIME_STOP": 0,
+              "TRAILING": 0,
+              "STRATEGY_SELL": 148,
+              "PERIOD_END": 0
+            },
+            "exit_pcts": {
+              "SL": 33.92857142857143,
+              "TP": 0.0,
+              "TIME_STOP": 0.0,
+              "TRAILING": 0.0,
+              "STRATEGY_SELL": 66.07142857142857,
+              "PERIOD_END": 0.0
+            },
+            "completed_round_trips": 224,
+            "completed_round_trips_by_coin": {
+              "KRW-SAND": 19,
+              "KRW-MANA": 17,
+              "KRW-BORA": 19,
+              "KRW-QTUM": 15,
+              "KRW-ETC": 21,
+              "KRW-DOGE": 15,
+              "KRW-CHZ": 16,
+              "KRW-BAT": 24,
+              "KRW-STX": 18,
+              "KRW-XEC": 20,
+              "KRW-ADA": 20,
+              "KRW-HUNT": 20
+            },
+            "completed_round_trips_median": 19.0
+          }
+        },
+        "FULL": {
+          "portfolio": {
+            "days": 1801,
+            "cum_return_pct": 29.384865423396867,
+            "cagr_pct": 5.359787485980871,
+            "portfolio_mdd_pct": -52.127300580524086,
+            "avg_coin_mdd_pct": -65.9656229238809,
+            "calmar": 0.10282112110718825,
+            "sharpe_daily": 0.3243853812706164,
+            "sortino_daily": 0.4832336986239078,
+            "monthly_count": 60,
+            "monthly_positive_count": 22,
+            "monthly_best_pct": 76.49134403833564,
+            "monthly_worst_pct": -11.008602484923092,
+            "monthly_median_pct": -2.6741764543212754,
+            "top_month_conc_positive_pct": 31.087609074513068,
+            "top_month_conc_net_pct": 314.81523431506446
+          },
+          "trades": {
+            "round_trips": 1229,
+            "completed_non_period_end": 1228,
+            "win_rate_pct": 17.41253051261188,
+            "win_loss_ratio": 5.273251470019328,
+            "profit_factor": 1.1117988321025971,
+            "expectancy_entry_pct": 0.6743418226200163,
+            "expectancy_capital_pct": 0.33076114327038864,
+            "avg_hold_hours": 151.1041497152156,
+            "median_hold_hours": 55.0,
+            "exposure_pct": 35.852097809408264,
+            "ambiguous_count": 0,
+            "signal_exit_blocked_count": 28,
+            "signal_exit_blocked_min_hold_count": 0,
+            "signal_exit_blocked_breakeven_count": 28,
+            "exit_counts": {
+              "SL": 546,
+              "TP": 0,
+              "TIME_STOP": 0,
+              "TRAILING": 0,
+              "STRATEGY_SELL": 682,
+              "PERIOD_END": 1
+            },
+            "exit_pcts": {
+              "SL": 44.42636289666396,
+              "TP": 0.0,
+              "TIME_STOP": 0.0,
+              "TRAILING": 0.0,
+              "STRATEGY_SELL": 55.49227013832384,
+              "PERIOD_END": 0.08136696501220504
+            },
+            "completed_round_trips": 1228
+          },
+          "coin_cum_return_pct": {
+            "KRW-SAND": -9.6053,
+            "KRW-MANA": -8.9206,
+            "KRW-BORA": -60.9361,
+            "KRW-QTUM": -25.017,
+            "KRW-ETC": -40.0464,
+            "KRW-DOGE": 441.4159,
+            "KRW-CHZ": -30.9749,
+            "KRW-BAT": -47.1792,
+            "KRW-STX": 283.3339,
+            "KRW-XEC": -69.3696,
+            "KRW-ADA": 43.4283,
+            "KRW-HUNT": -45.4588
+          }
+        }
+      }
+    },
+    "STRESS": {
+      "B0_L_SL_FIRST": {
+        "DEV": {
+          "portfolio": {
+            "days": 1461,
+            "cum_return_pct": -38.18609078900012,
+            "cagr_pct": -11.323753713832275,
+            "portfolio_mdd_pct": -47.16254068377631,
+            "avg_coin_mdd_pct": -64.59841971051797,
+            "calmar": -0.24010058723845626,
+            "sharpe_daily": -0.49137730463725593,
+            "sortino_daily": -0.6778538596706233,
+            "monthly_count": 48,
+            "monthly_positive_count": 13,
+            "monthly_best_pct": 24.054016133876033,
+            "monthly_worst_pct": -10.532469528101663,
+            "monthly_median_pct": -1.9959314201390022,
+            "top_month_conc_positive_pct": 24.7340545360639,
+            "top_month_conc_net_pct": null
+          },
+          "trades": {
+            "round_trips": 2676,
+            "completed_non_period_end": 2676,
+            "win_rate_pct": 37.18236173393124,
+            "win_loss_ratio": 1.5636222472376198,
+            "profit_factor": 0.9255229839389837,
+            "expectancy_entry_pct": -0.23141816143497732,
+            "expectancy_capital_pct": -0.1712380752868234,
+            "avg_hold_hours": 41.45926756352765,
+            "median_hold_hours": 24.0,
+            "exposure_pct": 26.38192869800499,
+            "ambiguous_count": 3,
+            "signal_exit_blocked_count": 12,
+            "signal_exit_blocked_min_hold_count": 0,
+            "signal_exit_blocked_breakeven_count": 12,
+            "exit_counts": {
+              "SL": 1385,
+              "TP": 991,
+              "TIME_STOP": 0,
+              "TRAILING": 0,
+              "STRATEGY_SELL": 300,
+              "PERIOD_END": 0
+            },
+            "exit_pcts": {
+              "SL": 51.75635276532138,
+              "TP": 37.03288490284006,
+              "TIME_STOP": 0.0,
+              "TRAILING": 0.0,
+              "STRATEGY_SELL": 11.210762331838566,
+              "PERIOD_END": 0.0
+            },
+            "completed_round_trips": 2676
+          }
+        },
+        "HOLDOUT": {
+          "portfolio": {
+            "days": 340,
+            "cum_return_pct": -13.624659024750141,
+            "cagr_pct": -14.549904512571942,
+            "portfolio_mdd_pct": -26.123362613891643,
+            "avg_coin_mdd_pct": -35.634410396497465,
+            "calmar": -0.5569690520941866,
+            "sharpe_daily": -0.8259455493429367,
+            "sortino_daily": -1.2110553689095587,
+            "monthly_count": 12,
+            "monthly_positive_count": 3,
+            "monthly_best_pct": 9.025914315697747,
+            "monthly_worst_pct": -8.825339923000264,
+            "monthly_median_pct": -1.5914853634381665,
+            "top_month_conc_positive_pct": 54.348257384797826,
+            "top_month_conc_net_pct": null
+          },
+          "trades": {
+            "round_trips": 489,
+            "completed_non_period_end": 489,
+            "win_rate_pct": 34.151329243353786,
+            "win_loss_ratio": 1.6389917914315433,
+            "profit_factor": 0.8500361154318874,
+            "expectancy_entry_pct": -0.36671451942740263,
+            "expectancy_capital_pct": -0.33434746073267757,
+            "avg_hold_hours": 48.077709611451944,
+            "median_hold_hours": 24.0,
+            "exposure_pct": 24.063205883263024,
+            "ambiguous_count": 0,
+            "signal_exit_blocked_count": 2,
+            "signal_exit_blocked_min_hold_count": 0,
+            "signal_exit_blocked_breakeven_count": 2,
+            "exit_counts": {
+              "SL": 226,
+              "TP": 166,
+              "TIME_STOP": 0,
+              "TRAILING": 0,
+              "STRATEGY_SELL": 97,
+              "PERIOD_END": 0
+            },
+            "exit_pcts": {
+              "SL": 46.216768916155424,
+              "TP": 33.94683026584867,
+              "TIME_STOP": 0.0,
+              "TRAILING": 0.0,
+              "STRATEGY_SELL": 19.836400817995912,
+              "PERIOD_END": 0.0
+            },
+            "completed_round_trips": 489,
+            "completed_round_trips_by_coin": {
+              "KRW-SAND": 46,
+              "KRW-MANA": 41,
+              "KRW-BORA": 44,
+              "KRW-QTUM": 37,
+              "KRW-ETC": 38,
+              "KRW-DOGE": 27,
+              "KRW-CHZ": 41,
+              "KRW-BAT": 46,
+              "KRW-STX": 53,
+              "KRW-XEC": 41,
+              "KRW-ADA": 42,
+              "KRW-HUNT": 33
+            },
+            "completed_round_trips_median": 41.0
+          }
+        },
+        "FULL": {
+          "portfolio": {
+            "days": 1801,
+            "cum_return_pct": -46.60802514886741,
+            "cagr_pct": -11.941989385498298,
+            "portfolio_mdd_pct": -57.20329731401777,
+            "avg_coin_mdd_pct": -70.47875351059034,
+            "calmar": -0.20876400393394617,
+            "sharpe_daily": -0.545805037210848,
+            "sortino_daily": -0.7590832416570816,
+            "monthly_count": 60,
+            "monthly_positive_count": 16,
+            "monthly_best_pct": 24.054016133876033,
+            "monthly_worst_pct": -10.532469528101663,
+            "monthly_median_pct": -1.9959314201390022,
+            "top_month_conc_positive_pct": 22.541702943684612,
+            "top_month_conc_net_pct": null
+          },
+          "trades": {
+            "round_trips": 3165,
+            "completed_non_period_end": 3165,
+            "win_rate_pct": 36.71406003159557,
+            "win_loss_ratio": 1.5757859004875596,
+            "profit_factor": 0.9141603676318245,
+            "expectancy_entry_pct": -0.2523217693522904,
+            "expectancy_capital_pct": -0.19643886185333917,
+            "avg_hold_hours": 42.481832543443915,
+            "median_hold_hours": 24.0,
+            "exposure_pct": 25.946931217238355,
+            "ambiguous_count": 3,
+            "signal_exit_blocked_count": 14,
+            "signal_exit_blocked_min_hold_count": 0,
+            "signal_exit_blocked_breakeven_count": 14,
+            "exit_counts": {
+              "SL": 1611,
+              "TP": 1157,
+              "TIME_STOP": 0,
+              "TRAILING": 0,
+              "STRATEGY_SELL": 397,
+              "PERIOD_END": 0
+            },
+            "exit_pcts": {
+              "SL": 50.900473933649295,
+              "TP": 36.55608214849921,
+              "TIME_STOP": 0.0,
+              "TRAILING": 0.0,
+              "STRATEGY_SELL": 12.543443917851501,
+              "PERIOD_END": 0.0
+            },
+            "completed_round_trips": 3165
+          },
+          "coin_cum_return_pct": {
+            "KRW-SAND": -54.5913,
+            "KRW-MANA": -78.8771,
+            "KRW-BORA": -60.0448,
+            "KRW-QTUM": -54.8356,
+            "KRW-ETC": -87.882,
+            "KRW-DOGE": 49.2344,
+            "KRW-CHZ": -55.9147,
+            "KRW-BAT": -49.5343,
+            "KRW-STX": -59.0565,
+            "KRW-XEC": -83.6216,
+            "KRW-ADA": -7.5595,
+            "KRW-HUNT": -9.6066
+          }
+        }
+      },
+      "B0_L_TP_FIRST": {
+        "DEV": {
+          "portfolio": {
+            "days": 1461,
+            "cum_return_pct": -36.842575029333524,
+            "cagr_pct": -10.846118833260476,
+            "portfolio_mdd_pct": -46.544106575713485,
+            "avg_coin_mdd_pct": -64.29323364670624,
+            "calmar": -0.23302883289030485,
+            "sharpe_daily": -0.46851960808326887,
+            "sortino_daily": -0.6472910902874386,
+            "monthly_count": 48,
+            "monthly_positive_count": 13,
+            "monthly_best_pct": 23.93352574252201,
+            "monthly_worst_pct": -10.498166506195151,
+            "monthly_median_pct": -1.8702026853279041,
+            "top_month_conc_positive_pct": 24.41992630945265,
+            "top_month_conc_net_pct": null
+          },
+          "trades": {
+            "round_trips": 2676,
+            "completed_non_period_end": 2676,
+            "win_rate_pct": 37.294469357249625,
+            "win_loss_ratio": 1.561930862904605,
+            "profit_factor": 0.9289672235868864,
+            "expectancy_entry_pct": -0.21688060538116563,
+            "expectancy_capital_pct": -0.16521334093878784,
+            "avg_hold_hours": 41.45926756352765,
+            "median_hold_hours": 24.0,
+            "exposure_pct": 26.38192869800499,
+            "ambiguous_count": 3,
+            "signal_exit_blocked_count": 12,
+            "signal_exit_blocked_min_hold_count": 0,
+            "signal_exit_blocked_breakeven_count": 12,
+            "exit_counts": {
+              "SL": 1382,
+              "TP": 994,
+              "TIME_STOP": 0,
+              "TRAILING": 0,
+              "STRATEGY_SELL": 300,
+              "PERIOD_END": 0
+            },
+            "exit_pcts": {
+              "SL": 51.64424514200299,
+              "TP": 37.14499252615845,
+              "TIME_STOP": 0.0,
+              "TRAILING": 0.0,
+              "STRATEGY_SELL": 11.210762331838566,
+              "PERIOD_END": 0.0
+            },
+            "completed_round_trips": 2676
+          }
+        },
+        "HOLDOUT": {
+          "portfolio": {
+            "days": 340,
+            "cum_return_pct": -13.624659024750141,
+            "cagr_pct": -14.549904512571942,
+            "portfolio_mdd_pct": -26.123362613891643,
+            "avg_coin_mdd_pct": -35.634410396497465,
+            "calmar": -0.5569690520941866,
+            "sharpe_daily": -0.8259455493429367,
+            "sortino_daily": -1.2110553689095587,
+            "monthly_count": 12,
+            "monthly_positive_count": 3,
+            "monthly_best_pct": 9.025914315697747,
+            "monthly_worst_pct": -8.825339923000264,
+            "monthly_median_pct": -1.5914853634381665,
+            "top_month_conc_positive_pct": 54.348257384797826,
+            "top_month_conc_net_pct": null
+          },
+          "trades": {
+            "round_trips": 489,
+            "completed_non_period_end": 489,
+            "win_rate_pct": 34.151329243353786,
+            "win_loss_ratio": 1.6389917914315433,
+            "profit_factor": 0.8500361154318874,
+            "expectancy_entry_pct": -0.36671451942740263,
+            "expectancy_capital_pct": -0.33434746073267757,
+            "avg_hold_hours": 48.077709611451944,
+            "median_hold_hours": 24.0,
+            "exposure_pct": 24.063205883263024,
+            "ambiguous_count": 0,
+            "signal_exit_blocked_count": 2,
+            "signal_exit_blocked_min_hold_count": 0,
+            "signal_exit_blocked_breakeven_count": 2,
+            "exit_counts": {
+              "SL": 226,
+              "TP": 166,
+              "TIME_STOP": 0,
+              "TRAILING": 0,
+              "STRATEGY_SELL": 97,
+              "PERIOD_END": 0
+            },
+            "exit_pcts": {
+              "SL": 46.216768916155424,
+              "TP": 33.94683026584867,
+              "TIME_STOP": 0.0,
+              "TRAILING": 0.0,
+              "STRATEGY_SELL": 19.836400817995912,
+              "PERIOD_END": 0.0
+            },
+            "completed_round_trips": 489,
+            "completed_round_trips_by_coin": {
+              "KRW-SAND": 46,
+              "KRW-MANA": 41,
+              "KRW-BORA": 44,
+              "KRW-QTUM": 37,
+              "KRW-ETC": 38,
+              "KRW-DOGE": 27,
+              "KRW-CHZ": 41,
+              "KRW-BAT": 46,
+              "KRW-STX": 53,
+              "KRW-XEC": 41,
+              "KRW-ADA": 42,
+              "KRW-HUNT": 33
+            },
+            "completed_round_trips_median": 41.0
+          }
+        },
+        "FULL": {
+          "portfolio": {
+            "days": 1801,
+            "cum_return_pct": -45.447558830399174,
+            "cagr_pct": -11.557420878614044,
+            "portfolio_mdd_pct": -56.71056895607715,
+            "avg_coin_mdd_pct": -70.24502383831656,
+            "calmar": -0.2037965954382396,
+            "sharpe_daily": -0.52708175678061,
+            "sortino_daily": -0.7340572603153999,
+            "monthly_count": 60,
+            "monthly_positive_count": 16,
+            "monthly_best_pct": 23.93352574252201,
+            "monthly_worst_pct": -10.498166506195151,
+            "monthly_median_pct": -1.8702026853279041,
+            "top_month_conc_positive_pct": 22.249308339885697,
+            "top_month_conc_net_pct": null
+          },
+          "trades": {
+            "round_trips": 3165,
+            "completed_non_period_end": 3165,
+            "win_rate_pct": 36.808846761453395,
+            "win_loss_ratio": 1.5745958534782865,
+            "profit_factor": 0.9172020846511019,
+            "expectancy_entry_pct": -0.24003030015797758,
+            "expectancy_capital_pct": -0.19134496323869682,
+            "avg_hold_hours": 42.481832543443915,
+            "median_hold_hours": 24.0,
+            "exposure_pct": 25.946931217238355,
+            "ambiguous_count": 3,
+            "signal_exit_blocked_count": 14,
+            "signal_exit_blocked_min_hold_count": 0,
+            "signal_exit_blocked_breakeven_count": 14,
+            "exit_counts": {
+              "SL": 1608,
+              "TP": 1160,
+              "TIME_STOP": 0,
+              "TRAILING": 0,
+              "STRATEGY_SELL": 397,
+              "PERIOD_END": 0
+            },
+            "exit_pcts": {
+              "SL": 50.80568720379147,
+              "TP": 36.65086887835703,
+              "TIME_STOP": 0.0,
+              "TRAILING": 0.0,
+              "STRATEGY_SELL": 12.543443917851501,
+              "PERIOD_END": 0.0
+            },
+            "completed_round_trips": 3165
+          },
+          "coin_cum_return_pct": {
+            "KRW-SAND": -54.5913,
+            "KRW-MANA": -78.8771,
+            "KRW-BORA": -55.7078,
+            "KRW-QTUM": -54.8356,
+            "KRW-ETC": -87.882,
+            "KRW-DOGE": 49.2344,
+            "KRW-CHZ": -55.9147,
+            "KRW-BAT": -49.5343,
+            "KRW-STX": -59.0565,
+            "KRW-XEC": -81.8438,
+            "KRW-ADA": -7.5595,
+            "KRW-HUNT": 0.2055
+          }
+        }
+      },
+      "A1_D": {
+        "DEV": {
+          "portfolio": {
+            "days": 1461,
+            "cum_return_pct": 21.35071533133337,
+            "cagr_pct": 4.953325558159771,
+            "portfolio_mdd_pct": -41.28289193621339,
+            "avg_coin_mdd_pct": -60.79290984925916,
+            "calmar": 0.11998494596292344,
+            "sharpe_daily": 0.31076168472897814,
+            "sortino_daily": 0.4548671294554929,
+            "monthly_count": 48,
+            "monthly_positive_count": 18,
+            "monthly_best_pct": 75.01943191854066,
+            "monthly_worst_pct": -11.659424086462023,
+            "monthly_median_pct": -3.0575430111948187,
+            "top_month_conc_positive_pct": 33.8737025420513,
+            "top_month_conc_net_pct": 385.82825871930834
+          },
+          "trades": {
+            "round_trips": 1015,
+            "completed_non_period_end": 1014,
+            "win_rate_pct": 17.04433497536946,
+            "win_loss_ratio": 5.266475322827966,
+            "profit_factor": 1.0820667824812804,
+            "expectancy_entry_pct": 0.6996963546798033,
+            "expectancy_capital_pct": 0.25242225022341797,
+            "avg_hold_hours": 152.31428571428572,
+            "median_hold_hours": 54.0,
+            "exposure_pct": 36.76783026238067,
+            "ambiguous_count": 0,
+            "signal_exit_blocked_count": 24,
+            "signal_exit_blocked_min_hold_count": 0,
+            "signal_exit_blocked_breakeven_count": 24,
+            "exit_counts": {
+              "SL": 493,
+              "TP": 0,
+              "TIME_STOP": 0,
+              "TRAILING": 0,
+              "STRATEGY_SELL": 521,
+              "PERIOD_END": 1
+            },
+            "exit_pcts": {
+              "SL": 48.57142857142857,
+              "TP": 0.0,
+              "TIME_STOP": 0.0,
+              "TRAILING": 0.0,
+              "STRATEGY_SELL": 51.330049261083744,
+              "PERIOD_END": 0.09852216748768472
+            },
+            "completed_round_trips": 1014
+          }
+        },
+        "HOLDOUT": {
+          "portfolio": {
+            "days": 340,
+            "cum_return_pct": -12.77725248766668,
+            "cagr_pct": -13.649609840973142,
+            "portfolio_mdd_pct": -33.45875981183296,
+            "avg_coin_mdd_pct": -38.90154856074577,
+            "calmar": -0.40795325103908503,
+            "sharpe_daily": -0.5305820922820547,
+            "sortino_daily": -0.8450249571390025,
+            "monthly_count": 12,
+            "monthly_positive_count": 4,
+            "monthly_best_pct": 9.594416712849574,
+            "monthly_worst_pct": -10.122358787538078,
+            "monthly_median_pct": -2.0207389135872833,
+            "top_month_conc_positive_pct": 42.256433341396146,
+            "top_month_conc_net_pct": null
+          },
+          "trades": {
+            "round_trips": 224,
+            "completed_non_period_end": 224,
+            "win_rate_pct": 16.964285714285715,
+            "win_loss_ratio": 3.3269627434785076,
+            "profit_factor": 0.6797020658719531,
+            "expectancy_entry_pct": -0.6637647321428569,
+            "expectancy_capital_pct": -0.684495668975934,
+            "avg_hold_hours": 136.74553571428572,
+            "median_hold_hours": 50.0,
+            "exposure_pct": 31.397687539323176,
+            "ambiguous_count": 0,
+            "signal_exit_blocked_count": 5,
+            "signal_exit_blocked_min_hold_count": 0,
+            "signal_exit_blocked_breakeven_count": 5,
+            "exit_counts": {
+              "SL": 80,
+              "TP": 0,
+              "TIME_STOP": 0,
+              "TRAILING": 0,
+              "STRATEGY_SELL": 144,
+              "PERIOD_END": 0
+            },
+            "exit_pcts": {
+              "SL": 35.714285714285715,
+              "TP": 0.0,
+              "TIME_STOP": 0.0,
+              "TRAILING": 0.0,
+              "STRATEGY_SELL": 64.28571428571429,
+              "PERIOD_END": 0.0
+            },
+            "completed_round_trips": 224,
+            "completed_round_trips_by_coin": {
+              "KRW-SAND": 19,
+              "KRW-MANA": 17,
+              "KRW-BORA": 19,
+              "KRW-QTUM": 15,
+              "KRW-ETC": 21,
+              "KRW-DOGE": 15,
+              "KRW-CHZ": 16,
+              "KRW-BAT": 24,
+              "KRW-STX": 18,
+              "KRW-XEC": 20,
+              "KRW-ADA": 20,
+              "KRW-HUNT": 20
+            },
+            "completed_round_trips_median": 19.0
+          }
+        },
+        "FULL": {
+          "portfolio": {
+            "days": 1801,
+            "cum_return_pct": 5.845428037859124,
+            "cagr_pct": 1.157986526217325,
+            "portfolio_mdd_pct": -56.13173626199456,
+            "avg_coin_mdd_pct": -68.55745472834836,
+            "calmar": 0.020629800596447426,
+            "sharpe_daily": 0.1845369306278966,
+            "sortino_daily": 0.27256027916921927,
+            "monthly_count": 60,
+            "monthly_positive_count": 22,
+            "monthly_best_pct": 75.01943191854066,
+            "monthly_worst_pct": -11.659424086462023,
+            "monthly_median_pct": -2.94107456403962,
+            "top_month_conc_positive_pct": 31.04210015943269,
+            "top_month_conc_net_pct": 1409.2568183795552
+          },
+          "trades": {
+            "round_trips": 1239,
+            "completed_non_period_end": 1238,
+            "win_rate_pct": 17.029862792574658,
+            "win_loss_ratio": 5.011246759866245,
+            "profit_factor": 1.0285730217235192,
+            "expectancy_entry_pct": 0.4531949152542374,
+            "expectancy_capital_pct": 0.08303595974669893,
+            "avg_hold_hours": 149.499596448749,
+            "median_hold_hours": 53.0,
+            "exposure_pct": 35.760379720627476,
+            "ambiguous_count": 0,
+            "signal_exit_blocked_count": 29,
+            "signal_exit_blocked_min_hold_count": 0,
+            "signal_exit_blocked_breakeven_count": 29,
+            "exit_counts": {
+              "SL": 573,
+              "TP": 0,
+              "TIME_STOP": 0,
+              "TRAILING": 0,
+              "STRATEGY_SELL": 665,
+              "PERIOD_END": 1
+            },
+            "exit_pcts": {
+              "SL": 46.246973365617436,
+              "TP": 0.0,
+              "TIME_STOP": 0.0,
+              "TRAILING": 0.0,
+              "STRATEGY_SELL": 53.672316384180796,
+              "PERIOD_END": 0.08071025020177562
+            },
+            "completed_round_trips": 1238
+          },
+          "coin_cum_return_pct": {
+            "KRW-SAND": -31.8001,
+            "KRW-MANA": -26.4955,
+            "KRW-BORA": -66.5466,
+            "KRW-QTUM": -34.0918,
+            "KRW-ETC": -52.7729,
+            "KRW-DOGE": 303.7802,
+            "KRW-CHZ": -38.1237,
+            "KRW-BAT": -53.7438,
+            "KRW-STX": 239.7447,
+            "KRW-XEC": -76.3758,
+            "KRW-ADA": 27.6311,
+            "KRW-HUNT": -49.4028
+          }
+        }
+      }
+    }
+  },
+  "panel_l_unseen_recent_holdout_only": {
+    "n_coins": 10,
+    "MAIN": {
+      "n_coins": 10,
+      "positive_count": 3,
+      "required_count": 6,
+      "agreement_rate": 0.3,
+      "passed": false,
+      "per_coin": [
+        {
+          "coin": "KRW-MMT",
+          "base_cum_return_pct": 30.7592,
+          "alt_cum_return_pct": -58.7465,
+          "diff_pct_pt": -89.5057,
+          "improved": false
+        },
+        {
+          "coin": "KRW-TRUST",
+          "base_cum_return_pct": -36.9911,
+          "alt_cum_return_pct": -67.5432,
+          "diff_pct_pt": -30.5521,
+          "improved": false
+        },
+        {
+          "coin": "KRW-VIRTUAL",
+          "base_cum_return_pct": -21.5525,
+          "alt_cum_return_pct": -24.8598,
+          "diff_pct_pt": -3.3073,
+          "improved": false
+        },
+        {
+          "coin": "KRW-FIL",
+          "base_cum_return_pct": -0.2064,
+          "alt_cum_return_pct": -11.9995,
+          "diff_pct_pt": -11.7932,
+          "improved": false
+        },
+        {
+          "coin": "KRW-MON",
+          "base_cum_return_pct": -40.6963,
+          "alt_cum_return_pct": -23.215,
+          "diff_pct_pt": 17.4813,
+          "improved": true
+        },
+        {
+          "coin": "KRW-KITE",
+          "base_cum_return_pct": 3.1215,
+          "alt_cum_return_pct": 22.9433,
+          "diff_pct_pt": 19.8218,
+          "improved": true
+        },
+        {
+          "coin": "KRW-XPL",
+          "base_cum_return_pct": -42.6946,
+          "alt_cum_return_pct": -50.0374,
+          "diff_pct_pt": -7.3428,
+          "improved": false
+        },
+        {
+          "coin": "KRW-TRUMP",
+          "base_cum_return_pct": -14.6484,
+          "alt_cum_return_pct": -21.4421,
+          "diff_pct_pt": -6.7937,
+          "improved": false
+        },
+        {
+          "coin": "KRW-ENA",
+          "base_cum_return_pct": -32.9173,
+          "alt_cum_return_pct": 25.3362,
+          "diff_pct_pt": 58.2535,
+          "improved": true
+        },
+        {
+          "coin": "KRW-AVNT",
+          "base_cum_return_pct": -15.0686,
+          "alt_cum_return_pct": -31.5689,
+          "diff_pct_pt": -16.5002,
+          "improved": false
+        }
+      ]
+    },
+    "STRESS": {
+      "n_coins": 10,
+      "positive_count": 4,
+      "required_count": 6,
+      "agreement_rate": 0.4,
+      "passed": false,
+      "per_coin": [
+        {
+          "coin": "KRW-MMT",
+          "base_cum_return_pct": 19.18,
+          "alt_cum_return_pct": -61.6343,
+          "diff_pct_pt": -80.8143,
+          "improved": false
+        },
+        {
+          "coin": "KRW-TRUST",
+          "base_cum_return_pct": -42.9698,
+          "alt_cum_return_pct": -68.8681,
+          "diff_pct_pt": -25.8983,
+          "improved": false
+        },
+        {
+          "coin": "KRW-VIRTUAL",
+          "base_cum_return_pct": -35.653,
+          "alt_cum_return_pct": -27.9257,
+          "diff_pct_pt": 7.7273,
+          "improved": true
+        },
+        {
+          "coin": "KRW-FIL",
+          "base_cum_return_pct": -5.0053,
+          "alt_cum_return_pct": -14.2271,
+          "diff_pct_pt": -9.2218,
+          "improved": false
+        },
+        {
+          "coin": "KRW-MON",
+          "base_cum_return_pct": -46.4185,
+          "alt_cum_return_pct": -28.5739,
+          "diff_pct_pt": 17.8446,
+          "improved": true
+        },
+        {
+          "coin": "KRW-KITE",
+          "base_cum_return_pct": -5.7831,
+          "alt_cum_return_pct": 19.7176,
+          "diff_pct_pt": 25.5007,
+          "improved": true
+        },
+        {
+          "coin": "KRW-XPL",
+          "base_cum_return_pct": -46.7561,
+          "alt_cum_return_pct": -51.3327,
+          "diff_pct_pt": -4.5766,
+          "improved": false
+        },
+        {
+          "coin": "KRW-TRUMP",
+          "base_cum_return_pct": -17.021,
+          "alt_cum_return_pct": -22.8327,
+          "diff_pct_pt": -5.8117,
+          "improved": false
+        },
+        {
+          "coin": "KRW-ENA",
+          "base_cum_return_pct": -41.7639,
+          "alt_cum_return_pct": 22.1537,
+          "diff_pct_pt": 63.9176,
+          "improved": true
+        },
+        {
+          "coin": "KRW-AVNT",
+          "base_cum_return_pct": -21.4298,
+          "alt_cum_return_pct": -35.8382,
+          "diff_pct_pt": -14.4084,
+          "improved": false
+        }
+      ]
+    }
+  }
+}
