@@ -1,0 +1,684 @@
+{
+  "generated_at_utc": "2026-12-08T06:03:02Z",
+  "source_roster_sha256": "9b9424864e9d589c36a94f87c7b852b312f4de23ef97c086ea8ef9d59c7cfec7",
+  "sma_days": 20,
+  "close_hour_utc": 23,
+  "max_missing_hold_rate": 0.1,
+  "panel_g_dev_all": [
+    "KRW-IOTA",
+    "KRW-WAVES",
+    "KRW-CRO",
+    "KRW-ONG",
+    "KRW-SC",
+    "KRW-POLYX",
+    "KRW-NEAR",
+    "KRW-WAXP",
+    "KRW-BCH",
+    "KRW-CVC",
+    "KRW-POWR",
+    "KRW-T",
+    "KRW-ANKR",
+    "KRW-DKA",
+    "KRW-GLM",
+    "KRW-HIVE",
+    "KRW-PUNDIX",
+    "KRW-ELF"
+  ],
+  "panel_g_dev_strict": [
+    "KRW-IOTA",
+    "KRW-WAVES",
+    "KRW-CRO",
+    "KRW-ONG",
+    "KRW-SC",
+    "KRW-POLYX",
+    "KRW-NEAR",
+    "KRW-WAXP",
+    "KRW-BCH",
+    "KRW-CVC",
+    "KRW-POWR",
+    "KRW-T",
+    "KRW-ANKR",
+    "KRW-DKA",
+    "KRW-GLM",
+    "KRW-HIVE",
+    "KRW-PUNDIX",
+    "KRW-ELF"
+  ],
+  "panel_g_dev_excluded": [],
+  "panel_g_holdout_all": [
+    "KRW-IOTA",
+    "KRW-WAVES",
+    "KRW-CRO",
+    "KRW-ONG",
+    "KRW-SC",
+    "KRW-POLYX",
+    "KRW-NEAR",
+    "KRW-WAXP",
+    "KRW-BCH",
+    "KRW-CVC",
+    "KRW-POWR",
+    "KRW-T",
+    "KRW-ANKR",
+    "KRW-DKA",
+    "KRW-GLM",
+    "KRW-HIVE",
+    "KRW-PUNDIX",
+    "KRW-ELF",
+    "KRW-JUP",
+    "KRW-G",
+    "KRW-INJ"
+  ],
+  "panel_g_holdout_strict": [
+    "KRW-IOTA",
+    "KRW-WAVES",
+    "KRW-CRO",
+    "KRW-ONG",
+    "KRW-SC",
+    "KRW-POLYX",
+    "KRW-NEAR",
+    "KRW-BCH",
+    "KRW-T",
+    "KRW-ANKR",
+    "KRW-DKA",
+    "KRW-JUP",
+    "KRW-G",
+    "KRW-INJ"
+  ],
+  "panel_g_holdout_excluded": [
+    "KRW-WAXP",
+    "KRW-CVC",
+    "KRW-POWR",
+    "KRW-GLM",
+    "KRW-HIVE",
+    "KRW-PUNDIX",
+    "KRW-ELF"
+  ],
+  "panel_m": [
+    "KRW-BTC",
+    "KRW-ETH",
+    "KRW-SOL",
+    "KRW-XRP"
+  ],
+  "panel_m_exbtc": [
+    "KRW-ETH",
+    "KRW-SOL",
+    "KRW-XRP"
+  ],
+  "per_market": {
+    "KRW-ANKR": {
+      "in_base_dev_g": true,
+      "in_base_holdout_g": true,
+      "in_panel_m": false,
+      "dev": {
+        "total_days": 1461,
+        "present_close_days": 1460,
+        "missing_close_days": 1,
+        "valid_sma20_days": 1442,
+        "missing_hold_days": 19,
+        "missing_hold_rate": 0.013005,
+        "passes_10pct_filter": true
+      },
+      "holdout": {
+        "total_days": 340,
+        "present_close_days": 339,
+        "missing_close_days": 1,
+        "valid_sma20_days": 321,
+        "missing_hold_days": 19,
+        "missing_hold_rate": 0.055882,
+        "passes_10pct_filter": true
+      }
+    },
+    "KRW-BCH": {
+      "in_base_dev_g": true,
+      "in_base_holdout_g": true,
+      "in_panel_m": false,
+      "dev": {
+        "total_days": 1461,
+        "present_close_days": 1461,
+        "missing_close_days": 0,
+        "valid_sma20_days": 1461,
+        "missing_hold_days": 0,
+        "missing_hold_rate": 0.0,
+        "passes_10pct_filter": true
+      },
+      "holdout": {
+        "total_days": 340,
+        "present_close_days": 340,
+        "missing_close_days": 0,
+        "valid_sma20_days": 340,
+        "missing_hold_days": 0,
+        "missing_hold_rate": 0.0,
+        "passes_10pct_filter": true
+      }
+    },
+    "KRW-BTC": {
+      "in_base_dev_g": false,
+      "in_base_holdout_g": false,
+      "in_panel_m": true,
+      "dev": {
+        "total_days": 1461,
+        "present_close_days": 1461,
+        "missing_close_days": 0,
+        "valid_sma20_days": 1461,
+        "missing_hold_days": 0,
+        "missing_hold_rate": 0.0,
+        "passes_10pct_filter": true
+      },
+      "holdout": {
+        "total_days": 340,
+        "present_close_days": 340,
+        "missing_close_days": 0,
+        "valid_sma20_days": 340,
+        "missing_hold_days": 0,
+        "missing_hold_rate": 0.0,
+        "passes_10pct_filter": true
+      }
+    },
+    "KRW-CRO": {
+      "in_base_dev_g": true,
+      "in_base_holdout_g": true,
+      "in_panel_m": false,
+      "dev": {
+        "total_days": 1461,
+        "present_close_days": 1461,
+        "missing_close_days": 0,
+        "valid_sma20_days": 1461,
+        "missing_hold_days": 0,
+        "missing_hold_rate": 0.0,
+        "passes_10pct_filter": true
+      },
+      "holdout": {
+        "total_days": 340,
+        "present_close_days": 340,
+        "missing_close_days": 0,
+        "valid_sma20_days": 340,
+        "missing_hold_days": 0,
+        "missing_hold_rate": 0.0,
+        "passes_10pct_filter": true
+      }
+    },
+    "KRW-CVC": {
+      "in_base_dev_g": true,
+      "in_base_holdout_g": true,
+      "in_panel_m": false,
+      "dev": {
+        "total_days": 1461,
+        "present_close_days": 1461,
+        "missing_close_days": 0,
+        "valid_sma20_days": 1461,
+        "missing_hold_days": 0,
+        "missing_hold_rate": 0.0,
+        "passes_10pct_filter": true
+      },
+      "holdout": {
+        "total_days": 340,
+        "present_close_days": 337,
+        "missing_close_days": 3,
+        "valid_sma20_days": 290,
+        "missing_hold_days": 50,
+        "missing_hold_rate": 0.147059,
+        "passes_10pct_filter": false
+      }
+    },
+    "KRW-DKA": {
+      "in_base_dev_g": true,
+      "in_base_holdout_g": true,
+      "in_panel_m": false,
+      "dev": {
+        "total_days": 1461,
+        "present_close_days": 1461,
+        "missing_close_days": 0,
+        "valid_sma20_days": 1461,
+        "missing_hold_days": 0,
+        "missing_hold_rate": 0.0,
+        "passes_10pct_filter": true
+      },
+      "holdout": {
+        "total_days": 340,
+        "present_close_days": 340,
+        "missing_close_days": 0,
+        "valid_sma20_days": 340,
+        "missing_hold_days": 0,
+        "missing_hold_rate": 0.0,
+        "passes_10pct_filter": true
+      }
+    },
+    "KRW-ELF": {
+      "in_base_dev_g": true,
+      "in_base_holdout_g": true,
+      "in_panel_m": false,
+      "dev": {
+        "total_days": 1461,
+        "present_close_days": 1461,
+        "missing_close_days": 0,
+        "valid_sma20_days": 1461,
+        "missing_hold_days": 0,
+        "missing_hold_rate": 0.0,
+        "passes_10pct_filter": true
+      },
+      "holdout": {
+        "total_days": 340,
+        "present_close_days": 338,
+        "missing_close_days": 2,
+        "valid_sma20_days": 300,
+        "missing_hold_days": 40,
+        "missing_hold_rate": 0.117647,
+        "passes_10pct_filter": false
+      }
+    },
+    "KRW-ETH": {
+      "in_base_dev_g": false,
+      "in_base_holdout_g": false,
+      "in_panel_m": true,
+      "dev": {
+        "total_days": 1461,
+        "present_close_days": 1461,
+        "missing_close_days": 0,
+        "valid_sma20_days": 1461,
+        "missing_hold_days": 0,
+        "missing_hold_rate": 0.0,
+        "passes_10pct_filter": true
+      },
+      "holdout": {
+        "total_days": 340,
+        "present_close_days": 340,
+        "missing_close_days": 0,
+        "valid_sma20_days": 340,
+        "missing_hold_days": 0,
+        "missing_hold_rate": 0.0,
+        "passes_10pct_filter": true
+      }
+    },
+    "KRW-G": {
+      "in_base_dev_g": false,
+      "in_base_holdout_g": true,
+      "in_panel_m": false,
+      "dev": {
+        "total_days": 1461,
+        "present_close_days": 539,
+        "missing_close_days": 922,
+        "valid_sma20_days": 520,
+        "missing_hold_days": 941,
+        "missing_hold_rate": 0.644079,
+        "passes_10pct_filter": false
+      },
+      "holdout": {
+        "total_days": 340,
+        "present_close_days": 340,
+        "missing_close_days": 0,
+        "valid_sma20_days": 340,
+        "missing_hold_days": 0,
+        "missing_hold_rate": 0.0,
+        "passes_10pct_filter": true
+      }
+    },
+    "KRW-GLM": {
+      "in_base_dev_g": true,
+      "in_base_holdout_g": true,
+      "in_panel_m": false,
+      "dev": {
+        "total_days": 1461,
+        "present_close_days": 1461,
+        "missing_close_days": 0,
+        "valid_sma20_days": 1461,
+        "missing_hold_days": 0,
+        "missing_hold_rate": 0.0,
+        "passes_10pct_filter": true
+      },
+      "holdout": {
+        "total_days": 340,
+        "present_close_days": 338,
+        "missing_close_days": 2,
+        "valid_sma20_days": 300,
+        "missing_hold_days": 40,
+        "missing_hold_rate": 0.117647,
+        "passes_10pct_filter": false
+      }
+    },
+    "KRW-HIVE": {
+      "in_base_dev_g": true,
+      "in_base_holdout_g": true,
+      "in_panel_m": false,
+      "dev": {
+        "total_days": 1461,
+        "present_close_days": 1461,
+        "missing_close_days": 0,
+        "valid_sma20_days": 1461,
+        "missing_hold_days": 0,
+        "missing_hold_rate": 0.0,
+        "passes_10pct_filter": true
+      },
+      "holdout": {
+        "total_days": 340,
+        "present_close_days": 336,
+        "missing_close_days": 4,
+        "valid_sma20_days": 288,
+        "missing_hold_days": 52,
+        "missing_hold_rate": 0.152941,
+        "passes_10pct_filter": false
+      }
+    },
+    "KRW-INJ": {
+      "in_base_dev_g": false,
+      "in_base_holdout_g": true,
+      "in_panel_m": false,
+      "dev": {
+        "total_days": 1461,
+        "present_close_days": 441,
+        "missing_close_days": 1020,
+        "valid_sma20_days": 422,
+        "missing_hold_days": 1039,
+        "missing_hold_rate": 0.711157,
+        "passes_10pct_filter": false
+      },
+      "holdout": {
+        "total_days": 340,
+        "present_close_days": 340,
+        "missing_close_days": 0,
+        "valid_sma20_days": 340,
+        "missing_hold_days": 0,
+        "missing_hold_rate": 0.0,
+        "passes_10pct_filter": true
+      }
+    },
+    "KRW-IOTA": {
+      "in_base_dev_g": true,
+      "in_base_holdout_g": true,
+      "in_panel_m": false,
+      "dev": {
+        "total_days": 1461,
+        "present_close_days": 1461,
+        "missing_close_days": 0,
+        "valid_sma20_days": 1461,
+        "missing_hold_days": 0,
+        "missing_hold_rate": 0.0,
+        "passes_10pct_filter": true
+      },
+      "holdout": {
+        "total_days": 340,
+        "present_close_days": 340,
+        "missing_close_days": 0,
+        "valid_sma20_days": 340,
+        "missing_hold_days": 0,
+        "missing_hold_rate": 0.0,
+        "passes_10pct_filter": true
+      }
+    },
+    "KRW-JUP": {
+      "in_base_dev_g": false,
+      "in_base_holdout_g": true,
+      "in_panel_m": false,
+      "dev": {
+        "total_days": 1461,
+        "present_close_days": 546,
+        "missing_close_days": 915,
+        "valid_sma20_days": 527,
+        "missing_hold_days": 934,
+        "missing_hold_rate": 0.639288,
+        "passes_10pct_filter": false
+      },
+      "holdout": {
+        "total_days": 340,
+        "present_close_days": 340,
+        "missing_close_days": 0,
+        "valid_sma20_days": 340,
+        "missing_hold_days": 0,
+        "missing_hold_rate": 0.0,
+        "passes_10pct_filter": true
+      }
+    },
+    "KRW-NEAR": {
+      "in_base_dev_g": true,
+      "in_base_holdout_g": true,
+      "in_panel_m": false,
+      "dev": {
+        "total_days": 1461,
+        "present_close_days": 1461,
+        "missing_close_days": 0,
+        "valid_sma20_days": 1459,
+        "missing_hold_days": 2,
+        "missing_hold_rate": 0.001369,
+        "passes_10pct_filter": true
+      },
+      "holdout": {
+        "total_days": 340,
+        "present_close_days": 340,
+        "missing_close_days": 0,
+        "valid_sma20_days": 340,
+        "missing_hold_days": 0,
+        "missing_hold_rate": 0.0,
+        "passes_10pct_filter": true
+      }
+    },
+    "KRW-ONG": {
+      "in_base_dev_g": true,
+      "in_base_holdout_g": true,
+      "in_panel_m": false,
+      "dev": {
+        "total_days": 1461,
+        "present_close_days": 1461,
+        "missing_close_days": 0,
+        "valid_sma20_days": 1461,
+        "missing_hold_days": 0,
+        "missing_hold_rate": 0.0,
+        "passes_10pct_filter": true
+      },
+      "holdout": {
+        "total_days": 340,
+        "present_close_days": 340,
+        "missing_close_days": 0,
+        "valid_sma20_days": 340,
+        "missing_hold_days": 0,
+        "missing_hold_rate": 0.0,
+        "passes_10pct_filter": true
+      }
+    },
+    "KRW-POLYX": {
+      "in_base_dev_g": true,
+      "in_base_holdout_g": true,
+      "in_panel_m": false,
+      "dev": {
+        "total_days": 1461,
+        "present_close_days": 1461,
+        "missing_close_days": 0,
+        "valid_sma20_days": 1461,
+        "missing_hold_days": 0,
+        "missing_hold_rate": 0.0,
+        "passes_10pct_filter": true
+      },
+      "holdout": {
+        "total_days": 340,
+        "present_close_days": 340,
+        "missing_close_days": 0,
+        "valid_sma20_days": 340,
+        "missing_hold_days": 0,
+        "missing_hold_rate": 0.0,
+        "passes_10pct_filter": true
+      }
+    },
+    "KRW-POWR": {
+      "in_base_dev_g": true,
+      "in_base_holdout_g": true,
+      "in_panel_m": false,
+      "dev": {
+        "total_days": 1461,
+        "present_close_days": 1461,
+        "missing_close_days": 0,
+        "valid_sma20_days": 1461,
+        "missing_hold_days": 0,
+        "missing_hold_rate": 0.0,
+        "passes_10pct_filter": true
+      },
+      "holdout": {
+        "total_days": 340,
+        "present_close_days": 338,
+        "missing_close_days": 2,
+        "valid_sma20_days": 300,
+        "missing_hold_days": 40,
+        "missing_hold_rate": 0.117647,
+        "passes_10pct_filter": false
+      }
+    },
+    "KRW-PUNDIX": {
+      "in_base_dev_g": true,
+      "in_base_holdout_g": true,
+      "in_panel_m": false,
+      "dev": {
+        "total_days": 1461,
+        "present_close_days": 1461,
+        "missing_close_days": 0,
+        "valid_sma20_days": 1461,
+        "missing_hold_days": 0,
+        "missing_hold_rate": 0.0,
+        "passes_10pct_filter": true
+      },
+      "holdout": {
+        "total_days": 340,
+        "present_close_days": 336,
+        "missing_close_days": 4,
+        "valid_sma20_days": 279,
+        "missing_hold_days": 61,
+        "missing_hold_rate": 0.179412,
+        "passes_10pct_filter": false
+      }
+    },
+    "KRW-SC": {
+      "in_base_dev_g": true,
+      "in_base_holdout_g": true,
+      "in_panel_m": false,
+      "dev": {
+        "total_days": 1461,
+        "present_close_days": 1461,
+        "missing_close_days": 0,
+        "valid_sma20_days": 1461,
+        "missing_hold_days": 0,
+        "missing_hold_rate": 0.0,
+        "passes_10pct_filter": true
+      },
+      "holdout": {
+        "total_days": 340,
+        "present_close_days": 340,
+        "missing_close_days": 0,
+        "valid_sma20_days": 340,
+        "missing_hold_days": 0,
+        "missing_hold_rate": 0.0,
+        "passes_10pct_filter": true
+      }
+    },
+    "KRW-SOL": {
+      "in_base_dev_g": false,
+      "in_base_holdout_g": false,
+      "in_panel_m": true,
+      "dev": {
+        "total_days": 1461,
+        "present_close_days": 1461,
+        "missing_close_days": 0,
+        "valid_sma20_days": 1461,
+        "missing_hold_days": 0,
+        "missing_hold_rate": 0.0,
+        "passes_10pct_filter": true
+      },
+      "holdout": {
+        "total_days": 340,
+        "present_close_days": 340,
+        "missing_close_days": 0,
+        "valid_sma20_days": 340,
+        "missing_hold_days": 0,
+        "missing_hold_rate": 0.0,
+        "passes_10pct_filter": true
+      }
+    },
+    "KRW-T": {
+      "in_base_dev_g": true,
+      "in_base_holdout_g": true,
+      "in_panel_m": false,
+      "dev": {
+        "total_days": 1461,
+        "present_close_days": 1401,
+        "missing_close_days": 60,
+        "valid_sma20_days": 1382,
+        "missing_hold_days": 79,
+        "missing_hold_rate": 0.054073,
+        "passes_10pct_filter": true
+      },
+      "holdout": {
+        "total_days": 340,
+        "present_close_days": 340,
+        "missing_close_days": 0,
+        "valid_sma20_days": 340,
+        "missing_hold_days": 0,
+        "missing_hold_rate": 0.0,
+        "passes_10pct_filter": true
+      }
+    },
+    "KRW-WAVES": {
+      "in_base_dev_g": true,
+      "in_base_holdout_g": true,
+      "in_panel_m": false,
+      "dev": {
+        "total_days": 1461,
+        "present_close_days": 1461,
+        "missing_close_days": 0,
+        "valid_sma20_days": 1461,
+        "missing_hold_days": 0,
+        "missing_hold_rate": 0.0,
+        "passes_10pct_filter": true
+      },
+      "holdout": {
+        "total_days": 340,
+        "present_close_days": 340,
+        "missing_close_days": 0,
+        "valid_sma20_days": 340,
+        "missing_hold_days": 0,
+        "missing_hold_rate": 0.0,
+        "passes_10pct_filter": true
+      }
+    },
+    "KRW-WAXP": {
+      "in_base_dev_g": true,
+      "in_base_holdout_g": true,
+      "in_panel_m": false,
+      "dev": {
+        "total_days": 1461,
+        "present_close_days": 1461,
+        "missing_close_days": 0,
+        "valid_sma20_days": 1461,
+        "missing_hold_days": 0,
+        "missing_hold_rate": 0.0,
+        "passes_10pct_filter": true
+      },
+      "holdout": {
+        "total_days": 340,
+        "present_close_days": 338,
+        "missing_close_days": 2,
+        "valid_sma20_days": 300,
+        "missing_hold_days": 40,
+        "missing_hold_rate": 0.117647,
+        "passes_10pct_filter": false
+      }
+    },
+    "KRW-XRP": {
+      "in_base_dev_g": false,
+      "in_base_holdout_g": false,
+      "in_panel_m": true,
+      "dev": {
+        "total_days": 1461,
+        "present_close_days": 1461,
+        "missing_close_days": 0,
+        "valid_sma20_days": 1461,
+        "missing_hold_days": 0,
+        "missing_hold_rate": 0.0,
+        "passes_10pct_filter": true
+      },
+      "holdout": {
+        "total_days": 340,
+        "present_close_days": 340,
+        "missing_close_days": 0,
+        "valid_sma20_days": 340,
+        "missing_hold_days": 0,
+        "missing_hold_rate": 0.0,
+        "passes_10pct_filter": true
+      }
+    }
+  }
+}
