@@ -102,8 +102,9 @@ class TestSshReadonlyBuilder:
             mod.build_ssh_command(cfg, "restart")
 
     def test_builds_infra_preflight_readonly_ssh_command(self) -> None:
-        cfg = mod.SshSessionConfig(host="10.0.0.10", port=22, user="opsuser", repo_dir="~/app")
+        cfg = mod.SshSessionConfig(host="10.0.0.10", port=22, user="opsuser", repo_dir="~/crypto-auto-trader")
         cmd = mod.build_ssh_command(cfg, "infra_preflight")
+        assert '"$HOME/"crypto-auto-trader' in cmd[-1]
         assert "sha256sum docker-compose.prod.yml" in cmd[-1]
         assert "RepoDigests" in cmd[-1]
 

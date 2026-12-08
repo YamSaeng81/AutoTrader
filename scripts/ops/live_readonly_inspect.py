@@ -401,10 +401,19 @@ SSH_READONLY_ACTIONS: dict[str, str] = {
 }
 
 
+def quote_remote_path(repo_dir: str) -> str:
+    """검증된 원격 경로를 안전하게 인용한다 (`~/`는 `$HOME/`으로 확장 가능하게 변환)."""
+    safe_repo = validate_identifier(repo_dir, SAFE_PATH_RE, "원격 저장소 경로")
+    if safe_repo == "~":
+        return '"$HOME"'
+    if safe_repo.startswith("~/"):
+        return '"$HOME/"' + shlex.quote(safe_repo[2:])
+    return shlex.quote(safe_repo)
+
+
 def build_ssh_readonly_remote_cmd(action: str, repo_dir: str) -> str:
     """사전 허용(allowlist)된 읽기 전용 원격 셸 명령을 생성한다."""
-    safe_repo = validate_identifier(repo_dir, SAFE_PATH_RE, "원격 저장소 경로")
-    quoted_repo = shlex.quote(safe_repo)
+    quoted_repo = quote_remote_path(repo_dir)
 
     if action == "status":
         return (
@@ -448,7 +457,7 @@ def build_ssh_readonly_remote_cmd(action: str, repo_dir: str) -> str:
             f"cd {quoted_repo} && "
             "echo '=== P-1 COMPOSE SHA256 ===' && sha256sum docker-compose.prod.yml && "
             "echo '=== P-2 PORTS ===' && docker compose -f docker-compose.prod.yml ps --format 'table {{.Service}}\t{{.Ports}}' && "
-            "echo '=== P-5 LAST BACKUP ===' && ls -la backups/.last_success 2>/dev/null || echo 'NO_LAST_SUCCESS' && "
+            "echo '=== P-5 LAST BACKUP ===' && { ls -la backups/.last_success 2>/dev/null || echo 'NO_LAST_SUCCESS'; } && "
             "echo '=== §2-2 IMAGE DIGESTS ===' && "
             "for c in $(docker compose -f docker-compose.prod.yml ps -q db db-backup prometheus grafana redis); do "
             "img=$(docker inspect --format '{{.Image}}' \"$c\"); "
