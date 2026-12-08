@@ -164,3 +164,20 @@ docker compose -f docker-compose.prod.yml exec -T redis redis-server --version
 | U-9 | `application-prod` 의 `management.*` 설정(노출 엔드포인트·health 상세) | 단계 D 판단 | 설정 파일(이번에 읽지 않음) |
 | U-10 | 서버 compose 파일이 정말 `581994e6` 판과 같은지 | 최소 수정 대상 | §1 P-1 해시 |
 | U-11 | 각 이미지의 실제 운영 버전 | 작업 1 전체 | §2-2 실행 결과 |
+
+---
+
+## 5. 1단계 실측 결과 기록 (2026-12-08 15:25~15:32 KST, 읽기 전용)
+
+> 상세 원문은 [live-readonly-check-20261208/README.md](evidence/live-readonly-check-20261208/README.md) 참조. 서버 변경 0건, 멈춤 조건 위반 0건.
+
+- **P-1 (서버 `docker-compose.prod.yml` SHA-256):** `338d8a1564f80eef85032d2af770615ba826b5aebf86acb2f267f956964c15bf` (저장소 compose 덮어쓰기 금지 재확인).
+- **P-5 (최근 백업):** `Dec 8 09:14 backups/.last_success` (26시간 기준 통과).
+- **P-2 (포트 공개 현황):** `backend` `0.0.0.0:8080`, `db` `0.0.0.0:5432`, `frontend` `0.0.0.0:3000`, **`grafana` `0.0.0.0:3001` (추가 발견 — 초안의 `127.0.0.1:3001`과 상이하므로 단계 C 축소 대상에 포함 필요)**, `prometheus` `127.0.0.1:9091`, `redis` 내부망 전용.
+- **§3-3 (`pg_stat_activity`):** 외부 `5432` 상시 접속 주체는 사용자 PC(`220.118.247.90`, `DBeaver 25.2.3`) 1곳뿐임을 확인.
+- **§2-2 (`RepoDigests` — U-6 해소):**
+  - `db` · `db-backup`: `timescale/timescaledb@sha256:b26180320dea45a27190318903f63cc2839f190315663a53b6429a937dd02196`
+  - `grafana`: `grafana/grafana@sha256:83749231c3835e390a3144e5e940203e42b9589761f20ef3169c716e734ad505`
+  - `prometheus`: `prom/prometheus@sha256:5550dc63da361dc30f6fe02ac0e4dfc736ededfef3c8d12a634db04a67824d78`
+  - `redis`: `redis@sha256:8b81dd37ff027bec4e516d41acfbe9fe2460070dc6d4a4570a2ac5b9d59df065`
+- **남은 선행 확인:** `U-4`(프론트 브라우저 `:8080` 직접 호출 여부), `U-9`(`application-prod` actuator 설정), `U-1`/`U-2`/`U-3`(공유기 및 감시기 PC 설정), `U-8`(backend 이미지 태그/재빌드 여부). 단계 C는 `#95` 임대/보유 공백 창에서만 실행.

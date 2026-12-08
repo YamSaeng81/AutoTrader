@@ -1,20 +1,24 @@
 # 현재 인계
 
+**12-08 15:25~15:32 운영 읽기 전용 실조회 및 오프라인 연구 완료:**
+- **실조회:** Flyway V97·보유/미결/정리/정산 0·66세션(`522~587`) RUNNING 63 / STOPPED 3(`576~578` BLAST, 중간 성과 비열람 준수). **주의:** `LIVE #203`이 `12-08 02:10:12 KST` `EXCHANGE_DOWN`(Upbit 3회 연속 실패, 02:12:42 복구)으로 **`EMERGENCY_STOPPED`**(`20,200 KRW`, 손실 0) 상태이며, `DYNAMIC #95`는 `RUNNING`(15:01 HOLD) 유지. SSH `infra_preflight` 통과(P-1/P-2/P-5/`RepoDigests` 5종 확보, `grafana 0.0.0.0:3001` 추가 발견). 운영 변경 0건. [실조회 근거](evidence/live-readonly-check-20261208/README.md)
+- **오프라인 전략 연구 (Claude 교차검증 완료):** `CMI_V2` 청산 연구 기각([EXIT_EXPERIMENT_REPORT_20261208.md](EXIT_EXPERIMENT_REPORT_20261208.md)) · `DAILY_SMA20` 다중 코인 확장 공식 기각 `REJECT_OR_HOLD_KEEP_CURRENT_203`([DAILY_SMA20_EXPANSION_REPORT_20261208.md](DAILY_SMA20_EXPANSION_REPORT_20261208.md)). 운영 반영/코드 수정 0건.
+
 **12-07 16:20 첫 H1 실제 확인:** 16:15 유한관측 63표본/읽기오류0 정상종료. 상시 #95 주/보조 생존·임대유효(갱신79/실패0), #203/#95 RUNNING·새주문/보유/미결0. 16:01 XRP/NEAR/DOGE/XPL/ONDO 5실제평가·원장5행/전부 점수미달 HOLD. STABLE(74<100) 이력부족·WLFI(4칸)/BSV(10칸) 결측 3종은 평가제외로 정상 HOLD와 분리. 12칸 41줄 직접검증·입력경보/N03🔴 유지·추가운영변경0. [관측/원인/원문](evidence/postdeploy95-result-20261207/README.md)
 
 **12-07 15:40 운영 반영 인계:** `581994e6`/BE `60c5da7d`·V97·평가원장 활성으로 실제 배포/재기동 완료. #94 STOPPED(기존 주문 12341/12344 보존), 새 #95 REAL 1만원/H1 15:37 RUNNING·#203 RUNNING. 한도 50,000/옛 #94 회원·사용액 유지. C1 승계는 이번 배포 차단 해제·미실행. [실제 결과·다음 회수](evidence/evaluation-deploy-20261207/DEPLOYED.md)
 
 **12-07 월요일 재개(미완료 참고):** C1 과거 소비 원문 핀 일치 회수·C4 zip 직접 검증(1644/실패0/skip140) 완료, 전체 C1 승계 러너 연결은 미완료·미배포. [근거와 미완료](evidence/monday-resume-20261207/README.md) · [Claude 별도 후속/미전달](evidence/monday-resume-20261207/CLAUDE_NEXT.md)
 
-## 현재 접점 (12-07 16:20 KST 마지막 실제 확인 기준)
+## 현재 접점 (12-08 15:25~15:32 KST 마지막 실제 확인 기준)
 
 | 접점 | 확인된 상태 · 기준 |
 |---|---|
-| 서버 소스·이미지 | `581994e6` / backend `60c5da7d` (기동 15:34:07, RestartCount 0) / Flyway V97 활성 |
-| 최신 실제 읽기 | 2026-12-07 16:17~16:20 KST (`postdeploy95-result-20261207/README.md`). 그 이후 구간은 미관측 |
-| 실거래 세션 | **#203** (`DAILY_SMA20`/BTC) RUNNING · **#95** (`CMI_V2`/H1/1만원) RUNNING · **#94** STOPPED(기록 보존). 새 주문·보유·미결 0 |
-| 감시·임대 | #95 주/보조 생존, 임대 유효(갱신 79/실패 0). 유한 관측 16:15 종료는 상시 감시 종료가 아님 |
-| 한도·경보 | 누적 50,000원 한도/기존 사용액 유지. WLFI·BSV 결측 입력경보·BLAST/BONK/STORJ 404·N03🔴 원문 유지 |
+| 서버 소스·이미지 | `581994e6` / Flyway V97 활성 · 서버 `docker-compose.prod.yml` SHA-256 `338d8a15…15bf` · 백업 `Dec 8 09:14` 정상 |
+| 최신 실제 읽기 | 2026-12-08 15:25~15:32 KST (`evidence/live-readonly-check-20261208/README.md`). 그 이후 구간은 미관측 |
+| 실거래 세션 | **#203** (`DAILY_SMA20`/BTC) **`EMERGENCY_STOPPED`** (`02:10:12` `EXCHANGE_DOWN`, `20,200 KRW`) · **#95** (`CMI_V2`/H1/1만원) **`RUNNING`** (`15:01` HOLD) · 보유·미결·정리·정산 0 |
+| 66세션 (`522~587`) | `RUNNING 63`, `STOPPED 3` (`576~578` BLAST). 중간 성과 비열람 유지 |
+| 인프라·노출 | 외부 DB 접속은 사용자 PC DBeaver 1곳(`220.118.247.90`). `5432`/`8080`/`3001(grafana)` `0.0.0.0` 개방 확인. 5개 이미지 `RepoDigests` 확보([INFRA_HARDENING_PLAN_20261208.md](INFRA_HARDENING_PLAN_20261208.md) §5) |
 | 종합 검토 기록 | [PROJECT_REVIEW_20261208.md](PROJECT_REVIEW_20261208.md) (검토 기록이며 운영 승인·작업 규칙 변경 아님) |
 
 ## 계속 남기는 한계
