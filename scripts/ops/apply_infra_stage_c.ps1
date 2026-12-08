@@ -17,6 +17,7 @@ param(
     [string]$SshHost = "yhpapa.iptime.org",
     [int]$SshPort = 1822,
     [string]$SshUser = "manicstr",
+    [string]$RemoteRepoDir = "crypto_trader/AutoTrader",
     [switch]$SkipLocalCommit
 )
 
@@ -57,7 +58,7 @@ Write-Host "※ OpenSSH가 비밀번호를 직접 요청합니다 (비밀번호�
 
 $remotePreviewScript = @'
 set -euo pipefail
-cd "$HOME/crypto-auto-trader"
+cd "$HOME/crypto_trader/AutoTrader"
 
 echo "=== 1. 실자금 RUNNING 세션 / 보유 / 미결 안전 검사 ==="
 RUNNING_LIVE=$(docker compose -f docker-compose.prod.yml exec -T db psql -U trader -d crypto_auto_trader -Atc "SELECT count(*) FROM live_trading_session WHERE status='RUNNING';")
@@ -143,7 +144,7 @@ Write-Host "=== [3/3] 단계 C 적용 및 최종 검증 ===" -ForegroundColor Cy
 
 $remoteApplyScript = @'
 set -euo pipefail
-cd "$HOME/crypto-auto-trader"
+cd "$HOME/crypto_trader/AutoTrader"
 
 mv docker-compose.prod.yml.staged-20261208 docker-compose.prod.yml
 docker compose -f docker-compose.prod.yml config --quiet
@@ -179,7 +180,7 @@ $remoteApplyScriptUnix = $remoteApplyScript -replace "`r`n", "`n"
 $remoteApplyScriptUnix | ssh -p $SshPort "$SshUser@$SshHost" "bash -s"
 if ($LASTEXITCODE -ne 0) {
     Write-Host "적용 중 오류 발생! 필요 시 서버에서 아래 롤백 명령을 실행하세요:" -ForegroundColor Red
-    Write-Host "  cd ~/crypto-auto-trader && cp -p docker-compose.prod.yml.bak-20261208 docker-compose.prod.yml && docker compose -f docker-compose.prod.yml up -d --no-deps --no-build db backend grafana prometheus db-backup redis" -ForegroundColor Yellow
+    Write-Host "  cd ~/crypto_trader/AutoTrader && cp -p docker-compose.prod.yml.bak-20261208 docker-compose.prod.yml && docker compose -f docker-compose.prod.yml up -d --no-deps --no-build db backend grafana prometheus db-backup redis" -ForegroundColor Yellow
     exit 1
 }
 

@@ -213,7 +213,7 @@ curl.exe -fsS http://127.0.0.1:18080/actuator/health
 
 ```bash
 # 1) 서버 SSH 접속 후 원본 해시 검증 및 백업
-cd ~/crypto-auto-trader
+cd ~/crypto_trader/AutoTrader
 sha256sum docker-compose.prod.yml
 # 기대값: 338d8a1564f80eef85032d2af770615ba826b5aebf86acb2f267f956964c15bf
 cp -p docker-compose.prod.yml docker-compose.prod.yml.bak-20261208
@@ -249,7 +249,7 @@ curl -fsS http://127.0.0.1:9091/api/v1/targets | grep -o '"health":"[^"]*"'
 
 ### 즉시 롤백 명령 (이상 시)
 ```bash
-cd ~/crypto-auto-trader
+cd ~/crypto_trader/AutoTrader
 cp -p docker-compose.prod.yml.bak-20261208 docker-compose.prod.yml
 docker compose -f docker-compose.prod.yml up -d --no-deps --no-build db backend grafana prometheus db-backup redis
 ```
