@@ -1,0 +1,122 @@
+package com.cryptoautotrader.api.service;
+
+import com.cryptoautotrader.api.entity.MarketDataCacheEntity;
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import javax.sql.DataSource;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.dao.DataAccessException;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
+import org.springframework.jdbc.datasource.DriverManagerDataSource;
+import org.springframework.stereotype.Component;
+import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.UnexpectedRollbackException;
+import org.springframework.transaction.annotation.EnableTransactionManagement;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
+import static org.junit.jupiter.api.Assertions.*;
+
+/**
+ * Claude 독립 검토(2026-12-08) — 고정 581994e6 의 실제 MarketDataUpsertService 로, 두 가지 "한쪽만 고친" 가설의 잔여 결함을 보인다.
+ * 제품 코드는 바꾸지 않는다. H2 이며 PostgreSQL 25P02 를 재현하지 않는다.
+ * <ol>
+ *   <li>격리만: 시험 전용 REQUIRES_NEW 래퍼로 감싸면 바깥 업무 쓰기는 커밋되지만, 넘친 1행 때문에 같은 배치의 정상 행까지 0행 저장이고
+ *       다음 호출도 똑같이 실패한다(캐시 누락·재수집 반복).</li>
+ *   <li>범위만: volume 을 NUMERIC(38,8) 로 넓히면 이번 값은 저장되지만, 다른 DB 실패(대표: NOT NULL 위반)는 여전히
+ *       바깥 트랜잭션을 rollback-only 로 만든다.</li>
+ * </ol>
+ */
+@SpringJUnitConfig(ClaudeCacheFixResidualTest.Config.class)
+class ClaudeCacheFixResidualTest {
+
+    @Configuration
+    @EnableTransactionManagement
+    static class Config {
+        @Bean DataSource dataSource() { return new DriverManagerDataSource("jdbc:h2:mem:claude_cache_residual;DB_CLOSE_DELAY=-1", "sa", ""); }
+        @Bean JdbcTemplate jdbc(DataSource ds) { return new JdbcTemplate(ds); }
+        @Bean PlatformTransactionManager transactionManager(DataSource ds) { return new DataSourceTransactionManager(ds); }
+        @Bean MarketDataUpsertService upsert(JdbcTemplate jdbc) { return new MarketDataUpsertService(jdbc); }
+        @Bean IsolatedUpsert isolated(MarketDataUpsertService u) { return new IsolatedUpsert(u); }
+    }
+
+    /** 시험 전용 격리 가설 — 제품 코드가 아니다. */
+    @Component
+    static class IsolatedUpsert {
+        private final MarketDataUpsertService delegate;
+        IsolatedUpsert(MarketDataUpsertService delegate) { this.delegate = delegate; }
+        @Transactional(propagation = Propagation.REQUIRES_NEW)
+        public int upsert(String coin, String tf, List<MarketDataCacheEntity> rows) { return delegate.upsert(coin, tf, rows); }
+    }
+
+    @Autowired JdbcTemplate jdbc;
+    @Autowired MarketDataUpsertService upsert;
+    @Autowired IsolatedUpsert isolated;
+    @Autowired PlatformTransactionManager tm;
+
+    private void schema(String volumeType) {
+        jdbc.execute("DROP TABLE IF EXISTS market_data_cache");
+        jdbc.execute("DROP TABLE IF EXISTS business_marker");
+        jdbc.execute("CREATE TABLE market_data_cache(time TIMESTAMP NOT NULL,coin_pair VARCHAR(20) NOT NULL,timeframe VARCHAR(10) NOT NULL,"
+                + "open NUMERIC(20,8) NOT NULL,high NUMERIC(20,8) NOT NULL,low NUMERIC(20,8) NOT NULL,close NUMERIC(20,8) NOT NULL,"
+                + "volume " + volumeType + " NOT NULL,PRIMARY KEY(time,coin_pair,timeframe))");
+        jdbc.execute("CREATE TABLE business_marker(id INT PRIMARY KEY)");
+    }
+
+    private static MarketDataCacheEntity candle(int hour, BigDecimal volume) {
+        return MarketDataCacheEntity.builder().time(Instant.parse("2026-11-17T00:00:00Z").plusSeconds(3600L * hour))
+                .coinPair("KRW-XEC").timeframe("H1").open(new BigDecimal("0.014")).high(new BigDecimal("0.015"))
+                .low(new BigDecimal("0.013")).close(new BigDecimal("0.014")).volume(volume).build();
+    }
+
+    /** 497행(운영 첫 실패 로그의 XEC 수집 건수) 중 1행만 10^12 이상. */
+    private static List<MarketDataCacheEntity> batchWithOneOverflow() {
+        List<MarketDataCacheEntity> rows = new ArrayList<>();
+        for (int h = 0; h < 497; h++) rows.add(candle(h, h == 300 ? new BigDecimal("1000000000000") : new BigDecimal("1000")));
+        return rows;
+    }
+
+    private int count(String table) { return jdbc.queryForObject("SELECT count(*) FROM " + table, Integer.class); }
+
+    @Test
+    void isolationOnly_keepsTickButLosesWholeCoinBatchAndRepeats() {
+        schema("NUMERIC(20,8)");
+        int failures = 0;
+        for (int tick = 1; tick <= 2; tick++) {
+            final int t = tick;
+            final int[] failed = {0};
+            assertDoesNotThrow(() -> new TransactionTemplate(tm).executeWithoutResult(s -> {
+                jdbc.update("INSERT INTO business_marker VALUES (?)", t * 10 + 1);
+                try { isolated.upsert("KRW-XEC", "H1", batchWithOneOverflow()); } catch (DataAccessException e) { failed[0] = 1; }
+                jdbc.update("INSERT INTO business_marker VALUES (?)", t * 10 + 2);
+            }));
+            failures += failed[0];
+        }
+        assertEquals(4, count("business_marker"), "격리 가설: 두 틱의 업무 쓰기는 모두 커밋된다");
+        assertEquals(2, failures, "같은 입력이면 매 호출 같은 실패가 반복된다");
+        assertEquals(0, count("market_data_cache"), "넘친 1행 때문에 정상 496행까지 저장되지 않는다");
+    }
+
+    @Test
+    void widenOnly_otherDbFailureStillPoisonsCallerTransaction() {
+        schema("NUMERIC(38,8)");
+        new TransactionTemplate(tm).executeWithoutResult(s -> upsert.upsert("KRW-XEC", "H1", batchWithOneOverflow()));
+        assertEquals(497, count("market_data_cache"), "범위 확장 가설: 이번 값은 저장된다");
+
+        UnexpectedRollbackException ex = assertThrows(UnexpectedRollbackException.class,
+                () -> new TransactionTemplate(tm).executeWithoutResult(s -> {
+                    jdbc.update("INSERT INTO business_marker VALUES (1)");
+                    assertThrows(DataAccessException.class, () -> upsert.upsert("KRW-XEC", "H1", List.of(candle(600, null))));
+                    jdbc.update("INSERT INTO business_marker VALUES (2)");
+                }));
+        assertNotNull(ex);
+        assertEquals(0, count("business_marker"), "다른 DB 실패에서는 앞선 업무 쓰기도 함께 롤백된다");
+    }
+}

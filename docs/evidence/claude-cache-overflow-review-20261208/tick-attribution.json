@@ -1,0 +1,439 @@
+{
+ "source": "morning-check-20261208",
+ "scan_lines": 977,
+ "failures": 260,
+ "failures_matched_to_scan": 260,
+ "evaluating_ticks": [
+  {
+   "at": "2026-12-07T07:01:05.190341+00:00",
+   "failed": false,
+   "HOLD": 5,
+   "SELL": 0,
+   "캔들부족": 3,
+   "캔들미갱신": 0,
+   "평가원장차단": 0
+  },
+  {
+   "at": "2026-12-07T07:30:53.362175+00:00",
+   "failed": false,
+   "HOLD": 1,
+   "SELL": 0,
+   "캔들부족": 3,
+   "캔들미갱신": 4,
+   "평가원장차단": 0
+  },
+  {
+   "at": "2026-12-07T08:00:44.354883+00:00",
+   "failed": false,
+   "HOLD": 6,
+   "SELL": 0,
+   "캔들부족": 2,
+   "캔들미갱신": 0,
+   "평가원장차단": 0
+  },
+  {
+   "at": "2026-12-07T08:30:35.126358+00:00",
+   "failed": false,
+   "HOLD": 3,
+   "SELL": 0,
+   "캔들부족": 2,
+   "캔들미갱신": 3,
+   "평가원장차단": 0
+  },
+  {
+   "at": "2026-12-07T09:00:24.463208+00:00",
+   "failed": false,
+   "HOLD": 6,
+   "SELL": 0,
+   "캔들부족": 2,
+   "캔들미갱신": 0,
+   "평가원장차단": 0
+  },
+  {
+   "at": "2026-12-07T09:30:15.902188+00:00",
+   "failed": false,
+   "HOLD": 3,
+   "SELL": 0,
+   "캔들부족": 1,
+   "캔들미갱신": 4,
+   "평가원장차단": 0
+  },
+  {
+   "at": "2026-12-07T10:01:05.676231+00:00",
+   "failed": false,
+   "HOLD": 7,
+   "SELL": 0,
+   "캔들부족": 1,
+   "캔들미갱신": 0,
+   "평가원장차단": 0
+  },
+  {
+   "at": "2026-12-07T10:30:59.512846+00:00",
+   "failed": false,
+   "HOLD": 1,
+   "SELL": 0,
+   "캔들부족": 2,
+   "캔들미갱신": 5,
+   "평가원장차단": 0
+  },
+  {
+   "at": "2026-12-07T11:00:49.093378+00:00",
+   "failed": true,
+   "HOLD": 3,
+   "SELL": 0,
+   "캔들부족": 5,
+   "캔들미갱신": 0,
+   "평가원장차단": 0
+  },
+  {
+   "at": "2026-12-07T11:30:30.157986+00:00",
+   "failed": false,
+   "HOLD": 4,
+   "SELL": 0,
+   "캔들부족": 2,
+   "캔들미갱신": 2,
+   "평가원장차단": 0
+  },
+  {
+   "at": "2026-12-07T12:00:18.151927+00:00",
+   "failed": true,
+   "HOLD": 5,
+   "SELL": 0,
+   "캔들부족": 3,
+   "캔들미갱신": 0,
+   "평가원장차단": 0
+  },
+  {
+   "at": "2026-12-07T13:01:04.554124+00:00",
+   "failed": false,
+   "HOLD": 8,
+   "SELL": 0,
+   "캔들부족": 1,
+   "캔들미갱신": 0,
+   "평가원장차단": 0
+  },
+  {
+   "at": "2026-12-07T13:30:57.896071+00:00",
+   "failed": true,
+   "HOLD": 1,
+   "SELL": 0,
+   "캔들부족": 3,
+   "캔들미갱신": 4,
+   "평가원장차단": 0
+  },
+  {
+   "at": "2026-12-07T14:00:52.377256+00:00",
+   "failed": false,
+   "HOLD": 7,
+   "SELL": 0,
+   "캔들부족": 1,
+   "캔들미갱신": 0,
+   "평가원장차단": 0
+  },
+  {
+   "at": "2026-12-07T14:30:41.624848+00:00",
+   "failed": false,
+   "HOLD": 2,
+   "SELL": 0,
+   "캔들부족": 1,
+   "캔들미갱신": 5,
+   "평가원장차단": 0
+  },
+  {
+   "at": "2026-12-07T15:01:30.232875+00:00",
+   "failed": false,
+   "HOLD": 6,
+   "SELL": 0,
+   "캔들부족": 2,
+   "캔들미갱신": 0,
+   "평가원장차단": 0
+  },
+  {
+   "at": "2026-12-07T16:00:16.494402+00:00",
+   "failed": true,
+   "HOLD": 5,
+   "SELL": 0,
+   "캔들부족": 3,
+   "캔들미갱신": 0,
+   "평가원장차단": 0
+  },
+  {
+   "at": "2026-12-07T16:30:16.835644+00:00",
+   "failed": false,
+   "HOLD": 2,
+   "SELL": 0,
+   "캔들부족": 2,
+   "캔들미갱신": 4,
+   "평가원장차단": 0
+  },
+  {
+   "at": "2026-12-07T17:01:08.527805+00:00",
+   "failed": true,
+   "HOLD": 5,
+   "SELL": 0,
+   "캔들부족": 3,
+   "캔들미갱신": 0,
+   "평가원장차단": 0
+  },
+  {
+   "at": "2026-12-07T17:31:00.733216+00:00",
+   "failed": false,
+   "HOLD": 2,
+   "SELL": 0,
+   "캔들부족": 2,
+   "캔들미갱신": 4,
+   "평가원장차단": 0
+  },
+  {
+   "at": "2026-12-07T18:00:48.853370+00:00",
+   "failed": false,
+   "HOLD": 6,
+   "SELL": 0,
+   "캔들부족": 2,
+   "캔들미갱신": 0,
+   "평가원장차단": 0
+  },
+  {
+   "at": "2026-12-07T18:30:39.870105+00:00",
+   "failed": true,
+   "HOLD": 1,
+   "SELL": 0,
+   "캔들부족": 3,
+   "캔들미갱신": 5,
+   "평가원장차단": 0
+  },
+  {
+   "at": "2026-12-07T19:00:40.061576+00:00",
+   "failed": false,
+   "HOLD": 6,
+   "SELL": 0,
+   "캔들부족": 2,
+   "캔들미갱신": 0,
+   "평가원장차단": 0
+  },
+  {
+   "at": "2026-12-07T20:00:23.218529+00:00",
+   "failed": true,
+   "HOLD": 4,
+   "SELL": 0,
+   "캔들부족": 4,
+   "캔들미갱신": 0,
+   "평가원장차단": 0
+  },
+  {
+   "at": "2026-12-07T20:30:13.107325+00:00",
+   "failed": false,
+   "HOLD": 2,
+   "SELL": 0,
+   "캔들부족": 2,
+   "캔들미갱신": 4,
+   "평가원장차단": 0
+  },
+  {
+   "at": "2026-12-07T21:01:03.848183+00:00",
+   "failed": false,
+   "HOLD": 6,
+   "SELL": 0,
+   "캔들부족": 2,
+   "캔들미갱신": 0,
+   "평가원장차단": 0
+  },
+  {
+   "at": "2026-12-07T22:00:48.958458+00:00",
+   "failed": false,
+   "HOLD": 6,
+   "SELL": 0,
+   "캔들부족": 2,
+   "캔들미갱신": 0,
+   "평가원장차단": 0
+  },
+  {
+   "at": "2026-12-07T23:00:25.992758+00:00",
+   "failed": false,
+   "HOLD": 6,
+   "SELL": 0,
+   "캔들부족": 3,
+   "캔들미갱신": 0,
+   "평가원장차단": 0
+  }
+ ],
+ "by_hour": [
+  {
+   "hour_utc": "2026-12-07T07",
+   "claims": 6,
+   "logs": 6,
+   "gap": 0,
+   "scan_decisions_committed": 6,
+   "scan_decisions_in_failed_tick": 0,
+   "failed_ticks": 0,
+   "scan_ticks": 58
+  },
+  {
+   "hour_utc": "2026-12-07T08",
+   "claims": 9,
+   "logs": 9,
+   "gap": 0,
+   "scan_decisions_committed": 9,
+   "scan_decisions_in_failed_tick": 0,
+   "failed_ticks": 0,
+   "scan_ticks": 58
+  },
+  {
+   "hour_utc": "2026-12-07T09",
+   "claims": 9,
+   "logs": 9,
+   "gap": 0,
+   "scan_decisions_committed": 9,
+   "scan_decisions_in_failed_tick": 0,
+   "failed_ticks": 0,
+   "scan_ticks": 59
+  },
+  {
+   "hour_utc": "2026-12-07T10",
+   "claims": 8,
+   "logs": 8,
+   "gap": 0,
+   "scan_decisions_committed": 8,
+   "scan_decisions_in_failed_tick": 0,
+   "failed_ticks": 0,
+   "scan_ticks": 58
+  },
+  {
+   "hour_utc": "2026-12-07T11",
+   "claims": 7,
+   "logs": 4,
+   "gap": 3,
+   "scan_decisions_committed": 4,
+   "scan_decisions_in_failed_tick": 3,
+   "failed_ticks": 29,
+   "scan_ticks": 58
+  },
+  {
+   "hour_utc": "2026-12-07T12",
+   "claims": 5,
+   "logs": 0,
+   "gap": 5,
+   "scan_decisions_committed": 0,
+   "scan_decisions_in_failed_tick": 5,
+   "failed_ticks": 59,
+   "scan_ticks": 59
+  },
+  {
+   "hour_utc": "2026-12-07T13",
+   "claims": 9,
+   "logs": 8,
+   "gap": 1,
+   "scan_decisions_committed": 8,
+   "scan_decisions_in_failed_tick": 1,
+   "failed_ticks": 29,
+   "scan_ticks": 58
+  },
+  {
+   "hour_utc": "2026-12-07T14",
+   "claims": 9,
+   "logs": 9,
+   "gap": 0,
+   "scan_decisions_committed": 9,
+   "scan_decisions_in_failed_tick": 0,
+   "failed_ticks": 0,
+   "scan_ticks": 58
+  },
+  {
+   "hour_utc": "2026-12-07T15",
+   "claims": 6,
+   "logs": 6,
+   "gap": 0,
+   "scan_decisions_committed": 6,
+   "scan_decisions_in_failed_tick": 0,
+   "failed_ticks": 27,
+   "scan_ticks": 57
+  },
+  {
+   "hour_utc": "2026-12-07T16",
+   "claims": 7,
+   "logs": 2,
+   "gap": 5,
+   "scan_decisions_committed": 2,
+   "scan_decisions_in_failed_tick": 5,
+   "failed_ticks": 29,
+   "scan_ticks": 59
+  },
+  {
+   "hour_utc": "2026-12-07T17",
+   "claims": 7,
+   "logs": 2,
+   "gap": 5,
+   "scan_decisions_committed": 2,
+   "scan_decisions_in_failed_tick": 5,
+   "failed_ticks": 29,
+   "scan_ticks": 58
+  },
+  {
+   "hour_utc": "2026-12-07T18",
+   "claims": 7,
+   "logs": 6,
+   "gap": 1,
+   "scan_decisions_committed": 6,
+   "scan_decisions_in_failed_tick": 1,
+   "failed_ticks": 29,
+   "scan_ticks": 58
+  },
+  {
+   "hour_utc": "2026-12-07T19",
+   "claims": 6,
+   "logs": 6,
+   "gap": 0,
+   "scan_decisions_committed": 6,
+   "scan_decisions_in_failed_tick": 0,
+   "failed_ticks": 0,
+   "scan_ticks": 58
+  },
+  {
+   "hour_utc": "2026-12-07T20",
+   "claims": 6,
+   "logs": 2,
+   "gap": 4,
+   "scan_decisions_committed": 2,
+   "scan_decisions_in_failed_tick": 4,
+   "failed_ticks": 29,
+   "scan_ticks": 59
+  },
+  {
+   "hour_utc": "2026-12-07T21",
+   "claims": 6,
+   "logs": 6,
+   "gap": 0,
+   "scan_decisions_committed": 6,
+   "scan_decisions_in_failed_tick": 0,
+   "failed_ticks": 0,
+   "scan_ticks": 58
+  },
+  {
+   "hour_utc": "2026-12-07T22",
+   "claims": 6,
+   "logs": 6,
+   "gap": 0,
+   "scan_decisions_committed": 6,
+   "scan_decisions_in_failed_tick": 0,
+   "failed_ticks": 0,
+   "scan_ticks": 58
+  },
+  {
+   "hour_utc": "2026-12-07T23",
+   "claims": 6,
+   "logs": 6,
+   "gap": 0,
+   "scan_decisions_committed": 6,
+   "scan_decisions_in_failed_tick": 0,
+   "failed_ticks": 0,
+   "scan_ticks": 23
+  }
+ ],
+ "totals": {
+  "claims": 119,
+  "logs": 95,
+  "gap": 24,
+  "in_failed_tick": 24,
+  "committed": 95
+ }
+}
