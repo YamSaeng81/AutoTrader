@@ -247,7 +247,7 @@ public final class ExitStudyEngine {
                 );
             }
 
-            // 1. 보유 중: 닫힌 봉 i 기준 A1 샹들리에 스탑 갱신 (Look-Ahead 0) -> nextCandle(i+1)에만 적용
+            // 1. 보유 중: 닫힌 봉 i 기준 샹들리에 스탑 갱신 -> 전략 SELL 시가 체결 -> 장중 SL/TP -> TIME_STOP
             if (position.compareTo(BigDecimal.ZERO) > 0) {
                 if (arm.chandelierEnabled()) {
                     highestClosedHigh = (highestClosedHigh == null)
@@ -261,6 +261,58 @@ public final class ExitStudyEngine {
                         // 단방향 상향 래칫, 초기 SL 미만 불가
                         if (chandelierCandidate.compareTo(currentStopLoss) > 0) {
                             currentStopLoss = chandelierCandidate.max(initialStopLoss);
+                        }
+                    }
+                }
+
+                // 1-b. 전략 SELL (봉 i 종가 판정 -> 봉 i+1 시가 체결, 장중 SL/TP보다 시간상 먼저 발생)
+                if (arm.strategySellEnabled()) {
+                    StrategySignal holdSignal = strategy.evaluate(window, evalParams);
+                    if (holdSignal.getAction() == StrategySignal.Action.SELL) {
+                        boolean allowed = true;
+                        if (arm.signalExitGateEnabled()) {
+                            long heldMinutes = Duration.between(entryTime, nextCandle.getTime()).toMinutes();
+                            BigDecimal pnlPct = entryPrice.compareTo(BigDecimal.ZERO) > 0
+                                    ? currentCandle.getClose().subtract(entryPrice)
+                                            .divide(entryPrice, 6, RoundingMode.HALF_UP)
+                                            .multiply(BigDecimal.valueOf(100))
+                                    : BigDecimal.ZERO;
+                            SignalExitGate.Decision decision = SignalExitGate.decide(
+                                    heldMinutes, pnlPct,
+                                    GATE_MIN_HOLD_MINUTES, GATE_MIN_PNL_PCT, GATE_LOSS_ESCAPE_PCT);
+                            if (!decision.allowed()) {
+                                allowed = false;
+                                signalExitBlockedCount++;
+                                if (decision.block() == SignalExitGate.Block.MIN_HOLD) {
+                                    signalExitBlockedMinHoldCount++;
+                                } else if (decision.block() == SignalExitGate.Block.BREAKEVEN) {
+                                    signalExitBlockedBreakevenCount++;
+                                }
+                            }
+                        }
+                        if (allowed) {
+                            BigDecimal exitExecPrice = applySlippage(nextCandle.getOpen(), false, cost.slippagePct());
+                            BigDecimal exitFee = calcFee(exitExecPrice, position, cost.feePct());
+                            BigDecimal proceeds = exitExecPrice.multiply(position);
+                            BigDecimal netPnl = proceeds.subtract(entryAmount).subtract(exitFee).subtract(entryFee);
+                            cash = cash.add(proceeds).subtract(exitFee);
+
+                            trades.add(buildRoundTrip(
+                                    coin, arm, cost, entryTime, nextCandle.getTime(),
+                                    entryPrice, exitExecPrice, position, entryAmount,
+                                    entryFee, exitFee, netPnl, ExitReason.STRATEGY_SELL, false));
+                            exitCounts.merge(ExitReason.STRATEGY_SELL, 1, Integer::sum);
+
+                            position = BigDecimal.ZERO;
+                            entryPrice = BigDecimal.ZERO;
+                            entryAmount = BigDecimal.ZERO;
+                            entryFee = BigDecimal.ZERO;
+                            entryTime = null;
+                            initialStopLoss = BigDecimal.ZERO;
+                            currentStopLoss = BigDecimal.ZERO;
+                            takeProfitPrice = null;
+                            highestClosedHigh = null;
+                            continue; // 시가 전략 매도 체결 후 동일 봉 장중 SL/TP 검사 및 재진입 금지
                         }
                     }
                 }
@@ -321,9 +373,10 @@ public final class ExitStudyEngine {
                     highestClosedHigh = null;
                     continue;
                 }
+                continue;
             }
 
-            // 4. 현재 닫힌 봉 i 종가에서 전략 신호 평가
+            // 4. 미보유 상태: 현재 닫힌 봉 i 종가에서 진입 전략 신호 평가
             StrategySignal signal = strategy.evaluate(window, evalParams);
 
             // BTC_MARKET_GUARD: 평가 시점(currentCandle.time)까지 이미 닫힌 BTC 봉만 사용
@@ -417,53 +470,6 @@ public final class ExitStudyEngine {
                         takeProfitPrice = null;
                         highestClosedHigh = null;
                     }
-                }
-            } else if (signal.getAction() == StrategySignal.Action.SELL
-                    && position.compareTo(BigDecimal.ZERO) > 0
-                    && arm.strategySellEnabled()) {
-                boolean allowed = true;
-                if (arm.signalExitGateEnabled()) {
-                    long heldMinutes = Duration.between(entryTime, nextCandle.getTime()).toMinutes();
-                    BigDecimal pnlPct = entryPrice.compareTo(BigDecimal.ZERO) > 0
-                            ? currentCandle.getClose().subtract(entryPrice)
-                                    .divide(entryPrice, 6, RoundingMode.HALF_UP)
-                                    .multiply(BigDecimal.valueOf(100))
-                            : BigDecimal.ZERO;
-                    SignalExitGate.Decision decision = SignalExitGate.decide(
-                            heldMinutes, pnlPct,
-                            GATE_MIN_HOLD_MINUTES, GATE_MIN_PNL_PCT, GATE_LOSS_ESCAPE_PCT);
-                    if (!decision.allowed()) {
-                        allowed = false;
-                        signalExitBlockedCount++;
-                        if (decision.block() == SignalExitGate.Block.MIN_HOLD) {
-                            signalExitBlockedMinHoldCount++;
-                        } else if (decision.block() == SignalExitGate.Block.BREAKEVEN) {
-                            signalExitBlockedBreakevenCount++;
-                        }
-                    }
-                }
-                if (allowed) {
-                    BigDecimal exitExecPrice = applySlippage(nextCandle.getOpen(), false, cost.slippagePct());
-                    BigDecimal exitFee = calcFee(exitExecPrice, position, cost.feePct());
-                    BigDecimal proceeds = exitExecPrice.multiply(position);
-                    BigDecimal netPnl = proceeds.subtract(entryAmount).subtract(exitFee).subtract(entryFee);
-                    cash = cash.add(proceeds).subtract(exitFee);
-
-                    trades.add(buildRoundTrip(
-                            coin, arm, cost, entryTime, nextCandle.getTime(),
-                            entryPrice, exitExecPrice, position, entryAmount,
-                            entryFee, exitFee, netPnl, ExitReason.STRATEGY_SELL, false));
-                    exitCounts.merge(ExitReason.STRATEGY_SELL, 1, Integer::sum);
-
-                    position = BigDecimal.ZERO;
-                    entryPrice = BigDecimal.ZERO;
-                    entryAmount = BigDecimal.ZERO;
-                    entryFee = BigDecimal.ZERO;
-                    entryTime = null;
-                    initialStopLoss = BigDecimal.ZERO;
-                    currentStopLoss = BigDecimal.ZERO;
-                    takeProfitPrice = null;
-                    highestClosedHigh = null;
                 }
             }
         }

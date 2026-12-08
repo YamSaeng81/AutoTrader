@@ -476,4 +476,37 @@ class ExitStudyEngineTest {
             assertThat(p.dailyEquity()).isEqualTo(s.dailyEquity());
         }
     }
+
+    @Test
+    @DisplayName("11. 전략 SELL 시가 우선 체결(B2/M11): 봉 i SELL은 봉 i+1 장중 SL/TP보다 먼저 시가에 체결된다")
+    void strategySellAtNextOpenPrecedesIntraBarSlTp() {
+        List<Candle> candles = new ArrayList<>(steadyBars(30, 1000.0));
+        Instant buySig = T0.plus(Duration.ofHours(20));   // 21:00 시가 1000 진입
+        Instant sellSig = T0.plus(Duration.ofHours(24));  // 25:00 시가 1020에 SELL 체결 기대
+        Instant sellBar = T0.plus(Duration.ofHours(25));  // 시가 1020이지만 장중 1120(TP) & 900(SL) 모두 터치
+
+        candles.set(20, bar(buySig, 1000, 1001, 999, 1000));
+        candles.set(21, bar(T0.plus(Duration.ofHours(21)), 1000, 1002, 998, 1000));
+        candles.set(24, bar(sellSig, 1018, 1022, 1015, 1020));
+        candles.set(25, bar(sellBar, 1020, 1120, 900, 1010));
+
+        Strategy strat = new ScriptedStrategy(20, Map.of(
+                buySig, StrategySignal.Action.BUY,
+                sellSig, StrategySignal.Action.SELL
+        ));
+
+        ArmSpec sellWithTpSl = new ArmSpec("B0_L_TP_FIRST", Track.TRACK_B, "SCRIPTED_TEST",
+                true, 0, false, BigDecimal.ZERO, true, false, new BigDecimal("5.0"),
+                SimultaneousTouchMode.TP_FIRST);
+
+        RunResult res = new ExitStudyEngine().runWithStrategy(
+                "KRW-TEST", sellWithTpSl, CostAxis.MAIN, candles, null, T0, T0.plus(Duration.ofHours(30)), strat);
+
+        assertThat(res.roundTrips()).isEqualTo(1);
+        assertThat(res.trades().get(0).exitReason()).isEqualTo(ExitReason.STRATEGY_SELL);
+        assertThat(res.trades().get(0).exitTime()).isEqualTo(sellBar);
+        // 1020 * (1 - 0.001) = 1018.98
+        assertThat(res.trades().get(0).exitPrice()).isEqualByComparingTo("1018.98000000");
+        assertThat(res.ambiguousCount()).isZero();
+    }
 }
