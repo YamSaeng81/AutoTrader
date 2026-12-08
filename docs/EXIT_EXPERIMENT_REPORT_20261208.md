@@ -303,6 +303,12 @@
 - `d69240ec3c86acbfa51069d46637b4729733eabfd19e5787b78c91771315fea7  holdout_run_meta.json`
 - `28e47577711e75333a1f9a1de4be583bfc2a7a9409e8477fc1a808a973def36d  holdout_summary.csv`
 
+#### 평가기 입력 캐시 파일 SHA-256 (`.gitignore` 대상, 2026-12-08 교차 검증 시 추가 기록)
+- `439e9bf613b4a0f38059d29b5f690a52af0cf8155ef87f53b71d54047625a397  scripts/exit_study/cache/dev_equity_daily.csv.gz`
+- `8ab630194e4c1142b5d4b8da94d372eb6b67e0d0a4b5ae5c88850f3d7ff26f86  scripts/exit_study/cache/dev_trades.csv.gz`
+- `e4c48b938f4ca594c061b7129a06166f35dec1b0b75a6827e65a9aabe0ecf097  scripts/exit_study/cache/holdout_equity_daily.csv.gz`
+- `f4018d03da651d7a85d5ea0e0ee65dfbaf51fd59bf7879cc963c4dd3115d0a1b  scripts/exit_study/cache/holdout_trades.csv.gz`
+
 ### 7-2. 재현 명령
 ```powershell
 # 1) 단위 테스트 검증
@@ -329,3 +335,16 @@ python scripts/exit_study/collect_candles.py
 # 4) 패널 블록 부트스트랩 및 공식 판정 산출
 python scripts/exit_study/evaluate_results.py
 ```
+
+---
+
+## 8. Claude 1회 교차 검증 결과 및 §4-6(M11) 결함 교정 기록 (2026-12-08)
+
+- **독립 교차 검증 결론:** `A1`·`A2` 모두 **`REJECT_OR_HOLD`** 판정이 [EXIT_EXPERIMENT_PREREG_20261208.md](EXIT_EXPERIMENT_PREREG_20261208.md)와 일치하며, 결과 파일 5개·캔들 26개 해시·보고서 수치·Holm-Bonferroni 계산이 모두 재현 확인되었다.
+- **발견된 엔진 결함 (체결 순서 역전) 및 교정:**
+  - 실행 SHA `99bbfa3b`에서 전략 `SELL`이 켜진 팔(`A2`, 트랙 B `B0_L`/`A1_L`)이 봉 `i` 종가 `SELL` → 봉 `i+1` 시가 체결보다 봉 `i+1` 장중 SL/TP 터치를 먼저 판정하는 순서 역전이 발견되었다.
+  - `A2`의 관측 차이가 `-68.419%p`(p=0.9900)이므로 트랙 A 공식 판정에는 영향이 없으며, Hold-out 1회 원칙을 지키기 위해 `99bbfa3b` 원본 산출물은 그대로 보존한다.
+  - 해당 결함은 커밋 **`28da48a8`**에서 **"봉 `i` 종가 `SELL`(게이트 통과) → 봉 `i+1` 시가 체결을 봉 `i+1` 장중 SL/TP 검사보다 우선"**하도록 교정하고 회귀 단위 테스트 #11(`ExitStudyEngineTest.strategySellAtNextOpenPrecedesIntraBarSlTp`)로 검증했다. 후속 `DAILY_SMA20` 실험은 교정된 `28da48a8` 이후 하네스만 사용한다.
+- **기타 교차 검증 기록:**
+  - `(나)-②` 거래 건수에 `PERIOD_END`가 포함되었으나(`A1` 720건, `A2` 523건 vs 기준 50건) 판정에 영향 없음. 후속 실험부터는 `PERIOD_END` 제외 완료 왕복으로 명시 통일한다.
+  - 평가기 입력 `cache/*.csv.gz` 4개 SHA-256을 §7-1에 추가 기록 완료.
