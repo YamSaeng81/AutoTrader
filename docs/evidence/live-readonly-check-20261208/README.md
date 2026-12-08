@@ -86,6 +86,7 @@
 1. **`#203` `EMERGENCY_STOPPED` 유지 = 의도된 보호 동작 (재기동 불가):**
    - 운영 배포본 `581994e6`의 `LiveTradingService`는 `DAILY_SMA20`을 `LIMITED_TEST_STRATEGIES`로 지정해 `EXCHANGE_RECOVERED` 자동 재개(`:583-587`)와 수동 `POST /sessions/{id}/start`(`:538-544`, 409 거절)를 모두 차단한다(56일 기산점 `started_at` 덮어쓰기 방지, N01 수용).
    - **주의:** `nerite` 브랜치 HEAD에는 이 차단이 없으므로(`581994e6`과 `2eb42251`에서 분기) `nerite` 직접 배포 금지, DB `status` 수동 변경 금지.
+   - **자본 배정 (`CapitalReservationService.java:76`):** 배정 점유 상태는 `RUNNING`, `PAUSED`, `CREATED` 3가지만 해당하므로 `EMERGENCY_STOPPED` 상태인 `#203`은 한도를 점유하지 않음(현재 `#95` 1만원만 점유). `createSession`은 동일 전략(`DAILY_SMA20`) 신규 생성 및 최초 1회 시작을 허용함.
 2. **`DYNAMIC #95` `EXCHANGE_DOWN` 미정지 = 누락 버그 + 부수 효과:**
    - `LiveTradingService.onExchangeDown()`은 `live_trading_session`만 정지하며 `DynamicTradingService`에는 거래소 장애 리스너가 없다.
    - 단, `OrderExecutionEngine.cancelAllActiveOrders()`는 `session_kind` 구분 없이 활성 매수 주문을 취소하므로 장애 시 `#95`는 `RUNNING` 유지 상태에서 미체결 매수만 취소되는 중간 상태가 될 수 있다.
