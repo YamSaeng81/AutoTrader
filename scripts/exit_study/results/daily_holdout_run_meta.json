@@ -1,0 +1,16 @@
+{
+  "phase": "HOLDOUT",
+  "executed_at_utc": "2026-12-08T06:05:40.770490700Z",
+  "runner_git_sha": "eb59af3d0611efe9930ec87726c54a60cbdaf973",
+  "eval_start_utc": "2026-01-01T00:00:00Z",
+  "eval_end_utc": "2026-12-07T00:00:00Z",
+  "black_swan_guard_included": false,
+  "track_a_params": {"weakThreshold": 0.20, "strongThreshold": 0.40, "emaFilterDampenFactor": 0.7, "ema200MarginPct": 3.0, "investRatio": 0.80},
+  "track_b_params": {"ema200MarginPct": 0.0, "investRatio": 0.80},
+  "panel_g_count": 21,
+  "panel_m_count": 4,
+  "cache_file_count": 26,
+  "summary_rows": 250,
+  "trade_rows": 6423,
+  "equity_rows": 85000
+}
