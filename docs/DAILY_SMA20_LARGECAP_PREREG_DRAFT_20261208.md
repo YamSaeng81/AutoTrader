@@ -1,6 +1,6 @@
 # `DAILY_SMA20 + A1_D` (TP 상한 제거) 미관측 대형 유동성 코인 검증 — 사전 등록 초안 (DRAFT v2 · 2026-12-08)
 
-> **문서 상태:** 📝 **DRAFT v2 (Claude Blocker B1~B2 및 Minor 1~8 반영 완료 — 사용자 최종 확정 `FREEZE` 전 데이터 수집·백테스트 실행 금지)**  
+> **문서 상태:** 🔒 **확정 이관 완료 — 공식 확정본은 [DAILY_SMA20_LARGECAP_PREREG_20261208.md](DAILY_SMA20_LARGECAP_PREREG_20261208.md) 참조.**  
 > **범위:** 오프라인 백테스트·분석 전용 (운영 서버 접속·배포·실거래 설정 변경·운영 Java 본체 및 하네스 본문 수정 0건).  
 > **고정 하네스 기준 커밋:** `ba6deb24` (`ExitStudyEngine.java` 전략 SELL 시가 우선 체결 + 게이트 차단 SL 폴백 포함, JUnit 13/13 통과, 본 실험에서 Java 코드 수정 0건).  
 > **선행 근거:** [DAILY_SMA20_EXPANSION_REPORT_20261208.md](DAILY_SMA20_EXPANSION_REPORT_20261208.md) · [DAILY_SMA20_EXPANSION_PREREG_20261208.md](DAILY_SMA20_EXPANSION_PREREG_20261208.md) · [EXECUTION_COST_FACTCHECK_20261208.md](EXECUTION_COST_FACTCHECK_20261208.md)
