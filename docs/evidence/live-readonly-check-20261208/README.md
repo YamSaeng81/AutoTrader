@@ -81,7 +81,21 @@
 
 ---
 
-## 3. 후속 결정 대기 항목 (별도 운영 승인 필요)
-1. **`LIVE #203` 재기동 여부:** 02:10 일시 API 장애 후 02:12 복구된 상태. 코드 감사(재기동 시 즉시 평가/상태 전이 안전성) 후 재기동 결정.
-2. **`DYNAMIC #95` 유지/종료 여부:** `EXCHANGE_DOWN` 시 미정지 원인 감사 + `CMI_V2` 오프라인 기각(`EXIT_EXPERIMENT_REPORT_20261208.md`) 결과를 고려해 1만원 실거래 유지 여부 결정.
-3. **인프라 정비 단계 A→B→C:** 단계 A(로컬 PC DBeaver SSH 터널 전환, 무중단)부터 진행 가능. 단계 C(컨테이너 재생성: digest 고정 + `5432`/`8080`/`3001` `127.0.0.1` 축소)는 `U-4`(프론트 `:8080` 직접 호출 여부) 확인 및 `#95` 임대/보유 공백 창 확정 후 실행.
+## 3. 병렬 코드 감사 결과 (`581994e6` 배포본 기준 · Claude 읽기 전용 검증)
+
+1. **`#203` `EMERGENCY_STOPPED` 유지 = 의도된 보호 동작 (재기동 불가):**
+   - 운영 배포본 `581994e6`의 `LiveTradingService`는 `DAILY_SMA20`을 `LIMITED_TEST_STRATEGIES`로 지정해 `EXCHANGE_RECOVERED` 자동 재개(`:583-587`)와 수동 `POST /sessions/{id}/start`(`:538-544`, 409 거절)를 모두 차단한다(56일 기산점 `started_at` 덮어쓰기 방지, N01 수용).
+   - **주의:** `nerite` 브랜치 HEAD에는 이 차단이 없으므로(`581994e6`과 `2eb42251`에서 분기) `nerite` 직접 배포 금지, DB `status` 수동 변경 금지.
+2. **`DYNAMIC #95` `EXCHANGE_DOWN` 미정지 = 누락 버그 + 부수 효과:**
+   - `LiveTradingService.onExchangeDown()`은 `live_trading_session`만 정지하며 `DynamicTradingService`에는 거래소 장애 리스너가 없다.
+   - 단, `OrderExecutionEngine.cancelAllActiveOrders()`는 `session_kind` 구분 없이 활성 매수 주문을 취소하므로 장애 시 `#95`는 `RUNNING` 유지 상태에서 미체결 매수만 취소되는 중간 상태가 될 수 있다.
+3. **`INFRA_HARDENING_PLAN` `U-4` · `U-9` 해소:**
+   - **`U-4` 해소:** 프론트엔드(`src/lib/api.ts`, `/api/proxy`)는 브라우저에서 `:8080`을 직접 호출하지 않음(0건). 단계 C에서 `backend`를 `127.0.0.1:8080`으로 축소해도 웹 화면 무영향.
+   - **`U-9` 해소:** `application-prod.yml` 부재, `application.yml` 기준 `/actuator/health`(`show-details: never`) · `/actuator/prometheus` 무인증 개방. 단계 C 적용 시 외부 노출 일괄 해소(내부 Prometheus 수집 무영향).
+
+---
+
+## 4. 후속 결정 대기 항목 (별도 운영 승인 필요)
+1. **`LIVE #203` 처리 방향 (재기동 불가 확정):** (가) `#203`을 기록 그대로 종료할지, (나) `LIMITED_LIVE_TEST_PLAN` §5-8 F4·F5, §6-2 기준으로 신규 56일 제한시험 세션을 생성할지 결정 (`CapitalReservationService` 집계 규칙 확인 선행).
+2. **`DYNAMIC #95` 유지/종료 여부:** 거래소 장애 자동 정지 누락 + `CMI_V2` 오프라인 기각(`EXIT_EXPERIMENT_REPORT_20261208.md`) 결과를 고려해 1만원 실거래 유지 여부 결정.
+3. **인프라 정비 단계 A→B→C:** `U-4`·`U-9` 해소 완료. 단계 A(로컬 PC DBeaver SSH 터널 전환, 무중단) → 단계 B(공유기 8432 차단) → 단계 C(컨테이너 재생성: digest 고정 + `5432`/`8080`/`3001` `127.0.0.1` 축소, `#95` 임대/보유 공백 창에서만 실행).

@@ -180,4 +180,7 @@ docker compose -f docker-compose.prod.yml exec -T redis redis-server --version
   - `grafana`: `grafana/grafana@sha256:83749231c3835e390a3144e5e940203e42b9589761f20ef3169c716e734ad505`
   - `prometheus`: `prom/prometheus@sha256:5550dc63da361dc30f6fe02ac0e4dfc736ededfef3c8d12a634db04a67824d78`
   - `redis`: `redis@sha256:8b81dd37ff027bec4e516d41acfbe9fe2460070dc6d4a4570a2ac5b9d59df065`
-- **남은 선행 확인:** `U-4`(프론트 브라우저 `:8080` 직접 호출 여부), `U-9`(`application-prod` actuator 설정), `U-1`/`U-2`/`U-3`(공유기 및 감시기 PC 설정), `U-8`(backend 이미지 태그/재빌드 여부). 단계 C는 `#95` 임대/보유 공백 창에서만 실행.
+- **코드 감사 해소 (`581994e6` 기준 · Claude 읽기 전용 검증):**
+  - **`U-4` 해소:** 브라우저는 `:8080`을 직접 호출하지 않음(Next.js `/api/proxy` → 내부망 `http://backend:8080` 중계, `ws://`/`:8080` 직접 호출 0건). 단계 C `127.0.0.1:8080` 축소 시 웹 화면 무영향.
+  - **`U-9` 해소:** `application-prod.yml` 없음. `application.yml` 기준 `/actuator/health`(`show-details: never`) · `/actuator/prometheus` 무인증 개방 → 단계 C `127.0.0.1:8080` 적용 시 외부 노출 일괄 해소(내부 Prometheus 수집 무영향).
+- **남은 선행 확인:** `U-1`/`U-2`/`U-3`(공유기 및 감시기 PC 설정), `U-8`(backend 이미지 태그/재빌드 여부). 단계 C는 `#95` 임대/보유 공백 창에서만 실행.
