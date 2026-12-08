@@ -17,11 +17,12 @@
 - **§5-1 의사결정 매트릭스 결론:** **`REJECT_OR_HOLD_KEEP_CURRENT_203`** — **`DAILY_SMA20`의 저시총 알트(`Panel G`) 확장을 기각하고, 현행 LIVE `#203` 규칙을 유지한다(사후 기준 완화·재실행 없음).**
 
 ### 핵심 실증 발견 (알트 vs 대형주의 극명한 구조 분기)
-1. **저시총 알트(`Panel G_strict`)에서는 8% TP 상한 해제가 오히려 독이 되었다:** 알트는 단기 펌핑 후 급반락이 잦아, `MAIN 0.30%`에서 `B0_L_TP_FIRST`가 Full `+34.57%` (`MDD -35.13%`)를 기록한 반면 `A1_D`는 `-2.70%` (`-37.27%p`, `MDD -47.38%`)로 크게 악화되었다. 단 `STRESS 0.50%`에서는 `B0_L_TP_FIRST`도 잦은 재진입(`5,044건`) 비용으로 `-22.87%`가 되어, **알트 패널에서는 어떤 팔도 `STRESS` 수익 후보 자격을 충족하지 못했다.**
+1. **저시총 알트(`Panel G_strict`)에서는 비용 수준에 따라 방향이 갈리나 어느 비용에서도 수익 후보 미달:** 주 비용(`MAIN 0.30%`)에서는 알트의 단기 펌핑·급반락 특성상 `B0_L_TP_FIRST`가 Full `+34.57%` (`MDD -35.13%`)인 반면 `A1_D`는 `-2.70%` (`-37.27%p`, `MDD -47.38%`)로 크게 악화되었다(`B0_L` 동시 터치 12건 기준 `SL_FIRST +25.66%`로 바꿔도 `A1_D`는 미달). 반면 `STRESS 0.50%`에서는 거래 감소(`5,044 → 1,870건`)로 `A1_D`가 기준선보다 상대적으로 덜 잃지만(`+7.78%p`, 부트스트랩 `δ = +22.62%p`, `p = 0.2714`), 절대 순수익은 `-15.09%`로 음수라 수익 후보 자격을 충족하지 못했다.
 2. **미열람 대형 3종(`Panel M_exBTC`: `KRW-ETH, KRW-SOL, KRW-XRP`)에서는 정반대로 3/3 전 종목(Dev·Hold-out 모두) 방향 일치(+100%)가 관측되었다 (보조 보고 전용):**
    - `B0_L_TP_FIRST`: `MAIN` Full `+42.40%` (`STRESS -6.30%`)
    - **`A1_D` (TP 상한만 해제)**: **`MAIN` Full `+268.34%`** (Dev `+252.54%`, HO `+4.48%`, `MDD -33.57%`, Calmar `+0.901`, Sharpe `+1.038`) / **`STRESS` Full `+219.89%`** (Dev `+214.63%`, HO `+1.67%`, `MDD -36.04%`).
-3. **3요소 인과 분해 확정:** 대형주(`Panel M_exBTC` 및 `KRW-BTC`)에서 관측된 개선 효과의 **98~100%는 `8% 고정 TP 상한 제거(A1_D)` 단독 효과**였다. `SL 5% 고정(A3_D − A1_D)`과 `SignalExitGate 제거(A2_D − A3_D)`의 추가 기여는 거의 0(`-1.86%p ~ +3.84%p`)이었다.
+   - *(주의: 대형주 결과만으로 BTC `#203` 규칙을 사후 변경하지 않는다. 사전 등록 §5-1 기준 공식 결론은 현행 유지이며, 대형주 가설은 별도 사전 등록·전향 Paper 검증이 필요하다.)*
+3. **3요소 인과 분해 확정 (대형주 한정 98~100%):** 대형주(`Panel M_exBTC` 99.1%, `KRW-BTC` 98.7%)에서 관측된 개선 효과의 거의 전부는 **`8% 고정 TP 상한 제거(A1_D)` 단독 효과**였다(`SL 5% 고정`과 `SignalExitGate 제거`의 추가 기여는 거의 0). 반면 `Panel G_strict` `MAIN`에서는 TP 해제 단독(`-37.27%p`)이 묶음 전체(`-35.45%p`)보다 더 큰 음수였다.
 
 ---
 
@@ -86,6 +87,7 @@
 
 ### 3-2. 코인별 방향 일치 여부 (`A1_D` vs `B0_L_TP_FIRST`, `MAIN 0.30%`)
 - **방향 일치: Dev `3/3`, Hold-out `3/3`, Full `3/3` (전 종목 100% 개선, `A3_D`/`A2_D`도 동일하게 `3/3`)**
+- *(산식 각주: §3-1 포트폴리오 Full `+268.34%`는 구간별 동일비중 포트폴리오를 Dev→Hold-out으로 복리 연결한 값이며, 아래 코인별 개별 Full의 단순 평균 `+274.14%`와는 집계 순서가 다르다.)*
 
 | 코인 | Dev (`B0_L` → `A1_D`, 차분) | Hold-out (`B0_L` → `A1_D`, 차분) | Full (`B0_L` → `A1_D`, 차분) |
 |---|---|---|---|
@@ -121,8 +123,18 @@
 - `c0dfd1c7c7282da7c2e1a96badc86511417cd759b5b606cce3db3730fd022df8b  results/daily_dev_summary.csv`
 - `fbadd7a8db63a76f82bc7544f0b8a9e3a9d80a9038dda7bd4c054df0d5fe774d  results/daily_holdout_run_meta.json`
 - `63e766a6277ea205fca159e5de0425ac5a8d075f77eb234cdf31e2d582748647  results/daily_holdout_summary.csv`
-- `74447a7314b637df405479f0dd83e1787e139dc13cc363762aa3d51f7fbcc84d  results/daily_evaluation_summary.json`
+- `9ab901a2a90e9c8551941bf6937e968010dd0bcd1c5cff09635302f3621fdf2a  results/daily_evaluation_summary.json`
 - `0f655372d679d66d20765bf7c881608390d321364709716bdbf408e285376818  cache/daily_dev_equity_daily.csv.gz`
 - `fdd1ec82a52f03d0f7a9be71815443aa5608f09aa76f519d4d66318d5ed40866  cache/daily_dev_trades.csv.gz`
 - `b5ec66c669c494050585785ee66576c15bd6a1e8a78b538eea33b1451d1057fe  cache/daily_holdout_equity_daily.csv.gz`
 - `3bd02fed732890406bbae2d6db32c5703a0f8224b612afd3b9ea4dd8a917a6e6  cache/daily_holdout_trades.csv.gz`
+
+---
+
+## 6. Claude 1회 교차 검증 완료 및 Minor 보완 기록 (2026-12-08)
+
+- **독립 교차 검증 결론:** 공식 판정 `REJECT_OR_HOLD_KEEP_CURRENT_203`, 평가기 재실행 수치, 9개 결과·캐시 해시, 원본 26개 캔들 해시, `pytest` 18/18, `ExitStudyEngineTest` 12/12, B2 체결 순서 교정 및 B1 결측 필터 일치 확인 완료.
+- **Minor 보완 반영 (판정 변동 없음):**
+  1. `evaluate_daily_sma.py`에서 `runner_git_sha` 키를 읽도록 수정해 `daily_evaluation_summary.json`에 실행 SHA(`eb59af3d...`)와 `Panel M_exBTC`·`KRW-BTC` 3요소 분해 항목을 함께 기록(평가기만 재실행, 백테스트 원본 무변경).
+  2. `ExitStudyEngineTest` #13 추가(`SignalExitGate` 차단 후 장중 SL 폴백 경로 단위 테스트, 13/13 통과).
+  3. 본문 §1·§3-2에 `MAIN`/`STRESS` 방향 분기 단서, `B0_L` 동시 터치 12건 무영향, 포트폴리오 체인 vs 코인 평균 산식 차이 각주 추가.

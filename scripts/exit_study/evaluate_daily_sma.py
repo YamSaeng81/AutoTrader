@@ -492,27 +492,33 @@ def run_evaluation(base_dir: Path = SCRIPT_DIR) -> dict[str, Any]:
     )
     verdict = judge_daily_expansion(g_strict, g_strict_boot, m_exbtc_dir, btc_ref)
 
-    # 3요소 단계적 인과 분해 요약 (Panel G_strict Full MAIN/STRESS)
-    decomposition: dict[str, Any] = {}
-    for cost in COSTS:
-        b0 = float(g_strict[cost]["B0_L_TP_FIRST"]["FULL"]["portfolio"]["cum_return_pct"])
-        a1 = float(g_strict[cost]["A1_D"]["FULL"]["portfolio"]["cum_return_pct"])
-        a3 = float(g_strict[cost]["A3_D"]["FULL"]["portfolio"]["cum_return_pct"])
-        a2 = float(g_strict[cost]["A2_D"]["FULL"]["portfolio"]["cum_return_pct"])
-        decomposition[cost] = {
-            "tp_cap_removal_a1_minus_b0_pctp": round(a1 - b0, 2),
-            "sl_5pct_fixed_a3_minus_a1_pctp": round(a3 - a1, 2),
-            "gate_removal_a2_minus_a3_pctp": round(a2 - a3, 2),
-            "total_bundle_a2_minus_b0_pctp": round(a2 - b0, 2),
-        }
+    # 3요소 단계적 인과 분해 요약 (Panel G_strict, Panel M_exBTC, KRW-BTC)
+    def _decompose(panel_dict: Mapping[str, Any]) -> dict[str, Any]:
+        res_d: dict[str, Any] = {}
+        for cost in COSTS:
+            b0 = float(panel_dict[cost]["B0_L_TP_FIRST"]["FULL"]["portfolio"]["cum_return_pct"])
+            a1 = float(panel_dict[cost]["A1_D"]["FULL"]["portfolio"]["cum_return_pct"])
+            a3 = float(panel_dict[cost]["A3_D"]["FULL"]["portfolio"]["cum_return_pct"])
+            a2 = float(panel_dict[cost]["A2_D"]["FULL"]["portfolio"]["cum_return_pct"])
+            res_d[cost] = {
+                "tp_cap_removal_a1_minus_b0_pctp": round(a1 - b0, 2),
+                "sl_5pct_fixed_a3_minus_a1_pctp": round(a3 - a1, 2),
+                "gate_removal_a2_minus_a3_pctp": round(a2 - a3, 2),
+                "total_bundle_a2_minus_b0_pctp": round(a2 - b0, 2),
+            }
+        return res_d
+
+    decomposition = _decompose(g_strict)
+    decomposition_m_exbtc = _decompose(m_exbtc)
+    decomposition_btc = _decompose(btc_ref)
 
     payload: dict[str, Any] = {
         "evaluated_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "prereg_doc": "docs/DAILY_SMA20_EXPANSION_PREREG_20261208.md",
         "bootstrap_seed": DAILY_BOOTSTRAP_SEED,
         "bootstrap_b": BOOTSTRAP_B,
-        "dev_runner_sha": dev_meta.get("gitSha"),
-        "holdout_runner_sha": ho_meta.get("gitSha"),
+        "dev_runner_sha": dev_meta.get("runner_git_sha") or dev_meta.get("gitSha"),
+        "holdout_runner_sha": ho_meta.get("runner_git_sha") or ho_meta.get("gitSha"),
         "roster_counts": {
             "panel_g_dev_strict": len(frozen["panel_g_dev_strict"]),
             "panel_g_holdout_strict": len(frozen["panel_g_holdout_strict"]),
@@ -528,6 +534,8 @@ def run_evaluation(base_dir: Path = SCRIPT_DIR) -> dict[str, Any]:
         "bootstrap_g_all": g_all_boot,
         "m_exbtc_direction": m_exbtc_dir,
         "factor_decomposition_g_strict": decomposition,
+        "factor_decomposition_m_exbtc": decomposition_m_exbtc,
+        "factor_decomposition_btc": decomposition_btc,
         "official_verdict": verdict,
     }
 

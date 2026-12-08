@@ -533,4 +533,36 @@ class ExitStudyEngineTest {
         assertThat(a2.fixedStopLossPct()).isEqualByComparingTo("5.0");
         assertThat(a2.signalExitGateEnabled()).isFalse();
     }
+
+    @Test
+    @DisplayName("13. SignalExitGate 차단 후 장중 SL/TP 폴백: SELL이 게이트에 막히면 봉 i+1 장중 SL이 정상 체결된다")
+    void blockedStrategySellFallsThroughToIntraBarStopLoss() {
+        List<Candle> candles = new ArrayList<>(steadyBars(30, 1000.0));
+        Instant buySig = T0.plus(Duration.ofHours(20));   // 21:00 시가 1000 진입 (~1001)
+        Instant sellSig = T0.plus(Duration.ofHours(22));  // 23:00 -> held=120m < 180m (MIN_HOLD 차단)
+        Instant nextBar = T0.plus(Duration.ofHours(23));  // 시가 1000, 장중 920까지 하락(5% SL 터치)
+
+        candles.set(20, bar(buySig, 1000, 1001, 999, 1000));
+        candles.set(21, bar(T0.plus(Duration.ofHours(21)), 1000, 1002, 998, 1000));
+        candles.set(22, bar(sellSig, 1000, 1002, 998, 1000));
+        candles.set(23, bar(nextBar, 1000, 1002, 920, 940));
+
+        Strategy strat = new ScriptedStrategy(20, Map.of(
+                buySig, StrategySignal.Action.BUY,
+                sellSig, StrategySignal.Action.SELL
+        ));
+
+        ArmSpec gateOnArm = new ArmSpec("A3_D", Track.TRACK_B, "SCRIPTED_TEST",
+                false, 0, false, BigDecimal.ZERO, true, true, new BigDecimal("5.0"),
+                SimultaneousTouchMode.SL_FIRST);
+
+        RunResult res = new ExitStudyEngine().runWithStrategy(
+                "KRW-TEST", gateOnArm, CostAxis.MAIN, candles, null, T0, T0.plus(Duration.ofHours(30)), strat);
+
+        assertThat(res.signalExitBlockedCount()).isEqualTo(1);
+        assertThat(res.signalExitBlockedMinHoldCount()).isEqualTo(1);
+        assertThat(res.roundTrips()).isEqualTo(1);
+        assertThat(res.trades().get(0).exitReason()).isEqualTo(ExitReason.SL);
+        assertThat(res.trades().get(0).exitTime()).isEqualTo(nextBar);
+    }
 }

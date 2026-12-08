@@ -101,6 +101,12 @@ class TestSshReadonlyBuilder:
         with pytest.raises(mod.ReadonlyGuardError):
             mod.build_ssh_command(cfg, "restart")
 
+    def test_builds_infra_preflight_readonly_ssh_command(self) -> None:
+        cfg = mod.SshSessionConfig(host="10.0.0.10", port=22, user="opsuser", repo_dir="~/app")
+        cmd = mod.build_ssh_command(cfg, "infra_preflight")
+        assert "sha256sum docker-compose.prod.yml" in cmd[-1]
+        assert "RepoDigests" in cmd[-1]
+
     @pytest.mark.parametrize("bad_host", ["10.0.0.1; rm -rf /", "host$(whoami)", ""])
     def test_rejects_shell_injection_in_host(self, bad_host: str) -> None:
         cfg = mod.SshSessionConfig(host=bad_host, port=22, user="opsuser", repo_dir="~/app")

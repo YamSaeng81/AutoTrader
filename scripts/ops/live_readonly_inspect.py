@@ -372,6 +372,22 @@ PRESET_DB_QUERIES: dict[str, tuple[str, list[tuple[str, str]]]] = {
             ),
         ],
     ),
+    "7": (
+        "DB 외부 접속 주체 확인 (pg_stat_activity · INFRA §3-3 읽기 전용)",
+        [
+            (
+                "현재 DB 활성 연결 (client_addr별 요약)",
+                """
+                SELECT coalesce(host(client_addr), 'local') AS client_ip,
+                       usename, application_name, state, count(*) AS cnt
+                  FROM pg_stat_activity
+                 WHERE datname = current_database()
+                 GROUP BY 1, 2, 3, 4
+                 ORDER BY cnt DESC, 1
+                """,
+            ),
+        ],
+    ),
 }
 
 
@@ -381,6 +397,7 @@ SSH_READONLY_ACTIONS: dict[str, str] = {
     "status": "서버 git SHA, 컨테이너 상태, backend 재시작 횟수/기동 시각",
     "db_summary": "원격 DB 읽기 전용 핵심 요약 (#203/#95/보유/미결/정리/정산)",
     "logs": "backend 최근 80줄 로그 (읽기 전용)",
+    "infra_preflight": "인프라 1단계 읽기 전용 점검 (compose 해시 · 포트 · 백업 시각 · 이미지 RepoDigest/버전)",
 }
 
 
@@ -425,6 +442,19 @@ def build_ssh_readonly_remote_cmd(action: str, repo_dir: str) -> str:
         return (
             f"cd {quoted_repo} && "
             "docker compose -f docker-compose.prod.yml logs --tail 80 --no-color backend"
+        )
+    if action == "infra_preflight":
+        return (
+            f"cd {quoted_repo} && "
+            "echo '=== P-1 COMPOSE SHA256 ===' && sha256sum docker-compose.prod.yml && "
+            "echo '=== P-2 PORTS ===' && docker compose -f docker-compose.prod.yml ps --format 'table {{.Service}}\t{{.Ports}}' && "
+            "echo '=== P-5 LAST BACKUP ===' && ls -la backups/.last_success 2>/dev/null || echo 'NO_LAST_SUCCESS' && "
+            "echo '=== §2-2 IMAGE DIGESTS ===' && "
+            "for c in $(docker compose -f docker-compose.prod.yml ps -q db db-backup prometheus grafana redis); do "
+            "img=$(docker inspect --format '{{.Image}}' \"$c\"); "
+            "echo \"-- $(docker inspect --format '{{.Name}} {{.Config.Image}}' \"$c\")\"; "
+            "docker image inspect --format 'id={{.Id}} digests={{json .RepoDigests}}' \"$img\"; "
+            "done"
         )
     raise ReadonlyGuardError(
         f"허용되지 않은 SSH 읽기 전용 액션입니다: {action!r} (허용: {', '.join(SSH_READONLY_ACTIONS)})"
@@ -573,7 +603,7 @@ def run_db_interactive_session() -> int:
             print("\n=== 운영 서버 읽기 전용 실조회 메뉴 ===")
             for key, (label, _) in PRESET_DB_QUERIES.items():
                 print(f"  {key}. {label}")
-            print("  7. 사용자 지정 SELECT 쿼리 1회 실행 (READ ONLY 강제)")
+            print("  8. 사용자 지정 SELECT 쿼리 1회 실행 (READ ONLY 강제)")
             print("  q. 세션 종료 (연결 및 인증 폐기)")
 
             choice = input("\n선택> ").strip().lower()
@@ -591,7 +621,7 @@ def run_db_interactive_session() -> int:
                     except Exception as exc:  # noqa: BLE001
                         conn.rollback()
                         print(f"조회 오류: {exc}")
-            elif choice == "7":
+            elif choice == "8":
                 user_sql = input("SELECT SQL 입력 (1줄)> ").strip()
                 try:
                     cols, rows = execute_readonly_query(conn, user_sql)
@@ -602,7 +632,7 @@ def run_db_interactive_session() -> int:
                     conn.rollback()
                     print(f"조회 오류: {exc}")
             else:
-                print("알 수 없는 선택입니다. 1~7 또는 q를 입력하세요.")
+                print("알 수 없는 선택입니다. 1~8 또는 q를 입력하세요.")
     except ReadonlyGuardError as exc:
         print(f"입력 오류: {exc}", file=sys.stderr)
         return 2
