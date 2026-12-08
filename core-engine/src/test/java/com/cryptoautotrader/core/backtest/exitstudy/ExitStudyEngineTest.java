@@ -14,6 +14,7 @@ import com.cryptoautotrader.strategy.IndicatorUtils;
 import com.cryptoautotrader.strategy.Strategy;
 import com.cryptoautotrader.strategy.StrategySignal;
 import com.cryptoautotrader.strategy.dailysma.DailySmaTrendStrategy;
+import com.cryptoautotrader.core.selector.CompositePresets;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -29,6 +30,9 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.zip.GZIPOutputStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -421,5 +425,55 @@ class ExitStudyEngineTest {
         assertThat(dates).containsExactly(
                 java.time.LocalDate.of(2026, 1, 1),
                 java.time.LocalDate.of(2026, 1, 2));
+    }
+
+    @Test
+    @DisplayName("10. 순차 실행과 ExecutorService 병렬 실행 결과의 비트 단위 동등성 검증")
+    void parallelExecutionMatchesSequentialBitForBit() throws Exception {
+        List<Candle> candles = new ArrayList<>();
+        double price = 10000.0;
+        for (int i = 0; i < 660; i++) {
+            double open = price;
+            double delta = (i % 90 < 55) ? 28.0 : -34.0;
+            price = Math.max(1500.0, price + delta);
+            candles.add(bar(T0.plus(Duration.ofHours(i)), open, Math.max(open, price) + 18.0,
+                    Math.min(open, price) - 18.0, price));
+        }
+
+        Instant start = T0.plus(Duration.ofHours(500));
+        Instant end = T0.plus(Duration.ofHours(660));
+        CompositePresets.ensureRegistered();
+
+        List<RunResult> sequential = new ArrayList<>();
+        for (ArmSpec arm : ExitStudyArm.TRACK_A_ARMS) {
+            sequential.add(new ExitStudyEngine().run(
+                    "KRW-ETH", arm, CostAxis.MAIN, candles, candles, start, end));
+        }
+
+        ExecutorService pool = Executors.newFixedThreadPool(4);
+        List<RunResult> parallel = new ArrayList<>();
+        try {
+            List<Future<RunResult>> futures = new ArrayList<>();
+            for (ArmSpec arm : ExitStudyArm.TRACK_A_ARMS) {
+                futures.add(pool.submit(() -> new ExitStudyEngine().run(
+                        "KRW-ETH", arm, CostAxis.MAIN, candles, candles, start, end)));
+            }
+            for (Future<RunResult> f : futures) {
+                parallel.add(f.get());
+            }
+        } finally {
+            pool.shutdownNow();
+        }
+
+        assertThat(parallel).hasSize(sequential.size());
+        for (int i = 0; i < sequential.size(); i++) {
+            RunResult s = sequential.get(i);
+            RunResult p = parallel.get(i);
+            assertThat(p.finalEquity()).isEqualByComparingTo(s.finalEquity());
+            assertThat(p.roundTrips()).isEqualTo(s.roundTrips());
+            assertThat(p.ambiguousCount()).isEqualTo(s.ambiguousCount());
+            assertThat(p.trades()).isEqualTo(s.trades());
+            assertThat(p.dailyEquity()).isEqualTo(s.dailyEquity());
+        }
     }
 }

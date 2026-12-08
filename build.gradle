@@ -122,7 +122,7 @@ subprojects {
                 if (System.getProperty(k)) { systemProperty k, System.getProperty(k) }
             }
             testLogging.showStandardStreams = true
-            maxHeapSize = '2g'
+            maxHeapSize = '4g'
         }
     }
 }

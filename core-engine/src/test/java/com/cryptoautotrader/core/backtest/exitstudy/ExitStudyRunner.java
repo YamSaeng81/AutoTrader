@@ -7,6 +7,7 @@ import com.cryptoautotrader.core.backtest.exitstudy.ExitStudyArm.CostAxis;
 import com.cryptoautotrader.core.backtest.exitstudy.ExitStudyEngine.ExitReason;
 import com.cryptoautotrader.core.backtest.exitstudy.ExitStudyEngine.RoundTripRecord;
 import com.cryptoautotrader.core.backtest.exitstudy.ExitStudyEngine.RunResult;
+import com.cryptoautotrader.core.selector.CompositePresets;
 import com.cryptoautotrader.strategy.Candle;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
@@ -27,6 +28,10 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.zip.GZIPOutputStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -36,6 +41,9 @@ import static org.assertj.core.api.Assertions.assertThat;
  *
  * <p>{@code -Dexitstudy.cache=... -Dexitstudy.roster=... -Dexitstudy.out=... -Dexitstudy.phase=DEV|HOLDOUT}
  * 시스템 프로퍼티가 지정된 경우에만 실행되며, 일반 {@code :core-engine:test} 회귀에서는 자동 스킵된다.</p>
+ *
+ * <p>각 {@code (panel × coin × cost × arm)} 작업은 완전히 독립된 전략 인스턴스와 자본으로
+ * 병렬 실행되므로 단일 스레드 실행 결과와 비트 단위로 동일하며, 제출 순서대로 결과를 병합한다.</p>
  */
 class ExitStudyRunner {
 
@@ -43,6 +51,10 @@ class ExitStudyRunner {
     private static final Instant DEV_END = Instant.parse("2026-01-01T00:00:00Z");
     private static final Instant HOLDOUT_START = Instant.parse("2026-01-01T00:00:00Z");
     private static final Instant HOLDOUT_END = Instant.parse("2026-12-07T00:00:00Z");
+
+    private record TaskSpec(String panel, String coin, CostAxis cost, ArmSpec arm) {}
+
+    private record TaskOutput(String panel, RunResult result) {}
 
     @Test
     @EnabledIfSystemProperty(named = "exitstudy.cache", matches = ".+")
@@ -93,7 +105,58 @@ class ExitStudyRunner {
         }
         List<Candle> btcCandles = candlesByCoin.get("KRW-BTC");
 
-        ExitStudyEngine engine = new ExitStudyEngine();
+        // 복합 전략 프리셋 등록을 메인 스레드에서 1회 보장
+        CompositePresets.ensureRegistered();
+
+        List<TaskSpec> tasks = new ArrayList<>();
+        for (String panelName : List.of("G", "M")) {
+            List<String> targets = "G".equals(panelName) ? panelG : panelM;
+            for (String coin : targets) {
+                for (CostAxis cost : CostAxis.values()) {
+                    for (ArmSpec arm : ExitStudyArm.TRACK_A_ARMS) {
+                        tasks.add(new TaskSpec(panelName, coin, cost, arm));
+                    }
+                }
+            }
+        }
+        for (CostAxis cost : CostAxis.values()) {
+            for (ArmSpec arm : ExitStudyArm.TRACK_B_ARMS) {
+                tasks.add(new TaskSpec("B_BTC", "KRW-BTC", cost, arm));
+            }
+        }
+
+        int threads = Math.max(1, Math.min(14, Runtime.getRuntime().availableProcessors()));
+        int totalTasks = tasks.size();
+        long startedNs = System.nanoTime();
+        AtomicInteger completedCounter = new AtomicInteger(0);
+        System.out.printf("[ExitStudy %s] 병렬 실행 시작: tasks=%d, threads=%d%n", phase, totalTasks, threads);
+        System.out.flush();
+
+        List<TaskOutput> orderedOutputs = new ArrayList<>(totalTasks);
+        ExecutorService executor = Executors.newFixedThreadPool(threads);
+        try {
+            List<Future<TaskOutput>> futures = new ArrayList<>(totalTasks);
+            for (TaskSpec task : tasks) {
+                List<Candle> targetCandles = candlesByCoin.get(task.coin());
+                futures.add(executor.submit(() -> {
+                    RunResult res = new ExitStudyEngine().run(
+                            task.coin(), task.arm(), task.cost(), targetCandles, btcCandles, evalStart, evalEnd);
+                    int done = completedCounter.incrementAndGet();
+                    double elapsedSec = (System.nanoTime() - startedNs) / 1_000_000_000.0;
+                    System.out.printf("[ExitStudy %s %d/%d] %s %s %s %s -> trades=%d, ret=%+.2f%% (%.1fs)%n",
+                            phase, done, totalTasks, task.panel(), task.coin(), task.cost().label(),
+                            task.arm().armId(), res.roundTrips(), res.totalReturnPct().doubleValue(), elapsedSec);
+                    System.out.flush();
+                    return new TaskOutput(task.panel(), res);
+                }));
+            }
+            for (Future<TaskOutput> future : futures) {
+                orderedOutputs.add(future.get());
+            }
+        } finally {
+            executor.shutdownNow();
+        }
+
         List<String> summaryLines = new ArrayList<>();
         summaryLines.add("phase,panel,coin,track,arm,cost,initialCapital,finalEquity,totalReturnPct,"
                 + "evaluatedBars,warmupBars,inPositionBars,entries,roundTrips,ambiguousCount,"
@@ -107,26 +170,8 @@ class ExitStudyRunner {
         tradeLines.add("phase,panel,coin,track,arm,cost,entryTime,exitTime,entryPrice,exitPrice,"
                 + "quantity,entryAmount,entryFee,exitFee,netPnl,returnOnEntryPct,exitReason,ambiguous,holdHours");
 
-        // Track A: Panel G + Panel M
-        for (String panelName : List.of("G", "M")) {
-            List<String> targets = "G".equals(panelName) ? panelG : panelM;
-            for (String coin : targets) {
-                List<Candle> candles = candlesByCoin.get(coin);
-                for (CostAxis cost : CostAxis.values()) {
-                    for (ArmSpec arm : ExitStudyArm.TRACK_A_ARMS) {
-                        RunResult res = engine.run(coin, arm, cost, candles, btcCandles, evalStart, evalEnd);
-                        appendResultRows(phase, panelName, res, summaryLines, equityLines, tradeLines);
-                    }
-                }
-            }
-        }
-
-        // Track B: DAILY_SMA20 x KRW-BTC
-        for (CostAxis cost : CostAxis.values()) {
-            for (ArmSpec arm : ExitStudyArm.TRACK_B_ARMS) {
-                RunResult res = engine.run("KRW-BTC", arm, cost, btcCandles, btcCandles, evalStart, evalEnd);
-                appendResultRows(phase, "B_BTC", res, summaryLines, equityLines, tradeLines);
-            }
+        for (TaskOutput out : orderedOutputs) {
+            appendResultRows(phase, out.panel(), out.result(), summaryLines, equityLines, tradeLines);
         }
 
         Path cacheOutDir = outBaseDir.resolve("cache");
