@@ -184,3 +184,69 @@ docker compose -f docker-compose.prod.yml exec -T redis redis-server --version
   - **`U-4` 해소:** 브라우저는 `:8080`을 직접 호출하지 않음(Next.js `/api/proxy` → 내부망 `http://backend:8080` 중계, `ws://`/`:8080` 직접 호출 0건). 단계 C `127.0.0.1:8080` 축소 시 웹 화면 무영향.
   - **`U-9` 해소:** `application-prod.yml` 없음. `application.yml` 기준 `/actuator/health`(`show-details: never`) · `/actuator/prometheus` 무인증 개방 → 단계 C `127.0.0.1:8080` 적용 시 외부 노출 일괄 해소(내부 Prometheus 수집 무영향).
 - **남은 선행 확인:** `U-1`/`U-2`/`U-3`(공유기 및 감시기 PC 설정), `U-8`(backend 이미지 태그/재빌드 여부). 단계 C는 `#95` 임대/보유 공백 창에서만 실행.
+
+---
+
+## 6. 단계 A → B → C 확정 실행 절차서 (2026-12-08 실측값 반영)
+
+> **선행 조건:** `#203` 기록 보존 종료(`EMERGENCY_STOPPED`), `#95` 종료(`STOP`), 실거래 보유·미결 0 확인 후 진행.
+
+### 단계 A — 로컬 PC SSH 터널 검증 (무중단, 서버 변경 0건)
+```powershell
+# 1) 로컬 PC PowerShell (DB 15432 · Backend 18080 · Grafana 13001 동시 터널)
+ssh -N -p 1822 -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 `
+  -L 15432:127.0.0.1:5432 -L 18080:127.0.0.1:8080 -L 13001:127.0.0.1:3001 `
+  manicstr@yhpapa.iptime.org
+
+# 2) 새 PowerShell 창에서 백엔드 헬스 확인 ({"status":"UP"} 반환이 정상)
+curl.exe -fsS http://127.0.0.1:18080/actuator/health
+```
+- DBeaver 접속 대상을 `127.0.0.1:15432`로 전환 테스트 후 기존 `8432` 연결 종료.
+
+### 단계 B — 공유기 `8432 → 5432` 포트포워딩 해제 (무중단, 즉시 원복 가능)
+- 공유기 관리 화면에서 `8432 → 5432` 규칙 비활성화 (8080 포워딩이 있다면 함께 비활성화).
+- 터널 경유 DB 조회 및 웹 화면(`:3000`) 정상 확인.
+
+### 단계 C — 서버 `docker-compose.prod.yml` 최소 수정 (백업 → digest 고정 + 포트 축소 → 검증)
+**절대 규칙:** 저장소 `docker-compose.prod.yml`로 덮어쓰기 금지, `--build` 금지. 서버 원본(`SHA-256: 338d8a15…15bf`)에서 `image:` 5줄과 `ports:` 3줄만 최소 수정한다.
+
+```bash
+# 1) 서버 SSH 접속 후 원본 해시 검증 및 백업
+cd ~/crypto-auto-trader
+sha256sum docker-compose.prod.yml
+# 기대값: 338d8a1564f80eef85032d2af770615ba826b5aebf86acb2f267f956964c15bf
+cp -p docker-compose.prod.yml docker-compose.prod.yml.bak-20261208
+
+# 2) 수정 대상 (실측 RepoDigests 5종 + ports 3곳)
+#   db / db-backup image: timescale/timescaledb@sha256:b26180320dea45a27190318903f63cc2839f190315663a53b6429a937dd02196
+#   grafana        image: grafana/grafana@sha256:83749231c3835e390a3144e5e940203e42b9589761f20ef3169c716e734ad505
+#   prometheus     image: prom/prometheus@sha256:5550dc63da361dc30f6fe02ac0e4dfc736ededfef3c8d12a634db04a67824d78
+#   redis          image: redis@sha256:8b81dd37ff027bec4e516d41acfbe9fe2460070dc6d4a4570a2ac5b9d59df065
+#   db.ports:      "127.0.0.1:5432:5432"
+#   backend.ports: "127.0.0.1:8080:8080"
+#   grafana.ports: "127.0.0.1:3001:3000"
+
+# 3) 문법 및 변경 범위 검증 (image 5줄 + ports 3줄 외 변경 있으면 멈춤)
+docker compose -f docker-compose.prod.yml config --quiet
+diff -u docker-compose.prod.yml.bak-20261208 docker-compose.prod.yml
+
+# 4) 저위험 순 적용 (--no-deps, --build 절대 금지)
+docker compose -f docker-compose.prod.yml up -d --no-deps prometheus
+docker compose -f docker-compose.prod.yml up -d --no-deps grafana
+docker compose -f docker-compose.prod.yml up -d --no-deps db-backup
+docker compose -f docker-compose.prod.yml up -d --no-deps redis
+docker compose -f docker-compose.prod.yml up -d --no-deps db
+docker compose -f docker-compose.prod.yml up -d --no-deps --no-build backend
+
+# 5) 최종 검증
+docker compose -f docker-compose.prod.yml ps --format 'table {{.Service}}\t{{.Status}}\t{{.Ports}}'
+curl -fsS http://127.0.0.1:8080/actuator/health
+curl -fsS http://127.0.0.1:9091/api/v1/targets | grep -o '"health":"[^"]*"'
+```
+
+### 즉시 롤백 명령 (이상 시)
+```bash
+cd ~/crypto-auto-trader
+cp -p docker-compose.prod.yml.bak-20261208 docker-compose.prod.yml
+docker compose -f docker-compose.prod.yml up -d --no-deps --no-build db backend grafana prometheus db-backup redis
+```

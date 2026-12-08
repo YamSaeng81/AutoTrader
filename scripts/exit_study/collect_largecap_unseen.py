@@ -30,37 +30,70 @@ from typing import Any, Callable, Final, Iterable, Mapping, Optional, Sequence
 
 import requests
 
-from collect_candles import (
-    DEFAULT_SLEEP_SEC,
-    DEV_END_UTC,
-    DEV_START_UTC,
-    FETCH_START_UTC,
-    HOLDOUT_END_UTC,
-    HOLDOUT_START_UTC,
-    MAX_RETRIES,
-    MIN_VALID_BAR_RATIO,
-    REQUEST_TIMEOUT_SEC,
-    WARMUP_BARS_REQUIRED,
-    CollectedMarketData,
-    HttpResponseLike,
-    HttpSessionLike,
-    expected_hourly_bars,
-    fetch_market_h1_candles,
-    format_utc,
-    parse_remaining_sec,
-    read_market_cache,
-    write_market_cache,
-)
-from freeze_daily_sma_roster import (
-    DEV_END_EXCL,
-    DEV_START,
-    HOLDOUT_END_EXCL,
-    HOLDOUT_START,
-    MAX_MISSING_HOLD_RATE,
-    DailyCloseWindowStats,
-    compute_window_missing_hold_stats,
-    extract_daily_close_dates,
-)
+try:
+    from scripts.exit_study.collect_candles import (
+        DEFAULT_SLEEP_SEC,
+        DEV_END_UTC,
+        DEV_START_UTC,
+        FETCH_START_UTC,
+        HOLDOUT_END_UTC,
+        HOLDOUT_START_UTC,
+        MAX_RETRIES,
+        MIN_VALID_BAR_RATIO,
+        REQUEST_TIMEOUT_SEC,
+        WARMUP_BARS_REQUIRED,
+        CollectedMarketData,
+        HttpResponseLike,
+        HttpSessionLike,
+        expected_hourly_bars,
+        fetch_market_h1_candles,
+        format_utc,
+        parse_remaining_sec,
+        read_market_cache,
+        write_market_cache,
+    )
+    from scripts.exit_study.freeze_daily_sma_roster import (
+        DEV_END_EXCL,
+        DEV_START,
+        HOLDOUT_END_EXCL,
+        HOLDOUT_START,
+        MAX_MISSING_HOLD_RATE,
+        DailyCloseWindowStats,
+        compute_window_missing_hold_stats,
+        extract_daily_close_dates,
+    )
+except ImportError:
+    from collect_candles import (  # type: ignore[no-redef]
+        DEFAULT_SLEEP_SEC,
+        DEV_END_UTC,
+        DEV_START_UTC,
+        FETCH_START_UTC,
+        HOLDOUT_END_UTC,
+        HOLDOUT_START_UTC,
+        MAX_RETRIES,
+        MIN_VALID_BAR_RATIO,
+        REQUEST_TIMEOUT_SEC,
+        WARMUP_BARS_REQUIRED,
+        CollectedMarketData,
+        HttpResponseLike,
+        HttpSessionLike,
+        expected_hourly_bars,
+        fetch_market_h1_candles,
+        format_utc,
+        parse_remaining_sec,
+        read_market_cache,
+        write_market_cache,
+    )
+    from freeze_daily_sma_roster import (  # type: ignore[no-redef]
+        DEV_END_EXCL,
+        DEV_START,
+        HOLDOUT_END_EXCL,
+        HOLDOUT_START,
+        MAX_MISSING_HOLD_RATE,
+        DailyCloseWindowStats,
+        compute_window_missing_hold_stats,
+        extract_daily_close_dates,
+    )
 
 # ── 사전 등록 고정 상수 (docs/DAILY_SMA20_LARGECAP_PREREG_20261208.md §3~§4) ──
 

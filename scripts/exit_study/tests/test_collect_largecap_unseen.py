@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from collect_candles import (
+from scripts.exit_study.collect_candles import (
     DEV_END_UTC,
     DEV_START_UTC,
     FETCH_START_UTC,
@@ -18,7 +18,7 @@ from collect_candles import (
     CollectedMarketData,
     NormalizedCandle,
 )
-from collect_largecap_unseen import (
+from scripts.exit_study.collect_largecap_unseen import (
     MarketEligibilityResult,
     VolumeRankEntry,
     build_roster_payload,

@@ -100,8 +100,13 @@
 
 ---
 
-## 6. 재현성 및 무결성 체크섬
-- 입력 동결 체크섬: [SHA256SUMS_LARGECAP.txt](../scripts/exit_study/frozen/SHA256SUMS_LARGECAP.txt)
-- 실행 산출물 체크섬: [SHA256SUMS_LARGECAP_RESULTS.txt](../scripts/exit_study/frozen/SHA256SUMS_LARGECAP_RESULTS.txt)
+## 6. 재현성 · 무결성 체크섬 및 Claude 교차 검증 기록
+- 입력 동결 체크섬: [SHA256SUMS_LARGECAP.txt](../scripts/exit_study/frozen/SHA256SUMS_LARGECAP.txt) (27/27 일치)
+- 실행 산출물 체크섬: [SHA256SUMS_LARGECAP_RESULTS.txt](../scripts/exit_study/frozen/SHA256SUMS_LARGECAP_RESULTS.txt) (9/9 일치)
 - 평가 결과 JSON: [largecap_evaluation.json](../scripts/exit_study/out_largecap/largecap_evaluation.json) (`SHA-256: 3cdb9240a616e3e971a2a0021889b93debd2eac0687eadd746cf38a4fec96f74`)
-- 테스트 검증: `pytest scripts/exit_study/tests/` **27/27 통과**, Java 하네스 `ExitStudyEngine.java` (`ba6deb24`) 수정 **0건**.
+- 테스트 검증: `pytest scripts/exit_study/tests/` (또는 `PYTHONPATH=.;scripts/exit_study python -m pytest scripts/exit_study/tests/`) **27/27 통과**, Java 하네스 `ExitStudyEngine.java` (`ba6deb24`) 수정 **0건**.
+- **Claude 독립 교차 검증 완료 (기준 커밋 `aa47d675`, 공식 판정 확정):**
+  - 임시 폴더에서 `evaluate_largecap.run_evaluation()`을 재실행한 모든 수치 및 공식 판정 `REJECT_OR_HOLD_KEEP_CURRENT_203`이 100% 일치하고, 체크섬 36건 및 `KRW-BTC.json.gz` SHA 일치 확인.
+  - **절차적 투명성 기록 (판정 불변):** Hold-out 실행(`45bf5f5a`) 이후 평가기(`evaluate_largecap.py`)의 기계적 경로·키 버그 3건(출력 경로 `cache/daily_*_equity_daily.csv.gz`·`results/*`, MDD 키 `portfolio_mdd_pct`, `build_portfolio_returns_from_equity(d_eq)` 인자)을 수정(`aa47d675`)했으며, 판정 기준·임계값·표본 변경은 0건이다.
+  - **재현성 보완:** OS 간 CRLF/LF 줄바꿈 변환으로 인한 해시 불일치를 방지하기 위해 `.gitattributes`에 `scripts/exit_study/frozen/** -text` · `scripts/exit_study/out_largecap/** -text`를 추가했다.
+  - **제외 규칙 참고:** 이름 키워드 규칙(`gold`, `usd`)에 따라 `KRW-AGLD`, `KRW-CHIP`이 사전 제외되었다.

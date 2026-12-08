@@ -30,3 +30,7 @@ docs/OPS_DAILY_CHECK_ARCHIVE_20261112.md -text
 docs/OVERNIGHT_20261111_HANDOFF_ARCHIVE_20261112.md -text
 docs/NEXT_ARCHIVE_20261112.md -text
 docs/DOCS_INDEX_ARCHIVE_20261112.md -text
+
+# exit_study 동결 매니페스트 및 대형주 검증 산출물: OS 간 줄바꿈 변환으로 인한 SHA-256 불일치 방지
+scripts/exit_study/frozen/** -text
+scripts/exit_study/out_largecap/** -text
