@@ -7,6 +7,7 @@ import org.springframework.jdbc.core.ConnectionCallback;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.annotation.Propagation;
 
 import java.sql.Timestamp;
 import java.time.OffsetDateTime;
@@ -45,7 +46,9 @@ public class MarketDataUpsertService {
     private volatile Boolean postgres;
 
     /**
-     * 한 (코인, 타임프레임) 의 캔들을 upsert 한다 — <b>이 호출이 하나의 트랜잭션</b>이다(호출자가 트랜잭션이 아니면).
+     * 한 (코인, 타임프레임)의 캔들을 독립 트랜잭션으로 upsert 한다.
+     * fetchWithCache는 바깥 업무 트랜잭션을 먼저 중단하므로 그 위에 캐시 트랜잭션이 중첩되지 않는다.
+     * 호출자는 같은 캐시 행을 수정한 트랜잭션에서 이 메서드를 부르면 안 된다.
      *
      * <p>🔴 2026-10-15 (선행 조건 5-g): 종전의 JPA 병합(saveAll)은 <b>조회한 뒤 삽입</b>이라, 두 트랜잭션이 같은 새 캔들을 동시에
      * 쓰면 늦은 쪽이 PK 중복으로 실패했다 — 동기화(60초)와 DYNAMIC 틱({@link MarketDataSyncService#fetchWithCache}, 틱 트랜잭션
@@ -55,7 +58,7 @@ public class MarketDataUpsertService {
      *
      * @return 저장 요청한 행 수
      */
-    @Transactional
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
     public int upsert(String coinPair, String timeframe, List<MarketDataCacheEntity> rows) {
         if (rows == null || rows.isEmpty()) return 0;
         List<MarketDataCacheEntity> sorted = rows.stream()

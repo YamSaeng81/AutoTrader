@@ -15,6 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.annotation.Propagation;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -189,7 +190,9 @@ public class MarketDataSyncService {
      * {@link #syncPair}와 같은 갭 조회 로직으로 캐시를 채우고, 캐시에 이미 있는 구간은 REST를
      * 다시 부르지 않는다.</p>
      */
-    @Transactional
+    // Cache/REST work must never enlist in the caller's trading transaction. Otherwise
+    // even a caught cache error marks the tick rollback-only (and aborts its PG connection).
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
     public List<Candle> fetchWithCache(String coinPair, String timeframe, int lookbackCandles) {
         if (upbitRestClient == null) return List.of();
 

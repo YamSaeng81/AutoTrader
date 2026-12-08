@@ -43,7 +43,7 @@ public class MarketDataCacheEntity {
     @Column(name = "close", nullable = false)
     private BigDecimal close;
 
-    @Column(name = "volume", nullable = false)
+    @Column(name = "volume", nullable = false, precision = 38, scale = 8)
     private BigDecimal volume;
 
     public Instant getTime()       { return time; }
