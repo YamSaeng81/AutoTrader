@@ -1,0 +1,16 @@
+{
+  "phase": "DEV",
+  "executed_at_utc": "2026-12-08T05:38:59.242499200Z",
+  "runner_git_sha": "99bbfa3b2f918ad0fd94ba6b9c22f561d0e99316",
+  "eval_start_utc": "2022-01-01T00:00:00Z",
+  "eval_end_utc": "2026-01-01T00:00:00Z",
+  "black_swan_guard_included": false,
+  "track_a_params": {"weakThreshold": 0.20, "strongThreshold": 0.40, "emaFilterDampenFactor": 0.7, "ema200MarginPct": 3.0, "investRatio": 0.80},
+  "track_b_params": {"ema200MarginPct": 0.0, "investRatio": 0.80},
+  "panel_g_count": 18,
+  "panel_m_count": 4,
+  "cache_file_count": 26,
+  "summary_rows": 182,
+  "trade_rows": 33665,
+  "equity_rows": 265902
+}
