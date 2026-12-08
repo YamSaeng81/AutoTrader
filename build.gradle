@@ -116,5 +116,13 @@ subprojects {
             testLogging.showStandardStreams = true
             maxHeapSize = '2g'
         }
+        // 청산 구조 비교 오프라인 실험 (docs/EXIT_EXPERIMENT_PREREG_20261208.md)
+        if (System.getProperty('exitstudy.cache')) {
+            ['exitstudy.cache', 'exitstudy.roster', 'exitstudy.out', 'exitstudy.phase'].each { k ->
+                if (System.getProperty(k)) { systemProperty k, System.getProperty(k) }
+            }
+            testLogging.showStandardStreams = true
+            maxHeapSize = '2g'
+        }
     }
 }
