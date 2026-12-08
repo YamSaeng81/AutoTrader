@@ -127,7 +127,8 @@ docker compose -f docker-compose.prod.yml images backend
 '@
 
 $remotePreviewScriptUnix = $remotePreviewScript -replace "`r`n", "`n"
-$remotePreviewScriptUnix | ssh -p $SshPort "$SshUser@$SshHost" "bash -s"
+$previewB64 = [Convert]::ToBase64String([System.Text.Encoding]::UTF8.GetBytes($remotePreviewScriptUnix))
+ssh -p $SshPort "$SshUser@$SshHost" "echo '$previewB64' | base64 -d | bash -s"
 if ($LASTEXITCODE -ne 0) {
     throw "사전 점검 또는 패치 생성 단계에서 중단되었습니다 (exit=$LASTEXITCODE). 서버 설정은 변경되지 않았습니다."
 }
@@ -177,7 +178,8 @@ sha256sum docker-compose.prod.yml
 '@
 
 $remoteApplyScriptUnix = $remoteApplyScript -replace "`r`n", "`n"
-$remoteApplyScriptUnix | ssh -p $SshPort "$SshUser@$SshHost" "bash -s"
+$applyB64 = [Convert]::ToBase64String([System.Text.Encoding]::UTF8.GetBytes($remoteApplyScriptUnix))
+ssh -p $SshPort "$SshUser@$SshHost" "echo '$applyB64' | base64 -d | bash -s"
 if ($LASTEXITCODE -ne 0) {
     Write-Host "적용 중 오류 발생! 필요 시 서버에서 아래 롤백 명령을 실행하세요:" -ForegroundColor Red
     Write-Host "  cd ~/crypto_trader/AutoTrader && cp -p docker-compose.prod.yml.bak-20261208 docker-compose.prod.yml && docker compose -f docker-compose.prod.yml up -d --no-deps --no-build db backend grafana prometheus db-backup redis" -ForegroundColor Yellow
