@@ -183,7 +183,8 @@ docker compose -f docker-compose.prod.yml exec -T redis redis-server --version
 - **코드 감사 해소 (`581994e6` 기준 · Claude 읽기 전용 검증):**
   - **`U-4` 해소:** 브라우저는 `:8080`을 직접 호출하지 않음(Next.js `/api/proxy` → 내부망 `http://backend:8080` 중계, `ws://`/`:8080` 직접 호출 0건). 단계 C `127.0.0.1:8080` 축소 시 웹 화면 무영향.
   - **`U-9` 해소:** `application-prod.yml` 없음. `application.yml` 기준 `/actuator/health`(`show-details: never`) · `/actuator/prometheus` 무인증 개방 → 단계 C `127.0.0.1:8080` 적용 시 외부 노출 일괄 해소(내부 Prometheus 수집 무영향).
-- **남은 선행 확인:** `U-1`/`U-2`/`U-3`(공유기 및 감시기 PC 설정), `U-8`(backend 이미지 태그/재빌드 여부). 단계 C는 `#95` 임대/보유 공백 창에서만 실행.
+  - **`U-8` 및 66개 Paper 세션(`522~587`) 재기동 안전 확인 해소:** `backend` 재기동 시 약 35초 후 DB의 `RUNNING` Paper 세션이 자동 재개(포지션·잔액 손실 없음; 재기동 시각만 검증 근거에 기록 권고). `up -d --no-deps --no-build backend`는 기존 로컬 `<project>-backend` 이미지를 재사용하며, 실행 전 `docker compose -f docker-compose.prod.yml images backend`로 태그 존재만 확인.
+- **남은 선행 확인:** `U-1`(공유기 8432 해제)만 사용자 직접 처리. 단계 C는 `#95` 종료 후 바로 실행 가능.
 
 ---
 
@@ -230,13 +231,15 @@ cp -p docker-compose.prod.yml docker-compose.prod.yml.bak-20261208
 docker compose -f docker-compose.prod.yml config --quiet
 diff -u docker-compose.prod.yml.bak-20261208 docker-compose.prod.yml
 
-# 4) 저위험 순 적용 (--no-deps, --build 절대 금지)
+# 4) 저위험 순 적용 (--no-deps, --build 절대 금지 · backend 기존 이미지 태그 사전 확인)
+docker compose -f docker-compose.prod.yml images backend
 docker compose -f docker-compose.prod.yml up -d --no-deps prometheus
 docker compose -f docker-compose.prod.yml up -d --no-deps grafana
 docker compose -f docker-compose.prod.yml up -d --no-deps db-backup
 docker compose -f docker-compose.prod.yml up -d --no-deps redis
 docker compose -f docker-compose.prod.yml up -d --no-deps db
 docker compose -f docker-compose.prod.yml up -d --no-deps --no-build backend
+# (참고: backend 재기동 시각(KST)을 66개 Paper 세션 검증 근거용으로 메모해 둔다)
 
 # 5) 최종 검증
 docker compose -f docker-compose.prod.yml ps --format 'table {{.Service}}\t{{.Status}}\t{{.Ports}}'
