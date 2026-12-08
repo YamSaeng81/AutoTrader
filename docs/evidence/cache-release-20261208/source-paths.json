@@ -1,0 +1,8 @@
+[
+  "web-api/src/main/java/com/cryptoautotrader/api/entity/MarketDataCacheEntity.java",
+  "web-api/src/main/java/com/cryptoautotrader/api/service/MarketDataSyncService.java",
+  "web-api/src/main/java/com/cryptoautotrader/api/service/MarketDataUpsertService.java",
+  "web-api/src/main/resources/db/migration/V98__market_data_cache_volume_capacity.sql",
+  "web-api/src/test/java/com/cryptoautotrader/api/service/MarketDataCacheJpaBoundaryTest.java",
+  "web-api/src/test/java/com/cryptoautotrader/api/service/MarketDataCacheTransactionBoundaryTest.java"
+]

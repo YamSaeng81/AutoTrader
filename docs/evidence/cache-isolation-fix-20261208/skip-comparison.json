@@ -1,0 +1,15 @@
+{
+  "old_skips": 167,
+  "new_skips": 169,
+  "added": [
+    [
+      "com.cryptoautotrader.api.backtest.P1ChangesBacktestVerification",
+      "p1b_doge_ema200_\uc608\uc678_\ud6a8\uacfc_\uce21\uc815()"
+    ],
+    [
+      "com.cryptoautotrader.api.backtest.P1ChangesBacktestVerification",
+      "p1a_transitional_adx_\uc815\ud569\ud654_\ud6a8\uacfc_\uce21\uc815()"
+    ]
+  ],
+  "removed": []
+}

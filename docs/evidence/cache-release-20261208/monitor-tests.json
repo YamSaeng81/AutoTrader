@@ -1,0 +1,22 @@
+[
+  {
+    "test": "test_restart95.py",
+    "rc": 0
+  },
+  {
+    "test": "test_admission.py",
+    "rc": 0
+  },
+  {
+    "test": "test_lease_keeper.py",
+    "rc": 0
+  },
+  {
+    "test": "test_r1_quiescent.py",
+    "rc": 0
+  },
+  {
+    "test": "test_start_pregrant.py",
+    "rc": 0
+  }
+]

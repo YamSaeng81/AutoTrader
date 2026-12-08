@@ -1,0 +1,13 @@
+{
+  "status": "FULL_REGRESSION_FAILED",
+  "source": "d7e582c991c93378849dfb1bf361334f157ffa9d",
+  "pid": 22680,
+  "at": "2026-12-08T00:49:28.100340+00:00",
+  "rc": 1,
+  "counts": {
+    "tests": 2146,
+    "failures": 2,
+    "errors": 0,
+    "skipped": 169
+  }
+}

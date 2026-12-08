@@ -1,0 +1,2611 @@
+{
+  "rc": 1,
+  "counts": {
+    "tests": 2146,
+    "failures": 2,
+    "errors": 0,
+    "skipped": 169
+  },
+  "suites": [
+    {
+      "module": "core-engine",
+      "name": "com.cryptoautotrader.core.backtest.BacktestEngineTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "core-engine",
+      "name": "com.cryptoautotrader.core.backtest.BacktestEvalContextTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "core-engine",
+      "name": "com.cryptoautotrader.core.backtest.BacktestExitRuleParityTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "core-engine",
+      "name": "com.cryptoautotrader.core.backtest.BtcGuardLookAheadTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "core-engine",
+      "name": "com.cryptoautotrader.core.backtest.FillSimulatorTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "core-engine",
+      "name": "com.cryptoautotrader.core.backtest.HeikinAshiStochBacktestRunner",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    },
+    {
+      "module": "core-engine",
+      "name": "com.cryptoautotrader.core.backtest.SignalExitGateAbBacktestRunner",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    },
+    {
+      "module": "core-engine",
+      "name": "com.cryptoautotrader.core.backtest.StrategyReviewAbBacktestRunner",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    },
+    {
+      "module": "core-engine",
+      "name": "com.cryptoautotrader.core.backtest.SupertrendFilterGateRunner",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    },
+    {
+      "module": "core-engine",
+      "name": "com.cryptoautotrader.core.backtest.SupertrendFilterQ2Runner",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    },
+    {
+      "module": "core-engine",
+      "name": "com.cryptoautotrader.core.backtest.SupertrendValidationRunner",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    },
+    {
+      "module": "core-engine",
+      "name": "com.cryptoautotrader.core.backtest.UnrealizedPnlInMetricsTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "core-engine",
+      "name": "com.cryptoautotrader.core.backtest.WalkForwardHoldOutGateTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "core-engine",
+      "name": "com.cryptoautotrader.core.backtest.WalkForwardTestRunnerTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "core-engine",
+      "name": "com.cryptoautotrader.core.backtest.WalkForwardVerdictSampleFloorTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "core-engine",
+      "name": "com.cryptoautotrader.core.backtest.WeakThresholdAbBacktestRunner",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    },
+    {
+      "module": "core-engine",
+      "name": "com.cryptoautotrader.core.metrics.MetricsCalculatorTest",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "core-engine",
+      "name": "com.cryptoautotrader.core.MinimumCandleContractTest",
+      "tests": 30,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "core-engine",
+      "name": "com.cryptoautotrader.core.portfolio.PortfolioManagerTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "core-engine",
+      "name": "MarketRegimeDetector \u2014 \uc2dc\uc7a5 \uc0c1\ud0dc \uac10\uc9c0",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "core-engine",
+      "name": "MarketRegimeFilter \u2014 \uc2dc\uc7a5 \uc0c1\ud0dc\ubcc4 \uc804\ub7b5 \uc801\ud569\uc131 \ub9e4\ud551",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "core-engine",
+      "name": "\u00a715 calculateInvestAmount \u2014 \ud3ec\uc9c0\uc158 \uc0ac\uc774\uc9d5",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "core-engine",
+      "name": "\u00a715 calculateStopLevels \u2014 SL/TP \ucd08\uae30 \uacc4\uc0b0",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "core-engine",
+      "name": "\u00a715 checkCandleExit \u2014 \uce94\ub4e4 \uae30\ubc18 \uccad\uc0b0 \uccb4\ud06c",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "core-engine",
+      "name": "\u00a73 checkCandleExitWithPath \u2014 OHLC \uacbd\ub85c \uc7ac\uad6c\uc131 + Monte Carlo",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "core-engine",
+      "name": "\u00a715 checkPriceExit \u2014 \ud604\uc7ac\uac00 \uae30\ubc18 \uccad\uc0b0 \uccb4\ud06c",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "core-engine",
+      "name": "\u00a715 updateTrailingStops \u2014 \ud2b8\ub808\uc77c\ub9c1 \uc2a4\ud0d1 \uac31\uc2e0",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "core-engine",
+      "name": "RiskEngine \u2014 \ud3ec\uc9c0\uc158 \uc0ac\uc774\uc9d5 + \uc0c1\uad00\uad00\uacc4 \uc2ac\ub86f",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "core-engine",
+      "name": "com.cryptoautotrader.core.selector.BlackSwanGuardTest",
+      "tests": 19,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "core-engine",
+      "name": "com.cryptoautotrader.core.selector.BtcMarketGuardTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "core-engine",
+      "name": "CandleDownsampler \u2014 \uc2dc\uac01 \uacbd\uacc4 \uc9d1\uacc4",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "core-engine",
+      "name": "com.cryptoautotrader.core.selector.CandleDownsamplerClosedOnlyTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "core-engine",
+      "name": "R3 \u2014 GRID \ud22c\ud45c \uc0c1\ud0dc\uc758 CMI_V2 \ucd5c\uc885 \uc2e0\ud638 \uc601\ud5a5 (\uc2e4\uc81c \uae30\ubcf8 \ud504\ub9ac\uc14b)",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "core-engine",
+      "name": "com.cryptoautotrader.core.selector.CompositePresetParityTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "core-engine",
+      "name": "CompositePullbackMtfStrategy \u2014 \ub20c\ub9bc\ubaa9 \ud68c\ubcf5 \uc9c4\uc785 \uc804\ub7b5",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "core-engine",
+      "name": "com.cryptoautotrader.core.selector.CompositeStrategyEmaDeadbandTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "core-engine",
+      "name": "CompositeStrategy \u2014 Weighted Voting \uc2e0\ud638 \uc870\ud569",
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "core-engine",
+      "name": "com.cryptoautotrader.core.selector.Ema200RegimeGateTest",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "core-engine",
+      "name": "MtfConfirmedStrategy \u2014 HTF \ud655\uc778 \ub798\ud37c (SL/TP \ubcf4\uc874 \u00b7 strictHtf)",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "core-engine",
+      "name": "MultiTimeframeFilter \u2014 HTF/LTF \uc2e0\ud638 \uc870\ud569",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "core-engine",
+      "name": "com.cryptoautotrader.core.selector.RangeRegimeGateArmParityTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "core-engine",
+      "name": "com.cryptoautotrader.core.selector.SignalQualityDampenGateFingerprintTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "core-engine",
+      "name": "SignalQualityDampenGate \u2014 \uc57c\uac04\u00b7TRANSITIONAL \uac10\uc1e0 \uacc4\uc218",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "core-engine",
+      "name": "StrategySelector \u2014 Regime\ubcc4 \uc804\ub7b5 \uadf8\ub8f9 \uc120\ud0dd",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "core-engine",
+      "name": "strictHtf \ubb34\ud6a8 \uc99d\uba85 \u2014 HTF \ud655\uc778\uc790\uac00 Supertrend \uc778 \uacbd\uc6b0",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "core-engine",
+      "name": "com.cryptoautotrader.core.selector.WatchlistQualityGateTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "core-engine",
+      "name": "com.cryptoautotrader.core.selector.WeightOverrideTimeframeTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "core-engine",
+      "name": "com.cryptoautotrader.core.StrategyBehaviourFingerprintTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "strategy-lib",
+      "name": "com.cryptoautotrader.strategy.atrbreakout.AtrBreakoutStrategyTest",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "strategy-lib",
+      "name": "com.cryptoautotrader.strategy.bollinger.BollingerStrategyTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "strategy-lib",
+      "name": "com.cryptoautotrader.strategy.ConflictingSignalTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "strategy-lib",
+      "name": "com.cryptoautotrader.strategy.dailysma.DailySmaTrendStrategyTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "strategy-lib",
+      "name": "com.cryptoautotrader.strategy.ema.EmaCrossStrategyTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "strategy-lib",
+      "name": "GridStrategy \u2014 \ub808\ubca8 \ud574\uc81c",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "strategy-lib",
+      "name": "GRID \ud22c\ud45c \uc0c1\ud0dc \u2014 \ub2e8\ub3c5 GRID \uc7ac\uae30\ub3d9 \uc758\uc874 \ud2b9\uc131(\uc9c0\uc18d HOLD/\uc0c8 BUY)\u00b7\uc131\ubd84 GRID \uc7ac\uae30\ub3d9 \ubb34\uad00\u00b7dedup \ub054 \ub300\uc870",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "strategy-lib",
+      "name": "com.cryptoautotrader.strategy.heikinashi.HeikinAshiStochStrategyTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "strategy-lib",
+      "name": "com.cryptoautotrader.strategy.macd.MacdStrategyTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "strategy-lib",
+      "name": "com.cryptoautotrader.strategy.macdstochbb.MacdStochBbStrategyCooldownTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "strategy-lib",
+      "name": "com.cryptoautotrader.strategy.orderbook.OrderbookImbalanceStrategyTest",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "strategy-lib",
+      "name": "com.cryptoautotrader.strategy.PercentUnitConsistencyTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "strategy-lib",
+      "name": "com.cryptoautotrader.strategy.rsi.RsiStrategyTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "strategy-lib",
+      "name": "com.cryptoautotrader.strategy.RsiSingleSourceTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "strategy-lib",
+      "name": "com.cryptoautotrader.strategy.supertrend.SupertrendStrategyTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "strategy-lib",
+      "name": "com.cryptoautotrader.strategy.volumedelta.VolumeDeltaStrategyTest",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "strategy-lib",
+      "name": "com.cryptoautotrader.strategy.vwap.VwapStrategyTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "strategy-lib",
+      "name": "\ubb34\ubcc0\ub3d9 \uad6c\uac04 \uacbd\uacc4",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "exchange-adapter",
+      "name": "com.cryptoautotrader.exchange.TestHooksTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "exchange-adapter",
+      "name": "com.cryptoautotrader.exchange.upbit.UpbitRequestLimiterTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.backtest.P1ChangesBacktestVerification",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 2
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.backtest.PullbackMtfBacktestRunner",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    },
+    {
+      "module": "web-api",
+      "name": "COMPOSITE_MEANREV_BB \ud504\ub9ac\uc14b \u2014 \ub4f1\ub85d\u00b7\uac8c\uc774\ud2b8 \uacc4\uc57d",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "BacktestController \ud1b5\ud569 \ud14c\uc2a4\ud2b8",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "DataController \ud1b5\ud569 \ud14c\uc2a4\ud2b8",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.controller.DynamicSessionPaperVisibilityTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "\uc77d\uae30 API \uc624\ub958 \uc751\ub2f5 \u2014 \uc120\uc5b8 \uc0c1\ud0dc \ubcf4\uc874\u00b7\uc6d0\ubb38 \ubbf8\ub178\ucd9c\u00b7\uc758\ub3c4 \uc678 500 \uc720\uc9c0\u00b7DYNAMIC \uae30\uc874 \uacc4\uc57d \ubd88\ubcc0",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "\uc77d\uae30 API 1\ub2e8\uacc4 \u2014 \uc8fc\ubb38 DTO \ub204\ucd9c 0\u00b7\uc885\ub958 \uaca9\ub9ac\u00b7\ud398\uc774\uc9c0 \uacbd\uacc4\u00b7\uc138\uc158 \uc5c6\uc74c\u00b7NULL/UNKNOWN/\uc815\uc815 \uc6d0\uac12\u00b7\uacb0\uc815\uc801 \uc815\ub82c\u00b7\uc778\uc99d",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "StrategyController \ud1b5\ud569 \ud14c\uc2a4\ud2b8",
+      "tests": 16,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "SystemController \ud1b5\ud569 \ud14c\uc2a4\ud2b8",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.llm.provider.ClaudeProviderHttpTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.llm.provider.ClaudeResponseParsingTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.n13.HoldBaselineLoopPgTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 4
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.n13.HoldBaselineSqlEquivalencePgTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 6
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.news.NewsFetchGapReproTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.news.NewsFetchResultContractTest",
+      "tests": 36,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.news.NewsHttpErrorLogTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.news.NewsResponseShapeTest",
+      "tests": 27,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "BlockedReasonNormalizer \u2014 \ucc28\ub2e8 \uc0ac\uc720 \uadf8\ub8f9\ud551 \ud0a4 \uc815\uaddc\ud654 (2026-07-20)",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "FilterTagClassifier \u2014 reason \ubb38\uc790\uc5f4 \ud544\ud130 \ud0dc\uadf8 \ubd84\ub958",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.report.MarketTrendScannerTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "A+B+C \uad50\ucc28 \u2014 \uae08\uc561/BTC\u00b7\ube44\uc6a9 \ud310\uc815 \ubd88\uac00\u00b7\ucd5c\uc18c \uc54c\ub9bc\u00b7\uc608\uc57d \uac70\uc808 (\uaca9\ub9ac PG)",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    },
+    {
+      "module": "web-api",
+      "name": "A/B \uc2e4\uc81c \uc5f0\uacb0 \u2014 HTTP \uc0dd\uc131 8 \u2192 \uc9c0\ubb38 \u2192 psql \ud655\uc778 \u2192 \uc644\uc131 \u2192 psql \ucd94\ucd9c \u2192 \uc9d1\uacc4, \uc74c\uc131(\uc9c0\ubb38 \uc5c6\uc74c\u00b7\ubcf5\uc218\u00b7T0 \uc804 \uac70\ub798\u00b7\uc800\uc7a5\uac12 \ubd88\uc77c\uce58)",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    },
+    {
+      "module": "web-api",
+      "name": "A/B \uc2e4\uc81c \uc5f0\uacb0 v4 \u2014 HTTP \uc0dd\uc131 8 \u2192 \uc9c0\ubb38 \u2192 psql \ud655\uc778 \u2192 \uc644\uc131 \u2192 psql \ucd94\ucd9c \u2192 \uc9d1\uacc4, \uc74c\uc131(\uc9c0\ubb38 \uc5c6\uc74c\u00b7\ubcf5\uc218\u00b7T0 \uc804 \uac70\ub798\u00b7\uc800\uc7a5\uac12 \ubd88\uc77c\uce58)",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    },
+    {
+      "module": "web-api",
+      "name": "LlmTaskRouter",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "NewsAggregatorService",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "ReportComposer",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "LIVE_ALIGNED v1.148 \u00a73-3 \u2014 \ubcc4\ub3c4 \ucee8\ud14d\uc2a4\ud2b8 \uae30\ub3d9 \ub4a4 \uccad\uc0b0 \ub300\uae30\u00b7\ud310\ub2e8 \uc2dc\uac01\u00b7MDD \ud53c\ud06c \ubcf4\uc874",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "v1.168 \ube44\uc815\uc2dc \uc790\ub8cc \uc815\uc2dc \uacbd\uacc4 \ud0d0\uce68 \u2014 \uc81c\ud488 \ucd5c\uc2e0\uc131\u00b7\ud68c\ucc28 \ud568\uc218",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "LIVE_ALIGNED v1.147 \ubcf4\uc644 \u2014 \uc4f0\uae30 \uc9c1\uc804 \ub9cc\ub8cc\u00b7\uccad\uc0b0 \ub300\uae30(0\uc6d0 \uae08\uc9c0\u00b7\uc0ac\uc720 \ubcf4\uc874\u00b7\uccab \uc720\ud6a8 \uc2dc\uc138)\u00b7\uc704\ud5d8 \uc785\ub825\u00b7\uc6d0\uc790\uc131\u00b7\ucee4\ubc0b \ub4a4 \ubcf4\uace0",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "LIVE_ALIGNED v1.148 \ubcf4\uc644 \u2014 \ub300\uae30 \uc815\uc0b0 \uac00\uaca9\u00b7\uc0ad\uc81c \uac70\uc808\u00b7\ubbf8\uc815\uc0b0 \ubcf4\uc720 \ub178\ucd9c\u00b7\ucee4\ubc0b \ub4a4 \ubcf4\uace0 \uaca9\ub9ac\u00b7\ub7f0\ud0c0\uc784 \uc0c1\ud0dc \uc5f4",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "LIVE_ALIGNED v1.150 \ubcf4\uc644 \u2014 \uc815\uc9c0 \uacb0\uacfc DB \ud655\uc815\u00b7\uc77c\uad04 \uc815\uc9c0 \uc218\u00b7\ubcf4\uc720 \ud55c \uc2a4\ub0c5\uc0f7\u00b7\uc794\uace0/\ubaa9\ub85d/\uc131\uacfc \ud3c9\uac00 \uc0c1\ud0dc",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "V96 \uc2e4\uc81c PG \u2014 \uc870\uac74\ubd80 \ud53c\ud06c \uac31\uc2e0\u00b7\ub3d9\uc2dc \uac31\uc2e0\u00b7\uc815\ubc00\ub3c4\u00b7\ud638\ucd9c\uc790 \ub864\ubc31\u00b7\uc5d4\ud2f0\ud2f0 \uc800\uc7a5 \ubd88\uac04\uc12d\u00b7\uc7ac\uae30\ub3d9 \ubcf5\uc6d0\uacfc \uccab \uc720\ud6a8 \uc2dc\uc138 \uc815\uc0b0 1\ud68c",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 5
+    },
+    {
+      "module": "web-api",
+      "name": "\uc6d0\uc790 \ud68c\uacc4 \uc6b0\ud68c \uacbd\ub85c \ud68c\uadc0 \u2014 \ud0c0\uc784\uc544\uc6c3 \uc9c1\uc804 \uccb4\uacb0\u00b7\ucde8\uc18c \uc2e4\ud328 \ud6c4 \uccb4\uacb0",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "B01 \uc2e4\uc81c \ub2e4\uc74c \ub9e4\ub3c4 \ubd09 \u2014 \uacf5\ud1b5 \uc2dc\uacc4\ub85c \ub2e4\uc74c \ub9c8\uac10 \ubd09, \ud3c9\uac00 \ud45c\uc2dc\u00b7\ubcf4\uc720 \uc2dc\uc791\uc744 \uac74\ub4dc\ub9ac\uc9c0 \uc54a\uc74c",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "\uc794\uc561 \ubc18\uc601\uac12 \uaddc\uce59 \u2014 \uc694\uccad\uc561 \ubc84\ub9bc\u00b7\ub204\uc801 \uae08\uc561 \ub450 \uc790\ub9ac HALF_UP",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "I \uc794\uace0\u00b7\ubaa9\ub85d RR \u2014 \uc2e4\uc81c PG \uacbd\ud569: \uc870\ud68c \ub3c4\uc911 \uc815\uc0b0\uc774 \ucee4\ubc0b\ub3fc\ub3c4 \uc751\ub2f5\uc740 \uc815\uc0b0 \uc804 \uc2a4\ub0c5\uc0f7 \ud558\ub098, \ucee4\ubc0b \ub4a4 \uc870\ud68c\ub294 \uc815\uc0b0 \ub4a4 \ud558\ub098",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 2
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.BenchmarkAlphaServiceTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "BTC \uad00\ubb38 \ub370\uc774\ud130 \uacf5\uae09 \u2014 BTC \uc138\uc158 \uc5c6\ub294 LIVE\u00b7DYNAMIC: \uc218\uc9d1 \uc2e4\ud328\uba74 \ucc28\ub2e8, \uc218\uc9d1\ub418\uba74 \uc9c4\uc785",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "BTC \uae09\ub77d \uad00\ubb38 \ud310\uc815 \ubd88\uac00 \u2014 \uce94\ub4e4\uc774 \uc5c6\uac70\ub098 \ub0a1\uc73c\uba74 LIVE\u00b7DYNAMIC \uc758 \ud3c9\uac00\u00b7\uc2b9\uc778 \uc2dc\uc810 \ub9e4\uc218\ub97c \ub9c9\uace0, \ucd5c\uc2e0\uc774\uba74 \ub098\uac04\ub2e4",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.BtcRoundSecondKeyCollisionTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "\ub9e4\uc218 \uc815\uc0b0 \u2014 \ubd80\ubd84 \uccb4\uacb0 \uc7ac\ud3f4\ub9c1 \u00b7 \uccb4\uacb0\ub7c9 \uac10\uc18c \u00b7 \uc218\uc218\ub8cc \uac10\uc18c",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "\uc2dd\ubcc4\uc790 \ucde8\uc18c\u00b7\ucde8\uc18c \ud655\uc778\u00b7\ub2a6\uc740 \uccb4\uacb0 \uc815\ub9ac",
+      "tests": 74,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "\ucde8\uc18c \uacb0\uacfc\uac00 \ubd88\uba85\uc774\uba74 \ucde8\uc18c\ub85c \uae30\ub85d\ud558\uc9c0 \uc54a\ub294\ub2e4 (\uc120\ud589 \uc870\uac74 5)",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.CandleDataFreshnessSchedulerTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "\uce94\ub4e4 \ucd5c\uc2e0\uc131 \u2014 \ucd5c\uc2e0 \uc644\ub8cc \ubd09 \u00b7 \uacb0\uce21 \u00b7 \uc9c4\ud589 \uc911 \ubd09",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "\ud310\uc815 \ucc3d \uc548\uc758 \uacb0\uce21 \uc7ac\uc218\uc9d1",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "\uce94\ub4e4 \ud310\uc815 \ubd88\uac00 \ud68c\ucc28 \u2014 \uc2dc\uac04 \ucd08\uacfc\u00b7\uc720\ud6a8 \ud604\uc7ac\uac00 \uc190\uc808\u00b7\uc775\uc808\uc740 \uacc4\uc18d, \ub0a1\uc740 \uc2dc\uc138\ub85c\ub294 \ud310\uc815 \uc548 \ud568",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "\uacf5\uc2dd \uc810\uac80 \uacf5\ubc31 \u2014 \uce94\ub4e4 \ucd5c\uc2e0\uc131 \uad00\ubb38 \uc608\uc678",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.CandleRefreshReportRetryTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "\uacf5\uc720 \ud480 \ud55c\ub3c4 \u00b7 \uacc4\uc88c \uc5ec\ub825\uc758 \uc815\uc758",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.CapitalPoolRegistrationTest",
+      "tests": 6,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "claim \uaddc\uce59\uacfc \uc751\ub2f5 \ubd88\uba85 \ucd94\uc801 (V84)",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "v1.158 \uacb0\uc815 3 \u2014 CLOSING \uacfc \ub9e4\ub3c4 \uc758\ub3c4 \uc6d0\uc790\uc131 (\ub85c\uceec PostgreSQL)",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 5
+    },
+    {
+      "module": "web-api",
+      "name": "v1.158 \uacb0\uc815 3 \u2014 CLOSING+\uc758\ub3c4 \ub864\ubc31 \uacc4\uc57d (\ub85c\uceec PostgreSQL)",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 2
+    },
+    {
+      "module": "web-api",
+      "name": "\uc2dc\ud5d8 11 \u2014 \uc11c\ub85c \ub2e4\ub978 \uc138\uc158\uc758 \ub3d9\uc2dc \uc9c4\uc785\uacfc \uc608\uc57d \uc0c1\ud55c",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "\uc2dc\ud5d8 10 \u2014 \uac19\uc740 \uc8fc\ubb38\uc758 \ub3d9\uc2dc \ubc18\uc601\uc5d0\uc11c \uc815\uc0b0\uc740 \ud55c \ubc88",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "\ube44\uc6a9 \uae30\uc900 \uacbd\uacc4 \u2014 \uc8fc\ubb38 \uc6d0\ucc9c \uc5c6\ub294 \uccad\uc0b0\u00b7\ub9e4\ub3c4 \uc218\uc218\ub8cc NULL\u00b7\uc790\ub3d9 \ud574\uc81c\u00b7\ubbf8\uc138 \uc190\uc2e4 (\uaca9\ub9ac PG)",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    },
+    {
+      "module": "web-api",
+      "name": "\ube44\uc6a9 \uae30\uc900 \ud6c4\uc18d \uacbd\uacc4 \u2014 BUY \uc218\ub7c9 NULL\u00b7\ub9e4\ub3c4 \ub300\uae08/\uc218\ub7c9 NULL\u00b7\uc608\uc57d \uac70\uc808 \uc131\uacfc \uc81c\uc678 (\uaca9\ub9ac PG)",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    },
+    {
+      "module": "web-api",
+      "name": "\ube44\uc6a9 \uae30\uc900 \uc190\uc2e4 \ubcf4\ud638 \u2014 \ubd80\ud638\u00b7\ud06c\uae30\u00b70 \uacbd\uacc4\u00b7\uc5f0\uc18d \uc190\uc2e4\u00b7\ucc3d \uacbd\uacc4\u00b7\ubd80\ubd84 \ub9e4\ub3c4\u00b7\uc815\uc815\u00b7\ubc18\ubcf5\u00b7\ub864\ubc31\u00b7\ud310\uc815 \ubd88\uac00 (\uaca9\ub9ac PG)",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.CrossSessionExposureTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "DAILY_SMA20 LIVE \uc8fc\ubb38 \uacbd\ub85c \u2014 \ub9c8\uac10 \ubd09 \uc9c4\uc785\u00b7EMA200 \ucc28\ub2e8\u00b7\uc2dc\uac04 \uccad\uc0b0\u00b7SELL \ucc28\ub2e8\u00b7\uc7ac\uc9c4\uc785\u00b7\ub9e4\uc218\uae08",
+      "tests": 24,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "DAILY_SMA20 \uc804\ud5a5 \ubaa8\uc758 \u2014 PAPER 1\ud68c \ub9e4\uc218 \uc0c1\ud55c\u00b7\ucd5c\uc18c \uc6d0\uae08",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.DbResetPasswordTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.DeleteGuardFollowupTest",
+      "tests": 20,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "\uc0ad\uc81c \ubcf4\ud638 PG \u2014 \uc7a0\uae08 \ub300\uae30\u00b7\ub2e4\uac74 \uc804\uccb4 \uac70\uc808\u00b7\ubcf4\ud638 \ud63c\ud569\u00b7\ub300\uc870\uad70\u00b7\uc7a0\uae08 \uc21c\uc11c\u00b7\uc2dc\uc791/\uc0ad\uc81c \uacbd\ud569",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 8
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.DeletionGuardTest",
+      "tests": 31,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "\uc774\uc911 \ub9e4\ub3c4 \ucc28\ub2e8 \u2014 \ubc18\uc601\ub418\uc9c0 \uc54a\uc740 \ub9e4\ub3c4\uac00 \uc788\ub294 \ud3ec\uc9c0\uc158\uc5d0\ub294 \uc0c8 \ub9e4\ub3c4\ub97c \ub0b4\uc9c0 \uc54a\ub294\ub2e4",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.DynamicBalanceLeakTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "DYNAMIC BLACK_SWAN \ucfe8\ub2e4\uc6b4 \u2014 PAPER \ud3c9\uac00\uac00 REAL \uc9c4\uc785\uc744 \ub9c9\ub294\uac00(\uc138\uc158 \uc885\ub958 \uac04 \uacf5\uc720 \uc0c1\ud0dc)",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.DynamicBlackSwanCooldownRestoreTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.DynamicBlackSwanPriceGuardTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.DynamicBuyCompletesConsistentlyTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.DynamicBuyExternalSubmissionBoundaryTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.DynamicBuyOuterWriteOrderingTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.DynamicCircuitBreakerTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.DynamicDuplicatePositionTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "\uae08\uc561/BTC \ud6c4\ubcf4 \u2014 maxOrderKrw\u00b7excludeCoins \uc0dd\uc131 \uacc4\uc57d, \ub9e4\ud68c \uc0c1\ud55c, BTC \uc2e0\uaddc \ub9e4\uc218 \uc81c\uc678, \uae30\uc874 \uc138\uc158\u00b7\uc9c0\ubb38 \ubd88\ubcc0",
+      "tests": 23,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "DYNAMIC \uccb4\uacb0 \ud68c\uacc4 \u2014 \uc6d0\uc790 \uacbd\ub85c \ud1b5\ud569",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.DynamicGhostPositionTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.DynamicInsufficientCandleBreakdownTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "v1.158 DYNAMIC \ud310\ub2e8 \uc2dc\uacc4",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.DynamicMinimumCandleGuardTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.DynamicPaperBuySameTickWatchlistTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.DynamicPaperLiveRuleParityTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.DynamicPaperTradingTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "DYNAMIC \ub9e4\uc218 \u2014 \uacf5\uc720 \ud480 \uc608\uc57d \ud1b5\ud569",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.DynamicScanSelectionTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.DynamicScanTransitionGuardTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.DynamicSessionRowLockContentionTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.DynamicSlWatchdogNoiseTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.DynamicStopLossWidthTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.DynamicStopOptimisticLockTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "DYNAMIC \uc815\uc9c0 \uacbd\ud569 \u2014 \uc2e0\uaddc claim \ucc28\ub2e8\uacfc \ucd94\uc801 \uc9c0\uc18d",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.DynamicTakeProfitCapTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.DynamicTradingModeInputTest",
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.DynamicTradingSlWatchdogRecoveryTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.DynamicUnlockedCapitalTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.EngineConstantParityTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.EngineParityTest",
+      "tests": 27,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "\ucf54\uc778 \uc6b0\uc120\uc21c\uc704 \uc885\ub2e8 \uac04 \u2014 \uc5d4\uc9c4 \ud3c9\uac00 \u2192 \ud68c\ucc28 \uc811\uc218 \u2192 \ub9c8\uac10 \ub4a4 \ub4f1\ub85d \uc21c\uc11c \uc2b9\uc778 \u2192 \uc8fc\ubb38 \uc758\ub3c4",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "\ucf54\uc778 \uc6b0\uc120\uc21c\uc704 \u2014 \uac19\uc740 \ud68c\ucc28 \ud6c4\ubcf4\ub97c \uc0ac\uc804 \ub4f1\ub85d \uc21c\uc11c\ub85c \uc2b9\uc778",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "\uc9c4\uc785 \ud68c\ucc28 \u2014 \ub2e4\ub978 \ud68c\ucc28\uc758 \ub290\ub9b0 PAPER \uc2b9\uc778\uc774 \uc2e4\uc790\uae08 \ud6c4\ubcf4\ub97c \ub2a6\ucd94\uc9c0 \uc54a\ub294\ub2e4",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.EvaluationAttemptGateTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.EvaluationAttemptLedgerPgTest",
+      "tests": 20,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 20
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.EvaluationAttemptLedgerTest",
+      "tests": 20,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.EvaluationAttemptProtectionTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.EvaluationAttemptRestartRegressionTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.ExchangeHealthRecoveryEventTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "\uac70\ub798\uc18c DOWN \u2192 \ubcf5\uad6c \uc790\ub3d9 \uc7ac\uc2dc\uc791",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.ExecutionDriftTrackerTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "\uccad\uc0b0 A/B \ud314 \uc0dd\uc131 \uacc4\uc57d \u2014 8\uac1c \uc694\uccad \ubcf8\ubb38\u00b7\uc800\uc7a5\uac12\u00b7\uc9c0\ubb38\u00b7\uac19\uc740 \uc785\ub825 \uc9c4\uc785\uc758 \uc190\uc808/\uc775\uc808 \ucc28\uc774",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.ExitReasonRecordingTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.ExitRuleCalculatorTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.ExitRuleOverridesTest",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "\uae30\ub300 \uc2e4\ud589 \ud655\uc778 PG \u2014 \ub2e4\ub978 \uc5f0\uacb0\uc774 \uc2e4\ud589 \uc7a0\uae08\uc744 \uc954 \ub3d9\uc548 lock_timeout 1s \u2192 503 \ud655\uc778 \ubd88\uac00, \ubcc0\uacbd\u00b7\ucde8\uc18c\u00b7\uc7a0\uae08 \uc794\uc874 0",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 5
+    },
+    {
+      "module": "web-api",
+      "name": "\uae30\ub300 \uc2e4\ud589 \uc2dd\ubcc4\uc790 \uc815\uc9c0 PG \u2014 \ud655\uc778 \ub4a4 \ub07c\uc5b4\ub4e0 \uc815\uc9c0\u00b7\uc2dc\uc791, \uc2dc\uc791\u00b7\ubcf5\uad6c \uc7ac\uc2dc\uc791 \uc911 \uc790\ub3d9 \uc815\uc9c0, \uac19\uc740/\ub2e4\ub978 \uc2e4\ud589",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 7
+    },
+    {
+      "module": "web-api",
+      "name": "\uae30\ub300 \uc2e4\ud589 \uc2dd\ubcc4\uc790 \uc815\uc9c0 \u2014 \uac19\uc740 \uc2e4\ud589 \uc815\uc9c0 / \ub2e4\ub978 \uc2e4\ud589 409 \ubcc0\uacbd0 / \uc798\ubabb\ub41c \uac12 400 / \uae30\ub300\uac12 \uc5c6\ub294 \uae30\uc874 \ub3d9\uc791 (H2)",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "\uccb4\uacb0 \ucc98\ub9ac\uac00 \uc2e4\ud328\ud558\uba74 \ub864\ubc31\ub418\uace0 \uc8fc\ubb38\uc740 \ud65c\uc131\uc73c\ub85c \ub0a8\uc544 \ub2e4\uc74c \ud3f4\ub9c1\uc5d0\uc11c \ud55c \ubc88 \ubc18\uc601\ub41c\ub2e4",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "\ud83d\udd2c G1 \u2014 \uc815\uc9c0 \uc911 WS \ubcf4\ud638 \ub9e4\ub3c4 \uc81c\ucd9c \uacbd\uacc4 \uacc4\uce21",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.GateQueueTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.InsufficientCandleTallyTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "V84 \ubcf4\uc644 \u2014 \uc120\ucee4\ubc0b \uc99d\uba85\u00b7claim\u00b7\ucca0\ud68c \uacbd\ud569\u00b7\uc885\ub2e8 \uac04 \uc815\ud655\ud788 \ud55c \ubc88",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.KillCriteriaPaperVisibilityTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.KillCriteriaStrategyDisableTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.KillCriteriaTimeframeDisableTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "\uc815\uc9c0\uac00 \ub864\ubc31\ub41c \ub4a4 \uc7ac\uc2dc\ub3c4\ud574\ub3c4 KRW \ubcf5\uc6d0\uc740 \ud55c \ubc88\uc774\ub2e4 (\uc120\ud589 \uc870\uac74 5)",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "\ub2a6\uc740 \uccb4\uacb0 \uc815\uc815 \u2014 CLOSED \uc7ac\uac1c\ubc29 \uae08\uc9c0\u00b7\uae30\uc900\uac00 \ubcf4\uc874",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "\uc815\uc9c0\uac00 \uc644\ub8cc\ub41c \ub4a4\uc5d0\ub294 \uc2e0\uaddc \ub9e4\uc218\uac00 \uc81c\ucd9c\ub418\uc9c0 \uc54a\ub294\ub2e4 (\uc120\ud589 \uc870\uac74 5)",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "\ud310\ubcc4 \ubd88\uac00 \ub9e4\ub3c4 \u2014 \uacbd\uacc4 \uc2dc\uac01\uacfc \uacbd\uacc4 \ubd88\uba85 \uc2dc \ubcf4\ub958",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "N01 \uac70\ub798\uc18c DOWN \u2192 UP \u2014 \uc81c\ud55c\uc2dc\ud5d8(SMA20)\uc740 \uc7ac\uac1c\ud558\uc9c0 \uc54a\uace0 \ucd5c\ucd08 started_at \uc744 \ubcf4\uc874\ud55c\ub2e4",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "LIVE \ube44\uc0c1 \uc815\uc9c0 \u2014 \ub3d9\uc2dc \uc4f0\uae30 \uc911\uc5d0\ub3c4 \uc815\uc9c0\u00b7\uccad\uc0b0\uc774 \ub05d\ub09c\ub2e4 (\uc120\ud589 \uc870\uac74 5-b)",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "v1.154 \u00a73 LIVE \uc77c/\uc8fc/\uc6d4 \uc190\uc2e4 \ud569\uc0b0 \u2014 \uc138\uc158 \ub9e4\ub3c4 \ud655\uc815 \uc190\uc2e4 (\ub85c\uceec PostgreSQL)",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 7
+    },
+    {
+      "module": "web-api",
+      "name": "LIVE \uc0c8 \ub9e4\uc218 \uc758\ub3c4 \ucd5c\ub300 1\ud68c(maxEntries=1) \u2014 \uc635\uc158 \uc5c6\uc74c \ubd88\ubcc0\u00b7\uc785\ub825 \uac70\uc808\u00b7\uc7ac\uc9c4\uc785\u00b7\ub3d9\uc2dc\u00b7\ub864\ubc31\u00b7UNKNOWN/\ucca0\ud68c\u00b7\uc885\ub958 \ubd84\ub9ac\u00b7\uc0c8 \ud2b8\ub79c\uc7ad\uc158\u00b7\uc870\ud68c \uc2e4\ud328",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 9
+    },
+    {
+      "module": "web-api",
+      "name": "1\ud68c \uc81c\ud55c \uc635\uc158 \u2014 \uc9c0\ubb38 \uc785\ub825 \ubd88\ubcc0/\ubd84\ub9ac \u00b7 \uccad\uc0b0 \ud574\uc11d \ubb34\uc2dc",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "1\ud68c \uc81c\ud55c B \u2014 \uc2e4\uc81c LIVE \uacbd\ub85c(\uc0dd\uc131\u00b7\uc2dc\uc791\u00b7\ub9e4\uc218\u00b7\ub9e4\ub3c4\u00b7\uc7ac\uc9c4\uc785 \uac70\uc808\u00b7\uc815\uc9c0\u00b7\uc7ac\uc2dc\uc791 \uac70\uc808) + \uac8c\uc774\ud2b8 v3 \ud569\uc131 (\uaca9\ub9ac PG)",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 2
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.LiveSellIdempotencyTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "\ub3d9\uc2dc \uc4f0\uae30 \uc911\uc5d0\ub3c4 \uc2e4\uc804\ub9e4\ub9e4 \uc815\uc9c0\ub294 \uc131\uacf5\ud558\uace0 \ub9e4\ub3c4\ub294 \ud55c \ubc88\ub9cc \ub098\uac04\ub2e4 (\uc120\ud589 \uc870\uac74 5)",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.LiveTradingMaxHoldHoursTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.LiveTradingReliabilityTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.LiveTradingSlWatchdogRecoveryTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "\uc694\uccad\uc561\ubcf4\ub2e4 \uc2e4\uc81c \uc0ac\uc6a9\uc561\uc774 \uc791\uc740 \uc2dc\uc7a5\uac00 \ub9e4\uc218 (\ud68c\uadc0 \uc0ac\ub840)",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.MarketDataCacheCoverageTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.MarketDataCacheJpaBoundaryTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.MarketDataCacheTransactionBoundaryTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "\uce94\ub4e4 \uce90\uc2dc \u2014 REST \uc2e4\ud328 \uc2dc \uce90\uc2dc\ub85c \ub300\uc2e0, \uc6d0\uc790\uc801 upsert",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.MarketDataUpsertIsolationTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "N15 \uc2b9\uc778 \uc2e4\ud589 \ub9cc\ub8cc \u2014 E=D+W \uc774\uc0c1 \uc0c8 \uc608\uc57d\u00b7\ub9e4\uc218 \uc758\ub3c4 \uc5c6\uc74c",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "N15 \ucd5c\uc885 \uc2b9\uc778 \uacbd\uacc4 \u2014 \ud55c\ub3c4 \uc870\ud68c\u00b7\uc138\uc158 \uc7a0\uae08\u00b7\uc758\ub3c4 \uc2b9\uc778 \uc911 E \ub3c4\ub2ec \uc2dc \ucc28\uac10\u00b7\uc758\ub3c4 \uc5c6\uc74c",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "N15 \uc2e4\uc81c PostgreSQL \uc7a0\uae08 \ub300\uae30 \uc911 E \u2014 LIVE \uacc4\uc88c \uc7a0\uae08\u00b7DYNAMIC \uc138\uc158 \ud589 \uc7a0\uae08, \ucc28\uac10\u00b7\uc758\ub3c4\u00b7\uc2ac\ub86f\u00b7\uac70\ub798\uc18c 0 \u00b7 \ub300\uc870\uad70 \uc815\uc0c1 \uc9c4\uc785",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 5
+    },
+    {
+      "module": "web-api",
+      "name": "N16 \uc7ac\ud604 \u2014 \ube44\uc815\uc0c1 \uac00\uaca9\u00b7\uad00\uce21 \uc2dc\uac01",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "N17 SL \uac10\uc2dc\uae30 REST \uac15\uc81c \uac31\uc2e0 \u2014 0\u00b7\uc74c\uc218\ub294 INVALID_PRICE\u00b7\ubc1c\ud589 0\u00b7\uac00\uaca9 \uc774\uc0c1 \ubb38\uad6c, \uc815\uc0c1 \uac12 \ub4a4 \ud68c\ubcf5",
+      "tests": 24,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "N19 REST \uc804\uc5ed \ud3f4\ubc31 \u2014 0\u00b7\uc74c\uc218\u00b7\ud615\uc2dd \uc774\uc0c1 \ud56d\ubaa9\ub9cc \uac74\ub108\ub6f0\uace0 \uc55e\ub4a4 \uc815\uc0c1 \ucf54\uc778\uc740 \ubc1c\ud589\u00b7\ubcf4\ud638 \ub9e4\ub3c4 \uc720\uc9c0, \ub0b4\ubd80 \uc608\uc678\ub294 \uc228\uae30\uc9c0 \uc54a\uc74c",
+      "tests": 23,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "N20 \ubcf4\uc720 \uc2dc\uc138 \ubcf4\uac15 \u2014 \ud56d\ubaa9 \uaca9\ub9ac\u00b7\uace0\uc815 \uae30\ub85d \uacc4\uc57d",
+      "tests": 33,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "O1\u00b7O3 \ub85c\uadf8 \ucd9c\ub825 \uacc4\uc57d \u2014 \uac15\uc81c \uac31\uc2e0 WARN/ERROR \uc6d0\ubb38 \uc5c6\uc74c\u00b7\uc218\uc900/\uac74\uc218/\uacb0\uacfc \uc720\uc9c0, \uc2e4\uc2dc\uac04 \uc190\uc808 \ubb38\uad6c \uc911\ub9bd(REST\u00b7WS \ubaa8\ub450)",
+      "tests": 17,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.OperationalHealthCheckServiceTest",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.OrderExecutionEngineSellPriceTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.OrderExecutionEngineTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "orderExecutor \ub300\uae30 \uc870\uac74 \uacf5\ubc31 \u2014 \ub180\uace0 \uc788\ub294 \uc791\uc5c5\uc790 \uacbd\ub85c\uc5d0\uc11c \ube44\uc6cc\uc9d0 \u2260 \uc644\ub8cc",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.OrderSubmitAfterCommitTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.PaperLiveAlignmentTest",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.PaperSessionStrategyParamsTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "\ub3d9\uc2dc \uc4f0\uae30 \uc911\uc5d0\ub3c4 \ubaa8\uc758\ud22c\uc790 \uc815\uc9c0\ub294 1\ud68c\ub85c \uc131\uacf5\ud574\uc57c \ud55c\ub2e4 (\uc120\ud589 \uc870\uac74 5)",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "v1.155 \u00a74-1 \ubd80\ubd84 \ub9e4\ub3c4 \ub4a4 \uc2e4\ud604\uc190\uc775 \u2014 \ub36e\uc5b4\uc4f0\uae30 \uc5c6\uc774 \ub2e4\ub9ac\ubcc4 \ud569 (\ub85c\uceec PostgreSQL)",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 7
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.PerformanceSnapshotS5PgTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    },
+    {
+      "module": "web-api",
+      "name": "v1.157 \u00a7125-7 phantom \ucd94\uc815 \uccad\uc0b0 \u2014 \ubd80\ubd84 \ub9e4\ub3c4 \ud655\uc815 \uc190\uc775 \ubcf4\uc874 (\ub85c\uceec PostgreSQL)",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 4
+    },
+    {
+      "module": "web-api",
+      "name": "\uacf5\uc720 \ud480 \uc190\uc2e4 \ud55c\ub3c4 \u2014 \uace0\uc815 \ubd84\ubaa8 \u00b7 \uc21c\uc790\uc0b0 \u00b7 24\uc2dc\uac04",
+      "tests": 22,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "\ud3ec\uc9c0\uc158\ubcc4 \ud55c\ub3c4 \u2014 \uc9c4\uc785 \ubc30\uc815\uc561 \u00b7 \ud3ec\uc9c0\uc158 \uace0\uc810 \u00b7 \ucc28\ub2e8 \u00b7 \uc815\uc9c0",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "\ud3ec\uc9c0\uc158 \uac31\uc2e0 \uc720\uc2e4 \u2014 \ub0a1\uc740 \uc5d4\ud2f0\ud2f0 \uc800\uc7a5\u00b7\ud3c9\uac00\uc190\uc775 \uae30\ub85d\uc774 \ub2e4\ub978 \uacbd\ub85c\uac00 \ucee4\ubc0b\ud55c \uccad\uc0b0\uc744 \ub418\ub3cc\ub9ac\uc9c0 \uc54a\ub294\ub2e4",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "\ud3ec\uc9c0\uc158 \uc6d0\uc790\uc801 \uc804\ud658\uc740 \ud2b8\ub79c\uc7ad\uc158 \uc5c6\ub294 \ud638\ucd9c\ubd80\uc5d0\uc11c\ub3c4 \ub3d9\uc791\ud55c\ub2e4",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "N08 \u2014 \uc81c\ud55c\uc2dc\ud5d8 \uc2dc\uc791 \uc804 BTC H1 \uc218\uc9d1: CREATED \uc720\uc9c0\u00b7\uc218\uc9d1\ub9cc, \uc77c\ubc18 CREATED \uc81c\uc678, \uc2dc\uc791 \ub4a4 \uc911\ubcf5 \uc5c6\uc74c\u00b7\uc885\ub8cc \ub4a4 \uc81c\uac70",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "E R5 \u2014 \uc2e4\uc81c \ub9e4\uc218\u2192\ub9e4\ub3c4 \ucee4\ubc0b \ub4a4 \uc704\ud5d8 \uc785\ub825: \uc774\uc775\u00b7\uc218\uc218\ub8cc \uacbd\uacc4\u00b7\uc190\uc2e4\uc5d0\uc11c LIVE \uad00\ub840 \uc190\uc775\uacfc PAPER \uc704\ud5d8 \uc190\uc775 \ubd80\ud638 \uc77c\uce58, \uc5f0\uc18d \uc190\uc2e4\u00b7\uc77c \uc190\uc2e4 \ud310\uc815",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.RateLimiterEmergencyStopTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "\uacf5\uc720 \ud480 REAL \ub9e4\uc218 \uc694\uc57d \uc801\uc7ac (\uaca9\ub9ac PG)",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    },
+    {
+      "module": "web-api",
+      "name": "v1.157 \u00a7125-6 \uc804\uc5ed REAL \ud655\uc815 \uc190\uc2e4 \u2014 DYNAMIC REAL \uc190\uc2e4 \uc2e4\ud328 \uc7ac\ud604\u00b7\ud310\uc815 \ubcc0\ud654 (\ub85c\uceec PostgreSQL)",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 3
+    },
+    {
+      "module": "web-api",
+      "name": "v1.158 \uacb0\uc815 2 \u2014 \uc2e4\uc790\uae08 \uc190\uc2e4 \uc138 \ubcf4\ud638\uc2dd (\ub85c\uceec PostgreSQL)",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 8
+    },
+    {
+      "module": "web-api",
+      "name": "D \uc2e4\uc81c \ub2e4\uc74c \ubd09 \u2014 \uacf5\ud1b5 \uc2dc\uacc4\ub85c \ub9c8\uac10 1\u00b5s \uc804(\ud615\uc131 \uc911)\u00b7\ub9c8\uac10 \uc815\uac01(\uc0c8 \ub2eb\ud78c \ubd09), \ub9c8\uc9c0\ub9c9 \ud3c9\uac00 \ud45c\uc2dc\ub97c \uc9c0\uc6b0\uc9c0 \uc54a\uc74c",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "v1.155 \u00a72 F \uc804\ub2ec \uacbd\uacc4 \u2014 \uc720\uacc4 \ubb36\uc74c\u00b7\uc7ac\uc811\uc218 \uacf5\uc815\uc131 (\ub2e8\uc704)",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "F \uc2e4\uc2dc\uac04 \ubcf4\ud638 \uc804\ub2ec \u2014 \uc2e4\ud589\uae30 \ud3ec\ud654 \uc911 \ubc1c\ud589 \uc9c0\uc18d\u00b7\uc2dc\uc138 \uc7a5\ubd80\u00b7LIVE/DYNAMIC \uc190\uc808 \uc8fc\ubb38 \uc758\ub3c4\u00b7\uc911\ubcf5 \uc5c6\uc74c\u00b7\ube44\uac00\uaca9 \ubc29\uc5b4\u00b7\ud574\uc81c \ud6c4 \ucc98\ub9ac",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "v1.157 \u00a7125 RealtimeProtectLines \u2014 \uc2e4\uc81c \ud310\uc815 \uaddc\uce59\uacfc \uccab \ubc1c\ub3d9",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "v1.155 \u00a74-2 \uc2e4\uc2dc\uac04 \uc810\uac80 \uac04\uaca9 \u2014 \ubcf4\ud638 \uac00\uaca9 \uccab \ud1b5\uacfc \uc2dc\uc138 (LIVE/DYNAMIC \uc9c1\uc811 \ucc98\ub9ac\uae30)",
+      "tests": 21,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "\uc694\uccad\uc561 \ud3f4\ubc31\uc758 \uc804\ub2ec \ubc94\uc704 \u2014 \ud3c9\uade0\ub2e8\uac00\u00b7\uc190\uc808\u00b7\uc775\uc808\u00b7\uc2e4\ud604\uc190\uc775",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "\uc2e0\uaddc \uc2e4\uc790\uae08 \uc0dd\uc131 \u2014 \uc11c\ubc84 \uc785\ub825 \ud0a4 \uac70\uc808(\ucd5c\uc18c\uc548A)",
+      "tests": 18,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "\uc11c\ud0b7 \ube0c\ub808\uc774\ucee4 \uc21c\uc11c \u2014 \ube44\ud65c\uc131\u00b7MDD \ub294 CLOSED \uc870\ud68c 0, \uc5f0\uc18d \uc190\uc2e4 \uacbd\ub85c\ub294 \uc885\uc804 \uacb0\uacfc",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.RiskConfigMissingTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.RiskManagementServiceTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.RulesetFingerprintTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.RulesetRegistryCompositionTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "scheduler \ud504\ub85c\ud544 \u2014 \uc815\ub9ac \uc791\uc5c5\uc774 \ub300\uae30 \ud589\uc744 \uac00\uc838\uac04\ub2e4",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "\ub9e4\ub3c4 \uaca9\ub9ac \ud574\uc81c \u2014 \uae30\ub85d\uc744 \ub0a8\uae30\ub294 \ubc18\uc601 \ud45c\uc2dc",
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.SessionBalanceUpdaterTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.SessionCapitalGuardTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.SessionKindIsolationTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.SessionLlmTelegramDeliveryTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "\uc815\uc0b0 \uc6d0\uc790\uc131 \u2014 \uc911\uac04 \uc2e4\ud328\uc640 \uc7ac\ucc98\ub9ac (\uc8fc\ubb38\u00b7\uc794\uc561 \ubc94\uc704)",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "\uc815\uc0b0 \uba71\ub4f1\uc131 \u2014 \ubc18\ubcf5\u00b7\uc5ed\ud589\u00b7\uc218\uc218\ub8cc \ubcc0\uacbd (\uc124\uacc4\uc548 \u00a75.1)",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.SettlementRoundingPgTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 8
+    },
+    {
+      "module": "web-api",
+      "name": "\ud68c\ucc28 \ud65c\uc131 \uacf5\uc720 \ub8e8\ud504 \u2014 \uae30\uc874 76 + \uc0c8 9(LIVE_ALIGNED) + REAL \ud6c4\ubcf4\u00b7\ud3ec\uc9c0\uc158: \uae30\uc874 \uacb0\uc815\u00b7REAL \ubd88\ubcc0, PAPER \ub294 REAL \ub4a4",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "F \uacf5\uc720 marketDataExecutor \uc2e4\uc81c \ud3ec\ud654 \u2014 \ud3ec\ud654 \uc911 \ubc1c\ud589\u00b7\ud574\uc81c \ud68c\ubcf5\u00b7\ub300\uae30\uc5f4 \uc9c0\uc5f0 (\ub798\uce58\u00b7Future\u00b7\uc7a5\ubcbd)",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "\uacf5\uc720 PAPER \ub8e8\ud504 \u2014 \uae30\uc874 76 + \uc0c8 9: \uae30\uc874 \uacb0\uc815 \ubd88\ubcc0\u00b7\uc21c\uc11c\u00b7REAL \ud45c \ubd88\ubcc0\u00b7\ud2f1 \uc2dc\uac04",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.SharedUniverseServiceTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.SignalQualityDelistedMarketTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.SignalQualityHoldBaselineTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "N02 \ubcf4\uc644 SL \uac10\uc2dc\uae30 \u2014 \ub0a1\uc740 REST \uc751\ub2f5\uc740 \uc810\uac80\u00b7\ub9e4\ub3c4\u00b7\uc7ac\uac1c \ubb38\uad6c \uc5c6\uc74c, \uc2e0\uc120\ud55c \uc751\ub2f5\uc740 \uc2e4\uc81c \uc810\uac80 \uae30\ub85d",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "SMA20 LIVE_ALIGNED \ub0a8\uc740 \ucc28\uc774 \u2014 \ud3c9\uade0\uac00\u00b7\uae09\ubcc0 \uac04\uaca9\u00b7\uc704\ud5d8 \uad00\ubb38\u00b7\uac00\uaca9 \uc5c6\ub294 \uc2dc\uac04 \uccad\uc0b0\u00b7\uc815\uc9c0/\uccad\uc0b0 \uacbd\ud569",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "SMA20 \uac19\uc740 \uc785\ub825 LIVE\u2194PAPER(LIVE_ALIGNED) \u2014 \ud310\ub2e8 \ud750\ub984 \uc815\ub82c \ud655\uc778",
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "SMA20 \uac19\uc740 \uc785\ub825 LIVE\u2194PAPER \ube44\uad50 \u2014 \uc9c4\uc785\u00b7\uad00\ubb38\u00b7\ud68c\ucc28\u00b7\uac00\uaca9\u00b7\uc7a5\uc911 SL/TP\u00b7\uc2dc\uc138 \ubb34\ud6a8\u00b7\uc704\ud5d8/\ud55c\ub3c4\u00b7\uccad\uc0b0",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "\uc794\uace0 \uc2a4\ub0c5\uc20f \u00b7 \ub85c\uceec \uc57d\uc815\uc758 \uc2dc\uac04 \uacbd\uacc4",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "N02 \ub0a1\uc740 \uc2e4\uc2dc\uac04 \uc2dc\uc138 \u2014 \uad00\uce21 \uc2dc\uac01\uc774 \uc720\ud6a8\uae30\uac04\uc744 \ub118\uc740 \uac00\uaca9\uc740 \ubcf4\ud638 \ub9e4\ub3c4\ub97c \ub0b4\uc9c0 \uc54a\ub294\ub2e4",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "\uc2dc\uc791 \uc2dc\uac01 \uc800\uc7a5 \uc815\ubc00\ub3c4 \u2014 \uc2e4\uc81c PG \uc5d0\uc11c \ub098\ub178\ucd08 \u2192 \ub9c8\uc774\ud06c\ub85c\ucd08 \ubc18\uc62c\ub9bc(0.5 \uc62c\ub9bc\u00b7\ucd08 \uacbd\uacc4), API \ubaa9\ub85d = DB \uac12",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    },
+    {
+      "module": "web-api",
+      "name": "#5 \uc815\uc9c0 \u2225 \uc9c4\ud589 \uc911 \uccad\uc0b0 \u2014 \ub9e4\ub3c4 1\ud68c, \uc815\uc9c0 \ud6c4\uc5d0\ub3c4 \ud3ec\uc9c0\uc158 \ucd94\uc801 \uc720\uc9c0",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.StrategyEnablementGateTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "A. \uc790\ubcf8 \ubcf4\ud638\ub294 \uc138\uc158 \ub2e8\uc704\uc774\uace0 \uac70\ub798 0\uac74\uc774\uc5b4\ub3c4 \ubc1c\ub3d9\ud55c\ub2e4",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "B. \uc5e3\uc9c0 \ud310\uc815\uc740 \ucf54\uc778\uc744 \uac00\ub85c\uc9c8\ub7ec \ud569\uc0b0\ud55c \uadf8\ub8f9\uc5d0\uc11c\ub9cc \ubcf8\ub2e4",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.StrategyKillCriteriaDecisionTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.StrategyLiveStatusRegistryTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.StrategyLogTimeframeTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.StrategyStrictDeprecatedAndListStatusTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.StrategyWeightOptimizerTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "\uc9c4\ub2e8 \u2014 \uc815\uc9c0 \uccad\uc0b0 \uc81c\ucd9c\uc758 \uc2a4\ub808\ub4dc\u00b7\ud2b8\ub79c\uc7ad\uc158 \uacbd\uacc4\ub97c \ub2e8\uacc4\ubcc4\ub85c \uace0\uc815\ud55c\ub2e4",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "\uc81c\ucd9c \uacb0\uacfc\uc640 \ubbf8\ud574\uacb0 \uc81c\ucd9c \ud574\uc18c\uc758 \ucee4\ubc0b \uc21c\uc11c \uacbd\ud569 \u2014 \uc2e4\uc81c PostgreSQL (v1.167)",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 10
+    },
+    {
+      "module": "web-api",
+      "name": "\uc81c\ucd9c \uacb0\uacfc\uc640 \ubbf8\ud574\uacb0 \uc81c\ucd9c \ud574\uc18c\uc758 \ucee4\ubc0b \uc21c\uc11c \uacbd\ud569 (v1.167)",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.SubmitRejectionClassificationTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "\uac70\ub798\uc18c\uac00 \uc811\uc218\ud588\ub294\ub370 \uc751\ub2f5\uc774 \uc5c6\uc744 \ub54c (\uc120\ud589 \uc870\uac74 5)",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "\uac10\uc2dc \uc784\ub300 API \u2014 \uc778\uc99d \ud544\uc218\u00b7GET \uc740 \uc784\ub300\ub97c \ub9cc\ub4e4\uc9c0 \uc54a\uace0 \ud540 \ubbf8\ub178\ucd9c\u00b7\ubcf8\ubb38 \ud615 \uac80\uc0ac(boolean/\uc2e4\uc218/\ubb38\uc790\uc5f4 TTL)\u00b7TTL \ubc94\uc704\u00b7\ube44\ud65c\uc131 \uac70\uc808\u00b7\uc815\uc0c1 \ubd80\uc5ec",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "\uac10\uc2dc \uc784\ub300 \uc124\uc815 \ud574\uc11d \u2014 \ube44\ud65c\uc131\u00b7\ubd80\ubd84 \uc124\uc815\u00b7\ud615\uc2dd \uc624\ub958\u00b7\uc815\uc0c1, \uae30\ub3d9 ID \ub294 \uc778\uc2a4\ud134\uc2a4\ub9c8\ub2e4 \ub2e4\ub984",
+      "tests": 4,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "\uac10\uc2dc \uc784\ub300 \uc9c0\ubb38 \u2014 \ud68c\uc6d0 REQUIRED\u00b7\ud68c\uc6d0 \ubc16/\ube44\ud65c\uc131 \ubd88\ubcc0\u00b7\uc124\uc815 \ubb34\ud6a8 CONFIG_INVALID\u00b7\uc784\ub300 \ubd80\uc5ec/holder/\uae30\ub3d9 ID \ubb34\uad00\u00b7PAPER \ubb34\uad00",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "\uac10\uc2dc \uc784\ub300 \u2014 \ucd5c\ucd08 \ubb34\uc784\ub300\u00b7\uae30\ub3d9 \uad50\uccb4\u00b7TTL \ub9cc\ub8cc\u00b7\uc720\ud6a8 \uc2b9\uc778\u00b7\ub3d9\uc2dc \uac31\uc2e0/\uc608\uc57d\u00b7\ub2e4\ub978 holder/\uc124\uc815 \uc624\ub958\u00b7\ubcf4\ud638 \uccad\uc0b0/\ud68c\uc6d0 \ubc16 \ubb34\uc601\ud5a5\u00b7\ud55c\ub3c4 \uc6b0\uc120 (\uaca9\ub9ac PG)",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 12
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.TelegramCriticalRetryTest",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.TelegramMarkdownFallbackTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "\ucd5c\uc18c \uc54c\ub9bc \u2014 \uc885\ub958#ID\u00b7\uc7ac\uae30\ub3d9 \ud45c\uc2dc\u00b7\uaebc\uc9d0 \ubc84\ud37c",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.TelegramQueueRejectTxIntegrationTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.TelegramQueueSaturationTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.TelegramRiskLimitRetryHttpTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.TelegramTestIsolationTest$SchedulerProfile",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.TelegramTestIsolationTest$TestProfile",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.TimestampConventionTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "\uc2dc\ud5d8 \ub204\uc801 \ub9e4\uc218 \uc6d0\uac00 \ud55c\ub3c4 \u2014 \ube44\ud65c\uc131 \ubd88\ubcc0\u00b7LIVE/DYNAMIC \ub204\uc801\u00b7\ub9e4\ub3c4 \ube44\ubcf5\uc6d0\u00b7\ubbf8\ud655\uc815 \uc0c1\ud55c\u00b7\ubb34\uccb4\uacb0 \uc785\uc99d\u00b7\uc815\uc815\u00b7\ub3d9\uc2dc\u00b7\uc870\ud68c \uc2e4\ud328\u00b7\uc124\uc815 \ub204\ub77d/\ubcc0\uacbd\u00b7\uc7ac\uae30\ub3d9",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 7
+    },
+    {
+      "module": "web-api",
+      "name": "\uc2dc\ud5d8 \ub204\uc801 \ud55c\ub3c4 GET \u2014 \ube44\ud65c\uc131\u00b7\ubd80\ubd84 \uc124\uc815\u00b7\ud68c\uc6d0 \ubb34\ud6a8\u00b7\ubb34\uccb4\uacb00\u00b7\ubd80\ubd84\uccb4\uacb0\u00b7\ubbf8\ud655\uc815\u00b7\uc815\uc815 \ucd08\uacfc \uc74c\uc218\u00b7\ub9e4\ub3c4 \ube44\ubcf5\uc6d0\u00b7\ud589 \ud310\uc815 \ubd88\uac00\u00b7check \uc77c\uce58\u00b7\ud0a4 \uace0\uc815",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "\uc2dc\ud5d8 \ub204\uc801 \ud55c\ub3c4 GET (PG) \u2014 \ub3d9\uc2dc \uc218\uc815 \uc911 \uc2a4\ub0c5\uc20f \ube44\ud63c\ud569(\ub300\uc870\uad70 \ud63c\ud569)\u00b7\uc870\ud68c \uc2e4\ud328 503\u00b7\uacc4\uc88c \uc7a0\uae08 \ube44\uac04\uc12d",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 3
+    },
+    {
+      "module": "web-api",
+      "name": "\uc2dc\ud5d8 \ub204\uc801 \uc6d0\uac00 \u2014 \uc8fc\ubb38 1\ud589 \uc0c1\ud55c\u00b7\uc124\uc815 \ud574\uc11d(\uc21c\uc218)",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "\uc7a5\uae30 UNKNOWN \uc218\ub3d9 \uc870\uc815 \u2014 \uc0c1\ud0dc \uc720\uc9c0 \u00b7 \uae30\ub85d \ubcf4\uc874 \u00b7 \ud55c \ubc88 \ubc18\ud658 \u00b7 \uc790\ub3d9 \uc815\uc0b0 \ucc28\ub2e8",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "Claude protection-final counterexamples",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "V96 \uc2e4\uc81c PG \uc774\ud589 \u2014 V94 \uae30\uc810 + \ub450 \uc5f4, \uae30\uc874 \ud589 \ubd88\ubcc0, validate",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.WalkForwardGateDisabledSessionCreationTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.WalkForwardGateEnabledSessionCreationTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.WalkForwardGateTimeframeTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.WalkForwardValidationGateTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.WatchlistSpreadFilterTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "v1.155 \u00a74-2 \uc2e4\uc2dc\uac04 \uc810\uac80 \uac04\uaca9 \u2014 \ubcf4\ud638 \uac00\uaca9 \uccab \ud1b5\uacfc \uc2dc\uc138 (LIVE/DYNAMIC \uc9c1\uc811 \ucc98\ub9ac\uae30)",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.WsFallbackTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.service.WsSubscriptionUnionTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "\uc2e4\ud589\uae30 \uc7a5\ubcbd \uc2dc\ud5d8 \uc804\uc81c \ud0d0\uce68 \u2014 \uc544\uc9c1 runWorker \uc804\uc778 \uc791\uc5c5\uc790\ub294 \ud65c\uc131\uc73c\ub85c \uc138\uc9c4\ub2e4",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "\uc2e4\ud589\uae30 \uc7a5\ubcbd \u2014 \uaebc\ub0b8 \ub4a4\u00b7\uc2e4\ud589 \uc804 \ucc3d\uc5d0\uc11c\ub294 \uae30\ub2e4\ub9ac\uace0, \uc791\uc5c5 \uc885\ub8cc \ub4a4\uc5d0 \uc131\ub9bd",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.support.sqltrace.SqlTraceSelfTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.util.OrderAmountsTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "web-api",
+      "name": "com.cryptoautotrader.api.util.TickCandleCacheTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ]
+}

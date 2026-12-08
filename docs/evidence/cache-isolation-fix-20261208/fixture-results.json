@@ -1,0 +1,19 @@
+{
+  "rc": 0,
+  "suites": [
+    {
+      "name": "com.cryptoautotrader.api.service.CapitalPoolRegistrationTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "\uac10\uc2dc \uc784\ub300 \uc124\uc815 \ud574\uc11d \u2014 \ube44\ud65c\uc131\u00b7\ubd80\ubd84 \uc124\uc815\u00b7\ud615\uc2dd \uc624\ub958\u00b7\uc815\uc0c1, \uae30\ub3d9 ID \ub294 \uc778\uc2a4\ud134\uc2a4\ub9c8\ub2e4 \ub2e4\ub984",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ]
+}

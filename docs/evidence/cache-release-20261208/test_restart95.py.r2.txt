@@ -1,0 +1,19 @@
+test_alive_predecessor_or_other_controller_refused (__main__.RestartHistory.test_alive_predecessor_or_other_controller_refused) ... ok
+test_bad_final_reason_or_checks_refused_even_with_fresh_proof (__main__.RestartHistory.test_bad_final_reason_or_checks_refused_even_with_fresh_proof) ... ok
+test_clean_planned_stop_accepted_without_file_changes (__main__.RestartHistory.test_clean_planned_stop_accepted_without_file_changes) ... ok
+test_missing_final_check_refused (__main__.RestartHistory.test_missing_final_check_refused) ... ok
+test_new_or_modified_old_block_refused (__main__.RestartHistory.test_new_or_modified_old_block_refused) ... ok
+test_old94_cost_records_stay_required (__main__.RestartHistory.test_old94_cost_records_stay_required) ... ok
+test_old_final_change_refused (__main__.RestartHistory.test_old_final_change_refused) ... ok
+test_old_source_change_refused (__main__.RestartHistory.test_old_source_change_refused) ... ok
+test_proof_missing_or_malformed_refused (__main__.RestartHistory.test_proof_missing_or_malformed_refused) ... ok
+test_wrong_execution_running_unknown_mode_orders_and_residual_refused (__main__.RestartHistory.test_wrong_execution_running_unknown_mode_orders_and_residual_refused) ... ok
+test_grant_refused_or_get_only_never_starts (__main__.RestartRunnerIntegration.test_grant_refused_or_get_only_never_starts) ... ok
+test_lease_passed_identically_then_first_grant_then_single_start_then_periodic_renew (__main__.RestartRunnerIntegration.test_lease_passed_identically_then_first_grant_then_single_start_then_periodic_renew) ... ok
+test_new_product_boot_at_start_no_grant_no_start_hold (__main__.RestartRunnerIntegration.test_new_product_boot_at_start_no_grant_no_start_hold) ... ok
+test_watchdog_not_ready_no_lease_no_start (__main__.RestartRunnerIntegration.test_watchdog_not_ready_no_lease_no_start) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 1.633s
+
+OK

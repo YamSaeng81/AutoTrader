@@ -1,0 +1,20 @@
+{
+  "source": "d7e582c991c93378849dfb1bf361334f157ffa9d",
+  "jar_sha256": "70a19ef0f57f0012e7c225da8f3f41ea4e9ba0dc3331ed4c436b66deba689b57",
+  "old_jar_sha256": "b12eb42d6adc8ea78f4dbd9c242e8f891b9a1d2167e1511d1c752318b6962107",
+  "old_jarn": 947,
+  "new_jarn": 948,
+  "old_jarm": "c35ee78c6e6ed3cf446b1a57ad7165b6291063e30e6ded78911e96f5690ba4f6",
+  "new_jarm": "bf937fe16aec066db35ba3b9cb41c6cff57443a28b29c00861a46dec84c489c7",
+  "raw_zip_entries": 846,
+  "changed": [
+    "BOOT-INF/classes/com/cryptoautotrader/api/entity/MarketDataCacheEntity.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/MarketDataSyncService.class",
+    "BOOT-INF/classes/com/cryptoautotrader/api/service/MarketDataUpsertService.class"
+  ],
+  "added": [
+    "BOOT-INF/classes/db/migration/V98__market_data_cache_volume_capacity.sql"
+  ],
+  "deleted": [],
+  "unexpected": []
+}
