@@ -18,7 +18,8 @@ param(
     [int]$SshPort = 1822,
     [string]$SshUser = "manicstr",
     [string]$RemoteRepoDir = "crypto_trader/AutoTrader",
-    [switch]$SkipLocalCommit
+    [switch]$SkipLocalCommit,
+    [switch]$StopDynamic95
 )
 
 $ErrorActionPreference = "Stop"
@@ -56,14 +57,29 @@ Write-Host "=== [2/3] 서버 사전 점검 및 docker-compose.prod.yml 최소 �
 Write-Host "※ 주의: 웹 UI에서 DYNAMIC #95를 먼저 STOP 하셨어야 합니다. (RUNNING이면 자동 중단됩니다)" -ForegroundColor Yellow
 Write-Host "※ OpenSSH가 비밀번호를 직접 요청합니다 (비밀번호는 저장되지 않습니다)." -ForegroundColor Yellow
 
-$remotePreviewScript = @'
+$stopFlag = if ($StopDynamic95) { "1" } else { "0" }
+$remotePreviewScript = @"
 set -euo pipefail
-cd "$HOME/crypto_trader/AutoTrader"
+cd "`$HOME/crypto_trader/AutoTrader"
+STOP_DYN_95="$stopFlag"
+"@ + @'
+
+if [ "$STOP_DYN_95" = "1" ]; then
+  echo "=== 0. DYNAMIC #95 정상 종료 (API 호출) ==="
+  TOKEN=$(grep -E '^API_TOKEN=' .env | head -n1 | cut -d= -f2- | tr -d '\r"' || true)
+  if [ -n "$TOKEN" ]; then
+    curl -fsS -X POST -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8080/api/v1/dynamic-sessions/95/stop > /dev/null
+  else
+    curl -fsS -X POST http://127.0.0.1:8080/api/v1/dynamic-sessions/95/stop > /dev/null
+  fi
+  echo "DYNAMIC #95 STOP 요청 완료."
+  sleep 2
+fi
 
 echo "=== 1. 실자금 RUNNING 세션 / 보유 / 미결 안전 검사 ==="
-RUNNING_LIVE=$(docker compose -f docker-compose.prod.yml exec -T db psql -U trader -d crypto_auto_trader -Atc "SELECT count(*) FROM live_trading_session WHERE status='RUNNING';")
-RUNNING_DYN=$(docker compose -f docker-compose.prod.yml exec -T db psql -U trader -d crypto_auto_trader -Atc "SELECT count(*) FROM dynamic_session WHERE status='RUNNING' AND mode='REAL';")
-OPEN_POS=$(docker compose -f docker-compose.prod.yml exec -T db psql -U trader -d crypto_auto_trader -Atc "SELECT count(*) FROM position WHERE status='OPEN' AND session_type IN ('LIVE','DYNAMIC_REAL');")
+RUNNING_LIVE=$(docker compose -f docker-compose.prod.yml exec -T db psql -U trader -d crypto_auto_trader -Atc "SELECT count(*) FROM live_trading_session WHERE status='RUNNING' AND session_type='REAL';" < /dev/null)
+RUNNING_DYN=$(docker compose -f docker-compose.prod.yml exec -T db psql -U trader -d crypto_auto_trader -Atc "SELECT count(*) FROM dynamic_session WHERE status='RUNNING' AND trading_mode='REAL';" < /dev/null)
+OPEN_POS=$(docker compose -f docker-compose.prod.yml exec -T db psql -U trader -d crypto_auto_trader -Atc "SELECT count(*) FROM position p LEFT JOIN live_trading_session l ON p.session_kind='LIVE' AND l.id=p.session_id LEFT JOIN dynamic_session d ON p.session_kind='DYNAMIC' AND d.id=p.session_id WHERE p.status IN ('OPEN','CLOSING') AND (l.session_type='REAL' OR d.trading_mode='REAL');" < /dev/null)
 echo "RUNNING_LIVE=$RUNNING_LIVE, RUNNING_DYN_REAL=$RUNNING_DYN, OPEN_POS=$OPEN_POS"
 if [ "$RUNNING_LIVE" != "0" ] || [ "$RUNNING_DYN" != "0" ] || [ "$OPEN_POS" != "0" ]; then
   echo "ABORT: 실자금 RUNNING 세션 또는 열린 포지션이 남아 있습니다. #95를 먼저 STOP한 뒤 재실행하세요." >&2
@@ -106,7 +122,7 @@ for old, new in image_replacements:
 port_patterns = [
     ("5432", r'([-\s]+)["\']?(?:0\.0\.0\.0:)?5432:5432["\']?', r'\1"127.0.0.1:5432:5432"'),
     ("8080", r'([-\s]+)["\']?(?:0\.0\.0\.0:)?8080:8080["\']?', r'\1"127.0.0.1:8080:8080"'),
-    ("3001", r'([-\s]+)["\']?(?:0\.0\.0\.0:|\$\{[^}]+\}:)?3001:3000["\']?', r'\1"127.0.0.1:3001:3000"'),
+    ("3001", r'([-\s]+)["\']?(?:0\.0\.0\.0:3001|\$\{GRAFANA_BIND[^}]*\}|3001):3000["\']?', r'\1"127.0.0.1:3001:3000"'),
 ]
 
 for label, pat, repl in port_patterns:
@@ -128,7 +144,7 @@ docker compose -f docker-compose.prod.yml images backend
 
 $remotePreviewScriptUnix = $remotePreviewScript -replace "`r`n", "`n"
 $previewB64 = [Convert]::ToBase64String([System.Text.Encoding]::UTF8.GetBytes($remotePreviewScriptUnix))
-ssh -p $SshPort "$SshUser@$SshHost" "echo '$previewB64' | base64 -d | bash -s"
+ssh -p $SshPort "$SshUser@$SshHost" "echo '$previewB64' | base64 -d > /tmp/stage_c_preview.sh && bash /tmp/stage_c_preview.sh; rc=`$?; rm -f /tmp/stage_c_preview.sh; exit `$rc"
 if ($LASTEXITCODE -ne 0) {
     throw "사전 점검 또는 패치 생성 단계에서 중단되었습니다 (exit=$LASTEXITCODE). 서버 설정은 변경되지 않았습니다."
 }
@@ -179,7 +195,7 @@ sha256sum docker-compose.prod.yml
 
 $remoteApplyScriptUnix = $remoteApplyScript -replace "`r`n", "`n"
 $applyB64 = [Convert]::ToBase64String([System.Text.Encoding]::UTF8.GetBytes($remoteApplyScriptUnix))
-ssh -p $SshPort "$SshUser@$SshHost" "echo '$applyB64' | base64 -d | bash -s"
+ssh -p $SshPort "$SshUser@$SshHost" "echo '$applyB64' | base64 -d > /tmp/stage_c_apply.sh && bash /tmp/stage_c_apply.sh; rc=`$?; rm -f /tmp/stage_c_apply.sh; exit `$rc"
 if ($LASTEXITCODE -ne 0) {
     Write-Host "적용 중 오류 발생! 필요 시 서버에서 아래 롤백 명령을 실행하세요:" -ForegroundColor Red
     Write-Host "  cd ~/crypto_trader/AutoTrader && cp -p docker-compose.prod.yml.bak-20261208 docker-compose.prod.yml && docker compose -f docker-compose.prod.yml up -d --no-deps --no-build db backend grafana prometheus db-backup redis" -ForegroundColor Yellow

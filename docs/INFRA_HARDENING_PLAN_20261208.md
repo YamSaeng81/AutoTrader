@@ -253,3 +253,14 @@ cd ~/crypto_trader/AutoTrader
 cp -p docker-compose.prod.yml.bak-20261208 docker-compose.prod.yml
 docker compose -f docker-compose.prod.yml up -d --no-deps --no-build db backend grafana prometheus db-backup redis
 ```
+
+---
+
+## 7. 단계 C 적용 완료 기록 (2026-12-10 14:17:39 KST)
+
+- **실행 도구:** `scripts/ops/apply_infra_stage_c.ps1` (사전 안전 검사 `RUNNING_LIVE=0, RUNNING_DYN_REAL=0, OPEN_POS=0` 통과 후 적용)
+- **원본 백업:** `~/crypto_trader/AutoTrader/docker-compose.prod.yml.bak-20261208` (`SHA-256: 338d8a15…15bf`)
+- **적용 후 `docker-compose.prod.yml` SHA-256:** `55f5059421341182b3c73d7ee9ac366102b89379f29f50eb143e6db1f2920cb0`
+- **적용 내용:** 5개 이미지 `RepoDigests` 고정 (`db`, `db-backup`, `grafana`, `prometheus`, `redis`) + 3개 포트 루프백 축소 (`backend 127.0.0.1:8080`, `db 127.0.0.1:5432`, `grafana 127.0.0.1:3001`), `--no-build` 기존 `backend` 이미지 유지.
+- **`backend` 재기동 시각 (66개 Paper 세션 `522~587` 검증 근거 구분 시점):** **`2026-12-10 14:17:39 KST`**
+- **최종 상태:** 전 서비스 `Up` (`db`·`redis` `healthy`, `frontend` 무중단), `http://127.0.0.1:8080/actuator/health` = `{"status":"UP"}`. (직후 Prometheus 타겟은 스크랩 주기 전이라 일시 `down` 표기 → 다음 주기 자동 `up` 확인 권장.)
