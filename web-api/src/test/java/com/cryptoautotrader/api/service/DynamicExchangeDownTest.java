@@ -15,6 +15,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.core.annotation.Order;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.math.BigDecimal;
@@ -197,5 +198,20 @@ class DynamicExchangeDownTest {
 
         verify(balanceUpdater, never()).apply(anyLong(), any());
         verify(telegramService, never()).sendCustomNotification(any());
+    }
+
+    @Test
+    @DisplayName("EXCHANGE_DOWN 리스너는 LIVE가 DYNAMIC보다 먼저 실행되도록 @Order가 지정되어 있다")
+    void onExchangeDown_orderEnsuresLiveRunsBeforeDynamic() throws NoSuchMethodException {
+        Order liveOrder = LiveTradingService.class
+                .getMethod("onExchangeDown", ExchangeDownEvent.class)
+                .getAnnotation(Order.class);
+        Order dynamicOrder = DynamicTradingService.class
+                .getMethod("onExchangeDown", ExchangeDownEvent.class)
+                .getAnnotation(Order.class);
+
+        assertThat(liveOrder).isNotNull();
+        assertThat(dynamicOrder).isNotNull();
+        assertThat(liveOrder.value()).isLessThan(dynamicOrder.value());
     }
 }

@@ -37,6 +37,7 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
+import org.springframework.core.annotation.Order;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -710,6 +711,7 @@ public class DynamicTradingService {
      * 전체 본문을 {@code try-catch}로 감싸 예외가 이벤트 발행자로 전파되지 않게 한다.</p>
      */
     @EventListener
+    @Order(20)
     public void onExchangeDown(ExchangeDownEvent event) {
         try {
             String reason = event != null && event.getReason() != null ? event.getReason() : "거래소 연결 끊김";

@@ -31,6 +31,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.event.EventListener;
+import org.springframework.core.annotation.Order;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.scheduling.annotation.Async;
@@ -273,6 +274,7 @@ public class LiveTradingService {
     // -- 거래소 DOWN 이벤트 수신 -- 모든 세션 비상 정지 ----------
 
     @EventListener
+    @Order(10)
     public void onExchangeDown(ExchangeDownEvent event) {
         log.error("거래소 DOWN 이벤트 수신 -- 모든 실전매매 세션을 비상 정지합니다.");
 
