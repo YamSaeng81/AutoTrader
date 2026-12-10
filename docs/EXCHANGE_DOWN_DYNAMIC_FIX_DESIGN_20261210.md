@@ -38,3 +38,13 @@
 2. `onExchangeDown_stillTransitionsToEmergencyStopped_whenExchangeApiFails`: 거래소 `DOWN`으로 주문 취소·청산 API가 예외를 던져도 세션 상태는 반드시 `EMERGENCY_STOPPED`로 전환되고 텔레그램 경보가 발송되는지 검증.
 3. `onExchangeRecovered_doesNotAutoRestartDynamicRealSession`: 거래소 복구 이벤트 수신 시 `DYNAMIC REAL` 세션이 자동 재개되지 않음을 검증.
 4. `581994e6` 회귀 확인: `LIVE` `DAILY_SMA20` (`LIMITED_TEST_STRATEGIES`) 재기동 차단 기존 테스트 통과 확인.
+
+---
+
+## 4. 2026-12-10 코드 리뷰 반영 사항 (1차 구현 `31dfb3ba` → 수정)
+- **🔴 트랜잭션 오염·고아 포지션 방지:** `emergencyStopForExchangeDown`에서 바깥 `@Transactional`을 제거하고, `closeOpenPositions`만 프록시 경유 단일 트랜잭션(`closeOpenPositionsInTx`)으로 격리.
+  - 청산 경로 실패 시 별도 커넥션으로 잔존 `OPEN`/`CLOSING` 포지션을 조회해 `position_cleanup`에 등록(`registerRemainingPositionsForCleanup`).
+  - 정리 대기 등록 안전망마저 실패하면 고아 포지션(정지 상태 + WS 감시 누락 + 정리 대기 미등록) 방지를 위해 `EMERGENCY_STOPPED`로 전환하지 않고 예외를 전파해 `RUNNING` 감시를 유지하며 텔레그램 실패 경보를 발송.
+- **🟡 실행기 큐 거절 방지:** `onExchangeDown`을 `LiveTradingService.onExchangeDown`과 동일한 동기 `@EventListener`로 전환하고 전체 본문을 `try-catch`로 감싸 `marketDataExecutor` 포화 시 다른 리스너 호출이 중단되지 않도록 격리.
+- **테스트 보강:** `DynamicExchangeDownTest`의 `setId` 컴파일 오류를 `ReflectionTestUtils.setField`로 수정하고, 정리 대기 안전망 성공·실패 케이스 2건을 추가(총 4건).
+- **정책 메모 (운영 확인):** 거래소 장애 중 제출된 시장가 매도가 실패해 `position_cleanup`에 등록되면, 10초 주기 정리 스케줄러(`cleanupStoppedSessionPositions`)가 재시도하여 **거래소 복구 시점에 자동 청산**된다(LIVE 비상 정지와 동일 정책).

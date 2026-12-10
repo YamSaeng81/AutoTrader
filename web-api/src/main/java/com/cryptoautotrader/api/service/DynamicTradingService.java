@@ -703,57 +703,75 @@ public class DynamicTradingService {
      * 실자금 동적 세션(#95)이 {@code RUNNING}으로 잔류하는 누락이 있었다.
      * {@code PAPER} 동적 세션은 실자금 대상이 아니므로 제외하며, 거래소 복구 시에는
      * 자동 재개하지 않고 수동 확인 후 재개한다.</p>
+     *
+     * <p><b>동시성·격리 설계:</b> {@code LiveTradingService.onExchangeDown}과 동일하게
+     * 동기 {@code @EventListener}로 실행해 {@code marketDataExecutor} 큐 포화 시
+     * {@code TaskRejectedException}이 다른 리스너 호출을 막는 위험을 피하며,
+     * 전체 본문을 {@code try-catch}로 감싸 예외가 이벤트 발행자로 전파되지 않게 한다.</p>
      */
     @EventListener
-    @Async("marketDataExecutor")
     public void onExchangeDown(ExchangeDownEvent event) {
-        String reason = event != null && event.getReason() != null ? event.getReason() : "거래소 연결 끊김";
-        List<DynamicSessionEntity> runningReal = dynamicSessionRepo.findByStatus("RUNNING").stream()
-                .filter(s -> !s.isPaper())
-                .toList();
-        if (runningReal.isEmpty()) {
-            log.info("[Dynamic] 거래소 연결 끊김 감지 — 실행 중인 실자금 동적 세션 없음");
-            return;
-        }
-
-        log.error("[Dynamic] 거래소 연결 끊김 감지 (사유: {}) — 실자금 동적 세션 {}건 비상 정지 시작",
-                reason, runningReal.size());
-
-        DynamicTradingService target = self != null ? self : this;
-        List<String> stoppedSummaries = new java.util.ArrayList<>();
-        List<String> failedSummaries = new java.util.ArrayList<>();
-
-        for (DynamicSessionEntity session : runningReal) {
-            Long sid = session.getId();
-            try {
-                target.emergencyStopForExchangeDown(sid, reason);
-                stoppedSummaries.add("#" + sid + "(" + session.getStrategyType() + ")");
-            } catch (Exception e) {
-                log.error("[Dynamic] 거래소 장애 비상 정지 실패 (id={}): {}", sid, e.getMessage(), e);
-                failedSummaries.add("#" + sid + "(" + e.getMessage() + ")");
-            }
-        }
-
         try {
-            String msg = String.format(
-                    "🚨 [동적 실거래] 거래소 연결 끊김 비상 정지 완료\n• 사유: %s\n• 정지: %s%s\n• 거래소 복구 후에도 자동 재개되지 않습니다.",
-                    reason,
-                    stoppedSummaries.isEmpty() ? "없음" : String.join(", ", stoppedSummaries),
-                    failedSummaries.isEmpty() ? "" : "\n• 실패(수동 확인 필요): " + String.join(", ", failedSummaries));
-            telegramService.sendCustomNotification(msg);
+            String reason = event != null && event.getReason() != null ? event.getReason() : "거래소 연결 끊김";
+            List<DynamicSessionEntity> runningReal = dynamicSessionRepo.findByStatus("RUNNING").stream()
+                    .filter(s -> !s.isPaper())
+                    .toList();
+            if (runningReal.isEmpty()) {
+                log.info("[Dynamic] 거래소 연결 끊김 감지 — 실행 중인 실자금 동적 세션 없음");
+                return;
+            }
+
+            log.error("[Dynamic] 거래소 연결 끊김 감지 (사유: {}) — 실자금 동적 세션 {}건 비상 정지 시작",
+                    reason, runningReal.size());
+
+            List<String> stoppedSummaries = new java.util.ArrayList<>();
+            List<String> failedSummaries = new java.util.ArrayList<>();
+
+            for (DynamicSessionEntity session : runningReal) {
+                Long sid = session.getId();
+                try {
+                    emergencyStopForExchangeDown(sid, reason);
+                    stoppedSummaries.add("#" + sid + "(" + session.getStrategyType() + ")");
+                } catch (Exception e) {
+                    log.error("[Dynamic] 거래소 장애 비상 정지 실패 (id={}): {}", sid, e.getMessage(), e);
+                    failedSummaries.add("#" + sid + "(" + e.getMessage() + ")");
+                }
+            }
+
+            try {
+                String msg = String.format(
+                        "🚨 [동적 실거래] 거래소 연결 끊김 비상 정지 완료\n• 사유: %s\n• 정지: %s%s\n• 거래소 복구 후에도 자동 재개되지 않습니다.",
+                        reason,
+                        stoppedSummaries.isEmpty() ? "없음" : String.join(", ", stoppedSummaries),
+                        failedSummaries.isEmpty() ? "" : "\n• 실패(수동 확인 필요): " + String.join(", ", failedSummaries));
+                telegramService.sendCustomNotification(msg);
+            } catch (Exception e) {
+                log.warn("[Dynamic] 거래소 장애 비상 정지 텔레그램 알림 실패: {}", e.getMessage());
+            }
         } catch (Exception e) {
-            log.warn("[Dynamic] 거래소 장애 비상 정지 텔레그램 알림 실패: {}", e.getMessage());
+            log.error("[Dynamic] 거래소 연결 끊김 리스너 처리 중 예기치 못한 오류: {}", e.getMessage(), e);
         }
     }
 
     /**
-     * 거래소 장애({@code EXCHANGE_DOWN}) 전용 비상 정지.
+     * 거래소 장애({@code EXCHANGE_DOWN}) 전용 비상 정지 코디네이터 (비트랜잭션).
      *
-     * <p>거래소 API가 이미 {@code DOWN} 상태이므로 활성 매수 취소나 시장가 청산이 예외를 던질 수 있다.
-     * 해당 예외를 격리해 <b>반드시</b> {@code EMERGENCY_STOPPED} 상태 전환과 내부 상태 정리가
-     * 완료되도록 보장한다.</p>
+     * <p><b>트랜잭션 경계 설계 (2026-12-10 코드 리뷰 반영):</b> 이 메서드에 바깥
+     * {@code @Transactional}을 두면 내부 청산 경로에서 DB 예외가 발생했을 때 바깥 트랜잭션이
+     * {@code rollback-only}로 오염돼 {@code UnexpectedRollbackException}을 유발하고,
+     * {@code closeOpenPositions} 말미의 정리 대기 등록까지 건너뛴 채 {@code balanceUpdater}(REQUIRES_NEW)만
+     * 커밋되어 <b>정리 대기·WS 감시가 모두 없는 고아 OPEN 포지션</b>이 남는다.</p>
+     *
+     * <p>따라서 이 메서드는 바깥 트랜잭션을 열지 않고 각 단계를 독립적으로 실행한다:</p>
+     * <ol>
+     *   <li>활성 매수 취소 요청 (예외 격리)</li>
+     *   <li>{@link #closeOpenPositionsInTx}를 프록시 경유 단일 트랜잭션으로 실행</li>
+     *   <li>청산 경로가 예외를 던지면 별도 커넥션으로 잔존 {@code OPEN}/{@code CLOSING} 포지션을
+     *       다시 조회해 {@code position_cleanup}에 반드시 등록한다. 이 안전망 등록마저 실패하면
+     *       고아 포지션 방지를 위해 세션을 {@code EMERGENCY_STOPPED}로 전환하지 않고 예외를 전파한다.</li>
+     *   <li>모든 잔존 포지션이 정리 대기에 등록(또는 0건 확인)된 뒤에만 {@code EMERGENCY_STOPPED}로 전환한다.</li>
+     * </ol>
      */
-    @Transactional
     public DynamicSessionEntity emergencyStopForExchangeDown(Long sessionId, String reason) {
         DynamicSessionEntity session = getOrThrow(sessionId);
         try {
@@ -762,12 +780,18 @@ public class DynamicTradingService {
             log.warn("[Dynamic] 거래소 장애 중 활성 매수 취소 실패 — 상태 전환 계속 진행 (id={}): {}",
                     sessionId, e.getMessage());
         }
+
+        DynamicTradingService target = self != null ? self : this;
         try {
-            closeOpenPositions(session, "거래소 장애 비상 정지 — " + reason);
+            target.closeOpenPositionsInTx(session, "거래소 장애 비상 정지 — " + reason);
         } catch (Exception e) {
-            log.error("[Dynamic] 거래소 장애 중 포지션 강제 청산 실패 — 수동 확인 필요 (id={}): {}",
+            log.error("[Dynamic] 거래소 장애 중 포지션 강제 청산 실패 — 잔존 포지션 정리 대기 등록 안전망 실행 (id={}): {}",
                     sessionId, e.getMessage());
+            // 별도 커넥션으로 OPEN/CLOSING 포지션을 다시 읽어 정리 대기에 등록한다.
+            // 이 안전망마저 실패하면 고아 포지션 방지를 위해 예외를 전파해 RUNNING 감시를 유지한다.
+            registerRemainingPositionsForCleanup(session);
         }
+
         clearSessionState(sessionId);
         session = balanceUpdater.apply(sessionId, s -> {
             s.setStatus("EMERGENCY_STOPPED");
@@ -780,6 +804,31 @@ public class DynamicTradingService {
             log.warn("[Dynamic] 비상 정지 후 WS 구독 갱신 실패 (id={}): {}", sessionId, e.getMessage());
         }
         return session;
+    }
+
+    /**
+     * {@link #emergencyStopForExchangeDown}에서 {@link #closeOpenPositions}만 독립 트랜잭션으로
+     * 감싸기 위한 프록시 경유 진입점. 예외 시 이 트랜잭션만 롤백되고 호출자에는 오염이 전파되지 않는다.
+     */
+    @Transactional
+    public void closeOpenPositionsInTx(DynamicSessionEntity session, String reason) {
+        closeOpenPositions(session, reason);
+    }
+
+    /**
+     * 청산 경로 실패 시 잔존 {@code OPEN}/{@code CLOSING} 포지션을 빠짐없이 정리 대기
+     * ({@code position_cleanup})에 등록하는 안전망. 등록에 실패하면 예외를 전파한다.
+     */
+    private void registerRemainingPositionsForCleanup(DynamicSessionEntity session) {
+        List<PositionEntity> remaining = positionRepository.findBySessionKindAndSessionIdAndStatusIn(
+                sessionKind(session), session.getId(), List.of("OPEN", "CLOSING"));
+        for (PositionEntity pos : remaining) {
+            registerStopCleanup(pos, session.getId());
+        }
+        if (!remaining.isEmpty()) {
+            log.warn("[Dynamic] 거래소 장애 청산 실패 후 잔존 포지션 {}건 정리 대기 등록 완료 (id={})",
+                    remaining.size(), session.getId());
+        }
     }
 
     // ── 세션 삭제 (soft) ───────────────────────────────────────────
