@@ -694,6 +694,94 @@ public class DynamicTradingService {
         return session;
     }
 
+    /**
+     * 거래소 연결 끊김({@link ExchangeDownEvent}) 시 실행 중인 실자금({@code REAL}) 동적 세션을
+     * 모두 비상 정지한다.
+     *
+     * <p><b>배경 (2026-12-08 실측):</b> {@code LiveTradingService.onExchangeDown}은
+     * {@code live_trading_session}만 정지하고 {@code dynamic_session}에는 리스너가 없어
+     * 실자금 동적 세션(#95)이 {@code RUNNING}으로 잔류하는 누락이 있었다.
+     * {@code PAPER} 동적 세션은 실자금 대상이 아니므로 제외하며, 거래소 복구 시에는
+     * 자동 재개하지 않고 수동 확인 후 재개한다.</p>
+     */
+    @EventListener
+    @Async("marketDataExecutor")
+    public void onExchangeDown(ExchangeDownEvent event) {
+        String reason = event != null && event.getReason() != null ? event.getReason() : "거래소 연결 끊김";
+        List<DynamicSessionEntity> runningReal = dynamicSessionRepo.findByStatus("RUNNING").stream()
+                .filter(s -> !s.isPaper())
+                .toList();
+        if (runningReal.isEmpty()) {
+            log.info("[Dynamic] 거래소 연결 끊김 감지 — 실행 중인 실자금 동적 세션 없음");
+            return;
+        }
+
+        log.error("[Dynamic] 거래소 연결 끊김 감지 (사유: {}) — 실자금 동적 세션 {}건 비상 정지 시작",
+                reason, runningReal.size());
+
+        DynamicTradingService target = self != null ? self : this;
+        List<String> stoppedSummaries = new java.util.ArrayList<>();
+        List<String> failedSummaries = new java.util.ArrayList<>();
+
+        for (DynamicSessionEntity session : runningReal) {
+            Long sid = session.getId();
+            try {
+                target.emergencyStopForExchangeDown(sid, reason);
+                stoppedSummaries.add("#" + sid + "(" + session.getStrategyType() + ")");
+            } catch (Exception e) {
+                log.error("[Dynamic] 거래소 장애 비상 정지 실패 (id={}): {}", sid, e.getMessage(), e);
+                failedSummaries.add("#" + sid + "(" + e.getMessage() + ")");
+            }
+        }
+
+        try {
+            String msg = String.format(
+                    "🚨 [동적 실거래] 거래소 연결 끊김 비상 정지 완료\n• 사유: %s\n• 정지: %s%s\n• 거래소 복구 후에도 자동 재개되지 않습니다.",
+                    reason,
+                    stoppedSummaries.isEmpty() ? "없음" : String.join(", ", stoppedSummaries),
+                    failedSummaries.isEmpty() ? "" : "\n• 실패(수동 확인 필요): " + String.join(", ", failedSummaries));
+            telegramService.sendCustomNotification(msg);
+        } catch (Exception e) {
+            log.warn("[Dynamic] 거래소 장애 비상 정지 텔레그램 알림 실패: {}", e.getMessage());
+        }
+    }
+
+    /**
+     * 거래소 장애({@code EXCHANGE_DOWN}) 전용 비상 정지.
+     *
+     * <p>거래소 API가 이미 {@code DOWN} 상태이므로 활성 매수 취소나 시장가 청산이 예외를 던질 수 있다.
+     * 해당 예외를 격리해 <b>반드시</b> {@code EMERGENCY_STOPPED} 상태 전환과 내부 상태 정리가
+     * 완료되도록 보장한다.</p>
+     */
+    @Transactional
+    public DynamicSessionEntity emergencyStopForExchangeDown(Long sessionId, String reason) {
+        DynamicSessionEntity session = getOrThrow(sessionId);
+        try {
+            cancelSessionActiveBuys(session);
+        } catch (Exception e) {
+            log.warn("[Dynamic] 거래소 장애 중 활성 매수 취소 실패 — 상태 전환 계속 진행 (id={}): {}",
+                    sessionId, e.getMessage());
+        }
+        try {
+            closeOpenPositions(session, "거래소 장애 비상 정지 — " + reason);
+        } catch (Exception e) {
+            log.error("[Dynamic] 거래소 장애 중 포지션 강제 청산 실패 — 수동 확인 필요 (id={}): {}",
+                    sessionId, e.getMessage());
+        }
+        clearSessionState(sessionId);
+        session = balanceUpdater.apply(sessionId, s -> {
+            s.setStatus("EMERGENCY_STOPPED");
+            s.setStoppedAt(Instant.now());
+        });
+        log.error("[Dynamic] 거래소 장애 비상 정지 상태 전환 완료: id={} (사유: {})", sessionId, reason);
+        try {
+            refreshWsSubscription();
+        } catch (Exception e) {
+            log.warn("[Dynamic] 비상 정지 후 WS 구독 갱신 실패 (id={}): {}", sessionId, e.getMessage());
+        }
+        return session;
+    }
+
     // ── 세션 삭제 (soft) ───────────────────────────────────────────
 
     @Transactional
