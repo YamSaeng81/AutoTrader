@@ -5,20 +5,17 @@
 
 .DESCRIPTION
     - docker-compose.prod.yml (단계 C 하드닝본 SHA 55f50594...)은 단 1바이트도 수정하지 않습니다.
+    - 패치 파일은 BOM 없는 UTF-8 + LF로 정규화해 scp로 /tmp에 업로드하므로 Windows 명령줄 길이 제한을 피합니다.
     - 패치 적용 전 ① 서버 HEAD == 581994e6, ② compose SHA 불변, ③ 실자금 RUNNING=0 & OPEN_POS=0,
       ④ git apply --check 드라이런을 모두 검증합니다.
     - 비밀번호는 OpenSSH가 매 실행 시 직접 요청하며, 스크립트·환경변수·파일에 저장하지 않습니다.
-
-.PARAMETER PatchFile
-    581994e6 기준으로 생성된 unified diff 패치 파일 경로 (예: .\dynamic_exchange_down_581994e6.patch)
-
-.EXAMPLE
-    .\scripts\ops\deploy_backend_patch_581994e6.ps1 -PatchFile .\dynamic_exchange_down_581994e6.patch
 #>
 [CmdletBinding()]
 param(
     [Parameter(Mandatory = $true)]
     [string]$PatchFile,
+
+    [switch]$SkipUpload,
 
     [string]$HostName = "yhpapa.iptime.org",
     [int]$Port = 1822,
@@ -34,11 +31,18 @@ if (-not (Test-Path -LiteralPath $PatchFile)) {
 
 $ExpectedBaseSha = "581994e6"
 $ExpectedComposeSha = "55f5059421341182b3c73d7ee9ac366102b89379f29f50eb143e6db1f2920cb0"
+$RemotePatchPath = "/tmp/dynamic_exchange_down_581994e6.patch"
 
-# 패치 내용을 LF 정규화 후 UTF-8 Base64로 인코딩 (Windows CRLF에 의한 git apply 실패 방지)
-$patchRaw = [System.IO.File]::ReadAllText((Resolve-Path -LiteralPath $PatchFile).Path, [System.Text.Encoding]::UTF8)
+# BOM 없는 UTF-8 + LF로 정규화한 로컬 임시 파일 생성 (git apply 호환 보장)
+$resolvedPatch = (Resolve-Path -LiteralPath $PatchFile).Path
+$patchRaw = [System.IO.File]::ReadAllText($resolvedPatch, [System.Text.Encoding]::UTF8)
+if ($patchRaw.Length -gt 0 -and [int]$patchRaw[0] -eq 0xFEFF) {
+    $patchRaw = $patchRaw.Substring(1)
+}
 $patchLf = $patchRaw -replace "`r`n", "`n"
-$patchB64 = [Convert]::ToBase64String([System.Text.Encoding]::UTF8.GetBytes($patchLf))
+$localTempPatch = Join-Path $env:TEMP ("dynamic_exchange_down_" + [Guid]::NewGuid().ToString("N") + ".patch")
+$utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+[System.IO.File]::WriteAllText($localTempPatch, $patchLf, $utf8NoBom)
 
 function Invoke-RemoteBash {
     param(
@@ -48,12 +52,29 @@ function Invoke-RemoteBash {
     $lfScript = ($ScriptBody -replace "`r`n", "`n")
     $b64 = [Convert]::ToBase64String([System.Text.Encoding]::UTF8.GetBytes($lfScript))
     $remoteCmd = "TMP=/tmp/deploy_patch_${Tag}_`$`$.sh; echo '$b64' | base64 -d > `"`$TMP`" && bash `"`$TMP`"; EC=`$?; rm -f `"`$TMP`"; exit `$EC"
-    & ssh -p $Port "${UserName}@${HostName}" $remoteCmd
+    & ssh -p $Port "${UserName}@${HostName}" $remoteCmd | Out-Host
     return $LASTEXITCODE
 }
 
-Write-Host "=== [1/2] 운영 서버 사전 안전 점검 및 패치 드라이런 (파일 변경 없음) ===" -ForegroundColor Cyan
-Write-Host "※ OpenSSH가 비밀번호를 직접 요청합니다." -ForegroundColor Yellow
+if (-not $SkipUpload) {
+    try {
+        Write-Host "=== [1/3] 패치 파일 업로드 (scp → $RemotePatchPath, 저장소 변경 없음) ===" -ForegroundColor Cyan
+        Write-Host "※ OpenSSH가 비밀번호를 직접 요청합니다." -ForegroundColor Yellow
+        & scp -P $Port $localTempPatch "${UserName}@${HostName}:${RemotePatchPath}"
+        if ($LASTEXITCODE -ne 0) {
+            throw "scp 업로드 실패 (exit=$LASTEXITCODE)"
+        }
+    } finally {
+        Remove-Item -LiteralPath $localTempPatch -Force -ErrorAction SilentlyContinue
+    }
+    Start-Sleep -Seconds 2
+} else {
+    Remove-Item -LiteralPath $localTempPatch -Force -ErrorAction SilentlyContinue
+    Write-Host "=== [1/3] 업로드 생략 (-SkipUpload: 서버 $RemotePatchPath 재사용) ===" -ForegroundColor Cyan
+}
+
+Write-Host ""
+Write-Host "=== [2/3] 운영 서버 사전 안전 점검 및 패치 드라이런 (파일 변경 없음) ===" -ForegroundColor Cyan
 
 $preflightScript = @"
 set -euo pipefail
@@ -86,39 +107,33 @@ if [ "`$RUNNING_LIVE" != "0" ] || [ "`$RUNNING_DYN_REAL" != "0" ] || [ "`$OPEN_P
 fi
 
 echo "=== 4. 패치 드라이런 (git apply --check) ==="
-PATCH_TMP=/tmp/dynamic_exchange_down_preflight_`$`$.patch
-echo '$patchB64' | base64 -d > "`$PATCH_TMP"
-git apply --stat "`$PATCH_TMP"
-git apply --check "`$PATCH_TMP"
-rm -f "`$PATCH_TMP"
+git apply --stat "$RemotePatchPath"
+git apply --check "$RemotePatchPath"
 echo "PREFLIGHT_OK"
 "@
 
 $ec1 = Invoke-RemoteBash -ScriptBody $preflightScript -Tag "preflight"
 if ($ec1 -ne 0) {
-    throw "사전 점검 또는 패치 드라이런에서 중단되었습니다 (exit=$ec1). 서버 파일은 변경되지 않았습니다."
+    throw "사전 점검 또는 패치 드라이런에서 중단되었습니다 (exit=$ec1). 서버 저장소 파일은 변경되지 않았습니다."
 }
 
 Write-Host ""
 $confirm = Read-Host "위 패치(--stat)를 운영 서버(581994e6)에 적용하고 backend를 빌드·재기동하려면 'YES'를 입력하세요"
 if ($confirm -ne "YES") {
-    Write-Host "사용자 취소로 종료합니다. 서버 파일은 변경되지 않았습니다." -ForegroundColor Yellow
+    Write-Host "사용자 취소로 종료합니다. 서버 저장소 파일은 변경되지 않았습니다." -ForegroundColor Yellow
     exit 0
 }
 
 Write-Host ""
-Write-Host "=== [2/2] 패치 적용, backend 빌드·재기동 및 최종 검증 ===" -ForegroundColor Cyan
+Write-Host "=== [3/3] 패치 적용, backend 빌드·재기동 및 최종 검증 ===" -ForegroundColor Cyan
 
 $applyScript = @"
 set -euo pipefail
 cd $RepoDir
 
-PATCH_TMP=/tmp/dynamic_exchange_down_apply_`$`$.patch
-echo '$patchB64' | base64 -d > "`$PATCH_TMP"
-
 echo "=== 1. 패치 적용 (git apply) ==="
-git apply "`$PATCH_TMP"
-rm -f "`$PATCH_TMP"
+git apply "$RemotePatchPath"
+rm -f "$RemotePatchPath"
 git status --short
 
 echo "=== 2. backend 이미지 빌드 ==="

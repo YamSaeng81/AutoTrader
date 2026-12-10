@@ -1,8 +1,8 @@
 # 현재 인계
 
-**12-10 14:17 인프라 단계 C 적용 완료 및 실거래 공백 창 확보:**
-- **인프라 정비 완료:** `DYNAMIC #95` 정상 종료(`STOP`, `12-08 17:18`) 후 `apply_infra_stage_c.ps1`로 서버 `~/crypto_trader/AutoTrader/docker-compose.prod.yml` 최소 수정 완료 (`SHA-256: 55f50594…20cb0`, 백업 `.bak-20261208` 보존). 5개 이미지 `RepoDigests` 고정 + `db(5432)`/`backend(8080)`/`grafana(3001)` `127.0.0.1` 외부 노출 차단 완료, `/actuator/health` `UP`, `frontend` 무중단. **`backend` 재기동 시각: `2026-12-10 14:17:39 KST`** (66개 Paper 세션 검증 근거 구분 시점). [단계 C 완료 기록](INFRA_HARDENING_PLAN_20261208.md)
-- **운영 패치 설계:** `EXCHANGE_DOWN` 시 `DYNAMIC REAL` 비상 정지 누락 수정 설계서 작성 완료([EXCHANGE_DOWN_DYNAMIC_FIX_DESIGN_20261210.md](EXCHANGE_DOWN_DYNAMIC_FIX_DESIGN_20261210.md), `581994e6` 계열 적용 대상).
+**12-10 14:51 `DYNAMIC REAL` `EXCHANGE_DOWN` 패치 운영 배포 완료 (`581994e6` 계열):**
+- **운영 배포·검증:** `LiveTradingService(@Order(10))` · `DynamicTradingService(@Order(20), 비트랜잭션 코디네이터 + closeOpenPositionsInTx + 정리 대기 안전망)` 코드 패치를 서버 `581994e6`에 적용 후 `backend`만 빌드·재기동 완료(**`backend` 재기동 시각: `2026-12-10 14:51:31 KST`**). `/actuator/health` `UP`, Prometheus 타겟 `"health":"up"`, `docker-compose.prod.yml` SHA `55f50594…20cb0` 불변, `frontend` 무중단. [설계·리뷰 기록](EXCHANGE_DOWN_DYNAMIC_FIX_DESIGN_20261210.md)
+- **인프라 정비 완료 (`12-10 14:17`):** `DYNAMIC #95` 정상 종료(`STOP`, `12-08 17:18`) 후 `apply_infra_stage_c.ps1`로 서버 `~/crypto_trader/AutoTrader/docker-compose.prod.yml` 최소 수정 완료 (`SHA-256: 55f50594…20cb0`, 백업 `.bak-20261208` 보존). 5개 이미지 `RepoDigests` 고정 + `db(5432)`/`backend(8080)`/`grafana(3001)` `127.0.0.1` 외부 노출 차단 완료. [단계 C 완료 기록](INFRA_HARDENING_PLAN_20261208.md)
 
 **12-08 15:25~15:32 운영 읽기 전용 실조회 및 오프라인 연구 완료:**
 - **실조회·코드감사:** Flyway V97·보유/미결/정리/정산 0·66세션(`522~587`) RUNNING 63 / STOPPED 3(`576~578` BLAST, 중간 성과 비열람 준수). **주의:** `LIVE #203`이 `12-08 02:10:12 KST` `EXCHANGE_DOWN`(02:12:42 복구)으로 `EMERGENCY_STOPPED`(`20,200 KRW`, 손실 0)이며, 배포본 `581994e6`의 56일 제한시험 보호(`LIMITED_TEST_STRATEGIES`)로 **재기동 불가(409, 의도된 동작)**. [실조회·감사 근거](evidence/live-readonly-check-20261208/README.md)
@@ -14,14 +14,14 @@
 
 **12-07 월요일 재개(미완료 참고):** C1 과거 소비 원문 핀 일치 회수·C4 zip 직접 검증(1644/실패0/skip140) 완료, 전체 C1 승계 러너 연결은 미완료·미배포. [근거와 미완료](evidence/monday-resume-20261207/README.md) · [Claude 별도 후속/미전달](evidence/monday-resume-20261207/CLAUDE_NEXT.md)
 
-## 현재 접점 (12-10 14:17:39 KST 단계 C 적용 완료 기준)
+## 현재 접점 (12-10 14:51:31 KST 운영 패치 배포 완료 기준)
 
 | 접점 | 확인된 상태 · 기준 |
 |---|---|
-| 서버 소스·이미지 | `581994e6` (`backend` 재기동 `12-10 14:17:39 KST`, `--no-build`) · Flyway V97 · 서버 compose `SHA-256: 55f50594…20cb0` (5개 이미지 digest 고정) |
-| 최신 실제 확인 | 2026-12-10 14:17:39 KST 단계 C 적용·검증 (`INFRA_HARDENING_PLAN_20261208.md` §7) |
+| 서버 소스·이미지 | `581994e6` + `DYNAMIC REAL EXCHANGE_DOWN` 패치 (`backend` 빌드·재기동 `12-10 14:51:31 KST`) · Flyway V97 · 서버 compose `SHA-256: 55f50594…20cb0` (5개 이미지 digest 고정) |
+| 최신 실제 확인 | 2026-12-10 14:51:31 KST `backend` 패치 배포·헬스 `UP`·Prometheus `"up"` 확인 |
 | 실거래 세션 | **#203** (`DAILY_SMA20`/BTC) **`EMERGENCY_STOPPED`** (기록 보존 종료) · **#95** (`CMI_V2`/H1/1만원) **`STOPPED`** (`12-08 17:18`) · 실거래 `RUNNING 0`, 보유·미결 0 |
-| 66세션 (`522~587`) | `backend` 재기동(`14:17:39 KST`) 후 자동 재개. 재기동 시각 전후 구분 기록. 중간 성과 비열람 유지 |
+| 66세션 (`522~587`) | `backend` 재기동(`14:17:39`, `14:51:31 KST`) 후 자동 재개. 재기동 시각 전후 구분 기록. 중간 성과 비열람 유지 |
 | 인프라·노출 | `db(5432)`/`backend(8080)`/`grafana(3001)`/`prometheus(9091)` 전부 `127.0.0.1` 축소 완료 (`frontend :3000`만 외부 개방). SSH 터널로 접속 |
 | 종합 검토 기록 | [PROJECT_REVIEW_20261208.md](PROJECT_REVIEW_20261208.md) (검토 기록이며 운영 승인·작업 규칙 변경 아님) |
 
