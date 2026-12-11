@@ -22,19 +22,16 @@ const PRESET_COINS = [
 ];
 
 const PRESET_STRATEGIES = [
-    { id: 'COMPOSITE_BREAKOUT',               label: 'COMPOSITE_BREAKOUT',         group: '복합' },
-    { id: 'COMPOSITE_MOMENTUM',               label: 'COMPOSITE_MOMENTUM',         group: '복합' },
-    { id: 'COMPOSITE_MOMENTUM_ICHIMOKU',      label: 'MOMENTUM_ICHIMOKU (V1)',     group: '복합' },
     { id: 'COMPOSITE_MOMENTUM_ICHIMOKU_V2',   label: 'MOMENTUM_ICHIMOKU_V2',       group: '복합' },
-    { id: 'COMPOSITE_ETH',                    label: 'COMPOSITE_ETH',              group: '복합' },
-    { id: 'COMPOSITE',                        label: 'COMPOSITE (레짐 자동)',       group: '복합' },
-    { id: 'RSI',                              label: 'RSI',                        group: '단일' },
-    { id: 'MACD',                             label: 'MACD',                       group: '단일' },
-    { id: 'EMA_CROSS',                        label: 'EMA Cross',                  group: '단일' },
-    { id: 'BOLLINGER',                        label: 'Bollinger Band',             group: '단일' },
-    { id: 'SUPERTREND',                       label: 'Supertrend',                 group: '단일' },
-    { id: 'ATR_BREAKOUT',                     label: 'ATR Breakout',               group: '단일' },
-    { id: 'VWAP',                             label: 'VWAP',                       group: '단일' },
+    { id: 'COMPOSITE_BREAKOUT',               label: 'COMPOSITE_BREAKOUT',         group: '복합' },
+    { id: 'COMPOSITE_REGIME_ROUTER',          label: 'COMPOSITE_REGIME_ROUTER',    group: '복합' },
+    { id: 'COMPOSITE_MTF_BTC',                label: 'COMPOSITE_MTF_BTC',          group: '복합' },
+    { id: 'COMPOSITE_MTF_MOMENTUM',           label: 'COMPOSITE_MTF_MOMENTUM',     group: '복합' },
+    { id: 'COMPOSITE_MTF_CONFIRMED',          label: 'COMPOSITE_MTF_CONFIRMED',    group: '복합' },
+    { id: 'COMPOSITE_MEANREV_BB',             label: 'COMPOSITE_MEANREV_BB',       group: '복합' },
+    { id: 'COMPOSITE_PULLBACK_MTF',           label: 'COMPOSITE_PULLBACK_MTF',     group: '복합' },
+    { id: 'HEIKIN_ASHI_STOCH',                label: 'HEIKIN_ASHI_STOCH',          group: '단일' },
+    { id: 'DAILY_SMA20',                      label: 'DAILY_SMA20 (H1 전용)',      group: '단일' },
 ];
 
 const JOB_TYPE_LABEL: Record<string, string> = {
@@ -111,7 +108,13 @@ const DEFAULT_CONFIG: NightlySchedulerConfig = {
     startDate: '2023-01-01',
     endDate: '2025-12-31',
     coinPairs: ['KRW-BTC', 'KRW-ETH', 'KRW-SOL', 'KRW-XRP', 'KRW-DOGE'],
-    strategyTypes: ['COMPOSITE_BREAKOUT', 'COMPOSITE_MOMENTUM', 'COMPOSITE_MOMENTUM_ICHIMOKU', 'COMPOSITE_MOMENTUM_ICHIMOKU_V2'],
+    strategyTypes: [
+        'COMPOSITE_BREAKOUT',
+        'COMPOSITE_MOMENTUM_ICHIMOKU_V2',
+        'COMPOSITE_MTF_BTC',
+        'COMPOSITE_MTF_MOMENTUM',
+        'COMPOSITE_MEANREV_BB',
+    ],
     includeBacktest: true,
     includeWalkForward: true,
     inSampleRatio: 0.7,
@@ -391,6 +394,9 @@ export default function SchedulerPage() {
     const compositeStrategies = PRESET_STRATEGIES.filter(s => s.group === '복합');
     const singleStrategies    = PRESET_STRATEGIES.filter(s => s.group === '단일');
     const customCoins = config.coinPairs.filter(c => !PRESET_COINS.some(p => p.id === c));
+    const legacySelectedStrategies = config.strategyTypes.filter(
+        id => !PRESET_STRATEGIES.some(p => p.id === id)
+    );
 
     if (loading) return <div className="text-slate-400">로딩 중...</div>;
 
@@ -653,6 +659,20 @@ export default function SchedulerPage() {
                             ))}
                         </div>
                     </div>
+                    {legacySelectedStrategies.length > 0 && (
+                        <div>
+                            <p className="text-xs text-amber-400 mb-2">기존 저장된 보존·구버전 전략 (클릭하여 해제 가능)</p>
+                            <div className="flex flex-wrap gap-2">
+                                {legacySelectedStrategies.map(id => (
+                                    <CheckChip
+                                        key={id} id={id} label={`${id} (숨김)`}
+                                        checked={true}
+                                        onChange={toggleStrategy}
+                                    />
+                                ))}
+                            </div>
+                        </div>
+                    )}
                 </div>
             </Section>
 

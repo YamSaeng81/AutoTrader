@@ -10,9 +10,9 @@ import java.util.Set;
  * <pre>
  * TREND       : 추세 추종 전략 활성 (EMA_CROSS, MACD, SUPERTREND, ATR_BREAKOUT)
  *               횡보/역추세 전략 비활성 (GRID, VWAP, BOLLINGER)
- * RANGE       : 역추세/횡보 전략 활성 (VWAP, BOLLINGER, GRID, RSI, ORDERBOOK_IMBALANCE, STOCHASTIC_RSI)
+ * RANGE       : 역추세/횡보 전략 활성 (VWAP, BOLLINGER, GRID, RSI, ORDERBOOK_IMBALANCE)
  *               추세 추종 전략 비활성 (EMA_CROSS, MACD, SUPERTREND, ATR_BREAKOUT)
- * VOLATILITY  : 변동성 돌파 + 역추세 활성 (ATR_BREAKOUT, RSI, ORDERBOOK_IMBALANCE, STOCHASTIC_RSI)
+ * VOLATILITY  : 변동성 돌파 + 역추세 활성 (ATR_BREAKOUT, RSI, ORDERBOOK_IMBALANCE)
  *               안정적 진입 전략 비활성 (GRID, SUPERTREND)
  * TRANSITIONAL: 직전 상태 유지 (suitable/unsuitable 없음 → 변경 없이 현 상태 유지)
  * </pre>
@@ -33,7 +33,7 @@ public class MarketRegimeFilter {
 
         // RANGE
         SUITABLE.put(MarketRegime.RANGE, Set.of(
-                "VWAP", "BOLLINGER", "GRID", "RSI", "ORDERBOOK_IMBALANCE", "STOCHASTIC_RSI"
+                "VWAP", "BOLLINGER", "GRID", "RSI", "ORDERBOOK_IMBALANCE"
         ));
         UNSUITABLE.put(MarketRegime.RANGE, Set.of(
                 "EMA_CROSS", "MACD", "SUPERTREND", "ATR_BREAKOUT"
@@ -41,7 +41,7 @@ public class MarketRegimeFilter {
 
         // VOLATILITY (이전 VOLATILE)
         SUITABLE.put(MarketRegime.VOLATILITY, Set.of(
-                "ATR_BREAKOUT", "RSI", "ORDERBOOK_IMBALANCE", "STOCHASTIC_RSI"
+                "ATR_BREAKOUT", "RSI", "ORDERBOOK_IMBALANCE"
         ));
         UNSUITABLE.put(MarketRegime.VOLATILITY, Set.of(
                 "GRID", "SUPERTREND"

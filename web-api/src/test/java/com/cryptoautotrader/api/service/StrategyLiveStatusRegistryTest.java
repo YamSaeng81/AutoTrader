@@ -6,9 +6,9 @@ import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * 20260415_analy.md Tier 3 §11 — 전략 운영 가능 여부 매트릭스.
+ * 전략 실전 운영 가능 여부 매트릭스({@link StrategyLiveStatusRegistry}) 검증 — Phase 1 개편 기준.
  *
- * <p>StrategyLiveStatusRegistry 의 ENABLED / BLOCKED / EXPERIMENTAL / DEPRECATED
+ * <p>{@link StrategyCatalog} 단일 원천 기반의 ENABLED / EXPERIMENTAL / BLOCKED / DEPRECATED
  * 분류가 의도대로 동작하는지 검증한다.</p>
  */
 class StrategyLiveStatusRegistryTest {
@@ -16,13 +16,15 @@ class StrategyLiveStatusRegistryTest {
     private final StrategyLiveStatusRegistry registry = new StrategyLiveStatusRegistry();
 
     @Test
-    @DisplayName("§11 ENABLED 전략 — isBlocked() false, readiness ENABLED")
+    @DisplayName("ENABLED 핵심 전략 6종 — isBlocked() false, readiness ENABLED")
     void enabledStrategies_areNotBlocked() {
         for (String name : new String[]{
-                "COMPOSITE_BREAKOUT", "COMPOSITE_MOMENTUM",
-                "COMPOSITE_MOMENTUM_ICHIMOKU", "COMPOSITE_MOMENTUM_ICHIMOKU_V2",
-                // P2-A: 배포 티어1 운영 전략 등재 (SOL=ROUTER, ETH=MTF_BTC, DOGE=MTF_MOMENTUM)
-                "COMPOSITE_REGIME_ROUTER", "COMPOSITE_MTF_BTC", "COMPOSITE_MTF_MOMENTUM"}) {
+                "DAILY_SMA20",
+                "COMPOSITE_BREAKOUT",
+                "COMPOSITE_MOMENTUM_ICHIMOKU_V2",
+                "COMPOSITE_REGIME_ROUTER",
+                "COMPOSITE_MTF_BTC",
+                "COMPOSITE_MTF_MOMENTUM"}) {
             assertThat(registry.isBlocked(name))
                     .as(name + " should not be blocked")
                     .isFalse();
@@ -33,45 +35,50 @@ class StrategyLiveStatusRegistryTest {
     }
 
     @Test
-    @DisplayName("§11 BLOCKED 전략 — isBlocked() true, 세션 생성 차단 대상")
+    @DisplayName("BLOCKED 전략(MACD) — isBlocked() true, 실전 세션 생성 차단")
     void blockedStrategies_areBlocked() {
-        for (String name : new String[]{"STOCHASTIC_RSI", "MACD", "MACD_STOCH_BB"}) {
+        assertThat(registry.isBlocked("MACD")).isTrue();
+        assertThat(registry.getReadiness("MACD"))
+                .isEqualTo(StrategyLiveStatusRegistry.LiveReadiness.BLOCKED);
+    }
+
+    @Test
+    @DisplayName("EXPERIMENTAL 전략(관찰 핵심 4종 + 내부 부품 9종) — isExperimental() true")
+    void experimentalStrategies_areNotHardBlocked() {
+        for (String name : new String[]{
+                "COMPOSITE_MTF_CONFIRMED", "COMPOSITE_MEANREV_BB",
+                "COMPOSITE_PULLBACK_MTF", "HEIKIN_ASHI_STOCH",
+                "VWAP", "EMA_CROSS", "BOLLINGER", "GRID",
+                "RSI", "SUPERTREND", "ATR_BREAKOUT", "ORDERBOOK_IMBALANCE", "VOLUME_DELTA"}) {
             assertThat(registry.isBlocked(name))
-                    .as(name + " should be blocked")
+                    .as(name + " should not be hard-blocked (EXPERIMENTAL)")
+                    .isFalse();
+            assertThat(registry.isExperimental(name))
+                    .as(name + " should be EXPERIMENTAL")
+                    .isTrue();
+        }
+    }
+
+    @Test
+    @DisplayName("DEPRECATED 보존·숨김 전략 5종 — isBlocked() true, 신규 실전 세션 차단")
+    void deprecatedStrategies_areBlocked() {
+        for (String name : new String[]{
+                "COMPOSITE_MOMENTUM",
+                "COMPOSITE_MOMENTUM_ICHIMOKU",
+                "COMPOSITE_MTF_MOMENTUM_CLOSED",
+                "COMPOSITE_MTF_BTC_STRICT",
+                "TEST_TIMED"}) {
+            assertThat(registry.isBlocked(name))
+                    .as(name + " should be blocked (DEPRECATED)")
                     .isTrue();
             assertThat(registry.getReadiness(name))
-                    .as(name + " readiness should be BLOCKED")
-                    .isEqualTo(StrategyLiveStatusRegistry.LiveReadiness.BLOCKED);
+                    .as(name + " readiness should be DEPRECATED")
+                    .isEqualTo(StrategyLiveStatusRegistry.LiveReadiness.DEPRECATED);
         }
     }
 
     @Test
-    @DisplayName("§11 EXPERIMENTAL 전략 — isBlocked() false, readiness EXPERIMENTAL")
-    void experimentalStrategies_areNotBlocked() {
-        for (String name : new String[]{
-                "VWAP", "EMA_CROSS", "BOLLINGER", "GRID",
-                "RSI", "SUPERTREND", "ATR_BREAKOUT", "VOLUME_DELTA",
-                "FAIR_VALUE_GAP", "COMPOSITE", "COMPOSITE_ETH",
-                "COMPOSITE_MTF_CONFIRMED"}) {
-            assertThat(registry.isBlocked(name))
-                    .as(name + " should not be blocked (EXPERIMENTAL)")
-                    .isFalse();
-            assertThat(registry.getReadiness(name))
-                    .as(name + " readiness should be EXPERIMENTAL")
-                    .isEqualTo(StrategyLiveStatusRegistry.LiveReadiness.EXPERIMENTAL);
-        }
-    }
-
-    @Test
-    @DisplayName("§11 DEPRECATED 전략 — isBlocked() true, readiness DEPRECATED")
-    void deprecatedStrategies_areBlocked() {
-        assertThat(registry.isBlocked("TEST_TIMED")).isTrue();
-        assertThat(registry.getReadiness("TEST_TIMED"))
-                .isEqualTo(StrategyLiveStatusRegistry.LiveReadiness.DEPRECATED);
-    }
-
-    @Test
-    @DisplayName("§11 미등록 전략 — EXPERIMENTAL 기본값 반환")
+    @DisplayName("미등록 전략 — EXPERIMENTAL 기본값 반환")
     void unknownStrategy_defaultsToExperimental() {
         assertThat(registry.getReadiness("UNKNOWN_STRATEGY_XYZ"))
                 .isEqualTo(StrategyLiveStatusRegistry.LiveReadiness.EXPERIMENTAL);
@@ -79,11 +86,13 @@ class StrategyLiveStatusRegistryTest {
     }
 
     @Test
-    @DisplayName("§11 getAll() — BLOCKED 전략 3건 이상 포함")
-    void getAll_containsAllBlockedStrategies() {
-        long blockedCount = registry.getAll().values().stream()
-                .filter(e -> e.readiness() == StrategyLiveStatusRegistry.LiveReadiness.BLOCKED)
+    @DisplayName("getAll() — 카탈로그 전체 25종이 포함되며 BLOCKED/DEPRECATED 6종이 차단 대상")
+    void getAll_matchesCatalog() {
+        assertThat(registry.getAll()).hasSize(25);
+        long blockedOrDeprecated = registry.getAll().values().stream()
+                .filter(e -> e.readiness() == StrategyLiveStatusRegistry.LiveReadiness.BLOCKED
+                        || e.readiness() == StrategyLiveStatusRegistry.LiveReadiness.DEPRECATED)
                 .count();
-        assertThat(blockedCount).isGreaterThanOrEqualTo(3);
+        assertThat(blockedOrDeprecated).isEqualTo(6);
     }
 }

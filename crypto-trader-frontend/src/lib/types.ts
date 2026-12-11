@@ -58,10 +58,21 @@ export interface UpbitStatusResponse {
   candleError?: string;
 }
 
-export type StrategyType = 'VWAP' | 'EMA_CROSS' | 'BOLLINGER' | 'GRID'
-    | 'RSI' | 'MACD' | 'SUPERTREND' | 'ATR_BREAKOUT' | 'ORDERBOOK_IMBALANCE' | 'STOCHASTIC_RSI' | 'HEIKIN_ASHI_STOCH'
-    | 'COMPOSITE' | 'COMPOSITE_MOMENTUM' | 'COMPOSITE_ETH' | 'COMPOSITE_BREAKOUT' | 'MACD_STOCH_BB'
-    | 'COMPOSITE_MOMENTUM_ICHIMOKU' | 'COMPOSITE_MOMENTUM_ICHIMOKU_V2' | 'COMPOSITE_BREAKOUT_ICHIMOKU';
+export type StrategyType =
+    | 'DAILY_SMA20'
+    | 'COMPOSITE_MOMENTUM_ICHIMOKU_V2'
+    | 'COMPOSITE_BREAKOUT'
+    | 'COMPOSITE_REGIME_ROUTER'
+    | 'COMPOSITE_MTF_BTC'
+    | 'COMPOSITE_MTF_MOMENTUM'
+    | 'COMPOSITE_MTF_CONFIRMED'
+    | 'COMPOSITE_MEANREV_BB'
+    | 'COMPOSITE_PULLBACK_MTF'
+    | 'HEIKIN_ASHI_STOCH'
+    | 'VWAP' | 'EMA_CROSS' | 'BOLLINGER' | 'GRID'
+    | 'RSI' | 'MACD' | 'SUPERTREND' | 'ATR_BREAKOUT' | 'ORDERBOOK_IMBALANCE' | 'VOLUME_DELTA'
+    | 'COMPOSITE_MOMENTUM' | 'COMPOSITE_MOMENTUM_ICHIMOKU' | 'COMPOSITE_MTF_MOMENTUM_CLOSED'
+    | 'COMPOSITE_MTF_BTC_STRICT' | 'TEST_TIMED';
 export type Timeframe = 'M1' | 'M5' | 'M15' | 'M30' | 'H1' | 'H4' | 'D1';
 export type OrderSide = 'BUY' | 'SELL';
 export type MarketRegime = 'TREND' | 'RANGE' | 'VOLATILE';
@@ -127,8 +138,10 @@ export interface PageResponse<T> {
   number: number;  // 0-based
 }
 
-// Phase 3 추가 타입
+// Phase 3 / Phase 1 전략 카탈로그 타입
 export type StrategyStatus = 'AVAILABLE' | 'SKELETON';
+export type StrategyVisibility = 'TRADABLE' | 'COMPONENT_ONLY' | 'LEGACY_HIDDEN';
+export type LiveReadiness = 'ENABLED' | 'EXPERIMENTAL' | 'BLOCKED' | 'DEPRECATED';
 
 export interface StrategyInfo {
   name: string;
@@ -137,7 +150,24 @@ export interface StrategyInfo {
   description: string;
   isActive: boolean;
   isComposite: boolean;
+  visibility?: StrategyVisibility;
+  tradable?: boolean;
+  allowedTimeframes?: string[];
+  liveReadiness?: LiveReadiness;
+  liveReadinessReason?: string;
   recommendedCoins?: string[];
+}
+
+export interface WalkForwardGateStrategyStatus {
+  name: string;
+  passed: boolean;
+  reason: string;
+  lastValidatedAt: string | null;
+}
+
+export interface WalkForwardGateStatusResponse {
+  gateEnabled: boolean;
+  strategies: WalkForwardGateStrategyStatus[];
 }
 
 // Phase 3.5 추가 타입
@@ -339,6 +369,7 @@ export interface MultiStrategyLiveRequest {
   initialCapital: number;
   stopLossPct?: number;
   investRatio?: number;
+  allowExperimentalLive?: boolean;
 }
 
 export interface LiveTradingStartRequest {
@@ -348,6 +379,7 @@ export interface LiveTradingStartRequest {
   initialCapital: number;
   stopLossPct?: number;
   investRatio?: number;
+  allowExperimentalLive?: boolean;
   strategyParams?: Record<string, unknown>;
 }
 

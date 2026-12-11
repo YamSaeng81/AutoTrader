@@ -72,4 +72,10 @@ public class DynamicSessionRequest {
      * PAPER는 전략/게이트/SL·TP/time stop을 REAL과 동일하게 적용하되 체결만 시뮬레이션한다.
      */
     private String tradingMode;
+
+    /**
+     * EXPERIMENTAL(실험) 전략의 실전 동적 세션 생성을 명시적으로 허용하는 안전 스위치.
+     * 기본 false → ENABLED 전략만 실자본(REAL) 허용. PAPER 모드에는 적용하지 않는다.
+     */
+    private boolean allowExperimentalLive = false;
 }

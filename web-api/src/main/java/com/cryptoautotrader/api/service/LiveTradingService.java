@@ -408,6 +408,14 @@ public class LiveTradingService {
                     req.getStrategyType(), status.readiness(), status.reason()));
         }
 
+        // EXPERIMENTAL(실험) 전략 보호 — allowExperimentalLive=true 명시 없이는 실전 세션 생성을 차단한다 (Phase 1-B).
+        if (strategyLiveStatusRegistry.isExperimental(req.getStrategyType()) && !req.isAllowExperimentalLive()) {
+            StrategyLiveStatusRegistry.StatusEntry status = strategyLiveStatusRegistry.getStatus(req.getStrategyType());
+            throw new SessionStateException(String.format(
+                    "전략 '%s'은(는) EXPERIMENTAL(실험) 단계입니다. 모의투자 검증 후 실전 투입을 원하면 allowExperimentalLive=true 를 명시하세요: %s",
+                    req.getStrategyType(), status.reason()));
+        }
+
         // 신호 기대값 검증 게이트 — Walk Forward로 out-of-sample 기대값>0이 증명된 전략만 통과.
         // 기본은 비활성(플래그 off)이라 당장은 강제하지 않는다.
         try {
@@ -485,6 +493,7 @@ public class LiveTradingService {
             single.setInitialCapital(req.getInitialCapital());
             single.setStopLossPct(req.getStopLossPct());
             single.setInvestRatio(req.getInvestRatio());
+            single.setAllowExperimentalLive(req.isAllowExperimentalLive());
             sessions.add(createSession(single));
         }
         log.info("다중 전략 실전매매 {} 세션 생성: {} {} {}",
@@ -1160,6 +1169,16 @@ public class LiveTradingService {
             signal = strategyInstance.evaluate(evalCandles, params);
             log.debug("세션 전략 신호 (sessionId={}): {} {} -> {} ({})",
                     sessionId, strategyType, coinPair, signal.getAction(), signal.getReason());
+
+            // Walk Forward 기대값 검증 게이트 — DYNAMIC 매수 시점과 동일하게 게이트 활성 시 최신 OOS 검증 통과 여부를 재확인한다 (Phase 1-B).
+            if (walkForwardValidationGate.isEnabled() && signal.getAction() == StrategySignal.Action.BUY) {
+                WalkForwardValidationGate.GateDecision wfDecision =
+                        walkForwardValidationGate.evaluate(strategyType, coinPair, timeframe);
+                if (!wfDecision.passed()) {
+                    log.info("[Live] WF 미검증 BUY 차단 (sessionId={}, {}): {}", sessionId, coinPair, wfDecision.reason());
+                    signal = StrategySignal.hold("Walk Forward 미검증 — " + wfDecision.reason());
+                }
+            }
 
             // EMA200 레짐 필터: BUY 신호를 EMA200 위에서만 허용 (DOGE 예외는 2026-07-15 제거 — 세션 189 반증).
             // 백테스트(BacktestEngine)와 동일 로직을 Ema200RegimeGate 단일 진실 소스로 통합 (P1-B).

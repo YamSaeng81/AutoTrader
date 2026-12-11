@@ -64,15 +64,20 @@ class BWalkForwardRunner {
     static final int ELIGIBLE_MIN_COINS = 11;
     static final String POOL_KEYWORD = "POOL23";
 
-    /** NEXT_CANDIDATE_PLAN.md §2-2 선별 풀 23개 (리뷰 12차 G1). 출력 순서도 이 순서다. */
+    /**
+     * NEXT_CANDIDATE_PLAN.md §2-2 선별 풀 (리뷰 12차 G1).
+     * 2026-12-11 Phase 1: 종료된 23종 사전 등록 실험에서 운영 DB 참조 0건인 폐기 5종
+     * (FAIR_VALUE_GAP, MACD_STOCH_BB, STOCHASTIC_RSI, COMPOSITE_ETH, COMPOSITE_BREAKOUT_ICHIMOKU)
+     * 제거 → 현행 등록 전략 기준 18종. 원본 23종 재현은 커밋 f60429d2 사용.
+     */
     static final List<String> SELECTION_POOL = List.of(
-            "ATR_BREAKOUT", "BOLLINGER", "EMA_CROSS", "FAIR_VALUE_GAP", "GRID", "HEIKIN_ASHI_STOCH", "MACD",
-            "MACD_STOCH_BB", "RSI", "STOCHASTIC_RSI", "SUPERTREND", "VOLUME_DELTA", "VWAP",
-            "COMPOSITE_REGIME_ROUTER", "COMPOSITE_MOMENTUM", "COMPOSITE_ETH", "COMPOSITE_BREAKOUT",
-            "COMPOSITE_MOMENTUM_ICHIMOKU", "COMPOSITE_BREAKOUT_ICHIMOKU", "COMPOSITE_MTF_CONFIRMED",
+            "ATR_BREAKOUT", "BOLLINGER", "EMA_CROSS", "GRID", "HEIKIN_ASHI_STOCH", "MACD",
+            "RSI", "SUPERTREND", "VOLUME_DELTA", "VWAP",
+            "COMPOSITE_REGIME_ROUTER", "COMPOSITE_MOMENTUM", "COMPOSITE_BREAKOUT",
+            "COMPOSITE_MOMENTUM_ICHIMOKU", "COMPOSITE_MTF_CONFIRMED",
             "COMPOSITE_MTF_BTC", "COMPOSITE_PULLBACK_MTF", "COMPOSITE_MEANREV_BB");
 
-    /** §2-2 제외 규칙 — 등록 전략 30개 = 풀 23 + 제외 7. 성과를 보고 뺀 것이 아니다. 2026-10-29 부터 31개(DAILY_SMA20 제외 추가, 풀 불변). */
+    /** §2-2 제외 규칙 — 현행 등록 전략 25개 = 풀 18 + 제외 7 (2026-12-11 Phase 1: COMPOSITE 폐기 제거). */
     static final Map<String, String> EXCLUDED = Map.of(
             "TEST_TIMED", "시험용",
             "ORDERBOOK_IMBALANCE", "백테스트 ≠ 운영(실호가)",
@@ -80,9 +85,8 @@ class BWalkForwardRunner {
             "COMPOSITE_MTF_MOMENTUM", "66세션·B 와 같은 계열",
             "COMPOSITE_MTF_MOMENTUM_CLOSED", "66세션·B 와 같은 계열",
             "COMPOSITE_MTF_BTC_STRICT", "폐기(DEPRECATED)",
-            "COMPOSITE", "운영 입력 재현 불가(동적 가중치)",
-            // 2026-10-29 — 풀 확정(리뷰 12차) 뒤 등록. 종료한 23개 풀은 그대로 두고 여기 넣는다(풀을 다시 열지 않는다).
-            "DAILY_SMA20", "풀 확정 뒤 등록 — 12월 제한 실거래 시험 후보");
+            // 2026-10-29 — 풀 확정(리뷰 12차) 뒤 등록. 종료한 풀은 그대로 두고 여기 넣는다.
+            "DAILY_SMA20", "풀 확정 뒤 등록 — 제한 실거래 시험 후보");
 
     /** B_VALIDATION_PREREG.md §2 의 21코인 — 개수가 아니라 이 목록과 정확히 같아야 실행한다(리뷰 4차). */
     static final List<String> COINS = List.of(
@@ -168,30 +172,31 @@ class BWalkForwardRunner {
         java.util.Set<String> extra = new java.util.TreeSet<>(seen);
         SELECTION_POOL.forEach(extra::remove);
         if (!missing.isEmpty() || !extra.isEmpty() || !dup.isEmpty()) {
-            throw new IllegalStateException("🔴 전략 목록이 선별 풀 23개와 다르다 — 빠짐 " + missing + " · 목록 밖 " + extra
+            throw new IllegalStateException("🔴 전략 목록이 선별 풀 " + SELECTION_POOL.size() + "개와 다르다 — 빠짐 " + missing + " · 목록 밖 " + extra
                     + " · 중복 " + dup);
         }
         return SELECTION_POOL;
     }
 
-    /** 전략 목록 검사 — 비면 B, 정확한 23개(순서 무관)는 풀 순서, 바꿔치기·빠짐·중복은 거절. */
+    /** 전략 목록 검사 — 비면 B, 정확한 풀(순서 무관)은 풀 순서, 바꿔치기·빠짐·중복은 거절. */
     @Test
     void strategyListMustMatchPoolExactly() {
+        int poolSize = SELECTION_POOL.size();
         assertThat(selectStrategies(null)).containsExactly(STRATEGY);
         assertThat(selectStrategies(" ")).containsExactly(STRATEGY);
-        assertThat(selectStrategies(POOL_KEYWORD)).isEqualTo(SELECTION_POOL).hasSize(23).doesNotHaveDuplicates();
+        assertThat(selectStrategies(POOL_KEYWORD)).isEqualTo(SELECTION_POOL).hasSize(poolSize).doesNotHaveDuplicates();
 
         List<String> reversed = new ArrayList<>(SELECTION_POOL);
         java.util.Collections.reverse(reversed);
         assertThat(selectStrategies(String.join(", ", reversed))).isEqualTo(SELECTION_POOL);
 
         List<String> swapped = new ArrayList<>(SELECTION_POOL);
-        swapped.set(swapped.indexOf("RSI"), "COMPOSITE");            // 개수는 23
+        swapped.set(swapped.indexOf("RSI"), "COMPOSITE");            // 개수는 동일, 목록 밖 전략 치환
         org.assertj.core.api.Assertions.assertThatThrownBy(() -> selectStrategies(String.join(",", swapped)))
                 .hasMessageContaining("빠짐 [RSI]").hasMessageContaining("목록 밖 [COMPOSITE]");
 
         org.assertj.core.api.Assertions.assertThatThrownBy(
-                        () -> selectStrategies(String.join(",", SELECTION_POOL.subList(1, 23))))
+                        () -> selectStrategies(String.join(",", SELECTION_POOL.subList(1, poolSize))))
                 .hasMessageContaining("빠짐 [ATR_BREAKOUT]");
 
         List<String> withDup = new ArrayList<>(SELECTION_POOL);
@@ -240,7 +245,7 @@ class BWalkForwardRunner {
             String top = st.getClass().getName().split("\\$")[0];
             if (!top.endsWith("Test") && !top.endsWith("Runner")) registered.add(name);
         });
-        assertThat(registered).hasSize(31); // 30(풀 23 + 제외 7) + 2026-10-29 DAILY_SMA20(제외)
+        assertThat(registered).hasSize(25); // Phase 1 이후 현행 등록 25종(풀 18 + 제외 7)
         assertThat(SELECTION_POOL).doesNotHaveDuplicates().doesNotContainAnyElementsOf(EXCLUDED.keySet());
         java.util.Set<String> expected = new java.util.TreeSet<>(SELECTION_POOL);
         expected.addAll(EXCLUDED.keySet());

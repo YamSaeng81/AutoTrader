@@ -1,7 +1,6 @@
 package com.cryptoautotrader.strategy;
 
 import com.cryptoautotrader.strategy.atrbreakout.AtrBreakoutStrategy;
-import com.cryptoautotrader.strategy.fvg.FairValueGapStrategy;
 import com.cryptoautotrader.strategy.bollinger.BollingerStrategy;
 import com.cryptoautotrader.strategy.dailysma.DailySmaTrendStrategy;
 import com.cryptoautotrader.strategy.ema.EmaCrossStrategy;
@@ -11,8 +10,6 @@ import com.cryptoautotrader.strategy.macd.MacdStrategy;
 import com.cryptoautotrader.strategy.orderbook.OrderbookImbalanceStrategy;
 import com.cryptoautotrader.strategy.rsi.RsiStrategy;
 import com.cryptoautotrader.strategy.volumedelta.VolumeDeltaStrategy;
-import com.cryptoautotrader.strategy.macdstochbb.MacdStochBbStrategy;
-import com.cryptoautotrader.strategy.stochasticrsi.StochasticRsiStrategy;
 import com.cryptoautotrader.strategy.supertrend.SupertrendStrategy;
 import com.cryptoautotrader.strategy.testtraded.TestTimedStrategy;
 import com.cryptoautotrader.strategy.vwap.VwapStrategy;
@@ -40,18 +37,13 @@ public final class StrategyRegistry {
         register(new AtrBreakoutStrategy());
         register(new OrderbookImbalanceStrategy());
         register(new VolumeDeltaStrategy());
-        // Phase 3 전략 6번째 (로직 구현 완료)
-        register(new StochasticRsiStrategy());
-        // FVG (Fair Value Gap) 전략 — A단계 모멘텀 방식
-        register(new FairValueGapStrategy());
         // Heikin-Ashi + 200 EMA + Stochastic RSI 추세추종 전략 (고정 손익비 1:2)
         register(new HeikinAshiStochStrategy());
-        // MACD + StochRSI + 볼린저밴드 복합 추세 전략 (StatefulStrategy: 쿨다운 상태 보유)
-        registerStateful("MACD_STOCH_BB", MacdStochBbStrategy::new);
-        // 실전매매 동작 검증용 테스트 전략
+        // 실전매매 동작 검증용 테스트 전략 (LEGACY_HIDDEN — UI 비노출·신규 차단)
         register(new TestTimedStrategy());
-        // 12월 제한 실거래 시험 후보 — 일봉 종가 > 20일 SMA 보유/현금 (docs/LIMITED_LIVE_TEST_PLAN.md)
+        // 일봉 종가 > 20일 SMA 보유/현금 추세 전략 (H1 전용, docs/LIMITED_LIVE_TEST_PLAN.md)
         register(new DailySmaTrendStrategy());
+        // 폐기(2026-12-11 Phase 1): STOCHASTIC_RSI, FAIR_VALUE_GAP, MACD_STOCH_BB 등록 제거 (운영 DB 참조 0건)
     }
 
     private StrategyRegistry() {}

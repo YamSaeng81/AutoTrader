@@ -497,6 +497,14 @@ public class DynamicTradingService {
                         req.getStrategyType(), status.readiness(), status.reason()));
             }
 
+            // EXPERIMENTAL(실험) 전략 보호 — LIVE와 동일하게 allowExperimentalLive=true 명시 없이는 실자본 동적 세션 생성 차단 (Phase 1-B).
+            if (strategyLiveStatusRegistry.isExperimental(req.getStrategyType()) && !req.isAllowExperimentalLive()) {
+                StrategyLiveStatusRegistry.StatusEntry status = strategyLiveStatusRegistry.getStatus(req.getStrategyType());
+                throw new IllegalArgumentException(String.format(
+                        "전략 '%s'은(는) EXPERIMENTAL(실험) 단계입니다. 모의투자 검증 후 실자본 투입을 원하면 allowExperimentalLive=true 를 명시하세요: %s",
+                        req.getStrategyType(), status.reason()));
+            }
+
             // 신호 기대값 검증 게이트 — Walk Forward로 out-of-sample 기대값>0이 증명된 전략만 통과.
             // 기본은 비활성(플래그 off)이라 당장은 강제하지 않는다.
             // 코인은 스캔 후 정해지지만 타임프레임은 생성 시점에 확정이다 (2026-09-08).

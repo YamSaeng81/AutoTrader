@@ -95,7 +95,7 @@ export default function WalkForwardPage() {
     }
 
     const [form, setForm] = useState({
-        strategyType: 'EMA_CROSS',
+        strategyType: 'COMPOSITE_MOMENTUM_ICHIMOKU_V2',
         coinPair: 'KRW-BTC',
         timeframe: 'M15' as Timeframe,
         startDate: threeYearsAgo,
@@ -107,7 +107,7 @@ export default function WalkForwardPage() {
     useEffect(() => {
         Promise.all([strategyApi.list(), systemApi.coins()]).then(([stRes, cRes]) => {
             if (stRes.success && stRes.data) {
-                const available = stRes.data.filter(s => s.status === 'AVAILABLE' && s.isActive);
+                const available = stRes.data.filter(s => s.status === 'AVAILABLE' && s.isActive && (s.tradable ?? true));
                 setStrategies(available);
                 if (available.length > 0) {
                     const first = available[0].name;

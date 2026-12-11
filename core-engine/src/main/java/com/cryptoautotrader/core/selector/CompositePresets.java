@@ -4,10 +4,8 @@ import com.cryptoautotrader.strategy.Strategy;
 import com.cryptoautotrader.strategy.StrategyRegistry;
 import com.cryptoautotrader.strategy.atrbreakout.AtrBreakoutStrategy;
 import com.cryptoautotrader.strategy.bollinger.BollingerStrategy;
-import com.cryptoautotrader.strategy.ema.EmaCrossStrategy;
 import com.cryptoautotrader.strategy.grid.GridStrategy;
 import com.cryptoautotrader.strategy.macd.MacdStrategy;
-import com.cryptoautotrader.strategy.orderbook.OrderbookImbalanceStrategy;
 import com.cryptoautotrader.strategy.rsi.RsiStrategy;
 import com.cryptoautotrader.strategy.supertrend.SupertrendStrategy;
 import com.cryptoautotrader.strategy.volumedelta.VolumeDeltaStrategy;
@@ -70,7 +68,7 @@ public final class CompositePresets {
      *       RSI &gt; 75이면 어떤 BUY도 강제 차단하는 Veto Gate로 분리했다.</li>
      * </ul>
      */
-    private static Strategy breakoutCore(String name) {
+    static Strategy breakoutCore(String name) {
         return new RsiVetoStrategy(name,
                 new CompositeStrategy(name + "_BASE", List.of(
                         new WeightedStrategy(new AtrBreakoutStrategy(), 0.5),
@@ -80,7 +78,7 @@ public final class CompositePresets {
     }
 
     /** CMI_V1 코어: MACD(0.5) + VWAP(0.3) + GRID(0.2), EMA 방향 필터 ON. GRID가 stateful. */
-    private static CompositeStrategy momentumCore(String name) {
+    static CompositeStrategy momentumCore(String name) {
         return new CompositeStrategy(name, List.of(
                 new WeightedStrategy(new MacdStrategy(), 0.5),
                 new WeightedStrategy(new VwapStrategy(), 0.3),
@@ -105,39 +103,21 @@ public final class CompositePresets {
     public static Map<String, Supplier<Strategy>> factories() {
         Map<String, Supplier<Strategy>> m = new LinkedHashMap<>();
 
-        // COMPOSITE: 시장 국면 기반 동적 전략 선택 — MarketRegimeDetector 상태 보유
-        m.put("COMPOSITE", RegimeAdaptiveStrategy::new);
+        // 폐기(2026-12-11 Phase 1): COMPOSITE, COMPOSITE_ETH, COMPOSITE_BREAKOUT_ICHIMOKU 등록 제거 (운영 DB 참조 0건)
 
         // COMPOSITE_REGIME_ROUTER: 레짐 기반으로 최적 전략을 자동 위임하는 단일 메타 전략.
         // 90일 실전 분석(2026-06-30): CMI_V1이 전 레짐 압도.
         //   VOLATILITY → BREAKOUT / TREND·TRANSITIONAL·RANGE → CMI_V1
         m.put("COMPOSITE_REGIME_ROUTER", CompositeRegimeRouter::new);
 
-        // COMPOSITE_MOMENTUM: 적합 BTC·ETH 등 대형 코인(VWAP 신뢰도 높음).
-        // 근거: KRW-BTC H1 백테스트 — MACD +151.9%, VWAP 평균 +23.2%, MDD 낮음.
+        // COMPOSITE_MOMENTUM (LEGACY_HIDDEN): V41 DB 기본값·StrategySelector 호환 위해 등록 유지, UI 비노출·신규 차단.
         m.put("COMPOSITE_MOMENTUM", () -> momentumCore("COMPOSITE_MOMENTUM"));
-
-        // COMPOSITE_ETH: ATR(0.5) + ORDERBOOK(0.3) + EMA(0.2). ETH 2025 H1 결과 기반.
-        //
-        // ⚠️ 2026-09-18까지 BacktestService가 ATR(0.7)+OB(0.1)+EMA(0.2)라는 별도 구성을 돌렸다.
-        //    "백테스트는 호가를 캔들로 근사하므로 호가 성분 비중을 줄인다"는 의도였으나, 결과적으로
-        //    운영과 다른 전략의 성과를 COMPOSITE_ETH의 검증 결과로 읽게 만들었다.
-        //    운영 구성으로 통일한다. 호가 근사의 불확실성은 가중치를 몰래 바꾸는 대신
-        //    백테스트 결과에 "호가 근사 사용"을 남겨 드러내는 방향으로 다룬다.
-        //    (LiveTradingService의 실호가 주입은 단독 ORDERBOOK_IMBALANCE 세션에만 적용되므로,
-        //     COMPOSITE_ETH 내부 호가 성분은 운영에서도 캔들 근사를 쓴다 — 리뷰 §3.2)
-        m.put("COMPOSITE_ETH", () -> new CompositeStrategy("COMPOSITE_ETH", List.of(
-                new WeightedStrategy(new AtrBreakoutStrategy(),        0.5),
-                new WeightedStrategy(new OrderbookImbalanceStrategy(), 0.3),
-                new WeightedStrategy(new EmaCrossStrategy(),           0.2)
-        )));
 
         // COMPOSITE_BREAKOUT: 적합 BTC·ETH·SOL 등 추세 뚜렷한 코인 / 부적합 XRP(MDD -30.8%), 소형 알트.
         // 필터: EMA 방향 필터 ON / ADX 횡보장 필터 ON / RSI Veto(>75) ON
         m.put("COMPOSITE_BREAKOUT", () -> breakoutCore("COMPOSITE_BREAKOUT"));
 
-        // COMPOSITE_MOMENTUM_ICHIMOKU (V1): COMPOSITE_MOMENTUM + Ichimoku 구름 필터.
-        // 구름 아래 BUY / 구름 위 SELL 억제 → 추세 역행 진입 추가 차단.
+        // COMPOSITE_MOMENTUM_ICHIMOKU (V1, LEGACY_HIDDEN): PAPER RUNNING 세션 호환 위해 등록 유지, UI 비노출·신규 차단.
         m.put("COMPOSITE_MOMENTUM_ICHIMOKU", () ->
                 new IchimokuFilteredStrategy("COMPOSITE_MOMENTUM_ICHIMOKU",
                         momentumCore("COMPOSITE_MOMENTUM_ICHIMOKU_BASE")));
@@ -148,13 +128,6 @@ public final class CompositePresets {
         m.put("COMPOSITE_MOMENTUM_ICHIMOKU_V2", () ->
                 new IchimokuFilteredStrategy("COMPOSITE_MOMENTUM_ICHIMOKU_V2",
                         momentumV2Core("COMPOSITE_MOMENTUM_ICHIMOKU_V2_BASE")));
-
-        // COMPOSITE_BREAKOUT_ICHIMOKU: COMPOSITE_BREAKOUT + Ichimoku 구름 필터.
-        // ⚠️ 백테스트상 COMPOSITE_BREAKOUT과 동일 결과 — ADX 필터(ADX<20 → HOLD)가 횡보장을
-        //    이미 전부 차단하므로 Ichimoku가 추가로 막는 신호가 없다.
-        m.put("COMPOSITE_BREAKOUT_ICHIMOKU", () ->
-                new IchimokuFilteredStrategy("COMPOSITE_BREAKOUT_ICHIMOKU",
-                        breakoutCore("COMPOSITE_BREAKOUT_ICHIMOKU_RSI")));
 
         // ── Multi-Timeframe(MTF) 확인 전략 ────────────────────────────────
         // H1 신호 + H4 추세 방향 일치 시에만 진입. HTF 확인자는 SupertrendStrategy.

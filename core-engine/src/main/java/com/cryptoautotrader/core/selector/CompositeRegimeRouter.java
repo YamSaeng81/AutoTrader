@@ -5,12 +5,6 @@ import com.cryptoautotrader.core.regime.MarketRegimeDetector;
 import com.cryptoautotrader.strategy.Candle;
 import com.cryptoautotrader.strategy.Strategy;
 import com.cryptoautotrader.strategy.StrategySignal;
-import com.cryptoautotrader.strategy.atrbreakout.AtrBreakoutStrategy;
-import com.cryptoautotrader.strategy.ema.EmaCrossStrategy;
-import com.cryptoautotrader.strategy.grid.GridStrategy;
-import com.cryptoautotrader.strategy.macd.MacdStrategy;
-import com.cryptoautotrader.strategy.volumedelta.VolumeDeltaStrategy;
-import com.cryptoautotrader.strategy.vwap.VwapStrategy;
 
 import java.util.HashMap;
 import java.util.List;
@@ -76,23 +70,16 @@ public class CompositeRegimeRouter implements Strategy {
     private final Strategy momentumV1Delegate;
 
     public CompositeRegimeRouter() {
-        // VOLATILITY 레짐 → COMPOSITE_BREAKOUT (ATR돌파 + VD + MACD, EMA·ADX·RSIVeto 필터)
-        this.breakoutDelegate = new RsiVetoStrategy(NAME + "_BREAKOUT",
-                new CompositeStrategy(NAME + "_BREAKOUT_BASE", List.of(
-                        new WeightedStrategy(new AtrBreakoutStrategy(), 0.5),
-                        new WeightedStrategy(new VolumeDeltaStrategy(),  0.3),
-                        new WeightedStrategy(new MacdStrategy(),         0.2)
-                ), true, true));  // emaFilter=ON, adxFilter=ON
+        // CompositePresets 공용 팩토리를 재사용해 중복 조립·드리프트를 제거한다 (2026-12-11 Phase 1).
+        // VOLATILITY 레짐 → COMPOSITE_BREAKOUT 코어 (ATR돌파 + VD + MACD, EMA·ADX·RSIVeto 필터)
+        this.breakoutDelegate = CompositePresets.breakoutCore(NAME + "_BREAKOUT");
 
         // TREND·TRANSITIONAL·RANGE 공통 → CMI_V1 (MACD + VWAP + GRID, EMA·Ichimoku 필터)
         // 90일 실전 분석(2026-06-30): V1이 전 레짐에서 V2(SUPERTREND 기반)를 압도.
         // VWAP(역추세)이 RANGE에서 자연스럽게 횡보 친화 신호를 생성해 HOLD 불필요.
-        this.momentumV1Delegate = new IchimokuFilteredStrategy(NAME + "_V1",
-                new CompositeStrategy(NAME + "_V1_BASE", List.of(
-                        new WeightedStrategy(new MacdStrategy(),  0.5),
-                        new WeightedStrategy(new VwapStrategy(),  0.3),
-                        new WeightedStrategy(new GridStrategy(),  0.2)
-                ), true));  // emaFilter=ON
+        this.momentumV1Delegate = new IchimokuFilteredStrategy(
+                NAME + "_V1",
+                CompositePresets.momentumCore(NAME + "_V1_BASE"));
     }
 
     @Override

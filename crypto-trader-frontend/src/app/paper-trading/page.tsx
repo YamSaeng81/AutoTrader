@@ -21,12 +21,19 @@ const TIMEFRAMES = [
 const MAX_SESSIONS = 120;
 
 const ALL_STRATEGIES = [
-    'COMPOSITE', 'EMA_CROSS', 'BOLLINGER', 'RSI', 'MACD',
-    'SUPERTREND', 'ATR_BREAKOUT', 'GRID', 'ORDERBOOK_IMBALANCE', 'STOCHASTIC_RSI', 'VWAP',
+    'DAILY_SMA20',
+    'COMPOSITE_MOMENTUM_ICHIMOKU_V2',
+    'COMPOSITE_BREAKOUT',
+    'COMPOSITE_REGIME_ROUTER',
+    'COMPOSITE_MTF_BTC',
+    'COMPOSITE_MTF_MOMENTUM',
+    'COMPOSITE_MTF_CONFIRMED',
+    'COMPOSITE_MEANREV_BB',
+    'COMPOSITE_PULLBACK_MTF',
     'HEIKIN_ASHI_STOCH',
 ];
 const STRATEGY_LABELS: Record<string, string> = {
-    COMPOSITE: 'COMPOSITE (시장 국면 자동 선택)',
+    DAILY_SMA20: 'DAILY_SMA20 (일봉 20일 SMA · H1 전용)',
     HEIKIN_ASHI_STOCH: 'HEIKIN_ASHI_STOCH (하이키나시+200EMA+StochRSI)',
 };
 
@@ -35,7 +42,7 @@ export default function PaperTradingPage() {
     const [availableStrategies, setAvailableStrategies] = useState<StrategyInfo[]>([]);
     const [strategyInfoMap, setStrategyInfoMap] = useState<Record<string, StrategyInfo>>({});
     const [coins, setCoins] = useState<string[]>([]);
-    const [selectedStrategies, setSelectedStrategies] = useState<string[]>(['EMA_CROSS']);
+    const [selectedStrategies, setSelectedStrategies] = useState<string[]>(['COMPOSITE_MOMENTUM_ICHIMOKU_V2']);
     const [config, setConfig] = useState<Omit<PaperTradingStartRequest, 'strategyType'>>({
         coinPair: 'KRW-BTC',
         timeframe: 'M15',
@@ -47,7 +54,7 @@ export default function PaperTradingPage() {
         Promise.all([strategyApi.list(), systemApi.coins()]).then(([stRes, cRes]) => {
             if (stRes.success && stRes.data) {
                 const all = stRes.data;
-                const available = all.filter(s => s.status === 'AVAILABLE' && s.isActive);
+                const available = all.filter(s => s.status === 'AVAILABLE' && s.isActive && (s.tradable ?? true));
                 setAvailableStrategies(available);
                 setStrategyInfoMap(Object.fromEntries(all.map(s => [s.name, s])));
                 if (available.length > 0) setSelectedStrategies([available[0].name]);

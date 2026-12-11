@@ -97,25 +97,13 @@ class MarketRegimeFilterTest {
         assertThat(unsuitable).containsExactlyInAnyOrder("EMA_CROSS", "MACD", "SUPERTREND", "ATR_BREAKOUT");
     }
 
-    // ── STOCHASTIC_RSI (6번째 전략) ───────────────────────────────────────
+    // ── 폐기 전략(STOCHASTIC_RSI)은 중립(미등록) 처리 ─────────────────────────
 
     @Test
-    @DisplayName("STOCHASTIC_RSI: RANGE에서 적합")
-    void stochasticRsi_suitableInRange() {
-        assertThat(MarketRegimeFilter.isSuitable(MarketRegime.RANGE, "STOCHASTIC_RSI")).isTrue();
-        assertThat(MarketRegimeFilter.isUnsuitable(MarketRegime.RANGE, "STOCHASTIC_RSI")).isFalse();
-    }
-
-    @Test
-    @DisplayName("STOCHASTIC_RSI: VOLATILITY에서 적합")
-    void stochasticRsi_suitableInVolatility() {
-        assertThat(MarketRegimeFilter.isSuitable(MarketRegime.VOLATILITY, "STOCHASTIC_RSI")).isTrue();
-        assertThat(MarketRegimeFilter.isUnsuitable(MarketRegime.VOLATILITY, "STOCHASTIC_RSI")).isFalse();
-    }
-
-    @Test
-    @DisplayName("STOCHASTIC_RSI: TREND에서는 적합하지도 비적합하지도 않음 (중립)")
-    void stochasticRsi_neutralInTrend() {
+    @DisplayName("폐기된 STOCHASTIC_RSI는 모든 레짐에서 중립(비대상)")
+    void removedStochasticRsi_returnsNeutral() {
+        assertThat(MarketRegimeFilter.isSuitable(MarketRegime.RANGE, "STOCHASTIC_RSI")).isFalse();
+        assertThat(MarketRegimeFilter.isSuitable(MarketRegime.VOLATILITY, "STOCHASTIC_RSI")).isFalse();
         assertThat(MarketRegimeFilter.isSuitable(MarketRegime.TREND, "STOCHASTIC_RSI")).isFalse();
         assertThat(MarketRegimeFilter.isUnsuitable(MarketRegime.TREND, "STOCHASTIC_RSI")).isFalse();
     }

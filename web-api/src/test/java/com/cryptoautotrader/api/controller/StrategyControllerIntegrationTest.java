@@ -64,7 +64,25 @@ class StrategyControllerIntegrationTest extends IntegrationTestBase {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data[?(@.name == 'COMPOSITE_MEANREV_BB')].status", hasItem("AVAILABLE")))
                 .andExpect(jsonPath("$.data[?(@.name == 'COMPOSITE_MEANREV_BB')].isActive", hasItem(true)))
-                .andExpect(jsonPath("$.data[?(@.name == 'COMPOSITE_MEANREV_BB')].isComposite", hasItem(true)));
+                .andExpect(jsonPath("$.data[?(@.name == 'COMPOSITE_MEANREV_BB')].isComposite", hasItem(true)))
+                .andExpect(jsonPath("$.data[?(@.name == 'COMPOSITE_MEANREV_BB')].tradable", hasItem(true)));
+    }
+
+    @Test
+    @DisplayName("전략 목록 — DAILY_SMA20이 AVAILABLE·tradable·H1 전용으로 노출되고 폐기 6종은 제외된다")
+    void 전략_목록_DAILY_SMA20_노출_및_폐기6종_제외() throws Exception {
+        mockMvc.perform(get("/api/v1/strategies")
+                        .accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data[?(@.name == 'DAILY_SMA20')].status", hasItem("AVAILABLE")))
+                .andExpect(jsonPath("$.data[?(@.name == 'DAILY_SMA20')].tradable", hasItem(true)))
+                .andExpect(jsonPath("$.data[?(@.name == 'DAILY_SMA20')].visibility", hasItem("TRADABLE")))
+                .andExpect(jsonPath("$.data[?(@.name == 'DAILY_SMA20')].allowedTimeframes[0]", hasItem("H1")))
+                .andExpect(jsonPath("$.data[?(@.name == 'VWAP')].tradable", hasItem(false)))
+                .andExpect(jsonPath("$.data[?(@.name == 'COMPOSITE_MOMENTUM_ICHIMOKU')].tradable", hasItem(false)))
+                .andExpect(jsonPath("$.data[?(@.name == 'STOCHASTIC_RSI')]").isEmpty())
+                .andExpect(jsonPath("$.data[?(@.name == 'MACD_STOCH_BB')]").isEmpty())
+                .andExpect(jsonPath("$.data[?(@.name == 'COMPOSITE')]").isEmpty());
     }
 
     @Test

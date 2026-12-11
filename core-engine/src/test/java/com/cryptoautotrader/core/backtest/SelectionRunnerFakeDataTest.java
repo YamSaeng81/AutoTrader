@@ -129,15 +129,16 @@ class SelectionRunnerFakeDataTest {
     }
 
     @Test
-    @DisplayName("풀 23개 × 코인 2개: 모든 전략이 예외 없이 돌고, 두 번 돌려도 결과 행이 같다")
-    void 풀_23개_전부_실행_재현() throws Exception {
+    @DisplayName("선별 풀 전체 × 코인 2개: 모든 전략이 예외 없이 돌고, 두 번 돌려도 결과 행이 같다")
+    void 풀_전부_실행_재현() throws Exception {
+        int poolSize = BWalkForwardRunner.SELECTION_POOL.size();
         List<Path> two = List.of(csvs.get(0), csvs.get(1));
         BWalkForwardRunner.Result a = BWalkForwardRunner.runAll(BWalkForwardRunner.SELECTION_POOL, two, btc, exit);
         BWalkForwardRunner.Result b = BWalkForwardRunner.runAll(BWalkForwardRunner.SELECTION_POOL, two, btc, exit);
 
-        assertThat(a.rows()).hasSize(1 + 23 * 2);
-        assertThat(a.summary()).hasSize(1 + 23);
-        for (int s = 0; s < 23; s++) {
+        assertThat(a.rows()).hasSize(1 + poolSize * 2);
+        assertThat(a.summary()).hasSize(1 + poolSize);
+        for (int s = 0; s < poolSize; s++) {
             String name = BWalkForwardRunner.SELECTION_POOL.get(s);
             for (int k = 0; k < 2; k++) {
                 String[] c = cols(a.rows().get(1 + s * 2 + k));

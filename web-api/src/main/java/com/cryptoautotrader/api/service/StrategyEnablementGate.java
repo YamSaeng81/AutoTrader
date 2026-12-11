@@ -71,11 +71,11 @@ public class StrategyEnablementGate {
     }
 
     /**
-     * 전략 고유의 허용 타임프레임 제약을 검증한다.
+     * 전략 고유의 허용 타임프레임 제약을 검증한다 ({@link StrategyCatalog#allowedTimeframes(String)} 기준).
      *
-     * <p>{@code DAILY_SMA20}은 일봉 20일 SMA를 H1 캔들 23:00 마감으로 집계하므로 H1 외 타임프레임에서는
-     * 항상 HOLD를 반환한다. M15 등으로 세션이나 백테스트가 생성되어 영구 무진입 상태에 빠지는 결함을
-     * 방지하기 위해 백엔드 진입점에서 즉시 거부한다.</p>
+     * <p>예: {@code DAILY_SMA20}은 일봉 20일 SMA를 H1 캔들 23:00 마감으로 집계하므로 H1 외 타임프레임에서는
+     * 항상 HOLD를 반환한다. 미지원 타임프레임으로 세션이나 백테스트가 생성되어 영구 무진입 상태에
+     * 빠지는 결함을 방지하기 위해 백엔드 진입점에서 즉시 거부한다.</p>
      *
      * @param strategyType 전략명
      * @param timeframe    요청 타임프레임 ({@code null} 또는 공백이면 검사 생략)
@@ -85,10 +85,16 @@ public class StrategyEnablementGate {
         if (strategyType == null || timeframe == null || timeframe.isBlank()) {
             return;
         }
-        if ("DAILY_SMA20".equals(strategyType) && !"H1".equalsIgnoreCase(timeframe.trim())) {
+        java.util.List<String> allowed = StrategyCatalog.allowedTimeframes(strategyType);
+        if (allowed.isEmpty()) {
+            return;
+        }
+        String normalized = timeframe.trim();
+        boolean matched = allowed.stream().anyMatch(tf -> tf.equalsIgnoreCase(normalized));
+        if (!matched) {
             throw new IllegalArgumentException(String.format(
-                    "전략 '%s'은(는) H1(1시간봉) 전용입니다. 요청 타임프레임 '%s'은(는) 지원하지 않습니다.",
-                    strategyType, timeframe));
+                    "전략 '%s'은(는) %s 타임프레임 전용입니다. 요청 타임프레임 '%s'은(는) 지원하지 않습니다.",
+                    strategyType, String.join(", ", allowed), timeframe));
         }
     }
 

@@ -173,7 +173,7 @@ public class NightlySchedulerConfigService {
                     .startDate(java.time.LocalDate.of(2023, 1, 1))
                     .endDate(java.time.LocalDate.of(2025, 12, 31))
                     .coinPairs("KRW-BTC,KRW-ETH,KRW-SOL,KRW-XRP,KRW-DOGE")
-                    .strategyTypes("COMPOSITE_BREAKOUT,COMPOSITE_MOMENTUM,COMPOSITE_MOMENTUM_ICHIMOKU,COMPOSITE_MOMENTUM_ICHIMOKU_V2")
+                    .strategyTypes("COMPOSITE_BREAKOUT,COMPOSITE_MOMENTUM_ICHIMOKU_V2,COMPOSITE_MTF_BTC,COMPOSITE_MTF_MOMENTUM,COMPOSITE_MEANREV_BB")
                     .includeBacktest(true).includeWalkForward(true)
                     .inSampleRatio(0.7).windowCount(5)
                     .initialCapital(new java.math.BigDecimal("1000000"))

@@ -60,6 +60,8 @@ export const strategyApi = {
         api.get<ApiResponse<StrategyInfo[]>>('/api/v1/strategies').then(r => r.data),
     get: (name: string) =>
         api.get<ApiResponse<StrategyInfo>>(`/api/v1/strategies/${name}`).then(r => r.data),
+    walkForwardGateStatus: () =>
+        api.get<ApiResponse<import('./types').WalkForwardGateStatusResponse>>('/api/v1/strategies/walk-forward-gate-status').then(r => r.data),
     create: (config: unknown) =>
         api.post<ApiResponse<unknown>>('/api/v1/strategies', config).then(r => r.data),
     update: (id: string, config: unknown) =>
@@ -389,6 +391,7 @@ export const dynamicSessionApi = {
         maxCandidateSize?: number; targetWatchSize?: number;
         minAtrPct?: number; maxSpreadPct?: number; watchlistRefreshMin?: number;
         tradingMode?: 'REAL' | 'PAPER';
+        allowExperimentalLive?: boolean;
     }) =>
         api.post<ApiResponse<Record<string, unknown>>>('/api/v1/dynamic-sessions', req).then(r => r.data),
     start: (id: number) =>

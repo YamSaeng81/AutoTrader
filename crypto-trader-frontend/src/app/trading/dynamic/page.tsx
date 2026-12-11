@@ -56,6 +56,7 @@ interface CreateForm {
   maxSpreadPct: number;
   watchlistRefreshMin: number;
   tradingMode: 'REAL' | 'PAPER';
+  allowExperimentalLive: boolean;
 }
 
 const WATCHLIST_REFRESH_DEFAULTS: Record<string, number> = {
@@ -78,6 +79,7 @@ const defaultForm: CreateForm = {
   maxSpreadPct: 0.1,
   watchlistRefreshMin: 30,
   tradingMode: 'REAL',
+  allowExperimentalLive: false,
 };
 
 export default function DynamicTradingPage() {
@@ -97,7 +99,7 @@ export default function DynamicTradingPage() {
   useEffect(() => {
     strategyApi.list().then(res => {
       if (res.success && res.data) {
-        const actives = res.data.filter(s => s.status === 'AVAILABLE' && s.isActive);
+        const actives = res.data.filter(s => s.status === 'AVAILABLE' && s.isActive && (s.tradable ?? true));
         setActiveStrategies(actives);
         // 폼의 전략이 활성 목록에 없으면 첫 항목으로 보정 — select가 첫 옵션을 "표시만" 하고
         // 상태는 목록에 없는 옛 기본값을 유지해 엉뚱한 전략으로 생성되는 문제 방지
@@ -127,8 +129,9 @@ export default function DynamicTradingPage() {
         targetWatchSize:     form.targetWatchSize,
         minAtrPct:           form.minAtrPct,
         maxSpreadPct:        form.maxSpreadPct,
-        watchlistRefreshMin: form.watchlistRefreshMin,
-        tradingMode:         form.tradingMode,
+        watchlistRefreshMin:   form.watchlistRefreshMin,
+        tradingMode:           form.tradingMode,
+        allowExperimentalLive: form.tradingMode === 'REAL' ? form.allowExperimentalLive : false,
       },
       {
         onSuccess: () => { setShowForm(false); setForm({ ...defaultForm }); },
@@ -442,6 +445,21 @@ export default function DynamicTradingPage() {
                   </div>
                 </div>
               </div>
+
+              {form.tradingMode === 'REAL'
+                && activeStrategies.find(st => st.name === form.strategyType)?.liveReadiness === 'EXPERIMENTAL' && (
+                <label className="flex items-start gap-2.5 p-3 rounded-lg bg-amber-500/10 border border-amber-500/30 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={form.allowExperimentalLive}
+                    onChange={e => setForm({ ...form, allowExperimentalLive: e.target.checked })}
+                    className="accent-amber-500 mt-0.5 flex-shrink-0"
+                  />
+                  <span className="text-xs text-amber-300 leading-relaxed">
+                    <strong>EXPERIMENTAL(실험) 전략 실자본 투입 동의:</strong> 모의투자(PAPER)로 먼저 장기 검증하는 것을 권장합니다.
+                  </span>
+                </label>
+              )}
             </div>
 
             {createError && (

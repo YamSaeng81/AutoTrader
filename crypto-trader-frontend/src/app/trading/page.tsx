@@ -53,12 +53,13 @@ const TIMEFRAME_OPTIONS = [
 ];
 
 const defaultForm: LiveTradingStartRequest = {
-  strategyType: 'COMPOSITE',
+  strategyType: 'COMPOSITE_MOMENTUM_ICHIMOKU_V2',
   coinPair: 'KRW-BTC',
   timeframe: 'M15',
   initialCapital: 10000,
   stopLossPct: 5,
   investRatio: 80,
+  allowExperimentalLive: false,
 };
 
 const TEST_TIMED_FORM: LiveTradingStartRequest = {
@@ -95,7 +96,7 @@ export default function TradingPage() {
   useEffect(() => {
     strategyApi.list().then(res => {
       if (res.success && res.data) {
-        setActiveStrategies(res.data.filter(s => s.status === 'AVAILABLE' && s.isActive));
+        setActiveStrategies(res.data.filter(s => s.status === 'AVAILABLE' && s.isActive && (s.tradable ?? true)));
         setStrategyInfoMap(Object.fromEntries(res.data.map(s => [s.name, s])));
       }
     }).catch(() => {});
@@ -103,6 +104,9 @@ export default function TradingPage() {
 
   const isDailySmaIncluded = !isTestTimed(form) && selectedStrategies.includes('DAILY_SMA20');
   const isDailySmaOnly = isDailySmaIncluded && selectedStrategies.length === 1;
+  const hasExperimentalSelected = !isTestTimed(form) && selectedStrategies.some(
+    name => strategyInfoMap[name]?.liveReadiness === 'EXPERIMENTAL'
+  );
 
   // DAILY_SMA20 단독 선택으로 전환되면(복수 선택 해제 포함) 항상 H1로 보정한다.
   useEffect(() => {
@@ -133,6 +137,7 @@ export default function TradingPage() {
         initialCapital: form.initialCapital,
         stopLossPct: form.stopLossPct,
         investRatio: form.investRatio,
+        allowExperimentalLive: form.allowExperimentalLive,
       }, { onSuccess, onError });
     } else {
       const req = isTestTimed(form) ? form : { ...form, strategyType: selectedStrategies[0] ?? form.strategyType };
@@ -401,6 +406,20 @@ export default function TradingPage() {
                   </div>
                 </div>
               )}
+
+              {hasExperimentalSelected && (
+                <label className="flex items-start gap-2.5 p-3 rounded-lg bg-amber-500/10 border border-amber-500/30 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={!!form.allowExperimentalLive}
+                    onChange={e => setForm({ ...form, allowExperimentalLive: e.target.checked })}
+                    className="accent-amber-500 mt-0.5 flex-shrink-0"
+                  />
+                  <span className="text-xs text-amber-300 leading-relaxed">
+                    <strong>EXPERIMENTAL(실험) 전략 포함:</strong> 운영 모의투자 검증이 충분하지 않은 전략의 실전 투입에 명시적으로 동의합니다.
+                  </span>
+                </label>
+              )}
             </div>
 
             {createError && (
@@ -411,7 +430,7 @@ export default function TradingPage() {
 
             <div className="flex gap-3 mt-6">
               <button
-                onClick={() => { setShowCreateForm(false); setForm({ ...defaultForm }); setSelectedStrategies(['COMPOSITE']); setCreateError(null); }}
+                onClick={() => { setShowCreateForm(false); setForm({ ...defaultForm }); setSelectedStrategies([]); setCreateError(null); }}
                 className="flex-1 px-4 py-2 bg-slate-700 hover:bg-slate-600 text-slate-300 rounded-lg transition-colors"
               >
                 취소

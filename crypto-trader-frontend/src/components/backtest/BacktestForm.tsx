@@ -11,12 +11,19 @@ const today = new Date().toISOString().slice(0, 10);
 const yearStart = '2025-01-01';
 
 const ALL_STRATEGIES = [
-    'COMPOSITE', 'EMA_CROSS', 'BOLLINGER', 'RSI', 'MACD',
-    'SUPERTREND', 'ATR_BREAKOUT', 'GRID', 'ORDERBOOK_IMBALANCE', 'STOCHASTIC_RSI', 'VWAP',
+    'DAILY_SMA20',
+    'COMPOSITE_MOMENTUM_ICHIMOKU_V2',
+    'COMPOSITE_BREAKOUT',
+    'COMPOSITE_REGIME_ROUTER',
+    'COMPOSITE_MTF_BTC',
+    'COMPOSITE_MTF_MOMENTUM',
+    'COMPOSITE_MTF_CONFIRMED',
+    'COMPOSITE_MEANREV_BB',
+    'COMPOSITE_PULLBACK_MTF',
     'HEIKIN_ASHI_STOCH',
 ];
 const STRATEGY_LABELS: Record<string, string> = {
-    COMPOSITE: 'COMPOSITE (시장 국면 자동 선택)',
+    DAILY_SMA20: 'DAILY_SMA20 (일봉 20일 SMA · H1 전용)',
     HEIKIN_ASHI_STOCH: 'HEIKIN_ASHI_STOCH (하이키나시+200EMA+StochRSI)',
 };
 
@@ -59,7 +66,7 @@ export function BacktestForm() {
     useEffect(() => {
         strategyApi.list().then(res => {
             if (res.success && res.data) {
-                setStrategies(res.data.filter(s => s.status === 'AVAILABLE' && s.isActive));
+                setStrategies(res.data.filter(s => s.status === 'AVAILABLE' && s.isActive && (s.tradable ?? true)));
             }
         });
     }, []);
@@ -394,7 +401,7 @@ export function BacktestForm() {
                             {isDailySmaOnly
                                 ? ' H1로 자동 고정되었습니다.'
                                 : form.timeframe !== 'H1'
-                                    ? ' H1 외 타임프레임에서는 DAILY_SMA20 백테스트가 거부됩니다. H1을 선택하거나 DAILY_SMA20을 해제하세요.'
+                                    ? ' 복수 전략 백테스트에서 H1 외 타임프레임으로 실행하면 DAILY_SMA20은 HOLD(거래 0건)로 처리됩니다.'
                                     : ' H1로 실행됩니다.'}
                         </p>
                     )}

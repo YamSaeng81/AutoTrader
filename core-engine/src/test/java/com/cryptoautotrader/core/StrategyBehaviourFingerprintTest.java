@@ -91,10 +91,7 @@ class StrategyBehaviourFingerprintTest {
     private static final Map<String, String> EXPECTED = new TreeMap<>(Map.ofEntries(
             Map.entry("ATR_BREAKOUT", "186cc371d1de190e"),
             Map.entry("BOLLINGER", "735e475610026893"),
-            Map.entry("COMPOSITE", "f577fc9327b4af90"),
             Map.entry("COMPOSITE_BREAKOUT", "b116e94ce262c8ab"),
-            Map.entry("COMPOSITE_BREAKOUT_ICHIMOKU", "b116e94ce262c8ab"),
-            Map.entry("COMPOSITE_ETH", "a5502a23463dc386"),
             Map.entry("COMPOSITE_MEANREV_BB", "15f6e9641f3ba93c"),
             Map.entry("COMPOSITE_MOMENTUM", "bdc06c8e3ad88d15"),
             Map.entry("COMPOSITE_MOMENTUM_ICHIMOKU", "e6e31f1d28c1a7be"),
@@ -112,14 +109,11 @@ class StrategyBehaviourFingerprintTest {
             // 2026-10-29 추가 — 12월 제한 실거래 시험 후보(새 전략). 기존 30개 지문은 그대로라 규칙 버전은 올리지 않는다.
             Map.entry("DAILY_SMA20", "65e7c37fa5852fa6"),
             Map.entry("EMA_CROSS", "aa4802dd98e6b240"),
-            Map.entry("FAIR_VALUE_GAP", "aad70c51231eec30"),
             Map.entry("GRID", "9f3ea497b55eb3a2"),
             Map.entry("HEIKIN_ASHI_STOCH", "19a73f4c76caecd4"),
             Map.entry("MACD", "efef3e258b4b3b82"),
-            Map.entry("MACD_STOCH_BB", "ff3c0430839cbc17"),
             Map.entry("ORDERBOOK_IMBALANCE", "eee9cdc34fca4a79"),
             Map.entry("RSI", "83e0145ac6c551b1"),
-            Map.entry("STOCHASTIC_RSI", "8beb5854f4f36191"),
             Map.entry("SUPERTREND", "79cd729696159b5d"),
             Map.entry("VOLUME_DELTA", "5a3d05f53f5d7d8e"),
             Map.entry("VWAP", "574394f466be8bf4")
@@ -193,7 +187,7 @@ class StrategyBehaviourFingerprintTest {
                 .forEach(g -> groups.add(String.join(" == ", g)));
 
         java.util.SortedSet<String> known = new java.util.TreeSet<>(List.of(
-                "COMPOSITE_BREAKOUT == COMPOSITE_BREAKOUT_ICHIMOKU == COMPOSITE_MTF_BTC == COMPOSITE_MTF_BTC_STRICT",
+                "COMPOSITE_BREAKOUT == COMPOSITE_MTF_BTC == COMPOSITE_MTF_BTC_STRICT",
                 "COMPOSITE_MOMENTUM_ICHIMOKU_V2 == COMPOSITE_MTF_MOMENTUM == COMPOSITE_MTF_MOMENTUM_CLOSED",
                 "COMPOSITE_MTF_CONFIRMED == COMPOSITE_REGIME_ROUTER"
         ));
