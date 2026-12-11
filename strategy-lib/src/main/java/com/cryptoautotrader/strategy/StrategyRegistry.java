@@ -66,6 +66,12 @@ public final class StrategyRegistry {
         FACTORIES.put(name, factory);
     }
 
+    /** 테스트용 탐침 전략 등을 전역 레지스트리에서 제거한다 (테스트 간 상태 오염 방지). */
+    public static void unregister(String name) {
+        STRATEGIES.remove(name);
+        FACTORIES.remove(name);
+    }
+
     public static Strategy get(String name) {
         Strategy strategy = STRATEGIES.get(name);
         if (strategy == null) {

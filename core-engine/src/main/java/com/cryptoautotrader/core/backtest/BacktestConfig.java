@@ -75,7 +75,51 @@ public class BacktestConfig {
     @Builder.Default
     private final boolean invertSignals = false;
 
+    /**
+     * 전략 SELL 신호 청산 사용 여부.
+     * null이면 기본 true(단위 테스트 하위 호환), 서비스 계층에서는 전역 설정
+     * ({@code trading.strategy-signal-exit.enabled})을 주입한다.
+     * {@code strategyParams}에 {@code strategySignalExitEnabled}가 명시되면 그 값이 우선한다.
+     */
+    private final Boolean strategySignalExitEnabled;
+
+    /**
+     * 코인별 급락/거래량 급증 서킷 브레이커({@link com.cryptoautotrader.core.selector.BlackSwanGuard}) 적용 여부.
+     * 기본 true — LIVE · PAPER · DYNAMIC 운영 3엔진과 진입 관문을 맞춘다.
+     */
+    @Builder.Default
+    private final boolean blackSwanGateEnabled = true;
+
+    /**
+     * 동적 엔진({@code DynamicTradingService}) 진입 정책 프로파일 재현 여부.
+     * true이면 동적 엔진의 진입 문턱(weak 0.20 / strong 0.40 / emaDampen 0.7),
+     * EMA200 3단계 감액 진입, BlackSwan 3단계 감액/쿨다운, 손실 청산 후 쿨다운을 동일하게 적용한다.
+     */
+    @Builder.Default
+    private final boolean dynamicEntryProfile = false;
+
+    /** 동적 프로파일 EMA200 허용 하회폭(%) — DynamicTradingService 기본값(3.0%)과 동일. */
+    @Builder.Default
+    private final BigDecimal ema200BuyMarginPct = new BigDecimal("3.0");
+
+    /** 동적 프로파일 손실 청산 후 동일 코인 재진입 차단 쿨다운(분) — 기본 60분. */
+    @Builder.Default
+    private final int lossCooldownMinutes = 60;
+
+    /** 세션별 손절 하한(%) 오버라이드 — null이면 {@code exitRuleConfig.getStopLossPct()} 사용. */
+    private final BigDecimal stopLossPct;
+
     public ExitRuleConfig getExitRuleConfig() {
         return exitRuleConfig != null ? exitRuleConfig : ExitRuleConfig.defaults();
+    }
+
+    /** 유효 손절 하한(%) — 개별 지정값 우선, 없으면 {@code exitRuleConfig} 기본값. */
+    public BigDecimal resolveStopLossFloorPct() {
+        return stopLossPct != null ? stopLossPct : getExitRuleConfig().getStopLossPct();
+    }
+
+    /** 전략 SELL 청산 기본 허용 여부 — 미지정(null) 시 하위 호환 true. */
+    public boolean resolveStrategySignalExitEnabled() {
+        return strategySignalExitEnabled != null ? strategySignalExitEnabled : true;
     }
 }

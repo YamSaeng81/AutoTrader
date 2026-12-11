@@ -116,17 +116,26 @@ class UnrealizedPnlInMetricsTest {
                 .slippagePct(new BigDecimal("0.1"))
                 .feePct(new BigDecimal("0.05"))
                 .strategyParams(Map.of())
+                // 합성 파형(high=110, low=100, 봉 내 낙폭 -9.09%)은 블랙스완 -5% 관문에 걸리므로 미실현 손익 회계 단독 검증을 위해 해제
+                .blackSwanGateEnabled(false)
                 .build();
     }
 
     private List<Candle> oscillatingCandles(int count) {
         List<Candle> candles = new ArrayList<>();
         Instant base = Instant.parse("2024-01-01T00:00:00Z");
+        BigDecimal capHigh = BigDecimal.valueOf(110);
+        BigDecimal capLow = BigDecimal.valueOf(100);
+        BigDecimal halfSpread = new BigDecimal("0.5");
         for (int i = 0; i < count; i++) {
             BigDecimal p = BigDecimal.valueOf(105 + 5 * Math.sin(i * 2 * Math.PI / 24));
+            // 그리드 전체 범위(100~110)는 그대로 유지하되 각 봉의 장중 폭은 ±0.5로 제한해
+            // 진입 봉 장중 익절로 조기 청산되지 않고 기간 종료 시 미청산 포지션이 남도록 한다.
+            BigDecimal high = p.add(halfSpread).min(capHigh);
+            BigDecimal low = p.subtract(halfSpread).max(capLow);
             candles.add(Candle.builder()
                     .time(base.plus(i, ChronoUnit.HOURS))
-                    .open(p).high(BigDecimal.valueOf(110)).low(BigDecimal.valueOf(100)).close(p)
+                    .open(p).high(high).low(low).close(p)
                     .volume(BigDecimal.valueOf(100))
                     .build());
         }

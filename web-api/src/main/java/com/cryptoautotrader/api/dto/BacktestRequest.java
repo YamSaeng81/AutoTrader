@@ -33,6 +33,15 @@ public class BacktestRequest {
     private BigDecimal feePct;
     private Map<String, Object> config;
 
+    /** 시간 초과 청산 기준(시간) — 미지정(null) 시 운영 기본값(24h), 0이면 비활성화 */
+    private Integer maxHoldHours;
+    /** 세션별 손절 하한(%) 오버라이드 — 미지정 시 risk_config 기본값 */
+    private BigDecimal stopLossPct;
+    /** 전략 SELL 청산 사용 여부 오버라이드 — 미지정 시 전역 설정 */
+    private Boolean strategySignalExitEnabled;
+    /** true이면 동적 엔진(DynamicTradingService)의 진입 문턱/감액/쿨다운 프로파일 재현 */
+    private Boolean dynamicEntryProfile;
+
     // Fill Simulation
     private FillSimulationConfig fillSimulation;
 

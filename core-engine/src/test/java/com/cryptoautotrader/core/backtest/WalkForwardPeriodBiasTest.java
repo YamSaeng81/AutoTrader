@@ -5,6 +5,7 @@ import com.cryptoautotrader.strategy.Candle;
 import com.cryptoautotrader.strategy.Strategy;
 import com.cryptoautotrader.strategy.StrategyRegistry;
 import com.cryptoautotrader.strategy.StrategySignal;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -68,6 +69,11 @@ class WalkForwardPeriodBiasTest {
     @BeforeEach
     void registerProbe() {
         StrategyRegistry.register(new PeriodProbe());
+    }
+
+    @AfterEach
+    void unregisterProbe() {
+        StrategyRegistry.unregister(PROBE);
     }
 
     /** 봉 i 의 시간당 로그 추세를 받아 매끈한 캔들 열을 만든다. */

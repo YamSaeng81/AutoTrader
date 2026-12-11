@@ -7,6 +7,7 @@ import com.cryptoautotrader.strategy.Candle;
 import com.cryptoautotrader.strategy.Strategy;
 import com.cryptoautotrader.strategy.StrategyRegistry;
 import com.cryptoautotrader.strategy.StrategySignal;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -67,6 +68,11 @@ class WalkForwardSegmentWarmupTest {
     void setUp() {
         StrategyRegistry.registerStateful(PROBE, CountingProbe::new);
         CALLS.clear();
+    }
+
+    @AfterEach
+    void tearDown() {
+        StrategyRegistry.unregister(PROBE);
     }
 
     private static List<Candle> candles(int n) {

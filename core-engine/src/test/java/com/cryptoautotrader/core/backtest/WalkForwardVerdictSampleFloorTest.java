@@ -4,6 +4,7 @@ import com.cryptoautotrader.strategy.Candle;
 import com.cryptoautotrader.strategy.Strategy;
 import com.cryptoautotrader.strategy.StrategyRegistry;
 import com.cryptoautotrader.strategy.StrategySignal;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -67,6 +68,11 @@ class WalkForwardVerdictSampleFloorTest {
     void registerStub() {
         // 러너는 config.strategyName 으로 StrategyRegistry 를 조회한다 — 스텁을 등록해 둔다.
         StrategyRegistry.register(new NeverTradesStrategy());
+    }
+
+    @AfterEach
+    void unregisterStub() {
+        StrategyRegistry.unregister("NEVER");
     }
 
     private static BacktestConfig config() {

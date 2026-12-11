@@ -1536,14 +1536,17 @@ public class DynamicTradingService {
                     sid, coinPair, blackSwanGuard.reason(), pos.getStopLossPrice());
         }
 
-        // TP 트레일링 (단방향 ratchet, 고점 추적) — 2026-09-08 신설.
-        //
-        // 그 전까지 DYNAMIC 만 트레일링이 아예 없어 진입 시 TP 를 한 번 정하고 끝이었다
-        // (ENGINE_PARITY.md 미해소 결함 #1). LIVE·PAPER 와 같은 전략이라도 이익 구간에서
-        // 동적 세션만 다르게 행동했다. 이제 셋 다 ExitRuleChecker.updateTrailingStops 를 쓴다.
-        //
-        // 익절 판정보다 **먼저** 갱신해야 같은 틱에 새 TP 가 반영된다(PAPER 와 동일한 순서).
-        // SL 은 이 함수가 손대지 않는다 — 하락 방어는 진입 시 확정된 ATR 기반 SL 이 담당한다.
+        // 익절 체크 먼저 수행 (Phase 0 Wave 1 — 4엔진 익절 의미 통일)
+        if (pos.getTakeProfitPrice() != null
+                && currentPrice.compareTo(pos.getTakeProfitPrice()) >= 0) {
+            log.info("[Dynamic] 익절: {} @ {} pnl={}% (id={})", coinPair, currentPrice, pnlPct, sid);
+            executeSell(session, pos, currentPrice,
+                    "익절 — 현재가 " + currentPrice + " ≥ " + pos.getTakeProfitPrice(),
+                    ExitReason.TAKE_PROFIT);
+            return;
+        }
+
+        // TP 트레일링 (익절 미도달 시에만 단방향 상향 갱신)
         if (pos.getEntryPrice() != null && pos.getTakeProfitPrice() != null) {
             var updatedLevels = exitChecker().updateTrailingStops(
                     currentPrice, pos.getEntryPrice(),
@@ -1555,16 +1558,6 @@ public class DynamicTradingService {
                 pos.setTakeProfitPrice(updatedLevels.getTakeProfitPrice());
                 pos = positionRepository.save(pos);
             }
-        }
-
-        // 익절
-        if (pos.getTakeProfitPrice() != null
-                && currentPrice.compareTo(pos.getTakeProfitPrice()) >= 0) {
-            log.info("[Dynamic] 익절: {} @ {} pnl={}% (id={})", coinPair, currentPrice, pnlPct, sid);
-            executeSell(session, pos, currentPrice,
-                    "익절 — 현재가 " + currentPrice + " ≥ " + pos.getTakeProfitPrice(),
-                    ExitReason.TAKE_PROFIT);
-            return;
         }
 
         // 손절
@@ -1624,22 +1617,13 @@ public class DynamicTradingService {
 
         Strategy strategy = resolveStrategy(sid, coinPair, session.getStrategyType());
         StrategySignal signal = strategy.evaluate(evalCandles,
-                buildEvalParams(coinPair, session.getTimeframe()));
+                buildEvalParams(coinPair, session.getTimeframe(), session.getStrategyParams()));
         StrategyLogEntity signalLog = saveStrategyLog(session, session.getStrategyType(), coinPair, signal, currentPrice, evalCandles);
 
         if (signal.getAction() == StrategySignal.Action.SELL) {
-            // 전략 SELL 청산 차단 — 2026-09-07 운영 DB 실측 기반 기본 OFF.
-            //
-            // DYN_PAPER 청산 335건을 사유별로 가르면 TP(+39,924)와 SL(−38,973)이 거의 상쇄되고,
-            // <b>적자 전액이 STRATEGY_SIGNAL 청산 110건(−10,298, 평균 −1.15%)</b>에서 나온다.
-            // 같은 거래 모집단 안에서 청산 방식만 다른 비교라 코인 선정 편차가 양쪽에 똑같이
-            // 걸린다 — 유니버스 교란과 무관하게 성립하는 몇 안 되는 비교다. 그냥 24시간 기다린
-            // TIME_STOP 66건은 +0.28% 였고, 이 경로를 빼면 나머지 합이 +2,609원이 된다.
-            //
-            // <b>기록은 계속 남긴다</b>: 신호 자체는 saveStrategyLog 로 이미 저장됐고 여기서
-            // blocked_reason 만 붙인다. 차단하지 않았다면 어떻게 됐을지(반사실)를 사후수익으로
-            // 계속 측정할 수 있어야 이 결정을 나중에 뒤집을 근거가 생긴다.
-            if (!strategySignalExitEnabled) {
+            // 세션 strategy_params 오버라이드 적용 — 스위치·임계값 모두 4엔진 공통 규약 (Phase 0 Wave 1).
+            ExitRuleOverrides sellGateOverrides = ExitRuleOverrides.from(session.getStrategyParams());
+            if (!sellGateOverrides.resolveStrategySignalExitEnabled(session.getStrategyType(), strategySignalExitEnabled)) {
                 updateSignalQuality(signalLog, false,
                         String.format("전략 SELL 청산 비활성화 (pnl=%s%%) — TP/SL/TIME_STOP 만 사용", pnlPct));
                 return;
@@ -1647,9 +1631,6 @@ public class DynamicTradingService {
 
             long heldMin = pos.getOpenedAt() != null
                     ? Duration.between(pos.getOpenedAt(), Instant.now()).toMinutes() : Long.MAX_VALUE;
-            // 세션 strategy_params 오버라이드 적용 — 전략 SELL 청산 A/B (2026-08-26).
-            // 기본값은 코드 상수 그대로라 오버라이드가 없는 세션의 동작은 바뀌지 않는다.
-            ExitRuleOverrides sellGateOverrides = ExitRuleOverrides.from(session.getStrategyParams());
             BigDecimal minPnlForSell = sellGateOverrides.minPnlPctForSignalExitOr(MIN_PNL_PCT_FOR_SELL);
             BigDecimal lossEscape = sellGateOverrides.lossEscapeThresholdPctOr(LOSS_ESCAPE_THRESHOLD);
 
@@ -3796,7 +3777,15 @@ public class DynamicTradingService {
      * ({@code COMPOSITE_MTF_BTC} H1 −1.428% / M15 +0.046%).</p>
      */
     private static Map<String, Object> buildEvalParams(String coinPair, String timeframe) {
+        return buildEvalParams(coinPair, timeframe, null);
+    }
+
+    private static Map<String, Object> buildEvalParams(String coinPair, String timeframe,
+                                                       Map<String, Object> sessionParams) {
         Map<String, Object> params = new HashMap<>();
+        if (sessionParams != null) {
+            params.putAll(sessionParams);
+        }
         params.put("coinPair", coinPair);
         params.put("timeframe", timeframe);
         return params;

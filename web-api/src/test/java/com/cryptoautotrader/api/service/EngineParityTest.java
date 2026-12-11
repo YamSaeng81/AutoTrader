@@ -376,8 +376,8 @@ class EngineParityTest {
     @DisplayName("전략 SELL 게이트를 네 경로가 공유한다 (주석 제외, 실제 호출 검사)")
     void signalExitGateIsShared() {
         assertThat(stripComments(backtestSource()))
-                .as("BACKTEST 가 공용 게이트를 쓰지 않는다")
-                .contains("allowsSignalExit");
+                .as("BACKTEST 가 공용 게이트(SignalExitGate.decide)를 쓰지 않는다")
+                .contains("SignalExitGate.decide");
 
         for (String engine : new String[] {"Live", "Dynamic", "Paper"}) {
             assertThat(stripComments(source(engine)))

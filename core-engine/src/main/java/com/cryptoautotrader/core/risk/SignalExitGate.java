@@ -40,6 +40,39 @@ public final class SignalExitGate {
 
     private SignalExitGate() {}
 
+    /**
+     * 전략 자체가 SELL 신호를 핵심 청산 규칙으로 사용하는지 판정한다.
+     *
+     * <p>{@code DAILY_SMA20}은 마감 종가가 일봉 20일 SMA 이하일 때 현금화하는 추세 추종 전략이므로,
+     * 전역 스위치({@code trading.strategy-signal-exit.enabled})가 {@code false}인 운영 환경에서도
+     * 명시적 세션 오버라이드({@code strategySignalExitEnabled=false})가 없는 한 전략 SELL 청산이
+     * 기본 활성화되어야 한다.</p>
+     */
+    public static boolean requiresStrategySignalExit(String strategyName) {
+        return "DAILY_SMA20".equalsIgnoreCase(strategyName);
+    }
+
+    /**
+     * 전략 SELL 신호 청산 활성화 여부를 결정하는 4엔진 공용 단일 출처.
+     *
+     * <p>우선순위:
+     * <ol>
+     *   <li>세션/요청에 명시적 {@code explicitOverride}가 지정된 경우 그 값</li>
+     *   <li>{@link #requiresStrategySignalExit(String)} 대상 전략이면 {@code true}</li>
+     *   <li>그 외 전략은 전역 설정 {@code globalEnabled}</li>
+     * </ol>
+     * </p>
+     */
+    public static boolean resolveEnabled(String strategyName, Boolean explicitOverride, boolean globalEnabled) {
+        if (explicitOverride != null) {
+            return explicitOverride;
+        }
+        if (requiresStrategySignalExit(strategyName)) {
+            return true;
+        }
+        return globalEnabled;
+    }
+
     /** 차단 사유 분류 — 로그 문자열이 아니라 이 값으로 분기할 것. */
     public enum Block {
         /** 차단 없음 (체결 허용) */

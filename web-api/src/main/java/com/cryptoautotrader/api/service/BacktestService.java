@@ -36,6 +36,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import com.cryptoautotrader.core.risk.ExitRuleFormula;
+import com.cryptoautotrader.core.risk.SignalExitGate;
 import com.cryptoautotrader.api.entity.DynamicSessionEntity;
 
 @Service
@@ -52,6 +53,17 @@ public class BacktestService {
 
     private final BacktestEngine backtestEngine = new BacktestEngine();
     private final WalkForwardTestRunner walkForwardRunner = new WalkForwardTestRunner();
+
+    /**
+     * 전략 SELL 청산 전역 기본값 — LIVE · DYNAMIC · PAPER 와 동일한 프로퍼티를 공유한다 (Phase 0 Wave 1).
+     * 요청/전략 파라미터에 개별 오버라이드가 없으면 이 값을 BacktestConfig 에 주입한다.
+     */
+    @org.springframework.beans.factory.annotation.Value("${trading.strategy-signal-exit.enabled:false}")
+    private boolean strategySignalExitEnabled = false;
+
+    void setStrategySignalExitEnabled(boolean enabled) {
+        this.strategySignalExitEnabled = enabled;
+    }
 
     private static final BigDecimal DEFAULT_CAPITAL  = new BigDecimal("10000000");
     private static final BigDecimal DEFAULT_SLIPPAGE = new BigDecimal("0.1");
@@ -84,6 +96,19 @@ public class BacktestService {
                                             BigDecimal initialCapital, BigDecimal slippagePct,
                                             BigDecimal feePct, Map<String, Object> strategyParams,
                                             boolean fillSimEnabled, BigDecimal impactFactor, BigDecimal fillRatio) {
+        return runBacktest(strategyType, coinPair, timeframe, startDate, endDate,
+                initialCapital, slippagePct, feePct, strategyParams,
+                fillSimEnabled, impactFactor, fillRatio, null, null, null, null);
+    }
+
+    @Transactional
+    public Map<String, Object> runBacktest(String strategyType, String coinPair, String timeframe,
+                                            LocalDate startDate, LocalDate endDate,
+                                            BigDecimal initialCapital, BigDecimal slippagePct,
+                                            BigDecimal feePct, Map<String, Object> strategyParams,
+                                            boolean fillSimEnabled, BigDecimal impactFactor, BigDecimal fillRatio,
+                                            Integer maxHoldHours, BigDecimal stopLossPct,
+                                            Boolean signalExitEnabled, Boolean dynamicEntryProfile) {
 
         Instant start = startDate.atStartOfDay(ZoneId.of("Asia/Seoul")).toInstant();
         Instant end = endDate.atStartOfDay(ZoneId.of("Asia/Seoul")).toInstant();
@@ -111,7 +136,11 @@ public class BacktestService {
                 .impactFactor(impactFactor != null ? impactFactor : new BigDecimal("0.1"))
                 .fillRatio(fillRatio != null ? fillRatio : new BigDecimal("0.3"))
                 .exitRuleConfig(riskManagementService.getExitRuleConfig())
-                .maxHoldHours(BACKTEST_MAX_HOLD_HOURS)
+                .maxHoldHours(maxHoldHours != null ? maxHoldHours : BACKTEST_MAX_HOLD_HOURS)
+                .stopLossPct(stopLossPct)
+                .strategySignalExitEnabled(SignalExitGate.resolveEnabled(
+                        strategyType, signalExitEnabled, strategySignalExitEnabled))
+                .dynamicEntryProfile(Boolean.TRUE.equals(dynamicEntryProfile))
                 .btcCandles(btcCandles)
                 .build();
 
@@ -131,6 +160,19 @@ public class BacktestService {
                                                double inSampleRatio, int windowCount,
                                                BigDecimal initialCapital, BigDecimal slippagePct,
                                                BigDecimal feePct, Map<String, Object> strategyParams) {
+        return runWalkForward(strategyType, coinPair, timeframe, startDate, endDate,
+                inSampleRatio, windowCount, initialCapital, slippagePct, feePct, strategyParams,
+                null, null, null, null);
+    }
+
+    @Transactional
+    public Map<String, Object> runWalkForward(String strategyType, String coinPair, String timeframe,
+                                               LocalDate startDate, LocalDate endDate,
+                                               double inSampleRatio, int windowCount,
+                                               BigDecimal initialCapital, BigDecimal slippagePct,
+                                               BigDecimal feePct, Map<String, Object> strategyParams,
+                                               Integer maxHoldHours, BigDecimal stopLossPct,
+                                               Boolean signalExitEnabled, Boolean dynamicEntryProfile) {
 
         Instant start = startDate.atStartOfDay(ZoneId.of("Asia/Seoul")).toInstant();
         Instant end = endDate.atStartOfDay(ZoneId.of("Asia/Seoul")).toInstant();
@@ -154,7 +196,11 @@ public class BacktestService {
                 .feePct(feePct != null ? feePct : DEFAULT_FEE)
                 .strategyParams(strategyParams != null ? strategyParams : Map.of())
                 .exitRuleConfig(riskManagementService.getExitRuleConfig())
-                .maxHoldHours(BACKTEST_MAX_HOLD_HOURS)
+                .maxHoldHours(maxHoldHours != null ? maxHoldHours : BACKTEST_MAX_HOLD_HOURS)
+                .stopLossPct(stopLossPct)
+                .strategySignalExitEnabled(SignalExitGate.resolveEnabled(
+                        strategyType, signalExitEnabled, strategySignalExitEnabled))
+                .dynamicEntryProfile(Boolean.TRUE.equals(dynamicEntryProfile))
                 .btcCandles(btcCandles)
                 .build();
 
@@ -347,7 +393,9 @@ public class BacktestService {
                         .feePct(fee)
                         .strategyParams(Map.of())
                         .exitRuleConfig(riskManagementService.getExitRuleConfig())
-                .maxHoldHours(BACKTEST_MAX_HOLD_HOURS)
+                        .maxHoldHours(BACKTEST_MAX_HOLD_HOURS)
+                        .strategySignalExitEnabled(SignalExitGate.resolveEnabled(
+                                strategyName, null, strategySignalExitEnabled))
                         .btcCandles(btcCandles)
                         .build();
 
@@ -439,7 +487,9 @@ public class BacktestService {
                             .feePct(fee)
                             .strategyParams(Map.of())
                             .exitRuleConfig(riskManagementService.getExitRuleConfig())
-                .maxHoldHours(BACKTEST_MAX_HOLD_HOURS)
+                            .maxHoldHours(BACKTEST_MAX_HOLD_HOURS)
+                            .strategySignalExitEnabled(SignalExitGate.resolveEnabled(
+                                strategyName, null, strategySignalExitEnabled))
                             .btcCandles(btcCandles)
                             .build();
 
@@ -527,7 +577,9 @@ public class BacktestService {
                             .feePct(fee)
                             .strategyParams(Map.of())
                             .exitRuleConfig(riskManagementService.getExitRuleConfig())
-                .maxHoldHours(BACKTEST_MAX_HOLD_HOURS)
+                            .maxHoldHours(BACKTEST_MAX_HOLD_HOURS)
+                            .strategySignalExitEnabled(SignalExitGate.resolveEnabled(
+                                strategyName, null, strategySignalExitEnabled))
                             .btcCandles(btcCandles)
                             .build();
 

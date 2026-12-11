@@ -259,6 +259,18 @@ public class LiveTradingService {
     @org.springframework.context.annotation.Lazy
     private LiveTradingService self;
 
+    /**
+     * 전략 SELL 청산 전역 스위치 — DYNAMIC · PAPER · BACKTEST 와 동일한 프로퍼티 공유 (Phase 0 Wave 1).
+     * Spring 외부 단위 테스트(직접 생성) 호환을 위해 초기값은 true 로 두고, Spring 구동 시 프로퍼티로 주입한다.
+     * 세션 {@code strategyParams}에 {@code strategySignalExitEnabled}가 명시되면 세션값이 우선한다.
+     */
+    @org.springframework.beans.factory.annotation.Value("${trading.strategy-signal-exit.enabled:false}")
+    private boolean strategySignalExitEnabled = true;
+
+    void setStrategySignalExitEnabled(boolean enabled) {
+        this.strategySignalExitEnabled = enabled;
+    }
+
     /** 정지 후 정리 대기 (V87) — 정지가 남긴 포지션을 닫힐 때까지 맡는다. */
     @Autowired
     private com.cryptoautotrader.api.repository.PositionCleanupRepository positionCleanupRepository;
@@ -1070,38 +1082,38 @@ public class LiveTradingService {
                     coinPair, timeframe, candles.size(), minCandles, strategyType, sessionId);
         }
 
-        // 전략 평가 전 시장 레짐 선감지 — params 주입에 사용
-        // (이전엔 evaluate 후 감지되었으나 ADX 필터 우회 등 평가-전 결정에 사용하기 위해 선행)
-        //
-        // detectRaw() 사용 이유: detect()는 stateful hysteresis(holdCount)를 쓰는데,
-        // 매 평가마다 detector를 새로 만들면 holdCount가 항상 0으로 리셋되어 신규 레짐이
-        // HYSTERESIS_CANDLES(3)에 도달하지 못하고 기본 previousRegime(RANGE)만 반환된다.
-        // 즉 실제 시장이 TREND/VOLATILITY여도 항상 RANGE로 오판되던 버그가 있었다.
-        // 선감지는 순간 레짐만 필요하므로 hysteresis 없는 detectRaw()로 실제 값을 사용한다.
-        // (hysteresis가 필요한 전략은 내부에 persistent detector를 보유 — 영향 없음)
+        BigDecimal currentPrice = candles.get(candles.size() - 1).getClose();
+
+        // ── 닫힌 캔들 슬라이스 먼저 확정 (Phase 0 Wave 1) ────────────────────
+        // 레짐 · BlackSwan · BTC 급락 진입 관문도 신호 평가와 동일하게 닫힌 봉 기준으로 통일한다
+        // (DYNAMIC · BACKTEST 와 동일). 실시간 손절/익절 감시는 아래에서 currentPrice(최신가)를 그대로 쓴다.
+        long periodMin = TimeframeUtils.toMinutes(timeframe);
+        Instant lastCandleTime = candles.get(candles.size() - 1).getTime();
+        boolean lastCandleClosed = !lastCandleTime.plus(periodMin, ChronoUnit.MINUTES).isAfter(Instant.now());
+        List<Candle> evalCandles = (lastCandleClosed || candles.size() < 2)
+                ? candles : candles.subList(0, candles.size() - 1);
+        Instant closedCandleTime = evalCandles.get(evalCandles.size() - 1).getTime();
+        Instant prevEvaluated = lastEvaluatedClosedCandle.get(sessionId);
+        boolean newClosedCandle = prevEvaluated == null || closedCandleTime.isAfter(prevEvaluated);
+
+        // 전략 평가 전 시장 레짐 선감지 (닫힌 봉 기준, hysteresis 없는 detectRaw)
         MarketRegime preEvalRegime = null;
-        if (candles.size() >= MarketRegimeDetector.MIN_CANDLE_COUNT) {
+        if (evalCandles.size() >= MarketRegimeDetector.MIN_CANDLE_COUNT) {
             try {
-                preEvalRegime = new MarketRegimeDetector().detectRaw(candles);
+                preEvalRegime = new MarketRegimeDetector().detectRaw(evalCandles);
             } catch (Exception e) {
                 log.warn("레짐 선감지 실패 (sessionId={}): {}", sessionId, e.getMessage());
             }
         }
 
-        // 전략 신호 평가
+        // 전략 신호 평가 파라미터
         Map<String, Object> params = new java.util.HashMap<>(
                 session.getStrategyParams() != null ? session.getStrategyParams() : Collections.emptyMap());
         params.put("coinPair", coinPair);
-        // 타임프레임도 전략에 알린다 (2026-09-08) — COMPOSITE 계열이 레짐별 가중치를
-        // 조회할 때 이 값으로 키를 좁힌다. 같은 전략·코인·레짐이라도 H1/M15 성적은
-        // 부호가 반대인 경우가 있어, 합치면 가중치가 서로 상쇄된다.
         params.put("timeframe", session.getTimeframe());
         if (session.getStartedAt() != null) {
             params.put("sessionStartedAt", session.getStartedAt().toEpochMilli());
         }
-        // RANGE 레짐에서 ADX 임계 완화 금지:
-        // 이전에 adxThreshold=15.0 완화 코드가 있었으나 추세 추종 전략이 횡보장에서
-        // 더 많은 신호를 발생시켜 손실을 키우는 원인이 됨 (30일 분석 2026-06-30 제거).
         // ORDERBOOK_IMBALANCE 전략: REST API로 실시간 호가창 주입 (캔들 근사 대신 실값 사용)
         if ("ORDERBOOK_IMBALANCE".equals(strategyType) && upbitRestClient != null) {
             try {
@@ -1115,32 +1127,13 @@ public class LiveTradingService {
                 log.warn("호가창 조회 실패, 캔들 근사 방식으로 대체 (sessionId={}): {}", sessionId, e.getMessage());
             }
         }
-        BigDecimal currentPrice = candles.get(candles.size() - 1).getClose();
 
-        // BLACK_SWAN_GUARD — 매 tick 최신 캔들로 평가(닫힌 캔들 게이팅과 무관, 안전장치는 즉시 반응해야 함).
-        BlackSwanGuard.Result blackSwanGuard = BlackSwanGuard.check(candles);
-
-        // BTC_MARKET_GUARD — BTC 1시간 급락 시 코인 무관 전체 신규 진입 차단(2026-07-02 codex 분석 §6).
-        // BTC 세션은 candles 재사용, 그 외 코인은 별도 조회(같은 timeframe, DB 캐시 조회라 저비용).
-        // 🔴 2026-10-15 리뷰 8회차: BTC 캔들이 없거나 낡으면 "미발동" 이 아니라 판정 불가 — 매수를 막는다(DYNAMIC 과 같다).
+        // BLACK_SWAN_GUARD · BTC_MARKET_GUARD — 닫힌 봉 기준으로 진입 관문 통일 (DYNAMIC · BACKTEST 동일)
+        BlackSwanGuard.Result blackSwanGuard = BlackSwanGuard.check(evalCandles);
         BtcMarketGuard.Result btcMarketGuard = btcMarketGate(coinPair, timeframe, candles);
 
         // 시장 레짐 — evaluate 전에 이미 감지됨 (preEvalRegime). 재감지 불필요.
         final String regimeName = preEvalRegime != null ? preEvalRegime.name() : null;
-
-        // ── 닫힌 캔들 게이팅 ──────────────────────────────────────────────────
-        // 60초 스케줄이 같은 미완성 캔들을 반복 평가하지 않도록, 새 닫힌 캔들이 생긴 경우에만
-        // 전략 신호를 평가한다(H1=1시간 1회, M15=15분 1회). 손절/익절·서킷브레이커 감시는
-        // 이 게이트와 무관하게 매 tick(60초) 그대로 수행된다.
-        long periodMin = TimeframeUtils.toMinutes(timeframe);
-        Instant lastCandleTime = candles.get(candles.size() - 1).getTime();
-        boolean lastCandleClosed = !lastCandleTime.plus(periodMin, ChronoUnit.MINUTES).isAfter(Instant.now());
-        // 마지막 캔들이 아직 형성 중이면 직전(닫힌) 캔들 기준으로 평가한다 — 백테스트와 동일 의미.
-        List<Candle> evalCandles = (lastCandleClosed || candles.size() < 2)
-                ? candles : candles.subList(0, candles.size() - 1);
-        Instant closedCandleTime = evalCandles.get(evalCandles.size() - 1).getTime();
-        Instant prevEvaluated = lastEvaluatedClosedCandle.get(sessionId);
-        boolean newClosedCandle = prevEvaluated == null || closedCandleTime.isAfter(prevEvaluated);
 
         StrategySignal signal;
         StrategyLogEntity savedSignalLog = null;
@@ -1394,12 +1387,21 @@ public class LiveTradingService {
                                     .multiply(BigDecimal.valueOf(100))
                                     .setScale(3, RoundingMode.HALF_UP)
                             : BigDecimal.ZERO;
-                    // 판정은 SignalExitGate 공용 (2026-09-08) — 그 전에는 같은 조건식이 네 벌이었다.
-                    // 로그·기록 방식은 엔진마다 다르므로 그 부분만 여기 남긴다.
+
+                    ExitRuleOverrides sellOverrides = ExitRuleOverrides.from(session.getStrategyParams());
+                    if (!sellOverrides.resolveStrategySignalExitEnabled(strategyType, strategySignalExitEnabled)) {
+                        saveSignalQuality(signalLogRef, false,
+                                String.format("전략 SELL 청산 비활성화 (pnl=%s%%) — TP/SL/TIME_STOP 만 사용",
+                                        heldPnlPctSell.toPlainString()));
+                        break;
+                    }
+
+                    BigDecimal minPnlForSell = sellOverrides.minPnlPctForSignalExitOr(MIN_PNL_PCT_FOR_SIGNAL_EXIT);
+                    BigDecimal lossEscape = sellOverrides.lossEscapeThresholdPctOr(LOSS_ESCAPE_THRESHOLD);
                     SignalExitGate.Decision sellGate = SignalExitGate.decide(
                             heldMinutes, heldPnlPctSell,
-                            MIN_HOLD_MINUTES_FOR_SIGNAL_EXIT, MIN_PNL_PCT_FOR_SIGNAL_EXIT,
-                            LOSS_ESCAPE_THRESHOLD);
+                            MIN_HOLD_MINUTES_FOR_SIGNAL_EXIT, minPnlForSell,
+                            lossEscape);
                     if (!sellGate.allowed()) {
                         log.info("SELL 신호 차단 (sessionId={}): {} {}", sessionId, coinPair, sellGate.reason());
                         saveSignalQuality(signalLogRef, false, sellGate.reason());
@@ -1477,7 +1479,7 @@ public class LiveTradingService {
         if (latest.size() < 10) {
             return "승인 차례에 최신 캔들을 못 읽었다(" + latest.size() + "건)";
         }
-        BlackSwanGuard.Result blackSwan = BlackSwanGuard.check(latest);
+        BlackSwanGuard.Result blackSwan = BlackSwanGuard.check(closedCandleSlice(latest, session.getTimeframe()));
         if (blackSwan.triggered()) {
             return "승인 차례에 BLACK_SWAN_GUARD 발동 — " + blackSwan.reason();
         }
@@ -1535,8 +1537,10 @@ public class LiveTradingService {
         // 양쪽에 적용된다).
         // 세션 strategy_params 의 slAtrMultiplier/tpRrMultiplier 오버라이드를 적용한다(손절폭 A/B).
         ExitRuleOverrides exitOverrides = ExitRuleOverrides.from(session.getStrategyParams());
+        BigDecimal slFloor = session.getStopLossPct() != null
+                ? session.getStopLossPct() : exitConfig().getStopLossPct();
         BigDecimal slPct = ExitRuleCalculator.resolveStopLossPct(
-                session.getStopLossPct(), evalCandles, price, exitOverrides);
+                slFloor, evalCandles, price, exitOverrides);
         BigDecimal atrStopLossPrice = price.multiply(BigDecimal.ONE.subtract(
                         slPct.divide(BigDecimal.valueOf(100), 6, RoundingMode.HALF_UP)))
                 .setScale(8, RoundingMode.HALF_DOWN);
@@ -3373,13 +3377,17 @@ public class LiveTradingService {
                         session.getId(), coinCode, pnlPct, pos.getStopLossPrice());
             }
 
-            // TP 트레일링 (단방향 ratchet, 고점 추적) — 2026-09-08 부터 세 엔진 공용
-            // ExitRuleChecker.updateTrailingStops 를 쓴다.
-            //
-            // 그 전에는 여기서 `spikeUp`(30초 +2.0%) 에 걸린 틱에서만 자체 공식으로 TP 를
-            // 올렸다. PAPER 는 수익이면 매 틱 올렸으므로, 완만하게 오르는 포지션은
-            // LIVE 에서만 TP 가 고정된 채로 남았다 — 같은 전략이 엔진마다 다르게 청산됐다.
-            // 급등 판정은 위 throttle(급등락 1초 / 평상시 5초)에만 계속 쓰인다.
+            // 실시간 익절 체크 (Phase 0 Wave 1 — DYNAMIC WS 경로와 통일, TP 갱신 후 60초 폴링 누락 방지)
+            if (pos.getTakeProfitPrice() != null && price.compareTo(pos.getTakeProfitPrice()) >= 0) {
+                log.info("실시간 익절 발동 (WS): sessionId={}, {}, 현재가={} ≥ 익절가={} (손익={}%)",
+                        session.getId(), coinCode, price, pos.getTakeProfitPrice(), pnlPct);
+                executeSessionSell(session, pos, price,
+                        "실시간 익절(WS) — 현재가 " + price + " ≥ 익절가 " + pos.getTakeProfitPrice(),
+                        ExitReason.TAKE_PROFIT);
+                continue;
+            }
+
+            // TP 트레일링 (단방향 ratchet, 고점 추적) — 익절 미도달 시에만 갱신한다.
             if (pos.getEntryPrice() != null && pos.getTakeProfitPrice() != null) {
                 var updatedLevels = riskManagementService.getExitRuleChecker().updateTrailingStops(
                         price, pos.getEntryPrice(),
@@ -3519,14 +3527,23 @@ public class LiveTradingService {
     }
 
     /**
-     * BTC 급락 관문 — BTC 캔들이 없거나 낡으면 판정 불가({@link BtcMarketGuard.Result#unknown}). BTC 세션은 이미 최신성을 거른 자기
-     * 캔들을 쓴다(낡았으면 빈 목록 → 판정 불가). 이 엔진은 진행 중 봉까지 넣어 매 틱 판정한다(종전과 같다).
+     * BTC 급락 관문 — BTC 캔들이 없거나 낡으면 판정 불가({@link BtcMarketGuard.Result#unknown}).
+     * 관문 계산에는 닫힌 봉만 넣어 DYNAMIC · PAPER · BACKTEST 와 기준을 통일한다 (Phase 0 Wave 1).
      */
     private BtcMarketGuard.Result btcMarketGate(String coinPair, String timeframe, List<Candle> ownCandles) {
         List<Candle> btc = "KRW-BTC".equals(coinPair) ? ownCandles : fetchRecentCandles("KRW-BTC", timeframe);
+        List<Candle> closedBtc = closedCandleSlice(btc, timeframe);
         return candleFreshnessGuard == null
-                ? CandleFreshnessGuard.btcGate(timeframe, btc, btc, Instant.now())
-                : candleFreshnessGuard.btcGate("LIVE", timeframe, btc, btc);
+                ? CandleFreshnessGuard.btcGate(timeframe, btc, closedBtc, Instant.now())
+                : candleFreshnessGuard.btcGate("LIVE", timeframe, btc, closedBtc);
+    }
+
+    private List<Candle> closedCandleSlice(List<Candle> candles, String timeframe) {
+        if (candles == null || candles.size() < 2) return candles == null ? List.of() : candles;
+        long periodMin = TimeframeUtils.toMinutes(timeframe);
+        Instant lastTime = candles.get(candles.size() - 1).getTime();
+        boolean closed = !lastTime.plus(periodMin, ChronoUnit.MINUTES).isAfter(Instant.now());
+        return closed ? candles : candles.subList(0, candles.size() - 1);
     }
 
     private List<Candle> fetchRecentCandles(String coinPair, String timeframe) {

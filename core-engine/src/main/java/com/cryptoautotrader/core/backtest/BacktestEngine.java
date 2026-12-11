@@ -6,12 +6,15 @@ import com.cryptoautotrader.core.model.OrderSide;
 import com.cryptoautotrader.core.model.TradeRecord;
 import com.cryptoautotrader.core.regime.MarketRegime;
 import com.cryptoautotrader.core.regime.MarketRegimeDetector;
+import com.cryptoautotrader.core.selector.BlackSwanGuard;
 import com.cryptoautotrader.core.selector.Ema200RegimeGate;
 import com.cryptoautotrader.core.selector.RangeRegimeGate;
 import com.cryptoautotrader.core.risk.ExitRuleChecker;
 import com.cryptoautotrader.core.risk.ExitRuleChecker.ExitCheck;
 import com.cryptoautotrader.core.risk.ExitRuleChecker.StopLevels;
 import com.cryptoautotrader.core.risk.ExitRuleFormula;
+import com.cryptoautotrader.core.risk.ExitRuleOverrideParams;
+import com.cryptoautotrader.core.risk.SignalExitGate;
 import com.cryptoautotrader.core.selector.CompositePresets;
 import com.cryptoautotrader.strategy.Candle;
 import com.cryptoautotrader.strategy.Strategy;
@@ -37,6 +40,12 @@ import java.util.Map;
 public class BacktestEngine {
 
     private static final int SCALE = 8;
+
+    /** 동적 프로파일 진입 파라미터 기본값 — DynamicTradingService 와 동일. */
+    private static final double DYNAMIC_SCAN_WEAK_THRESHOLD = 0.20;
+    private static final double DYNAMIC_SCAN_STRONG_THRESHOLD = 0.40;
+    private static final double DYNAMIC_SCAN_EMA_DAMPEN_FACTOR = 0.7;
+    private static final long DYNAMIC_BLACK_SWAN_COOLDOWN_MINUTES = 240;
 
     /**
      * 전략에 넘기는 최근 봉 수 상한. 전체 이력을 전달하면 O(n²) 가 되므로 최근 N개로 고정한다.
@@ -118,6 +127,23 @@ public class BacktestEngine {
         // 리스크 관리 상태
         BigDecimal stopLossPrice = BigDecimal.ZERO;
         BigDecimal takeProfitPrice = BigDecimal.ZERO;
+        int entryBarIndex = -1; // 진입 체결 봉(i+1) 인덱스 — 진입 이전 봉 고가로 트레일링하지 않도록 구분
+
+        // 세션/요청별 청산 규칙 오버라이드(strategyParams) — LIVE/DYNAMIC/PAPER와 동일 파서 공유
+        // 우선순위: strategyParams 명시 > BacktestConfig 명시 > 전략별 기본(DAILY_SMA20=true) > 단위테스트 하위호환(true)
+        ExitRuleOverrideParams exitOverrides = ExitRuleOverrideParams.from(config.getStrategyParams());
+        Boolean explicitSignalExit = exitOverrides.strategySignalExitEnabled() != null
+                ? exitOverrides.strategySignalExitEnabled()
+                : config.getStrategySignalExitEnabled();
+        boolean signalExitEnabled = SignalExitGate.resolveEnabled(config.getStrategyName(), explicitSignalExit, true);
+        BigDecimal minPnlForSell = exitOverrides.minPnlPctForSignalExitOr(
+                config.getExitRuleConfig().getMinPnlPctForSignalExit());
+        BigDecimal lossEscape = exitOverrides.lossEscapeThresholdPctOr(
+                config.getExitRuleConfig().getLossEscapeThresholdPct());
+
+        // 동적 프로파일 상태(손실 쿨다운 · 블랙스완 쿨다운)
+        Instant lastLossExitAt = null;
+        Instant lastBlackSwanBlockedAt = null;
 
         int minCandles = strategy.getMinimumCandleCount();
         // 평가 대상 봉 수 — 루프가 도는 봉 전부다. SL/TP·시간 청산·게이트로 전략 호출을 건너뛴 봉,
@@ -178,96 +204,55 @@ public class BacktestEngine {
                 cumulativePnl = trade.getCumulativePnl();
             }
 
-            // ── 포지션 보유 중: SL/TP 체크 (전략 신호보다 우선) ──────
+            // ── 봉 i 마감 시점 레짐 1회 감지 (운영 3엔진과 동일: MIN_CANDLE_COUNT 미만이면 null, 히스테리시스 없음) ──
+            MarketRegime regime = window.size() >= MarketRegimeDetector.MIN_CANDLE_COUNT
+                    ? regimeDetector.detectRaw(window) : null;
+            String regimeName = regime != null ? regime.name() : null;
+
+            // ── 봉 i 마감 시점 전략 신호 생성 (보유·미보유 모두 봉 i 마감 기준 평가) ──
+            Map<String, Object> evalParams = new HashMap<>();
+            if (config.isDynamicEntryProfile() && position.compareTo(BigDecimal.ZERO) == 0) {
+                // DynamicTradingService SCANNING 경로와 동일한 기본 완화 파라미터 주입 후 세션값 덮어쓰기
+                evalParams.put("weakThreshold", DYNAMIC_SCAN_WEAK_THRESHOLD);
+                evalParams.put("strongThreshold", DYNAMIC_SCAN_STRONG_THRESHOLD);
+                evalParams.put("emaFilterDampenFactor", DYNAMIC_SCAN_EMA_DAMPEN_FACTOR);
+            }
+            if (config.getStrategyParams() != null) {
+                evalParams.putAll(config.getStrategyParams());
+            }
+            if (config.getCoinPair() != null) {
+                evalParams.put("coinPair", config.getCoinPair());
+            }
+            // timeframe도 LIVE/DYNAMIC/PAPER와 동일하게 주입한다 (Wave0-F).
+            if (config.getTimeframe() != null) {
+                evalParams.put("timeframe", config.getTimeframe());
+            }
+            StrategySignal signal = strategy.evaluate(window, evalParams);
+            if (config.isInvertSignals()) {
+                signal = invert(signal);
+            }
+
+            // ── 포지션 보유 중: 시간 순서 엄격 준수 (Phase 0 Wave 1 B2 교정) ──────
+            //   1) 직전 닫힌 봉(i) 고가로 트레일링 TP 갱신 (nextCandle 미래 참조 제거)
+            //   2) 봉 i+1 시가 시점 TIME_STOP 체크 → 시가 체결
+            //   3) 봉 i 마감 전략 SELL 체크 → 시가 체결 (장중 SL/TP·재진입 건너뜀)
+            //   4) 봉 i+1 장중 OHLC 경로 SL/TP 체크
             if (position.compareTo(BigDecimal.ZERO) > 0) {
-                // 트레일링 스탑 갱신 (다음 캔들 기준) — TP 만 래칫 상향한다.
-                // 2026-09-08 이전에는 저가가 진입가 아래일 때 SL 도 조여졌다. 백테스트가
-                // 운영 엔진과 같은 함수를 쓰는 덕에 그 결함도 그대로 재현하고 있었다 —
-                // 즉 **이 날짜 이전의 백테스트·Walk Forward 결과는 0.3% 손절 기준이다.**
-                StopLevels updatedLevels = exitChecker.updateTrailingStops(
-                        nextCandle.getHigh(), entryPrice, stopLossPrice, takeProfitPrice);
-                stopLossPrice = updatedLevels.getStopLossPrice();
-                takeProfitPrice = updatedLevels.getTakeProfitPrice();
-
-                // OHLC 경로 재구성으로 SL/TP 도달 순서 판정 (intra-H1 정확도 향상)
-                ExitCheck exitCheck = exitChecker.checkCandleExitWithPath(
-                        nextCandle.getOpen(), nextCandle.getHigh(), nextCandle.getLow(),
-                        nextCandle.getClose(), stopLossPrice, takeProfitPrice);
-
-                if (exitCheck.isShouldExit()) {
-                    // ── 현실적 체결가 산출 ─────────────────────────
-                    // 1) Gap 감지: 오픈이 이미 SL/TP 를 넘어섰다면 오픈가로 체결(갭 손실/이익).
-                    // 2) 아니면 트리거 가격에 체결.
-                    // 3) 추가로 시장 충격 + 기본 슬리피지를 SELL 방향으로 적용.
-                    BigDecimal rawPrice = exitCheck.getExitPrice();
-                    if (exitCheck.getType() == ExitRuleChecker.ExitType.STOP_LOSS
-                            && nextCandle.getOpen().compareTo(stopLossPrice) < 0) {
-                        rawPrice = nextCandle.getOpen(); // gap-down — SL 아래에서 오픈 → 오픈가 체결
-                    } else if (exitCheck.getType() == ExitRuleChecker.ExitType.TAKE_PROFIT
-                            && nextCandle.getOpen().compareTo(takeProfitPrice) > 0) {
-                        rawPrice = nextCandle.getOpen(); // gap-up — TP 위에서 오픈 → 오픈가 체결
-                    }
-
-                    BigDecimal additionalSlippage = BigDecimal.ZERO;
-                    if (fillSimulator != null) {
-                        additionalSlippage = fillSimulator.calculateMarketImpact(position, nextCandle.getVolume());
-                    }
-                    BigDecimal totalSlippage = config.getSlippagePct().add(additionalSlippage);
-                    BigDecimal executionPrice = applySlippage(rawPrice, OrderSide.SELL, totalSlippage);
-
-                    BigDecimal fee = executionPrice.multiply(position)
-                            .multiply(config.getFeePct())
-                            .divide(BigDecimal.valueOf(100), SCALE, RoundingMode.HALF_UP);
-                    BigDecimal pnl = executionPrice.subtract(entryPrice)
-                            .multiply(position).subtract(fee).subtract(entryFee);
-                    cumulativePnl = cumulativePnl.add(pnl);
-
-                    capital = capital.add(executionPrice.multiply(position)).subtract(fee);
-                    MarketRegime regime = regimeDetector.detect(window);
-
-                    String exitReason = exitCheck.getReason();
-                    if (exitCheck.isAmbiguous()) {
-                        exitReason = "[AMBIGUOUS:SL+TP] " + exitReason;
-                    }
-
-                    trades.add(TradeRecord.builder()
-                            .side(OrderSide.SELL)
-                            .price(executionPrice)
-                            .quantity(position)
-                            .fee(fee)
-                            .slippage(totalSlippage)
-                            .pnl(pnl)
-                            .cumulativePnl(cumulativePnl)
-                            .signalReason(exitReason)
-                            .marketRegime(regime.name())
-                            .executedAt(nextCandle.getTime())
-                            .build());
-
-                    position = BigDecimal.ZERO;
-                    entryPrice = BigDecimal.ZERO;
-                    entryTime = null;
-                    entryFee = BigDecimal.ZERO;
-                    stopLossPrice = BigDecimal.ZERO;
-                    takeProfitPrice = BigDecimal.ZERO;
-                    pendingQuantity = BigDecimal.ZERO;
-                    pendingSide = null;
-                    continue; // SL/TP 청산 후 이번 캔들에서 재진입하지 않음
+                // 1) 직전 마감 봉 고가 기준 트레일링 갱신 (진입 봉이 마감된 뒤부터 적용 — look-ahead 제거)
+                if (i >= entryBarIndex) {
+                    StopLevels updatedLevels = exitChecker.updateTrailingStops(
+                            currentCandle.getHigh(), entryPrice, stopLossPrice, takeProfitPrice);
+                    stopLossPrice = updatedLevels.getStopLossPrice();
+                    takeProfitPrice = updatedLevels.getTakeProfitPrice();
                 }
 
-                // ── 시간 초과 청산 (time stop) — 2026-09-08 추가 ──────────────
-                //
-                // 검사 순서는 실전과 같다: SL/TP → time stop → 전략 SELL
-                // (DynamicTradingService.evaluatePosition · LiveTradingService 와 동일).
-                // 가격 기반 SL/TP 만 있으면 저변동 종목은 어느 쪽에도 도달하지 않아 자본이
-                // 무기한 묶인다. 운영 동적 세션 청산 83건 중 TIME_STOP 이 39건(47%)인데
-                // 백테스트에는 이 경로가 아예 없어 거래 모집단 자체가 달랐다.
+                // 2) 시간 초과 청산 (TIME_STOP) — 봉 i+1 시작 시점 판정, 시가 체결
                 if (ExitRuleFormula.shouldTimeStop(config.getMaxHoldHours(), entryTime, nextCandle.getTime())) {
                     long heldHours = Duration.between(entryTime, nextCandle.getTime()).toHours();
 
-                    BigDecimal additionalSlippage = BigDecimal.ZERO;
-                    if (fillSimulator != null) {
-                        additionalSlippage = fillSimulator.calculateMarketImpact(position, nextCandle.getVolume());
-                    }
+                    BigDecimal additionalSlippage = fillSimulator != null
+                            ? fillSimulator.calculateMarketImpact(position, nextCandle.getVolume())
+                            : BigDecimal.ZERO;
                     BigDecimal totalSlippage = config.getSlippagePct().add(additionalSlippage);
                     BigDecimal executionPrice = applySlippage(nextCandle.getOpen(), OrderSide.SELL, totalSlippage);
 
@@ -289,50 +274,146 @@ public class BacktestEngine {
                             .cumulativePnl(cumulativePnl)
                             .signalReason(String.format("시간 초과 청산 — 보유 %d시간 ≥ %d시간",
                                     heldHours, config.getMaxHoldHours()))
-                            .marketRegime(regimeDetector.detect(window).name())
+                            .marketRegime(regimeName)
                             .executedAt(nextCandle.getTime())
                             .build());
 
+                    if (pnl.compareTo(BigDecimal.ZERO) < 0) {
+                        lastLossExitAt = nextCandle.getTime();
+                    }
                     position = BigDecimal.ZERO;
                     entryPrice = BigDecimal.ZERO;
                     entryTime = null;
                     entryFee = BigDecimal.ZERO;
                     stopLossPrice = BigDecimal.ZERO;
                     takeProfitPrice = BigDecimal.ZERO;
+                    entryBarIndex = -1;
                     pendingQuantity = BigDecimal.ZERO;
                     pendingSide = null;
                     continue;
                 }
+
+                // 3) 봉 i 마감 전략 SELL 신호 → 게이트 통과 시 봉 i+1 시가 체결 (장중 SL/TP보다 우선)
+                if (signalExitEnabled && signal.getAction() == StrategySignal.Action.SELL) {
+                    long heldMinutes = entryTime != null
+                            ? Duration.between(entryTime, nextCandle.getTime()).toMinutes() : Long.MAX_VALUE;
+                    BigDecimal pnlPct = entryPrice.compareTo(BigDecimal.ZERO) > 0
+                            ? currentCandle.getClose().subtract(entryPrice)
+                                    .divide(entryPrice, 6, RoundingMode.HALF_UP)
+                                    .multiply(BigDecimal.valueOf(100))
+                            : BigDecimal.ZERO;
+                    SignalExitGate.Decision sellGate = SignalExitGate.decide(
+                            heldMinutes, pnlPct,
+                            config.getExitRuleConfig().getMinHoldMinutesForSignalExit(),
+                            minPnlForSell, lossEscape);
+                    if (sellGate.allowed()) {
+                        BigDecimal additionalSlippage = fillSimulator != null
+                                ? fillSimulator.calculateMarketImpact(position, nextCandle.getVolume())
+                                : BigDecimal.ZERO;
+                        BigDecimal totalSlippage = config.getSlippagePct().add(additionalSlippage);
+                        BigDecimal executionPrice = applySlippage(nextCandle.getOpen(), OrderSide.SELL, totalSlippage);
+                        BigDecimal fee = executionPrice.multiply(position)
+                                .multiply(config.getFeePct())
+                                .divide(BigDecimal.valueOf(100), SCALE, RoundingMode.HALF_UP);
+                        BigDecimal pnl = executionPrice.subtract(entryPrice)
+                                .multiply(position).subtract(fee).subtract(entryFee);
+                        cumulativePnl = cumulativePnl.add(pnl);
+                        capital = capital.add(executionPrice.multiply(position)).subtract(fee);
+
+                        trades.add(TradeRecord.builder()
+                                .side(OrderSide.SELL)
+                                .price(executionPrice)
+                                .quantity(position)
+                                .fee(fee)
+                                .slippage(totalSlippage)
+                                .pnl(pnl)
+                                .cumulativePnl(cumulativePnl)
+                                .signalReason(signal.getReason())
+                                .marketRegime(regimeName)
+                                .executedAt(nextCandle.getTime())
+                                .build());
+
+                        if (pnl.compareTo(BigDecimal.ZERO) < 0) {
+                            lastLossExitAt = nextCandle.getTime();
+                        }
+                        position = BigDecimal.ZERO;
+                        entryPrice = BigDecimal.ZERO;
+                        entryTime = null;
+                        entryFee = BigDecimal.ZERO;
+                        stopLossPrice = BigDecimal.ZERO;
+                        takeProfitPrice = BigDecimal.ZERO;
+                        entryBarIndex = -1;
+                        pendingQuantity = BigDecimal.ZERO;
+                        pendingSide = null;
+                        continue; // 시가 청산 완료 — 봉 i+1 장중 SL/TP 및 재진입 건너뜀
+                    }
+                }
+
+                // 4) 봉 i+1 장중 OHLC 경로 SL/TP 판정 (확정된 SL/TP 레벨 사용 — look-ahead 없음)
+                ExitCheck exitCheck = exitChecker.checkCandleExitWithPath(
+                        nextCandle.getOpen(), nextCandle.getHigh(), nextCandle.getLow(),
+                        nextCandle.getClose(), stopLossPrice, takeProfitPrice);
+
+                if (exitCheck.isShouldExit()) {
+                    BigDecimal rawPrice = exitCheck.getExitPrice();
+                    if (exitCheck.getType() == ExitRuleChecker.ExitType.STOP_LOSS
+                            && nextCandle.getOpen().compareTo(stopLossPrice) < 0) {
+                        rawPrice = nextCandle.getOpen();
+                    } else if (exitCheck.getType() == ExitRuleChecker.ExitType.TAKE_PROFIT
+                            && nextCandle.getOpen().compareTo(takeProfitPrice) > 0) {
+                        rawPrice = nextCandle.getOpen();
+                    }
+
+                    BigDecimal additionalSlippage = fillSimulator != null
+                            ? fillSimulator.calculateMarketImpact(position, nextCandle.getVolume())
+                            : BigDecimal.ZERO;
+                    BigDecimal totalSlippage = config.getSlippagePct().add(additionalSlippage);
+                    BigDecimal executionPrice = applySlippage(rawPrice, OrderSide.SELL, totalSlippage);
+
+                    BigDecimal fee = executionPrice.multiply(position)
+                            .multiply(config.getFeePct())
+                            .divide(BigDecimal.valueOf(100), SCALE, RoundingMode.HALF_UP);
+                    BigDecimal pnl = executionPrice.subtract(entryPrice)
+                            .multiply(position).subtract(fee).subtract(entryFee);
+                    cumulativePnl = cumulativePnl.add(pnl);
+                    capital = capital.add(executionPrice.multiply(position)).subtract(fee);
+
+                    String exitReason = exitCheck.getReason();
+                    if (exitCheck.isAmbiguous()) {
+                        exitReason = "[AMBIGUOUS:SL+TP] " + exitReason;
+                    }
+
+                    trades.add(TradeRecord.builder()
+                            .side(OrderSide.SELL)
+                            .price(executionPrice)
+                            .quantity(position)
+                            .fee(fee)
+                            .slippage(totalSlippage)
+                            .pnl(pnl)
+                            .cumulativePnl(cumulativePnl)
+                            .signalReason(exitReason)
+                            .marketRegime(regimeName)
+                            .executedAt(nextCandle.getTime())
+                            .build());
+
+                    if (pnl.compareTo(BigDecimal.ZERO) < 0) {
+                        lastLossExitAt = nextCandle.getTime();
+                    }
+                    position = BigDecimal.ZERO;
+                    entryPrice = BigDecimal.ZERO;
+                    entryTime = null;
+                    entryFee = BigDecimal.ZERO;
+                    stopLossPrice = BigDecimal.ZERO;
+                    takeProfitPrice = BigDecimal.ZERO;
+                    entryBarIndex = -1;
+                    pendingQuantity = BigDecimal.ZERO;
+                    pendingSide = null;
+                }
+                continue; // 보유 중에는 신규 진입 불가
             }
 
-            // 전략 신호 생성 (현재 캔들) — coinPair를 params에 주입해 코인별 전략 기본값 적용
-            Map<String, Object> evalParams = new HashMap<>(config.getStrategyParams());
-            if (config.getCoinPair() != null) {
-                evalParams.put("coinPair", config.getCoinPair());
-            }
-            // timeframe도 LIVE/DYNAMIC/PAPER와 동일하게 주입한다 (Wave0-F).
-            // 없으면 COMPOSITE 계열이 WeightOverrideStore를 coin/regime 수준으로만 조회해
-            // H1/M15별 가중치 override가 백테스트에서만 무시된다 — 같은 전략·기간이라도
-            // 운영과 다른 가중치로 평가되어 성과 비교의 전제가 깨진다.
-            if (config.getTimeframe() != null) {
-                evalParams.put("timeframe", config.getTimeframe());
-            }
-            StrategySignal signal = strategy.evaluate(window, evalParams);
-            if (config.isInvertSignals()) {
-                signal = invert(signal);
-            }
-            MarketRegime regime = regimeDetector.detect(window);
-
-            // BTC_MARKET_GUARD — 체결 시점(nextCandle.open)에 **이미 종료된** BTC 캔들만 본다.
-            //
-            // 이전에는 시각이 nextCandle.time 이하인 BTC 캔들까지 포함했다. Candle.time 은 캔들
-            // **시작** 시각이므로, nextCandle.time 에 시작하는 BTC 캔들이 들어갔다 — 그 봉의 종가·고가는
-            // 체결 순간에 아직 정해지지 않았는데 Guard 는 그것으로 판정했다. 그 봉 후반의 BTC 급락을
-            // 미리 알고 진입을 피하는 look-ahead bias 다.
-            //
-            // 종료 시각 = 시작 시각 + 캔들 간격. 간격은 대상 코인 캔들에서 직접 재므로(BTC 캔들은
-            // 같은 timeframe 으로 조회된다) 별도 파싱이 필요 없고, 결측봉이 있으면 간격이 커져
-            // 더 보수적으로(=미확정 데이터를 더 배제하는 쪽으로) 동작한다.
+            // ── 미보유 중: 진입 관문 평가 및 BUY 체결 (다음 캔들 open) ──────
+            // BTC_MARKET_GUARD — 체결 시점(nextCandle.open)에 이미 종료된 BTC 캔들만 본다.
             boolean btcGatePass = true;
             if (btcCandles != null && !btcCandles.isEmpty()) {
                 Duration candleInterval = Duration.between(currentCandle.getTime(), nextCandle.getTime());
@@ -348,144 +429,187 @@ public class BacktestEngine {
                 }
             }
 
-            // 다음 캔들 open에서 체결 (Look-Ahead Bias 방지)
-            // BUY: 포지션 없고 pending 이월도 없을 때만 진입
+            if (signal.getAction() != StrategySignal.Action.BUY
+                    || pendingQuantity.compareTo(BigDecimal.ZERO) != 0) {
+                continue;
+            }
+
             boolean rangeGatePass = !(regime == MarketRegime.RANGE && RangeRegimeGate.isBlocked(config.getStrategyName()));
-            // EMA200 게이트 — LIVE·PAPER 와 같은 조건(평균회귀 계열 isExempt 면 건너뛴다).
-            // 2026-10-28(리뷰 12차) 이전에는 면제 확인 없이 allowsBuy 만 불러, COMPOSITE_MEANREV_BB 가
-            // 백테스트에서만 EMA200 아래 매수를 막혔다 — 운영과 다른 규칙으로 선별하게 된다.
-            boolean ema200Pass = Ema200RegimeGate.isExempt(config.getStrategyName())
-                    || Ema200RegimeGate.allowsBuy(window, config.getCoinPair());
-            if (signal.getAction() == StrategySignal.Action.BUY
-                    && position.compareTo(BigDecimal.ZERO) == 0
-                    && pendingQuantity.compareTo(BigDecimal.ZERO) == 0
-                    && ema200Pass
-                    && rangeGatePass
-                    && btcGatePass) {
 
-                // 손절폭(%) — 실전 세 엔진과 **같은 공식**을 쓴다(ExitRuleFormula, 2026-09-08).
-                //
-                // 그 전에는 여기서 ExitRuleChecker.resolveStopLossPct 를 썼는데, 이름만 비슷할 뿐
-                // 다른 함수였다: atrStopLossEnabled 가 ExitRuleConfig 기본값 false 이고
-                // RiskManagementService.toExitRuleConfig() 가 그 필드를 설정하지 않아 DB 로 켤 수단도
-                // 없었다 — 그래서 백테스트는 ATR 을 넘겨받고도 쓰지 않고 **항상 5% 고정**으로 떨어졌다.
-                // 실전은 clamp(ATR/가격 × 1.5, floor, 8%) 라 워치리스트 같은 고변동 알트에서 8% 까지
-                // 넓어진다. 즉 **백테스트가 실전보다 훨씬 자주 손절**됐다.
-                //
-                // window 는 현재 캔들 i 까지만 담으므로 look-ahead 가 아니다(체결은 i+1 open).
-                BigDecimal estimatedEntry = nextCandle.getOpen();
-                BigDecimal slDistancePct = ExitRuleFormula.resolveStopLossPct(
-                        config.getExitRuleConfig().getStopLossPct(), window, estimatedEntry, null);
+            // EMA200 게이트: 기본 모드는 이분법 차단, 동적 프로파일은 3단계 감액(1.0 / 0.5 / 0.0)
+            BigDecimal ema200SizeMult;
+            if (Ema200RegimeGate.isExempt(config.getStrategyName())) {
+                ema200SizeMult = BigDecimal.ONE;
+            } else if (config.isDynamicEntryProfile()) {
+                ema200SizeMult = Ema200RegimeGate.buySizeMultiplier(window, config.getEma200BuyMarginPct());
+            } else {
+                ema200SizeMult = Ema200RegimeGate.allowsBuy(window, config.getCoinPair())
+                        ? BigDecimal.ONE : BigDecimal.ZERO;
+            }
 
-                // 포지션 사이징: 가용 자금 × 투자 비율(기본) 또는 손절 거리 기반 리스크 사이징(옵트인)
-                BigDecimal investAmount = exitChecker.calculateInvestAmount(capital, capital, slDistancePct);
-                if (investAmount.compareTo(BigDecimal.ZERO) == 0) {
-                    continue; // 최소 투자 금액 미달
-                }
+            // 손실 청산 후 쿨다운 (동적 프로파일 전용)
+            boolean lossCooldownPass = !config.isDynamicEntryProfile()
+                    || config.getLossCooldownMinutes() <= 0
+                    || lastLossExitAt == null
+                    || Duration.between(lastLossExitAt, nextCandle.getTime()).toMinutes() >= config.getLossCooldownMinutes();
 
-                BigDecimal orderQuantity = investAmount.divide(nextCandle.getOpen(), SCALE, RoundingMode.HALF_UP);
+            if (!rangeGatePass || !btcGatePass
+                    || ema200SizeMult.signum() == 0
+                    || !lossCooldownPass) {
+                continue;
+            }
 
-                BigDecimal additionalSlippage = BigDecimal.ZERO;
-                if (fillSimulator != null) {
-                    additionalSlippage = fillSimulator.calculateMarketImpact(orderQuantity, nextCandle.getVolume());
-                    if (fillSimulator.isPartialFill(orderQuantity, nextCandle.getVolume())) {
-                        BigDecimal maxFill = fillSimulator.calculateMaxFillQuantity(nextCandle.getVolume());
-                        pendingQuantity = orderQuantity.subtract(maxFill);
-                        pendingSide = OrderSide.BUY;
-                        orderQuantity = maxFill;
+            // BLACK_SWAN_GUARD: DynamicTradingService 와 동일 순서 — 앞선 관문(RANGE/BTC/EMA200/쿨다운)을
+            // 통과한 진입 후보에 대해서만 판정하고 블랙스완 쿨다운을 기록한다.
+            BigDecimal blackSwanSizeMult = BigDecimal.ONE;
+            if (config.isBlackSwanGateEnabled()) {
+                if (config.isDynamicEntryProfile()) {
+                    boolean inBsCooldown = lastBlackSwanBlockedAt != null
+                            && Duration.between(lastBlackSwanBlockedAt, currentCandle.getTime()).toMinutes()
+                            < DYNAMIC_BLACK_SWAN_COOLDOWN_MINUTES;
+                    if (inBsCooldown) {
+                        blackSwanSizeMult = BigDecimal.ZERO;
+                    } else {
+                        BlackSwanGuard.EntryGate bsGate = BlackSwanGuard.entryGate(window);
+                        if (bsGate.blocked()) {
+                            lastBlackSwanBlockedAt = currentCandle.getTime();
+                            blackSwanSizeMult = BigDecimal.ZERO;
+                        } else {
+                            blackSwanSizeMult = bsGate.sizeMultiplier();
+                        }
                     }
+                } else if (BlackSwanGuard.check(window).triggered()) {
+                    blackSwanSizeMult = BigDecimal.ZERO;
                 }
+            }
 
-                BigDecimal totalSlippage = config.getSlippagePct().add(additionalSlippage);
-                BigDecimal executionPrice = applySlippage(nextCandle.getOpen(), OrderSide.BUY, totalSlippage);
-                BigDecimal fee = executionPrice.multiply(orderQuantity).multiply(config.getFeePct()).divide(BigDecimal.valueOf(100), SCALE, RoundingMode.HALF_UP);
+            if (blackSwanSizeMult.signum() == 0) {
+                continue;
+            }
 
-                position = orderQuantity;
-                entryPrice = executionPrice;
-                entryTime = nextCandle.getTime();
-                entryFee = fee;
-                capital = capital.subtract(executionPrice.multiply(orderQuantity)).subtract(fee);
+            // 손절폭(%) — 실전 세 엔진과 동일한 공식 + 세션 오버라이드 반영
+            BigDecimal estimatedEntry = nextCandle.getOpen();
+            BigDecimal slDistancePct = ExitRuleFormula.resolveStopLossPct(
+                    config.resolveStopLossFloorPct(), window, estimatedEntry,
+                    exitOverrides.slAtrMultiplierOr(ExitRuleFormula.defaultSlAtrMultiplier()));
 
-                // SL/TP 초기값 — 실전 세 엔진과 동일한 규칙 (2026-09-08)
-                //
-                // 이전에는 ExitRuleChecker.calculateStopLevels 가 (1) SL 을 5% 고정으로 잡고
-                // (2) TP 를 SL × 2 = 10% 로 **상한 없이** 키웠으며 (3) 전략 제안값을 그대로 채택했다.
-                // TP 10% 는 실전이 결코 설정하지 않는 값이다 — ExitRuleFormula.TP_PCT_MAX 주석 그대로
-                // "넓은 SL 은 반드시 맞고 넓은 TP 는 사실상 안 맞는다"(07-31 개편 후 5일 익절 0건/손절 3건).
-                //
-                // 전략 제안 SL 은 존중하되 **더 넓은 쪽**을 채택한다 — 제안값이 ATR 기준보다 타이트하면
-                // 휩쏘로 이어진다. LiveTradingService 의 진입 블록과 같은 규칙이다.
-                BigDecimal atrStopLossPrice = executionPrice.multiply(BigDecimal.ONE.subtract(
-                                slDistancePct.divide(BigDecimal.valueOf(100), 6, RoundingMode.HALF_UP)))
-                        .setScale(SCALE, RoundingMode.HALF_DOWN);
-                stopLossPrice = (signal != null && signal.getSuggestedStopLoss() != null)
-                        ? signal.getSuggestedStopLoss().min(atrStopLossPrice)
-                        : atrStopLossPrice;
-                takeProfitPrice = ExitRuleFormula.resolveTakeProfitPrice(executionPrice, stopLossPrice,
-                        signal != null ? signal.getSuggestedTakeProfit() : null, null);
-
-                trades.add(TradeRecord.builder()
-                        .side(OrderSide.BUY)
-                        .price(executionPrice)
-                        .quantity(orderQuantity)
-                        .fee(fee)
-                        .slippage(totalSlippage)
-                        .pnl(BigDecimal.ZERO)
-                        .cumulativePnl(cumulativePnl)
-                        .signalReason(signal.getReason())
-                        .marketRegime(regime.name())
-                        .executedAt(nextCandle.getTime())
-                        .build());
-
-            } else if (signal.getAction() == StrategySignal.Action.SELL && position.compareTo(BigDecimal.ZERO) > 0) {
-                // 전략 SELL 게이트(L-2) — 실전매매와 동일하게 최소보유시간·본전청산차단 적용.
-                // SL/TP는 위에서 이미 별도 경로로 처리되므로 이 게이트와 무관하게 항상 동작한다.
-                long heldMinutes = entryTime != null
-                        ? Duration.between(entryTime, nextCandle.getTime()).toMinutes() : Long.MAX_VALUE;
-                BigDecimal pnlPct = entryPrice.compareTo(BigDecimal.ZERO) > 0
-                        ? currentCandle.getClose().subtract(entryPrice)
-                                .divide(entryPrice, 6, RoundingMode.HALF_UP)
-                                .multiply(BigDecimal.valueOf(100))
-                        : BigDecimal.ZERO;
-                if (!exitChecker.allowsSignalExit(heldMinutes, pnlPct)) {
-                    continue; // 게이트 차단 — HOLD 취급
+            // 포지션 사이징 (+ 동적 프로파일 감액 배수 반영)
+            BigDecimal investAmount = exitChecker.calculateInvestAmount(capital, capital, slDistancePct);
+            BigDecimal sizeMult = ema200SizeMult.multiply(blackSwanSizeMult);
+            if (sizeMult.compareTo(BigDecimal.ONE) < 0 && investAmount.compareTo(BigDecimal.ZERO) > 0) {
+                investAmount = investAmount.multiply(sizeMult).setScale(0, RoundingMode.DOWN);
+                BigDecimal minOrder = config.getExitRuleConfig().getMinInvestAmount();
+                if (investAmount.compareTo(minOrder) < 0) {
+                    // DynamicTradingService 와 정렬: 가용 자본이 최소 주문 이상이면 최소 주문으로 끌어올림
+                    investAmount = (config.isDynamicEntryProfile() && capital.compareTo(minOrder) >= 0)
+                            ? minOrder : BigDecimal.ZERO;
                 }
+            }
+            if (investAmount.compareTo(BigDecimal.ZERO) == 0) {
+                continue; // 최소 투자 금액 미달
+            }
 
-                BigDecimal additionalSlippage = BigDecimal.ZERO;
-                if (fillSimulator != null) {
-                    additionalSlippage = fillSimulator.calculateMarketImpact(position, nextCandle.getVolume());
+            BigDecimal orderQuantity = investAmount.divide(nextCandle.getOpen(), SCALE, RoundingMode.HALF_UP);
+
+            BigDecimal additionalSlippage = BigDecimal.ZERO;
+            if (fillSimulator != null) {
+                additionalSlippage = fillSimulator.calculateMarketImpact(orderQuantity, nextCandle.getVolume());
+                if (fillSimulator.isPartialFill(orderQuantity, nextCandle.getVolume())) {
+                    BigDecimal maxFill = fillSimulator.calculateMaxFillQuantity(nextCandle.getVolume());
+                    pendingQuantity = orderQuantity.subtract(maxFill);
+                    pendingSide = OrderSide.BUY;
+                    orderQuantity = maxFill;
                 }
+            }
 
-                BigDecimal totalSlippage = config.getSlippagePct().add(additionalSlippage);
-                BigDecimal executionPrice = applySlippage(nextCandle.getOpen(), OrderSide.SELL, totalSlippage);
-                BigDecimal fee = executionPrice.multiply(position).multiply(config.getFeePct()).divide(BigDecimal.valueOf(100), SCALE, RoundingMode.HALF_UP);
-                BigDecimal pnl = executionPrice.subtract(entryPrice).multiply(position).subtract(fee).subtract(entryFee);
-                cumulativePnl = cumulativePnl.add(pnl);
+            BigDecimal totalSlippage = config.getSlippagePct().add(additionalSlippage);
+            BigDecimal executionPrice = applySlippage(nextCandle.getOpen(), OrderSide.BUY, totalSlippage);
+            BigDecimal fee = executionPrice.multiply(orderQuantity)
+                    .multiply(config.getFeePct())
+                    .divide(BigDecimal.valueOf(100), SCALE, RoundingMode.HALF_UP);
 
-                capital = capital.add(executionPrice.multiply(position)).subtract(fee);
+            position = orderQuantity;
+            entryPrice = executionPrice;
+            entryTime = nextCandle.getTime();
+            entryFee = fee;
+            entryBarIndex = i + 1;
+            capital = capital.subtract(executionPrice.multiply(orderQuantity)).subtract(fee);
 
-                trades.add(TradeRecord.builder()
-                        .side(OrderSide.SELL)
-                        .price(executionPrice)
-                        .quantity(position)
-                        .fee(fee)
-                        .slippage(totalSlippage)
-                        .pnl(pnl)
-                        .cumulativePnl(cumulativePnl)
-                        .signalReason(signal.getReason())
-                        .marketRegime(regime.name())
-                        .executedAt(nextCandle.getTime())
-                        .build());
+            // SL/TP 초기값 — 실전 세 엔진과 동일한 규칙 + 세션 오버라이드 반영
+            BigDecimal atrStopLossPrice = executionPrice.multiply(BigDecimal.ONE.subtract(
+                            slDistancePct.divide(BigDecimal.valueOf(100), 6, RoundingMode.HALF_UP)))
+                    .setScale(SCALE, RoundingMode.HALF_DOWN);
+            stopLossPrice = (!exitOverrides.hasSlTpOverride() && signal.getSuggestedStopLoss() != null)
+                    ? signal.getSuggestedStopLoss().min(atrStopLossPrice)
+                    : atrStopLossPrice;
+            takeProfitPrice = ExitRuleFormula.resolveTakeProfitPrice(executionPrice, stopLossPrice,
+                    signal.getSuggestedTakeProfit(),
+                    exitOverrides.tpRrMultiplierOr(ExitRuleFormula.defaultTpRrMultiplier()));
 
-                position = BigDecimal.ZERO;
-                entryPrice = BigDecimal.ZERO;
-                entryTime = null;
-                entryFee = BigDecimal.ZERO;
-                stopLossPrice = BigDecimal.ZERO;
-                takeProfitPrice = BigDecimal.ZERO;
-                // SELL 시 대기 중인 Partial Fill BUY 이월 취소
-                pendingQuantity = BigDecimal.ZERO;
-                pendingSide = null;
+            trades.add(TradeRecord.builder()
+                    .side(OrderSide.BUY)
+                    .price(executionPrice)
+                    .quantity(orderQuantity)
+                    .fee(fee)
+                    .slippage(totalSlippage)
+                    .pnl(BigDecimal.ZERO)
+                    .cumulativePnl(cumulativePnl)
+                    .signalReason(signal.getReason())
+                    .marketRegime(regimeName)
+                    .executedAt(nextCandle.getTime())
+                    .build());
+
+            // 진입 봉(nextCandle) 장중 SL/TP 판정 — 시가 진입 직후 같은 봉 안에서 SL/TP에 도달한 경우 반영
+            if (pendingQuantity.compareTo(BigDecimal.ZERO) == 0) {
+                BigDecimal effectiveHigh = nextCandle.getHigh().max(executionPrice);
+                BigDecimal effectiveLow = nextCandle.getLow().min(executionPrice);
+                ExitCheck entryBarExit = exitChecker.checkCandleExitWithPath(
+                        executionPrice, effectiveHigh, effectiveLow,
+                        nextCandle.getClose(), stopLossPrice, takeProfitPrice);
+                if (entryBarExit.isShouldExit()) {
+                    BigDecimal rawExitPrice = entryBarExit.getExitPrice();
+                    BigDecimal exitImpact = fillSimulator != null
+                            ? fillSimulator.calculateMarketImpact(position, nextCandle.getVolume())
+                            : BigDecimal.ZERO;
+                    BigDecimal exitSlippage = config.getSlippagePct().add(exitImpact);
+                    BigDecimal exitExecPrice = applySlippage(rawExitPrice, OrderSide.SELL, exitSlippage);
+                    BigDecimal exitFee = exitExecPrice.multiply(position)
+                            .multiply(config.getFeePct())
+                            .divide(BigDecimal.valueOf(100), SCALE, RoundingMode.HALF_UP);
+                    BigDecimal exitPnl = exitExecPrice.subtract(entryPrice)
+                            .multiply(position).subtract(exitFee).subtract(entryFee);
+                    cumulativePnl = cumulativePnl.add(exitPnl);
+                    capital = capital.add(exitExecPrice.multiply(position)).subtract(exitFee);
+
+                    String exitReason = entryBarExit.getReason();
+                    if (entryBarExit.isAmbiguous()) {
+                        exitReason = "[AMBIGUOUS:SL+TP] " + exitReason;
+                    }
+
+                    trades.add(TradeRecord.builder()
+                            .side(OrderSide.SELL)
+                            .price(exitExecPrice)
+                            .quantity(position)
+                            .fee(exitFee)
+                            .slippage(exitSlippage)
+                            .pnl(exitPnl)
+                            .cumulativePnl(cumulativePnl)
+                            .signalReason(exitReason)
+                            .marketRegime(regimeName)
+                            .executedAt(nextCandle.getTime())
+                            .build());
+
+                    if (exitPnl.compareTo(BigDecimal.ZERO) < 0) {
+                        lastLossExitAt = nextCandle.getTime();
+                    }
+                    position = BigDecimal.ZERO;
+                    entryPrice = BigDecimal.ZERO;
+                    entryTime = null;
+                    entryFee = BigDecimal.ZERO;
+                    stopLossPrice = BigDecimal.ZERO;
+                    takeProfitPrice = BigDecimal.ZERO;
+                    entryBarIndex = -1;
+                }
             }
         }
 

@@ -93,9 +93,18 @@ public final class ExitRuleFormula {
      *       해제는 상위 30% 에서만 시도돼 두 집합이 구조적으로 겹치지 않았고, 한 번 잡은
      *       레벨이 사실상 영구히 잠겼다. GRID 는 COMPOSITE 계열의 0.2 가중 성분이므로
      *       COMPOSITE 결과도 달라진다.</li>
+     *   <li>5 — 2026-12-02. 운영 배포본({@code 581994e6})에서 GRID 투표 변경에 이미 할당됨
+     *       (충돌 방지를 위해 본 브랜치에서는 건너뛴다).</li>
+     *   <li>6 — 2026-12-11. <b>4엔진 정합성 교정(Phase 0 Wave 1)</b>:
+     *       트레일링 TP의 다음 봉 고가 미래 참조(look-ahead) 제거 ·
+     *       청산 평가 순서 교정(TIME_STOP → 봉 i 전략 SELL → 봉 i+1 장중 SL/TP) ·
+     *       진입 봉 장중 SL/TP 판정 포함 ·
+     *       RANGE 레짐 판정을 운영 3엔진과 같은 {@code detectRaw()}로 통일 ·
+     *       {@code BlackSwanGuard} 백테스트 반영 ·
+     *       {@code strategySignalExitEnabled} 및 세션 SL/TP 오버라이드({@code strategyParams}) 반영.</li>
      * </ul>
      */
-    public static final int BACKTEST_RULESET_VERSION = 4;
+    public static final int BACKTEST_RULESET_VERSION = 6;
 
     // ── 손절폭 (2026-07-31 전면 개편 → 08-05 재조정, 원래 DynamicTradingService 소재) ──────
     //

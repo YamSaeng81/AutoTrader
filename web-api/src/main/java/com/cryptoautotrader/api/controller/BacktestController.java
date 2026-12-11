@@ -45,7 +45,9 @@ public class BacktestController {
                 req.getConfig(),
                 fillSimEnabled,
                 fillSimEnabled ? req.getFillSimulation().getImpactFactor() : null,
-                fillSimEnabled ? req.getFillSimulation().getFillRatio() : null
+                fillSimEnabled ? req.getFillSimulation().getFillRatio() : null,
+                req.getMaxHoldHours(), req.getStopLossPct(),
+                req.getStrategySignalExitEnabled(), req.getDynamicEntryProfile()
         );
         return ApiResponse.ok(result);
     }
@@ -57,7 +59,9 @@ public class BacktestController {
                 req.getStartDate(), req.getEndDate(),
                 req.getInSampleRatio(), req.getWindowCount(),
                 req.getInitialCapital(), req.getSlippagePct(), req.getFeePct(),
-                req.getConfig()
+                req.getConfig(),
+                req.getMaxHoldHours(), req.getStopLossPct(),
+                req.getStrategySignalExitEnabled(), req.getDynamicEntryProfile()
         );
         return ApiResponse.ok(result);
     }

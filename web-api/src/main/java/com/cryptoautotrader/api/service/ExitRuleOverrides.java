@@ -33,12 +33,13 @@ import java.util.Map;
 public final class ExitRuleOverrides {
 
     /** 오버라이드 없음 — 코드 기본값을 그대로 쓴다. */
-    public static final ExitRuleOverrides NONE = new ExitRuleOverrides(null, null, null, null);
+    public static final ExitRuleOverrides NONE = new ExitRuleOverrides(null, null, null, null, null);
 
     static final String KEY_SL_ATR_MULTIPLIER = "slAtrMultiplier";
     static final String KEY_TP_RR_MULTIPLIER  = "tpRrMultiplier";
     static final String KEY_MIN_PNL_PCT_FOR_SIGNAL_EXIT = "minPnlPctForSignalExit";
     static final String KEY_LOSS_ESCAPE_THRESHOLD_PCT   = "lossEscapeThresholdPct";
+    static final String KEY_STRATEGY_SIGNAL_EXIT_ENABLED = "strategySignalExitEnabled";
 
     // 상한/하한 — 오타나 잘못된 실험 설정이 청산 규칙을 망가뜨리지 않게 막는다.
     // SL 0.5 ATR 미만은 사실상 즉시 손절, 6 ATR 초과는 SL_PCT_MAX(8%)에 항상 걸려 무의미하다.
@@ -60,13 +61,16 @@ public final class ExitRuleOverrides {
     private final BigDecimal tpRrMultiplier;    // null = 기본값 사용
     private final BigDecimal minPnlPctForSignalExit;  // null = 기본값 사용
     private final BigDecimal lossEscapeThresholdPct;  // null = 기본값 사용
+    private final Boolean strategySignalExitEnabled;  // null = 전역 설정 사용
 
     private ExitRuleOverrides(BigDecimal slAtrMultiplier, BigDecimal tpRrMultiplier,
-                              BigDecimal minPnlPctForSignalExit, BigDecimal lossEscapeThresholdPct) {
+                              BigDecimal minPnlPctForSignalExit, BigDecimal lossEscapeThresholdPct,
+                              Boolean strategySignalExitEnabled) {
         this.slAtrMultiplier = slAtrMultiplier;
         this.tpRrMultiplier  = tpRrMultiplier;
         this.minPnlPctForSignalExit = minPnlPctForSignalExit;
         this.lossEscapeThresholdPct = lossEscapeThresholdPct;
+        this.strategySignalExitEnabled = strategySignalExitEnabled;
     }
 
     /**
@@ -84,8 +88,20 @@ public final class ExitRuleOverrides {
                 MIN_PNL_MIN, MIN_PNL_MAX);
         BigDecimal lossEscape = read(strategyParams, KEY_LOSS_ESCAPE_THRESHOLD_PCT,
                 LOSS_ESCAPE_MIN, LOSS_ESCAPE_MAX);
-        return (sl == null && tp == null && minPnl == null && lossEscape == null)
-                ? NONE : new ExitRuleOverrides(sl, tp, minPnl, lossEscape);
+        Boolean signalExit = readBoolean(strategyParams, KEY_STRATEGY_SIGNAL_EXIT_ENABLED);
+        return (sl == null && tp == null && minPnl == null && lossEscape == null && signalExit == null)
+                ? NONE : new ExitRuleOverrides(sl, tp, minPnl, lossEscape, signalExit);
+    }
+
+    private static Boolean readBoolean(Map<String, Object> params, String key) {
+        Object raw = params.get(key);
+        if (raw == null) return null;
+        if (raw instanceof Boolean b) return b;
+        String text = raw.toString().trim().toLowerCase(java.util.Locale.ROOT);
+        if ("true".equals(text)) return Boolean.TRUE;
+        if ("false".equals(text)) return Boolean.FALSE;
+        log.warn("[ExitRule] {} 가 불리언이 아니라 무시한다 — 기본값 사용 (값={})", key, raw);
+        return null;
     }
 
     private static BigDecimal read(Map<String, Object> params, String key,
@@ -125,6 +141,25 @@ public final class ExitRuleOverrides {
     /** 손실 탈출 하한(%) — 오버라이드가 있으면 그 값, 없으면 {@code fallback}. */
     public BigDecimal lossEscapeThresholdPctOr(BigDecimal fallback) {
         return lossEscapeThresholdPct != null ? lossEscapeThresholdPct : fallback;
+    }
+
+    /** 명시적 전략 SELL 스위치 오버라이드 값 (미지정 시 null). */
+    public Boolean strategySignalExitEnabled() {
+        return strategySignalExitEnabled;
+    }
+
+    /** 전략 SELL 청산 스위치 — 세션 오버라이드가 있으면 그 값, 없으면 전역 {@code fallback}. */
+    public boolean strategySignalExitEnabledOr(boolean fallback) {
+        return strategySignalExitEnabled != null ? strategySignalExitEnabled : fallback;
+    }
+
+    /**
+     * 전략별 기본 규칙({@code DAILY_SMA20} 등)과 전역 스위치를 합산해 전략 SELL 청산 활성화 여부를 판정한다.
+     * 4엔진 공용 단일 출처({@link com.cryptoautotrader.core.risk.SignalExitGate#resolveEnabled})에 위임한다.
+     */
+    public boolean resolveStrategySignalExitEnabled(String strategyName, boolean globalEnabled) {
+        return com.cryptoautotrader.core.risk.SignalExitGate.resolveEnabled(
+                strategyName, strategySignalExitEnabled, globalEnabled);
     }
 
     /**

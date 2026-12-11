@@ -168,6 +168,8 @@ class CompositePresetParityTest {
                 .slippagePct(new BigDecimal("0.1"))
                 .feePct(new BigDecimal("0.05"))
                 .strategyParams(Map.of())
+                // 합성 파형(high=110, low=100, 봉 내 낙폭 -9.09%)은 블랙스완 -5% 관문에 걸리므로 상태 격리 단독 검증을 위해 해제
+                .blackSwanGateEnabled(false)
                 .build();
     }
 

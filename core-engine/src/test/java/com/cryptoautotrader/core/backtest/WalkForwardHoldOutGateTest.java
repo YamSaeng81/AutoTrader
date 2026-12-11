@@ -6,6 +6,7 @@ import com.cryptoautotrader.strategy.Candle;
 import com.cryptoautotrader.strategy.Strategy;
 import com.cryptoautotrader.strategy.StrategyRegistry;
 import com.cryptoautotrader.strategy.StrategySignal;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -85,6 +86,11 @@ class WalkForwardHoldOutGateTest {
     @BeforeEach
     void registerProbe() {
         StrategyRegistry.register(new DailyProbe());
+    }
+
+    @AfterEach
+    void unregisterProbe() {
+        StrategyRegistry.unregister(PROBE);
     }
 
     @Test
