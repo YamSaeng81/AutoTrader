@@ -311,7 +311,7 @@ export default function PaperTradingPage() {
                                         className={cn(
                                             'py-2 rounded-xl text-sm font-semibold border transition-all disabled:opacity-40 disabled:cursor-not-allowed',
                                             config.timeframe === tf.value
-                                                ? 'bg-slate-900 text-white border-slate-900'
+                                                ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
                                                 : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-600 hover:border-slate-400 dark:hover:border-slate-500'
                                         )}
                                     >
@@ -339,7 +339,7 @@ export default function PaperTradingPage() {
                                     step={100000}
                                     value={config.initialCapital}
                                     onChange={e => setConfig(c => ({ ...c, initialCapital: Number(e.target.value) }))}
-                                    className="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 pr-16"
+                                    className="w-full border border-slate-200 dark:border-slate-600 rounded-xl px-4 py-2.5 text-sm bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 pr-16"
                                 />
                                 <span className="absolute inset-y-0 right-4 flex items-center text-xs font-medium text-slate-400">KRW</span>
                             </div>
@@ -383,7 +383,7 @@ export default function PaperTradingPage() {
                         </button>
                         <button
                             onClick={() => setShowNewForm(false)}
-                            className="px-4 py-2.5 text-sm font-semibold text-slate-600 hover:text-slate-800 transition-colors"
+                            className="px-4 py-2.5 text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-800 dark:hover:text-slate-100 transition-colors"
                         >
                             취소
                         </button>
