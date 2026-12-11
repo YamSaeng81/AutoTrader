@@ -367,10 +367,25 @@ public class ExitRuleChecker {
      * @return true면 SELL 체결 허용, false면 무시(HOLD 취급)
      */
     public boolean allowsSignalExit(long heldMinutes, BigDecimal pnlPct) {
+        return allowsSignalExit(heldMinutes, pnlPct, null);
+    }
+
+    /**
+     * 타임프레임 비례 최소 보유시간({@link SignalExitGate#resolveMinHoldMinutes})을 적용해
+     * 전략 SELL 신호 체결 가능 여부를 판정한다.
+     *
+     * @param heldMinutes 진입 후 경과 시간(분)
+     * @param pnlPct      현재 손익률(%)
+     * @param timeframe   타임프레임 코드(예: "M15", "H1"), null이면 설정 분 값 그대로 사용
+     * @return true면 SELL 체결 허용, false면 무시(HOLD 취급)
+     */
+    public boolean allowsSignalExit(long heldMinutes, BigDecimal pnlPct, String timeframe) {
         // 2026-09-08: 판정을 SignalExitGate 로 위임했다. 그 전에는 같은 조건식이 네 벌
         // (백테스트 + 세 매매 엔진) 이었고, 한쪽 부등호만 바뀌어도 아무도 모르는 상태였다.
+        long effectiveMinHold = SignalExitGate.resolveMinHoldMinutes(
+                timeframe, config.getMinHoldMinutesForSignalExit());
         return SignalExitGate.decide(heldMinutes, pnlPct,
-                config.getMinHoldMinutesForSignalExit(),
+                effectiveMinHold,
                 config.getMinPnlPctForSignalExit(),
                 config.getLossEscapeThresholdPct()).allowed();
     }

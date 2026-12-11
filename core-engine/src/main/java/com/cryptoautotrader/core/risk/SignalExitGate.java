@@ -101,6 +101,61 @@ public final class SignalExitGate {
     }
 
     /**
+     * 전략 SELL 신호 청산의 기본 최소 보유 봉 수.
+     * H1 기준 3봉 = 180분, M15 기준 3봉 = 45분으로 타임프레임에 비례해 환산한다.
+     */
+    public static final int DEFAULT_MIN_HOLD_BARS = 3;
+
+    /**
+     * 타임프레임별 최소 보유 시간(분)을 계산한다.
+     *
+     * <p>규칙:
+     * <ul>
+     *   <li>{@code configuredMinutes <= 0} — 호출자가 명시적으로 최소 보유 가드를 끈 경우 0 그대로 유지.</li>
+     *   <li>{@code configuredMinutes}가 기본값({@code ExitRuleConfig.defaults().getMinHoldMinutesForSignalExit()} = 180)과
+     *       다르면 호출자가 커스텀 분 값을 지정한 것이므로 그대로 유지.</li>
+     *   <li>기본값(180)이고 {@code timeframe}이 인식 가능하면 {@code barMinutes × DEFAULT_MIN_HOLD_BARS}로 환산
+     *       (예: M15→45분, M30→90분, H1→180분, H4→720분, D1→4320분).</li>
+     *   <li>{@code timeframe}이 null·공백·미인식 값이면 {@code configuredMinutes} 반환.</li>
+     * </ul>
+     *
+     * @param timeframe         세션/백테스트 타임프레임 코드 (예: "M15", "H1")
+     * @param configuredMinutes 설정된 최소 보유 시간(분)
+     * @return 실제 적용할 최소 보유 시간(분)
+     */
+    public static long resolveMinHoldMinutes(String timeframe, long configuredMinutes) {
+        if (configuredMinutes <= 0) {
+            return 0L;
+        }
+        long defaultMinutes = ExitRuleConfig.defaults().getMinHoldMinutesForSignalExit();
+        if (configuredMinutes != defaultMinutes) {
+            return configuredMinutes;
+        }
+        long tfMinutes = timeframeToMinutes(timeframe);
+        if (tfMinutes <= 0) {
+            return configuredMinutes;
+        }
+        return tfMinutes * DEFAULT_MIN_HOLD_BARS;
+    }
+
+    /** 타임프레임 코드를 분 단위로 변환한다. 인식 불가하면 -1을 반환한다. */
+    static long timeframeToMinutes(String timeframe) {
+        if (timeframe == null || timeframe.isBlank()) {
+            return -1L;
+        }
+        return switch (timeframe.trim().toUpperCase()) {
+            case "M1"  -> 1L;
+            case "M5"  -> 5L;
+            case "M15" -> 15L;
+            case "M30" -> 30L;
+            case "H1"  -> 60L;
+            case "H4"  -> 240L;
+            case "D1"  -> 1440L;
+            default    -> -1L;
+        };
+    }
+
+    /**
      * 전략 SELL 신호를 체결해도 되는지 판정한다.
      *
      * @param heldMinutes    진입 후 경과 시간(분)

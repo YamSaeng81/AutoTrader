@@ -97,7 +97,7 @@ export default function WalkForwardPage() {
     const [form, setForm] = useState({
         strategyType: 'EMA_CROSS',
         coinPair: 'KRW-BTC',
-        timeframe: 'H1' as Timeframe,
+        timeframe: 'M15' as Timeframe,
         startDate: threeYearsAgo,
         endDate: today,
         inSampleRatio: 0.7,
@@ -109,7 +109,14 @@ export default function WalkForwardPage() {
             if (stRes.success && stRes.data) {
                 const available = stRes.data.filter(s => s.status === 'AVAILABLE' && s.isActive);
                 setStrategies(available);
-                if (available.length > 0) setForm(f => ({ ...f, strategyType: available[0].name }));
+                if (available.length > 0) {
+                    const first = available[0].name;
+                    setForm(f => ({
+                        ...f,
+                        strategyType: first,
+                        timeframe: first === 'DAILY_SMA20' ? 'H1' : f.timeframe,
+                    }));
+                }
             }
             if (cRes.success && cRes.data) setCoins(cRes.data);
         });
@@ -342,7 +349,14 @@ export default function WalkForwardPage() {
                         <select
                             className="w-full p-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-600 rounded-xl text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
                             value={form.strategyType}
-                            onChange={(e) => setForm({ ...form, strategyType: e.target.value })}
+                            onChange={(e) => {
+                                const nextStrategy = e.target.value;
+                                setForm(f => ({
+                                    ...f,
+                                    strategyType: nextStrategy,
+                                    timeframe: nextStrategy === 'DAILY_SMA20' ? 'H1' : f.timeframe,
+                                }));
+                            }}
                         >
                             {strategies.map(s => <option key={s.name} value={s.name}>{s.name}</option>)}
                         </select>
@@ -362,15 +376,24 @@ export default function WalkForwardPage() {
                     <div className="space-y-2">
                         <label className="text-sm font-semibold text-slate-700 dark:text-slate-200 ml-1">타임프레임</label>
                         <select
-                            className="w-full p-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-600 rounded-xl text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+                            className="w-full p-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-600 rounded-xl text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 disabled:opacity-70 disabled:cursor-not-allowed"
                             value={form.timeframe}
+                            disabled={form.strategyType === 'DAILY_SMA20'}
                             onChange={(e) => setForm({ ...form, timeframe: e.target.value as Timeframe })}
                         >
                             <option value="M1">1분 (M1)</option>
                             <option value="M5">5분 (M5)</option>
+                            <option value="M15">15분 (M15)</option>
+                            <option value="M30">30분 (M30)</option>
                             <option value="H1">1시간 (H1)</option>
+                            <option value="H4">4시간 (H4)</option>
                             <option value="D1">1일 (D1)</option>
                         </select>
+                        {form.strategyType === 'DAILY_SMA20' && (
+                            <p className="text-xs text-amber-600 dark:text-amber-400 ml-1">
+                                DAILY_SMA20 전략은 H1(1시간봉) 전용으로 자동 고정됩니다.
+                            </p>
+                        )}
                     </div>
 
                     <div className="space-y-2">

@@ -256,9 +256,11 @@ public class MarketDataSyncService {
      */
     static boolean shouldFetchFullRange(Instant earliestStored, Instant fullFrom,
                                         long tfMinutes, Instant lastAttempt, Instant now) {
-        // 캔들 2개분의 여유 — 거래소 쪽 정상적인 결측이 전량 재수집을 유발하지 않도록.
+        // CandleFreshnessGuard 와 단일 진실 원천으로 결측 여유 공유 (H1=2칸, M30=3칸, M15이하=4칸)
+        // — 거래소 쪽 정상적인 짧은 결측이 전량 재수집을 유발하지 않도록.
+        long allowanceSlots = CandleFreshnessGuard.maxMissingSlotsForMinutes(tfMinutes);
         boolean cacheCoversWindow = earliestStored != null
-                && !earliestStored.isAfter(fullFrom.plus(2 * tfMinutes, ChronoUnit.MINUTES));
+                && !earliestStored.isAfter(fullFrom.plus(allowanceSlots * tfMinutes, ChronoUnit.MINUTES));
         if (cacheCoversWindow) return false;
 
         boolean coolingDown = lastAttempt != null

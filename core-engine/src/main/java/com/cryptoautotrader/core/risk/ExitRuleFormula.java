@@ -95,13 +95,14 @@ public final class ExitRuleFormula {
      *       COMPOSITE 결과도 달라진다.</li>
      *   <li>5 — 2026-12-02. 운영 배포본({@code 581994e6})에서 GRID 투표 변경에 이미 할당됨
      *       (충돌 방지를 위해 본 브랜치에서는 건너뛴다).</li>
-     *   <li>6 — 2026-12-11. <b>4엔진 정합성 교정(Phase 0 Wave 1)</b>:
+     *   <li>6 — 2026-12-11. <b>4엔진 정합성 교정 및 M15 기본화(Phase 0 Wave 1~2)</b>:
      *       트레일링 TP의 다음 봉 고가 미래 참조(look-ahead) 제거 ·
      *       청산 평가 순서 교정(TIME_STOP → 봉 i 전략 SELL → 봉 i+1 장중 SL/TP) ·
      *       진입 봉 장중 SL/TP 판정 포함 ·
      *       RANGE 레짐 판정을 운영 3엔진과 같은 {@code detectRaw()}로 통일 ·
      *       {@code BlackSwanGuard} 백테스트 반영 ·
-     *       {@code strategySignalExitEnabled} 및 세션 SL/TP 오버라이드({@code strategyParams}) 반영.</li>
+     *       {@code strategySignalExitEnabled} 및 세션 SL/TP 오버라이드({@code strategyParams}) 반영 ·
+     *       전략 SELL 최소 보유시간 타임프레임 비례 3봉 환산({@code M15=45분}, {@code H1=180분}).</li>
      * </ul>
      */
     public static final int BACKTEST_RULESET_VERSION = 6;

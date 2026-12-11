@@ -302,9 +302,12 @@ public class BacktestEngine {
                                     .divide(entryPrice, 6, RoundingMode.HALF_UP)
                                     .multiply(BigDecimal.valueOf(100))
                             : BigDecimal.ZERO;
+                    long effectiveMinHold = SignalExitGate.resolveMinHoldMinutes(
+                            config.getTimeframe(),
+                            config.getExitRuleConfig().getMinHoldMinutesForSignalExit());
                     SignalExitGate.Decision sellGate = SignalExitGate.decide(
                             heldMinutes, pnlPct,
-                            config.getExitRuleConfig().getMinHoldMinutesForSignalExit(),
+                            effectiveMinHold,
                             minPnlForSell, lossEscape);
                     if (sellGate.allowed()) {
                         BigDecimal additionalSlippage = fillSimulator != null

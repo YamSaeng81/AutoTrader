@@ -71,13 +71,36 @@ public class StrategyEnablementGate {
     }
 
     /**
+     * 전략 고유의 허용 타임프레임 제약을 검증한다.
+     *
+     * <p>{@code DAILY_SMA20}은 일봉 20일 SMA를 H1 캔들 23:00 마감으로 집계하므로 H1 외 타임프레임에서는
+     * 항상 HOLD를 반환한다. M15 등으로 세션이나 백테스트가 생성되어 영구 무진입 상태에 빠지는 결함을
+     * 방지하기 위해 백엔드 진입점에서 즉시 거부한다.</p>
+     *
+     * @param strategyType 전략명
+     * @param timeframe    요청 타임프레임 ({@code null} 또는 공백이면 검사 생략)
+     * @throws IllegalArgumentException 전략이 지원하지 않는 타임프레임인 경우
+     */
+    public static void assertAllowedTimeframe(String strategyType, String timeframe) {
+        if (strategyType == null || timeframe == null || timeframe.isBlank()) {
+            return;
+        }
+        if ("DAILY_SMA20".equals(strategyType) && !"H1".equalsIgnoreCase(timeframe.trim())) {
+            throw new IllegalArgumentException(String.format(
+                    "전략 '%s'은(는) H1(1시간봉) 전용입니다. 요청 타임프레임 '%s'은(는) 지원하지 않습니다.",
+                    strategyType, timeframe));
+        }
+    }
+
+    /**
      * 타임프레임까지 확인한다 — 세 세션 생성 경로가 이쪽을 쓴다 (2026-09-08).
      *
      * <p>{@code timeframe} 이 null 이면 전략 레벨만 본다(종전 동작).</p>
      *
-     * @throws IllegalArgumentException 비활성 전략이거나 그 타임프레임이 폐기된 경우
+     * @throws IllegalArgumentException 비활성 전략이거나 그 타임프레임이 폐기/미지원인 경우
      */
     public void assertEnabled(String strategyType, String timeframe) {
+        assertAllowedTimeframe(strategyType, timeframe);
         if (!isEnabled(strategyType)) {
             throw new IllegalArgumentException(String.format(
                     "전략 '%s'은(는) 비활성화되어 세션을 생성할 수 없습니다. "

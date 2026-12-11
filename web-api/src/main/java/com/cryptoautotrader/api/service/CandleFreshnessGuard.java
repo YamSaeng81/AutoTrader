@@ -23,11 +23,11 @@ import java.util.concurrent.ConcurrentHashMap;
  *
  * <pre>
  * ① 최신 완료 봉: 지금(− {@link #GRACE}) 기준 직전에 닫힌 봉이 있어야 한다.   H1, 10:05 → 09:00 봉 / 10:01 → 08:00 봉도 허용
- * ② 결측: 첫 완료 봉부터 마지막 완료 봉까지 빠진 칸이 {@link #MAX_MISSING_SLOTS} 개 이하
+ * ② 결측: 첫 완료 봉부터 마지막 완료 봉까지 빠진 칸이 {@link #maxMissingSlots(String)} 개 이하 (H1=2칸, M30=3칸, M15 이하=4칸)
  * </pre>
  *
- * <p>{@link #GRACE} 는 수집 주기(60초)와 거래소 반영 지연의 여유다. 결측 허용 2칸은 캐시 충분 판정({@code shouldFetchFullRange})의
- * "거래소 쪽 정상적인 결측" 여유와 같다. 🔴 체결이 없던 칸은 업비트가 봉을 만들지 않으므로, 거래가 드문 코인은 판정 불가가 잦을 수
+ * <p>{@link #GRACE} 는 수집 주기(60초)와 거래소 반영 지연의 여유다. 타임프레임별 결측 허용 칸수({@link #maxMissingSlots(String)})는
+ * 캐시 충분 판정({@code shouldFetchFullRange})의 "거래소 쪽 정상적인 결측" 여유와 같다. 🔴 체결이 없던 칸은 업비트가 봉을 만들지 않으므로, 거래가 드문 코인은 판정 불가가 잦을 수
  * 있다 — 그 회차에는 진입·캔들 청산을 하지 않는다(로그·경보로 드러난다).</p>
  *
  * <p>🔴 범위: LIVE·DYNAMIC(실자금·페이퍼 모드 공통 — 엔진 동등)의 <b>세션 거래 코인</b>. 독립 자본 페이퍼 엔진(검증 66세션)은
@@ -55,7 +55,24 @@ import java.util.concurrent.ConcurrentHashMap;
 public class CandleFreshnessGuard {
 
     static final Duration GRACE = Duration.ofMinutes(2);
+    /** H1 이상 기본 결측 허용 칸수. M15 이하는 {@link #maxMissingSlots(String)}에서 4칸(1시간)을 허용한다. */
     static final int MAX_MISSING_SLOTS = 2;
+
+    /**
+     * 타임프레임별 결측 허용 칸수.
+     * H1 이상은 기존 2칸(2시간), M30은 3칸(90분), M15 이하는 4칸(M15 기준 1시간)으로
+     * 짧은 봉에서 거래소 일시 공백에 과민하게 차단되지 않도록 한다.
+     */
+    static int maxMissingSlots(String timeframe) {
+        return maxMissingSlotsForMinutes(TimeframeUtils.toMinutes(timeframe));
+    }
+
+    /** 분 단위 타임프레임 길이에 대응하는 결측 허용 칸수 ({@link MarketDataSyncService}와 공용). */
+    static int maxMissingSlotsForMinutes(long tfMin) {
+        if (tfMin <= 15) return 4;
+        if (tfMin <= 30) return 3;
+        return MAX_MISSING_SLOTS;
+    }
 
     @Autowired(required = false)
     private TelegramNotificationService telegram;
@@ -116,8 +133,9 @@ public class CandleFreshnessGuard {
                 if (!have.contains(t) && exemptSlot.test(Instant.ofEpochSecond(t))) exempt++;
             }
         }
-        if (missing - exempt > MAX_MISSING_SLOTS) {
-            return String.format("결측 %d칸(허용 %d) — 완료 봉 %d개 / 기대 %d개 (%s ~ %s)%s", missing - exempt, MAX_MISSING_SLOTS, closed, expected,
+        int allowedMissing = maxMissingSlots(timeframe);
+        if (missing - exempt > allowedMissing) {
+            return String.format("결측 %d칸(허용 %d) — 완료 봉 %d개 / 기대 %d개 (%s ~ %s)%s", missing - exempt, allowedMissing, closed, expected,
                     first, last, exempt > 0 ? " · 공식 점검 공백 " + exempt + "칸 제외 후" : "");
         }
         return null;

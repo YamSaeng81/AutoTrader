@@ -84,6 +84,32 @@ class CandleFreshnessGuardTest {
     }
 
     @Test
+    @DisplayName("M15 결측은 4칸(1시간)까지 허용하고 5칸이면 판정 불가다")
+    void m15GapsToleranceFourSlots() {
+        Instant last = Instant.parse("2026-10-15T09:45:00Z");
+        List<Candle> missing4 = new ArrayList<>();
+        Set<Integer> skip4 = Set.of(10, 40, 80, 120);
+        for (int i = 199; i >= 0; i--) {
+            if (skip4.contains(i)) continue;
+            missing4.add(Candle.builder().time(last.minus(15L * i, ChronoUnit.MINUTES))
+                    .open(BigDecimal.ONE).high(BigDecimal.ONE).low(BigDecimal.ONE).close(BigDecimal.ONE)
+                    .volume(BigDecimal.ONE).build());
+        }
+        assertThat(CandleFreshnessGuard.problem(missing4, "M15", NOW)).isNull();
+
+        List<Candle> missing5 = new ArrayList<>();
+        Set<Integer> skip5 = Set.of(10, 40, 80, 120, 150);
+        for (int i = 199; i >= 0; i--) {
+            if (skip5.contains(i)) continue;
+            missing5.add(Candle.builder().time(last.minus(15L * i, ChronoUnit.MINUTES))
+                    .open(BigDecimal.ONE).high(BigDecimal.ONE).low(BigDecimal.ONE).close(BigDecimal.ONE)
+                    .volume(BigDecimal.ONE).build());
+        }
+        assertThat(CandleFreshnessGuard.problem(missing5, "M15", NOW))
+                .contains("결측 5칸").contains("허용 4");
+    }
+
+    @Test
     @DisplayName("판정 불가면 빈 목록 — 시작 때 한 번만 기록·경보(보유 코인일 때), 회복되면 목록에서 빠진다")
     void filterReturnsEmptyAndAlertsOncePerEpisode() {
         CandleFreshnessGuard g = new CandleFreshnessGuard();

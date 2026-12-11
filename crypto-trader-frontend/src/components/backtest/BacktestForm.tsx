@@ -39,7 +39,7 @@ export function BacktestForm() {
 
     const [form, setForm] = useState({
         coinPair: 'KRW-BTC',
-        timeframe: 'H1' as Timeframe,
+        timeframe: 'M15' as Timeframe,
         startDate: yearStart,
         endDate: today,
         initialCapital: 10000000,
@@ -86,8 +86,24 @@ export function BacktestForm() {
     const filteredCoins = coins.filter(c => c.toLowerCase().includes(coinFilter.toLowerCase()));
     const filteredSingleCoins = coins.filter(c => c.toLowerCase().includes(singleCoinSearch.toLowerCase()));
 
+    const isDailySmaIncluded = selectedStrategies.includes('DAILY_SMA20');
+    const isDailySmaOnly = isDailySmaIncluded && selectedStrategies.length === 1;
+
+    // DAILY_SMA20 단독 선택으로 전환되면(복수 선택 해제 포함) 항상 H1로 보정한다.
+    useEffect(() => {
+        if (isDailySmaOnly && form.timeframe !== 'H1') {
+            setForm(f => ({ ...f, timeframe: 'H1' }));
+        }
+    }, [isDailySmaOnly, form.timeframe]);
+
     const toggleStrategy = (name: string) =>
-        setSelectedStrategies(prev => prev.includes(name) ? prev.filter(s => s !== name) : [...prev, name]);
+        setSelectedStrategies(prev => {
+            const next = prev.includes(name) ? prev.filter(s => s !== name) : [...prev, name];
+            if (name === 'DAILY_SMA20' && next.includes('DAILY_SMA20')) {
+                setForm(f => (f.timeframe === 'H1' ? f : { ...f, timeframe: 'H1' }));
+            }
+            return next;
+        });
 
     const toggleCoin = (coin: string) =>
         setSelectedCoins(prev => prev.includes(coin) ? prev.filter(c => c !== coin) : [...prev, coin]);
@@ -354,7 +370,12 @@ export function BacktestForm() {
                 <div className="space-y-2">
                     <label className="text-sm font-semibold text-slate-700 dark:text-slate-200 ml-1">타임프레임</label>
                     <div className="relative">
-                        <select className={selectInput} value={form.timeframe} onChange={(e) => setForm({ ...form, timeframe: e.target.value as Timeframe })}>
+                        <select
+                            className={cn(selectInput, isDailySmaOnly && 'opacity-70 cursor-not-allowed')}
+                            value={form.timeframe}
+                            disabled={isDailySmaOnly}
+                            onChange={(e) => setForm({ ...form, timeframe: e.target.value as Timeframe })}
+                        >
                             <option value="M1">1분 (M1)</option>
                             <option value="M5">5분 (M5)</option>
                             <option value="M15">15분 (M15)</option>
@@ -367,6 +388,16 @@ export function BacktestForm() {
                             <svg className="w-4 h-4" viewBox="0 0 20 20" fill="currentColor"><path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" /></svg>
                         </div>
                     </div>
+                    {isDailySmaIncluded && (
+                        <p className="text-xs text-amber-600 dark:text-amber-400 ml-1">
+                            DAILY_SMA20 전략은 H1(1시간봉) 전용입니다.
+                            {isDailySmaOnly
+                                ? ' H1로 자동 고정되었습니다.'
+                                : form.timeframe !== 'H1'
+                                    ? ' H1 외 타임프레임에서는 DAILY_SMA20 백테스트가 거부됩니다. H1을 선택하거나 DAILY_SMA20을 해제하세요.'
+                                    : ' H1로 실행됩니다.'}
+                        </p>
+                    )}
                 </div>
 
                 {/* ── 초기 자금 ── */}

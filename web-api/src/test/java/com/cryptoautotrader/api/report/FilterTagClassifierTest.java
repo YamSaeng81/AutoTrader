@@ -50,4 +50,16 @@ class FilterTagClassifierTest {
         assertThat(FilterTagClassifier.blockTag("신호 없음")).isNull();
         assertThat(FilterTagClassifier.blockTag(null)).isNull();
     }
+
+    @Test
+    @DisplayName("M15 기반 동적 HTF 라벨([H1:...]) 통과·차단 태그도 함께 분류한다")
+    void dynamicHtfTagsForM15() {
+        assertThat(FilterTagClassifier.passTag("[H1:중립] LTF매수")).isEqualTo("H1_중립통과");
+        assertThat(FilterTagClassifier.passTag("[H1:데이터부족] LTF매수")).isEqualTo("H1_데이터부족통과");
+        assertThat(FilterTagClassifier.passTag("[H1:BUY] 돌파")).isEqualTo("H1_추세확인");
+        assertThat(FilterTagClassifier.passTag("[H1:SELL] 하락")).isEqualTo("H1_추세확인");
+        assertThat(FilterTagClassifier.blockTag("MTF불일치: H1=SELL vs M15=BUY")).isEqualTo("MTF불일치차단");
+        assertThat(FilterTagClassifier.blockTag("[H1:중립·strict] HTF 추세 미확인 진입 차단 [매수]"))
+                .isEqualTo("H1_strict차단");
+    }
 }

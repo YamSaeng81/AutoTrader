@@ -1398,9 +1398,11 @@ public class LiveTradingService {
 
                     BigDecimal minPnlForSell = sellOverrides.minPnlPctForSignalExitOr(MIN_PNL_PCT_FOR_SIGNAL_EXIT);
                     BigDecimal lossEscape = sellOverrides.lossEscapeThresholdPctOr(LOSS_ESCAPE_THRESHOLD);
+                    long effectiveMinHold = SignalExitGate.resolveMinHoldMinutes(
+                            session.getTimeframe(), MIN_HOLD_MINUTES_FOR_SIGNAL_EXIT);
                     SignalExitGate.Decision sellGate = SignalExitGate.decide(
                             heldMinutes, heldPnlPctSell,
-                            MIN_HOLD_MINUTES_FOR_SIGNAL_EXIT, minPnlForSell,
+                            effectiveMinHold, minPnlForSell,
                             lossEscape);
                     if (!sellGate.allowed()) {
                         log.info("SELL 신호 차단 (sessionId={}): {} {}", sessionId, coinPair, sellGate.reason());

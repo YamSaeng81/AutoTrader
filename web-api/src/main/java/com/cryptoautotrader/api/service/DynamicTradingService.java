@@ -85,7 +85,8 @@ public class DynamicTradingService {
     // 500으로 맞춰 백테스트·실거래 신호 괴리를 줄인다.
     private static final int CANDLE_LOOKBACK = TradingConstants.CANDLE_LOOKBACK;
     private static final List<String> ACTIVE_ORDER_STATES = TradingConstants.ACTIVE_ORDER_STATES;
-    private static final long MIN_HOLD_MINUTES = 180;
+    private static final long MIN_HOLD_MINUTES_FOR_SIGNAL_EXIT =
+            ExitRuleConfig.defaults().getMinHoldMinutesForSignalExit();
 
     /**
      * {@link #reconcileDynamicSessionBalance} 유예 시간(분) — 매수 KRW 차감(선커밋)과
@@ -1638,8 +1639,10 @@ public class DynamicTradingService {
             // 그 전에는 같은 조건식이 네 벌이었고, 한쪽 부등호만 바뀌어도 아무도 몰랐다.
             // 차단 사유 문구도 이때 통일했다 — 종전 DYNAMIC 문구("본전 근처 pnl=...")는 임계값을
             // 담지 않아, 나중에 로그만 보고 어느 설정에서 막혔는지 복원할 수 없었다.
+            long effectiveMinHold = SignalExitGate.resolveMinHoldMinutes(
+                    session.getTimeframe(), MIN_HOLD_MINUTES_FOR_SIGNAL_EXIT);
             SignalExitGate.Decision sellGate = SignalExitGate.decide(
-                    heldMin, pnlPct, MIN_HOLD_MINUTES, minPnlForSell, lossEscape);
+                    heldMin, pnlPct, effectiveMinHold, minPnlForSell, lossEscape);
             if (!sellGate.allowed()) {
                 log.debug("[Dynamic] SELL 차단: {} ({})", sellGate.reason(), coinPair);
                 updateSignalQuality(signalLog, false, sellGate.reason());

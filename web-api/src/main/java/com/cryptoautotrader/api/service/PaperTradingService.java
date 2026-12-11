@@ -921,9 +921,11 @@ public class PaperTradingService {
                     BigDecimal minPnlForSell = sellOverrides.minPnlPctForSignalExitOr(MIN_PNL_PCT_FOR_SIGNAL_EXIT);
                     BigDecimal lossEscape = sellOverrides.lossEscapeThresholdPctOr(LOSS_ESCAPE_THRESHOLD);
                     // 판정은 SignalExitGate 공용 (2026-09-08) — LIVE·DYNAMIC 과 같은 함수다.
+                    long effectiveMinHold = SignalExitGate.resolveMinHoldMinutes(
+                            session.getTimeframe(), MIN_HOLD_MINUTES_FOR_SIGNAL_EXIT);
                     SignalExitGate.Decision sellGate = SignalExitGate.decide(
                             heldMinutes, heldPnlPct,
-                            MIN_HOLD_MINUTES_FOR_SIGNAL_EXIT, minPnlForSell,
+                            effectiveMinHold, minPnlForSell,
                             lossEscape);
                     if (!sellGate.allowed()) {
                         log.info("모의투자 SELL 차단 (sessionId={}): {} {}", sessionId, coinPair, sellGate.reason());

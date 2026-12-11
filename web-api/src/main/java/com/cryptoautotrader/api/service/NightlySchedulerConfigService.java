@@ -169,7 +169,7 @@ public class NightlySchedulerConfigService {
                     .id(SINGLETON_ID)
                     .enabled(false)
                     .runHour(0).runMinute(0)
-                    .timeframe("H1")
+                    .timeframe("M15")
                     .startDate(java.time.LocalDate.of(2023, 1, 1))
                     .endDate(java.time.LocalDate.of(2025, 12, 31))
                     .coinPairs("KRW-BTC,KRW-ETH,KRW-SOL,KRW-XRP,KRW-DOGE")

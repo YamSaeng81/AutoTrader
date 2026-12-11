@@ -112,4 +112,26 @@ class MtfConfirmedStrategyTest {
         assertThat(s.getAction()).isEqualTo(Action.HOLD);
         assertThat(s.getReason()).contains("MTF불일치");
     }
+
+    @Test
+    @DisplayName("M15 타임프레임(×4)이면 HTF 라벨을 H1로, LTF 라벨을 M15로 동적 표기한다")
+    void dynamicLabelsForM15() {
+        StrategySignal ltfBuy = StrategySignal.buy(BigDecimal.valueOf(70), "LTF매수", SL, TP);
+        StrategySignal htfBuy = StrategySignal.buy(BigDecimal.valueOf(50), "HTF상승");
+        StrategySignal htfHold = StrategySignal.hold("HTF중립");
+        StrategySignal htfSell = StrategySignal.sell(BigDecimal.valueOf(50), "HTF하락");
+        Map<String, Object> m15Params = Map.of("timeframe", "M15");
+
+        Strategy passMtf = new MtfConfirmedStrategy("T", stub("ltf", ltfBuy, 1), stub("htf", htfBuy, 2), 4);
+        assertThat(passMtf.evaluate(flat(8), m15Params).getReason()).contains("[H1:BUY]");
+
+        Strategy holdMtf = new MtfConfirmedStrategy("T", stub("ltf", ltfBuy, 1), stub("htf", htfHold, 2), 4);
+        assertThat(holdMtf.evaluate(flat(8), m15Params).getReason()).contains("[H1:중립]");
+
+        Strategy strictMtf = new MtfConfirmedStrategy("T", stub("ltf", ltfBuy, 1), stub("htf", htfHold, 2), 4, true);
+        assertThat(strictMtf.evaluate(flat(8), m15Params).getReason()).contains("[H1:중립·strict]");
+
+        Strategy mismatchMtf = new MtfConfirmedStrategy("T", stub("ltf", ltfBuy, 1), stub("htf", htfSell, 2), 4);
+        assertThat(mismatchMtf.evaluate(flat(8), m15Params).getReason()).contains("MTF불일치: H1=SELL vs M15=BUY");
+    }
 }

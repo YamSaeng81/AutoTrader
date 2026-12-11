@@ -110,6 +110,8 @@ public class BacktestService {
                                             Integer maxHoldHours, BigDecimal stopLossPct,
                                             Boolean signalExitEnabled, Boolean dynamicEntryProfile) {
 
+        StrategyEnablementGate.assertAllowedTimeframe(strategyType, timeframe);
+
         Instant start = startDate.atStartOfDay(ZoneId.of("Asia/Seoul")).toInstant();
         Instant end = endDate.atStartOfDay(ZoneId.of("Asia/Seoul")).toInstant();
 
@@ -173,6 +175,8 @@ public class BacktestService {
                                                BigDecimal feePct, Map<String, Object> strategyParams,
                                                Integer maxHoldHours, BigDecimal stopLossPct,
                                                Boolean signalExitEnabled, Boolean dynamicEntryProfile) {
+
+        StrategyEnablementGate.assertAllowedTimeframe(strategyType, timeframe);
 
         Instant start = startDate.atStartOfDay(ZoneId.of("Asia/Seoul")).toInstant();
         Instant end = endDate.atStartOfDay(ZoneId.of("Asia/Seoul")).toInstant();

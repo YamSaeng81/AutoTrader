@@ -275,6 +275,8 @@ public class StrategyController {
             case "RSI", "MACD", "SUPERTREND", "ATR_BREAKOUT", "ORDERBOOK_IMBALANCE", "STOCHASTIC_RSI", "VOLUME_DELTA" -> true;
             case "FAIR_VALUE_GAP" -> true;
             case "HEIKIN_ASHI_STOCH" -> true;
+            // 일봉 20일 SMA 추세 전략 (H1 전용)
+            case "DAILY_SMA20" -> true;
             // 코인별 복합 전략 프리셋 + 국면 적응형 복합 전략
             case "COMPOSITE", "COMPOSITE_MOMENTUM", "COMPOSITE_ETH", "COMPOSITE_BREAKOUT",
                  "COMPOSITE_MOMENTUM_ICHIMOKU", "COMPOSITE_MOMENTUM_ICHIMOKU_V2", "COMPOSITE_BREAKOUT_ICHIMOKU",
@@ -303,6 +305,7 @@ public class StrategyController {
             case "COMPOSITE_ETH"                 -> Arrays.asList("ETH");
             case "COMPOSITE_PULLBACK_MTF"        -> Arrays.asList("ETH", "SOL");  // EXPERIMENTAL
             case "COMPOSITE_MEANREV_BB"          -> Arrays.asList("BTC", "ETH", "XRP");  // 거래량 상위 — 밴드/VWAP 신뢰도 높은 대형 코인
+            case "DAILY_SMA20"                   -> Arrays.asList("BTC");               // H1 전용 일봉 20일 SMA 추세 전략
             default                              -> List.of();
         };
     }
@@ -323,6 +326,8 @@ public class StrategyController {
             case "STOCHASTIC_RSI"      -> "RSI 에 Stochastic 적용, RANGE/VOLATILITY 시장 민감 감지";
             case "HEIKIN_ASHI_STOCH"   -> "하이키나시 캔들 + 200 EMA 추세 필터 + Stochastic RSI K/D 크로스 추세추종. " +
                                           "진입 시 고정 손익비 1:2(기본 손절 -1.5%/익절 +3.0%) 제안. 현물 롱 진입에만 실효(SELL=청산).";
+            case "DAILY_SMA20"         -> "[일봉 20일 SMA 추세 추종 — H1 전용] H1 23:00 마감 봉으로 일봉 종가를 집계해 " +
+                                          "종가 > 20일 SMA이면 보유(BUY), 종가 ≤ 20일 SMA이면 현금화(SELL). H1 타임프레임에서만 동작.";
             case "COMPOSITE"           -> "시장 국면(TREND/RANGE/VOLATILITY) 자동 감지 기반 동적 전략 선택";
             case "COMPOSITE_MOMENTUM"  -> "[모멘텀 혼합] MACD×0.5 + VWAP×0.3 + GRID×0.2 | " +
                                           "BTC·ETH 등 거래량 많은 대형 코인 최적화. " +

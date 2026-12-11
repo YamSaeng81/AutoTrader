@@ -13,6 +13,7 @@ import { format } from 'date-fns';
 const TIMEFRAMES = [
     { value: 'M1', label: '1분' },
     { value: 'M5', label: '5분' },
+    { value: 'M15', label: '15분' },
     { value: 'H1', label: '1시간' },
     { value: 'D1', label: '일봉' },
 ];
@@ -37,7 +38,7 @@ export default function PaperTradingPage() {
     const [selectedStrategies, setSelectedStrategies] = useState<string[]>(['EMA_CROSS']);
     const [config, setConfig] = useState<Omit<PaperTradingStartRequest, 'strategyType'>>({
         coinPair: 'KRW-BTC',
-        timeframe: 'H1',
+        timeframe: 'M15',
         initialCapital: 10000000,
         enableTelegram: false,
     });
@@ -77,10 +78,24 @@ export default function PaperTradingPage() {
         ? availableStrategies.map(s => ({ name: s.name, label: s.name }))
         : ALL_STRATEGIES.map(s => ({ name: s, label: STRATEGY_LABELS[s] ?? s }));
 
+    const isDailySmaIncluded = selectedStrategies.includes('DAILY_SMA20');
+    const isDailySmaOnly = isDailySmaIncluded && selectedStrategies.length === 1;
+
+    // DAILY_SMA20 단독 선택으로 전환되면(복수 선택 해제 포함) 항상 H1로 보정한다.
+    useEffect(() => {
+        if (isDailySmaOnly && config.timeframe !== 'H1') {
+            setConfig(c => ({ ...c, timeframe: 'H1' }));
+        }
+    }, [isDailySmaOnly, config.timeframe]);
+
     const toggleStrategy = (name: string) => {
-        setSelectedStrategies(prev =>
-            prev.includes(name) ? prev.filter(s => s !== name) : [...prev, name]
-        );
+        setSelectedStrategies(prev => {
+            const next = prev.includes(name) ? prev.filter(s => s !== name) : [...prev, name];
+            if (name === 'DAILY_SMA20' && next.includes('DAILY_SMA20')) {
+                setConfig(c => (c.timeframe === 'H1' ? c : { ...c, timeframe: 'H1' }));
+            }
+            return next;
+        });
     };
 
     const selectAll = () => setSelectedStrategies(strategyList.map(s => s.name));
@@ -252,14 +267,15 @@ export default function PaperTradingPage() {
                         </div>
                         <div className="space-y-1.5">
                             <label className="text-sm font-semibold text-slate-700 dark:text-slate-200">타임프레임</label>
-                            <div className="grid grid-cols-4 gap-2">
+                            <div className="grid grid-cols-5 gap-2">
                                 {TIMEFRAMES.map(tf => (
                                     <button
                                         key={tf.value}
                                         type="button"
+                                        disabled={isDailySmaOnly && tf.value !== 'H1'}
                                         onClick={() => setConfig(c => ({ ...c, timeframe: tf.value }))}
                                         className={cn(
-                                            'py-2 rounded-xl text-sm font-semibold border transition-all',
+                                            'py-2 rounded-xl text-sm font-semibold border transition-all disabled:opacity-40 disabled:cursor-not-allowed',
                                             config.timeframe === tf.value
                                                 ? 'bg-slate-900 text-white border-slate-900'
                                                 : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-600 hover:border-slate-400 dark:hover:border-slate-500'
@@ -269,6 +285,16 @@ export default function PaperTradingPage() {
                                     </button>
                                 ))}
                             </div>
+                            {isDailySmaIncluded && (
+                                <p className="text-xs text-amber-600 dark:text-amber-400">
+                                    DAILY_SMA20은 H1(1시간) 전용입니다.
+                                    {isDailySmaOnly
+                                        ? ' H1로 자동 고정되었습니다.'
+                                        : config.timeframe !== 'H1'
+                                            ? ' H1 외 타임프레임에서는 DAILY_SMA20 생성이 거부됩니다. H1을 선택하거나 DAILY_SMA20을 해제하세요.'
+                                            : ' H1로 실행됩니다.'}
+                                </p>
+                            )}
                         </div>
                         <div className="space-y-1.5">
                             <label className="text-sm font-semibold text-slate-700 dark:text-slate-200">초기 자금 (원)</label>

@@ -103,7 +103,9 @@ public class CompositePullbackMtfStrategy implements Strategy {
         double adx = IndicatorUtils.adx(candles, adxPeriod).doubleValue();
         BigDecimal atr = IndicatorUtils.atr(candles, atrPeriod);
 
-        // ── H4 추세 판정 (H1 ×htfFactor 다운샘플) ──────────────────────────────
+        // ── HTF 추세 판정 (LTF ×htfFactor 다운샘플) ─────────────────────────────
+        String ltfLabel = MtfConfirmedStrategy.resolveLtfLabel(params);
+        String htfLabel = MtfConfirmedStrategy.resolveHtfLabel(ltfLabel, htfFactor);
         List<Candle> htfCandles = CandleDownsampler.downsample(candles, htfFactor);
         StrategySignal.Action htfAction = StrategySignal.Action.HOLD;
         if (htfCandles.size() >= htfSupertrend.getMinimumCandleCount()) {
@@ -111,10 +113,10 @@ public class CompositePullbackMtfStrategy implements Strategy {
         }
 
         // ── SELL (신호 기반 청산) — 보유 시 LiveTradingService가 실행 ───────────
-        // 1순위: H4 Supertrend 하락 전환.
+        // 1순위: HTF Supertrend 하락 전환.
         if (htfAction == StrategySignal.Action.SELL) {
             return StrategySignal.sell(BigDecimal.valueOf(70),
-                    String.format("H4 Supertrend 하락 전환 (RSI=%.1f, ADX=%.1f)", rsi, adx));
+                    String.format("%s Supertrend 하락 전환 (RSI=%.1f, ADX=%.1f)", htfLabel, rsi, adx));
         }
         // 2순위: EMA20 "확정" 이탈 — 휩쏘 방지를 위해 ATR 마진 + 2봉 연속 종가로만 인정.
         //  (기존엔 단일 종가 < EMA20 즉시 청산이라 눌림목 진입 직후 반복 청산 → 승률 급락)
@@ -123,7 +125,7 @@ public class CompositePullbackMtfStrategy implements Strategy {
                 && prevClose.compareTo(ema20) < 0;     // 직전 봉도 EMA20 아래 → 일시 흔들림 배제
         if (ema20BreakConfirmed) {
             return StrategySignal.sell(BigDecimal.valueOf(60),
-                    String.format("H1 EMA20 확정 이탈(2봉+ATR마진): 종가=%.4f < %.4f", currentClose, ema20ExitLine));
+                    String.format("%s EMA20 확정 이탈(2봉+ATR마진): 종가=%.4f < %.4f", ltfLabel, currentClose, ema20ExitLine));
         }
 
         // ── BUY 게이트 ─────────────────────────────────────────────────────────
@@ -137,7 +139,7 @@ public class CompositePullbackMtfStrategy implements Strategy {
             return StrategySignal.hold(String.format("RSI 범위 밖: %.1f ∉ [%.0f, %.0f]", rsi, rsiLow, rsiHigh));
         }
         if (htfAction != StrategySignal.Action.BUY) {
-            return StrategySignal.hold("H4 Supertrend 상승 미확인 (중립/데이터부족)");
+            return StrategySignal.hold(String.format("%s Supertrend 상승 미확인 (중립/데이터부족)", htfLabel));
         }
 
         // 눌림목 → 회복 판정: 최근 pullbackLookback봉(현재 제외) 저가가 EMA20/VWAP 부근까지 근접했고,
@@ -166,8 +168,8 @@ public class CompositePullbackMtfStrategy implements Strategy {
             BigDecimal takeProfit = currentClose.add(atr.multiply(BigDecimal.valueOf(tpAtrMult)));
             return StrategySignal.buy(strength, String.format(
                     "눌림목 회복 BUY: 종가=%.4f, EMA20=%.4f, VWAP=%.4f, 저점=%.4f, RSI=%.1f, ADX=%.1f, "
-                    + "SL=%.4f TP=%.4f [H4:상승]",
-                    currentClose, ema20, vwap, minRecentLow, rsi, adx, stopLoss, takeProfit),
+                    + "SL=%.4f TP=%.4f [%s:상승]",
+                    currentClose, ema20, vwap, minRecentLow, rsi, adx, stopLoss, takeProfit, htfLabel),
                     stopLoss, takeProfit);
         }
 

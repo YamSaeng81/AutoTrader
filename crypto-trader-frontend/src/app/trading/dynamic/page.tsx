@@ -68,7 +68,7 @@ const WATCHLIST_REFRESH_DEFAULTS: Record<string, number> = {
 
 const defaultForm: CreateForm = {
   strategyType: 'COMPOSITE_REGIME_ROUTER',
-  timeframe: 'H1',
+  timeframe: 'M15',
   initialCapital: 10000,
   stopLossPct: 5,
   investRatio: 80,
@@ -76,7 +76,7 @@ const defaultForm: CreateForm = {
   targetWatchSize: 10,
   minAtrPct: 0.5,
   maxSpreadPct: 0.1,
-  watchlistRefreshMin: 60,
+  watchlistRefreshMin: 30,
   tradingMode: 'REAL',
 };
 
@@ -296,7 +296,12 @@ export default function DynamicTradingPage() {
                 <label className="block text-sm text-slate-400 mb-1">전략</label>
                 <select
                   value={form.strategyType}
-                  onChange={e => setForm({ ...form, strategyType: e.target.value })}
+                  onChange={e => {
+                    const nextStrategy = e.target.value;
+                    setForm(prev => nextStrategy === 'DAILY_SMA20'
+                      ? { ...prev, strategyType: nextStrategy, timeframe: 'H1', watchlistRefreshMin: WATCHLIST_REFRESH_DEFAULTS['H1'] ?? prev.watchlistRefreshMin }
+                      : { ...prev, strategyType: nextStrategy });
+                  }}
                   className="w-full bg-slate-700 border border-slate-600 text-white rounded-lg px-3 py-2 focus:outline-none focus:border-blue-500"
                 >
                   {activeStrategies.length > 0
@@ -314,6 +319,7 @@ export default function DynamicTradingPage() {
                 <label className="block text-sm text-slate-400 mb-1">타임프레임</label>
                 <select
                   value={form.timeframe}
+                  disabled={form.strategyType === 'DAILY_SMA20'}
                   onChange={e => {
                     const tf = e.target.value;
                     setForm(prev => ({
@@ -322,12 +328,17 @@ export default function DynamicTradingPage() {
                       watchlistRefreshMin: WATCHLIST_REFRESH_DEFAULTS[tf] ?? prev.watchlistRefreshMin,
                     }));
                   }}
-                  className="w-full bg-slate-700 border border-slate-600 text-white rounded-lg px-3 py-2 focus:outline-none focus:border-blue-500"
+                  className="w-full bg-slate-700 border border-slate-600 text-white rounded-lg px-3 py-2 focus:outline-none focus:border-blue-500 disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   {TIMEFRAME_OPTIONS.map(t => (
                     <option key={t.value} value={t.value}>{t.label}</option>
                   ))}
                 </select>
+                {form.strategyType === 'DAILY_SMA20' && (
+                  <p className="text-xs text-amber-400 mt-1">
+                    DAILY_SMA20 전략은 H1(1시간) 전용으로 자동 고정됩니다.
+                  </p>
+                )}
               </div>
 
               {/* 투자금 */}

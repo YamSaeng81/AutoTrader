@@ -107,7 +107,7 @@ const DEFAULT_CONFIG: NightlySchedulerConfig = {
     enabled: false,
     runHour: 0,
     runMinute: 0,
-    timeframe: 'H1',
+    timeframe: 'M15',
     startDate: '2023-01-01',
     endDate: '2025-12-31',
     coinPairs: ['KRW-BTC', 'KRW-ETH', 'KRW-SOL', 'KRW-XRP', 'KRW-DOGE'],

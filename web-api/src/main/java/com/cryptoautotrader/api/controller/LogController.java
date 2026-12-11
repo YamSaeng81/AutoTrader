@@ -149,7 +149,7 @@ public class LogController {
      * <ul>
      *   <li><b>passThrough</b> — 필터를 통과한 BUY/SELL 신호를 통과 태그별로 묶어 승률·평균수익을 집계.
      *       forward return이 있으므로 "이 필터를 통과한 신호가 실제로 맞았는가"를 측정한다.
-     *       예: {@code H4_중립통과} = MTF에서 H4 중립(HOLD)이라 그대로 통과시킨 신호의 손익.</li>
+     *       예: {@code H4_중립통과} / {@code H1_중립통과} = MTF에서 상위봉 중립(HOLD)이라 그대로 통과시킨 신호의 손익.</li>
      *   <li><b>blocks</b> — 필터가 진입을 막아 HOLD가 된 이벤트를 사유별로 <b>건수만</b> 집계.
      *       HOLD 로그는 forward return이 없어(반사실) 승률 측정은 불가하다.
      *       예: {@code RANGE차단}/{@code EMA200차단}/{@code RSI_Veto차단}/{@code MTF불일치차단} 빈도.</li>

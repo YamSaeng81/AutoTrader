@@ -148,6 +148,9 @@ public final class RulesetFingerprint {
             put("exit.riskBasedSizingEnabled", c.isRiskBasedSizingEnabled());
             put("exit.riskPerTradePct", c.getRiskPerTradePct());
             put("exit.minHoldMinutesForSignalExit", c.getMinHoldMinutesForSignalExit());
+            // 2026-12-11 (Wave 2): 최소 보유시간을 타임프레임 비례(3봉)로 환산하도록 통일.
+            // H1은 기존과 같은 180분이지만 M15 등은 45분으로 달라지므로 지문에 봉 수를 기록한다.
+            put("exit.minHoldBarsForSignalExit", SignalExitGate.DEFAULT_MIN_HOLD_BARS);
             put("exit.minPnlPctForSignalExit", c.getMinPnlPctForSignalExit());
             put("exit.lossEscapeThresholdPct", c.getLossEscapeThresholdPct());
             return this;

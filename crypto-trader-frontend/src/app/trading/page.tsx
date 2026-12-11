@@ -55,7 +55,7 @@ const TIMEFRAME_OPTIONS = [
 const defaultForm: LiveTradingStartRequest = {
   strategyType: 'COMPOSITE',
   coinPair: 'KRW-BTC',
-  timeframe: 'M5',
+  timeframe: 'M15',
   initialCapital: 10000,
   stopLossPct: 5,
   investRatio: 80,
@@ -100,6 +100,16 @@ export default function TradingPage() {
       }
     }).catch(() => {});
   }, []);
+
+  const isDailySmaIncluded = !isTestTimed(form) && selectedStrategies.includes('DAILY_SMA20');
+  const isDailySmaOnly = isDailySmaIncluded && selectedStrategies.length === 1;
+
+  // DAILY_SMA20 단독 선택으로 전환되면(복수 선택 해제 포함) 항상 H1로 보정한다.
+  useEffect(() => {
+    if (isDailySmaOnly && form.timeframe !== 'H1') {
+      setForm(prev => ({ ...prev, timeframe: 'H1' }));
+    }
+  }, [isDailySmaOnly, form.timeframe]);
 
   const runningSessions = (sessions ?? []).filter(s => s.status === 'RUNNING');
   const displayedSessions = showRunningOnly
@@ -249,8 +259,14 @@ export default function TradingPage() {
                             type="checkbox"
                             checked={selectedStrategies.includes(s.name)}
                             onChange={e => {
-                              if (e.target.checked) setSelectedStrategies(prev => [...prev, s.name]);
-                              else setSelectedStrategies(prev => prev.filter(x => x !== s.name));
+                              if (e.target.checked) {
+                                setSelectedStrategies(prev => [...prev, s.name]);
+                                if (s.name === 'DAILY_SMA20') {
+                                  setForm(prev => ({ ...prev, timeframe: 'H1' }));
+                                }
+                              } else {
+                                setSelectedStrategies(prev => prev.filter(x => x !== s.name));
+                              }
                             }}
                             className="accent-blue-500 flex-shrink-0"
                           />
@@ -308,15 +324,28 @@ export default function TradingPage() {
                     1분 (M1) <span className="text-xs text-slate-500 ml-1">(고정)</span>
                   </div>
                 ) : (
-                  <select
-                    value={form.timeframe}
-                    onChange={e => setForm({ ...form, timeframe: e.target.value })}
-                    className="w-full bg-slate-700 border border-slate-600 text-white rounded-lg px-3 py-2 focus:outline-none focus:border-blue-500"
-                  >
-                    {TIMEFRAME_OPTIONS.map(t => (
-                      <option key={t.value} value={t.value}>{t.label}</option>
-                    ))}
-                  </select>
+                  <>
+                    <select
+                      value={form.timeframe}
+                      disabled={isDailySmaOnly}
+                      onChange={e => setForm({ ...form, timeframe: e.target.value })}
+                      className="w-full bg-slate-700 border border-slate-600 text-white rounded-lg px-3 py-2 focus:outline-none focus:border-blue-500 disabled:opacity-60 disabled:cursor-not-allowed"
+                    >
+                      {TIMEFRAME_OPTIONS.map(t => (
+                        <option key={t.value} value={t.value}>{t.label}</option>
+                      ))}
+                    </select>
+                    {isDailySmaIncluded && (
+                      <p className="text-xs text-amber-400 mt-1">
+                        DAILY_SMA20은 H1(1시간) 전용입니다.
+                        {isDailySmaOnly
+                          ? ' H1로 자동 고정되었습니다.'
+                          : form.timeframe !== 'H1'
+                            ? ' H1 외 타임프레임에서는 DAILY_SMA20 생성이 거부됩니다. H1을 선택하거나 DAILY_SMA20을 해제하세요.'
+                            : ' H1로 실행됩니다.'}
+                      </p>
+                    )}
+                  </>
                 )}
               </div>
 

@@ -92,13 +92,16 @@ public class MtfConfirmedStrategy implements Strategy {
 
     @Override
     public StrategySignal evaluate(List<Candle> candles, Map<String, Object> params) {
-        // 1. LTF(H1) 신호 먼저 계산 — HOLD이면 HTF 계산 불필요
+        // 1. LTF 신호 먼저 계산 — HOLD이면 HTF 계산 불필요
         StrategySignal ltfSignal = ltfDelegate.evaluate(candles, params);
         if (ltfSignal.getAction() == StrategySignal.Action.HOLD) {
             return ltfSignal;
         }
 
-        // 2. H1 → HTF 다운샘플
+        String ltfLabel = resolveLtfLabel(params);
+        String htfLabel = resolveHtfLabel(ltfLabel, htfFactor);
+
+        // 2. LTF → HTF 다운샘플
         List<Candle> htfCandles = htfClosedOnly
                 ? CandleDownsampler.downsampleClosedOnly(candles, htfFactor)
                 : CandleDownsampler.downsample(candles, htfFactor);
@@ -107,9 +110,9 @@ public class MtfConfirmedStrategy implements Strategy {
         if (htfCandles.size() < htfStrategy.getMinimumCandleCount()) {
             if (strictHtf) {
                 return StrategySignal.hold(String.format(
-                        "[H4:데이터부족·strict] HTF 미확인 진입 차단 [%s]", ltfSignal.getReason()));
+                        "[%s:데이터부족·strict] HTF 미확인 진입 차단 [%s]", htfLabel, ltfSignal.getReason()));
             }
-            return tag(ltfSignal, "[H4:데이터부족] ");
+            return tag(ltfSignal, String.format("[%s:데이터부족] ", htfLabel));
         }
 
         // 4. HTF 추세 방향 판정
@@ -119,20 +122,73 @@ public class MtfConfirmedStrategy implements Strategy {
         if (htfSignal.getAction() == StrategySignal.Action.HOLD) {
             if (strictHtf) {
                 return StrategySignal.hold(String.format(
-                        "[H4:중립·strict] HTF 추세 미확인 진입 차단 [%s]", ltfSignal.getReason()));
+                        "[%s:중립·strict] HTF 추세 미확인 진입 차단 [%s]", htfLabel, ltfSignal.getReason()));
             }
-            return tag(ltfSignal, "[H4:중립] ");
+            return tag(ltfSignal, String.format("[%s:중립] ", htfLabel));
         }
 
         // 6. 방향 불일치 → 역추세 차단
         if (htfSignal.getAction() != ltfSignal.getAction()) {
             return StrategySignal.hold(String.format(
-                    "MTF불일치: H4=%s vs H1=%s [%s]",
-                    htfSignal.getAction(), ltfSignal.getAction(), ltfSignal.getReason()));
+                    "MTF불일치: %s=%s vs %s=%s [%s]",
+                    htfLabel, htfSignal.getAction(), ltfLabel, ltfSignal.getAction(), ltfSignal.getReason()));
         }
 
         // 7. 방향 일치 → HTF 태그 붙여 통과
-        return tag(ltfSignal, String.format("[H4:%s] ", htfSignal.getAction()));
+        return tag(ltfSignal, String.format("[%s:%s] ", htfLabel, htfSignal.getAction()));
+    }
+
+    /**
+     * 평가 파라미터의 {@code timeframe}에서 LTF 라벨을 정규화해 반환한다.
+     * 지정되지 않았으면 기존 H1 기준과의 하위 호환을 위해 {@code "H1"}을 반환한다.
+     */
+    public static String resolveLtfLabel(Map<String, Object> params) {
+        if (params != null) {
+            Object tf = params.get("timeframe");
+            if (tf instanceof String s && !s.isBlank()) {
+                return s.trim().toUpperCase();
+            }
+        }
+        return "H1";
+    }
+
+    /**
+     * LTF 라벨과 다운샘플 배율({@code htfFactor})로부터 HTF 라벨을 계산한다.
+     * 예: {@code ("M15", 4) -> "H1"}, {@code ("H1", 4) -> "H4"}, {@code ("M5", 4) -> "M20"}.
+     */
+    public static String resolveHtfLabel(String ltfLabel, int htfFactor) {
+        int ltfMin = parseTimeframeMinutes(ltfLabel);
+        if (ltfMin <= 0 || htfFactor <= 0) {
+            return "H4";
+        }
+        int htfMin = ltfMin * htfFactor;
+        if (htfMin % 1440 == 0) {
+            return "D" + (htfMin / 1440);
+        }
+        if (htfMin % 60 == 0) {
+            return "H" + (htfMin / 60);
+        }
+        return "M" + htfMin;
+    }
+
+    private static int parseTimeframeMinutes(String label) {
+        if (label == null || label.length() < 2) {
+            return -1;
+        }
+        String norm = label.trim().toUpperCase();
+        char unit = norm.charAt(0);
+        try {
+            int n = Integer.parseInt(norm.substring(1));
+            if (n <= 0) return -1;
+            return switch (unit) {
+                case 'M' -> n;
+                case 'H' -> n * 60;
+                case 'D' -> n * 1440;
+                default  -> -1;
+            };
+        } catch (NumberFormatException e) {
+            return -1;
+        }
     }
 
     /**

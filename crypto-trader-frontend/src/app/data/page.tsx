@@ -36,7 +36,7 @@ export default function DataCollectionPage() {
     const [allMarkets, setAllMarkets] = useState<MarketInfo[]>([]);
     const [selectedCoins, setSelectedCoins] = useState<Set<string>>(new Set());
     const [coinListOpen, setCoinListOpen] = useState(false);
-    const [timeframe, setTimeframe] = useState('H1');
+    const [timeframe, setTimeframe] = useState('M15');
     const [startDate, setStartDate] = useState(THREE_YEARS_AGO);
     const [endDate, setEndDate] = useState(new Date().toISOString().slice(0, 10));
     const [collecting, setCollecting] = useState(false);

@@ -221,7 +221,12 @@ export default function DynamicSessionDetailPage({
       )}
 
       {isRunning && scanState === 'POSITION_MONITORING' && pos && (
-        <MonitoringPanel pos={pos} stopLossPct={session['stopLossPct']} maxHoldHours={session['maxHoldHours']} />
+        <MonitoringPanel
+          pos={pos}
+          stopLossPct={session['stopLossPct']}
+          maxHoldHours={session['maxHoldHours']}
+          timeframe={s(session['timeframe'])}
+        />
       )}
 
       {!isRunning && watchlist.length > 0 && (
@@ -675,14 +680,30 @@ function ScanningPanel({
 
 // ── MonitoringPanel ───────────────────────────────────────────────────────────
 
+/** 타임프레임별 전략 SELL 최소 보유시간(3봉 기준, 분) — 백엔드 SignalExitGate.resolveMinHoldMinutes 와 일치. */
+function minHoldMinutesForTimeframe(timeframe: string): number {
+  switch (timeframe.trim().toUpperCase()) {
+    case 'M1':  return 3;
+    case 'M5':  return 15;
+    case 'M15': return 45;
+    case 'M30': return 90;
+    case 'H1':  return 180;
+    case 'H4':  return 720;
+    case 'D1':  return 4320;
+    default:    return 180;
+  }
+}
+
 function MonitoringPanel({
   pos,
   stopLossPct,
   maxHoldHours,
+  timeframe,
 }: {
   pos: Record<string, unknown>;
   stopLossPct: unknown;
   maxHoldHours: unknown;
+  timeframe: string;
 }) {
   const entryPrice      = n(pos['entryPrice']);
   const stopLossPrice   = n(pos['stopLossPrice']);
@@ -744,7 +765,7 @@ function MonitoringPanel({
       {/* 청산 조건 */}
       <div className="bg-slate-900/40 rounded-lg p-3 text-xs space-y-1 text-slate-400">
         <div className="text-slate-300 font-medium mb-1.5">청산 조건 (OR)</div>
-        <div>• 전략 신호 SELL (최소 보유 180분 + 수익 0.3% 이상)</div>
+        <div>• 전략 신호 SELL (최소 보유 {minHoldMinutesForTimeframe(timeframe)}분·3봉 + 수익 0.3% 이상)</div>
         <div>• 손절가 도달: {fmt(stopLossPrice)} KRW 이하 (진입가 −{slPct.toFixed(2)}%, ATR 2배 기준)</div>
         {takeProfitPrice > 0 && <div>• 익절가 도달: {fmt(takeProfitPrice)} KRW 이상 (+{tpPct.toFixed(2)}%)</div>}
         {maxHold > 0 && <div>• 보유 {maxHold}시간 초과 시 손익 무관 청산 (time stop)</div>}
