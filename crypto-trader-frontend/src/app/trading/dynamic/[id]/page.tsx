@@ -1,879 +1,445 @@
 'use client';
 
-import { use } from 'react';
+/**
+ * DYNAMIC(다수 코인) 세션 상세 — FE03 1차.
+ * 원천: GET /api/v1/dynamic-sessions/{id}(세션 + currentPosition + 손익 분해) · /{id}/positions(보유 이력) · /{id}/orders(주문 페이지),
+ *       /logs/strategy(DYNAMIC|DYN_PAPER), /trading/trial-cost-cap(설정 탭).
+ *
+ * 🔴 이전 화면의 n()/fmt()/fmtPct() 는 null 을 0 으로 바꿨다. 여기서는 누락을 '미확인', 조회 실패를 '조회 실패' 로 남긴다.
+ * 🔴 실시간 시세 구독은 감시목록 전체가 아니라 RUNNING 세션의 OPEN 보유 코인 기준이다(DynamicTradingService.refreshWsSubscription).
+ *    보유 0 → 구독 0 은 정상 유휴이며, 보유 조회 실패를 유휴로 바꾸지 않는다.
+ */
+import { use, useState } from 'react';
 import Link from 'next/link';
+import { useQueryClient } from '@tanstack/react-query';
+import { dynamicSessionApi, logApi, tradingApi } from '@/lib/api';
+import type { StrategyLogEntry, PageResponse, DynamicOrderPage, TrialCostCapView, SupervisionLeaseView } from '@/lib/types';
+import { useStartDynamicSession, useStopDynamicSession, useEmergencyStopDynamicSession } from '@/hooks';
+import { num, numOrNull, str, coinLabel, fmtPctValue, fmtMinutes, toDate } from '@/lib/sessionDetail/format';
+import { strict, isArr, isObj, isPage, hasIdStatus, useDetailQuery, useNow, dataOf, isFresh } from '@/lib/sessionDetail/query';
+import { checkDynamicPage, dynamicOrderKind, ORDER_PAGE_SIZE, type OrderSort } from '@/lib/sessionDetail/orders';
+import { sessionStatusView, fundModeView, positionGroup, positionStatusView, closedTradeKind, ratioToPct, scanStateView, parseWatchlist, closedPointerReference } from '@/lib/sessionDetail/model';
 import {
-  useDynamicSession,
-  useDynamicSessionPositions,
-  useStartDynamicSession,
-  useStopDynamicSession,
-  useEmergencyStopDynamicSession,
-} from '@/hooks';
+  Badge, Val, Time, Unknown, Panel, Metric, MetricRow, KV, Notice, QueryState, WithData, Tabs, TabPanel,
+  DataTable, HeaderFacts, RefreshState, ControlButton, type Col,
+} from '@/components/session-detail/ui';
+import { DecisionTable, latestDecisionLine } from '@/components/session-detail/DecisionLog';
+import { OrderTable, OrderPager } from '@/components/session-detail/SessionOrders';
+import { TrialCostCapPanel } from '@/components/session-detail/TrialCostCapPanel';
+import { SupervisionLeaseStatus } from '@/components/session-detail/SupervisionLeaseStatus';
+import { isLeaseView } from '@/lib/sessionDetail/lease';
 
-// ── 상수 ──────────────────────────────────────────────────────────────────────
+type Row = Record<string, unknown>;
+type TabKey = 'summary' | 'positions' | 'decisions' | 'settings';
+const KEY = (id: number, ...rest: unknown[]) => ['session-detail', 'DYNAMIC', id, ...rest] as const;
 
-const statusColor: Record<string, string> = {
-  CREATED:           'bg-blue-500',
-  RUNNING:           'bg-green-500',
-  STOPPED:           'bg-gray-500',
-  EMERGENCY_STOPPED: 'bg-red-600',
+const EXIT_REASON: Record<string, string> = {
+  STOP_LOSS: '손절', TAKE_PROFIT: '익절', TRAILING_STOP: '트레일링', TIME_STOP: '시간초과',
+  STRATEGY_SIGNAL: '전략신호', BLACK_SWAN: '급락가드', FORCED_STOP: '강제정지', ENTRY_REJECTED: '예약 거절', UNKNOWN: '미분류',
 };
-const statusLabel: Record<string, string> = {
-  CREATED:           '대기',
-  RUNNING:           '운영 중',
-  STOPPED:           '정지',
-  EMERGENCY_STOPPED: '비상 정지됨',
-};
-const regimeLabel: Record<string, string> = {
-  TREND:        '추세',
-  RANGE:        '횡보',
-  VOLATILITY:   '변동성',
-  TRANSITIONAL: '전환 중',
-};
+const exitLabel = (r: unknown) => (typeof r === 'string' ? EXIT_REASON[r] ?? r : null);
 
-// ── 유틸 ──────────────────────────────────────────────────────────────────────
-
-function n(v: unknown, fallback = 0): number   { return Number(v ?? fallback); }
-function s(v: unknown, fallback = ''): string   { return String(v ?? fallback); }
-
-function fmt(v: unknown): string {
-  const num = Number(v ?? 0);
-  return num.toLocaleString('ko-KR');
-}
-
-function fmtPct(v: unknown, decimals = 2): string {
-  const num = Number(v ?? 0);
-  return (num >= 0 ? '+' : '') + num.toFixed(decimals) + '%';
-}
-
-function fmtKst(iso: unknown): string {
-  if (!iso) return '—';
-  return new Date(String(iso)).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' });
-}
-
-function holdDuration(openedAt: unknown): string {
-  if (!openedAt) return '—';
-  const ms  = Date.now() - new Date(String(openedAt)).getTime();
-  const min = Math.floor(ms / 60000);
-  if (min < 60)   return `${min}분`;
-  const h   = Math.floor(min / 60);
-  const m   = min % 60;
-  return `${h}시간 ${m}분`;
-}
-
-function nextRefreshLabel(refreshedAt: unknown, refreshMin: unknown): string {
-  if (!refreshedAt) return '미갱신';
-  const elapsed  = (Date.now() - new Date(String(refreshedAt)).getTime()) / 60000;
-  const remaining = n(refreshMin) - elapsed;
-  if (remaining <= 0) return '갱신 대기 중';
-  const mins = Math.floor(remaining);
-  if (mins < 60) return `${mins}분 후`;
-  return `${Math.floor(mins / 60)}시간 ${mins % 60}분 후`;
-}
-
-function pnlColor(v: unknown): string {
-  const num = Number(v ?? 0);
-  return num > 0 ? 'text-green-400' : num < 0 ? 'text-red-400' : 'text-slate-300';
-}
-
-// ── 컴포넌트 ─────────────────────────────────────────────────────────────────
-
-export default function DynamicSessionDetailPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+export default function DynamicSessionDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
-  const sessionId = Number(id);
+  const sid = Number(id);
+  const validId = Number.isInteger(sid) && sid > 0;
+  const [tab, setTab] = useState<TabKey>('summary');
+  const [orderPage, setOrderPage] = useState(0);
+  const [orderSort, setOrderSort] = useState<OrderSort>('createdAt,desc');
+  const now = useNow();
+  const qc = useQueryClient();
 
-  const { data: session, isLoading } = useDynamicSession(sessionId);
-  const { data: history = [] }       = useDynamicSessionPositions(sessionId);
-  const startSession   = useStartDynamicSession();
-  const stopSession    = useStopDynamicSession();
-  const emergencyStop  = useEmergencyStopDynamicSession();
+  const session = useDetailQuery<Row>({
+    key: KEY(sid), now, intervalMs: 5000, enabled: validId,
+    fetch: () => strict(dynamicSessionApi.get(sid), hasIdStatus),
+  });
+  const history = useDetailQuery<Row[]>({
+    key: KEY(sid, 'positions'), now, intervalMs: 10000, enabled: validId,
+    fetch: () => strict(dynamicSessionApi.positions(sid), isArr),
+  });
+  const s = dataOf(session);
+  const mode = fundModeView(s?.tradingMode);
+  // 로그 구분은 자금 모드로 정해진다 — 모드를 모르면 sessionId 만으로 조회하지 않는다(LIVE 와 id 가 겹친다).
+  const logKind = mode.mode === 'PAPER' ? 'DYN_PAPER' : mode.mode === 'REAL' ? 'DYNAMIC' : null;
+  const logs = useDetailQuery<PageResponse<StrategyLogEntry>>({
+    key: KEY(sid, 'logs', logKind), now, intervalMs: 10000,
+    enabled: validId && !!logKind && (tab === 'summary' || tab === 'decisions'),
+    fetch: () => strict(logApi.strategyLogs(0, 20, logKind ?? 'NONE', sid), isPage),
+  });
+  // 주문 범위도 자금 모드로 정해진다 — 모드를 모르면 조회하지 않는다. 응답의 sessionKind/sessionId/tradingMode/page/sort 를 검사한다.
+  const orderKind = dynamicOrderKind(mode.mode);
+  const orders = useDetailQuery<DynamicOrderPage>({
+    key: KEY(sid, 'orders', orderKind, orderPage, ORDER_PAGE_SIZE, orderSort), now, intervalMs: 10000,
+    enabled: validId && !!orderKind && tab === 'positions',
+    fetch: () => strict<unknown>(dynamicSessionApi.orders(sid, orderPage, ORDER_PAGE_SIZE, orderSort), isObj)
+      .then(d => checkDynamicPage(d, { sid, kind: orderKind ?? '', mode: mode.mode ?? '', page: orderPage, sort: orderSort })),
+  });
+  const cap = useDetailQuery<TrialCostCapView>({
+    key: ['session-detail', 'trial-cost-cap'], now, intervalMs: 30000, enabled: validId && tab === 'settings',
+    fetch: () => strict(tradingApi.getTrialCostCap(), d => isObj(d) && typeof d.enabled === 'boolean'),
+  });
+  // 감시 임대 — 전역 GET(회원만 대상). 상단 상태 줄에 쓰므로 탭과 무관하게 10초마다 읽는다. 쓰기 0.
+  const lease = useDetailQuery<SupervisionLeaseView>({
+    key: ['session-detail', 'supervision-lease'], now, intervalMs: 10000, enabled: validId,
+    fetch: () => strict(tradingApi.getSupervisionLease(), isLeaseView),
+  });
 
-  if (isLoading || !session) {
-    return (
-      <div className="flex items-center justify-center h-64 text-slate-400">
-        {isLoading ? '불러오는 중...' : '세션을 찾을 수 없습니다.'}
-      </div>
-    );
-  }
+  const startM = useStartDynamicSession();
+  const stopM = useStopDynamicSession();
+  const emergencyM = useEmergencyStopDynamicSession();
+  const after = { onSuccess: () => qc.invalidateQueries({ queryKey: ['session-detail'] }) };
 
-  const status    = s(session['status']);
-  const scanState = s(session['scanState']);
-  const isRunning = status === 'RUNNING';
+  if (!validId) return <Shell><Notice tone="danger">잘못된 세션 번호입니다: {id}</Notice></Shell>;
+  if (session.state !== 'ok' || !s) return <Shell><QueryState d={session} what={`DYNAMIC #${sid} 세션`} now={now} /></Shell>;
 
-  const watchlist = (() => {
-    try { return JSON.parse(s(session['watchlistJson'], '[]')) as string[]; }
-    catch { return [] as string[]; }
-  })();
+  const st = sessionStatusView(s.status);
+  const running = s.status === 'RUNNING';
+  const stopped = s.status === 'STOPPED' || s.status === 'EMERGENCY_STOPPED';
+  const scan = scanStateView(s.scanState, running);
+  const watch = parseWatchlist(s.watchlistJson);
+  const cur = (s.currentPosition && typeof s.currentPosition === 'object') ? s.currentPosition as Row : null;
 
-  const pos = session['currentPosition'] as Record<string, unknown> | undefined;
-  const returnPct = n(session['returnPct']);
+  const hist = dataOf(history);
+  const current = hist?.filter(p => positionGroup(p.status) === 'current') ?? [];
+  const closed = hist?.filter(p => positionGroup(p.status) === 'closed') ?? [];
+  const unknownPos = hist?.filter(p => positionGroup(p.status) === 'unknown') ?? [];
+  const logList = dataOf(logs)?.content ?? [];
+  const latest = logs.state === 'ok' ? latestDecisionLine(logList, running) : null;
+
+  // ── 현재 보유 0 확정 조건(F2) — 아래가 모두 참일 때만 '보유 없음' 이다. 하나라도 어긋나면 '현재 미확인'.
+  //   ① 세션·보유 이력 모두 신선한 정상 응답(마지막 성공 뒤 갱신 실패/지연 아님) ② 상태 불명 포지션 0건
+  //   ③ 세션 포인터(currentPosition/currentPositionId)·단계와 모순 없음(운영 중이면 SCANNING)
+  // 종료 세션의 포인터가 실제 CLOSED 행을 가리키고 열린·불명 행이 없으면 '과거 참조' — 현재 보유 포인터로 보지 않는다.
+  const pastRef = closedPointerReference({ status: s.status, sessionFresh: isFresh(session), historyFresh: isFresh(history),
+    pointerId: s.currentPositionId, cur, history: hist });
+  const pointerHeld = (!!cur || s.currentPositionId != null) && !pastRef;
+  const pointerMismatch = history.state === 'ok' && current.length === 0 && pointerHeld;
+  const zeroConfirmed = isFresh(history) && isFresh(session) && current.length === 0 && unknownPos.length === 0
+    && !pointerHeld && (!running || s.scanState === 'SCANNING');
+  const zeroReason = history.state !== 'ok' ? null
+    : current.length > 0 ? null
+    : !isFresh(history) ? '마지막 확인 시 0건 / 현재 미확인(보유 이력 갱신 실패)'
+    : !isFresh(session) ? '마지막 확인 시 0건 / 현재 미확인(세션 갱신 실패)'
+    : unknownPos.length > 0 ? `상태 불명 ${unknownPos.length}건 — 현재 보유 판단 불가`
+    : pointerHeld ? '세션 응답에 현재 포지션이 있으나 이력에 없음 — 현재 미확인'
+    : !zeroConfirmed ? '세션 단계와 맞지 않음 — 현재 미확인' : null;
+  const openNow = current.filter(p => p.status === 'OPEN');
+
+  const initial = num(s.initialCapital), total = num(s.totalAssetKrw);
+  const bookReturn = initial.ok && total.ok && initial.v > 0 ? ((total.v - initial.v) / initial.v) * 100 : null;
+
+  const cautions: { tone: 'warn' | 'danger'; text: string }[] = [];
+  if (!st.known) cautions.push({ tone: 'warn', text: `세션 상태 값이 알려진 목록에 없습니다(${String(s.status)}).` });
+  if (running && s.scanState === 'SCANNING' && history.state === 'ok' && current.length > 0)
+    cautions.push({ tone: 'warn', text: `세션 단계는 '스캔'이지만 OPEN/CLOSING 포지션 ${current.length}건이 있습니다 — 세션 필드와 실제 보유 불일치.` });
+  if (running && s.scanState === 'POSITION_MONITORING' && !cur && history.state === 'ok' && current.length === 0)
+    cautions.push({ tone: 'warn', text: "세션 단계는 '보유 감시'지만 현재 포지션이 응답에 없습니다." });
+  if (pointerMismatch)
+    cautions.push({ tone: 'warn', text: `세션 응답에는 현재 포지션${s.currentPositionId != null ? ` #${String(s.currentPositionId)}` : ''}이 있으나 보유 이력에 OPEN/CLOSING 이 없습니다 — 현재 보유 0으로 확정하지 않습니다.` });
+  if (stopped && history.state === 'ok' && current.length > 0)
+    cautions.push({ tone: 'warn', text: `정지 상태지만 OPEN/CLOSING 포지션 ${current.length}건이 남아 있습니다 — 정상 종료로 확인되지 않음.` });
+  if (stopped && history.state === 'error') cautions.push({ tone: 'warn', text: '정지 상태 — 보유 이력 조회 실패로 잔량·정산 여부를 확인할 수 없습니다.' });
+  if (unknownPos.length > 0) cautions.push({ tone: 'warn', text: `상태를 알 수 없는 포지션 ${unknownPos.length}건 — 합산하지 않았습니다.` });
+  const pastNote = pastRef ? `세션 응답의 포지션 #${pastRef.id} 는 CLOSED 상태인 마지막 포지션 참조입니다 — 현재 보유가 아닙니다. 그 행의 기록 수량은 현재 보유로 합산하지 않습니다.` : null;
+  if (watch.state === 'invalid') cautions.push({ tone: 'warn', text: '감시목록 원문을 해석할 수 없습니다(watchlistJson 형식 오류).' });
+
+  const confirmBase = `DYNAMIC #${sid} (${mode.label})`;
 
   return (
-    <div className="space-y-5">
-
-      {/* ── 헤더 ── */}
-      <div className="flex items-start justify-between gap-4 flex-wrap">
-        <div className="flex items-center gap-3 min-w-0">
-          <Link
-            href="/trading/dynamic"
-            className="text-slate-400 hover:text-white transition-colors shrink-0 text-sm"
-          >
-            ← 목록
-          </Link>
-          <div>
-            <div className="flex items-center gap-2 flex-wrap">
-              {s(session['tradingMode'] || 'REAL') === 'PAPER' && (
-                <span className="text-xs px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-500/40 font-bold">
-                  모의
-                </span>
-              )}
-              <h1 className="text-xl font-bold text-white">{s(session['strategyType'])}</h1>
-              <span className="text-xs px-2 py-0.5 rounded bg-slate-700 text-slate-300">
-                {s(session['timeframe'])}
-              </span>
-              <span className="text-xs px-2 py-0.5 rounded bg-slate-700 text-slate-400">
-                #{sessionId}
-              </span>
-            </div>
-            <div className="flex items-center gap-2 mt-1">
-              <div className={`w-2 h-2 rounded-full ${statusColor[status] ?? 'bg-gray-500'} ${isRunning ? 'animate-pulse' : ''}`} />
-              <span className="text-xs text-slate-400">{statusLabel[status] ?? status}</span>
-              {isRunning && (
-                <span className={`text-xs px-2 py-0.5 rounded border ${
-                  scanState === 'SCANNING'
-                    ? 'bg-blue-500/20 text-blue-300 border-blue-500/30'
-                    : 'bg-yellow-500/20 text-yellow-300 border-yellow-500/30'
-                }`}>
-                  {scanState === 'SCANNING' ? '🔍 스캔 중' : '📊 포지션 감시'}
-                </span>
-              )}
-            </div>
+    <Shell>
+      <header className="flex flex-wrap items-start justify-between gap-4">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-lg font-semibold text-slate-900 dark:text-slate-50">DYNAMIC #{String(s.id)}</h1>
+            <Badge tone={mode.tone}>{mode.label}</Badge>
+            <Badge tone={st.tone}>{st.label}</Badge>
+            {running && <Badge tone={scan.tone}>{scan.label}</Badge>}
           </div>
+          <HeaderFacts items={[
+            { k: '전략', v: str(s.strategyType) ?? <Unknown /> },
+            { k: '코인', v: <>동적 감시 {num(s.targetWatchSize).ok ? `최대 ${String(s.targetWatchSize)}종목` : ''}</> },
+            { k: '주기', v: str(s.timeframe) ?? <Unknown /> },
+            { k: '시작', v: <Time raw={s.startedAt} empty="시작 전" /> },
+            { k: '갱신', v: <RefreshState d={session} now={now} /> },
+          ]} />
+        </div>
+        {(s.status === 'CREATED' || running || stopped) && (
+          <div role="group" aria-label="운영 제어" className="flex items-center gap-2 rounded-lg border border-dashed border-slate-300 p-2 dark:border-slate-700">
+            <span className="px-1 text-xs text-slate-500">운영 제어</span>
+            {!running && (
+              <ControlButton label={s.status === 'CREATED' ? '시작' : '재시작'} pendingLabel="요청 중…" pending={startM.isPending}
+                onConfirm={() => startM.mutate(sid, after)}
+                confirmText={`${confirmBase} 세션을 ${s.status === 'CREATED' ? '시작' : '재시작'}합니다. ${mode.mode === 'REAL' ? '실자금 주문이 나갈 수 있습니다.' : ''}\n계속할까요?`} />
+            )}
+            {running && (
+              <>
+                <ControlButton label="정지" pendingLabel="정지 요청 중…" pending={stopM.isPending} onConfirm={() => stopM.mutate(sid, after)}
+                  confirmText={`${confirmBase} 세션을 정지합니다.\n\n정지에는 보유 포지션 시장가 청산이 포함됩니다(기존 계약).\n계속할까요?`} />
+                <ControlButton danger label="비상정지" pendingLabel="처리 중…" pending={emergencyM.isPending} onConfirm={() => emergencyM.mutate(sid, after)}
+                  confirmText={`${confirmBase} 비상 정지 — 보유 포지션을 시장가로 청산합니다.\n계속할까요?`} />
+              </>
+            )}
+          </div>
+        )}
+      </header>
+      {(startM.isError || stopM.isError || emergencyM.isError) && <Notice tone="danger">운영 요청이 실패했습니다. 세션 상태를 다시 확인하세요.</Notice>}
+
+      <SupervisionLeaseStatus d={lease} now={now} who={{ kind: 'DYNAMIC', id: sid, mode: mode.mode, status: s.status }} />
+
+      <MetricRow>
+        <Metric label="세션 장부 자산" value={<Val raw={s.totalAssetKrw} />}
+          sub={<>초기 <Val raw={s.initialCapital} /> · 장부 기준 {bookReturn === null ? <Unknown /> : <span className="whitespace-nowrap tabular-nums">{fmtPctValue(bookReturn)}</span>}</>}
+          note="매수 시 취득원가로 갱신되는 앱 장부값. 보유 중 시세 변동 미반영. (원천: totalAssetKrw)" />
+        <Metric label="세션 가용 KRW" value={<Val raw={s.availableKrw} />} note="이 세션 장부의 주문 가능 잔액. 계좌 전체 아님. (원천: availableKrw)" />
+        <Metric label="저장 실현손익" value={<Val raw={s.realizedPnl} pnl />}
+          sub={<>미실현(저장) <Val raw={s.unrealizedPnl} pnl /> · 합 <Val raw={s.totalPnl} pnl /></>}
+          note="포지션 저장값 집계. 수수료 반영 범위는 원천에서 보장되지 않아 순손익으로 단정하지 않으며, 화면에서 수수료를 다시 빼거나 더하지 않음. (원천: realizedPnl)" />
+        <Metric label="현재 보유(OPEN/CLOSING)"
+          value={history.state !== 'ok' ? <Unknown label={history.state === 'error' ? '조회 실패' : '불러오는 중'} />
+            : current.length > 0 ? current.map(p => coinLabel(p.coinPair) ?? '?').join(', ')
+            : zeroConfirmed ? '보유 없음' : <Unknown label="현재 미확인" />}
+          sub={history.state === 'ok' && (current.length > 0
+            ? `${current.length}건${isFresh(history) ? '' : ' · 마지막 확인 기준'}`
+            : zeroConfirmed ? (pastRef ? `현재 0건 — 세션의 #${pastRef.id} 는 CLOSED 과거 포지션 참조` : '현재 0건 — 신선한 정상 응답·상태 불명 0·세션 필드 일치') : zeroReason)}
+          note="CLOSED 이력의 수량은 현재 보유로 합산하지 않음. 보유 0은 신선한 정상 응답이고 상태 불명·세션 포인터 모순이 없을 때만 확정." />
+      </MetricRow>
+      <QueryState d={history} what="보유 이력" now={now} />
+
+      <Tabs label="세션 상세 구분" active={tab} onChange={setTab} tabs={[
+        { key: 'summary', label: '요약' },
+        { key: 'positions', label: '포지션·이력', count: history.state === 'ok' ? hist?.length : undefined },
+        { key: 'decisions', label: '판단 기록' },
+        { key: 'settings', label: '설정·위험' },
+      ]} />
+
+      <TabPanel k="summary" active={tab}>
+        {cautions.length > 0 && <div className="space-y-2">{cautions.map((c, i) => <Notice key={i} tone={c.tone}>{c.text}</Notice>)}</div>}
+        {pastNote && <Notice tone="info">{pastNote}</Notice>}
+
+        <div className="grid gap-4 lg:grid-cols-2">
+          <Panel title="현재 단계" aside={running ? scan.label : st.label}>
+            {running && s.scanState === 'POSITION_MONITORING' && cur ? (
+              <CurrentPosition pos={cur} now={now} />
+            ) : (
+              <p className="text-sm text-slate-700 dark:text-slate-200">
+                {running ? (s.scanState === 'SCANNING' ? '매수 후보를 스캔하는 단계입니다. 신호가 나와도 필터·한도를 통과해야 주문이 나갑니다.' : '세션 단계 값을 해석할 수 없습니다.')
+                  : '운영 중이 아닙니다. 아래 감시목록은 마지막으로 저장된 값입니다.'}
+              </p>
+            )}
+            <div className="mt-3 border-t border-slate-100 pt-2 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
+              <b className="font-medium text-slate-600 dark:text-slate-300">실시간 시세 구독</b>:{' '}
+              {history.state !== 'ok' ? '보유 이력 조회가 성공하지 않아 판단하지 않습니다.'
+                : openNow.length > 0 ? `OPEN 보유 ${openNow.map(p => coinLabel(p.coinPair)).join(', ')} 이 구독 대상입니다${isFresh(history) ? '' : '(마지막 확인 기준)'}.`
+                : zeroConfirmed ? '현재 OPEN 보유 0건 — 무보유라면 이 세션 몫 구독 0이 정상일 수 있습니다. 실제 연결 상태는 미확인.'
+                : '현재 보유를 확정하지 못해 구독 0이 정상인지 판단하지 않습니다.'}
+              <details className="mt-1">
+                <summary className="cursor-pointer select-none">구독 기준 보기</summary>
+                <p className="mt-1">구독은 감시목록 전체가 아니라 RUNNING 세션의 OPEN 보유 코인 기준입니다. 세션별 구독·연결 상태 API 가 없어 이 화면은 연결 정상 여부를 판정하지 않습니다.</p>
+              </details>
+            </div>
+          </Panel>
+
+          <Panel title="감시 코인" aside={watch.state === 'ok' ? `${watch.coins.length}종목` : undefined}>
+            {watch.state === 'missing' && <p className="text-sm text-slate-500">감시목록 미수신(값 없음) — 0종목과 다릅니다.</p>}
+            {watch.state === 'invalid' && <p className="text-sm text-amber-800 dark:text-amber-300">감시목록 형식 오류 — 해석하지 않음.</p>}
+            {watch.state === 'ok' && (watch.coins.length === 0 ? <p className="text-sm text-slate-500">정상 응답 — 감시 0종목.</p> : (
+              <ul className="flex flex-wrap gap-1.5" aria-label="감시 코인">
+                {watch.coins.map(c => {
+                  const held = current.some(p => p.coinPair === c);
+                  const pointer = s.currentCoinPair === c;
+                  return (
+                    <li key={c} className={`rounded border px-1.5 py-0.5 text-xs tabular-nums ${held ? 'border-amber-400 font-semibold text-amber-800 dark:border-amber-700 dark:text-amber-300' : 'border-slate-200 text-slate-700 dark:border-slate-700 dark:text-slate-300'}`}>
+                      {coinLabel(c)}{held && ' · 보유'}{pointer && !held && ' · 현재 필드'}
+                    </li>
+                  );
+                })}
+              </ul>
+            ))}
+            <KV rows={[
+              { k: '선택 흐름', v: <>거래량 상위 {num(s.maxCandidateSize).ok ? String(s.maxCandidateSize) : <Unknown />} → ATR≥{num(s.minAtrPct).ok ? `${String(s.minAtrPct)}%` : <Unknown />}, 스프레드≤{num(s.maxSpreadPct).ok ? `${String(s.maxSpreadPct)}%` : <Unknown />} → 최대 {num(s.targetWatchSize).ok ? String(s.targetWatchSize) : <Unknown />}</> },
+              { k: '후보 선택/제외 사유', v: <span className="text-slate-500">원천 없음(코인별 사유 API 미제공)</span> },
+              { k: '목록 저장 시각', v: <Time raw={s.watchlistRefreshedAt} empty="기록 없음" meaning="세션 watchlist_refreshed_at" />, hint: '공유 유니버스 사용 시 실제 갱신은 공용 시간 버킷을 따르며, 설정 주기와 다를 수 있음' },
+            ]} />
+          </Panel>
         </div>
 
-        {/* 액션 버튼 */}
-        <div className="flex gap-2 shrink-0">
-          {status === 'CREATED' && (
-            <button
-              onClick={() => startSession.mutate(sessionId)}
-              className="px-4 py-2 bg-green-600 hover:bg-green-700 text-white text-sm rounded-lg transition-colors"
-            >
-              시작
-            </button>
-          )}
-          {isRunning && (
+        <Panel title="최근 판단" aside="신호 ≠ 주문 승인 ≠ 체결">
+          {!logKind ? <p className="text-sm text-slate-500">자금 모드 미확인 — 로그 구분(DYNAMIC/DYN_PAPER)을 정할 수 없어 조회하지 않음.</p> : (
             <>
-              <button
-                onClick={() => stopSession.mutate(sessionId)}
-                className="px-4 py-2 bg-slate-600 hover:bg-slate-500 text-white text-sm rounded-lg transition-colors"
-              >
-                정지
-              </button>
-              <button
-                onClick={() => { if (confirm('비상 정지하시겠습니까?')) emergencyStop.mutate(sessionId); }}
-                className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white text-sm rounded-lg transition-colors"
-              >
-                비상정지
-              </button>
+              <QueryState d={logs} what="판단 기록" now={now} />
+              {latest && <p className={latest.tone === 'warn' ? 'text-sm text-amber-800 dark:text-amber-300' : 'text-sm text-slate-700 dark:text-slate-200'}>{latest.text}</p>}
             </>
           )}
-          {(status === 'STOPPED' || status === 'EMERGENCY_STOPPED') && (
-            <button
-              onClick={() => startSession.mutate(sessionId)}
-              className="px-4 py-2 bg-green-600 hover:bg-green-700 text-white text-sm rounded-lg transition-colors"
-            >
-              재시작
-            </button>
+        </Panel>
+      </TabPanel>
+
+      <TabPanel k="positions" active={tab}>
+        <Panel title="현재 보유" aside="OPEN · CLOSING">
+          <WithData d={history} what="보유 이력" now={now}>{() => <HoldTable rows={current} empty={zeroConfirmed ? '정상 응답 — 현재 보유 0건.' : `OPEN/CLOSING 행 없음 — ${zeroReason ?? '현재 미확인'}.`} />}</WithData>
+        </Panel>
+        {unknownPos.length > 0 && <Panel title="상태 불명 포지션" aside="합산 제외"><HoldTable rows={unknownPos} /></Panel>}
+        <Panel title="청산 이력" aside="CLOSED · 최신순 · 수량은 기록 수량">
+          <WithData d={history} what="보유 이력" now={now}>{() => <ClosedTable rows={closed} />}</WithData>
+        </Panel>
+        <Panel title="청산 통계" aside="세션 응답의 집계값">
+          <ClosedStats s={s} />
+        </Panel>
+        <Panel title="주문" aside={orders.state === 'ok'
+          ? `${orders.data.sessionKind} #${orders.data.sessionId} · 이 쪽 ${orders.data.content.length}건 / 전체 주문 행 ${num(orders.data.page.totalElements).ok ? String(orders.data.page.totalElements) : '미확인'}건 · 행 ≠ 체결`
+          : orderKind ? `${orderKind} 범위 · 허용 필드` : undefined}>
+          {!orderKind ? <p className="text-sm text-slate-500">자금 모드 미확인 — 주문 범위(DYNAMIC/DYN_PAPER)를 정할 수 없어 조회하지 않음.</p> : (
+            <>
+              <OrderPager label="DYNAMIC 주문" page={orderPage} sort={orderSort} totalPages={dataOf(orders)?.page.totalPages}
+                onPage={setOrderPage} onSort={v => { setOrderSort(v); setOrderPage(0); }} />
+              <WithData d={orders} what="주문" now={now}>{o => (
+                <>
+                  <OrderTable rows={o.content} empty={orderPage > 0 ? '정상 응답 — 이 쪽 주문 0건.' : undefined} />
+                  <p className="mt-2 text-xs text-slate-500">서버 응답 시각 <Time raw={o.asOf} meaning="서버가 이 응답을 만든 시각 — 각 주문 값의 원천 시각 아님" /> · 정렬 {o.sort}</p>
+                </>
+              )}</WithData>
+            </>
           )}
+        </Panel>
+      </TabPanel>
+
+      <TabPanel k="decisions" active={tab}>
+        <Panel title="판단 기록" aside={`최근 20건 · ${logKind ?? '구분 미확인'} · 10초 갱신`}>
+          <p className="mb-2 text-xs text-slate-500 dark:text-slate-400">
+            신호는 전략 판단, &lsquo;주문 진행&rsquo;은 주문을 냈는지(was_executed), 차단은 필터·한도·위험 거절 사유(blocked_reason)입니다.
+          </p>
+          {!logKind ? <p className="text-sm text-slate-500">자금 모드 미확인 — 조회하지 않음.</p>
+            : <WithData d={logs} what="판단 기록" now={now}>{l => <DecisionTable logs={l.content} showCoin />}</WithData>}
+        </Panel>
+      </TabPanel>
+
+      <TabPanel k="settings" active={tab}>
+        <div className="grid gap-4 lg:grid-cols-2">
+          <Panel title="자본·위험 설정">
+            <KV rows={[
+              { k: '자금 모드', v: <Badge tone={mode.tone}>{mode.label}</Badge> },
+              { k: '초기 자본', v: <Val raw={s.initialCapital} /> },
+              { k: '투자 비율', v: (() => { const r = ratioToPct(s.investRatio); return r.ok ? `${r.v.toFixed(1)}%` : <Unknown n={r} />; })(), hint: '가용 KRW 대비' },
+              { k: '손절률 하한', v: <Val raw={s.stopLossPct} kind="pct" signed={false} unit="" />, hint: '실제 손절가는 진입 시 ATR 와 비교해 넓은 쪽 — 포지션의 손절가를 보세요' },
+              { k: '최대 보유', v: s.maxHoldHours == null ? <Unknown /> : (numOrNull(s.maxHoldHours) ?? 0) > 0 ? `${String(s.maxHoldHours)}시간` : '제한 없음(0)' },
+              { k: '응답 수익률(returnPct)', v: <Val raw={s.returnPct} kind="pct" />, hint: '서버는 입력 누락 시 0 을 돌려준다 — 요약에서는 직접 계산값을 씀' },
+            ]} />
+          </Panel>
+          <Panel title="감시목록 필터">
+            <KV rows={[
+              { k: '거래량 상위 후보', v: num(s.maxCandidateSize).ok ? `${String(s.maxCandidateSize)}개` : <Unknown /> },
+              { k: '최종 감시 최대', v: num(s.targetWatchSize).ok ? `${String(s.targetWatchSize)}개` : <Unknown /> },
+              { k: '최소 ATR(14)', v: <Val raw={s.minAtrPct} kind="pct" signed={false} unit="" /> },
+              { k: '최대 스프레드', v: <Val raw={s.maxSpreadPct} kind="pct" signed={false} unit="" /> },
+              { k: '감시목록 갱신 설정', v: num(s.watchlistRefreshMin).ok ? `${String(s.watchlistRefreshMin)}분` : <Unknown />, hint: '세션 설정값. 공유 유니버스 사용 시 실제 주기가 아닐 수 있음' },
+            ]} />
+          </Panel>
+          <Panel title="세션 기록">
+            <KV rows={[
+              { k: '생성', v: <Time raw={s.createdAt} /> },
+              { k: '시작', v: <Time raw={s.startedAt} empty="시작 전" /> },
+              { k: '정지', v: <Time raw={s.stoppedAt} empty="정지 기록 없음" />, hint: stopped ? '정지 기록만으로 잔량·정산 완료를 뜻하지 않음' : undefined },
+              { k: '현재 포지션 ID', v: s.currentPositionId == null ? '없음' : String(s.currentPositionId) },
+            ]} />
+          </Panel>
         </div>
-      </div>
+        <TrialCostCapPanel d={cap} now={now} who={{ kind: 'DYNAMIC', id: sid, mode: mode.mode }} />
+      </TabPanel>
+    </Shell>
+  );
+}
 
-      {/* ── 성과 요약 ── */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <PerfCard label="초기 자본" value={`${fmt(session['initialCapital'])} KRW`} />
-        <PerfCard label="현재 자산" value={`${fmt(session['totalAssetKrw'])} KRW`} />
-        <PerfCard label="가용 KRW"  value={`${fmt(session['availableKrw'])} KRW`} />
-        <PerfCard
-          label="수익률"
-          value={fmtPct(returnPct)}
-          valueColor={returnPct > 0 ? 'text-green-400' : returnPct < 0 ? 'text-red-400' : 'text-slate-300'}
-        />
-      </div>
-
-      {/* ── 손익 분해 (이 세션의 포지션만 집계) ── */}
-      <PnlBreakdownPanel session={session} />
-
-      {/* ── 보유 코인 이력 ── */}
-      <PositionHistoryPanel history={history} />
-
-      {/* ── 현재 단계 ── */}
-      {isRunning && scanState === 'SCANNING' && (
-        <ScanningPanel
-          watchlist={watchlist}
-          currentCoinPair={s(session['currentCoinPair'])}
-          watchlistRefreshedAt={session['watchlistRefreshedAt']}
-          watchlistRefreshMin={session['watchlistRefreshMin']}
-        />
-      )}
-
-      {isRunning && scanState === 'POSITION_MONITORING' && pos && (
-        <MonitoringPanel
-          pos={pos}
-          stopLossPct={session['stopLossPct']}
-          maxHoldHours={session['maxHoldHours']}
-          timeframe={s(session['timeframe'])}
-        />
-      )}
-
-      {!isRunning && watchlist.length > 0 && (
-        <div className="bg-slate-800/50 border border-slate-700/50 rounded-xl p-5">
-          <h2 className="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-3">
-            마지막 감시목록
-          </h2>
-          <div className="flex flex-wrap gap-1.5">
-            {watchlist.map(coin => (
-              <span key={coin} className="text-xs px-2 py-1 rounded bg-slate-700/80 text-slate-400">
-                {coin.replace('KRW-', '')}
-              </span>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* ── 필터 설정 + 세션 설정 ── */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <FilterSettingsPanel session={session} />
-        <SessionSettingsPanel session={session} />
-      </div>
-
-      {/* ── 시각 정보 ── */}
-      <div className="text-xs text-slate-600 space-y-0.5">
-        {!!session['startedAt'] && <div>시작: {fmtKst(session['startedAt'])}</div>}
-        {!!session['stoppedAt'] && <div>정지: {fmtKst(session['stoppedAt'])}</div>}
-        <div>생성: {fmtKst(session['createdAt'])}</div>
-      </div>
+function Shell({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="mx-auto max-w-6xl space-y-4">
+      <Link href="/trading/dynamic" className="inline-block rounded text-sm text-slate-500 outline-none hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-sky-500 dark:hover:text-slate-100">← DYNAMIC 세션 목록</Link>
+      {children}
     </div>
   );
 }
 
-// ── PerfCard ──────────────────────────────────────────────────────────────────
-
-function PerfCard({
-  label,
-  value,
-  valueColor = 'text-white',
-}: {
-  label: string;
-  value: string;
-  valueColor?: string;
-}) {
+function CurrentPosition({ pos, now }: { pos: Row; now: number }) {
+  const opened = toDate(pos.openedAt);
+  const entry = num(pos.entryPrice), sl = num(pos.stopLossPrice), tp = num(pos.takeProfitPrice);
+  const pct = (a: typeof sl) => (entry.ok && a.ok && entry.v > 0 ? fmtPctValue((a.v / entry.v - 1) * 100) : null);
   return (
-    <div className="bg-slate-800/50 border border-slate-700/50 rounded-xl p-4">
-      <div className="text-xs text-slate-400 mb-1">{label}</div>
-      <div className={`text-base font-bold ${valueColor} break-all`}>{value}</div>
-    </div>
+    <KV rows={[
+      { k: '코인', v: <b>{coinLabel(pos.coinPair) ?? <Unknown />}</b> },
+      { k: '상태', v: (() => { const v = positionStatusView(pos.status, pos); return <Badge tone={v.tone}>{v.label}</Badge>; })() },
+      { k: '진입가', v: <Val raw={pos.entryPrice} /> },
+      { k: '손절가', v: <><Val raw={pos.stopLossPrice} />{pct(sl) && <span className="ml-1 text-xs text-slate-500">({pct(sl)})</span>}</> },
+      { k: '익절가', v: <><Val raw={pos.takeProfitPrice} />{pct(tp) && <span className="ml-1 text-xs text-slate-500">({pct(tp)})</span>}</> },
+      { k: '투입 KRW', v: <Val raw={pos.investedKrw} />, hint: '저장 투입액 — 매수 수수료 포함 여부는 정산 경로마다 다름' },
+      { k: '미실현(저장)', v: <Val raw={pos.unrealizedPnl} pnl /> },
+      { k: '진입', v: <><Time raw={pos.openedAt} />{opened && <span className="ml-1 text-xs text-slate-500">· {fmtMinutes((now - opened.getTime()) / 60000)} 보유</span>}</> },
+    ]} />
   );
 }
 
-// ── 청산 사유 어휘 ────────────────────────────────────────────────────────────
-//
-// ExitReason enum (V73)과 1:1. 자유 텍스트 사유와 달리 집계 가능한 축이라, 이걸 보면
-// "손절에 몰려 있는가 / 시간초과로 끌려나가는가"를 한눈에 읽을 수 있다.
-
-const exitReasonLabel: Record<string, string> = {
-  STOP_LOSS:       '손절',
-  TAKE_PROFIT:     '익절',
-  TRAILING_STOP:   '트레일링',
-  TIME_STOP:       '시간초과',
-  STRATEGY_SIGNAL: '전략신호',
-  BLACK_SWAN:      '급락가드',
-  FORCED_STOP:     '강제정지',
-  UNKNOWN:         '미분류',
-};
-
-const exitReasonStyle: Record<string, string> = {
-  STOP_LOSS:       'bg-red-500/20 text-red-300 border-red-500/30',
-  TAKE_PROFIT:     'bg-green-500/20 text-green-300 border-green-500/30',
-  TRAILING_STOP:   'bg-green-500/15 text-green-400 border-green-500/25',
-  TIME_STOP:       'bg-amber-500/20 text-amber-300 border-amber-500/30',
-  STRATEGY_SIGNAL: 'bg-blue-500/20 text-blue-300 border-blue-500/30',
-  BLACK_SWAN:      'bg-orange-500/20 text-orange-300 border-orange-500/30',
-  FORCED_STOP:     'bg-slate-600/40 text-slate-300 border-slate-500/30',
-  UNKNOWN:         'bg-slate-700/50 text-slate-400 border-slate-600/30',
-};
-
-function holdLabel(minutes: unknown): string {
-  const m = Number(minutes ?? 0);
-  if (m < 60) return `${m}분`;
-  return `${Math.floor(m / 60)}시간 ${m % 60}분`;
+function HoldTable({ rows, empty = '정상 응답 — 현재 보유 0건.' }: { rows: Row[]; empty?: string }) {
+  const cols: Col<Row>[] = [
+    { key: 'c', head: '코인', cell: p => <b>{coinLabel(p.coinPair) ?? '—'}</b> },
+    { key: 's', head: '상태', cell: p => { const v = positionStatusView(p.status, p); return <Badge tone={v.tone}>{v.label}</Badge>; } },
+    { key: 'q', head: '수량', align: 'right', cell: p => <Val raw={p.size} kind="qty" /> },
+    { key: 'a', head: '평균 단가', align: 'right', cell: p => <Val raw={p.avgPrice} /> },
+    { key: 'i', head: '투입 KRW', align: 'right', cell: p => <Val raw={p.investedKrw} /> },
+    { key: 'u', head: '미실현(저장)', align: 'right', cell: p => <Val raw={p.unrealizedPnl} pnl /> },
+    { key: 'sl', head: '손절가', align: 'right', mobileHide: true, cell: p => <Val raw={p.stopLossPrice} /> },
+    { key: 'tp', head: '익절가', align: 'right', mobileHide: true, cell: p => <Val raw={p.takeProfitPrice} /> },
+    { key: 'o', head: '진입', cell: p => <Time raw={p.openedAt} /> },
+    { key: 'r', head: '매수 사유', mobileHide: true, className: 'max-w-xs', cell: p => <span className="text-slate-600 dark:text-slate-300">{str(p.buyReason) ?? '사유 기록 없음'}</span> },
+  ];
+  return <DataTable rows={rows} cols={cols} rowKey={p => String(p.id)} caption="현재 보유" empty={empty} />;
 }
 
-// ── PnlBreakdownPanel ─────────────────────────────────────────────────────────
-//
-// `수익률`(위 카드)은 total_asset_krw 기준이라 보유 중 시세 변동을 반영하지 않는다.
-// 여기서는 이 세션의 포지션만 집계한 실현/미실현을 분리해 보여줘서, 위 수치와
-// 어긋날 때 원인(미실현 반영 안 됨)을 바로 읽을 수 있게 한다.
-//
-// ⚠️ 2026-09-01 이전에는 이 패널이 모의(PAPER) 세션에서 **항상 0**이었다. 백엔드가
-// session_kind 를 'DYNAMIC' 으로 하드코딩해 'DYN_PAPER' 로 저장된 페이퍼 포지션을 한
-// 건도 못 찾았기 때문이다. 아래 '보유 코인 이력'도 같은 이유로 통째로 비어 있었다.
+/**
+ * 무거래 확정 행만 청산가·실현·수익률을 '해당 없음' 으로 둔다(closedTradeKind 의 no-trade: ENTRY_REJECTED·수량 0·주문 0).
+ * 🔴 CLOSED·수량 0 만으로는 숨기지 않는다 — 응답에 주문·체결·실현값이 있으면 그대로 보이고, 누락이면 '미확인'.
+ */
+const isNoTrade = (p: Row) => p.status === 'CLOSED' && closedTradeKind(p) === 'no-trade';
+const NA = <span className="text-slate-500">해당 없음(무거래)</span>;
 
-function PnlBreakdownPanel({ session }: { session: Record<string, unknown> }) {
-  const realized   = n(session['realizedPnl']);
-  const unrealized = n(session['unrealizedPnl']);
-  const total      = n(session['totalPnl']);
-  const totalFee   = n(session['totalFee']);
-  const grossPnl   = n(session['grossPnl']);
-  const closed     = n(session['closedTradeCount']);
-  const openCount  = n(session['openPositionCount']);
-  const wins       = n(session['winCount']);
-  const winRate    = session['winRatePct'];
-  const avgPnl     = session['avgPnl'];
-  const avgHold    = session['avgHoldMinutes'];
-  const exitCounts = (session['exitReasonCounts'] ?? {}) as Record<string, number>;
-  const exitTotal  = Object.values(exitCounts).reduce((a, b) => a + Number(b ?? 0), 0);
+function ClosedTable({ rows }: { rows: Row[] }) {
+  const cols: Col<Row>[] = [
+    { key: 'c', head: '코인', cell: p => <b>{coinLabel(p.coinPair) ?? '—'}</b> },
+    {
+      key: 's', head: '결과', cell: p => {
+        const v = positionStatusView(p.status, p);
+        return <span className="flex flex-wrap gap-1"><Badge tone={v.tone}>{v.label}</Badge>{exitLabel(p.exitReason) && <Badge>{exitLabel(p.exitReason)}</Badge>}{p.countsTowardPerformance === false && <Badge tone="warn">성과 제외</Badge>}</span>;
+      },
+    },
+    { key: 'q', head: '기록 수량', align: 'right', mobileHide: true, cell: p => <Val raw={p.size} kind="qty" /> },
+    { key: 'e', head: '진입가', align: 'right', mobileHide: true, cell: p => <Val raw={p.avgPrice ?? p.entryPrice} /> },
+    { key: 'x', head: '청산가', align: 'right', cell: p => (isNoTrade(p) ? NA : p.exitPrice == null ? <Unknown label="기록 없음" /> : <Val raw={p.exitPrice} />) },
+    { key: 'r', head: '저장 실현', align: 'right', cell: p => (isNoTrade(p) ? NA : <Val raw={p.realizedPnl} pnl />) },
+    { key: 'p', head: '수익률(저장)', align: 'right', cell: p => (isNoTrade(p) ? NA : <Val raw={p.returnPct} kind="pct" pnl unit="" />) },
+    { key: 'n', head: '주문 수', align: 'right', mobileHide: true, cell: p => (num(p.orderCount).ok ? String(p.orderCount) : <Unknown />) },
+    { key: 'f', head: '수수료 환산(참고)', align: 'right', mobileHide: true, cell: p => <Val raw={p.totalFee} /> },
+    { key: 'h', head: '보유', mobileHide: true, cell: p => fmtMinutes(p.holdMinutes) ?? <Unknown /> },
+    { key: 't', head: '매도 확인', cell: p => (p.sellAt ? <Time raw={p.sellAt} meaning="매도 주문 filled_at — 앱 체결 확인 시각" /> : <Time raw={p.closedAt} meaning="포지션 closed_at" />) },
+    { key: 'why', head: '매수/매도 사유', mobileHide: true, className: 'max-w-sm', cell: p => <span className="text-xs text-slate-600 dark:text-slate-300">매수: {str(p.buyReason) ?? '기록 없음'}<br />매도: {str(p.sellReason) ?? '기록 없음'}</span> },
+  ];
+  return <DataTable rows={rows} cols={cols} rowKey={p => String(p.id)} caption="청산 이력" empty="정상 응답 — 청산 이력 0건." />;
+}
 
+function ClosedStats({ s }: { s: Row }) {
+  const closedN = num(s.closedTradeCount);
+  const counts = (s.exitReasonCounts && typeof s.exitReasonCounts === 'object') ? s.exitReasonCounts as Record<string, unknown> : null;
   return (
-    <div className="bg-slate-800/50 border border-slate-700/50 rounded-xl p-5 space-y-4">
-      <div className="flex items-center gap-2">
-        <h2 className="text-sm font-semibold text-slate-400 uppercase tracking-wider">손익 분해</h2>
-        <span className="text-xs text-slate-600">이 세션의 포지션만 집계</span>
-      </div>
-
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <MiniStat label="실현 손익"   value={signed(realized)}   unit="KRW · 수수료 차감 후" color={pnlColor(realized)} />
-        <MiniStat label="미실현 손익" value={signed(unrealized)} unit={openCount > 0 ? `보유 ${openCount}건` : 'KRW'} color={pnlColor(unrealized)} />
-        <MiniStat label="합계"        value={signed(total)}      unit="KRW" color={pnlColor(total)} />
-        <MiniStat
-          label="지불 수수료"
-          value={`-${fmt(totalFee)}`}
-          unit={grossPnl !== 0 ? `수수료 전 ${signed(grossPnl)}` : 'KRW'}
-          color="text-slate-400"
-        />
-      </div>
-
-      {/* 실현손익은 이미 순손익이다 — 화면에서 또 빼면 이중 차감이 된다. */}
-      <p className="text-xs text-slate-600">
-        실현 손익은 매수·매도 수수료(0.05% × 2회)를 <b className="text-slate-500">이미 뺀 순손익</b>입니다.
-        &lsquo;수수료 전&rsquo;은 마찰비용이 성과를 얼마나 갉아먹었는지 보기 위한 가정값입니다.
-      </p>
-
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <MiniStat label="청산 거래" value={String(closed)} unit="건" />
-        <MiniStat
-          label="승률"
-          value={winRate === null || winRate === undefined ? '—' : `${n(winRate).toFixed(1)}%`}
-          unit={closed > 0 ? `${wins}승 ${closed - wins}패` : '표본 없음'}
-        />
-        <MiniStat
-          label="건당 평균"
-          value={avgPnl === null || avgPnl === undefined ? '—' : signed(avgPnl)}
-          unit="KRW"
-          color={avgPnl === null || avgPnl === undefined ? undefined : pnlColor(avgPnl)}
-        />
-        <MiniStat
-          label="평균 보유"
-          value={avgHold === null || avgHold === undefined ? '—' : holdLabel(avgHold)}
-          unit="청산 기준"
-        />
-      </div>
-
-      {/* 최고/최저 — 손익이 한두 건에 쏠려 있는지 확인용 */}
-      {(!!session['bestCoin'] || !!session['worstCoin']) && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-          {!!session['bestCoin'] && (
-            <div className="bg-slate-900/40 rounded-lg p-3 flex items-center justify-between">
-              <span className="text-slate-500">최고 수익</span>
-              <span className="text-slate-200">
-                {s(session['bestCoin']).replace('KRW-', '')}
-                <span className={`ml-2 font-bold ${pnlColor(session['bestPnl'])}`}>{signed(session['bestPnl'])} KRW</span>
-              </span>
-            </div>
-          )}
-          {!!session['worstCoin'] && (
-            <div className="bg-slate-900/40 rounded-lg p-3 flex items-center justify-between">
-              <span className="text-slate-500">최대 손실</span>
-              <span className="text-slate-200">
-                {s(session['worstCoin']).replace('KRW-', '')}
-                <span className={`ml-2 font-bold ${pnlColor(session['worstPnl'])}`}>{signed(session['worstPnl'])} KRW</span>
-              </span>
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* 청산 사유 분포 — "왜 나왔는가"가 성과보다 먼저 읽혀야 한다 */}
-      {exitTotal > 0 && (
-        <div className="bg-slate-900/40 rounded-lg p-3">
-          <div className="text-xs text-slate-500 mb-2">청산 사유 분포</div>
-          <div className="flex flex-wrap gap-1.5">
-            {Object.entries(exitCounts)
-              .sort((a, b) => Number(b[1]) - Number(a[1]))
-              .map(([reason, count]) => (
-                <span
-                  key={reason}
-                  className={`text-xs px-2 py-1 rounded border ${exitReasonStyle[reason] ?? exitReasonStyle.UNKNOWN}`}
-                >
-                  {exitReasonLabel[reason] ?? reason} {String(count)}건
-                  <span className="opacity-60 ml-1">
-                    ({Math.round((Number(count) / exitTotal) * 100)}%)
-                  </span>
-                </span>
-              ))}
-          </div>
-          {Number(exitCounts['FORCED_STOP'] ?? 0) > 0 && (
-            <p className="text-xs text-slate-600 mt-2">
-              강제정지 건은 청산가가 시장이 아니라 개입 시각으로 정해집니다 — 전략 성과로 읽지 마세요.
-            </p>
-          )}
-        </div>
-      )}
-
-      {closed > 0 && closed < 10 && (
-        <p className="text-xs text-slate-600">
-          표본 {closed}건 — 승률·수익률은 아직 통계적 의미가 없습니다. 부호와 사유를 보세요.
+    <>
+      <KV rows={[
+        { k: '유효 청산', v: closedN.ok ? `${closedN.v}건` : <Unknown n={closedN} />, hint: '서버 집계 기준: 기록 수량>0 이고 저장 실현값이 있는 CLOSED 만' },
+        { k: '승률', v: s.winRatePct == null ? (closedN.ok && closedN.v === 0 ? '표본 없음' : <Unknown />) : <>{String(s.winRatePct)}% <span className="text-xs text-slate-500">({String(s.winCount ?? '?')}승)</span></> },
+        { k: '건당 평균(저장 실현)', v: s.avgPnl == null ? '—' : <Val raw={s.avgPnl} pnl /> },
+        { k: '평균 보유', v: s.avgHoldMinutes == null ? '—' : fmtMinutes(s.avgHoldMinutes) ?? <Unknown /> },
+        { k: '최고 / 최저', v: <>{coinLabel(s.bestCoin) ?? '—'} <Val raw={s.bestPnl ?? null} pnl /> / {coinLabel(s.worstCoin) ?? '—'} <Val raw={s.worstPnl ?? null} pnl /></> },
+        { k: '수수료 환산(참고)', v: <Val raw={s.totalFee} />, hint: '서버가 투입액·청산가에 수수료율을 곱해 다시 계산한 값 — 저장 실현손익 반영 여부는 원천에서 보장되지 않아 화면에서 빼거나 더하지 않음' },
+      ]} />
+      {counts && Object.keys(counts).length > 0 && (
+        <p className="mt-2 text-xs text-slate-600 dark:text-slate-300">
+          청산 사유: {Object.entries(counts).map(([k, v]) => `${exitLabel(k)} ${String(v)}건`).join(' · ')}
         </p>
       )}
-    </div>
-  );
-}
-
-function signed(v: unknown): string {
-  const num = Number(v ?? 0);
-  return (num >= 0 ? '+' : '') + fmt(num);
-}
-
-function MiniStat({
-  label, value, unit, color = 'text-slate-200',
-}: {
-  label: string; value: string; unit?: string; color?: string;
-}) {
-  return (
-    <div className="bg-slate-900/40 rounded-lg p-3">
-      <div className="text-xs text-slate-500 mb-1">{label}</div>
-      <div className={`text-sm font-bold ${color} break-all`}>{value}</div>
-      {unit && <div className="text-xs text-slate-600 mt-0.5">{unit}</div>}
-    </div>
-  );
-}
-
-// ── PositionHistoryPanel ──────────────────────────────────────────────────────
-//
-// 동적 세션은 워치리스트를 돌며 보유 코인이 계속 바뀌므로, 현재 포지션만으로는
-// 세션이 무엇을 왜 사고팔았는지 알 수 없다. 매수/매도 사유와 손익을 함께 나열한다.
-
-function PositionHistoryPanel({ history }: { history: Record<string, unknown>[] }) {
-  return (
-    <div className="bg-slate-800/50 border border-slate-700/50 rounded-xl p-5">
-      <div className="flex items-center gap-2 mb-4">
-        <h2 className="text-sm font-semibold text-slate-400 uppercase tracking-wider">보유 코인 이력</h2>
-        <span className="text-xs px-2 py-0.5 rounded bg-slate-700 text-slate-300">{history.length}건</span>
-        <span className="text-xs text-slate-600 ml-auto">최신순 · 매수/매도 사유와 수수료 포함</span>
-      </div>
-
-      {history.length === 0 ? (
-        <p className="text-xs text-slate-500">아직 진입한 포지션이 없습니다.</p>
-      ) : (
-        <div className="space-y-2">
-          {history.map(h => <HistoryRow key={String(h['id'])} h={h} />)}
-        </div>
-      )}
-    </div>
-  );
-}
-
-function HistoryRow({ h }: { h: Record<string, unknown> }) {
-  const status     = s(h['status']);
-  const isClosed   = status === 'CLOSED';
-  const pnl        = n(isClosed ? h['realizedPnl'] : h['unrealizedPnl']);
-  const returnPct  = h['returnPct'];
-  const size       = n(h['size']);
-  const entryPrice = n(h['avgPrice'] ?? h['entryPrice']);
-  const exitPrice  = n(h['exitPrice']);
-  const totalFee   = n(h['totalFee']);
-  const grossPnl   = h['grossPnl'];
-  const exitReason = s(h['exitReason']);
-  const buyReason  = s(h['buyReason']);
-  const sellReason = s(h['sellReason']);
-
-  // size=0 인 채로 CLOSED = 주문이 체결되지 않고 정리된 고아 포지션.
-  // 손익 0건이라 성과로 읽으면 안 되므로 따로 표시한다.
-  const isOrphan = isClosed && size === 0;
-
-  return (
-    <div className="bg-slate-900/40 rounded-lg p-3 space-y-2">
-      {/* 헤더 줄 */}
-      <div className="flex items-center gap-2 flex-wrap text-sm">
-        <span className="font-bold text-white">{s(h['coinPair']).replace('KRW-', '')}</span>
-        <span className={`text-xs px-2 py-0.5 rounded ${
-          isOrphan  ? 'bg-slate-700 text-slate-400'
-          : isClosed ? 'bg-slate-700 text-slate-300'
-          : 'bg-yellow-500/20 text-yellow-300'
-        }`}>
-          {isOrphan ? '미체결 정리' : isClosed ? '청산됨' : status === 'CLOSING' ? '청산 중' : '보유 중'}
-        </span>
-        {!!exitReason && (
-          <span className={`text-xs px-2 py-0.5 rounded border ${exitReasonStyle[exitReason] ?? exitReasonStyle.UNKNOWN}`}>
-            {exitReasonLabel[exitReason] ?? exitReason}
-          </span>
-        )}
-        {!!h['marketRegime'] && (
-          <span className="text-xs px-2 py-0.5 rounded bg-slate-700/60 text-slate-400">
-            {regimeLabel[s(h['marketRegime'])] ?? s(h['marketRegime'])}
-          </span>
-        )}
-        {!isOrphan && (
-          <span className={`ml-auto font-bold ${pnlColor(pnl)}`}>
-            {signed(pnl)} KRW
-            {returnPct !== null && returnPct !== undefined && (
-              <span className="ml-1.5 text-xs">({fmtPct(returnPct)})</span>
-            )}
-          </span>
-        )}
-      </div>
-
-      {/* 가격·수량 줄 */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs text-slate-400">
-        <div><span className="text-slate-600">진입가</span> {entryPrice > 0 ? fmt(entryPrice) : '—'}</div>
-        <div>
-          <span className="text-slate-600">청산가</span>{' '}
-          {exitPrice > 0 ? fmt(exitPrice) : isClosed ? '기록 없음' : '—'}
-        </div>
-        <div><span className="text-slate-600">투자금</span> {fmt(h['investedKrw'])} KRW</div>
-        <div><span className="text-slate-600">수량</span> {size > 0 ? size.toFixed(8) : '—'}</div>
-      </div>
-
-      {/* 손익·수수료 줄 — 실현손익은 순손익이므로 수수료는 '이미 빠진 금액'으로 표기한다 */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs text-slate-400">
-        <div>
-          <span className="text-slate-600">보유</span> {holdLabel(h['holdMinutes'])}
-        </div>
-        <div>
-          <span className="text-slate-600">수수료</span>{' '}
-          <span className="text-slate-300">-{fmt(totalFee)}</span>
-          <span className="text-slate-600"> (매수 {fmt(h['entryFee'])} + 매도 {fmt(h['exitFee'])})</span>
-        </div>
-        {grossPnl !== null && grossPnl !== undefined && (
-          <div>
-            <span className="text-slate-600">수수료 전</span>{' '}
-            <span className={pnlColor(grossPnl)}>{signed(grossPnl)}</span>
-          </div>
-        )}
-        {!!h['rulesetHash'] && (
-          <div title="이 포지션을 만든 매매 규칙 지문 — 지문이 다르면 다른 규칙의 결과라 합산하면 안 됩니다">
-            <span className="text-slate-600">규칙</span>{' '}
-            <span className="font-mono text-slate-500">{s(h['rulesetHash'])}</span>
-          </div>
-        )}
-      </div>
-
-      {/* 손절/익절 설정값 — 실제 청산가와 비교해 "얼마나 지나쳐서 체결됐는지" 읽는다 */}
-      {(n(h['stopLossPrice']) > 0 || n(h['takeProfitPrice']) > 0) && (
-        <div className="grid grid-cols-2 gap-2 text-xs text-slate-500">
-          {n(h['stopLossPrice']) > 0 && (
-            <div><span className="text-slate-600">손절가</span> {fmt(h['stopLossPrice'])}</div>
-          )}
-          {n(h['takeProfitPrice']) > 0 && (
-            <div><span className="text-slate-600">익절가</span> {fmt(h['takeProfitPrice'])}</div>
-          )}
-        </div>
-      )}
-
-      {/* 사유 줄 */}
-      <div className="space-y-1 text-xs border-t border-slate-700/40 pt-2">
-        <ReasonLine icon="🟢" label="매수" reason={buyReason} at={h['buyAt'] ?? h['openedAt']} />
-        {(isClosed || status === 'CLOSING') && (
-          <ReasonLine icon="🔴" label="매도" reason={sellReason} at={h['sellAt'] ?? h['closedAt']} />
-        )}
-      </div>
-    </div>
-  );
-}
-
-function ReasonLine({
-  icon, label, reason, at,
-}: {
-  icon: string; label: string; reason: string; at: unknown;
-}) {
-  return (
-    <div className="flex gap-2">
-      <span className="shrink-0">{icon}</span>
-      <span className="text-slate-500 shrink-0 w-8">{label}</span>
-      <span className="text-slate-300 break-all flex-1">{reason || '사유 기록 없음'}</span>
-      <span className="text-slate-600 shrink-0 hidden md:block">{fmtKst(at)}</span>
-    </div>
-  );
-}
-
-// ── ScanningPanel ─────────────────────────────────────────────────────────────
-
-function ScanningPanel({
-  watchlist,
-  currentCoinPair,
-  watchlistRefreshedAt,
-  watchlistRefreshMin,
-}: {
-  watchlist: string[];
-  currentCoinPair: string;
-  watchlistRefreshedAt: unknown;
-  watchlistRefreshMin: unknown;
-}) {
-  return (
-    <div className="bg-slate-800/50 border border-blue-500/20 rounded-xl p-5 space-y-4">
-      <div className="flex items-center gap-2">
-        <div className="w-2 h-2 rounded-full bg-blue-400 animate-pulse" />
-        <h2 className="text-sm font-semibold text-blue-300">매수 기회 스캔 중</h2>
-        <span className="text-xs text-slate-500 ml-auto">감시 {watchlist.length}개 종목</span>
-      </div>
-
-      {/* 감시목록 */}
-      {watchlist.length > 0 ? (
-        <div className="flex flex-wrap gap-1.5">
-          {watchlist.map(coin => (
-            <span
-              key={coin}
-              className={`text-xs px-2.5 py-1 rounded-lg font-medium ${
-                coin === currentCoinPair
-                  ? 'bg-yellow-500/30 text-yellow-200 border border-yellow-500/40'
-                  : 'bg-slate-700/80 text-slate-300 border border-slate-600/40'
-              }`}
-            >
-              {coin.replace('KRW-', '')}
-            </span>
-          ))}
-        </div>
-      ) : (
-        <p className="text-xs text-slate-500">감시목록 구성 중 (다음 틱에 갱신됩니다)</p>
-      )}
-
-      {/* 갱신 타이머 */}
-      <div className="flex items-center gap-6 text-xs border-t border-slate-700/50 pt-3">
-        <div>
-          <span className="text-slate-500">다음 갱신</span>
-          <span className="ml-2 text-slate-200 font-medium">
-            {nextRefreshLabel(watchlistRefreshedAt, watchlistRefreshMin)}
-          </span>
-        </div>
-        {!!watchlistRefreshedAt && (
-          <div>
-            <span className="text-slate-500">마지막 갱신</span>
-            <span className="ml-2 text-slate-400">{fmtKst(watchlistRefreshedAt)}</span>
-          </div>
-        )}
-      </div>
-
-      {/* 진입 조건 */}
-      <div className="bg-slate-900/40 rounded-lg p-3 text-xs space-y-1 text-slate-400">
-        <div className="text-slate-300 font-medium mb-1.5">진입 조건 (AND)</div>
-        <div>• 전략 신호 BUY</div>
-        <div>• EMA200 상향 — 가격이 200 이동평균선 위 (상승 추세)</div>
-        <div>• 레인지 마켓 제외 — 횡보 구간에서 매수 차단</div>
-        <div>• 순차 단일 포지션 — 매수 후 POSITION_MONITORING으로 전환</div>
-      </div>
-    </div>
-  );
-}
-
-// ── MonitoringPanel ───────────────────────────────────────────────────────────
-
-/** 타임프레임별 전략 SELL 최소 보유시간(3봉 기준, 분) — 백엔드 SignalExitGate.resolveMinHoldMinutes 와 일치. */
-function minHoldMinutesForTimeframe(timeframe: string): number {
-  switch (timeframe.trim().toUpperCase()) {
-    case 'M1':  return 3;
-    case 'M5':  return 15;
-    case 'M15': return 45;
-    case 'M30': return 90;
-    case 'H1':  return 180;
-    case 'H4':  return 720;
-    case 'D1':  return 4320;
-    default:    return 180;
-  }
-}
-
-function MonitoringPanel({
-  pos,
-  stopLossPct,
-  maxHoldHours,
-  timeframe,
-}: {
-  pos: Record<string, unknown>;
-  stopLossPct: unknown;
-  maxHoldHours: unknown;
-  timeframe: string;
-}) {
-  const entryPrice      = n(pos['entryPrice']);
-  const stopLossPrice   = n(pos['stopLossPrice']);
-  const takeProfitPrice = n(pos['takeProfitPrice']);
-  const unrealizedPnl   = n(pos['unrealizedPnl']);
-  const investedKrw     = n(pos['investedKrw']);
-  const regime          = s(pos['marketRegime']);
-
-  // 실제 적용된 SL/TP 폭은 진입 시점 ATR로 정해지므로, 세션 설정값이 아니라
-  // 포지션에 박힌 가격에서 역산해야 맞다 (설정값은 하한일 뿐).
-  const slPct = entryPrice > 0 && stopLossPrice > 0
-    ? (1 - stopLossPrice / entryPrice) * 100
-    : n(stopLossPct);
-  const tpPct = entryPrice > 0 && takeProfitPrice > 0
-    ? (takeProfitPrice / entryPrice - 1) * 100
-    : slPct * 2;
-  const maxHold = n(maxHoldHours);
-
-  return (
-    <div className="bg-slate-800/50 border border-yellow-500/20 rounded-xl p-5 space-y-4">
-      <div className="flex items-center gap-2">
-        <div className="w-2 h-2 rounded-full bg-yellow-400 animate-pulse" />
-        <h2 className="text-sm font-semibold text-yellow-300">포지션 감시 중</h2>
-        <span className="text-lg font-bold text-white ml-2">
-          {s(pos['coinPair']).replace('KRW-', '')}
-        </span>
-        {regime && (
-          <span className="text-xs px-2 py-0.5 rounded bg-slate-700 text-slate-300 ml-auto">
-            {regimeLabel[regime] ?? regime} 레짐
-          </span>
-        )}
-      </div>
-
-      {/* 가격 그리드 */}
-      <div className="grid grid-cols-3 gap-3">
-        <PriceBox label="진입가" value={entryPrice} unit="KRW" />
-        <PriceBox label="손절가" value={stopLossPrice} unit="KRW" color="text-red-400" note={`-${slPct.toFixed(2)}%`} />
-        <PriceBox label="익절가" value={takeProfitPrice} unit="KRW" color="text-green-400" note={`+${tpPct.toFixed(2)}%`} />
-      </div>
-
-      {/* 메타 정보 */}
-      <div className="grid grid-cols-3 gap-3 text-xs">
-        <div className="bg-slate-900/40 rounded-lg p-3">
-          <div className="text-slate-500 mb-1">투자금액</div>
-          <div className="text-slate-200 font-medium">{fmt(investedKrw)} KRW</div>
-        </div>
-        <div className="bg-slate-900/40 rounded-lg p-3">
-          <div className="text-slate-500 mb-1">미실현 손익</div>
-          <div className={`font-bold ${pnlColor(unrealizedPnl)}`}>
-            {unrealizedPnl >= 0 ? '+' : ''}{fmt(unrealizedPnl)} KRW
-          </div>
-        </div>
-        <div className="bg-slate-900/40 rounded-lg p-3">
-          <div className="text-slate-500 mb-1">보유 시간</div>
-          <div className="text-slate-200 font-medium">{holdDuration(pos['openedAt'])}</div>
-        </div>
-      </div>
-
-      {/* 청산 조건 */}
-      <div className="bg-slate-900/40 rounded-lg p-3 text-xs space-y-1 text-slate-400">
-        <div className="text-slate-300 font-medium mb-1.5">청산 조건 (OR)</div>
-        <div>• 전략 신호 SELL (최소 보유 {minHoldMinutesForTimeframe(timeframe)}분·3봉 + 수익 0.3% 이상)</div>
-        <div>• 손절가 도달: {fmt(stopLossPrice)} KRW 이하 (진입가 −{slPct.toFixed(2)}%, ATR 2배 기준)</div>
-        {takeProfitPrice > 0 && <div>• 익절가 도달: {fmt(takeProfitPrice)} KRW 이상 (+{tpPct.toFixed(2)}%)</div>}
-        {maxHold > 0 && <div>• 보유 {maxHold}시간 초과 시 손익 무관 청산 (time stop)</div>}
-      </div>
-    </div>
-  );
-}
-
-function PriceBox({
-  label,
-  value,
-  unit,
-  color = 'text-white',
-  note,
-}: {
-  label: string;
-  value: number;
-  unit: string;
-  color?: string;
-  note?: string;
-}) {
-  return (
-    <div className="bg-slate-900/40 rounded-lg p-3 text-center">
-      <div className="text-xs text-slate-500 mb-1">{label}</div>
-      <div className={`text-sm font-bold ${color} break-all`}>
-        {value > 0 ? fmt(value) : '—'}
-      </div>
-      <div className="text-xs text-slate-600">{unit}{note ? ` (${note})` : ''}</div>
-    </div>
-  );
-}
-
-// ── FilterSettingsPanel ───────────────────────────────────────────────────────
-
-function FilterSettingsPanel({ session }: { session: Record<string, unknown> }) {
-  return (
-    <div className="bg-slate-800/50 border border-slate-700/50 rounded-xl p-5">
-      <h2 className="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-4">
-        워치리스트 필터
-      </h2>
-
-      {/* 후보 → 감시 흐름 */}
-      <div className="flex items-center gap-2 mb-4">
-        <div className="flex-1 bg-slate-900/60 rounded-lg p-3 text-center">
-          <div className="text-xs text-slate-500">거래량 상위 후보</div>
-          <div className="text-2xl font-bold text-white">{s(session['maxCandidateSize'])}</div>
-          <div className="text-xs text-slate-600">개</div>
-        </div>
-        <div className="text-slate-600 text-lg">→</div>
-        <div className="text-xs text-slate-500 text-center leading-relaxed">
-          <div>ATR ≥ {s(session['minAtrPct'])}%</div>
-          <div>스프레드 ≤ {s(session['maxSpreadPct'])}%</div>
-        </div>
-        <div className="text-slate-600 text-lg">→</div>
-        <div className="flex-1 bg-blue-900/30 border border-blue-500/20 rounded-lg p-3 text-center">
-          <div className="text-xs text-blue-400">최종 감시목록</div>
-          <div className="text-2xl font-bold text-blue-300">{s(session['targetWatchSize'])}</div>
-          <div className="text-xs text-blue-600">개</div>
-        </div>
-      </div>
-
-      <div className="space-y-2 text-xs text-slate-400">
-        <Row label="최소 ATR(14)%"  value={`${s(session['minAtrPct'])}% 이상`} hint="변동성 부족 종목 제외" />
-        <Row label="최대 스프레드%" value={`${s(session['maxSpreadPct'])}% 이하`} hint="유동성 낮은 종목 제외" />
-        <Row label="감시목록 갱신"  value={`${s(session['watchlistRefreshMin'])}분마다`} />
-      </div>
-    </div>
-  );
-}
-
-// ── SessionSettingsPanel ──────────────────────────────────────────────────────
-
-function SessionSettingsPanel({ session }: { session: Record<string, unknown> }) {
-  const investRatioPct = (n(session['investRatio']) * 100).toFixed(0);
-  return (
-    <div className="bg-slate-800/50 border border-slate-700/50 rounded-xl p-5">
-      <h2 className="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-4">
-        세션 설정
-      </h2>
-      <div className="space-y-2 text-xs text-slate-400">
-        <Row label="매매 모드"  value={s(session['tradingMode'] || 'REAL') === 'PAPER' ? '모의 (PAPER)' : '실전 (REAL)'} />
-        <Row label="전략"       value={s(session['strategyType'])} />
-        <Row label="타임프레임" value={s(session['timeframe'])} />
-        <Row label="투자 비율"  value={`${investRatioPct}%`} hint="가용 KRW 대비" />
-        <Row label="손절률"     value={`${s(session['stopLossPct'])}% 이상`} hint="ATR 2배와 비교해 넓은 쪽" />
-        <Row label="최대 보유"  value={n(session['maxHoldHours']) > 0 ? `${s(session['maxHoldHours'])}시간` : '무제한'} hint="초과 시 손익 무관 청산" />
-        <Row label="초기 자본"  value={`${fmt(session['initialCapital'])} KRW`} />
-      </div>
-    </div>
-  );
-}
-
-function Row({
-  label,
-  value,
-  hint,
-}: {
-  label: string;
-  value: string;
-  hint?: string;
-}) {
-  return (
-    <div className="flex items-center justify-between py-1.5 border-b border-slate-700/30">
-      <span className="text-slate-500">{label}</span>
-      <span className="text-slate-200 text-right">
-        {value}
-        {hint && <span className="text-slate-600 ml-1">({hint})</span>}
-      </span>
-    </div>
+      {closedN.ok && closedN.v > 0 && closedN.v < 10 && <p className="mt-1 text-xs text-slate-500">표본 {closedN.v}건 — 승률·평균은 통계적 의미가 약합니다.</p>}
+    </>
   );
 }

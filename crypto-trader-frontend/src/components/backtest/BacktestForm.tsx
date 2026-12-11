@@ -66,7 +66,7 @@ export function BacktestForm() {
     useEffect(() => {
         strategyApi.list().then(res => {
             if (res.success && res.data) {
-                setStrategies(res.data.filter(s => s.status === 'AVAILABLE' && s.isActive && (s.tradable ?? true)));
+                setStrategies(res.data.filter(s => (s.status === 'AVAILABLE' || s.status === 'LIMITED_TEST') && s.isActive && (s.tradable ?? true)));
             }
         });
     }, []);

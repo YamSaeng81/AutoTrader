@@ -6,6 +6,7 @@ import { ArrowLeft, History, TrendingUp, TrendingDown, Plus, Trash2, Loader2, Al
 import { format } from 'date-fns';
 import { useTradingSessions, useDeleteTradingSession } from '@/hooks';
 import type { LiveTradingSession } from '@/lib/types';
+import { sessionDeleteBlock } from '@/lib/sessionDetail/model';
 import { csvExportApi } from '@/lib/api';
 
 const sessionStatusLabel: Record<string, string> = {
@@ -69,7 +70,8 @@ export default function TradingHistoryPage() {
   const totalPnl = sessions.reduce((sum, s) => sum + (s.totalAssetKrw - s.initialCapital), 0);
 
   const handleDelete = (session: LiveTradingSession) => {
-    if (!confirm(`세션 #${session.id} (${session.strategyType} · ${session.coinPair})을 삭제하시겠습니까?`)) return;
+    if (sessionDeleteBlock(session.sessionType, session.status)) return; // 삭제 보호 — 버튼이 비활성이어야 하지만 한 번 더 막는다
+    if (!confirm(`세션 #${session.id} (${session.strategyType} · ${session.coinPair})을 삭제(기록 보존)하시겠습니까?\n남은 포지션·주문·정산이 있으면 서버가 거절합니다.`)) return;
     setDeletingId(session.id);
     deleteSession.mutate(session.id, {
       onSettled: () => setDeletingId(null),
@@ -327,10 +329,12 @@ export default function TradingHistoryPage() {
                         </Link>
                       </td>
                       <td className="px-4 py-4">
-                        {isRunning || session.status === 'DELETED' ? (
+                        {isRunning || session.status === 'DELETED' || sessionDeleteBlock(session.sessionType, session.status) ? (
                           <button
                             disabled
-                            title={session.status === 'DELETED' ? '이미 삭제된 세션입니다' : '운영 중인 세션은 삭제할 수 없습니다'}
+                            aria-label={`세션 #${session.id} 삭제 불가`}
+                            title={session.status === 'DELETED' ? '이미 삭제된 세션입니다(기록 보존)' : isRunning ? '운영 중인 세션은 삭제할 수 없습니다'
+                              : (sessionDeleteBlock(session.sessionType, session.status) ?? '')}
                             className="p-1.5 rounded-lg text-slate-600 cursor-not-allowed"
                           >
                             <Trash2 className="w-4 h-4" />

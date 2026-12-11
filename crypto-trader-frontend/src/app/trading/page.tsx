@@ -1,42 +1,18 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import Link from 'next/link';
+import { useQueryClient } from '@tanstack/react-query';
 import {
-  useTradingStatus, useTradingSessions, useCreateTradingSession,
-  useCreateMultipleTradingSessions,
+  useCreateTradingSession, useCreateMultipleTradingSessions,
   useStartTradingSession, useStopTradingSession, useEmergencyStopSession,
-  useDeleteTradingSession, useEmergencyStopAll, useExchangeHealth,
+  useDeleteTradingSession, useEmergencyStopAll,
 } from '@/hooks';
-import { strategyApi } from '@/lib/api';
-import type { LiveTradingSession, LiveTradingStartRequest, StrategyInfo } from '@/lib/types';
-
-const sessionStatusColor: Record<string, string> = {
-  CREATED: 'bg-blue-500',
-  RUNNING: 'bg-green-500',
-  STOPPED: 'bg-gray-500',
-  EMERGENCY_STOPPED: 'bg-red-600',
-};
-
-const sessionStatusLabel: Record<string, string> = {
-  CREATED: '대기',
-  RUNNING: '운영 중',
-  STOPPED: '정지',
-  EMERGENCY_STOPPED: '비상 정지됨',
-};
-
-const healthColor: Record<string, string> = {
-  UP: 'text-green-400',
-  DEGRADED: 'text-yellow-400',
-  DOWN: 'text-red-400',
-};
-
-const healthBg: Record<string, string> = {
-  UP: 'bg-green-500/10 border-green-500/30',
-  DEGRADED: 'bg-yellow-500/10 border-yellow-500/30',
-  DOWN: 'bg-red-500/10 border-red-500/30',
-};
-
+import { strategyApi, tradingApi } from '@/lib/api';
+import type { LiveTradingStartRequest, StrategyInfo } from '@/lib/types';
+import { num, str } from '@/lib/sessionDetail/format';
+import { strict, isArr, isObj, useDetailQuery, useNow, dataOf } from '@/lib/sessionDetail/query';
+import { Metric, MetricRow, Unknown, Val } from '@/components/session-detail/ui';
+import { SessionListView, type Row } from '@/components/session-list/SessionListView';
 
 const COIN_OPTIONS = [
   'KRW-BTC', 'KRW-ETH', 'KRW-XRP', 'KRW-SOL', 'KRW-DOGE',
@@ -73,9 +49,13 @@ const TEST_TIMED_FORM: LiveTradingStartRequest = {
 const isTestTimed = (form: LiveTradingStartRequest) => form.strategyType === 'TEST_TIMED';
 
 export default function TradingPage() {
-  const { data: status } = useTradingStatus();
-  const { data: sessions } = useTradingSessions();
-  const { data: health } = useExchangeHealth();
+  // 목록·요약은 엄격 조회(실패=조회 실패, 빈 목록과 구분). 쓰기는 기존 hook 그대로.
+  const now = useNow();
+  const qc = useQueryClient();
+  const sessions = useDetailQuery<Row[]>({ key: ['session-list', 'LIVE'], now, intervalMs: 5000, fetch: () => strict(tradingApi.listSessions(), isArr) });
+  const status = useDetailQuery<Row>({ key: ['session-list', 'LIVE', 'status'], now, intervalMs: 5000, fetch: () => strict(tradingApi.getStatus(), isObj) });
+  const health = useDetailQuery<Row>({ key: ['session-list', 'LIVE', 'health'], now, intervalMs: 10000, fetch: () => strict(tradingApi.getExchangeHealth(), isObj) });
+  const after = { onSuccess: () => { qc.invalidateQueries({ queryKey: ['session-list'] }); } };
   const createSession = useCreateTradingSession();
   const createMulti = useCreateMultipleTradingSessions();
   const startSession = useStartTradingSession();
@@ -85,7 +65,6 @@ export default function TradingPage() {
   const emergencyStopAll = useEmergencyStopAll();
 
   const [showCreateForm, setShowCreateForm] = useState(false);
-  const [showRunningOnly, setShowRunningOnly] = useState(true);
   const [showEmergencyConfirm, setShowEmergencyConfirm] = useState(false);
   const [form, setForm] = useState<LiveTradingStartRequest>({ ...defaultForm });
   const [selectedStrategies, setSelectedStrategies] = useState<string[]>([]);
@@ -96,7 +75,7 @@ export default function TradingPage() {
   useEffect(() => {
     strategyApi.list().then(res => {
       if (res.success && res.data) {
-        setActiveStrategies(res.data.filter(s => s.status === 'AVAILABLE' && s.isActive && (s.tradable ?? true)));
+        setActiveStrategies(res.data.filter(s => (s.status === 'AVAILABLE' || s.status === 'LIMITED_TEST') && s.isActive && (s.tradable ?? true)));
         setStrategyInfoMap(Object.fromEntries(res.data.map(s => [s.name, s])));
       }
     }).catch(() => {});
@@ -115,10 +94,8 @@ export default function TradingPage() {
     }
   }, [isDailySmaOnly, form.timeframe]);
 
-  const runningSessions = (sessions ?? []).filter(s => s.status === 'RUNNING');
-  const displayedSessions = showRunningOnly
-    ? (sessions ?? []).filter(s => s.status === 'RUNNING')
-    : (sessions ?? []);
+  // 전체 비상 정지 버튼 활성 판단 — 목록 조회가 실패·미확인이면 막지 않는다(서버가 판단).
+  const runningKnown = dataOf(sessions)?.filter(s => s.status === 'RUNNING').length;
 
   const handleCreate = () => {
     setCreateError(null);
@@ -154,8 +131,8 @@ export default function TradingPage() {
       {/* 헤더 */}
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-white">실전 매매</h1>
-          <p className="text-sm text-slate-400 mt-1">다중 세션 자동매매 운영 및 모니터링</p>
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">실전 매매</h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">LIVE(고정 코인) 세션 목록 · 행을 눌러 상세 확인</p>
         </div>
         <div className="flex gap-2 sm:gap-3 flex-wrap">
           <button
@@ -172,7 +149,7 @@ export default function TradingPage() {
           </button>
           <button
             onClick={() => setShowEmergencyConfirm(true)}
-            disabled={runningSessions.length === 0}
+            disabled={runningKnown === 0 && sessions.state === 'ok' && !sessions.stale}
             className="px-6 py-2.5 bg-red-600 hover:bg-red-700 text-white font-bold rounded-lg shadow-lg shadow-red-600/30 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
           >
             EMERGENCY STOP ALL
@@ -276,6 +253,11 @@ export default function TradingPage() {
                             className="accent-blue-500 flex-shrink-0"
                           />
                           <span className="text-sm text-white flex-1">{s.name}</span>
+                          {s.status === 'LIMITED_TEST' && (
+                            <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30 flex-shrink-0">
+                              제한시험 · H1전용
+                            </span>
+                          )}
                           {recCoins.length > 0 && (
                             <span className="flex gap-1 flex-shrink-0">
                               {recCoins.map(coin => (
@@ -455,205 +437,33 @@ export default function TradingPage() {
         </div>
       )}
 
-      {/* 상태 카드 */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4">
-        {/* 운영 세션 */}
-        <div className="bg-slate-800/50 border border-slate-700/50 rounded-xl p-3 sm:p-5">
-          <div className="text-xs text-slate-400 mb-2">운영 세션</div>
-          <div className="text-xl sm:text-2xl font-bold text-white">
-            {status?.runningSessions ?? 0}
-            <span className="text-sm font-normal text-slate-400 ml-1">/ {status?.totalSessions ?? 0}</span>
-          </div>
-        </div>
+      {/* 요약 — 서버 집계값만. 목록 필터와 무관하며 화면에서 합계를 만들지 않는다. */}
+      <MetricRow>
+        <Metric label="운영 세션(서버)" value={status.state !== 'ok' ? <Unknown label={status.state === 'error' ? '조회 실패' : '불러오는 중'} />
+          : <span className="tabular-nums">{numText(status.data.runningSessions)} <span className="text-sm font-normal text-slate-500">/ {numText(status.data.totalSessions)}</span></span>}
+          sub={status.state === 'ok' && status.stale ? '마지막 확인 기준' : undefined}
+          note="LIVE 세션 중 RUNNING 수 / 전체 수. (원천: /trading/status runningSessions·totalSessions)" />
+        <Metric label="거래소 상태(전역)" value={health.state !== 'ok' ? <Unknown label={health.state === 'error' ? '조회 실패' : '불러오는 중'} />
+          : str(health.data.status) ?? <Unknown />}
+          sub={health.state === 'ok' && <>지연 {num(health.data.latencyMs).ok ? `${String(health.data.latencyMs)}ms` : '미확인'} · 전역 WS {health.data.webSocketConnected === true ? '연결' : health.data.webSocketConnected === false ? '끊김' : '미확인'}</>}
+          note="전역 거래소·WS 상태. 세션별 구독·시세 정상의 근거가 아님. (원천: /trading/health/exchange)" />
+        <Metric label="OPEN 포지션(LIVE 전체)" value={status.state !== 'ok' ? <Unknown label={status.state === 'error' ? '조회 실패' : '불러오는 중'} /> : numText(status.data.openPositions)}
+          note="서버가 센 LIVE OPEN 포지션 수. CLOSING 은 포함하지 않음. (원천: openPositions)" />
+        <Metric label="LIVE 전체 저장 손익(서버)" value={status.state !== 'ok' ? <Unknown label={status.state === 'error' ? '조회 실패' : '불러오는 중'} /> : <Val raw={status.data.totalPnl} pnl />}
+          note="서버가 LIVE 전체 포지션의 저장 실현+미실현을 합한 값. 순손익·평가손익으로 단정하지 않음. 목록 필터와 무관. (원천: totalPnl)" />
+      </MetricRow>
 
-        {/* 거래소 상태 */}
-        <div className={`border rounded-xl p-3 sm:p-5 ${healthBg[health?.status ?? 'DOWN']}`}>
-          <div className="text-xs text-slate-400 mb-2">거래소 상태</div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className={`text-lg font-bold ${healthColor[health?.status ?? 'DOWN']}`}>
-              {health?.status ?? 'N/A'}
-            </span>
-          </div>
-          <div className="text-xs text-slate-400">
-            Latency: {health?.latencyMs ?? '-'}ms
-            {health?.webSocketConnected !== undefined && (
-              <span className="ml-2">WS: {health.webSocketConnected ? 'Connected' : 'Disconnected'}</span>
-            )}
-          </div>
-        </div>
-
-        {/* 열린 포지션 */}
-        <div className="bg-slate-800/50 border border-slate-700/50 rounded-xl p-3 sm:p-5">
-          <div className="text-xs text-slate-400 mb-2">열린 포지션</div>
-          <div className="text-xl sm:text-2xl font-bold text-white">{status?.openPositions ?? 0}</div>
-        </div>
-
-        {/* 총 손익 */}
-        <div className="bg-slate-800/50 border border-slate-700/50 rounded-xl p-3 sm:p-5">
-          <div className="text-xs text-slate-400 mb-2">총 손익</div>
-          <div className={`text-xl sm:text-2xl font-bold break-all ${(status?.totalPnl ?? 0) >= 0 ? 'text-green-400' : 'text-red-400'}`}>
-            {(status?.totalPnl ?? 0) >= 0 ? '+' : ''}{(status?.totalPnl ?? 0).toLocaleString()} KRW
-          </div>
-        </div>
-      </div>
-
-      {/* 세션 목록 */}
-      <div className="bg-slate-800/50 border border-slate-700/50 rounded-xl p-3 sm:p-5">
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-3">
-            <h2 className="text-lg font-semibold text-white">매매 세션</h2>
-            <label className="flex items-center gap-1.5 text-xs text-slate-400 cursor-pointer select-none">
-              <input
-                type="checkbox"
-                checked={showRunningOnly}
-                onChange={e => setShowRunningOnly(e.target.checked)}
-                className="accent-green-500"
-              />
-              운영 중만 보기
-              <span className="text-slate-500">({runningSessions.length})</span>
-            </label>
-          </div>
-          <span className="text-xs text-slate-500">최대 10개 동시 운영</span>
-        </div>
-
-        {(sessions ?? []).length === 0 ? (
-          <div className="text-center py-12">
-            <p className="text-slate-500 mb-4">등록된 매매 세션이 없습니다.</p>
-            <button
-              onClick={() => setShowCreateForm(true)}
-              className="px-5 py-2 bg-blue-600/20 text-blue-400 hover:bg-blue-600/30 rounded-lg transition-colors text-sm"
-            >
-              첫 번째 세션 만들기
-            </button>
-          </div>
-        ) : displayedSessions.length === 0 ? (
-          <div className="text-center py-12">
-            <p className="text-slate-500">운영 중인 세션이 없습니다.</p>
-            <button
-              onClick={() => setShowRunningOnly(false)}
-              className="mt-3 text-sm text-blue-400 hover:underline"
-            >
-              전체 세션 보기
-            </button>
-          </div>
-        ) : (
-          <div className="space-y-3">
-            {displayedSessions.map((session: LiveTradingSession) => (
-              <SessionCard
-                key={session.id}
-                session={session}
-                onStart={() => startSession.mutate(session.id)}
-                onStop={() => stopSession.mutate(session.id)}
-                onEmergencyStop={() => emergencyStopSession.mutate(session.id)}
-                onDelete={() => {
-                  if (confirm('이 세션을 삭제하시겠습니까?')) {
-                    deleteSession.mutate(session.id);
-                  }
-                }}
-              />
-            ))}
-          </div>
-        )}
-      </div>
+      <SessionListView kind="LIVE" list={sessions} now={now} defaultFilter="running"
+        onCreateFirst={() => setShowCreateForm(true)}
+        controls={{
+          onStart: id => startSession.mutate(id, after),
+          onStop: id => stopSession.mutate(id, after),
+          onEmergency: id => emergencyStopSession.mutate(id, after),
+          onDelete: id => deleteSession.mutate(id, after),
+          pendingId: [startSession, stopSession, emergencyStopSession, deleteSession].find(m => m.isPending)?.variables ?? null,
+        }} />
     </div>
   );
 }
 
-function SessionCard({
-  session,
-  onStart,
-  onStop,
-  onEmergencyStop,
-  onDelete,
-}: {
-  session: LiveTradingSession;
-  onStart: () => void;
-  onStop: () => void;
-  onEmergencyStop: () => void;
-  onDelete: () => void;
-}) {
-  const returnPct = session.initialCapital > 0
-    ? ((session.totalAssetKrw - session.initialCapital) / session.initialCapital * 100)
-    : 0;
-
-  return (
-    <div className="bg-slate-900/50 border border-slate-700/30 rounded-lg p-4 hover:border-slate-600/50 transition-colors">
-      {/* 모바일은 세로 스택, lg 이상에서 한 줄. 한 줄 고정이면 좁은 화면에서
-          텍스트가 글자 단위로 접히고 버튼이 화면 밖으로 밀린다. */}
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        {/* 왼쪽: 세션 정보 */}
-        <div className="flex items-start gap-3 sm:gap-4 min-w-0 lg:flex-1">
-          {/* 상태 표시 */}
-          <div className="flex items-center gap-2 shrink-0 pt-0.5">
-            <div className={`w-2.5 h-2.5 rounded-full ${sessionStatusColor[session.status]} ${session.status === 'RUNNING' ? 'animate-pulse' : ''}`} />
-            <span className="text-xs text-slate-400 w-16">{sessionStatusLabel[session.status]}</span>
-          </div>
-
-          {/* 코인 + 전략 */}
-          <div className="min-w-0">
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="font-bold text-white">{session.coinPair}</span>
-              <span className="text-xs px-2 py-0.5 rounded bg-slate-700 text-slate-300 break-all">{session.strategyType}</span>
-              <span className="text-xs text-slate-500">{session.timeframe}</span>
-            </div>
-            <div className="text-xs text-slate-500 mt-0.5">
-              투자금: {session.initialCapital.toLocaleString()} KRW
-              {session.stopLossPct && <span className="ml-2">손절: {session.stopLossPct}%</span>}
-              {session.investRatio && <span className="ml-2">투자비율: {Math.round(session.investRatio * 100)}%</span>}
-            </div>
-          </div>
-        </div>
-
-        {/* 중앙: 자산 정보 — 모바일에선 왼쪽 정렬 가로 배치 */}
-        <div className="flex items-center gap-6 shrink-0 lg:mx-4">
-          <div className="lg:text-right">
-            <div className="text-xs text-slate-500">총 자산</div>
-            <div className="text-sm font-medium text-white whitespace-nowrap">{session.totalAssetKrw.toLocaleString()} KRW</div>
-          </div>
-          <div className="lg:text-right">
-            <div className="text-xs text-slate-500">수익률</div>
-            <div className={`text-sm font-bold whitespace-nowrap ${returnPct >= 0 ? 'text-green-400' : 'text-red-400'}`}>
-              {returnPct >= 0 ? '+' : ''}{returnPct.toFixed(2)}%
-            </div>
-          </div>
-        </div>
-
-        {/* 오른쪽: 버튼 */}
-        <div className="flex items-center gap-2 flex-wrap shrink-0">
-          <Link
-            href={`/trading/${session.id}`}
-            className="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 text-slate-300 text-xs rounded-lg transition-colors"
-          >
-            상세보기
-          </Link>
-          {session.status === 'CREATED' && (
-            <>
-              <button onClick={onStart} className="px-3 py-1.5 bg-green-600 hover:bg-green-700 text-white text-xs rounded-lg transition-colors">시작</button>
-              <button onClick={onDelete} className="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 text-slate-300 text-xs rounded-lg transition-colors">삭제</button>
-            </>
-          )}
-          {session.status === 'RUNNING' && (
-            <>
-              <button onClick={onStop} className="px-3 py-1.5 bg-slate-600 hover:bg-slate-500 text-white text-xs rounded-lg transition-colors">정지</button>
-              <button onClick={onEmergencyStop} className="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white text-xs rounded-lg transition-colors">비상정지</button>
-            </>
-          )}
-          {(session.status === 'STOPPED' || session.status === 'EMERGENCY_STOPPED') && (
-            <>
-              <button onClick={onStart} className="px-3 py-1.5 bg-green-600 hover:bg-green-700 text-white text-xs rounded-lg transition-colors">재시작</button>
-              <button onClick={onDelete} className="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 text-slate-300 text-xs rounded-lg transition-colors">삭제</button>
-            </>
-          )}
-        </div>
-      </div>
-
-      {/* 시작 시각 */}
-      {session.startedAt && (
-        <div className="text-xs text-slate-600 mt-2">
-          시작: {new Date(session.startedAt).toLocaleString('ko-KR')}
-          {session.stoppedAt && <span className="ml-3">정지: {new Date(session.stoppedAt).toLocaleString('ko-KR')}</span>}
-        </div>
-      )}
-    </div>
-  );
-}
+const numText = (v: unknown) => (num(v).ok ? String(v) : '미확인');

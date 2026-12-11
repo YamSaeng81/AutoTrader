@@ -47,6 +47,10 @@ public class PerformanceSummaryResponse {
 
     private List<SessionPerformance> sessions;
 
+    /** 청산 대기(미정산 보유) 수 — 0 보다 크면 미실현·총손익·수익률은 null(평가 불가)이다 (2026-11-11, v1.148 W4). */
+    private int pendingCloseCount;
+    private String valuationStatus;
+
     /** 레짐별 집계 통계 */
     @Data
     @Builder
@@ -66,7 +70,10 @@ public class PerformanceSummaryResponse {
         private String timeframe;
         private String status;
         private BigDecimal initialCapital;
+        /** 현재 총자산 — 청산 대기가 있으면 null(평가 불가). 그때 마지막 기록 총자산은 lastRecordedTotalKrw (v1.150 §3-3). */
         private BigDecimal currentAsset;
+        /** 청산 대기가 있을 때만 — 기록된 총자산(기록 시각 미상, 현재 평가 아님). 대기가 없으면 null. */
+        private BigDecimal lastRecordedTotalKrw;
         private BigDecimal realizedPnl;
         private BigDecimal unrealizedPnl;
         private BigDecimal totalPnl;
@@ -77,6 +84,9 @@ public class PerformanceSummaryResponse {
         private BigDecimal winRatePct;
         private String startedAt;
         private String stoppedAt;
+        /** 청산 대기 수 — 0 보다 크면 unrealizedPnl·totalPnl·returnRatePct 는 null(평가 불가) (v1.148 W4). */
+        private int pendingCloseCount;
+        private String valuationStatus;
 
         // 리스크 조정 지표
         private BigDecimal mddPct;

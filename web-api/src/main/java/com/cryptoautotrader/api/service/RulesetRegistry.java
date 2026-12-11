@@ -38,6 +38,9 @@ import java.util.concurrent.ConcurrentHashMap;
 @Slf4j
 public class RulesetRegistry {
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private EvaluationAttemptGate evaluationAttemptGate;
+
     private final RulesetSnapshotRepository snapshotRepo;
     private final RiskManagementService riskManagementService;
 
@@ -61,6 +64,10 @@ public class RulesetRegistry {
     private final Set<String> known = ConcurrentHashMap.newKeySet();
     /** 등록 실패를 지문당 한 번만 WARN 으로 올리기 위한 집합 (영구 실패 시 로그 폭주 방지). */
     private final Set<String> warned = ConcurrentHashMap.newKeySet();
+
+    /** 감시 임대 진입 규칙(12-02) — 회원 실자금 세션의 지문에만 안정 키를 싣는다. 단위 생성에서는 없다. */
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private SupervisionLease supervisionLease;
 
     public RulesetRegistry(RulesetSnapshotRepository snapshotRepo,
                            RiskManagementService riskManagementService,
@@ -119,12 +126,12 @@ public class RulesetRegistry {
     // 한 표본에 섞인다. RulesetRegistryCompositionTest 가 구성을 고정한다.
 
     public String hashFor(LiveTradingSessionEntity session) {
-        return register(base("LIVE")
+        return register(leaseRule(base("LIVE")
                 .put("strategy.params", canonicalParams(session.getStrategyParams()))
                 .put("session.timeframe", session.getTimeframe())
                 .put("session.maxHoldHours", session.getMaxHoldHours())
                 .put("session.stopLossPct", session.getStopLossPct())
-                .put("session.investRatio", session.getInvestRatio())
+                .put("session.investRatio", session.getInvestRatio()), "LIVE", session.getId())
                 .build());
     }
 
@@ -132,7 +139,7 @@ public class RulesetRegistry {
         // V74 부터 동적 세션도 strategy_params 를 갖는다 (A/B 실험용). 이 값이 지문에
         // 실려야 서로 다른 파라미터의 거래가 다른 표본으로 갈린다 — 안 실으면 A/B 가
         // 오히려 데이터를 망친다.
-        return register(base(session.isPaper() ? "DYN_PAPER" : "DYNAMIC")
+        RulesetFingerprint.Builder b = base(session.isPaper() ? "DYN_PAPER" : "DYNAMIC")
                 .put("strategy.params", canonicalParams(session.getStrategyParams()))
                 .put("session.timeframe", session.getTimeframe())
                 .put("session.maxHoldHours", session.getMaxHoldHours())
@@ -147,8 +154,19 @@ public class RulesetRegistry {
                 // 2026-08-30: 세션 간 동일코인 노출 상한. 08-25 에 PAPER 를 면제했을 때 이 값이
                 // 지문에 없어 면제 전후 거래가 같은 해시로 섞였고, 사후 분리를 진입 시각으로만
                 // 할 수 있었다 — 진입 규칙을 바꾸는 상수는 반드시 여기 실려야 한다.
-                .put("scan.maxSessionsPerCoin", DynamicTradingService.MAX_SESSIONS_PER_COIN)
-                .build());
+                .put("scan.maxSessionsPerCoin", DynamicTradingService.MAX_SESSIONS_PER_COIN);
+        return register((session.isPaper() ? b : leaseRule(b, "DYNAMIC", session.getId())).build());
+    }
+
+    /**
+     * 감시 임대 진입 규칙(12-02) — 설정한 회원 실자금 세션의 신규 매수는 살아 있는 임대가 있어야 예약된다. 진입을 바꾸는 규칙이므로
+     * 회원이면 {@code entry.supervisionLease=REQUIRED}, 설정이 무효면 {@code CONFIG_INVALID}(모든 실자금 신규 매수 거절)를 싣는다.
+     * 비활성·회원 밖은 키를 싣지 않는다 — 그 세션의 진입 규칙은 그대로이므로 지문을 가르지 않는다(#203 등).
+     * holder·기동 ID·갱신 시각·임대 유효 여부 같은 수시 값은 싣지 않는다(규칙이 아니라 상태다).
+     */
+    private RulesetFingerprint.Builder leaseRule(RulesetFingerprint.Builder b, String kind, Long sessionId) {
+        String rule = supervisionLease == null ? null : supervisionLease.fingerprintRule(kind, sessionId);
+        return rule == null ? b : b.put("entry.supervisionLease", rule);
     }
 
     public String hashFor(VirtualBalanceEntity session) {
@@ -219,6 +237,8 @@ public class RulesetRegistry {
                     e.getMessage());
             b.put("config.unavailable", true);
         }
+        if (evaluationAttemptGate != null && evaluationAttemptGate.fingerprintRule() != null)
+            b.put("engine.evaluationAttempt",evaluationAttemptGate.fingerprintRule());
         return b;
     }
 

@@ -240,7 +240,11 @@ public class StrategyController {
         Map<String, Object> map = new HashMap<>();
         map.put("name", name);
         map.put("minimumCandleCount", strategy.getMinimumCandleCount());
-        map.put("status", isImplemented ? "AVAILABLE" : "SKELETON");
+        String status = listStatus(name, isImplemented);
+        map.put("status", status);
+        // 구현 여부와 목록 상태를 분리한다(2026-12-02, 전략 검토 M1) — 제한 시험·시험 도구는 status로 구분하되
+        // StrategyCatalog의 tradable/allowedTimeframes와 함께 API 계약을 유지한다.
+        map.put("implemented", !"SKELETON".equals(status));
         map.put("description", meta != null ? meta.description() : "설명 없음");
         map.put("isActive", isActive);
         map.put("isComposite", meta != null && meta.composite());
@@ -251,5 +255,22 @@ public class StrategyController {
         map.put("liveReadinessReason", liveStatus.reason());
         map.put("recommendedCoins", meta != null ? meta.recommendedCoins() : List.of());
         return map;
+    }
+    /** 목록 상태 — 제한 시험·시험 도구는 일반 AVAILABLE과 구분해 내려준다(API 계약 유지). */
+    static final String LIMITED_TEST = "LIMITED_TEST";
+    static final String TEST_TOOL = "TEST_TOOL";
+
+    /**
+     * AVAILABLE(일반 전략) / LIMITED_TEST(등록된 제한 시험 전략, 예: DAILY_SMA20 — H1 전용·기존 세션 재시작 차단은 LiveTradingService가 강제) /
+     * TEST_TOOL(실전매매 동작 확인용, 수익 전략 아님) / SKELETON(구현 예정).
+     */
+    static String listStatus(String name, boolean implemented) {
+        if (com.cryptoautotrader.api.service.LiveTradingService.LIMITED_TEST_STRATEGIES.contains(name)) {
+            return LIMITED_TEST;
+        }
+        if ("TEST_TIMED".equals(name)) {
+            return TEST_TOOL;
+        }
+        return implemented ? "AVAILABLE" : "SKELETON";
     }
 }

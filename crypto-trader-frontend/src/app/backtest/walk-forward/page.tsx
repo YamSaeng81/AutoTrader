@@ -107,7 +107,7 @@ export default function WalkForwardPage() {
     useEffect(() => {
         Promise.all([strategyApi.list(), systemApi.coins()]).then(([stRes, cRes]) => {
             if (stRes.success && stRes.data) {
-                const available = stRes.data.filter(s => s.status === 'AVAILABLE' && s.isActive && (s.tradable ?? true));
+                const available = stRes.data.filter(s => (s.status === 'AVAILABLE' || s.status === 'LIMITED_TEST') && s.isActive && (s.tradable ?? true));
                 setStrategies(available);
                 if (available.length > 0) {
                     const first = available[0].name;

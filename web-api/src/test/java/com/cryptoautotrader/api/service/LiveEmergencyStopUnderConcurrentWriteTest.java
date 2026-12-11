@@ -52,6 +52,10 @@ class LiveEmergencyStopUnderConcurrentWriteTest extends IntegrationTestBase {
     @SpyBean private PositionStateTransition positionStateTransition;
     @SpyBean private RiskManagementService riskManagementService;
     @MockBean private UpbitOrderClient upbitOrderClient;
+    /** 외부 연결 격리 (총괄 v1.166 §3-2, 2026-11-13, 시험만) — 이 클래스는 세션 시작·복구의 부수효과로 구독 갱신(connect)을 부를 뿐
+     *  WS 재연결·구독 자체를 시험하지 않는다. 대역이 없으면 실제 Upbit WebSocket 에 연결을 시도했다(g1 근거 final-rel19-nogate,
+     *  v166 음성 대조 guard-neg-6cls). 실시세 틱이 시험 세션에 들어올 수도 있었다. 기존 단언은 그대로다. */
+    @MockBean private com.cryptoautotrader.exchange.upbit.UpbitWebSocketClient upbitWebSocketClient;
 
     @Autowired private LiveTradingSessionRepository sessionRepository;
     @Autowired private PositionRepository positionRepository;
@@ -125,19 +129,10 @@ class LiveEmergencyStopUnderConcurrentWriteTest extends IntegrationTestBase {
     }
 
     private void awaitDrained() {
-        var pool = orderExecutor.getThreadPoolExecutor();
-        long deadline = System.currentTimeMillis() + 20_000;
-        while (System.currentTimeMillis() < deadline) {
-            if (pool.getQueue().isEmpty() && pool.getActiveCount() == 0
-                    && pool.getTaskCount() == pool.getCompletedTaskCount()) return;
-            try {
-                Thread.sleep(50);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                return;
-            }
-        }
-        throw new AssertionError("orderExecutor 가 20초 안에 비워지지 않았다");
+        // 🔴 (총괄 v1.164 §3-2, 2026-11-13, 시험만) 옛 조건(대기열 비었음·active 0·taskCount == completed)은 놀고 있던 작업자가
+        //    작업을 꺼낸 뒤 실행 표시 전에도 참이다 — DrainGapGate(꺼낸 뒤 머묾)로 이 클래스의 단언이 작업 전에 읽히는 것을 고정 재현했다.
+        //    이 호출 전에 넣은 작업이 모두 끝났음을 실행기 장벽(확정 신호)으로 기다린다. 시간 초과는 실패다. 기대값·단언은 그대로다.
+        com.cryptoautotrader.api.support.ExecutorBarrier.awaitPriorTasks(orderExecutor.getThreadPoolExecutor(), 20_000);
     }
 
     private Throwable run(Runnable r) {

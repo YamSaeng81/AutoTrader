@@ -28,6 +28,29 @@ public class GridStrategy implements StatefulStrategy {
     // 직전 그리드 범위 (범위 재설정 감지용)
     private BigDecimal lastHighest = null;
     private BigDecimal lastLowest = null;
+    // levelDedupEnabled 파라미터가 없을 때의 기본값. 단독 GRID 는 true(기존 의도된 dedup), 복합 투표 성분은 false.
+    private final boolean defaultLevelDedup;
+
+    /** 단독 GRID — 레벨 중복 진입 방지 기본 ON(기존 동작 그대로). */
+    public GridStrategy() {
+        this(true);
+    }
+
+    private GridStrategy(boolean defaultLevelDedup) {
+        this.defaultLevelDedup = defaultLevelDedup;
+    }
+
+    /**
+     * 복합 전략의 <b>투표 성분</b>용 — 레벨 dedup 기본 OFF (R3, review-claude-overnight-20261202).
+     *
+     * <p>투표 성분의 GRID 는 BUY 를 "낸 것만으로" 레벨을 잡아, 최종 복합 신호가 HOLD 였거나(매수 시도 없음) 외부 가드에 막혀 보유가 없어도
+     * 같은 레벨 기여가 침묵했다. 그 상태는 프로세스·세션 인스턴스 수명에만 있어 같은 닫힌 봉 창에서도 지속 인스턴스와 재기동 인스턴스의
+     * 최종 신호가 갈렸다(CmiV2GridCompositeImpactTest). 성분은 실보유를 알 수 없으므로 순수 위치 투표만 한다. 보유 중 같은 코인 재매수는
+     * 엔진(세션·포지션·미체결 주문 검사)이 막는다. 명시 파라미터 {@code levelDedupEnabled=true} 를 주면 옛 동작을 재현한다(A/B 대조군).</p>
+     */
+    public static GridStrategy voteComponent() {
+        return new GridStrategy(false);
+    }
 
     @Override
     public String getName() {
@@ -49,7 +72,7 @@ public class GridStrategy implements StatefulStrategy {
         // 레벨 중복 진입 방지(dedup). 복합 전략의 투표 성분으로 쓰일 때는 BUY "투표"만으로
         // 레벨이 진입됨 처리되어(실제 매수 여부와 무관) 이후 기여가 침묵하는 상태 오염이 있다.
         // false 로 끄면 상태 추적 없이 순수 위치 신호만 반환한다 — A/B 백테스트 비교용.
-        boolean levelDedup = getBoolean(params, "levelDedupEnabled", true);
+        boolean levelDedup = getBoolean(params, "levelDedupEnabled", defaultLevelDedup);
 
         if (candles.size() < lookbackPeriod) {
             return StrategySignal.hold("데이터 부족");

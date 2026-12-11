@@ -143,8 +143,15 @@ export const tradingApi = {
         api.delete<ApiResponse<null>>(`/api/v1/trading/sessions/${id}`).then(r => r.data),
     getSessionPositions: (id: number) =>
         api.get<ApiResponse<Position[]>>(`/api/v1/trading/sessions/${id}/positions`).then(r => r.data),
-    getSessionOrders: (id: number, page = 0, size = 20) =>
-        api.get<ApiResponse<PageResponse<LiveOrder>>>(`/api/v1/trading/sessions/${id}/orders`, { params: { page, size } }).then(r => r.data),
+    /** 세션 주문 — 허용 필드 OrderView 페이지(backend 12af16c0). sort 는 createdAt|id[,asc|desc], 생략 시 서버 기본 createdAt,desc. */
+    getSessionOrders: (id: number, page = 0, size = 20, sort?: string) =>
+        api.get<ApiResponse<PageResponse<import('./types').SessionOrderView>>>(`/api/v1/trading/sessions/${id}/orders`, { params: sort ? { page, size, sort } : { page, size } }).then(r => r.data),
+    /** 등록 시험 누적 매수 원가 한도(읽기 전용, 실패=503 TRIAL_COST_CAP_READ_FAILED). */
+    getTrialCostCap: () =>
+        api.get<ApiResponse<import('./types').TrialCostCapView>>('/api/v1/trading/trial-cost-cap').then(r => r.data),
+    /** 감시 임대 상태(읽기 전용 GET). 부여·갱신 POST 는 화면에 두지 않는다 — 외부 감시기만 보낸다. */
+    getSupervisionLease: () =>
+        api.get<ApiResponse<import('./types').SupervisionLeaseView>>('/api/v1/trading/supervision-lease').then(r => r.data),
     getSessionChart: (id: number) =>
         api.get<ApiResponse<{ candles: unknown[]; orders: unknown[] }>>(`/api/v1/trading/sessions/${id}/chart`).then(r => r.data),
 
@@ -385,6 +392,9 @@ export const dynamicSessionApi = {
     /** 보유 코인 이력 (매수/매도 사유·손익 포함, 최신순) */
     positions: (id: number) =>
         api.get<ApiResponse<Record<string, unknown>[]>>(`/api/v1/dynamic-sessions/${id}/positions`).then(r => r.data),
+    /** 세션 주문 페이지 — (session_kind, id) 범위, 허용 필드 OrderView(backend 12af16c0). */
+    orders: (id: number, page = 0, size = 20, sort?: string) =>
+        api.get<ApiResponse<import('./types').DynamicOrderPage>>(`/api/v1/dynamic-sessions/${id}/orders`, { params: sort ? { page, size, sort } : { page, size } }).then(r => r.data),
     create: (req: {
         strategyType: string; timeframe: string; initialCapital: number;
         stopLossPct?: number; investRatio?: number;

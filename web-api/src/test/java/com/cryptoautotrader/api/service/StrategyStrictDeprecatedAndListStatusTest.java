@@ -1,0 +1,157 @@
+package com.cryptoautotrader.api.service;
+
+import com.cryptoautotrader.api.dto.DynamicSessionRequest;
+import com.cryptoautotrader.api.dto.LiveTradingStartRequest;
+import com.cryptoautotrader.api.entity.DynamicSessionEntity;
+import com.cryptoautotrader.api.exception.SessionStateException;
+import com.cryptoautotrader.api.repository.DynamicSessionRepository;
+import com.cryptoautotrader.api.repository.LiveTradingSessionRepository;
+import com.cryptoautotrader.api.repository.OrderRepository;
+import com.cryptoautotrader.api.repository.PositionRepository;
+import com.cryptoautotrader.api.repository.RiskConfigRepository;
+import com.cryptoautotrader.api.repository.TradeLogRepository;
+import com.cryptoautotrader.api.support.IntegrationTestBase;
+import com.fasterxml.jackson.databind.JsonNode;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.mock.mockito.MockBean;
+
+import java.math.BigDecimal;
+import java.util.HashMap;
+import java.util.Map;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+/**
+ * 후순위 (review-claude-overnight-20261202) — COMPOSITE_MTF_BTC_STRICT 실자금 신규 생성 거절과 목록 상태 메타데이터.
+ *
+ * <ul>
+ *   <li>STRICT: 준비도 DEPRECATED → LIVE·DYNAMIC(REAL) 신규 생성 거절. DYNAMIC PAPER 생성·기존 세션 조회는 그대로.</li>
+ *   <li>DAILY_SMA20: 구현됨(implemented=true)이지만 목록 상태 LIMITED_TEST — 일반 생성 화면(status==='AVAILABLE')에 나오지 않는다.</li>
+ *   <li>TEST_TIMED: implemented=true, 목록 상태 TEST_TOOL — 수익 전략과 구분.</li>
+ * </ul>
+ */
+class StrategyStrictDeprecatedAndListStatusTest extends IntegrationTestBase {
+
+    private static final String STRICT = "COMPOSITE_MTF_BTC_STRICT";
+
+    @Autowired private DynamicTradingService dynamicTradingService;
+    @Autowired private LiveTradingService liveTradingService;
+    @Autowired private DynamicSessionRepository dynamicSessionRepository;
+    @Autowired private LiveTradingSessionRepository liveSessionRepository;
+    @Autowired private PositionRepository positionRepository;
+    @Autowired private OrderRepository orderRepository;
+    @Autowired private RiskConfigRepository riskConfigRepository;
+    @Autowired private StrategyLiveStatusRegistry registry;
+
+    @MockBean private TradeLogRepository tradeLogRepository;
+
+    @BeforeEach
+    void setUp() {
+        when(tradeLogRepository.sumRealizedPnlSince(any())).thenReturn(BigDecimal.ZERO);
+        when(tradeLogRepository.sumRealizedLossSince(any())).thenReturn(BigDecimal.ZERO);
+        cleanup();
+    }
+
+    @AfterEach
+    void tearDown() { cleanup(); }
+
+    private void cleanup() {
+        orderRepository.deleteAll();
+        positionRepository.deleteAll();
+        dynamicSessionRepository.deleteAll();
+        liveSessionRepository.deleteAll();
+        riskConfigRepository.deleteAll();
+        riskConfigRepository.save(com.cryptoautotrader.api.entity.RiskConfigEntity.builder().build());
+    }
+
+    private DynamicSessionRequest dyn(String mode) {
+        DynamicSessionRequest req = new DynamicSessionRequest();
+        req.setStrategyType(STRICT);
+        req.setTimeframe("H1");
+        req.setInitialCapital(new BigDecimal("10000"));
+        req.setTradingMode(mode);
+        return req;
+    }
+
+    @Test
+    @DisplayName("준비도 — STRICT DEPRECATED(isBlocked), MTF_BTC 는 ENABLED 그대로")
+    void registryStrictDeprecated() {
+        assertThat(registry.getReadiness(STRICT)).isEqualTo(StrategyLiveStatusRegistry.LiveReadiness.DEPRECATED);
+        assertThat(registry.isBlocked(STRICT)).isTrue();
+        assertThat(registry.getReadiness("COMPOSITE_MTF_BTC")).isEqualTo(StrategyLiveStatusRegistry.LiveReadiness.ENABLED);
+    }
+
+    @Test
+    @DisplayName("DYNAMIC REAL 신규 생성 — STRICT 거절, 세션 행 0")
+    void dynamicRealCreateRejected() {
+        assertThatThrownBy(() -> dynamicTradingService.createSession(dyn("REAL")))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining(STRICT).hasMessageContaining("DEPRECATED");
+        assertThat(dynamicSessionRepository.count()).isZero();
+    }
+
+    @Test
+    @DisplayName("LIVE 신규 생성 — STRICT 거절, 세션 행 0")
+    void liveCreateRejected() {
+        LiveTradingStartRequest req = new LiveTradingStartRequest();
+        req.setStrategyType(STRICT);
+        req.setCoinPair("KRW-BTC");
+        req.setTimeframe("H1");
+        req.setInitialCapital(new BigDecimal("10000"));
+        assertThatThrownBy(() -> liveTradingService.createSession(req))
+                .isInstanceOf(SessionStateException.class)
+                .hasMessageContaining(STRICT).hasMessageContaining("DEPRECATED");
+        assertThat(liveSessionRepository.count()).isZero();
+    }
+
+    @Test
+    @DisplayName("DYNAMIC PAPER 생성 — 모의 검증 도구 계약 그대로(준비도로 막지 않음)")
+    void dynamicPaperCreateStillAllowed() {
+        DynamicSessionEntity s = dynamicTradingService.createSession(dyn("PAPER"));
+        assertThat(s.getId()).isNotNull();
+        assertThat(s.getStrategyType()).isEqualTo(STRICT);
+    }
+
+    @Test
+    @DisplayName("기존 STRICT 세션 조회 — 과거 키 읽기 계약 그대로")
+    void existingStrictSessionReadable() {
+        DynamicSessionEntity saved = dynamicTradingService.createSession(dyn("PAPER"));
+        assertThat(dynamicTradingService.getSession(saved.getId()).getStrategyType()).isEqualTo(STRICT);
+    }
+
+    @Test
+    @DisplayName("목록 API — DAILY_SMA20 LIMITED_TEST·TEST_TIMED TEST_TOOL(구현됨), STRICT AVAILABLE+DEPRECATED, 일반 전략 AVAILABLE")
+    void listStatusSeparatesImplementationFromGeneralCreation() throws Exception {
+        String body = mockMvc.perform(get("/api/v1/strategies")).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+        JsonNode data = objectMapper.readTree(body).get("data");
+        Map<String, JsonNode> byName = new HashMap<>();
+        data.forEach(n -> byName.put(n.get("name").asText(), n));
+
+        assertThat(byName.get("DAILY_SMA20").get("status").asText()).isEqualTo("LIMITED_TEST");
+        assertThat(byName.get("DAILY_SMA20").get("implemented").asBoolean()).isTrue();
+        assertThat(byName.get("TEST_TIMED").get("status").asText()).isEqualTo("TEST_TOOL");
+        assertThat(byName.get("TEST_TIMED").get("implemented").asBoolean()).isTrue();
+        assertThat(byName.get(STRICT).get("status").asText()).isEqualTo("AVAILABLE");
+        assertThat(byName.get(STRICT).get("liveReadiness").asText()).isEqualTo("DEPRECATED");
+        assertThat(byName.get("COMPOSITE_MOMENTUM_ICHIMOKU_V2").get("status").asText()).isEqualTo("AVAILABLE");
+        assertThat(byName.get("COMPOSITE_MOMENTUM_ICHIMOKU_V2").get("implemented").asBoolean()).isTrue();
+        // 일반 생성 화면은 status==='AVAILABLE' 만 고른다 — 제한 시험·시험 도구는 거기에 나오지 않는다
+        long generalCreatable = data.findValuesAsText("status").stream().filter("AVAILABLE"::equals).count();
+        assertThat(generalCreatable).isPositive();
+        data.forEach(n -> {
+            if ("AVAILABLE".equals(n.get("status").asText())) {
+                assertThat(n.get("name").asText()).isNotIn("DAILY_SMA20", "TEST_TIMED");
+            }
+        });
+    }
+}

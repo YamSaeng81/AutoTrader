@@ -146,7 +146,7 @@ class SessionKindIsolationTest extends IntegrationTestBase {
     }
 
     @Test
-    @DisplayName("실전매매 초기화는 DYNAMIC 포지션/주문을 지우지 않는다")
+    @DisplayName("실전매매 초기화는 비활성(삭제 보호 2026-12-01) — 거절되고 LIVE·DYNAMIC 포지션 모두 보존")
     void resetLiveTrading_preservesDynamicPositionsAndOrders() {
         // 같은 sessionId를 공유하는 LIVE / DYNAMIC 포지션을 각각 생성한다.
         // session_id 만으로 지우면(수정 전 동작) 동적 세션 데이터까지 함께 삭제된다.
@@ -165,12 +165,15 @@ class SessionKindIsolationTest extends IntegrationTestBase {
                 .status("OPEN").sessionId(sharedSessionId).sessionKind("DYNAMIC")
                 .build());
 
-        dbResetService.resetLiveTrading();
+        // 종전: LIVE 만 지우고 DYNAMIC 은 보존. 삭제 보호 후보에서는 실전 초기화 자체를 DELETE 전에 거절한다.
+        assertThatThrownBy(() -> dbResetService.resetLiveTrading())
+                .isInstanceOf(DbResetService.ResetDisabledException.class);
 
         assertThat(positionRepository
                 .findBySessionKindAndSessionIdAndStatus("LIVE", sharedSessionId, "OPEN"))
-                .as("LIVE 포지션은 초기화된다")
-                .isEmpty();
+                .as("LIVE 포지션도 보존된다(초기화 거절)")
+                .extracting(PositionEntity::getCoinPair)
+                .containsExactly("KRW-BTC");
         assertThat(positionRepository
                 .findBySessionKindAndSessionIdAndStatus("DYNAMIC", sharedSessionId, "OPEN"))
                 .as("DYNAMIC 포지션은 보존된다")
@@ -270,6 +273,7 @@ class SessionKindIsolationTest extends IntegrationTestBase {
         req.setStrategyType("COMPOSITE_MTF_BTC");
         req.setTimeframe("H1");
         req.setInitialCapital(new BigDecimal("10000"));
+        req.setTradingMode("REAL"); // 총괄 v1.185 §3-3: 모드 필수(기본값 REAL 폐지)
 
         var session = dynamicTradingService.createSession(req);
 
@@ -282,6 +286,7 @@ class SessionKindIsolationTest extends IntegrationTestBase {
         explicit.setStrategyType("COMPOSITE_MTF_BTC");
         explicit.setTimeframe("H1");
         explicit.setInitialCapital(new BigDecimal("10000"));
+        explicit.setTradingMode("REAL"); // 총괄 v1.185 §3-3: 모드 필수(기본값 REAL 폐지)
         explicit.setMaxHoldHours(12);
 
         assertThat(dynamicTradingService.createSession(explicit).getMaxHoldHours())
@@ -295,6 +300,7 @@ class SessionKindIsolationTest extends IntegrationTestBase {
         req.setStrategyType("MACD"); // StrategyLiveStatusRegistry: BLOCKED
         req.setTimeframe("H1");
         req.setInitialCapital(new BigDecimal("100000"));
+        req.setTradingMode("REAL"); // 총괄 v1.185 §3-3: 모드 필수(기본값 REAL 폐지)
 
         assertThatThrownBy(() -> dynamicTradingService.createSession(req))
                 .hasMessageContaining("MACD")
@@ -315,6 +321,7 @@ class SessionKindIsolationTest extends IntegrationTestBase {
         dynReq.setStrategyType("COMPOSITE_BREAKOUT"); // ENABLED
         dynReq.setTimeframe("H1");
         dynReq.setInitialCapital(new BigDecimal("100000"));
+        dynReq.setTradingMode("REAL"); // 총괄 v1.185 §3-3: 모드 필수(기본값 REAL 폐지)
         assertThat(dynamicTradingService.createSession(dynReq).getId()).isNotNull();
     }
 }

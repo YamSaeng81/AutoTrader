@@ -100,49 +100,38 @@ public class DbResetService {
         return result;
     }
 
-    /** 모의투자 데이터 초기화 */
-    @Transactional
-    public Map<String, Integer> resetPaperTrading() {
-        log.warn("모의투자 데이터 초기화 시작");
-        Map<String, Integer> result = new LinkedHashMap<>();
-        result.put("trade_log",     jdbc.update("DELETE FROM paper_trading.trade_log"));
-        result.put("strategy_log",  jdbc.update("DELETE FROM paper_trading.strategy_log"));
-        result.put("order",         jdbc.update("DELETE FROM paper_trading.\"order\""));
-        result.put("position",      jdbc.update("DELETE FROM paper_trading.position"));
-        result.put("virtual_balance", jdbc.update("DELETE FROM paper_trading.virtual_balance"));
-        log.warn("모의투자 데이터 초기화 완료: {}", result);
-        return result;
+    /** 비활성 초기화 범주 — 비밀번호·표 상태와 무관하게 DELETE 전에 거절한다 (삭제 보호 2026-12-01). */
+    public static final java.util.Set<String> DISABLED_TARGETS = java.util.Set.of("LIVE_TRADING", "PAPER_TRADING");
+
+    /** 초기화 범주 비활성 거절. IllegalStateException 이므로 전역 처리기가 상태 충돌(409 CONFLICT)로 응답한다. */
+    public static class ResetDisabledException extends IllegalStateException {
+        public ResetDisabledException(String message) {
+            super(message);
+        }
     }
 
     /**
-     * 실전매매 데이터 초기화.
+     * 모의투자 데이터 초기화 — <b>비활성</b> (삭제 보호 2026-12-01).
+     *
+     * <p>보존 대상 모의 522~587 을 포함해 모의 기록 전부를 지우는 경로라 쓰지 않는다. 종전 DELETE 문(고정 스키마에 없는
+     * {@code paper_trading.trade_log}·{@code strategy_log} 문장 포함)은 이 메서드에서 모두 제거됐고 과거 Git(44ab73de)에만 남아 있다.
+     * 없는 표 문장을 고쳐 기능을 되살리지 않는다. 개별 정리는 보호가 걸린 모의 이력 삭제를 쓴다.</p>
+     */
+    public Map<String, Integer> resetPaperTrading() {
+        throw new ResetDisabledException("모의투자 초기화는 비활성입니다 — 보존 대상(522~587 등) 모의 기록을 일괄 삭제하지 않습니다.");
+    }
+
+    /**
+     * 실전매매 데이터 초기화 — <b>비활성</b>.
      *
      * <p>position/"order" 의 session_id 는 라이브·동적 세션이 공유하는 다형 참조라
      * {@code session_kind = 'LIVE'} 로 반드시 좁혀야 한다. 이 조건이 없으면 "실전매매 초기화"가
      * 동적 세션의 포지션·주문까지 함께 지운다 (V51/V52 참조).</p>
      */
-    @Transactional
     public Map<String, Integer> resetLiveTrading() {
-        log.warn("실전매매 데이터 초기화 시작");
-        Map<String, Integer> result = new LinkedHashMap<>();
-        result.put("strategy_log",
-                jdbc.update("DELETE FROM strategy_log WHERE session_type = 'LIVE'"));
-        result.put("trade_log",
-                jdbc.update("DELETE FROM trade_log WHERE order_id IN (SELECT id FROM \"order\" WHERE session_id IS NOT NULL AND session_kind = 'LIVE')"));
-        result.put("order",
-                jdbc.update("DELETE FROM \"order\" WHERE session_id IS NOT NULL AND session_kind = 'LIVE'"));
-        result.put("position_limit_breach",
-                jdbc.update("DELETE FROM position_limit_breach WHERE session_kind = 'LIVE'"));
-        result.put("order_manual_adjustment",
-                jdbc.update("DELETE FROM order_manual_adjustment WHERE session_kind = 'LIVE'"));
-        result.put("sell_quarantine_release",
-                jdbc.update("DELETE FROM sell_quarantine_release WHERE session_kind = 'LIVE'"));
-        result.put("position",
-                jdbc.update("DELETE FROM position WHERE session_id IS NOT NULL AND session_kind = 'LIVE'"));
-        result.put("live_trading_session",
-                jdbc.update("DELETE FROM live_trading_session"));
-        log.warn("실전매매 데이터 초기화 완료: {}", result);
-        return result;
+        // 🔴 삭제 보호(2026-12-01): REAL/PAPER·RUNNING·한도 회원을 가리지 않고 LIVE 세션 표 전체와 주문·포지션을 물리 삭제하던 경로다.
+        //    운용 중 세션과 누적 한도 원장을 지울 수 있으므로 비활성화한다(DELETE 문 전에 거절). 종전 SQL 은 이력(44ab73de)에 있다.
+        throw new ResetDisabledException("실전매매 초기화는 비활성입니다 — 실전 세션·주문·포지션은 원장 보존 대상입니다.");
     }
 
     private long count(String sql) {

@@ -66,6 +66,8 @@ class BtcGateUnknownEntryTest extends IntegrationTestBase {
     @Autowired private JdbcTemplate jdbc;
     @Autowired private com.cryptoautotrader.api.repository.MarketDataCacheRepository cacheRepository;
 
+    /** 외부 연결 격리 (총괄 v1.166 §3-2 후속, 2026-11-15, 시험만) — 전체 회귀(b2976905)에서 이 클래스의 시험 스레드가 실제 Upbit WebSocket 첫 연결을 열었다(근거 v166 int-full-b2976905·ws-origin). WS 재연결·구독 자체는 시험 대상이 아니다. 기존 단언은 그대로다. */
+    @MockBean private com.cryptoautotrader.exchange.upbit.UpbitWebSocketClient upbitWebSocketClient;
     @MockBean private MarketDataSyncService marketDataSyncService;
     @MockBean private UpbitRestClient upbitRestClient;
     @MockBean private com.cryptoautotrader.exchange.upbit.UpbitOrderClient upbitOrderClient;
@@ -103,6 +105,9 @@ class BtcGateUnknownEntryTest extends IntegrationTestBase {
         limits.setTotalCapKrw(positionRepository.sumPoolExposureKrw(-1L).add(new BigDecimal("1000000")));
         poolLossGuard.setEnabledSetting(true);
         doReturn(com.cryptoautotrader.core.risk.RiskCheckResult.approve()).when(riskManagementService).checkRisk();
+        // v1.158 결정 2: 실자금 손실 관문(checkRealLossGuard)의 기존 손실 원천은 PostgreSQL 전용 구문이라 H2 에서 실행할 수 없다 —
+        //    checkRisk 와 같은 관례로 승인으로 둔다. 관문 자체는 실제 PG RealLossThreeFormulaPgTest 가 검증한다.
+        doReturn(com.cryptoautotrader.core.risk.RiskCheckResult.approve()).when(riskManagementService).checkRealLossGuard();
         for (String c : coins) jdbc.update("DELETE FROM market_data_cache WHERE coin_pair = ? AND timeframe = 'H1'", c);
     }
 
@@ -247,7 +252,9 @@ class BtcGateUnknownEntryTest extends IntegrationTestBase {
     @DisplayName("승인 시점: 평가 때 최신이던 BTC 캔들이 승인 전에 사라지면 LIVE·DYNAMIC 모두 '판정 불가' 로 거절, 다시 오면 승인")
     void approvalTime() {
         rounds.setForcedForTest(true);
-        Instant lastOpen = freshLastOpen();
+        // v1.168 §3-3: 같은 컨텍스트의 앞 클래스(B01RealNextSellBarTest)가 같은 초에 처리한 키와 겹치면 접수가 "회차 마감 뒤 도착" 으로
+        // 거절됐다(탐침 p-1115-221620 등 6회 중 3회). JVM 등록부에서 겹치지 않는 키를 받는다 — 봉·관문 기대는 그대로다.
+        Instant lastOpen = com.cryptoautotrader.api.support.TestRoundKeys.claim(freshLastOpen());
         List<Candle> cs = candles(lastOpen);
         insertCache("KRW-CRO", cs);
         insertCache("KRW-BTC", cs);
@@ -271,7 +278,7 @@ class BtcGateUnknownEntryTest extends IntegrationTestBase {
         assertThat(buys("DYNAMIC", d.getId())).isEmpty();
 
         // 대조 — 같은 절차에서 BTC 캔들이 남아 있으면 둘 다 승인된다. 처리된 회차는 늦은 접수를 받지 않으므로 다른 회차(마지막 봉 5초 앞)로.
-        Instant lastOpen2 = lastOpen.minusSeconds(5);
+        Instant lastOpen2 = com.cryptoautotrader.api.support.TestRoundKeys.claim(lastOpen.minusSeconds(5));
         List<Candle> cs2 = candles(lastOpen2);
         for (String c : coins) jdbc.update("DELETE FROM market_data_cache WHERE coin_pair = ? AND timeframe = 'H1'", c);
         insertCache("KRW-CRO", cs2);

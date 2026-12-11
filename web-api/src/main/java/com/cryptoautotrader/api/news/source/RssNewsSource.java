@@ -1,6 +1,7 @@
 package com.cryptoautotrader.api.news.source;
 
 import com.cryptoautotrader.api.entity.NewsSourceConfigEntity;
+import com.cryptoautotrader.api.news.NewsFetchResult;
 import com.cryptoautotrader.api.news.NewsItem;
 import com.cryptoautotrader.api.news.NewsSource;
 import org.slf4j.Logger;
@@ -8,6 +9,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
+import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 
 import javax.xml.parsers.DocumentBuilder;
@@ -31,11 +33,13 @@ import java.util.Locale;
  * CoinDesk, Bloomberg, Naver 경제 등 RSS URL을 지원하는 모든 소스에 재사용된다.
  *
  * <p>하나의 구현체로 여러 RSS 소스를 처리 (설정만 다름).
+ * 루트가 rss(0.9x/2.0) 또는 RDF(1.0)이고 바로 아래 channel 이 있어야 정상 응답이다({@link #isSupportedFeed}).
  */
 @Component
 public class RssNewsSource implements NewsSource {
 
     private static final Logger log = LoggerFactory.getLogger(RssNewsSource.class);
+    static final String RDF_NS = "http://www.w3.org/1999/02/22-rdf-syntax-ns#";
     private static final DateTimeFormatter RFC_822 =
             DateTimeFormatter.ofPattern("EEE, dd MMM yyyy HH:mm:ss Z", Locale.ENGLISH);
 
@@ -54,7 +58,7 @@ public class RssNewsSource implements NewsSource {
     }
 
     @Override
-    public List<NewsItem> fetch(NewsSourceConfigEntity config) {
+    public NewsFetchResult fetch(NewsSourceConfigEntity config) {
         List<NewsItem> items = new ArrayList<>();
         try {
             HttpRequest request = HttpRequest.newBuilder()
@@ -68,7 +72,7 @@ public class RssNewsSource implements NewsSource {
 
             if (response.statusCode() != 200) {
                 log.warn("[RssNewsSource] HTTP {} — sourceId={}", response.statusCode(), config.getSourceId());
-                return items;
+                return NewsFetchResult.httpStatus(response.statusCode());
             }
 
             DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
@@ -77,6 +81,12 @@ public class RssNewsSource implements NewsSource {
             DocumentBuilder builder = factory.newDocumentBuilder();
             Document doc = builder.parse(response.body());
             doc.getDocumentElement().normalize();
+            // 지원하는 피드 구조가 아니면 정상 0건이 아니라 잘못된 응답이다
+            if (!isSupportedFeed(doc.getDocumentElement())) {
+                log.warn("[RssNewsSource] 지원하는 RSS 구조 아님(루트 rss 또는 rdf:RDF 바로 아래 channel 필요) — sourceId={}",
+                        config.getSourceId());
+                return NewsFetchResult.failed(NewsFetchResult.INVALID_RESPONSE);
+            }
 
             NodeList itemNodes = doc.getElementsByTagName("item");
             for (int i = 0; i < itemNodes.getLength(); i++) {
@@ -102,11 +112,38 @@ public class RssNewsSource implements NewsSource {
             }
 
             log.debug("[RssNewsSource] 수집 완료 — sourceId={} {}건", config.getSourceId(), items.size());
+            return NewsFetchResult.success(items);
 
         } catch (Exception e) {
             log.error("[RssNewsSource] 수집 실패 — sourceId={}: {}", config.getSourceId(), e.getMessage());
+            return NewsFetchResult.fromException(items, e);
         }
-        return items;
+    }
+
+    /**
+     * 지원하는 피드 구조 (N11). 기존에 읽던 RSS 형식만 받는다 — Atom 등 새 형식은 추가하지 않는다.
+     * <ul>
+     *   <li>RSS 0.9x/2.0: 루트가 접두어 없는 {@code rss} 이고 바로 아래 {@code channel} 이 있다.</li>
+     *   <li>RSS 1.0: 루트가 RDF 네임스페이스({@value #RDF_NS})의 {@code RDF} 이고 바로 아래 {@code channel} 이 있다.</li>
+     * </ul>
+     * 파서는 기존처럼 네임스페이스를 해석하지 않으므로(미선언 접두어 허용) 접두어와 xmlns 속성을 직접 대조한다.
+     */
+    static boolean isSupportedFeed(Element root) {
+        if (root == null) return false;
+        String tag = root.getTagName();
+        boolean rss = "rss".equals(tag);
+        boolean rdf = false;
+        int colon = tag.indexOf(':');
+        String local = colon < 0 ? tag : tag.substring(colon + 1);
+        if ("RDF".equals(local)) {
+            String nsAttr = colon < 0 ? "xmlns" : "xmlns:" + tag.substring(0, colon);
+            rdf = RDF_NS.equals(root.getAttribute(nsAttr));
+        }
+        if (!rss && !rdf) return false;
+        for (Node n = root.getFirstChild(); n != null; n = n.getNextSibling()) {
+            if (n.getNodeType() == Node.ELEMENT_NODE && "channel".equals(((Element) n).getTagName())) return true;
+        }
+        return false;
     }
 
     private String getText(Element parent, String tagName) {

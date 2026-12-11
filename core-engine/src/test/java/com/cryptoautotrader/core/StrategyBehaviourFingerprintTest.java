@@ -88,7 +88,7 @@ class StrategyBehaviourFingerprintTest {
      *
      * <p>2026-09-22 기준 = 규칙 v{@value ExitRuleFormula#BACKTEST_RULESET_VERSION} 의 거동.
      */
-    private static final Map<String, String> EXPECTED = new TreeMap<>(Map.ofEntries(
+    private static final Map<String, String> EXPECTED_V4 = new TreeMap<>(Map.ofEntries(
             Map.entry("ATR_BREAKOUT", "186cc371d1de190e"),
             Map.entry("BOLLINGER", "735e475610026893"),
             Map.entry("COMPOSITE_BREAKOUT", "b116e94ce262c8ab"),
@@ -119,8 +119,39 @@ class StrategyBehaviourFingerprintTest {
             Map.entry("VWAP", "574394f466be8bf4")
     ));
 
+    // Accepted 2026-12-02: stateless composite GRID votes. Preserve every v4 baseline above.
+    private static final Map<String, String> GRID_V5 = Map.ofEntries(
+            Map.entry("COMPOSITE_MOMENTUM", "7996d06f841c7344"),
+            Map.entry("COMPOSITE_MOMENTUM_ICHIMOKU", "2b1b633eb0a079b4"),
+            Map.entry("COMPOSITE_MOMENTUM_ICHIMOKU_V2", "b4edc38e0a8cdc48"),
+            Map.entry("COMPOSITE_MTF_CONFIRMED", "7ea22cbdf10a38bd"),
+            Map.entry("COMPOSITE_MTF_MOMENTUM", "b4edc38e0a8cdc48"),
+            Map.entry("COMPOSITE_MTF_MOMENTUM_CLOSED", "b4edc38e0a8cdc48"),
+            Map.entry("COMPOSITE_REGIME_ROUTER", "7ea22cbdf10a38bd")
+    );
+    private static final Map<String, String> EXPECTED = expectedV5();
+
+    private static Map<String, String> expectedV5() {
+        Map<String, String> expected = new TreeMap<>(EXPECTED_V4);
+        expected.putAll(GRID_V5);
+        return expected;
+    }
+
     @Test
-    @DisplayName("전략 거동 지문이 v4 기준과 같다 — 다르면 규칙 버전 판단이 필요하다")
+    void rulesetFiveChangesOnlyTheSevenCompositeGridStrategies() {
+        assertThat(ExitRuleFormula.BACKTEST_RULESET_VERSION).isGreaterThanOrEqualTo(5);
+        Map<String, String> actual = computeFingerprints();
+        Map<String, String> changed = new TreeMap<>();
+        actual.forEach((name, hash) -> {
+            if (!hash.equals(EXPECTED_V4.get(name))) changed.put(name, hash);
+        });
+        assertThat(changed).containsExactlyInAnyOrderEntriesOf(GRID_V5);
+        assertThat(actual.get("DAILY_SMA20")).isEqualTo(EXPECTED_V4.get("DAILY_SMA20"));
+        assertThat(actual.get("GRID")).isEqualTo(EXPECTED_V4.get("GRID"));
+    }
+
+    @Test
+    @DisplayName("전략 거동 지문이 v5 기준과 같다 — 다르면 규칙 버전 판단이 필요하다")
     void behaviourFingerprintsAreStable() {
         Map<String, String> actual = computeFingerprints();
 

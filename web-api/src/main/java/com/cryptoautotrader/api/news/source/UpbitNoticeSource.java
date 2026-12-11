@@ -1,6 +1,7 @@
 package com.cryptoautotrader.api.news.source;
 
 import com.cryptoautotrader.api.entity.NewsSourceConfigEntity;
+import com.cryptoautotrader.api.news.NewsFetchResult;
 import com.cryptoautotrader.api.news.NewsItem;
 import com.cryptoautotrader.api.news.NewsSource;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -27,7 +28,8 @@ import java.util.List;
  *
  * <p>응답 형태(예): {"success":true,"data":{"notices":[{"id":..,"title":..,"listed_at":..}], ...}}
  * 엔드포인트가 바뀔 수 있어 URL은 news_source_config.url로 설정 가능(코드 무수정 대응).
- * 실패 시 예외를 던지지 않고 빈 리스트 반환(수집기 계약).
+ * 실패 시 예외를 던지지 않고 실패 결과를 반환한다(수집기 계약, N11). 빈 공지 배열은 정상 0건이다.
+ * 본문 {@code success} 가 false 면 항목과 관계없이 실패, 있는데 boolean 이 아니면 잘못된 응답이다.
  */
 @Component
 public class UpbitNoticeSource implements NewsSource {
@@ -51,7 +53,7 @@ public class UpbitNoticeSource implements NewsSource {
     }
 
     @Override
-    public List<NewsItem> fetch(NewsSourceConfigEntity config) {
+    public NewsFetchResult fetch(NewsSourceConfigEntity config) {
         List<NewsItem> items = new ArrayList<>();
         try {
             HttpRequest request = HttpRequest.newBuilder()
@@ -65,18 +67,36 @@ public class UpbitNoticeSource implements NewsSource {
 
             HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
             if (response.statusCode() != 200) {
-                log.warn("[UpbitNoticeSource] HTTP {}: {}", response.statusCode(),
-                        response.body() != null ? response.body().substring(0, Math.min(120, response.body().length())) : "");
-                return items;
+                // 응답 본문(HTML·줄바꿈·URL 등)은 옮기지 않는다 — 출처와 상태 코드만 한 줄 (N12)
+                log.warn("[UpbitNoticeSource] HTTP {} — sourceId={}", response.statusCode(), config.getSourceId());
+                return NewsFetchResult.httpStatus(response.statusCode());
             }
 
             JsonNode root = objectMapper.readTree(response.body());
+            // 본문이 success 를 밝히면 그것을 따른다: false 는 실패(항목을 넘기지 않음), boolean 이 아니면 잘못된 응답.
+            // 필드가 없으면 기존처럼 공지 배열로만 판정한다(호환).
+            JsonNode successFlag = root.path("success");
+            if (!successFlag.isMissingNode()) {
+                if (!successFlag.isBoolean()) {
+                    log.warn("[UpbitNoticeSource] success 값이 boolean 아님 — sourceId={}", config.getSourceId());
+                    return NewsFetchResult.failed(NewsFetchResult.INVALID_RESPONSE);
+                }
+                if (!successFlag.booleanValue()) {
+                    log.warn("[UpbitNoticeSource] 응답 success=false — sourceId={}", config.getSourceId());
+                    return NewsFetchResult.failed(NewsFetchResult.SOURCE_REPORTED_FAILURE);
+                }
+            }
             JsonNode data = root.path("data");
             // 응답 스키마 변형 대비: data.notices → data.list → 최상위 notices 순으로 탐색
             JsonNode notices = firstArray(data.path("notices"), data.path("list"), root.path("notices"));
             if (notices == null) {
+                // 공지 배열 자리가 빈 배열이면 정상 0건, 배열 자체가 없으면 잘못된 응답
+                if (anyArray(data.path("notices"), data.path("list"), root.path("notices"))) {
+                    log.debug("[UpbitNoticeSource] 수집 완료 — 0건(빈 공지 배열)");
+                    return NewsFetchResult.success(items);
+                }
                 log.warn("[UpbitNoticeSource] 공지 배열을 찾지 못함 (스키마 변경 가능) — url={}", config.getUrl());
-                return items;
+                return NewsFetchResult.failed(NewsFetchResult.INVALID_RESPONSE);
             }
 
             for (JsonNode n : notices) {
@@ -97,11 +117,12 @@ public class UpbitNoticeSource implements NewsSource {
                         .build());
             }
             log.debug("[UpbitNoticeSource] 수집 완료 — {}건", items.size());
+            return NewsFetchResult.success(items);
 
         } catch (Exception e) {
             log.error("[UpbitNoticeSource] 수집 실패: {}", e.getMessage());
+            return NewsFetchResult.fromException(items, e);
         }
-        return items;
     }
 
     private static JsonNode firstArray(JsonNode... candidates) {
@@ -109,6 +130,13 @@ public class UpbitNoticeSource implements NewsSource {
             if (c != null && c.isArray() && c.size() > 0) return c;
         }
         return null;
+    }
+
+    private static boolean anyArray(JsonNode... candidates) {
+        for (JsonNode c : candidates) {
+            if (c != null && c.isArray()) return true;
+        }
+        return false;
     }
 
     private static String firstText(JsonNode node, String... fields) {

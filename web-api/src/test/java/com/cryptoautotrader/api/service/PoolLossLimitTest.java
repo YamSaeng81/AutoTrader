@@ -56,7 +56,13 @@ class PoolLossLimitTest extends IntegrationTestBase {
     @Autowired private PoolLossGuard guard;
     @Autowired private MarkPriceBook marks;
     @Autowired private CapitalPoolLimits limits;
-    @Autowired private RiskManagementService riskManagementService;
+    /** v1.158 결정 2 — 스파이(실제 메서드 그대로). H2 에서 실자금 손실 관문만 승인으로 둔다(기존 손실 원천이 PostgreSQL 전용 구문). */
+    @org.springframework.boot.test.mock.mockito.SpyBean private RiskManagementService riskManagementService;
+
+    @org.junit.jupiter.api.BeforeEach
+    void approveRealLossGuardOnH2() {
+        org.mockito.Mockito.doReturn(com.cryptoautotrader.core.risk.RiskCheckResult.approve()).when(riskManagementService).checkRealLossGuard();
+    }
     @Autowired private OrderExecutionEngine orderExecutionEngine;
     @Autowired private DynamicTradingService dynamicTradingService;
     @Autowired private PortfolioManager portfolioManager;
@@ -289,6 +295,33 @@ class PoolLossLimitTest extends IntegrationTestBase {
         CapitalReservationService.Decision d = check(Instant.now());
         assertThat(d.approved()).isFalse();
         assertThat(d.code()).isEqualTo(PoolLossGuard.POOL_VALUATION_UNKNOWN);
+    }
+
+    @Test
+    @DisplayName("O2 연결(총괄 v1.134): 반영 전 체결 주문은 계산 거절·진입 차단 → 같은 주문의 반영값이 들어오면 같은 시세로 정상 계산·승인 (유예·건너뛰기·0 메우기 없음)")
+    void unappliedFillThenAppliedValuatesNormally() {
+        Instant start = baseline();
+        Long s = liveSession("RUNNING");
+        PositionEntity held = position(s, "KRW-LOSSA", "OPEN", "30", "300");
+        order(held, "BUY", null, null, "30");
+        Long orderId = orders.get(orders.size() - 1);
+        Instant now = Instant.now();
+        marks.record("KRW-LOSSA", new BigDecimal("280"), now.minusSeconds(1));   // 신선한 관측 — 대체 가격 차단과 구분
+
+        // ① 반영 전: 순자산을 계산하지 않고(null) 신규 진입을 막는다
+        assertThat(tx(() -> guard.valuate(start, now))).as("반영값 없는 체결 → 계산 거절").isNull();
+        CapitalReservationService.Decision before = check(now);
+        assertThat(before.approved()).isFalse();
+        assertThat(before.code()).isEqualTo(PoolLossGuard.POOL_VALUATION_UNKNOWN);
+
+        // ② 정산 반영(대금 9,000 · 수수료 4.5) 뒤: 같은 시세로 정상 계산 — 현금 −9,004.5 + 30 × 280 × 0.9995 = 8,395.8 → −608.7
+        jdbc.update("UPDATE \"order\" SET applied_executed_funds = 9000, applied_paid_fee = 4.5 WHERE id = ?", orderId);
+        PoolLossGuard.Valuation v = tx(() -> guard.valuate(start, now));
+        assertThat(v).isNotNull();
+        assertThat(v.observed()).isTrue();
+        assertThat(v.net()).isEqualByComparingTo("-608.7");
+        CapitalReservationService.Decision after = check(now);
+        assertThat(after.approved()).as(after.message()).isTrue();
     }
 
     // ── 한도 ────────────────────────────────────────────────────────
@@ -860,15 +893,15 @@ class PoolLossLimitTest extends IntegrationTestBase {
         ReflectionTestUtils.setField(live, "upbitRestClient", rest);
         ReflectionTestUtils.setField(dyn, "upbitRestClient", rest);
         try {
-            assertThat(live.forceRefreshPrice("KRW-RESTOLD")).isTrue();
+            assertThat(live.forceRefreshPrice("KRW-RESTOLD").outcome()).as("~~true~~ → 발행하되 낡음 (N02 보완)").isEqualTo(ForceRefreshResult.Outcome.STALE);
             assertThat(marks.get("KRW-RESTOLD").at()).as("LIVE: 체결 시각").isEqualTo(oldTrade);
             assertThat(marks.freshPrice("KRW-RESTOLD", now)).isNull();
             marks.remove("KRW-RESTOLD");
-            assertThat(dyn.forceRefreshPrice("KRW-RESTOLD")).isTrue();
+            assertThat(dyn.forceRefreshPrice("KRW-RESTOLD").outcome()).as("~~true~~ → 발행하되 낡음 (N02 보완)").isEqualTo(ForceRefreshResult.Outcome.STALE);
             assertThat(marks.get("KRW-RESTOLD").at()).as("DYNAMIC: 체결 시각").isEqualTo(oldTrade);
             assertThat(marks.get("KRW-RESTOLD").source()).isEqualTo(MarkPriceBook.REST_TRADE);
             // 체결 시각이 없는 응답 — 받은 시각으로 메우지 않는다
-            assertThat(live.forceRefreshPrice("KRW-NOTS")).isTrue();
+            assertThat(live.forceRefreshPrice("KRW-NOTS").outcome()).as("~~true~~ → 체결 시각 없음 = 낡음 (N02 보완)").isEqualTo(ForceRefreshResult.Outcome.STALE);
             assertThat(marks.get("KRW-NOTS").at()).isEqualTo(Instant.EPOCH);
             assertThat(marks.freshPrice("KRW-NOTS", now)).isNull();
         } finally {

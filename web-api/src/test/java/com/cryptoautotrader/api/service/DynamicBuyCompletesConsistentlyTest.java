@@ -70,6 +70,15 @@ import static org.mockito.Mockito.verify;
 @Import(SqlTraceConfig.class)
 class DynamicBuyCompletesConsistentlyTest extends IntegrationTestBase {
 
+    /** v1.158 결정 2 — H2 에서 실자금 손실 관문을 승인으로 둔다(기존 손실 원천이 PostgreSQL 전용 구문). 관문은 실제 PG 시험이 검증한다. */
+    @org.springframework.boot.test.mock.mockito.SpyBean private RiskManagementService realLossGuardSpy;
+
+    @org.junit.jupiter.api.BeforeEach
+    void approveRealLossGuardOnH2() {
+        org.mockito.Mockito.doReturn(com.cryptoautotrader.core.risk.RiskCheckResult.approve()).when(realLossGuardSpy).checkRealLossGuard();
+    }
+
+
     private static final BigDecimal CAPITAL = new BigDecimal("10000.00");
 
     @Autowired
@@ -91,6 +100,8 @@ class DynamicBuyCompletesConsistentlyTest extends IntegrationTestBase {
      * 🔴 거래소 경계만 대역 (2026-10-12 변경). 종전에는 {@code OrderExecutionEngine} 을 대역으로 뒀지만
      * 이제 <b>차감·슬롯·의도가 그 엔진의 예약 경계 안에서</b> 일어나므로 엔진은 실제 빈을 쓴다.
      */
+    /** 외부 연결 격리 (총괄 v1.166 §3-2 후속, 2026-11-15, 시험만) — 전체 회귀(b2976905)에서 이 클래스의 시험 스레드가 실제 Upbit WebSocket 첫 연결을 열었다(근거 v166 int-full-b2976905·ws-origin). WS 재연결·구독 자체는 시험 대상이 아니다. 기존 단언은 그대로다. */
+    @MockBean private com.cryptoautotrader.exchange.upbit.UpbitWebSocketClient upbitWebSocketClient;
     @MockBean
     private com.cryptoautotrader.exchange.upbit.UpbitOrderClient upbitOrderClient;
 

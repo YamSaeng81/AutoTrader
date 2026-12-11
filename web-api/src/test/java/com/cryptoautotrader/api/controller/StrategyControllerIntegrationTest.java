@@ -69,12 +69,13 @@ class StrategyControllerIntegrationTest extends IntegrationTestBase {
     }
 
     @Test
-    @DisplayName("전략 목록 — DAILY_SMA20이 AVAILABLE·tradable·H1 전용으로 노출되고 폐기 6종은 제외된다")
+    @DisplayName("전략 목록 — DAILY_SMA20이 LIMITED_TEST·implemented·tradable·H1 전용으로 노출되고 폐기 6종은 제외된다")
     void 전략_목록_DAILY_SMA20_노출_및_폐기6종_제외() throws Exception {
         mockMvc.perform(get("/api/v1/strategies")
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data[?(@.name == 'DAILY_SMA20')].status", hasItem("AVAILABLE")))
+                .andExpect(jsonPath("$.data[?(@.name == 'DAILY_SMA20')].status", hasItem("LIMITED_TEST")))
+                .andExpect(jsonPath("$.data[?(@.name == 'DAILY_SMA20')].implemented", hasItem(true)))
                 .andExpect(jsonPath("$.data[?(@.name == 'DAILY_SMA20')].tradable", hasItem(true)))
                 .andExpect(jsonPath("$.data[?(@.name == 'DAILY_SMA20')].visibility", hasItem("TRADABLE")))
                 .andExpect(jsonPath("$.data[?(@.name == 'DAILY_SMA20')].allowedTimeframes[0]", hasItem("H1")))

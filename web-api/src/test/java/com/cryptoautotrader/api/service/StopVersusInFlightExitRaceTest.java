@@ -14,6 +14,7 @@ import com.cryptoautotrader.api.repository.PositionRepository;
 import com.cryptoautotrader.api.support.IntegrationTestBase;
 import com.cryptoautotrader.exchange.upbit.UpbitOrderClient;
 import com.cryptoautotrader.exchange.upbit.UpbitRestClient;
+import com.cryptoautotrader.exchange.upbit.UpbitWebSocketClient;
 import com.cryptoautotrader.exchange.upbit.dto.OrderResponse;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
@@ -94,6 +95,12 @@ class StopVersusInFlightExitRaceTest extends IntegrationTestBase {
 
     @MockBean private UpbitOrderClient upbitOrderClient;
     @MockBean private UpbitRestClient upbitRestClient;
+    /**
+     * 외부 연결 격리 (총괄 v1.165 §3-1, 2026-11-13) — 409차 진단 실행에서 이 클래스가 실제 Upbit WebSocket 에 연결하고 구독을 보냈다(각 1줄).
+     * 실시간 손절은 시험이 {@link RealtimeProtectionDispatcher#onPrice} 로 직접 넣으므로 실제 연결은 필요 없다. 텔레그램도 대역으로 둔다.
+     */
+    @MockBean private UpbitWebSocketClient upbitWebSocketClient;
+    @MockBean private TelegramNotificationService telegramNotificationService;
 
     /** 정지 트랜잭션 안에서 반드시 불리는 지점 — 결정적 끼어들기를 여기에 심는다. */
     @SpyBean private PositionStateTransition positionStateTransition;
@@ -187,11 +194,16 @@ class StopVersusInFlightExitRaceTest extends IntegrationTestBase {
         return new Fx(kind, sid, pos.getId(), coin);
     }
 
-    /** WS 손절 — 손절가 290 아래 280. 생산 진입점(프록시, {@code @Async}·{@code @Transactional})으로 부른다. */
+    @Autowired private RealtimeProtectionDispatcher realtimeProtectionDispatcher;
+
+    /**
+     * WS 손절 — 손절가 290 아래 280. 생산 진입점으로 부른다. 2026-11-12(총괄 v1.153 F): 처리기의 {@code @Async} 가 실시간 보호 경계로
+     * 옮겨져, 처리기를 직접 부르면 호출 스레드(여기서는 정지 트랜잭션 안)에서 돈다 — 1회차가 그래서 4건 실패했다(원문 보존). 운영과 같이
+     * 경계({@code marketDataExecutor} 스레드·처리기 프록시의 별도 트랜잭션)로 보낸다. 단언은 그대로다.
+     */
     private void wsStopLoss(Fx f) {
         RealtimePriceEvent e = new RealtimePriceEvent(f.coin(), new BigDecimal("280"), Instant.now(), RealtimePriceEvent.WS_TRADE);
-        if ("DYNAMIC".equals(f.kind())) dynamicTradingService.onRealtimePriceEvent(e);
-        else liveTradingService.onRealtimePriceEvent(e);
+        realtimeProtectionDispatcher.onPrice(e);
     }
 
     private void stop(Fx f) {
@@ -234,14 +246,35 @@ class StopVersusInFlightExitRaceTest extends IntegrationTestBase {
     }
 
     private void drain(ThreadPoolTaskExecutor executor) {
-        var pool = executor.getThreadPoolExecutor();
+        // 🔴 (총괄 v1.164 §3-2, 2026-11-13, 시험만) 옛 조건(대기열 비었음·active 0·taskCount == completed)은 놀고 있던 작업자가
+        //    작업을 꺼낸 뒤 실행 표시 전에도 참이다 — DrainGapGate(꺼낸 뒤 머묾)로 이 클래스의 단언이 작업 전에 읽히는 것을 고정 재현했다.
+        //    이 호출 전에 넣은 작업이 모두 끝났음을 실행기 장벽(확정 신호)으로 기다린다. 시간 초과는 실패다. 기대값·단언은 그대로다.
+        com.cryptoautotrader.api.support.ExecutorBarrier.awaitPriorTasks(executor.getThreadPoolExecutor(), 20_000);
+    }
+
+    /**
+     * (다) 의 끼어들기 전용 — 정지 목 응답 안에서 두 번째 매도의 접수를 <b>독립 트랜잭션</b>으로 기다린다 (G1 조사, 총괄 v1.165 §3-5, 2026-11-13, 시험만).
+     *
+     * <p>종전에는 {@link #awaitSells} 로 기다렸다. 그 읽기는 목 응답을 부른 정지 트랜잭션의 영속성 컨텍스트를 거치므로, 의도 커밋 뒤·claim 전에
+     * 한 번 읽히면 그 엔티티가 1차 캐시에 남아 실제 접수(SUBMITTED·거래소 주문번호) 뒤에도 {@code INTENT_READY/null} 을 돌려준다. 장벽이나 실행기
+     * 시작 50ms 지연이 그 순간을 만들어 20초 단언이 실패했고(409차 관측 G1), 그 단언 실패가 정지 트랜잭션을 롤백시켰다. 같은 주문의 제출 경계·
+     * 독립 읽기·거래소 대역 호출은 정상이었다({@code G1SubmitBoundaryDiagTest} ①⑤). 기대값·단언은 그대로다.</p>
+     */
+    private void awaitCommittedSells(Fx f, int n) {
         long deadline = System.currentTimeMillis() + 20_000;
+        List<Map<String, Object>> rows = List.of();
         while (System.currentTimeMillis() < deadline) {
-            if (pool.getQueue().isEmpty() && pool.getActiveCount() == 0
-                    && pool.getTaskCount() == pool.getCompletedTaskCount()) return;
+            TransactionTemplate t = new TransactionTemplate(txManager);
+            t.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+            rows = t.execute(st -> jdbc.queryForList(
+                    "SELECT state, exchange_order_id FROM \"order\" WHERE position_id = ? AND side = 'SELL'", f.positionId()));
+            if (rows.size() == n && rows.stream().allMatch(r -> r.get("EXCHANGE_ORDER_ID") != null)) {
+                drain(orderExecutor);
+                return;
+            }
             sleep(50);
         }
-        throw new AssertionError(executor.getThreadNamePrefix() + " 실행기가 비워지지 않았다");
+        throw new AssertionError("매도 " + n + "건이 접수 상태가 되지 않았다(독립 트랜잭션): " + rows);
     }
 
     private static void sleep(long ms) {
@@ -420,7 +453,7 @@ class StopVersusInFlightExitRaceTest extends IntegrationTestBase {
             // ② 정지의 마지막 등록 조회가 결과를 읽은 직후 — WS 가 다시 CLOSING 으로 바꾸고 두 번째 매도를 낸다.
             wsStopLoss(f);
             drain(marketDataExecutor);
-            awaitSells(f, 2);
+            awaitCommittedSells(f, 2);
             assertThat(committedStatus(f.positionId())).isEqualTo("CLOSING");
         };
         Mockito.doAnswer(inv -> {

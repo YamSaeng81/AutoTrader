@@ -96,6 +96,12 @@ public class CapitalReservationService {
     public static final String ACCOUNT_HEADROOM = "ACCOUNT_HEADROOM";
     public static final String SESSION_FUNDS = "SESSION_FUNDS";
     public static final String INVALID_REQUEST = "INVALID_REQUEST";
+    /** 진입 승인 실행 만료(N15) — 잠금을 잡은 뒤 만료 시각이 지났다. */
+    public static final String ENTRY_EXPIRED = "ENTRY_EXPIRED";
+    /** v1.241 §3 — 1회 제한 옵션 세션이 이미 매수 의도를 1건 이상 가졌다(상태 무관). */
+    public static final String ENTRY_LIMIT_REACHED = "ENTRY_LIMIT_REACHED";
+    /** v1.241 §3 — 저장된 1회 제한 옵션 값이 정수 1 이 아니다(생성 검증 우회·수동 편집). 판정할 수 없으므로 거절한다. */
+    public static final String ENTRY_LIMIT_INVALID = "ENTRY_LIMIT_INVALID";
 
     /**
      * 판정 결과.
@@ -122,6 +128,22 @@ public class CapitalReservationService {
 
     @Autowired(required = false)
     private DynamicSessionRepository dynamicSessionRepository;
+
+    /** 진입 승인 실행 만료 판정 시계 — 회차 처리와 같은 것(N15). 없으면(단위 생성) 시스템 시계. */
+    @Autowired(required = false)
+    private EntryClock entryClock;
+
+    /**
+     * 등록 시험 누적 매수 원가 한도(시험 누적 한도 후보). 설정이 비어 있으면 판정하지 않는다(기존 동작). 단위 생성(스프링 밖)에서는 없다.
+     */
+    @Autowired(required = false)
+    private TrialCostCap trialCostCap;
+
+    /**
+     * 감시 임대 관문(12-02). 설정이 비어 있으면 판정하지 않는다(기존 동작). 단위 생성(스프링 밖)에서는 없다.
+     */
+    @Autowired(required = false)
+    private SupervisionLease supervisionLease;
 
     @PersistenceContext
     private EntityManager em;
@@ -165,6 +187,16 @@ public class CapitalReservationService {
      * 계좌 스냅숏의 공급원만 모의 계좌로 바꾼다(지금은 미구현이라 거절한다).</p>
      */
     public Decision reserveForBuy(String kind, Long sessionId, BigDecimal amount, Long selfPositionId) {
+        return reserveForBuy(kind, sessionId, amount, selfPositionId, null);
+    }
+
+    /**
+     * @param entryExpiresAt 회차 승인의 실행 만료 시각(N15) — 이 시각 이상이면 아무것도 바꾸지 않고 거절한다({@link #ENTRY_EXPIRED}).
+     *                       두 번 본다: 잠금을 잡은 직후(빠른 거절)와, 한도 조회·세션 행 잠금을 모두 지난 <b>차감 바로 앞</b>(최종 판정).
+     *                       🔴 잠금을 얻었다고 그 뒤 조회·잠금이 즉시 끝난다고 가정하지 않는다(총괄 v1.109 재현: 손실 한도 검사·세션
+     *                       refresh 중 E 도달 → 차감). {@code null} 이면 보지 않는다.
+     */
+    public Decision reserveForBuy(String kind, Long sessionId, BigDecimal amount, Long selfPositionId, Instant entryExpiresAt) {
         requireTransaction("자금 예약 (" + kind + ", sessionId=" + sessionId + ")");
         if (amount == null || amount.signum() <= 0 || sessionId == null) {
             return Decision.reject(INVALID_REQUEST, "금액·세션이 없다");
@@ -175,6 +207,37 @@ public class CapitalReservationService {
 
         // ① 공유 잠금 — 이 트랜잭션이 끝날 때까지 다른 예약·배정은 여기서 기다린다.
         lockAccount();
+
+        // ①-2 진입 승인 실행 만료(N15) — 잠금 대기 뒤, 한도 확인보다 먼저 본다(빠른 거절). 최종 판정은 ④ 차감 바로 앞이다.
+        Decision expiredAfterLock = entryExpiry(entryExpiresAt, "잠금 뒤");
+        if (expiredAfterLock != null) {
+            return logged(sessionId, expiredAfterLock);
+        }
+
+        // ①-3 LIVE 새 매수 의도 최대 1회(v1.241 §3, 선택 옵션 strategy_params.maxEntries) — 잠금 뒤, 한도·차감·의도 확정 전.
+        //      잠금을 얻은 뒤의 새 문장이라, 먼저 예약한 트랜잭션이 커밋한 의도를 본다. DYNAMIC 은 보지 않는다.
+        if ("LIVE".equals(kind)) {
+            Decision entryLimit = liveEntryLimit(sessionId);
+            if (entryLimit != null) {
+                return logged(sessionId, entryLimit);
+            }
+        }
+
+        // ①-4 등록 시험 누적 매수 원가 한도(시험 누적 한도 후보) — 잠금 뒤, 한도·차감·의도 확정 전. LIVE·DYNAMIC 공통.
+        //      잠금 뒤의 새 문장이라 앞서 예약한 트랜잭션이 커밋한 의도 행을 본다. 조회 실패는 예외로 올라가 예약·의도가 생기지 않는다.
+        if (trialCostCap != null) {
+            Decision trial = trialCostCap.check(kind, sessionId, amount);
+            if (trial != null) {
+                return logged(sessionId, trial);
+            }
+        }
+
+        // ①-5 감시 임대(12-02) — 누적 한도 뒤·차감과 의도 저장 전. 설정한 회원의 신규 매수만 본다(매도·청산·정지는 이 경로가 아니다).
+        //      한도 거절이 먼저다. 차감 바로 앞(④-0)에서 한 번 더 본다 — 사이의 조회·행 잠금 대기 중 만료될 수 있다.
+        Decision lease = leaseCheck(kind, sessionId, "①-5");
+        if (lease != null) {
+            return logged(sessionId, lease);
+        }
 
         long exclude = selfPositionId != null ? selfPositionId : NO_ID;
 
@@ -223,6 +286,15 @@ public class CapitalReservationService {
             if (before.compareTo(amount) < 0) {
                 return logged(sessionId, sessionFunds(before, amount));
             }
+            // ④-0 최종 만료 판정(N15) — 한도 조회를 모두 지난 차감 바로 앞. 거절이면 아무것도 바꾸지 않았다.
+            Decision expiredBeforeDeduct = entryExpiry(entryExpiresAt, "차감 직전");
+            if (expiredBeforeDeduct != null) {
+                return logged(sessionId, expiredBeforeDeduct);
+            }
+            Decision leaseBeforeDeduct = leaseCheck(kind, sessionId, "④-0");
+            if (leaseBeforeDeduct != null) {
+                return logged(sessionId, leaseBeforeDeduct);
+            }
             after = before.subtract(amount);
             session.setAvailableKrw(after);
             sessionRepository.save(session);
@@ -248,6 +320,15 @@ public class CapitalReservationService {
             if (before.compareTo(amount) < 0) {
                 return logged(sessionId, sessionFunds(before, amount));
             }
+            // ④-0 최종 만료 판정(N15) — 세션 행 잠금(refresh) 대기를 지난 차감 바로 앞. 거절이면 아무것도 바꾸지 않았다.
+            Decision expiredBeforeDeduct = entryExpiry(entryExpiresAt, "차감 직전");
+            if (expiredBeforeDeduct != null) {
+                return logged(sessionId, expiredBeforeDeduct);
+            }
+            Decision leaseBeforeDeduct = leaseCheck(kind, sessionId, "④-0");
+            if (leaseBeforeDeduct != null) {
+                return logged(sessionId, leaseBeforeDeduct);
+            }
             after = before.subtract(amount);
             // 🔴 같은 트랜잭션의 **관리 엔티티**를 바꾼다. 별도 트랜잭션(REQUIRES_NEW)으로 쓰면 이
             //    트랜잭션이 커밋 전 롤백될 때 차감만 살아남는다 — 종전 구조가 그것을 보상으로 메웠다.
@@ -260,6 +341,11 @@ public class CapitalReservationService {
                 after.toPlainString(), pool.message(), account.message(), loss.message());
         log.info("자금 예약 (sessionId={}): {}", sessionId, msg);
         return Decision.approve(msg);
+    }
+
+    /** 감시 임대 판정 — 빈이 없으면(단위 생성) 보지 않는다. 승인이면 {@code null}. */
+    private Decision leaseCheck(String kind, Long sessionId, String stage) {
+        return supervisionLease == null ? null : supervisionLease.check(kind, sessionId, stage);
     }
 
     /**
@@ -282,6 +368,56 @@ public class CapitalReservationService {
             });
         }
         em.flush();
+    }
+
+    /**
+     * 진입 승인 실행 만료 판정(N15) — 회차 처리와 <b>같은 시계</b>({@link EntryClock})로 {@code entryExpiresAt} 이상인지 본다.
+     *
+     * <p>🔴 "최종 승인" 은 애플리케이션이 필요한 잠금·조회를 모두 지난 뒤 하는 <b>마지막 만료 판정</b>이다(차감 직전, 의도 저장 직전).
+     * 그 판정 뒤 DB 커밋이 물리적으로 끝나는 시각까지 E 미만을 보장하는 기능은 아니다 — 대기 가능한 조회·잠금이 판정 <b>뒤에</b> 남아
+     * E 이후 새 예약·의도를 승인하는 경로를 없애는 것이 목적이다(총괄 v1.109).</p>
+     *
+     * @param stage 판정 위치(사유 문구에 남긴다)
+     * @return 만료면 {@link #ENTRY_EXPIRED} 거절, 아니거나 {@code entryExpiresAt} 이 {@code null} 이면 {@code null}
+     */
+    public Decision entryExpiry(Instant entryExpiresAt, String stage) {
+        if (entryExpiresAt == null) {
+            return null;
+        }
+        Instant now = entryClock != null ? entryClock.now() : Instant.now();
+        if (!EntryPriorityRounds.isExpired(entryExpiresAt, now)) {
+            return null;
+        }
+        return Decision.reject(ENTRY_EXPIRED,
+                "승인 실행 만료(만료 " + entryExpiresAt + ", " + stage + " 판정 " + now + ") — 새 예약·매수 의도 없음");
+    }
+
+    /**
+     * LIVE 1회 제한 판정(v1.241 §3) — 옵션 없는 세션은 {@code null}(판정 없음, 기존 동작).
+     *
+     * <p>세는 것: 정확히 {@code session_kind = 'LIVE'}·이 세션 ID·매수인 주문 행 <b>전부</b>(상태·기간 필터 없음). UNKNOWN·FAILED·CANCELLED·철회도
+     * 1회 소진이다. 다른 종류(DYNAMIC)의 같은 ID 는 섞지 않는다. 롤백된 예약은 행이 없어 세지 않는다.
+     * 🔴 조회 실패는 예외 그대로 올린다 — 호출자 트랜잭션이 롤백되어 예약·의도가 생기지 않는다. 허용으로 바꾸지 않는다.</p>
+     */
+    private Decision liveEntryLimit(Long sessionId) {
+        LiveTradingSessionEntity session = sessionRepository.findById(sessionId).orElse(null);
+        if (session == null) {
+            return null;   // ④ 가 INVALID_REQUEST 로 거절한다
+        }
+        LiveEntryLimit.State state = LiveEntryLimit.of(session.getStrategyParams());
+        if (state == LiveEntryLimit.State.NONE) {
+            return null;
+        }
+        if (state == LiveEntryLimit.State.INVALID) {
+            return Decision.reject(ENTRY_LIMIT_INVALID,
+                    "1회 제한 옵션(strategy_params." + LiveEntryLimit.KEY + ")이 정수 1 이 아니다 — 새 매수 의도 없음");
+        }
+        long used = orderRepository.countLiveBuyIntentsLifetime(sessionId);
+        if (used >= 1) {
+            return Decision.reject(ENTRY_LIMIT_REACHED, String.format(
+                    "새 매수 의도 최대 1회 — 이 LIVE 세션의 수명 전체 매수 의도 %d건(상태 무관) — 새 예약·매수 의도 없음", used));
+        }
+        return null;
     }
 
     private static Decision sessionFunds(BigDecimal before, BigDecimal amount) {

@@ -2,12 +2,15 @@ package com.cryptoautotrader.api.controller;
 
 import com.cryptoautotrader.api.dto.ApiResponse;
 import com.cryptoautotrader.api.dto.DynamicSessionRequest;
+import com.cryptoautotrader.api.dto.OrderView;
+import com.cryptoautotrader.api.dto.SessionOrderPageView;
 import com.cryptoautotrader.api.entity.DynamicSessionEntity;
 import com.cryptoautotrader.api.entity.OrderEntity;
 import com.cryptoautotrader.api.entity.PositionEntity;
 import com.cryptoautotrader.api.repository.OrderRepository;
 import com.cryptoautotrader.api.repository.PositionRepository;
 import com.cryptoautotrader.api.service.DynamicTradingService;
+import com.cryptoautotrader.api.service.SessionOrderPages;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
@@ -34,6 +37,7 @@ import java.util.stream.Collectors;
  * GET    /api/v1/dynamic-sessions           세션 목록 (DELETED 제외)
  * GET    /api/v1/dynamic-sessions/{id}      세션 상세 (현재 포지션 + 손익 분해)
  * GET    /api/v1/dynamic-sessions/{id}/positions 보유 코인 이력 (매수/매도 사유·손익)
+ * GET    /api/v1/dynamic-sessions/{id}/orders    주문 페이지 (허용 필드 OrderView, 2026-11-29)
  * </pre>
  */
 @RestController
@@ -47,6 +51,7 @@ public class DynamicSessionController {
     private final DynamicTradingService dynamicTradingService;
     private final PositionRepository positionRepository;
     private final OrderRepository orderRepository;
+    private final SessionOrderPages sessionOrderPages;
 
     /** 세션 생성 */
     @PostMapping
@@ -72,9 +77,15 @@ public class DynamicSessionController {
 
     /** 세션 정지 */
     @PostMapping("/{id}/stop")
-    public ApiResponse<Map<String, Object>> stop(@PathVariable Long id) {
+    public ApiResponse<Map<String, Object>> stop(
+            @PathVariable Long id,
+            @RequestParam(name = ExpectedExecutionParam.NAME, required = false) String expectedStartedAt) {
+        // 형식 오류(400)·기대 실행 불일치(409 EXECUTION_CHANGED)는 아래 catch 에 잡히지 않는다 — 공통 처리기가 상태 코드로 응답한다.
+        java.time.Instant expected = ExpectedExecutionParam.parse(expectedStartedAt);
         try {
-            DynamicSessionEntity session = dynamicTradingService.stopSession(id);
+            DynamicSessionEntity session = expected == null
+                    ? dynamicTradingService.stopSession(id)
+                    : dynamicTradingService.stopSession(id, expected);
             return ApiResponse.ok(toMap(session));
         } catch (IllegalArgumentException | IllegalStateException e) {
             return ApiResponse.error("INVALID_REQUEST", e.getMessage());
@@ -83,9 +94,14 @@ public class DynamicSessionController {
 
     /** 비상 정지 */
     @PostMapping("/{id}/emergency-stop")
-    public ApiResponse<Map<String, Object>> emergencyStop(@PathVariable Long id) {
+    public ApiResponse<Map<String, Object>> emergencyStop(
+            @PathVariable Long id,
+            @RequestParam(name = ExpectedExecutionParam.NAME, required = false) String expectedStartedAt) {
+        java.time.Instant expected = ExpectedExecutionParam.parse(expectedStartedAt);
         try {
-            DynamicSessionEntity session = dynamicTradingService.emergencyStop(id);
+            DynamicSessionEntity session = expected == null
+                    ? dynamicTradingService.emergencyStop(id)
+                    : dynamicTradingService.emergencyStop(id, expected);
             return ApiResponse.ok(toMap(session));
         } catch (IllegalArgumentException e) {
             return ApiResponse.error("NOT_FOUND", e.getMessage());
@@ -176,6 +192,38 @@ public class DynamicSessionController {
                 .map(pos -> toHistoryMap(pos, ordersByPosition.getOrDefault(pos.getId(), List.of())))
                 .toList();
         return ApiResponse.ok(result);
+    }
+
+    /**
+     * 세션 주문 페이지 — 허용 필드 {@link OrderView} (읽기 API 1단계, 2026-11-29).
+     *
+     * <p>조회 범위는 세션 행의 모드에서 정한 {@code (session_kind, id)} 쌍뿐이다 — REAL 은 {@code DYNAMIC}, PAPER 는 {@code DYN_PAPER}.
+     * 같은 숫자 ID 의 LIVE 주문이나 다른 모드 주문은 들어오지 않는다. 기본 순서는 createdAt 최신순 + id 보조 정렬.</p>
+     *
+     * <p>이 컨트롤러의 기존 규약대로 오류는 {@code success=false} 봉투로 돌려준다: 입력 위반 {@code INVALID_REQUEST}
+     * (page 음수·size 1~100 밖·허용 밖 정렬), 세션 없음 {@code NOT_FOUND} — 빈 목록이 아니다.</p>
+     */
+    @GetMapping("/{id}/orders")
+    public ApiResponse<SessionOrderPageView> orders(@PathVariable Long id,
+                                                    @RequestParam(defaultValue = "0") int page,
+                                                    @RequestParam(defaultValue = "20") int size,
+                                                    @RequestParam(required = false) String sort) {
+        try {
+            SessionOrderPages.request(page, size, sort);
+        } catch (IllegalArgumentException e) {
+            return ApiResponse.error("INVALID_REQUEST", e.getMessage());
+        }
+        DynamicSessionEntity session;
+        try {
+            session = dynamicTradingService.getSession(id);
+        } catch (IllegalArgumentException e) {
+            return ApiResponse.error("NOT_FOUND", e.getMessage());
+        }
+        String kind = DynamicTradingService.sessionKind(session);
+        Instant asOf = Instant.now();
+        String appliedSort = sort == null || sort.isBlank() ? SessionOrderPages.DEFAULT_SORT : sort.strip();
+        return ApiResponse.ok(SessionOrderPageView.of(kind, id, session.getTradingMode(), asOf, appliedSort,
+                sessionOrderPages.page(kind, id, page, size, sort)));
     }
 
     /**

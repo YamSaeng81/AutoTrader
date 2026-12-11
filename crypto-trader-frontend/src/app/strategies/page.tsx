@@ -196,9 +196,21 @@ export default function StrategiesPage() {
                                                     <h3 className="text-base font-bold text-slate-800 dark:text-slate-100 tracking-tight break-all">
                                                         {s.name}
                                                     </h3>
-                                                    <span className={`shrink-0 px-2 py-0.5 text-[10px] font-bold rounded-md border ${rMeta.cls}`}>
-                                                        {rMeta.label}
-                                                    </span>
+                                                    <div className="flex items-center gap-1.5 shrink-0">
+                                                        {s.status === 'LIMITED_TEST' && (
+                                                            <span className="px-2 py-0.5 text-[10px] font-bold rounded-md border border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-300">
+                                                                제한 시험
+                                                            </span>
+                                                        )}
+                                                        {s.status === 'TEST_TOOL' && (
+                                                            <span className="px-2 py-0.5 text-[10px] font-bold rounded-md border border-slate-200 bg-slate-100 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400">
+                                                                시험 도구
+                                                            </span>
+                                                        )}
+                                                        <span className={`px-2 py-0.5 text-[10px] font-bold rounded-md border ${rMeta.cls}`}>
+                                                            {rMeta.label}
+                                                        </span>
+                                                    </div>
                                                 </div>
 
                                                 {/* 허용 타임프레임 · 추천 코인 · WF 상태 배지 */}
@@ -238,7 +250,7 @@ export default function StrategiesPage() {
                                                 <span className="text-[11px] text-slate-400 font-medium">
                                                     최소 {s.minimumCandleCount}봉
                                                 </span>
-                                                {s.status === 'AVAILABLE' && activeTab === 'tradable' && (
+                                                {(s.status === 'AVAILABLE' || s.status === 'LIMITED_TEST') && activeTab === 'tradable' && (
                                                     <button
                                                         onClick={(e) => handleToggleActive(e, s.name)}
                                                         disabled={toggleActive.isPending}

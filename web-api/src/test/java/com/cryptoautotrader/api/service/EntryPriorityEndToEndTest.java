@@ -67,6 +67,8 @@ class EntryPriorityEndToEndTest extends IntegrationTestBase {
     @Autowired private OrderRepository orderRepository;
     @Autowired private JdbcTemplate jdbc;
 
+    /** 외부 연결 격리 (총괄 v1.166 §3-2 후속, 2026-11-15, 시험만) — 전체 회귀(b2976905)에서 이 클래스의 시험 스레드가 실제 Upbit WebSocket 첫 연결을 열었다(근거 v166 int-full-b2976905·ws-origin). WS 재연결·구독 자체는 시험 대상이 아니다. 기존 단언은 그대로다. */
+    @MockBean private com.cryptoautotrader.exchange.upbit.UpbitWebSocketClient upbitWebSocketClient;
     @MockBean private MarketDataSyncService marketDataSyncService;
     @MockBean private UpbitRestClient upbitRestClient;
     @MockBean private com.cryptoautotrader.exchange.upbit.UpbitOrderClient upbitOrderClient;
@@ -109,6 +111,9 @@ class EntryPriorityEndToEndTest extends IntegrationTestBase {
         poolLossGuard.setEnabledSetting(true);
         rounds.setForcedForTest(true);
         doReturn(com.cryptoautotrader.core.risk.RiskCheckResult.approve()).when(riskManagementService).checkRisk();
+        // v1.158 결정 2: 실자금 손실 관문(checkRealLossGuard)의 기존 손실 원천은 PostgreSQL 전용 구문이라 H2 에서 실행할 수 없다 —
+        //    checkRisk 와 같은 관례로 승인으로 둔다. 관문 자체는 실제 PG RealLossThreeFormulaPgTest 가 검증한다.
+        doReturn(com.cryptoautotrader.core.risk.RiskCheckResult.approve()).when(riskManagementService).checkRealLossGuard();
     }
 
     @AfterEach

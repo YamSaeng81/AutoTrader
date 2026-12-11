@@ -81,6 +81,9 @@ public interface OrderRepository extends JpaRepository<OrderEntity, Long> {
     Page<OrderEntity> findBySessionKindAndSessionIdOrderByCreatedAtDesc(
             String sessionKind, Long sessionId, Pageable pageable);
 
+    /** 세션 종류 + ID의 주문 페이지 — 정렬은 {@link Pageable} 이 정한다({@code SessionOrderPages}: 허용 키 + id 보조 정렬). */
+    Page<OrderEntity> findBySessionKindAndSessionId(String sessionKind, Long sessionId, Pageable pageable);
+
     /** 세션 종류 + ID의 전체 주문 내역 (최신순) — D-2 sessionId 충돌 방지 */
     List<OrderEntity> findBySessionKindAndSessionIdOrderByCreatedAtDesc(String sessionKind, Long sessionId);
 
@@ -316,6 +319,14 @@ public interface OrderRepository extends JpaRepository<OrderEntity, Long> {
     long countUnresolvedSubmissions(@Param("kind") String kind, @Param("sessionId") Long sessionId);
 
     /**
+     * LIVE 세션의 <b>수명 전체</b> 매수 의도 수 (총괄 v1.241 §3, 1회 제한) — 상태·기간 필터 없음. 다른 종류(DYNAMIC)의 같은 ID 는 세지 않는다.
+     * 계좌 잠금 안에서만 부른다({@code CapitalReservationService}).
+     */
+    @Query(value = "SELECT count(*) FROM \"order\" WHERE session_kind = 'LIVE' AND session_id = :sessionId AND UPPER(side) = 'BUY'",
+            nativeQuery = true)
+    long countLiveBuyIntentsLifetime(@Param("sessionId") Long sessionId);
+
+    /**
      * 철회 — {@code INTENT_READY} → {@code FAILED} <b>조건부</b> 전환 (V84, V86).
      *
      * <p>🔴 <b>claim 과 같은 행·같은 조건을 다툰다.</b> 두 전환이 모두
@@ -393,6 +404,20 @@ public interface OrderRepository extends JpaRepository<OrderEntity, Long> {
     int touchUnknownProbe(@Param("id") Long id, @Param("now") Instant now);
 
     /**
+     * 불명 조회 시도를 기록하되, <b>지금도 미해결인 행만</b> 바꾼다 (총괄 v1.167, 2026-11-15).
+     *
+     * <p>🔴 식별자 조회의 <b>응답을 받은 뒤</b> 부른다. 조회하는 동안 제출 스레드가 결과(SUBMITTED·주문번호)를 커밋했거나 다른
+     * 경로가 체결·종결을 반영했으면 0행이다 — 호출자는 그 조회 결과로 아무것도 쓰지 않는다. 1행이면 이 갱신이 행 잠금을 잡았으므로,
+     * 커밋까지 다른 경로가 이 행을 바꾸지 못한다. 영속성 컨텍스트를 비우므로 호출자는 다시 읽은 최신 행으로만 전이한다.</p>
+     *
+     * @return 1 = 아직 미해결(잠금 획득), 0 = 다른 경로가 먼저 해소했다
+     */
+    @org.springframework.data.jpa.repository.Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("UPDATE OrderEntity o SET o.unknownProbeCount = o.unknownProbeCount + 1, o.unknownProbedAt = :now "
+            + "WHERE o.id = :id AND o.state IN ('SUBMITTING', 'UNKNOWN') AND o.exchangeOrderId IS NULL")
+    int touchUnknownProbeIfUnresolved(@Param("id") Long id, @Param("now") Instant now);
+
+    /**
      * 🔴 그 세션에 <b>회계 미반영 체결</b>이 있는가 — 있으면 신규 매수를 막는다 (V83).
      *
      * <p>포지션 수량이 아직 0 이라 슬롯 점유로 보이지 않으므로, 평가 루프가 "포지션 없음" 으로 보고
@@ -449,6 +474,131 @@ public interface OrderRepository extends JpaRepository<OrderEntity, Long> {
     @Query(value = "UPDATE \"order\" SET sell_applied_at = :now WHERE id = :id AND sell_applied_at IS NULL",
             nativeQuery = true)
     int markSellApplied(@Param("id") Long id, @Param("now") Instant now);
+
+    /**
+     * LIVE 세션 매도의 확정 실현 손실 합 — 손실 매도만(0 또는 음수) (총괄 v1.154 §3, 2026-11-12).
+     *
+     * <p>🔴 세션 매도는 {@code OrderExecutionEngine.handleSellFill} 이 trade_log FILL 을 쓰기 전에 반환하고 청산 확정
+     * ({@code LiveTradingService.finalizeSellPosition})이 반영하므로, FILL 만 읽는 전역 일/주/월 손실 합산에 빠져 있었다.
+     * 여기서는 확정이 남긴 주문 행 값으로 매도 한 건의 실현 손익을 다시 계산한다: 반영 대금 − 반영 수수료 − 체결 수량 × <b>확정 매수 단가</b>
+     * (같은 포지션 BUY 반영 대금+매수 수수료 ÷ 체결 수량, {@link #BUY_COST_BY_POSITION}). 🔴 총괄 v1.191 §2 — 종전 식은 포지션 평균단가(대금 ÷ 수량,
+     * 매수 수수료 제외)라 비용 뒤 손실인데 매수 수수료 이하의 가격 이익이 난 매도를 이익으로 분류해 손실 합에서 뺐다. 원가를 확정할 수 없는
+     * 매도는 이 합에 없고 {@link #countRealSessionCostUndeterminedSince} 가 센다. 매도 한 건 = 한 행이라 재확정·재시도에도 한 번이고({@code sell_applied_at} 조건부 표시), 늦은 정정은
+     * 반영값이 바뀌어 차분만 반영되며, 롤백된 확정은 표시도 함께 되돌아가 빠진다. 추정 청산(팬텀)·취소(체결 0)는 반영 행이 없어 빠진다.
+     * 비세션 체결(FILL 기록)과는 {@code session_id IS NOT NULL} 로 겹치지 않는다. DYNAMIC REAL·DYN_PAPER 는 범위 밖이다(판단 대기).</p>
+     */
+    @Query(value = "SELECT COALESCE(SUM(pnl), 0) FROM ("
+            + " SELECT o.applied_executed_funds - o.applied_paid_fee - (o.filled_quantity * b.cost) / b.qty AS pnl"
+            + " FROM \"order\" o JOIN " + BUY_COST_BY_POSITION + " b ON b.position_id = o.position_id"
+            + " WHERE o.side = 'SELL' AND o.session_id IS NOT NULL AND o.session_kind = 'LIVE'"
+            + " AND o.sell_applied_at IS NOT NULL AND o.sell_applied_at >= :since AND " + SELL_FIELDS_KNOWN
+            + ") t WHERE pnl < 0", nativeQuery = true)
+    java.math.BigDecimal sumLiveSessionRealizedLossSince(@Param("since") Instant since);
+
+    /**
+     * 비용 기준 원가 (총괄 v1.191 §2) — 포지션별 확정 매수 원가: 같은 포지션에 실제 반영된 BUY 의 대금 + 매수 수수료 합과 체결 수량 합.
+     *
+     * <p>🔴 포지션당 한 행으로 먼저 모은 뒤 매도 행에 붙인다 — 여러 BUY/SELL 을 바로 조인해 매도 행을 늘리지 않는다. 매도 한 건은 자기 체결
+     * 수량만큼만 원가를 배분받는다(부분 매도 때 매수 원가 전액을 매번 빼지 않는다). 체결 수량이 있는 BUY 중 반영 대금·반영 수수료가 하나라도
+     * NULL(모름)이면 그 포지션은 이 표에 없다(HAVING) — 0 으로 채우지 않고 {@link #countRealSessionCostUndeterminedSince} 가 센다.
+     * 늦은 정정은 반영값이 바뀌어 다음 조회부터 새 단가가 되고, 같은 응답 반복은 반영값이 그대로라 변화가 없으며, 롤백된 반영은 읽히지 않는다.</p>
+     */
+    /** 확정 매도의 필수값이 모두 보고됐다 (v1.192 §2) — 대금·수수료(확정 0 은 값, NULL 은 미보고)·체결 수량. 별칭 {@code o}. */
+    String SELL_FIELDS_KNOWN = "o.applied_executed_funds IS NOT NULL AND o.applied_paid_fee IS NOT NULL"
+            + " AND o.filled_quantity IS NOT NULL AND o.filled_quantity > 0";
+
+    /**
+     * 무거래 확정 청산 (v1.192 §2) — 포지션 {@code p} 의 BUY 가 하나 이상이고 모두 체결 0 이 확정된 매수
+     * ({@code OrderExecutionEngine.isConfirmedUnfilledBuy}: FAILED, 또는 CANCELLED 이고 정산 추적 밖이거나 취소 확정)이며 확정 매도가 없다.
+     * 주문이 아예 없는 청산은 여기에 들지 않는다 — 주문이 없다는 사실만으로 손실 0 으로 보지 않는다. 예외는 진입 예약 거절로 같은
+     * 트랜잭션에서 닫은 빈 슬롯({@code exit_reason = 'ENTRY_REJECTED'}, 수량 0, 주문 행 없음)뿐이다.
+     * 🔴 v1.193 §2 — BUY 체결 수량은 <b>확정 0 값</b>이어야 한다. NULL(미보고)을 0 으로 채우지 않는다: 정상 경로는 저장 직전 0 을 넣으므로
+     * (엔티티 prePersist·열 기본값) NULL 은 미보고/수동 행뿐이고, 그 포지션은 무거래 확정이 아니라 판정 불가(④)로 남는다. 상태 판정만으로 대신하지 않는다.
+     */
+    String CONFIRMED_NO_TRADE = "((COALESCE(p.exit_reason, '') = 'ENTRY_REJECTED' AND COALESCE(p.size, -1) = 0"
+            + "   AND NOT EXISTS (SELECT 1 FROM \"order\" nx WHERE nx.position_id = p.id)) OR"
+            + " (EXISTS (SELECT 1 FROM \"order\" nb WHERE nb.position_id = p.id AND nb.side = 'BUY')"
+            + " AND NOT EXISTS (SELECT 1 FROM \"order\" nb WHERE nb.position_id = p.id AND nb.side = 'BUY'"
+            + "   AND NOT (nb.filled_quantity IS NOT NULL AND nb.filled_quantity = 0 AND (nb.state = 'FAILED'"
+            + "     OR (nb.state = 'CANCELLED' AND (nb.fee_source IS NULL OR nb.cancel_confirmed_at IS NOT NULL)))))"
+            + " AND NOT EXISTS (SELECT 1 FROM \"order\" ns WHERE ns.position_id = p.id AND ns.side = 'SELL'"
+            + "   AND ns.sell_applied_at IS NOT NULL)))";
+
+    String BUY_COST_BY_POSITION = "(SELECT bo.position_id, SUM(bo.applied_executed_funds + bo.applied_paid_fee) AS cost,"
+            + " SUM(bo.filled_quantity) AS qty FROM \"order\" bo"
+            + " WHERE bo.side = 'BUY' AND bo.position_id IS NOT NULL AND bo.filled_quantity > 0"
+            + " GROUP BY bo.position_id"
+            + " HAVING COUNT(*) = COUNT(bo.applied_executed_funds) AND COUNT(*) = COUNT(bo.applied_paid_fee))";
+
+    /**
+     * 비용 기준 손실 합의 <b>판정 불가</b> 대상 수 (총괄 v1.191 §2) — 세션 종류 {@code kind}(LIVE·DYNAMIC 실자금), {@code since} 이후.
+     *
+     * <pre>
+     * ① 확정 매도(sell_applied_at)인데 그 포지션의 확정 매수 원가가 없다 — 체결 BUY 가 없거나 반영 대금/수수료가 NULL
+     * ② 청산(CLOSED)됐는데 확정 매도 수량 합이 체결 매수 수량 합보다 작다 — 팬텀(추정 청산) 등 주문 행 없는 청산분
+     * ③ (v1.192 §2) 확정 매도의 대금·수수료·수량 중 하나라도 NULL(미보고) — 0 으로 채우지 않는다(확정 0 과 구분)
+     * ④ (v1.192 §2) 청산됐는데 체결 매수·확정 매도가 하나도 없고 무거래 확정({@link #CONFIRMED_NO_TRADE})도 아니다 — 주문 원천 없는 청산.
+     *    저장 손익(매수 수수료를 뺀 종전 값)으로 대신하지 않는다
+     * </pre>
+     * 확정 원천의 정산/정정으로 값이 갖춰지면 다음 조회에서 빠진다(자동 해제). 수동 면제·추정·0 대입은 없다.
+     * 0 이 아니면 손실 합을 확정할 수 없으므로 관문이 신규 진입을 거절한다. 이 계수만으로 보유를 청산하거나 세션을 정지하지 않는다.
+     */
+    @Query(value = "SELECT (SELECT COUNT(*) FROM \"order\" o"
+            + "   WHERE o.side = 'SELL' AND o.session_id IS NOT NULL AND o.session_kind = :kind"
+            + "   AND o.sell_applied_at IS NOT NULL AND o.sell_applied_at >= :since"
+            + "   AND (NOT (" + SELL_FIELDS_KNOWN + ")"
+            + "        OR NOT EXISTS (SELECT 1 FROM " + BUY_COST_BY_POSITION + " b WHERE b.position_id = o.position_id)))"
+            + " + (SELECT COUNT(*) FROM position p"
+            + "   WHERE p.session_kind = :kind AND p.session_id IS NOT NULL AND p.status = 'CLOSED'"
+            + "   AND p.closed_at IS NOT NULL AND p.closed_at >= :since"
+            + "   AND ((SELECT COALESCE(SUM(bq.filled_quantity), 0) FROM \"order\" bq"
+            + "        WHERE bq.position_id = p.id AND bq.side = 'BUY' AND bq.filled_quantity > 0)"
+            + "     > (SELECT COALESCE(SUM(sq.filled_quantity), 0) FROM \"order\" sq"
+            + "        WHERE sq.position_id = p.id AND sq.side = 'SELL' AND sq.sell_applied_at IS NOT NULL"
+            + "        AND sq.applied_executed_funds IS NOT NULL)"
+            + "     OR (NOT EXISTS (SELECT 1 FROM \"order\" x WHERE x.position_id = p.id"
+            + "           AND ((x.side = 'BUY' AND x.filled_quantity > 0) OR (x.side = 'SELL' AND x.sell_applied_at IS NOT NULL)))"
+            + "         AND NOT (" + CONFIRMED_NO_TRADE + "))))",
+            nativeQuery = true)
+    long countRealSessionCostUndeterminedSince(@Param("kind") String kind, @Param("since") Instant since);
+
+    /**
+     * 포지션별 비용 기준 손익 재료 (총괄 v1.191 §2, 세션 연속 손실) — [id, 체결 BUY 수, 원가 미상 BUY 수, 매수 원가 합, 매수 수량 합,
+     * 확정 SELL 수, 매도 순대금 합, 매도 수량 합]. 확정 SELL 은 {@code sell_applied_at} 이 있는 매도(주문 원천), 순대금은 반영 대금 − 반영 수수료
+     * [8] 필수값(대금·수수료·수량) 미상 확정 SELL 수, [9] 무거래 확정(1/0). v1.192 §2 — 매도 수수료 NULL 을 0 으로 채우지 않는다.
+     */
+    @Query(value = "SELECT p.id,"
+            + " (SELECT COUNT(*) FROM \"order\" b WHERE b.position_id = p.id AND b.side = 'BUY' AND b.filled_quantity > 0),"
+            + " (SELECT COUNT(*) FROM \"order\" b WHERE b.position_id = p.id AND b.side = 'BUY' AND b.filled_quantity > 0"
+            + "    AND (b.applied_executed_funds IS NULL OR b.applied_paid_fee IS NULL)),"
+            + " (SELECT SUM(b.applied_executed_funds + b.applied_paid_fee) FROM \"order\" b"
+            + "    WHERE b.position_id = p.id AND b.side = 'BUY' AND b.filled_quantity > 0),"
+            + " (SELECT SUM(b.filled_quantity) FROM \"order\" b WHERE b.position_id = p.id AND b.side = 'BUY' AND b.filled_quantity > 0),"
+            + " (SELECT COUNT(*) FROM \"order\" s WHERE s.position_id = p.id AND s.side = 'SELL' AND s.sell_applied_at IS NOT NULL"
+            + "    AND s.applied_executed_funds IS NOT NULL),"
+            + " (SELECT SUM(s.applied_executed_funds - s.applied_paid_fee) FROM \"order\" s"
+            + "    WHERE s.position_id = p.id AND s.side = 'SELL' AND s.sell_applied_at IS NOT NULL AND s.applied_executed_funds IS NOT NULL),"
+            + " (SELECT SUM(s.filled_quantity) FROM \"order\" s"
+            + "    WHERE s.position_id = p.id AND s.side = 'SELL' AND s.sell_applied_at IS NOT NULL AND s.applied_executed_funds IS NOT NULL),"
+            + " (SELECT COUNT(*) FROM \"order\" o WHERE o.position_id = p.id AND o.side = 'SELL' AND o.sell_applied_at IS NOT NULL"
+            + "    AND NOT (" + SELL_FIELDS_KNOWN + ")),"
+            + " CASE WHEN " + CONFIRMED_NO_TRADE + " THEN 1 ELSE 0 END"
+            + " FROM position p WHERE p.id IN (:ids)", nativeQuery = true)
+    List<Object[]> costBasisPartsByPosition(@Param("ids") java.util.Collection<Long> ids);
+
+    /**
+     * 확정된 DYNAMIC REAL 세션 매도의 실현 손실 합(음수, 없으면 0) — 총괄 v1.158 결정 2 의 DYNAMIC REAL·전체 REAL 보호식 분자.
+     *
+     * <p>{@link #sumLiveSessionRealizedLossSince} 와 같은 식·같은 조건이고 세션 종류만 {@code DYNAMIC}(실자금)이다. DYN_PAPER 는 주문 행이
+     * 없고 세션 종류도 달라 빠진다. 매도 한 건 = 한 행(재확정에도 한 번), 늦은 정정은 반영값 차분, 롤백은 표시가 함께 되돌아가 빠진다.</p>
+     */
+    @Query(value = "SELECT COALESCE(SUM(pnl), 0) FROM ("
+            + " SELECT o.applied_executed_funds - o.applied_paid_fee - (o.filled_quantity * b.cost) / b.qty AS pnl"
+            + " FROM \"order\" o JOIN " + BUY_COST_BY_POSITION + " b ON b.position_id = o.position_id"
+            + " WHERE o.side = 'SELL' AND o.session_id IS NOT NULL AND o.session_kind = 'DYNAMIC'"
+            + " AND o.sell_applied_at IS NOT NULL AND o.sell_applied_at >= :since AND " + SELL_FIELDS_KNOWN
+            + ") t WHERE pnl < 0", nativeQuery = true)
+    java.math.BigDecimal sumDynamicRealSessionRealizedLossSince(@Param("since") Instant since);
 
     /**
      * 매도 확정이 포지션·잔액에 반영한 대금·수수료를 기록한다 (2026-10-14) — 뒤늦은 정정은 이 값과의 차이만 반영한다.

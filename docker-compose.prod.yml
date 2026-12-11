@@ -38,6 +38,8 @@ services:
         condition: service_healthy
     environment:
       SPRING_PROFILES_ACTIVE: prod
+      # Explicit JVM properties for the durable evaluation guard (default off).
+      JAVA_TOOL_OPTIONS: "-Dtrading.evaluation-attempt.enabled=${EVALUATION_ATTEMPT_ENABLED:-false} -Dtrading.evaluation-attempt.activate-after=${EVALUATION_ATTEMPT_ACTIVATE_AFTER:-}"
       DB_URL: jdbc:postgresql://db:5432/crypto_auto_trader
       DB_PASSWORD: ${DB_PASSWORD}
       REDIS_HOST: redis
@@ -60,6 +62,22 @@ services:
       TRADING_CAPITALPOOL_TOTALCAPKRW: ${CAPITAL_POOL_TOTAL_CAP_KRW:-}
       TRADING_CAPITALPOOL_PERPOSITIONCAPKRW: ${CAPITAL_POOL_PER_POSITION_CAP_KRW:-}
       TRADING_CAPITALPOOL_MAXCONCURRENTPOSITIONS: ${CAPITAL_POOL_MAX_CONCURRENT_POSITIONS:-}
+      # 등록 시험 누적 매수 원가 한도 (TrialCostCap, 후보 2026-11-29). 🔴 전부 빈 값 = 비활성(기존 동작). 하나라도 있으면 전부 필요 — 누락·형식 오류는
+      #    실자금 매수 예약 전부 거절. 값은 기동 때 한 번 읽는다(변경은 재기동). 기동 로그 '시험 누적 매수 원가 한도:' 줄로 확인한다.
+      TRADING_TRIALCOSTCAP_TRIALID: ${TRIAL_COST_CAP_TRIAL_ID:-}
+      TRADING_TRIALCOSTCAP_CAPKRW: ${TRIAL_COST_CAP_CAP_KRW:-}
+      TRADING_TRIALCOSTCAP_PRIORKRW: ${TRIAL_COST_CAP_PRIOR_KRW:-}
+      TRADING_TRIALCOSTCAP_EPOCH: ${TRIAL_COST_CAP_EPOCH:-}
+      TRADING_TRIALCOSTCAP_FEERATE: ${TRIAL_COST_CAP_FEE_RATE:-}
+      TRADING_TRIALCOSTCAP_MEMBERS: ${TRIAL_COST_CAP_MEMBERS:-}
+      TRADING_TRIALCOSTCAP_NONMEMBERS: ${TRIAL_COST_CAP_NON_MEMBERS:-}
+      # 감시 임대 관문 (SupervisionLease, 2026-12-02). 🔴 전부 빈 값 = 비활성(기존 동작). 하나라도 있으면 전부 필요 — 부분·형식 오류는
+      #    실자금 신규 매수 예약 전부 거절(매도·보호 청산은 허용). 정책: 대상 DYNAMIC:94, 정산 유예 900초(감시기 TTL 90초·갱신 30초).
+      #    review-pin = 수용한 감시 정책 manifest JSON 파일 바이트의 SHA-256(인증 토큰 아님). 기동 로그 '감시 임대 관문:' 줄과 GET 으로 확인한다.
+      TRADING_SUPERVISIONLEASE_MEMBERS: ${SUPERVISION_LEASE_MEMBERS:-}
+      TRADING_SUPERVISIONLEASE_HOLDER: ${SUPERVISION_LEASE_HOLDER:-}
+      TRADING_SUPERVISIONLEASE_REVIEWPIN: ${SUPERVISION_LEASE_REVIEW_PIN:-}
+      TRADING_SUPERVISIONLEASE_SETTLEGRACESECONDS: ${SUPERVISION_LEASE_SETTLE_GRACE_SECONDS:-}
       # 16GB 서버: Java 6GB / 32GB 업그레이드 후 -Xmx12g 로 변경
       JAVA_OPTS: "-XX:-OmitStackTraceInFastThrow -Xms1g -Xmx6g -XX:+UseG1GC -XX:MaxGCPauseMillis=200"
     ports:

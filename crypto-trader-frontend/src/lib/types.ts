@@ -139,7 +139,8 @@ export interface PageResponse<T> {
 }
 
 // Phase 3 / Phase 1 전략 카탈로그 타입
-export type StrategyStatus = 'AVAILABLE' | 'SKELETON';
+// LIMITED_TEST(예: DAILY_SMA20)는 기존 세션 재시작 차단 보호를 유지하되 tradable=true로 신규 생성 UI에서 H1 전용으로 선택 가능하다.
+export type StrategyStatus = 'AVAILABLE' | 'LIMITED_TEST' | 'TEST_TOOL' | 'SKELETON';
 export type StrategyVisibility = 'TRADABLE' | 'COMPONENT_ONLY' | 'LEGACY_HIDDEN';
 export type LiveReadiness = 'ENABLED' | 'EXPERIMENTAL' | 'BLOCKED' | 'DEPRECATED';
 
@@ -147,6 +148,7 @@ export interface StrategyInfo {
   name: string;
   minimumCandleCount: number;
   status: StrategyStatus;
+  implemented?: boolean;
   description: string;
   isActive: boolean;
   isComposite: boolean;
@@ -222,11 +224,16 @@ export interface WalkForwardResult {
 }
 
 export interface PaperTradingBalance {
-  totalAssetKrw: number;
+  // v1.150 §3-4: 청산 대기(평가 불가)면 서버가 null 을 준다 — 0 으로 표시하지 않는다.
+  totalAssetKrw: number | null;
   availableKrw: number;
-  positionValueKrw: number;
-  unrealizedPnl: number;
-  totalReturnPct: number;
+  positionValueKrw: number | null;
+  unrealizedPnl: number | null;
+  totalReturnPct: number | null;
+  pendingCloseCount?: number;
+  valuationStatus?: string;
+  lastRecordedTotalKrw?: number | null;
+  lastRecordedNote?: string;
   realizedPnl: number;
   totalFee: number;
   initialCapital: number;
@@ -242,9 +249,16 @@ export interface PaperPosition {
   side: 'BUY' | 'SELL';
   quantity: number;
   avgEntryPrice: number;
-  unrealizedPnl: number;
-  unrealizedPnlPct: number;
+  // v1.150 §3-4: 청산 대기(CLOSING)는 평가 불가 — null.
+  unrealizedPnl: number | null;
+  unrealizedPnlPct: number | null;
   openedAt: string;
+  status?: 'OPEN' | 'CLOSING' | 'CLOSED';
+  valuationStatus?: string;
+  pendingExitReason?: string | null;
+  exitDecidedAt?: string | null;
+  lastRecordedUnrealizedPnl?: number | null;
+  lastRecordedUnrealizedPnlNote?: string;
 }
 
 export interface PaperOrder {
@@ -271,7 +285,7 @@ export interface PaperTradingStartRequest {
   coinPair: string;
   timeframe: string;
   initialCapital: number;
-  strategyParams?: Record<string, number>;
+  strategyParams?: Record<string, unknown>;
   enableTelegram?: boolean;
 }
 
@@ -280,6 +294,7 @@ export interface MultiStrategyPaperRequest {
   coinPair: string;
   timeframe: string;
   initialCapital: number;
+  strategyParams?: Record<string, unknown>;
   enableTelegram?: boolean;
 }
 
@@ -300,10 +315,15 @@ export interface PaperSession {
   coinPair: string;
   timeframe: string;
   status: 'RUNNING' | 'STOPPED';
-  totalAssetKrw: number;
+  // v1.150 §3-4: 청산 대기면 null(평가 불가).
+  totalAssetKrw: number | null;
   availableKrw: number;
   initialCapital: number;
-  totalReturnPct: number;
+  totalReturnPct: number | null;
+  pendingCloseCount?: number;
+  valuationStatus?: string;
+  lastRecordedTotalKrw?: number | null;
+  lastRecordedNote?: string;
   realizedPnl: number;
   totalFee: number;
   startedAt: string | null;
@@ -344,6 +364,8 @@ export interface SessionIndexEntry {
 
 export interface LiveTradingSession {
   id: number;
+  /** 자금 모드 REAL | PAPER — 서버 엔티티 sessionType. 없으면 미확인(삭제 보호는 REAL 처럼 막는다). */
+  sessionType?: string | null;
   strategyType: string;
   coinPair: string;
   timeframe: string;
@@ -809,4 +831,123 @@ export interface LlmUsageStats {
 export interface LlmCallLogPage {
   items?: LlmCallLogItem[];
   totalPages?: number;
+}
+
+// ── 읽기 API 1단계(backend 12af16c0) — 세션 주문 허용 필드·DYNAMIC 주문 페이지·시험 누적 한도 ─────────────
+// 🔴 숫자(BigDecimal)는 직렬화 설정에 따라 숫자 또는 문자열로 올 수 있어 화면은 num()/Val 로만 해석한다. NULL 은 '모름' 이다.
+
+type Dec = number | string | null;
+
+/** 세션 주문 1행 — OrderView. responseJson·clientOrderId·intentOwner·failedReason 원문·거래소 주문번호 전체값은 오지 않는다. */
+export interface SessionOrderView {
+  id: number;
+  sessionKind: string | null;
+  sessionId: number | null;
+  positionId: number | null;
+  coinPair: string | null;
+  side: string | null;
+  orderType: string | null;
+  state: string | null;
+  price: Dec;
+  quantity: Dec;
+  filledQuantity: Dec;
+  reservedKrw: Dec;
+  executedFunds: Dec;
+  appliedExecutedFunds: Dec;
+  appliedPaidFee: Dec;
+  reportedExecutedFunds: Dec;
+  reportedPaidFee: Dec;
+  reportedExecutedVolume: Dec;
+  reportedState: string | null;
+  feeSource: string | null;
+  fillPriceSource: string | null;
+  fillAccountingPending: boolean | null;
+  /** false 는 '확정 표시 없음' — 미정산 확정이 아니다. */
+  settlementFinal: boolean | null;
+  failureCode: string | null;
+  /** 실패 원문이 있었는지 — 원문 자체는 비공개. */
+  hasFailedReason: boolean;
+  unknownReason: string | null;
+  signalReason: string | null;
+  hasExchangeOrderId: boolean;
+  /** 끝 6자리 앞에 '…'. 짧거나 없으면 null. */
+  exchangeOrderIdTail: string | null;
+  createdAt: string | null;
+  intentCommittedAt: string | null;
+  claimedAt: string | null;
+  submittedAt: string | null;
+  /** 앱이 체결을 확인한 시각(거래소 체결 시각 아님). */
+  filledAt: string | null;
+  cancelledAt: string | null;
+  cancelRequestedAt: string | null;
+  cancelConfirmedAt: string | null;
+  sellAppliedAt: string | null;
+  reportedObservedAt: string | null;
+}
+
+/** GET /dynamic-sessions/{id}/orders — 세션 종류·ID·모드를 함께 돌려준다. */
+export interface DynamicOrderPage {
+  sessionKind: string;
+  sessionId: number;
+  tradingMode: string | null;
+  asOf: string;
+  sort: string;
+  page: { number: number; size: number; totalElements: number; totalPages: number };
+  content: SessionOrderView[];
+}
+
+/**
+ * GET /trading/supervision-lease — 감시 임대 관문 상태(backend 48f44109 SupervisionLease.view, 읽기 전용).
+ * targets 에는 설정한 회원만 온다. remainingMillis 는 **서버 조회 시점** 값이다(화면이 시계로 늘리지 않는다).
+ */
+export interface SupervisionLeaseTarget {
+  target: string;
+  valid: boolean;
+  leaseHolder: string | null;
+  remainingMillis: number;
+  renewCount: number | null;
+  consecutiveFailures: number;
+  lastFailureCode: string | null;
+}
+export interface SupervisionLeaseView {
+  enabled: boolean;
+  configValid: boolean;
+  configProblem: string | null;
+  productBootId: string | null;
+  ttlMaxSeconds: number;
+  holder: string | null;
+  settleGraceSeconds: number | null;
+  targets: SupervisionLeaseTarget[];
+}
+
+/** GET /trading/trial-cost-cap — 등록 시험 전체의 누적 매수 원가 한도(계좌 잔고·월 손실 한도 아님). */
+export interface TrialCostCapView {
+  asOf: string;
+  enabled: boolean;
+  configProblem: string | null;
+  configProblemDetail: string | null;
+  trialId: string | null;
+  capKrw: Dec;
+  priorKrw: Dec;
+  epoch: string | null;
+  feeRate: Dec;
+  nonMembers: 'ALLOW' | 'REJECT' | string | null;
+  members: { kind: string; id: number; memberValid: boolean; problems: string[] | null }[] | null;
+  blockingProblem: string | null;
+  usage: {
+    includesPriorKrw: boolean;
+    boundKrw: Dec;
+    confirmedKrw: Dec;
+    memberRowsBoundKrw: Dec;
+    rows: number;
+    confirmedRows: number;
+    unconfirmedRows: number;
+    provenZeroRows: number;
+    remainingBoundKrw: Dec;
+    exceeded: boolean;
+  } | null;
+  rowProblem: string | null;
+  lastDecision: unknown;
+  lastDecisionSource: string | null;
+  snapshot: string | null;
 }

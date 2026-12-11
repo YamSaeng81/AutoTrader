@@ -274,6 +274,9 @@ public class DynamicTradingService {
     private boolean strategySignalExitEnabled;
     private final OrderExecutionEngine orderExecutionEngine;
     private final TelegramNotificationService telegramService;
+    @org.springframework.beans.factory.annotation.Autowired
+    private EvaluationAttemptGate evaluationAttemptGate;
+
     private final RulesetRegistry rulesetRegistry;
     private final ObjectMapper objectMapper;
     private final DynamicSessionBalanceUpdater balanceUpdater;
@@ -304,9 +307,17 @@ public class DynamicTradingService {
     @Autowired(required = false)
     private CapitalReservationService capitalReservationService;
 
+    /** 매회 상한(maxOrderKrw)의 생성 검사 기준 — 실자금은 포지션당 상한 이하여야 한다(금액/BTC 후보, 총괄 v1.187 §3-4). */
+    @Autowired(required = false)
+    private CapitalPoolLimits capitalPoolLimits;
+
     /** 정지 시 미체결 매수의 닫기·복원을 한 트랜잭션으로 (2026-10-13). */
     @Autowired
     private OptimisticRetry optimisticRetry;
+
+    /** 삭제 보호(2026-12-01) — REAL·미확인 모드·잔여가 있는 세션 삭제 거절. */
+    @Autowired
+    private SessionDeletionGuard sessionDeletionGuard;
 
     /** 신규 진입의 코인 우선순위 — 등록 단계에서는 같은 평가 회차 후보를 사전 순서로 승인한다 (2026-10-14). */
     @Autowired
@@ -328,6 +339,13 @@ public class DynamicTradingService {
     /** 코인별 마지막 실시간(WS) SL/TP 점검 시각 — 5초 throttle */
     private final Map<String, Long> rtCheckLastMs = new ConcurrentHashMap<>();
     private static final long RT_CHECK_INTERVAL_MS = 5_000;
+
+    /**
+     * 보호선 첫 발동 (총괄 v1.155 §4-2 → v1.157 §125, LIVE 처리기와 같은 규칙) — 마지막 전체 점검 뒤 OPEN 으로 남은 포지션의 실제 판정
+     * 입력. 5초 간격 안이라도 어떤 보호선을 실제 판정 규칙대로 처음 발동하는 유효 시세는 한 번 점검한다. 매 틱 DB 조회 없음 —
+     * 그 뒤 새로 열린 포지션은 다음 정기 점검부터(한계). {@link RealtimeProtectLines}
+     */
+    private final RealtimeProtectLines rtProtect = new RealtimeProtectLines();
 
     /**
      * 세션별 마지막 실시간(WS) SL/TP 점검 시각 — {@link #warnStaleSlCheck} 미점검 경고용.
@@ -378,6 +396,23 @@ public class DynamicTradingService {
      */
     final Map<String, BigDecimal> blackSwanBlockedPrice = new ConcurrentHashMap<>();
 
+    /**
+     * 종류별 격리 (2026-11-11, 총괄 v1.145 결정 3) — 위 두 지도는 <b>REAL(DYNAMIC) 전용</b>이고, PAPER(DYN_PAPER) 세션은 아래 두 지도를
+     * 쓴다. 기록·조회·만료 삭제·재기동 복원이 모두 같은 종류의 지도와 같은 종류의 로그만 쓴다. 종전에는 코인 하나에 지도 하나라 PAPER 평가의
+     * 차단이 REAL 진입을 막았고(3f6afb90 재현), 재기동 복원은 REAL 로그만 읽어 PAPER 차단은 사라졌다(0f3a4b55 재현).
+     * REAL 의 쿨다운 길이·진입가 가드·차단 기준·복원 경로는 그대로다(PAPER 로그를 REAL 복원에 넣지 않는다).
+     */
+    final Map<String, Instant> paperBlackSwanBlockedAt = new ConcurrentHashMap<>();
+    final Map<String, BigDecimal> paperBlackSwanBlockedPrice = new ConcurrentHashMap<>();
+
+    private Map<String, Instant> blackSwanAt(String kind) {
+        return SESSION_KIND_PAPER.equals(kind) ? paperBlackSwanBlockedAt : blackSwanBlockedAt;
+    }
+
+    private Map<String, BigDecimal> blackSwanPrice(String kind) {
+        return SESSION_KIND_PAPER.equals(kind) ? paperBlackSwanBlockedPrice : blackSwanBlockedPrice;
+    }
+
     /** 쿨다운 복원 대상을 가려내는 blocked_reason 접두어 (가드 발동분만 — 아래 주석 참조) */
     private static final String BLACK_SWAN_BLOCK_PREFIX = "BLACK_SWAN_GUARD 발동";
 
@@ -403,25 +438,29 @@ public class DynamicTradingService {
             // 진입가 가드(24시간)가 쿨다운(4시간)보다 길므로 더 긴 쪽을 조회 구간으로 잡는다.
             Instant from = Instant.now().minus(
                     Math.max(BLACK_SWAN_COOLDOWN_MIN, BLACK_SWAN_PRICE_GUARD_MIN), ChronoUnit.MINUTES);
-            List<Object[]> rows = strategyLogRepository.findRecentBlockedCoins(
-                    SESSION_KIND, from, BLACK_SWAN_BLOCK_PREFIX);
-            // 오래된 순으로 오므로 순서대로 덮어쓰면 코인별 가장 최근 차단이 남는다.
-            for (Object[] row : rows) {
-                if (row[0] == null || row[1] == null) continue;
-                String coinPair = (String) row[0];
-                blackSwanBlockedAt.put(coinPair, (Instant) row[1]);
-                // signalPrice는 과거 로그에 없을 수 있다 — 그 경우 쿨다운만 복원하고
-                // 진입가 가드는 기준가가 없으므로 자동으로 비활성이 된다.
-                if (row[2] != null) {
-                    blackSwanBlockedPrice.put(coinPair, (BigDecimal) row[2]);
-                } else {
-                    blackSwanBlockedPrice.remove(coinPair);
+            // 종류마다 자기 로그 → 자기 지도 (2026-11-11). REAL 은 종전과 같은 질의·같은 지도다.
+            for (String kind : List.of(SESSION_KIND, SESSION_KIND_PAPER)) {
+                Map<String, Instant> at = blackSwanAt(kind);
+                Map<String, BigDecimal> price = blackSwanPrice(kind);
+                List<Object[]> rows = strategyLogRepository.findRecentBlockedCoins(
+                        kind, from, BLACK_SWAN_BLOCK_PREFIX);
+                // 오래된 순으로 오므로 순서대로 덮어쓰면 코인별 가장 최근 차단이 남는다.
+                for (Object[] row : rows) {
+                    if (row[0] == null || row[1] == null) continue;
+                    String coinPair = (String) row[0];
+                    at.put(coinPair, (Instant) row[1]);
+                    // signalPrice는 과거 로그에 없을 수 있다 — 그 경우 쿨다운만 복원하고
+                    // 진입가 가드는 기준가가 없으므로 자동으로 비활성이 된다.
+                    if (row[2] != null) {
+                        price.put(coinPair, (BigDecimal) row[2]);
+                    } else {
+                        price.remove(coinPair);
+                    }
                 }
-            }
-            if (!rows.isEmpty()) {
-                log.info("[Dynamic] BLACK_SWAN 쿨다운 복원: {}종 {} (진입가 가드 기준가 {}종)",
-                        blackSwanBlockedAt.size(), blackSwanBlockedAt.keySet(),
-                        blackSwanBlockedPrice.size());
+                if (!rows.isEmpty()) {
+                    log.info("[Dynamic] BLACK_SWAN 쿨다운 복원({}): {}종 {} (진입가 가드 기준가 {}종)",
+                            kind, at.size(), at.keySet(), price.size());
+                }
             }
         } catch (Exception e) {
             log.warn("[Dynamic] BLACK_SWAN 쿨다운 복원 실패 — 가드 본체로 진행: {}", e.getMessage());
@@ -472,9 +511,29 @@ public class DynamicTradingService {
 
     @Transactional
     public DynamicSessionEntity createSession(DynamicSessionRequest req) {
+        // 🔴 매매 모드는 정확한 REAL/PAPER 두 값만 받는다 (총괄 v1.185 §3-3). 종전에는 "PAPER" 가 아니면 모두 실자금이라
+        //    누락·빈 값·소문자 paper·오타가 실자금 세션으로 저장되고 배정까지 받았다. 저장·계좌 동기화·배정보다 먼저 거절한다.
+        //    새 생성 요청에만 적용 — 기존 행과 재기동 복원(엔티티 기본값)은 바꾸지 않는다.
+        String mode = req.getTradingMode();
+        if (!"REAL".equals(mode) && !"PAPER".equals(mode)) {
+            throw new IllegalArgumentException("tradingMode 는 정확히 REAL 또는 PAPER 여야 합니다 (받은 값: "
+                    + (mode == null ? "없음" : "'" + mode + "'") + ")");
+        }
+
+        boolean isPaper = "PAPER".equals(mode);
+        // 2026-12-03 최소안A — 실자금(REAL) 생성 요청에서는 서버가 채우는 입력 키(호가·세션 문맥)를 받지 않는다.
+        //   모드 검사 바로 뒤, 금액 정규화·계좌 동기화·배정·저장보다 먼저. PAPER 는 기존 입력을 그대로 받는다.
+        if (!isPaper) {
+            ReservedStrategyInputs.rejectOnRealCreate(req.getStrategyParams(), "DYNAMIC REAL");
+        }
+
         StrategyRegistry.get(req.getStrategyType()); // 유효성 검증
 
-        boolean isPaper = "PAPER".equals(req.getTradingMode());
+        // 금액/BTC 후보 (총괄 v1.187 §3-4): maxOrderKrw·excludeCoins 는 새 세션에서만, 둘 다 명시해야 하고 저장 전에 검사한다.
+        //   상한 기준 — 실자금은 공유 풀 포지션당 상한, 모의는 초기 자본. 두 키가 없으면 strategy_params 를 그대로 둔다(기존 계약·지문 불변).
+        java.util.Map<String, Object> strategyParams = DynamicEntryLimits.normalizeForCreate(req.getStrategyParams(),
+                isPaper ? req.getInitialCapital()
+                        : (capitalPoolLimits != null ? capitalPoolLimits.getPerPositionCapKrw() : null));
 
         // 비활성 전략 차단 — strategy_type_enabled에서 꺼진 전략은 세션 생성 거부.
         // (UI 드롭다운 필터만으로는 select 표시/상태 불일치 등으로 우회될 수 있어 서버에서 강제)
@@ -523,7 +582,7 @@ public class DynamicTradingService {
                 .totalAssetKrw(req.getInitialCapital())
                 .investRatio(investRatio)
                 .stopLossPct(stopLoss)
-                .strategyParams(req.getStrategyParams())
+                .strategyParams(strategyParams)
                 .status("CREATED")
                 .scanState("SCANNING")
                 .tradingMode(isPaper ? "PAPER" : DynamicSessionEntity.DEFAULT_TRADING_MODE)
@@ -592,6 +651,7 @@ public class DynamicTradingService {
         capitalReservationService.lockAccountBeforeSession("DYNAMIC 세션 시작 #" + sessionId);
         dynamicSessionRepo.lockAndReadStatus(sessionId);
         entityManager.refresh(session);
+        requireNotDeleted(session.getStatus(), sessionId);   // 삭제와 엇갈린 경우 — 잠근 뒤 다시 본 상태로 거절
         if ("RUNNING".equals(session.getStatus())) {
             throw new IllegalStateException("이미 실행 중입니다: id=" + sessionId);
         }
@@ -606,12 +666,27 @@ public class DynamicTradingService {
 
     @Transactional
     public DynamicSessionEntity startSession(Long sessionId) {
+        // 🔴 세션 실행 잠금 (12-02 야간 §1): 새 실행(started_at)을 만들기 전, 엔티티 조회·계좌·세션 잠금보다 먼저 — LIVE startSession 과 같다.
+        if (executionGuard != null) {
+            executionGuard.lockExecution(SessionExecutionGuard.Table.DYNAMIC, sessionId);
+        }
         DynamicSessionEntity session = getOrThrow(sessionId);
+        // 🔴 삭제 보호(2026-12-01, review-delete-guard §2): DELETED(보존 이력)는 다시 시작하지 않는다 — 계좌 동기화·잠금·
+        //    배정 검사·상태 변경 전에 거절한다. 삭제와 엇갈린 경우는 세션 행 잠금 뒤 다시 본다(실자금은 requireAllocation 안,
+        //    모의는 아래). 삭제도 같은 행을 먼저 잠그므로 둘은 직렬화된다. 잠금 순서는 실자금 계좌 → 세션(종전), 모의 세션 행만.
+        requireNotDeleted(session.getStatus(), sessionId);
         if ("RUNNING".equals(session.getStatus())) {
             throw new IllegalStateException("이미 실행 중입니다: id=" + sessionId);
         }
         if (!session.isPaper()) {
             requireAllocation(session);
+        } else {
+            dynamicSessionRepo.lockAndReadStatus(sessionId);
+            entityManager.refresh(session);
+            requireNotDeleted(session.getStatus(), sessionId);
+            if ("RUNNING".equals(session.getStatus())) {
+                throw new IllegalStateException("이미 실행 중입니다: id=" + sessionId);
+            }
         }
         session.setStatus("RUNNING");
         session.setStartedAt(Instant.now());
@@ -624,7 +699,43 @@ public class DynamicTradingService {
         return session;
     }
 
+    /** DELETED(삭제된 보존 이력) 세션 시작 거절. 상태를 바꾸지 않는다. */
+    private static void requireNotDeleted(String status, Long sessionId) {
+        if ("DELETED".equals(status)) {
+            throw new IllegalStateException("삭제된 세션(DELETED, 보존 이력)은 다시 시작할 수 없습니다: id=" + sessionId);
+        }
+    }
+
     // ── 세션 정지 ──────────────────────────────────────────────────
+
+    /** 세션 실행 잠금·기대 실행 확인 (12-02 야간 §1) — 없으면(수동 조립 시험) 기대값 있는 정지는 거절한다. */
+    @Autowired(required = false)
+    private SessionExecutionGuard executionGuard;
+
+    /**
+     * 기대 실행 식별자가 있는 정지 — 기대값이 지금 RUNNING 실행의 started_at 과 같을 때만 기존 정지를 한다. 다르면 취소·청산·상태 전이 없이
+     * {@link com.cryptoautotrader.api.exception.ExecutionChangedException}(409). {@code null} 이면 기존 {@link #stopSession(Long)} 그대로다.
+     */
+    @Transactional
+    public DynamicSessionEntity stopSession(Long sessionId, Instant expectedStartedAt) {
+        requireExpectedExecution(sessionId, expectedStartedAt);
+        return stopSession(sessionId);
+    }
+
+    /** 기대 실행 식별자가 있는 비상 정지 — 계약은 {@link #stopSession(Long, Instant)} 와 같다. */
+    @Transactional
+    public DynamicSessionEntity emergencyStop(Long sessionId, Instant expectedStartedAt) {
+        requireExpectedExecution(sessionId, expectedStartedAt);
+        return emergencyStop(sessionId);
+    }
+
+    private void requireExpectedExecution(Long sessionId, Instant expectedStartedAt) {
+        if (expectedStartedAt == null) return;
+        if (executionGuard == null) {
+            throw new IllegalStateException("기대 실행 확인 수단이 없다 — 정지하지 않는다: id=" + sessionId);
+        }
+        executionGuard.requireExpectedExecution(SessionExecutionGuard.Table.DYNAMIC, sessionId, expectedStartedAt);
+    }
 
     @Transactional
     public DynamicSessionEntity stopSession(Long sessionId) {
@@ -846,21 +957,16 @@ public class DynamicTradingService {
 
     @Transactional
     public void deleteSession(Long sessionId) {
+        // 삭제 보호(2026-12-01): 행 잠금 뒤 판정 — 확인된 PAPER·종료 상태·잔여 없음만 허용. REAL·미확인 모드는 거절.
+        //    OPEN 포지션을 장부만 CLOSED 로 바꾸던 동작은 제거했다(잔여가 있으면 거절, 거래소 호출 없음).
+        dynamicSessionRepo.lockAndReadStatus(sessionId)
+                .orElseThrow(() -> new IllegalArgumentException("세션을 찾을 수 없습니다: id=" + sessionId));
         DynamicSessionEntity session = getOrThrow(sessionId);
         if ("RUNNING".equals(session.getStatus())) {
             throw new IllegalStateException("실행 중인 세션은 삭제할 수 없습니다. 먼저 정지하세요.");
         }
-
-        // 정지 시 청산이 누락된 orphan OPEN 포지션 정리 (LiveTradingService.deleteSession과 동일 정책)
-        List<PositionEntity> openPositions =
-                positionRepository.findBySessionKindAndSessionIdAndStatus(sessionKind(session), sessionId, "OPEN");
-        for (PositionEntity pos : openPositions) {
-            pos.setStatus("CLOSED");
-            pos.setClosedAt(Instant.now());
-            positionRepository.save(pos);
-            log.warn("[Dynamic] 세션 삭제 시 미청산 포지션 강제 종료: posId={} {} (sessionId={})",
-                    pos.getId(), pos.getCoinPair(), sessionId);
-        }
+        sessionDeletionGuard.requireDeletableSession("DYNAMIC #" + sessionId, session.getTradingMode(), session.getStatus(),
+                sessionKind(session), sessionId);
 
         // soft-delete — 행/링크 보존, 상태만 DELETED (전략로그/주문로그 조회 유지)
         session.setStatus("DELETED");
@@ -1015,6 +1121,13 @@ public class DynamicTradingService {
     @Transactional
     public String approveQueuedEntry(Long sid, String coinPair, List<Candle> evalCandles, StrategySignal signal,
                                      BigDecimal sizeMultiplier, StrategyLogEntity signalLog) {
+        return approveQueuedEntry(sid, coinPair, evalCandles, signal, sizeMultiplier, signalLog, null);
+    }
+
+    /** @param entryExpiresAt 승인 실행 만료(N15) — 계좌 잠금 안 예약 직전에 다시 본다. {@code null} 이면 보지 않는다. */
+    @Transactional
+    public String approveQueuedEntry(Long sid, String coinPair, List<Candle> evalCandles, StrategySignal signal,
+                                     BigDecimal sizeMultiplier, StrategyLogEntity signalLog, Instant entryExpiresAt) {
         DynamicSessionEntity fresh = dynamicSessionRepo.findById(sid).orElse(null);
         String result;
         if (fresh == null || !"RUNNING".equals(fresh.getStatus())) {
@@ -1023,9 +1136,13 @@ public class DynamicTradingService {
                 || !positionRepository.findBySessionKindAndSessionIdAndStatus(sessionKind(fresh), sid, "OPEN").isEmpty()) {
             result = "승인 차례에 이미 포지션이 있다";
         } else {
-            result = approvalTimeGate(fresh, coinPair, evalCandles);
+            // 금액/BTC 후보: 대기 중 회차도 제외 코인·손상 설정을 다시 본다(최종 진입에서도 한 번 더 막는다).
+            result = DynamicEntryLimits.of(fresh.getStrategyParams()).entryBlockReason(coinPair);
             if (result == null) {
-                result = executeBuy(fresh, coinPair, evalCandles, signal, sizeMultiplier);
+                result = approvalTimeGate(fresh, coinPair, evalCandles);
+            }
+            if (result == null) {
+                result = executeBuy(fresh, coinPair, evalCandles, signal, sizeMultiplier, entryExpiresAt);
             }
         }
         updateSignalQuality(signalLog, result == null, result);
@@ -1058,7 +1175,7 @@ public class DynamicTradingService {
         }
         BigDecimal evalPrice = evalCandles.isEmpty() ? null : evalCandles.get(evalCandles.size() - 1).getClose();
         BlackSwanGateDecision blackSwan = evaluateBlackSwanGate(
-                blackSwanBlockedAt.get(coinPair), blackSwanBlockedPrice.get(coinPair), evalPrice, Instant.now());
+                blackSwanAt(kind).get(coinPair), blackSwanPrice(kind).get(coinPair), evalPrice, Instant.now());
         if (blackSwan.blockReason() != null) {
             return "승인 차례에 " + blackSwan.blockReason();
         }
@@ -1111,7 +1228,11 @@ public class DynamicTradingService {
 
         // 진단용 게이트 차단 집계 — 매수가 막힐 때 어느 단계에서 막히는지 한눈에 보기 위함
         int insufficientCandles = 0;
+        // 캔들부족 원인 내역(2026-12-03 후보) — 위 합계는 그대로 두고 같은 회차의 두 목록으로만 나눈다. 아래 루프 뒤 한 줄로 남긴다.
+        InsufficientCandleTally insufficientTally = new InsufficientCandleTally();
+        Instant scanAt = judgeNow();
         int staleCandle = 0;
+        int attemptBlocked = 0;
         int holdCount = 0;
         int sellCount = 0;
         int ema200Blocked = 0;
@@ -1147,7 +1268,8 @@ public class DynamicTradingService {
         for (String coinPair : watchlist) {
             Strategy strategy = resolveStrategy(sid, coinPair, session.getStrategyType());
             // 🔴 (2026-10-15 리뷰 7회차) 최신 완료 봉·결측 조건 — 어기면 빈 목록이라 아래 요구량 미달로 이 코인을 건너뛴다.
-            List<Candle> candles = freshCandles(coinPair, session.getTimeframe(), fetchCandles(coinPair, session.getTimeframe()));
+            List<Candle> fetchedCandles = fetchCandles(coinPair, session.getTimeframe());
+            List<Candle> candles = freshCandles(coinPair, session.getTimeframe(), fetchedCandles);
 
             // ⚠️ 2026-08-31: 하드코딩된 15 를 **전략이 선언한 최소 캔들 수**로 교체.
             //
@@ -1168,6 +1290,10 @@ public class DynamicTradingService {
             int minCandles = strategy.getMinimumCandleCount();
             if (candles.size() < minCandles) {
                 insufficientCandles++;
+                InsufficientCandleTally.Cause cause = InsufficientCandleTally.classify(fetchedCandles, candles);
+                insufficientTally.add(coinPair, cause, fetchedCandles == null ? 0 : fetchedCandles.size(), candles.size(), minCandles,
+                        cause == InsufficientCandleTally.Cause.INPUT_BLOCKED && candleFreshnessGuard != null
+                                ? candleFreshnessGuard.staleKeys().get(coinPair + ":" + session.getTimeframe()) : null);
                 log.debug("[Dynamic] 캔들 부족 스킵: {} ({}개 < 전략 요구 {}개)",
                         coinPair, candles.size(), minCandles);
                 continue;
@@ -1182,6 +1308,7 @@ public class DynamicTradingService {
                 log.debug("[Dynamic] 닫힌 캔들 미갱신 스킵: {}", coinPair);
                 continue;
             }
+            if (!evaluationDecision(session,coinPair,closedTime).permits()) { attemptBlocked++; continue; }
             lastEvaluatedClosedCandle.put(candleKey, closedTime);
 
             // 전역 risk_config 값을 깔고, 세션 오버라이드(V74)가 있으면 덮는다.
@@ -1197,6 +1324,9 @@ public class DynamicTradingService {
             evalParams.put("emaFilterDampenFactor", scanEmaDampenFactor);
             if (session.getStrategyParams() != null) {
                 evalParams.putAll(session.getStrategyParams());
+                // 금액/BTC 후보: 매회 상한·제외 코인은 엔진 설정이지 전략 입력이 아니다(지문에는 strategy.params 로 실린다).
+                evalParams.remove(DynamicEntryLimits.MAX_ORDER_KRW);
+                evalParams.remove(DynamicEntryLimits.EXCLUDE_COINS);
             }
             StrategySignal signal = strategy.evaluate(evalCandles, evalParams);
             BigDecimal evalPrice = evalCandles.get(evalCandles.size() - 1).getClose();
@@ -1277,16 +1407,17 @@ public class DynamicTradingService {
             // 쿨다운 — 가드가 한 번 차단한 코인은 해제 직후가 가장 위험하다 (2026-08-03 실측).
             // 가드는 판단이 옳았고 **유지 시간이 짧았을 뿐**이므로, 해제 후에도 일정 시간 막는다.
             if (gateBlockReason == null && signal.getAction() == StrategySignal.Action.BUY) {
+                String bsKind = sessionKind(session);
                 BlackSwanGateDecision decision = evaluateBlackSwanGate(
-                        blackSwanBlockedAt.get(coinPair), blackSwanBlockedPrice.get(coinPair),
+                        blackSwanAt(bsKind).get(coinPair), blackSwanPrice(bsKind).get(coinPair),
                         evalPrice, Instant.now());
                 if (decision.blockReason() != null) {
                     blackSwanBlocked++;
                     gateBlockReason = decision.blockReason();
                     log.warn("[Dynamic] BUY 차단: {} (id={}) — {}", coinPair, sid, gateBlockReason);
                 } else if (decision.expired()) {
-                    blackSwanBlockedAt.remove(coinPair);
-                    blackSwanBlockedPrice.remove(coinPair);
+                    blackSwanAt(bsKind).remove(coinPair);
+                    blackSwanPrice(bsKind).remove(coinPair);
                 }
             }
 
@@ -1295,8 +1426,8 @@ public class DynamicTradingService {
                 BlackSwanGuard.EntryGate guard = BlackSwanGuard.entryGate(evalCandles);
                 if (guard.blocked()) {
                     blackSwanBlocked++;
-                    blackSwanBlockedAt.put(coinPair, Instant.now());   // 쿨다운 시작
-                    blackSwanBlockedPrice.put(coinPair, evalPrice);    // 진입가 가드 기준가
+                    blackSwanAt(sessionKind(session)).put(coinPair, Instant.now());   // 쿨다운 시작(이 세션 종류만)
+                    blackSwanPrice(sessionKind(session)).put(coinPair, evalPrice);    // 진입가 가드 기준가
                     log.warn("[Dynamic] BLACK_SWAN_GUARD 발동 — BUY 차단: {} (id={}): {}",
                             coinPair, sid, guard.reason());
                     gateBlockReason = "BLACK_SWAN_GUARD 발동 — " + guard.reason();
@@ -1371,13 +1502,26 @@ public class DynamicTradingService {
                 updateSignalQuality(signalLog, false, "SCANNING — 보유 포지션 없음(청산 대상 아님)");
             }
         }
+        if (insufficientTally.total() > 0) {
+            log.info("[Dynamic] 캔들부족 내역: kind={} id={} timeframe={} 평가시각={} — {}",
+                    sessionKind(session), sid, session.getTimeframe(), scanAt, insufficientTally.describe());
+        }
+
+        // 금액/BTC 후보: 코인 선택 직전 제외 코인·손상 설정 재확인(감시 목록 캐시·공용 유니버스 경로 누락 방지). 빠진 후보의 신호 기록은 차단으로 남긴다.
+        DynamicEntryLimits entryLimits = DynamicEntryLimits.of(session.getStrategyParams());
+        buyCandidates.removeIf(c -> {
+            String why = entryLimits.entryBlockReason(c.coinPair());
+            if (why == null) return false;
+            updateSignalQuality(c.signalLog(), false, why);
+            return true;
+        });
 
         if (buyCandidates.isEmpty()) {
             log.info("[Dynamic] SCANNING 완료: 진입 조건 없음 (id={}, 감시 {}개) — "
-                            + "HOLD={} SELL={} EMA200차단={} RANGE차단={} 블랙스완차단={} BTC급락차단={} 손실쿨다운차단={} 동일코인차단={} WF미검증차단={} 캔들부족={} 캔들미갱신={}",
+                            + "HOLD={} SELL={} EMA200차단={} RANGE차단={} 블랙스완차단={} BTC급락차단={} 손실쿨다운차단={} 동일코인차단={} WF미검증차단={} 캔들부족={} 캔들미갱신={} 평가원장차단={}",
                     sid, watchlist.size(), holdCount, sellCount, ema200Blocked, rangeBlocked,
                     blackSwanBlocked, btcMarketGuardBlocked, lossCooldownBlocked, crossSessionBlocked,
-                    walkForwardBlocked, insufficientCandles, staleCandle);
+                    walkForwardBlocked, insufficientCandles, staleCandle, attemptBlocked);
             return;
         }
 
@@ -1392,12 +1536,14 @@ public class DynamicTradingService {
             //    🔴 갈림은 isPaper 가 아니라 **자본 모델**이다(동등성 시험의 규칙) — 슬롯 경합은 공유 풀에만 있다. 독립 자본
             //    페이퍼(검증 66세션)는 경합이 없으므로 대상이 아니고, 공유 풀 페이퍼를 만들면 같은 규칙을 탄다.
             Instant candleOpen = best.evalCandles().get(best.evalCandles().size() - 1).getTime();
+            EntryPriorityRounds.RoundKey roundKey = new EntryPriorityRounds.RoundKey(session.getTimeframe(), candleOpen);
+            Instant expiresAt = EntryPriorityRounds.expiry(roundKey);
             String notQueued = entryPriorityRounds.submit(new EntryPriorityRounds.Candidate(
-                    "DYNAMIC", sid, best.coinPair(),
-                    new EntryPriorityRounds.RoundKey(session.getTimeframe(), candleOpen),
+                    "DYNAMIC", sid, best.coinPair(), roundKey,
                     () -> self.approveQueuedEntry(sid, best.coinPair(), best.evalCandles(), best.signal(),
-                            best.sizeMultiplier(), best.signalLog())),
-                    Instant.now());
+                            best.sizeMultiplier(), best.signalLog(), expiresAt),
+                    expired -> updateSignalQuality(best.signalLog(), false, expired)),
+                    judgeNow());   // 후보 접수 판단 시각 — 회차 마감과 같은 판단 시계(LIVE v1.155 §3 과 같다)
             if (notQueued != null) {
                 updateSignalQuality(best.signalLog(), false, notQueued);
             }
@@ -1622,6 +1768,7 @@ public class DynamicTradingService {
         Instant closedTime = evalCandles.get(evalCandles.size() - 1).getTime();
         Instant prevEval = lastEvaluatedClosedCandle.get(candleKey);
         if (prevEval != null && !closedTime.isAfter(prevEval)) return;
+        if (!evaluationDecision(session,coinPair,closedTime).permits()) return;
         lastEvaluatedClosedCandle.put(candleKey, closedTime);
 
         Strategy strategy = resolveStrategy(sid, coinPair, session.getStrategyType());
@@ -1639,7 +1786,7 @@ public class DynamicTradingService {
             }
 
             long heldMin = pos.getOpenedAt() != null
-                    ? Duration.between(pos.getOpenedAt(), Instant.now()).toMinutes() : Long.MAX_VALUE;
+                    ? Duration.between(pos.getOpenedAt(), judgeNow()).toMinutes() : Long.MAX_VALUE;   // LIVE B01 접점 ③ 과 같다
             BigDecimal minPnlForSell = sellGateOverrides.minPnlPctForSignalExitOr(MIN_PNL_PCT_FOR_SELL);
             BigDecimal lossEscape = sellGateOverrides.lossEscapeThresholdPctOr(LOSS_ESCAPE_THRESHOLD);
 
@@ -1749,9 +1896,41 @@ public class DynamicTradingService {
     @Transactional
     public String executeBuy(DynamicSessionEntity session, String coinPair,
                             List<Candle> evalCandles, StrategySignal signal, BigDecimal sizeMultiplier) {
+        return executeBuy(session, coinPair, evalCandles, signal, sizeMultiplier, null);
+    }
+
+    /** @param entryExpiresAt 회차 승인의 실행 만료(N15) — 실자금 예약 경계가 잠금 안에서 다시 본다. 즉시 진입은 {@code null}. */
+    @Transactional
+    public String executeBuy(DynamicSessionEntity session, String coinPair,
+                            List<Candle> evalCandles, StrategySignal signal, BigDecimal sizeMultiplier,
+                            Instant entryExpiresAt) {
         Long sid = session.getId();
         String kind = sessionKind(session);
         BigDecimal currentPrice = evalCandles.get(evalCandles.size() - 1).getClose();
+
+        // 금액/BTC 후보 (총괄 v1.187 §3-4): 어느 경로로 와도 제외 코인 신규 매수 0. 저장값이 계약 밖이면 신규 매수를 막는다.
+        DynamicEntryLimits entryLimits = DynamicEntryLimits.of(session.getStrategyParams());
+        String limitBlock = entryLimits.entryBlockReason(coinPair);
+        if (limitBlock != null) {
+            log.warn("[Dynamic] 매수 차단 (id={}, {}): {}", sid, coinPair, limitBlock);
+            return limitBlock;
+        }
+
+        // 🔴 실자금 손실 관문 (총괄 v1.158 결정 2) — DYNAMIC REAL 즉시 진입·회차 승인이 모두 여기를 지난다. 기존·DYNAMIC REAL·전체 REAL
+        //    세 보호식 중 하나라도 기존 한도를 넘거나 판정 불가면 신규 매수를 거절한다. PAPER 는 모의 한도 계약 그대로(REAL 자료로 막지 않는다).
+        if (!session.isPaper()) {
+            com.cryptoautotrader.core.risk.RiskCheckResult realLoss = riskManagementService.checkRealLossGuard();
+            if (!realLoss.isApproved()) {
+                log.warn("[Dynamic] 실자금 손실 보호식으로 매수 차단 (id={}, {}): {}", sid, coinPair, realLoss.getReason());
+                return "실자금 손실 보호식: " + realLoss.getReason();
+            }
+            // 🔴 총괄 v1.191 §2: 세션 연속 손실의 판정 불가(확정 비용 미상 청산) — 신규 매수만 막는다. 정지·청산 아님.
+            String costBlock = riskManagementService.costBasisEntryBlock(session);
+            if (costBlock != null) {
+                log.warn("[Dynamic] 매수 차단 (id={}, {}): {}", sid, coinPair, costBlock);
+                return costBlock;
+            }
+        }
 
         // EMA200 게이트 사이즈 배수 적용 — 정상 1.0, 근접 하회 감액 0.5. null은 방어적으로 1.0 취급.
         BigDecimal effectiveRatio = session.getInvestRatio()
@@ -1759,6 +1938,13 @@ public class DynamicTradingService {
         // 🔴 요청액은 예약 전에 둘째 자리 버림 — 이 금액으로 최소 주문·한도를 보고 예약한다 (리뷰 2026-10-31, {@link BalanceAmounts}).
         //    REAL·PAPER 모드가 같은 금액을 쓴다(엔진 동등).
         BigDecimal investAmount = BalanceAmounts.buyRequest(session.getAvailableKrw().multiply(effectiveRatio));
+        // 금액/BTC 후보: 매회 상한은 버림 직후·최소 주문 보정 앞에서 줄이기만 한다. 예약 서비스의 포지션당/총 상한 검사(최종 보호선)는 그대로다.
+        BigDecimal maxOrder = entryLimits.maxOrderKrw();
+        if (maxOrder != null && investAmount.compareTo(maxOrder) > 0) {
+            log.info("[Dynamic] 매회 상한 적용 (id={}, {}): 요청 {} → 상한 {}", sid, coinPair,
+                    investAmount.toPlainString(), maxOrder.toPlainString());
+            investAmount = maxOrder;
+        }
         BigDecimal minOrder = BigDecimal.valueOf(5000);
         // 감액 진입이 최소주문(5,000원) 미만이면, 정상 사이즈로는 최소주문을 넘는 한 최소주문액으로
         // 올려 진입을 살린다 — 소액 세션(자본 1만원)에서 절반 사이즈(4,000원)가 최소주문에 걸려
@@ -1771,6 +1957,9 @@ public class DynamicTradingService {
         if (investAmount.compareTo(minOrder) < 0) {
             log.warn("[Dynamic] 매수 불가: 가용 KRW 부족 (id={})", sid);
             return String.format("가용 KRW 부족: 투자가능 %s원 < 최소 5,000원", investAmount.setScale(0, RoundingMode.DOWN));
+        }
+        if (maxOrder != null && investAmount.compareTo(maxOrder) > 0) {   // 최소 주문 보정 뒤에도 상한 안 (maxOrderKrw ≥ 5,000 이라 정상이면 오지 않는다)
+            return "매회 상한 초과: " + investAmount.toPlainString() + " > maxOrderKrw " + maxOrder.toPlainString();
         }
 
         boolean hasPendingBuy = orderRepository.existsBySessionKindAndSessionIdAndCoinPairAndSideAndStateIn(
@@ -1854,6 +2043,7 @@ public class DynamicTradingService {
         order.setSessionId(sid);
         order.setSessionKind(kind);
         order.setPositionId(posId);
+        order.setEntryExpiresAt(entryExpiresAt);   // N15 — 잠금 안 예약 직전 만료 재검사
 
         Long preparedOrderId;
         try {
@@ -1864,6 +2054,7 @@ public class DynamicTradingService {
             //    틱 트랜잭션은 롤백하지 않는다(신호 기록을 남긴다).
             pos.setStatus("CLOSED");
             pos.setClosedAt(Instant.now());
+            pos.setExitReason(com.cryptoautotrader.api.entity.ExitReason.ENTRY_REJECTED);   // v1.192 §2 무거래 확정 표시
             positionRepository.save(pos);
             log.warn("[Dynamic] 매수 예약 거절 (id={}, {}, 사유={}): {}",
                     sid, coinPair, rejected.getCode(), rejected.getMessage());
@@ -1996,6 +2187,8 @@ public class DynamicTradingService {
         Long posId = pos.getId();
         BigDecimal sl = pos.getStopLossPrice();
         BigDecimal tp = pos.getTakeProfitPrice();
+        runAfterCommit(() -> eventPublisher.publishEvent(
+                new PositionExposureChangedEvent("DYNAMIC", coinPair)));
         runAfterCommit(() -> log.info("[Dynamic][PAPER] 매수 체결: id={} {} {}개 @ {} SL={} TP={} (수수료={}, 포지션 {})",
                 sid, coinPair, quantity, fillPrice, sl, tp, fee, posId));
         return null;
@@ -2099,15 +2292,8 @@ public class DynamicTradingService {
 
         // 원자적 CLOSING 전환 — WS 실시간 SL/TP와 60초 tick이 동시에 같은 포지션을 팔려는
         // race에서 한쪽만 매도 주문을 제출하도록 보장 (시장가 이중 매도 방지)
-        int marked = positionStateTransition.markClosingIfOpen(pos.getId(), Instant.now(), exitReason);
-        if (marked == 0) {
-            log.debug("[Dynamic] 매도 건너뜀: 이미 CLOSING/CLOSED (posId={}, id={})", pos.getId(), sid);
-            return false;
-        }
-
         if (session.isPaper()) {
-            executePaperSell(session, pos, currentPrice, reason, exitReason, null);
-            return true;
+            return executePaperSellIfOpen(session, pos, currentPrice, reason, exitReason, null);
         }
 
         OrderRequest order = new OrderRequest();
@@ -2120,7 +2306,11 @@ public class DynamicTradingService {
         order.setSessionId(sid);
         order.setSessionKind(sessionKind(session));
         order.setPositionId(pos.getId());
-        orderExecutionEngine.submitOrder(order);
+        // 🔴 v1.158 결정 3: CLOSING 전환과 매도 의도를 한 트랜잭션으로 — 의도 생성 전 청산 확인이 주문 부재로 OPEN 되돌리는 경합 제거.
+        if (!orderExecutionEngine.markClosingWithSellIntent(pos.getId(), Instant.now(), exitReason, order).marked()) {
+            log.debug("[Dynamic] 매도 건너뜀: 이미 CLOSING/CLOSED (posId={}, id={})", pos.getId(), sid);
+            return false;
+        }
 
         // KRW 복원은 reconcile 에서 처리 — 여기서는 상태만 전환
         transitionToScanning(sid);
@@ -2140,6 +2330,21 @@ public class DynamicTradingService {
      * @param priceSource 체결가 출처(V92) — {@code null} 이면 신호가가 있을 때 {@link #PAPER_FILL_SIGNAL}, 없을 때 아래 대체 규칙으로 정한다.
      *                    🔴 정지 청산은 평균 단가를 신호가 자리에 넣으므로 신호가로는 가정 체결을 가려낼 수 없다 — {@link #PAPER_FILL_AVG_PRICE} 를 준다.
      */
+    /**
+     * PAPER 매도의 원자적 CLOSING 전환 + 체결 시뮬레이션 (v1.158 결정 3 에서 REAL 경로를 의도 원자화로 분리하며 묶었다 — PAPER 는 종전과 같다).
+     *
+     * @return CLOSING 전환에 성공해 시뮬레이션했으면 {@code true}, 이미 CLOSING/CLOSED 면 {@code false}
+     */
+    private boolean executePaperSellIfOpen(DynamicSessionEntity session, PositionEntity pos, BigDecimal price,
+                                           String reason, ExitReason exitReason, String fillPriceNote) {
+        if (positionStateTransition.markClosingIfOpen(pos.getId(), Instant.now(), exitReason) == 0) {
+            log.debug("[Dynamic] 매도 건너뜀: 이미 CLOSING/CLOSED (posId={}, id={})", pos.getId(), session.getId());
+            return false;
+        }
+        executePaperSell(session, pos, price, reason, exitReason, fillPriceNote);
+        return true;
+    }
+
     private void executePaperSell(DynamicSessionEntity session, PositionEntity pos,
                                    BigDecimal signalPrice, String reason, ExitReason exitReason, String priceSource) {
         // 신호가 없음 (2026-10-15 리뷰 7회차) — 캔들도 유효한 현재가도 없는 회차의 시간 초과 청산. 실전은 시장가로 그대로
@@ -2261,6 +2466,11 @@ public class DynamicTradingService {
 
     @Transactional
     public List<String> resolveWatchlist(DynamicSessionEntity session) {
+        // 금액/BTC 후보: 제외 코인은 감시 후보에서 뺀다(신호 기록도 섞이지 않게). 기록용 watchlistJson 은 원래 목록 그대로 둔다.
+        return DynamicEntryLimits.of(session.getStrategyParams()).filter(resolveWatchlistUnfiltered(session));
+    }
+
+    private List<String> resolveWatchlistUnfiltered(DynamicSessionEntity session) {
         // 공용 유니버스가 켜져 있으면 세션별 갱신 시계를 타지 않는다 — 세션마다 다른 시각에
         // 갱신하면 같은 전략끼리도 서로 다른 코인을 보게 되어 성적 비교가 성립하지 않는다.
         // 캐싱은 SharedUniverseService 의 벽시계 버킷이 담당한다. 세션의 watchlistJson 은
@@ -2427,6 +2637,18 @@ public class DynamicTradingService {
     @Autowired(required = false)
     private CandleFreshnessGuard candleFreshnessGuard;
 
+    /** 판단 시계 (총괄 v1.157 §125-5 / v1.158 결정 4, 2026-11-12) — LIVE·회차와 같은 {@link EntryClock}. 없으면 시스템 시각. */
+    @Autowired(required = false)
+    private EntryClock entryClock;
+
+    /**
+     * DYNAMIC 판단 시각 — 공통 시계({@link EntryClock}). 운영 기본은 시스템 UTC 라 동작이 같다. LIVE {@code judgeNow()}(B01) 와 같은 정의다.
+     * 쓰는 곳: 닫힌 봉 판정·캔들 최신성·캔들 조회 상한·BTC 관문·회차 접수 시각·전략 SELL 최소 보유 시간. 회차 C/D/E 계약은 바꾸지 않는다.
+     */
+    private Instant judgeNow() {
+        return entryClock != null ? entryClock.now() : Instant.now();
+    }
+
     @Autowired(required = false)
     private MarkPriceBook markPriceBook;
 
@@ -2488,16 +2710,17 @@ public class DynamicTradingService {
 
     /** 세션 거래 코인의 캔들 — 최신 완료 봉·결측 조건을 어기면 빈 목록(판정 불가). BTC 관문 캔들에는 쓰지 않는다. LIVE 와 같다. */
     private List<Candle> freshCandles(String coinPair, String timeframe, List<Candle> candles) {
-        return candleFreshnessGuard == null ? candles : candleFreshnessGuard.filter("DYNAMIC", coinPair, timeframe, candles);
+        return candleFreshnessGuard == null ? candles : candleFreshnessGuard.filter("DYNAMIC", coinPair, timeframe, candles, judgeNow());
     }
 
     /** BTC 급락 관문 — BTC 캔들이 없거나 낡으면 판정 불가({@link BtcMarketGuard.Result#unknown}). 관문 계산에는 닫힌 봉만 넣는다. LIVE 와 같다. */
     private BtcMarketGuard.Result btcMarketGate(String timeframe) {
         List<Candle> btc = fetchCandles("KRW-BTC", timeframe);
         List<Candle> closed = closedCandleSlice(btc, timeframe);
+        Instant now = judgeNow();
         return candleFreshnessGuard == null
-                ? CandleFreshnessGuard.btcGate(timeframe, btc, closed, Instant.now())
-                : candleFreshnessGuard.btcGate("DYNAMIC", timeframe, btc, closed);
+                ? CandleFreshnessGuard.btcGate(timeframe, btc, closed, now)
+                : candleFreshnessGuard.btcGate("DYNAMIC", timeframe, btc, closed, now);
     }
 
     private List<Candle> fetchCandles(String coinPair, String timeframe) {
@@ -2510,7 +2733,10 @@ public class DynamicTradingService {
         try {
             // 2026-08-26: 매 틱(코인 수만큼)마다 Upbit REST로 500개 전량을 직접 재요청하던 것을
             // market_data_cache 경유(갭만 REST)로 축소 — MarketDataSyncService.fetchWithCache 참조.
-            return marketDataSyncService.fetchWithCache(coinPair, timeframe, CANDLE_LOOKBACK);
+            List<Candle> all = marketDataSyncService.fetchWithCache(coinPair, timeframe, CANDLE_LOOKBACK);
+            // 조회 상한 = 판단 시각 (LIVE B01 접점 ① 과 같은 정의). 시스템 시계에서는 판단 시각 뒤의 봉이 없어 결과가 같다.
+            Instant to = judgeNow();
+            return all.stream().filter(c -> c.getTime() == null || !c.getTime().isAfter(to)).toList();
         } catch (Exception e) {
             log.warn("[Dynamic] 캔들 조회 실패 ({} {}): {}", coinPair, timeframe, e.getMessage());
             return List.of();
@@ -2521,7 +2747,7 @@ public class DynamicTradingService {
         if (candles.size() < 2) return candles;
         long periodMin = TimeframeUtils.toMinutes(timeframe);
         Instant lastTime = candles.get(candles.size() - 1).getTime();
-        boolean closed = !lastTime.plus(periodMin, ChronoUnit.MINUTES).isAfter(Instant.now());
+        boolean closed = !lastTime.plus(periodMin, ChronoUnit.MINUTES).isAfter(judgeNow());
         return closed ? candles : candles.subList(0, candles.size() - 1);
     }
 
@@ -2607,20 +2833,12 @@ public class DynamicTradingService {
             }
             // WS 실시간 SL/TP 매도와의 race 방지 — 이미 CLOSING이면 매도 주문 중복 제출 스킵
             // 운영자 개입 청산 — 청산가가 시장이 아니라 정지 시각으로 정해지므로 전략 성과와 섞으면 안 된다.
-            if (positionStateTransition.markClosingIfOpen(pos.getId(), Instant.now(),
-                    ExitReason.FORCED_STOP) == 0) {
-                continue;
-            }
-
             if (session.isPaper()) {
                 // 현재가 정보가 없는 강제 정지 경로 — 진입가를 신호가로 대체(슬리피지만 반영).
                 // 정지/비상정지는 드문 경로이고, 정확한 청산가보다 "확실히 닫힌다"가 중요하다.
-                executePaperSell(session, pos, pos.getAvgPrice(), reason, ExitReason.FORCED_STOP, PAPER_FILL_AVG_PRICE);
+                executePaperSellIfOpen(session, pos, pos.getAvgPrice(), reason, ExitReason.FORCED_STOP, PAPER_FILL_AVG_PRICE);
                 continue;
             }
-
-            // 🔴 정리 대기로 등록한다 (V87) — 이 매도가 실패해 OPEN 으로 되돌아가도 정리 작업이 다시 낸다.
-            registerStopCleanup(pos, session.getId());
 
             OrderRequest order = new OrderRequest();
             order.setCoinPair(pos.getCoinPair());
@@ -2631,7 +2849,14 @@ public class DynamicTradingService {
             order.setSessionId(session.getId());
             order.setSessionKind(sessionKind(session));
             order.setPositionId(pos.getId());
-            orderExecutionEngine.submitOrder(order);
+            // 🔴 v1.158 결정 3: CLOSING 전환과 매도 의도를 한 트랜잭션으로 — 의도 생성 전 청산 확인이 주문 부재로 OPEN 되돌리는 경합 제거.
+            if (!orderExecutionEngine.markClosingWithSellIntent(pos.getId(), Instant.now(),
+                    ExitReason.FORCED_STOP, order).marked()) {
+                continue;
+            }
+
+            // 🔴 정리 대기로 등록한다 (V87) — 이 매도가 실패해 OPEN 으로 되돌아가도 정리 작업이 다시 낸다.
+            registerStopCleanup(pos, session.getId());
         }
         // 🔴 닫히지 않은 포지션은 **모두** 정리 대기로 등록한다 — 위 처리가 끝난 **뒤에** 다시 읽는다 (2026-10-29, #5, LIVE 와 같은 규칙).
         //    종전에는 CLOSING 을 위 처리 전에 한 번 읽고, OPEN 은 CLOSING 전환에 성공한 것만 등록했다 — 그 사이 WS 손절·평가 틱이
@@ -2806,10 +3031,6 @@ public class DynamicTradingService {
                 return;
             }
         }
-        if (positionStateTransition.markClosingIfOpen(posId, Instant.now(), ExitReason.FORCED_STOP) == 0) {
-            positionCleanupRepository.note(posId, "다른 경로가 먼저 청산을 시작했다");
-            return;
-        }
         OrderRequest order = new OrderRequest();
         order.setCoinPair(pos.getCoinPair());
         order.setSide("SELL");
@@ -2819,9 +3040,16 @@ public class DynamicTradingService {
         order.setSessionId(c.getSessionId());
         order.setSessionKind(SESSION_KIND);
         order.setPositionId(posId);
-        // 🔴 커밋 뒤에 낸다 — CLOSING 전환이 롤백되면 매도도 나가지 않는다.
-        orderExecutionEngine.submitOrderAfterCommit(order);
-        positionCleanupRepository.recordAttempt(posId, Instant.now(), "정지 청산 매도 제출 (수량 " + pos.getSize() + ")");
+        // 🔴 커밋 뒤에 낸다 — CLOSING 전환이 롤백되면 의도도 매도도 없다.
+        // 🔴 v1.158 결정 3: CLOSING 전환과 매도 의도를 한 트랜잭션으로 — 의도 생성 전 청산 확인이 주문 부재로 OPEN 되돌리는 경합 제거.
+        // 🔴 시도 시각은 의도 저장 **전에** 잡는다 — 의도가 CLOSING 과 같은 트랜잭션에서 생기므로, 위 "직전 제출이 주문으로 나타났나"
+        //    대조(생성 시각 ≥ 시도 시각)가 이 시도의 의도를 자기 것으로 알아보게 한다(v1.158 결정 3).
+        Instant attemptAt = Instant.now();
+        if (!orderExecutionEngine.markClosingWithSellIntent(posId, attemptAt, ExitReason.FORCED_STOP, order).marked()) {
+            positionCleanupRepository.note(posId, "다른 경로가 먼저 청산을 시작했다");
+            return;
+        }
+        positionCleanupRepository.recordAttempt(posId, attemptAt, "정지 청산 매도 제출 (수량 " + pos.getSize() + ")");
         log.warn("[Dynamic] 정지 후 정리 — 청산 매도 제출 (posId={}, sessionId={}, 수량={}, 사유={})",
                 posId, c.getSessionId(), pos.getSize(), c.getReason());
     }
@@ -2917,7 +3145,7 @@ public class DynamicTradingService {
                 pos.setStatus("OPEN");
                 pos.setClosingAt(null);
                 positionRepository.save(pos);
-                reattachRolledBackPosition(pos);
+                reattachRolledBackPosition(pos, true);
                 continue;
             }
 
@@ -2949,7 +3177,7 @@ public class DynamicTradingService {
                     pos.setStatus("OPEN");
                     pos.setClosingAt(null);
                     positionRepository.save(pos);
-                    reattachRolledBackPosition(pos);
+                    reattachRolledBackPosition(pos, true);
                 }
                 default -> {
                     Instant closingAt = pos.getClosingAt();
@@ -2960,7 +3188,7 @@ public class DynamicTradingService {
                         pos.setStatus("OPEN");
                         pos.setClosingAt(null);
                         positionRepository.save(pos);
-                        reattachRolledBackPosition(pos);
+                        reattachRolledBackPosition(pos, false);
                     }
                 }
             }
@@ -3050,7 +3278,7 @@ public class DynamicTradingService {
      * 보고 있다. 이 재결속이 없으면 롤백된 포지션은 SL/TP 감시·매도 재시도 없이 영구
      * 방치되고(WS 구독에서도 빠짐), 세션이 남은 KRW로 두 번째 코인을 사버릴 수도 있다.</p>
      */
-    private void reattachRolledBackPosition(PositionEntity pos) {
+    private void reattachRolledBackPosition(PositionEntity pos, boolean resetThrottleAfterCommit) {
         Long sessionId = pos.getSessionId();
         if (sessionId == null) return;
 
@@ -3067,6 +3295,9 @@ public class DynamicTradingService {
         }
 
         if (pos.getCoinPair().equals(session.getCurrentCoinPair())) {
+            if (resetThrottleAfterCommit) {
+                runAfterCommit(() -> rtCheckLastMs.remove(pos.getCoinPair()));
+            }
             return; // 이미 이 코인을 감시 중 — 다음 tick에서 SL/TP·매도 재시도됨
         }
 
@@ -3076,6 +3307,9 @@ public class DynamicTradingService {
                 s.setCurrentCoinPair(pos.getCoinPair());
                 s.setCurrentPositionId(pos.getId());
             });
+            if (resetThrottleAfterCommit) {
+                runAfterCommit(() -> rtCheckLastMs.remove(pos.getCoinPair()));
+            }
             refreshWsSubscription();
             log.warn("[Dynamic] 매도 롤백 포지션 재결속: {} → POSITION_MONITORING 복귀 (posId={}, sessionId={})",
                     pos.getCoinPair(), pos.getId(), sessionId);
@@ -3185,7 +3419,9 @@ public class DynamicTradingService {
             pos.setStatus("OPEN");
             pos.setClosingAt(null);
         } else {
-            pos.setRealizedPnl(realizedPnl);
+            // 🔴 앞 부분 매도 손익에 더한다 (총괄 v1.155 §4-1, 2026-11-12, LIVE finalizeSellPosition 과 같은 규칙) —
+            //    덮어쓰면 부분 매도 뒤 최종 매도가 앞 다리 손익을 지운다(실제 PG ⑦: −1,000.50 + −2,000 이 −2,000 으로).
+            pos.setRealizedPnl((pos.getRealizedPnl() == null ? BigDecimal.ZERO : pos.getRealizedPnl()).add(realizedPnl));
             // 2026-09-07: set → add. 여기서 덮어쓰면 매수 시 기록한 수수료가 사라져
             // position_fee 가 <b>매도분만</b> 담게 된다(운영 DB 실측: DYN_PAPER 청산 335건의
             // position_fee 가 전부 매도대금×0.05% 였다). 실현손익은 매수 수수료가 avgPrice 에
@@ -3244,13 +3480,13 @@ public class DynamicTradingService {
             if (isPartial) {
                 // executeSell()이 매도 제출과 동시에 세션을 이미 SCANNING으로 돌려놓았으므로,
                 // 팔리지 않은 잔여분을 계속 감시하도록 재결속한다 (전체 롤백과 동일 원칙).
-                reattachRolledBackPosition(pos);
+                reattachRolledBackPosition(pos, true);
             }
             log.info("[Dynamic] 매도 체결 확정 (sessionId={}, posId={}, partial={}): {} {}개 @ {} 손익={} 수수료={}",
                     sessionId, pos.getId(), isPartial, pos.getCoinPair(), soldQty, fillPrice, realizedPnl, fee);
             if (credited) {
                 telegramService.bufferTradeEvent(
-                        "동적#" + sessionId, pos.getCoinPair(), "SELL",
+                        TelegramNotificationService.sessionLabel(pos.getSessionKind(), sessionId), pos.getCoinPair(), "SELL",
                         fillPrice, soldQty, fee, realizedPnl, "동적 세션 매도");
             }
         }
@@ -3521,9 +3757,17 @@ public class DynamicTradingService {
      * WebSocket 실시간 시세 이벤트 핸들러 — 동적 세션 보유 포지션의 손절/익절을 폴링(60초)보다
      * 즉시 반응하도록 처리한다. 라이브 매매의 급등락 SL/TP 트레일링(ratchet)은 이번 범위에
      * 포함하지 않고, 기본 SL/TP 트리거만 실시간화한다.
+     *
+     * <p>2026-11-12 (총괄 v1.153 F): 이벤트 수신·실행기 접수는 {@link RealtimeProtectionDispatcher} 가 한다(같은 marketDataExecutor 스레드에서
+     * 이 메서드를 프록시로 부른다). 처리 내용·트랜잭션은 그대로다.</p>
      */
-    @EventListener
-    @Async("marketDataExecutor")
+    @org.springframework.transaction.event.TransactionalEventListener(phase = org.springframework.transaction.event.TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
+    public void onCommittedPositionExposureChanged(PositionExposureChangedEvent event) {
+        if (!"DYNAMIC".equals(event.sessionKind())) return;
+        rtProtect.invalidate(event.coinPair());
+        rtCheckLastMs.remove(event.coinPair());
+    }
+
     @Transactional
     public void onRealtimePriceEvent(RealtimePriceEvent event) {
         try {
@@ -3536,13 +3780,31 @@ public class DynamicTradingService {
 
     private void doOnRealtimePriceEvent(RealtimePriceEvent event) {
         String coinCode = event.getCoinCode();
+        long protectGeneration = rtProtect.generation(coinCode);
         BigDecimal price = event.getPrice();
         long now = System.currentTimeMillis();
 
+        // 🔴 N02 (2026-11-01): 관측 시각이 유효기간을 넘은 가격은 현재가가 아니다 — LIVE 처리기·시세 장부와 같은 정의.
+        //    점검 간격·SL 점검 시각을 남기기 전에 버린다.
+        if (markPriceBook != null && markPriceBook.isStale(event.getObservedAt(), Instant.now())) {
+            log.debug("[Dynamic] 낡은 실시간 시세 무시: {} {} 관측 {}", coinCode, price, event.getObservedAt());
+            return;
+        }
+
+        // 🔴 N16 (2026-11-05): 가격이 아닌 값(null·0·음수)은 버린다 — 시세 장부와 같은 정의({@link MarkPriceBook#isPrice}).
+        //    0 은 '손절가 이하'로 읽혀 보호 매도를 냈고, null 은 이력·점검 시각을 오염시켜 다음 정상 가격의 점검을 막거나 가렸다.
+        //    운영 웹소켓 파서는 체결가가 없는 ticker 를 0 으로 메운다. 이력·점검 간격·SL 점검 시각을 남기기 전에 버린다.
+        if (!MarkPriceBook.isPrice(price)) {
+            log.warn("[Dynamic] 가격이 아닌 실시간 시세 무시: {} {} 관측 {} 출처 {}", coinCode, price, event.getObservedAt(), event.getSource());
+            return;
+        }
+
+        boolean firstCross = protectFirstCross(coinCode, price, protectGeneration);   // v1.155 §4-2
         Long lastMs = rtCheckLastMs.get(coinCode);
-        if (lastMs != null && now - lastMs < RT_CHECK_INTERVAL_MS) return;
+        if (!firstCross && lastMs != null && now - lastMs < RT_CHECK_INTERVAL_MS) return;
         rtCheckLastMs.put(coinCode, now);
 
+        RealtimeProtectLines.Collector next = rtProtect.collector(protectGeneration);
         List<DynamicSessionEntity> sessions = dynamicSessionRepo.findByStatus("RUNNING");
         for (DynamicSessionEntity session : sessions) {
             // 2026-08-31: PAPER 도 여기 들어온다 — LIVE 와 같은 5초 주기로 SL/TP 를 본다.
@@ -3563,12 +3825,10 @@ public class DynamicTradingService {
 
             recordSlCheck(session.getId());
 
-            BigDecimal pnlPct = price.subtract(pos.getAvgPrice())
-                    .divide(pos.getAvgPrice(), 6, RoundingMode.HALF_UP)
-                    .multiply(BigDecimal.valueOf(100));
+            BigDecimal pnlPct = RealtimeProtectLines.pnlPct(price, pos.getAvgPrice());
 
             // 익절
-            if (pos.getTakeProfitPrice() != null && price.compareTo(pos.getTakeProfitPrice()) >= 0) {
+            if (RealtimeProtectLines.takeProfitHit(price, pos.getTakeProfitPrice())) {
                 log.info("[Dynamic] 실시간 익절(WS): {} @ {} pnl={}% (id={})",
                         coinCode, price, pnlPct, session.getId());
                 executeSell(session, pos, price,
@@ -3578,17 +3838,31 @@ public class DynamicTradingService {
             }
 
             // 손절
-            BigDecimal slNeg = session.getStopLossPct().negate();
-            boolean slTriggered = pos.getStopLossPrice() != null
-                    ? price.compareTo(pos.getStopLossPrice()) <= 0
-                    : pnlPct.compareTo(slNeg) <= 0;
+            // 절대 손절가 우선, 없으면 손익률 ≤ −손절% — 판정 규칙은 첫 발동 판단과 같은 메서드다(v1.157 §125).
+            boolean slTriggered = RealtimeProtectLines.stopHit(
+                    price, pos.getAvgPrice(), pos.getStopLossPrice(), session.getStopLossPct());
             if (slTriggered) {
-                log.warn("[Dynamic] 실시간 손절(WS): {} @ {} pnl={}% (id={})",
+                // O3 (2026-11-07 총괄 v1.134): REST 폴백 시세도 이 처리기를 지난다 — 출처를 단정하지 않는 '실시간 손절'.
+                log.warn("[Dynamic] 실시간 손절: {} @ {} pnl={}% (id={})",
                         coinCode, price, pnlPct, session.getId());
                 telegramService.notifyStopLoss(coinCode, pnlPct.doubleValue(), session.getId());
-                executeSell(session, pos, price, "실시간 손절(WS) — pnl " + pnlPct + "%", ExitReason.STOP_LOSS);
+                executeSell(session, pos, price, "실시간 손절 — pnl " + pnlPct + "%", ExitReason.STOP_LOSS);
+                continue;
             }
+            // 이번 점검 뒤에도 보유 — 다음 첫 발동 판단의 기준(실제 판정 입력 그대로)
+            next.add(pos.getAvgPrice(), pos.getStopLossPrice(), session.getStopLossPct(), pos.getTakeProfitPrice());
         }
+        if (!next.store(coinCode)) rtCheckLastMs.remove(coinCode);
+    }
+
+    /**
+     * v1.157 §125 — 이번 유효 시세가 남아 있는 보호선 중 하나를 실제 판정 규칙대로 처음 발동하는가(직전 유효 시세에서는 미발동).
+     * 직전 유효 시세를 갱신한다(낡은·비가격 시세는 이 앞에서 버려져 여기 오지 않는다).
+     */
+    private boolean protectFirstCross(String coinCode, BigDecimal price, long protectGeneration) {
+        boolean hit = rtProtect.firstHit(coinCode, price, protectGeneration);
+        if (hit) log.info("[Dynamic] 보호선 첫 발동 — 점검 간격과 무관하게 점검: {} {}", coinCode, price);
+        return hit;
     }
 
     /** §9 — SL 점검 시각 기록 ({@link #doOnRealtimePriceEvent} 내부에서만 호출). */
@@ -3609,7 +3883,8 @@ public class DynamicTradingService {
      * <p>이제 알림은 <b>자가복구가 실제로 실패했을 때만</b> 나간다 — 아래 세 경우다:
      * ① REST 강제 갱신 자체가 실패(거래소 API 오류), ② 그 코인이 WS 구독 목록에 아예 없음
      * (구독 배선이 깨진 것 — 이건 진짜 버그다), ③ 강제 갱신을 계속 했는데도
-     * {@value #SL_STALE_NOTIFY_STREAK}회 연속으로 점검이 기록되지 않음(이벤트 경로가 죽어 있다).</p>
+     * {@value #SL_STALE_NOTIFY_STREAK}회 연속으로 점검이 기록되지 않음(이벤트 경로가 죽어 있다 — 또는 N02 보완 뒤에는
+     * REST 시세도 낡아 처리기가 거절한 것이다. 이 경우 문구가 따로 나간다).</p>
      */
     private final Map<Long, Integer> slStaleStreak = new ConcurrentHashMap<>();
 
@@ -3680,28 +3955,42 @@ public class DynamicTradingService {
                 refreshWsSubscription();
             }
             boolean subscribed = wsSubscriptionManager.getSubscribedCoins().contains(coin);
-            boolean recovered = forceRefreshPrice(coin);
+            // 🔴 N02 보완 (2026-11-01 총괄): 조회·발행 결과(refresh)와 실제 점검(lastSlCheckAt 갱신)을 나눈다. 처리기는 비동기이고
+            //    낡은 시세는 거절하므로 발행만으로 복구됐다고 보지 않는다 — streak 은 실제 점검 기록이 있어야 지워진다(위).
+            ForceRefreshResult refresh = forceRefreshPrice(coin);
+            // 🔴 N17 (2026-11-05): 가격 이상(INVALID_PRICE)은 유효한 조회·발행이 아니다 — 기존 복구 실패(FAILED)와 같은 경보 규칙을 탄다.
+            boolean invalidPrice = refresh.outcome() == ForceRefreshResult.Outcome.INVALID_PRICE;
+            boolean fetched = refresh.outcome() != ForceRefreshResult.Outcome.FAILED && !invalidPrice;
 
             log.warn("[Dynamic][§9] SL 미점검: sessionId={} coin={} 마지막체크={} ({}분 초과, "
-                            + "연속 {}회, WS구독={}, REST강제갱신={})",
+                            + "연속 {}회, WS구독={}, REST강제갱신={} {})",
                     s.getId(), coin, last != null ? last : "기록없음", SL_STALE_WARN_MINUTES,
-                    streak, subscribed ? "있음" : "없음", recovered ? "성공" : "실패");
+                    streak, subscribed ? "있음" : "없음", refresh.outcome(), refresh.describeAge(Instant.now()));
 
             // 자가복구가 먹히는 동안은 알리지 않는다 — 거래가 뜸한 코인의 정상적인 틱 공백이다.
-            boolean needsHuman = !recovered || !subscribed || streak >= SL_STALE_NOTIFY_STREAK;
+            boolean needsHuman = !fetched || !subscribed || streak >= SL_STALE_NOTIFY_STREAK;
             if (!needsHuman) continue;
 
             String cause = !subscribed
                     ? "이 코인이 WS 구독 목록에 없습니다 — 구독 배선 확인 필요."
-                    : !recovered
+                    : invalidPrice
+                    ? String.format("REST 시세가 가격으로 볼 수 없는 값(trade_price %s, %s)이라 SL 점검에 쓰지 않았습니다 "
+                            + "— 점검·매도 없음. 거래소 시세 응답을 확인하세요.",
+                            refresh.describePrice(), refresh.describeAge(Instant.now()))
+                    : !fetched
                     ? "REST 강제 갱신도 실패 — 거래소 API 상태를 확인하세요."
+                    : refresh.outcome() == ForceRefreshResult.Outcome.STALE
+                    ? String.format("REST 시세도 %s 값이라(기준 %d초) %d분 연속 실시간 SL 점검에 쓰지 못했습니다 "
+                            + "— 낡은 시세로는 점검·매도하지 않습니다.",
+                            refresh.describeAge(Instant.now()), markPriceBook.maxAgeSeconds(), streak)
                     : String.format("REST 강제 갱신을 %d분 연속 시도했는데도 점검이 기록되지 않습니다 "
                             + "— 실시간 이벤트 경로가 죽었을 수 있습니다.", streak);
 
+            // 🔴 N17: 가격 이상일 때는 "손절 자체가 멈춘 것은 아닙니다"를 붙이지 않는다 — 받은 값으로는 손절 판정을 할 수 없다.
+            String tail = invalidPrice ? "" : " 60초 폴링은 계속 돌고 있으므로 손절 자체가 멈춘 것은 아닙니다.";
             telegramService.sendCustomNotification(String.format(
-                    "⚠️ [동적#%d] SL 실시간 감시 이상: %s (%d분 이상 미점검). %s "
-                            + "60초 폴링은 계속 돌고 있으므로 손절 자체가 멈춘 것은 아닙니다.",
-                    s.getId(), coin, SL_STALE_WARN_MINUTES, cause));
+                    "⚠️ [동적#%d] SL 실시간 감시 이상: %s (%d분 이상 미점검). %s%s",
+                    s.getId(), coin, SL_STALE_WARN_MINUTES, cause, tail));
 
             // 알림을 한 번 보냈으면 streak 을 다시 쌓게 해 같은 이상으로 매분 울리지 않도록 한다.
             slStaleStreak.put(s.getId(), 0);
@@ -3711,26 +4000,38 @@ public class DynamicTradingService {
     /**
      * 특정 코인 하나만 REST로 즉시 시세를 가져와 {@link RealtimePriceEvent}를 발행한다.
      * {@link #warnStaleSlCheck}가 개별 세션의 SL 미점검을 발견했을 때 즉시 복구를 시도하는 용도 —
-     * LIVE {@link LiveTradingService#forceRefreshPrice}와 동일 패턴.
+     * LIVE {@link LiveTradingService#forceRefreshPrice}와 동일 패턴 — 결과는 조회·발행 결과다({@link ForceRefreshResult}, N02 보완).
+     * 🔴 N17 (2026-11-05): 체결가가 0·음수면 발행하지 않고 {@code INVALID_PRICE}(LIVE 와 같은 규칙).
      */
-    boolean forceRefreshPrice(String coinPair) {
-        if (upbitRestClient == null) return false;
+    ForceRefreshResult forceRefreshPrice(String coinPair) {
+        if (upbitRestClient == null) return ForceRefreshResult.failed();
         try {
             List<Map<String, Object>> tickers = upbitRestClient.getTicker(coinPair);
-            boolean published = false;
+            ForceRefreshResult result = ForceRefreshResult.failed();
             for (Map<String, Object> ticker : tickers) {
                 String market = (String) ticker.get("market");
                 Object tradePriceObj = ticker.get("trade_price");
                 if (market == null || tradePriceObj == null) continue;
                 BigDecimal tradePrice = new BigDecimal(tradePriceObj.toString());
-                eventPublisher.publishEvent(new RealtimePriceEvent(market, tradePrice, restTradeTime(ticker),
+                Instant observedAt = restTradeTime(ticker);
+                // 🔴 N17 (2026-11-05): 가격 검사 뒤에만 발행한다 — 0·음수는 처리기(N16)가 버릴 값이고, 발행하면 감시기가 "발행"으로 분류했다.
+                if (!MarkPriceBook.isPrice(tradePrice)) {
+                    // 🔴 O1 (2026-11-07 총괄 v1.134): REST market·가격 원문을 출력 인자로 넘기지 않는다 — 유한한 분류(0/음수)만.
+                    log.warn("[Dynamic][§9] REST 강제 갱신 시세가 가격이 아님 — 발행하지 않음 (가격 분류={})",
+                            tradePrice.signum() == 0 ? "0" : "음수");
+                    result = ForceRefreshResult.invalidPrice(observedAt, tradePrice);
+                    continue;
+                }
+                eventPublisher.publishEvent(new RealtimePriceEvent(market, tradePrice, observedAt,
                         RealtimePriceEvent.REST_TRADE));
-                published = true;
+                boolean stale = markPriceBook != null && markPriceBook.isStale(observedAt, Instant.now());
+                result = new ForceRefreshResult(stale ? ForceRefreshResult.Outcome.STALE : ForceRefreshResult.Outcome.PUBLISHED, observedAt);
             }
-            return published;
+            return result;
         } catch (Exception e) {
-            log.error("[Dynamic][§9] SL 미점검 세션 강제 복구 실패 (coin={}): {}", coinPair, e.getMessage());
-            return false;
+            // 🔴 O1 (2026-11-07 총괄 v1.134): 예외 메시지·Throwable 을 넘기지 않는다(응답·URL 원문이 섞일 수 있다). 수준(ERROR)·건수는 그대로.
+            log.error("[Dynamic][§9] SL 미점검 세션 강제 복구 실패 — 조회·변환 예외(원문 생략)");
+            return ForceRefreshResult.failed();
         }
     }
 
@@ -3810,4 +4111,13 @@ public class DynamicTradingService {
         Instant t = RealtimePriceEvent.tradeTime(ticker);
         return t != null ? t : Instant.EPOCH;
     }
+    private EvaluationAttemptGate.Decision evaluationDecision(DynamicSessionEntity session, String coin, Instant closed) {
+        if (evaluationAttemptGate == null) return EvaluationAttemptGate.Decision.LEGACY;
+        EvaluationAttemptGate.Decision decision=evaluationAttemptGate.decide(()->new EvaluationAttemptLedger.Key(
+                EvaluationAttemptLedger.Engine.DYNAMIC, EvaluationAttemptLedger.Mode.valueOf(session.getTradingMode()), session.getId(), session.getStartedAt(),
+                rulesetRegistry.hashFor(session),coin,session.getTimeframe(),closed));
+        if (!decision.permits()) log.warn("Evaluation attempt blocked: engine=DYNAMIC sid={} coin={} decision={}",session.getId(),coin,decision);
+        return decision;
+    }
+
 }

@@ -37,6 +37,12 @@ public enum ExitReason {
     FORCED_STOP,
 
     /**
+     * 진입 예약이 거절돼 주문 없이 닫은 슬롯 (v1.192 §2) — 체결이 없었음이 같은 트랜잭션에서 확정된 빈 청산. 거래가 아니므로 전략 성과·
+     * 손실로 보지 않는다. 비용 기준 판정은 이 값이 있고 수량 0·주문 행 없음일 때만 무거래 확정으로 본다(주문이 없다는 이유만으로는 아님).
+     */
+    ENTRY_REJECTED,
+
+    /**
      * 분류되지 않은 청산. <b>이 값이 늘어나면 어딘가 사유를 안 넘기고 있다는 뜻</b>이므로
      * 0에 가깝게 유지되어야 한다.
      */
@@ -63,6 +69,14 @@ public enum ExitReason {
      * 전략 성과처럼 집계되고 있었다. 이 구분은 그 오독을 막기 위한 것이다.</p>
      */
     public boolean countsTowardStrategyPerformance() {
-        return this != FORCED_STOP && this != UNKNOWN;
+        return this != FORCED_STOP && this != UNKNOWN && this != ENTRY_REJECTED;
+    }
+
+    /**
+     * 거래였는가 (v1.193 §2) — {@link #ENTRY_REJECTED} 빈 슬롯은 주문·체결이 없어 거래 수·승률/손실 분모에 넣지 않는다. 행과 사유는 감사용으로 남는다.
+     * 다른 사유(사유 없음 포함)는 종전대로 거래로 센다 — 기존 집계를 바꾸지 않는다.
+     */
+    public static boolean isTrade(ExitReason reason) {
+        return reason != ENTRY_REJECTED;
     }
 }

@@ -8,6 +8,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { Loader2, Play, Square, Plus, TrendingUp, TrendingDown, Activity, Settings, History, Bell } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { isPendingValuation, krwOrDash, pctOrNull, positionStatusLabel, PENDING_VALUATION_LABEL, stopResultText, PaperStopResult } from '@/lib/paperValuation';
 import { format } from 'date-fns';
 
 const TIMEFRAMES = [
@@ -39,6 +40,10 @@ const STRATEGY_LABELS: Record<string, string> = {
 
 export default function PaperTradingPage() {
     const [showNewForm, setShowNewForm] = useState(false);
+    // v1.153 G: 정지 응답의 청산 대기 수를 그대로 보인다(대기가 있으면 정산 완료가 아니다).
+    const [stopNotice, setStopNotice] = useState<{ text: string; pending: boolean } | null>(null);
+    const showStop = (r: PaperStopResult | undefined, kind: 'single' | 'all') =>
+        setStopNotice({ text: stopResultText(r, kind), pending: r?.pendingCloseCount !== 0 });
     const [availableStrategies, setAvailableStrategies] = useState<StrategyInfo[]>([]);
     const [strategyInfoMap, setStrategyInfoMap] = useState<Record<string, StrategyInfo>>({});
     const [coins, setCoins] = useState<string[]>([]);
@@ -54,7 +59,7 @@ export default function PaperTradingPage() {
         Promise.all([strategyApi.list(), systemApi.coins()]).then(([stRes, cRes]) => {
             if (stRes.success && stRes.data) {
                 const all = stRes.data;
-                const available = all.filter(s => s.status === 'AVAILABLE' && s.isActive && (s.tradable ?? true));
+                const available = all.filter(s => (s.status === 'AVAILABLE' || s.status === 'LIMITED_TEST') && s.isActive && (s.tradable ?? true));
                 setAvailableStrategies(available);
                 setStrategyInfoMap(Object.fromEntries(all.map(s => [s.name, s])));
                 if (available.length > 0) setSelectedStrategies([available[0].name]);
@@ -114,14 +119,17 @@ export default function PaperTradingPage() {
     const handleStart = () => {
         if (selectedStrategies.length === 0) return;
         const onSuccess = () => setShowNewForm(false);
+        // 신규 모의투자 세션은 백테스트·실전과 동일한 Phase 0 정합성(LIVE_ALIGNED)으로 기본 생성한다.
+        // 기존 운영 중인 66개 검증 세션(522~587)은 키가 없는 상태로 유지되어 종전 경로를 보존한다.
+        const alignedParams = { ...(config.strategyParams ?? {}), paperExecutionMode: 'LIVE_ALIGNED' };
         if (selectedStrategies.length === 1) {
             startMutation.mutate(
-                { ...config, strategyType: selectedStrategies[0] },
+                { ...config, strategyType: selectedStrategies[0], strategyParams: alignedParams },
                 { onSuccess }
             );
         } else {
             startMultiMutation.mutate(
-                { ...config, strategyTypes: selectedStrategies },
+                { ...config, strategyTypes: selectedStrategies, strategyParams: alignedParams },
                 { onSuccess }
             );
         }
@@ -138,6 +146,20 @@ export default function PaperTradingPage() {
 
     return (
         <div className="space-y-6 animate-in fade-in duration-500">
+            {stopNotice && (
+                <div
+                    role="status"
+                    data-testid="paper-stop-result"
+                    className={cn(
+                        'px-4 py-3 rounded-xl border text-sm font-medium',
+                        stopNotice.pending
+                            ? 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-900/20 dark:text-amber-200 dark:border-amber-800'
+                            : 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-900/20 dark:text-emerald-200 dark:border-emerald-800'
+                    )}
+                >
+                    {stopNotice.text}
+                </div>
+            )}
             {/* Header */}
             <div className="flex items-center justify-between flex-wrap gap-3">
                 <div>
@@ -162,7 +184,7 @@ export default function PaperTradingPage() {
                         <button
                             onClick={() => {
                                 if (confirm(`실행 중인 세션 ${runningSessions.length}개를 모두 정지하시겠습니까?`)) {
-                                    stopAllMutation.mutate();
+                                    stopAllMutation.mutate(undefined, { onSuccess: res => showStop(res?.data as PaperStopResult | undefined, 'all') });
                                 }
                             }}
                             disabled={stopAllMutation.isPending}
@@ -187,9 +209,14 @@ export default function PaperTradingPage() {
             {/* New session form */}
             {showNewForm && (
                 <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-indigo-100 dark:border-slate-700 p-6 space-y-5">
-                    <div className="flex items-center gap-2">
-                        <Settings className="w-5 h-5 text-slate-500" />
-                        <h2 className="text-lg font-bold text-slate-800 dark:text-slate-100">새 모의투자 세션</h2>
+                    <div className="flex items-center justify-between flex-wrap gap-2">
+                        <div className="flex items-center gap-2">
+                            <Settings className="w-5 h-5 text-slate-500" />
+                            <h2 className="text-lg font-bold text-slate-800 dark:text-slate-100">새 모의투자 세션</h2>
+                        </div>
+                        <span className="px-2.5 py-1 text-[11px] font-semibold rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800">
+                            실전·백테스트 정합 모드 (LIVE_ALIGNED)
+                        </span>
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -385,7 +412,7 @@ export default function PaperTradingPage() {
                             session={session}
                             onStop={() => {
                                 if (confirm(`세션 #${session.id}을 중단하시겠습니까?`)) {
-                                    stopMutation.mutate(session.id);
+                                    stopMutation.mutate(session.id, { onSuccess: res => showStop(res?.data as PaperStopResult | undefined, 'single') });
                                 }
                             }}
                             isStopping={stopMutation.isPending}
@@ -402,8 +429,9 @@ function SessionCard({ session, onStop, isStopping }: {
     onStop: () => void;
     isStopping: boolean;
 }) {
-    const returnPct = Number(session.totalReturnPct);
-    const isPositive = returnPct >= 0;
+    const pending = isPendingValuation(session);
+    const returnPct = pctOrNull(session.totalReturnPct);
+    const isPositive = (returnPct ?? 0) >= 0;
 
     return (
         <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden flex flex-col">
@@ -425,8 +453,8 @@ function SessionCard({ session, onStop, isStopping }: {
                 <div>
                     <div className="text-xs text-slate-500 dark:text-slate-400 mb-0.5">총 평가 자산</div>
                     <div className="text-xl font-extrabold text-slate-800 dark:text-slate-100">
-                        {Number(session.totalAssetKrw).toLocaleString()}
-                        <span className="text-sm font-bold text-slate-400 dark:text-slate-500 ml-1">KRW</span>
+                        {pending || session.totalAssetKrw === null ? PENDING_VALUATION_LABEL : krwOrDash(session.totalAssetKrw)}
+                        {!pending && session.totalAssetKrw !== null && <span className="text-sm font-bold text-slate-400 dark:text-slate-500 ml-1">KRW</span>}
                     </div>
                 </div>
                 <div className="flex items-center gap-2">
@@ -434,8 +462,10 @@ function SessionCard({ session, onStop, isStopping }: {
                         'flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold',
                         isPositive ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'
                     )}>
-                        {isPositive ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />}
-                        {isPositive ? '+' : ''}{returnPct.toFixed(2)}%
+                        {returnPct === null ? '수익률 평가 불가' : <>
+                            {isPositive ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />}
+                            {isPositive ? '+' : ''}{returnPct.toFixed(2)}%
+                        </>}
                     </span>
                     <span className="text-xs text-slate-400 dark:text-slate-500">
                         초기 {Number(session.initialCapital).toLocaleString()}원

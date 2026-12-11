@@ -1,6 +1,7 @@
 package com.cryptoautotrader.api.service;
 
 import com.cryptoautotrader.api.dto.OrderRequest;
+import com.cryptoautotrader.api.entity.ExitReason;
 import com.cryptoautotrader.api.entity.OrderEntity;
 import com.cryptoautotrader.api.entity.PositionEntity;
 import com.cryptoautotrader.api.entity.TradeLogEntity;
@@ -70,7 +71,7 @@ public class OrderExecutionEngine {
      * <p>{@code PENDING} 은 V84 이전 주문을 위해 남긴다 — 신규 주문은 {@code INTENT_READY} 로
      * 시작한다.</p>
      */
-    private static final List<String> ACTIVE_STATES = List.of(
+    static final List<String> ACTIVE_STATES = List.of(
             "PENDING", "INTENT_READY", "SUBMITTING", "UNKNOWN", "SUBMITTED", "PARTIAL_FILLED");
 
     /**
@@ -174,6 +175,9 @@ public class OrderExecutionEngine {
     private TelegramNotificationService telegramService;
 
     @Autowired(required = false)
+    private org.springframework.context.ApplicationEventPublisher exposureEventPublisher;
+
+    @Autowired(required = false)
     private LiveTradingSessionRepository sessionRepository;
 
     /** 동적 세션 KRW 복원용 (선택적 — DynamicTradingService 미사용 환경에서는 null) */
@@ -260,6 +264,14 @@ public class OrderExecutionEngine {
     @Autowired
     @Lazy
     private OrderExecutionEngine self;
+
+    /**
+     * CLOSING 전환의 단일 관문 (v1.158 결정 3) — {@link #markClosingWithSellIntent} 도 전환은 이 헬퍼로 한다. 헬퍼의 트랜잭션은
+     * REQUIRED 라 여기서 연 트랜잭션에 참여하고, 전환·의도가 함께 커밋된다.
+     */
+    @Autowired
+    @Lazy
+    private PositionStateTransition positionStateTransition;
 
     /**
      * 제출 단계의 트랜잭션 경계 (V84).
@@ -508,7 +520,7 @@ public class OrderExecutionEngine {
             throw new IllegalStateException("예약 서비스가 없다 — 한도 확인 없이 승인하지 않는다");
         }
         CapitalReservationService.Decision decision = capitalReservationService.reserveForBuy(
-                sessionKind, request.getSessionId(), request.getQuantity(), request.getPositionId());
+                sessionKind, request.getSessionId(), request.getQuantity(), request.getPositionId(), request.getEntryExpiresAt());
         if (!decision.approved()) {
             // 🔴 **거절도 롤백한다.** 종전에는 null 을 돌려줘 호출자 트랜잭션이 그대로 커밋됐고,
             //    같은 트랜잭션에서 만든 슬롯(size=0 포지션)이 **차감 없이** 남았다. 그 포지션을
@@ -516,7 +528,16 @@ public class OrderExecutionEngine {
             throw new ReservationRejected(decision.code(), decision.message());
         }
 
-        Long orderId = prepareIntent(request);
+        Long orderId;
+        try {
+            orderId = prepareIntent(request);
+        } catch (IntentExpired expired) {
+            // 🔴 의도 저장 직전 만료(N15) — 차감은 이미 일어났다. INTENT_REJECTED 와 같은 방식으로 **같은 트랜잭션 안에서** 정확히
+            //    되돌린다(LIVE 는 호출자가 롤백, DYNAMIC 은 틱을 이어가므로 이 복원이 차감을 지운다). 의도·소유권은 만들지 않았다.
+            capitalReservationService.releaseWithinTransaction(
+                    sessionKind, request.getSessionId(), request.getQuantity());
+            throw new ReservationRejected(CapitalReservationService.ENTRY_EXPIRED, expired.getMessage());
+        }
         if (orderId == null) {
             // 🔴 의도가 거절되면 **예약도 되돌려야 한다.** LIVE 는 호출자가 트랜잭션을 롤백하고,
             //    DYNAMIC 은 틱 트랜잭션이라 롤백하면 신호 기록까지 사라지므로 차감을 같은 트랜잭션
@@ -561,12 +582,68 @@ public class OrderExecutionEngine {
         });
     }
 
+    /** {@link #markClosingWithSellIntent} 의 결과 — CLOSING 전환 여부와 같은 트랜잭션에서 저장된 매도 의도 id(거절이면 null). */
+    public record ClosingSellIntent(boolean marked, Long orderId) { }
+
+    /**
+     * 🔴 CLOSING 전환과 매도 의도 저장을 <b>한 트랜잭션으로</b> 묶고, 커밋 뒤에 제출을 넘긴다 (총괄 v1.158 결정 3, 2026-11-12).
+     *
+     * <p>종전에는 CLOSING 을 먼저 커밋하고 매도 의도({@code INTENT_READY})는 {@code @Async} 제출 작업 안에서 만들었다. 실행기가
+     * 밀리면 그 사이에 청산 확인(5초)이 "CLOSING 인데 SELL 주문 없음" 만 보고 OPEN 으로 되돌렸고, 그 뒤 의도가 생겨 실제 매도가
+     * 나갔다 — OPEN 포지션의 체결은 청산 확인이 보지 않아 정산이 다음 CLOSING 전환까지 미뤄졌다(총괄 관측 1/1, 84fb03d6 H2·PG).</p>
+     *
+     * <p>이제 "CLOSING 인데 의도 행이 없다" 는 <b>의도가 만들어지지 않았다</b>(중복·미반영 매도·형식 거절)는 뜻이 되어, 청산 확인의
+     * 기존 롤백이 근거 있는 회복이 된다. 시간 유예는 두지 않는다. 의도 저장이 예외로 끝나면 CLOSING 도 함께 롤백된다.
+     * 호출자가 트랜잭션을 들고 있으면 거기에 참여하고(그 커밋 뒤 제출), 없으면 여기서 커밋한 뒤 바로 넘긴다. 실행기가 받지 못하면
+     * 의도를 철회한다(외부 호출 0, 기존 계약) — 청산 확인은 그 FAILED 를 보고 OPEN 으로 되돌린다.</p>
+     */
+    public ClosingSellIntent markClosingWithSellIntent(Long positionId, Instant now, ExitReason reason, OrderRequest sell) {
+        if (!"SELL".equalsIgnoreCase(sell.getSide()) || sell.getPositionId() == null
+                || !sell.getPositionId().equals(positionId)) {
+            throw new IllegalArgumentException("markClosingWithSellIntent 는 같은 포지션의 매도 전용이다: "
+                    + sell.getSide() + " pos=" + sell.getPositionId() + "/" + positionId);
+        }
+        ClosingSellIntent r = submitTx.execute(st -> {
+            int marked = positionStateTransition.markClosingIfOpen(positionId, now, reason);
+            if (marked != 1) {
+                return new ClosingSellIntent(false, null);
+            }
+            return new ClosingSellIntent(true, prepareIntent(sell));
+        });
+        if (r != null && r.orderId() != null) {
+            dispatchPreparedIntent(r.orderId(), sell);
+        }
+        return r != null ? r : new ClosingSellIntent(false, null);
+    }
+
+    /** 커밋된(또는 호출자 트랜잭션 안에서 저장된) 의도를 실행기에 넘긴다. 받지 못하면 철회한다. */
+    private void dispatchPreparedIntent(Long orderId, OrderRequest request) {
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            submitPreparedOrderAfterCommit(orderId, request);
+            return;
+        }
+        try {
+            self.submitPreparedOrder(orderId, request);
+        } catch (RuntimeException dispatchFailed) {
+            log.error("의도를 실행기에 넘기지 못했다 — 철회한다 (orderId={}): {}", orderId, dispatchFailed.getMessage());
+            withdrawUndispatchedIntent(orderId,
+                    "실행기 디스패치 실패 — 제출하지 않았다: " + dispatchFailed.getClass().getSimpleName());
+        }
+    }
+
     /**
      * 예약 트랜잭션을 되돌리기 위한 신호.
      *
      * <p>🔴 거절은 오류가 아니다. 그래서 호출자가 이것만 잡아 <b>조용히</b> 끝내고, 다른 예외는
      * 그대로 올라가게 한다.</p>
      */
+    /** 의도 저장 직전 만료(N15) — {@link #reserveAndPrepareIntent} 만 잡아 예약을 되돌리고 {@link ReservationRejected} 로 바꾼다. */
+    private static final class IntentExpired extends RuntimeException {
+        IntentExpired(String message) {
+            super(message);
+        }
+    }
+
     public static class ReservationRejected extends RuntimeException {
         private final String code;
 
@@ -674,6 +751,18 @@ public class OrderExecutionEngine {
         //    업비트 식별자는 재사용할 수 없다.
         if (!approveNewEntry(request, sessionKind)) {
             return null;
+        }
+
+        // 🔴 진입 승인 실행 만료 최종 판정(N15, 총괄 v1.109) — 세션 행 잠금·회계/미해결/위험 설정 조회를 모두 지난 **의도 저장 바로 앞**.
+        //    예약 서비스와 같은 시계·같은 만료 시각이다. 만료면 식별자를 소비하지 않고, 호출자가 예약을 되돌린다.
+        if (request.getEntryExpiresAt() != null && capitalReservationService != null) {
+            CapitalReservationService.Decision expired =
+                    capitalReservationService.entryExpiry(request.getEntryExpiresAt(), "의도 직전");
+            if (expired != null) {
+                log.warn("의도 저장 직전 승인 실행 만료 — 매수 의도를 만들지 않는다 (sessionKind={}, sessionId={}, {}): {}",
+                        sessionKind, request.getSessionId(), request.getCoinPair(), expired.message());
+                throw new IntentExpired(expired.message());
+            }
         }
 
         // 3. 주문 엔티티 생성 — 🔴 PENDING 이 아니라 INTENT_READY 다.
@@ -937,12 +1026,17 @@ public class OrderExecutionEngine {
             log.error("거래소 주문 제출의 결과가 불명이다 (orderId={}, 식별자={}, 분류={}): {}",
                     orderId, snapshot.getClientOrderId(), rejection, e.getMessage(), e);
             submitTx.execute(st -> {
-                OrderEntity o = orderRepository.findById(orderId).orElse(null);
-                if (o != null) {
-                    transitionState(o, "UNKNOWN", null);
-                    o.setUnknownReason("제출 결과 불명: " + e.getMessage());
-                    orderRepository.save(o);
+                // 🔴 잠그고 읽어 **아직 SUBMITTING 일 때만** 불명으로 둔다 (총괄 v1.167, 2026-11-15). 호출이 오래 걸리는 동안
+                //    폴러가 식별자로 찾아 주문번호를 붙이고 체결까지 반영했을 수 있다 — 종전에는 그 FILLED 를 UNKNOWN 으로
+                //    되돌렸다(SubmitPollRaceTest E). 폴러가 이미 UNKNOWN 으로 올렸으면 그 사유·조회 메타를 그대로 둔다.
+                OrderEntity o = orderRepository.findByIdForUpdate(orderId).orElse(null);
+                if (o == null || !"SUBMITTING".equals(o.getState())) {
+                    log.warn("제출 결과 불명이지만 다른 경로가 먼저 갱신했다 — 상태를 바꾸지 않는다 (orderId={}, 현재상태={})",
+                            orderId, o == null ? "없음" : o.getState());
+                    return null;
                 }
+                o.setUnknownReason("제출 결과 불명: " + e.getMessage());
+                transitionState(o, "UNKNOWN", null);
                 return null;
             });
             return;
@@ -1031,11 +1125,43 @@ public class OrderExecutionEngine {
 
     /** D — 접수 응답을 기록한다. */
     private void recordSubmitOutcome(Long orderId, UpbitOrderClient.ExchangeResult exchangeResult) {
-        OrderEntity order = orderRepository.findById(orderId).orElse(null);
+        // 🔴 **잠그고 읽는다** (총괄 v1.167, 2026-11-15). 거래소 호출 동안 폴러가 이 행을 바꿨을 수 있다 — 식별자 조회 "없음" 으로
+        //    UNKNOWN 을 올렸거나, 찾아서 주문번호를 붙이고 체결까지 반영했을 수 있다. 읽기와 저장 사이에 다른 경로가 끼어들지 못하게
+        //    이 트랜잭션이 끝날 때까지 행을 잡고, 결과는 **아직 미해결(SUBMITTING·UNKNOWN)인 행에만** 반영한다.
+        OrderEntity order = orderRepository.findByIdForUpdate(orderId).orElse(null);
         if (order == null) {
             return;
         }
         OrderResponse exchangeResponse = exchangeResult.response();
+        String current = order.getState();
+        boolean unresolved = "SUBMITTING".equals(current) || "UNKNOWN".equals(current);
+        boolean sameOrder = order.getExchangeOrderId() == null
+                || order.getExchangeOrderId().equals(exchangeResponse.getUuid());
+        if (!unresolved || !sameOrder) {
+            // 폴러가 먼저 식별자로 찾아 추적·정산 경로로 넘겼다. 🔴 상태·주문번호·체결·정산값을 건드리지 않는다.
+            //    같은 주문의 응답 원문만 비어 있으면 남긴다(관측 기록, 회계와 무관).
+            if (sameOrder && order.getResponseJson() == null && exchangeResult.rawBody() != null) {
+                order.setResponseJson(exchangeResult.rawBody());
+                orderRepository.save(order);
+            }
+            log.warn("제출 응답이 도착했지만 다른 경로가 먼저 갱신했다 — 상태를 바꾸지 않는다 "
+                            + "(orderId={}, 현재상태={}, 현재 주문번호={}, 응답 주문번호={})",
+                    orderId, current, order.getExchangeOrderId(), exchangeResponse.getUuid());
+            return;
+        }
+        if ("UNKNOWN".equals(current) && unknownOrderAdjustmentService != null
+                && unknownOrderAdjustmentService.isAdjusted(orderId)) {
+            // 🔴 사람이 이미 회계를 맞춘 불명 주문이다(V91) — 폴러의 식별자 조회와 같게 관측만 남긴다.
+            unknownOrderAdjustmentService.recordLaterObservation(orderId, exchangeResponse.getState(),
+                    exchangeResponse.getExecutedVolume(),
+                    "제출 응답 늦게 도착: uuid=" + exchangeResponse.getUuid() + " 상태=" + exchangeResponse.getState(),
+                    Instant.now());
+            return;
+        }
+        if ("UNKNOWN".equals(current)) {
+            // 주문번호를 확보했다 — 폴러가 남긴 "조회되지 않음" 사유는 더 이상 사실이 아니다. 조회 메타(횟수·시각)는 남긴다.
+            order.setUnknownReason(null);
+        }
         order.setExchangeOrderId(exchangeResponse.getUuid());
         order.setSubmittedAt(Instant.now());
         order.setResponseJson(exchangeResult.rawBody());
@@ -1980,22 +2106,35 @@ public class OrderExecutionEngine {
             // 묻지 못했다. 🔴 상태를 바꾸지 않는다 — 모른다는 사실이 바뀐 것이 없다.
             log.warn("식별자 조회 실패 — 상태를 유지한다 (orderId={}, 식별자={}): {}",
                     order.getId(), order.getClientOrderId(), e.getMessage());
-            orderRepository.touchUnknownProbe(order.getId(), Instant.now());
+            orderRepository.touchUnknownProbeIfUnresolved(order.getId(), Instant.now());
             return Boolean.FALSE;
         }
 
-        orderRepository.touchUnknownProbe(order.getId(), Instant.now());
+        // 🔴 **조회 응답을 받은 뒤 최신 행에 조건을 둔다** (총괄 v1.167, 2026-11-15). 위의 `order` 는 조회 **전에** 읽은 값이다.
+        //    조회하는 동안 제출 스레드가 SUBMITTED·주문번호를 커밋했거나 다른 회차가 체결·정산을 반영했을 수 있다 — 종전에는
+        //    그 낡은 엔티티를 조건 없이 저장해 커밋된 SUBMITTED·주문번호·정산값을 SUBMITTING 시점 값으로 덮었다(413차
+        //    SchedulerProfileCleanupTest DYNAMIC 주문359, SubmitPollRaceTest A~D). 조건부 갱신이 0행이면 다른 경로가 먼저
+        //    해소했으므로 이 조회 결과로 아무것도 쓰지 않는다. 1행이면 행 잠금을 잡았고 컨텍스트가 비워졌으므로 다시 읽는다.
+        if (orderRepository.touchUnknownProbeIfUnresolved(order.getId(), Instant.now()) != 1) {
+            log.info("식별자 조회 중 다른 경로가 먼저 해소했다 — 조회 결과로 쓰지 않는다 (orderId={}, 조회 전 상태={}, 조회 결과={})",
+                    order.getId(), order.getState(), found == null ? "없음" : found.getUuid());
+            return Boolean.FALSE;
+        }
+        order = orderRepository.findById(orderId).orElse(null);
+        if (order == null) {
+            return Boolean.FALSE;
+        }
 
         if (found == null) {
             // 거래소가 "없다" 고 답했다. 🔴 그래도 종결하지 않는다 — 보존 기간이 명세에 없으므로
             //    "없다" 가 "접수된 적 없다" 와 같지 않다. 불명으로 올려 두고 사람이 판단한다.
+            order.setUnknownReason("식별자로 조회되지 않음 — 미접수로 단정하지 않는다 (시도 "
+                    + order.getUnknownProbeCount() + "회)");
             if (!"UNKNOWN".equals(order.getState())) {
                 transitionState(order, "UNKNOWN", null);
+            } else {
+                orderRepository.save(order);
             }
-            OrderEntity fresh = orderRepository.findById(orderId).orElse(order);
-            fresh.setUnknownReason("식별자로 조회되지 않음 — 미접수로 단정하지 않는다 (시도 "
-                    + fresh.getUnknownProbeCount() + "회)");
-            orderRepository.save(fresh);
             return Boolean.FALSE;
         }
 
@@ -2042,6 +2181,7 @@ public class OrderExecutionEngine {
 
         if ("BUY".equalsIgnoreCase(order.getSide())) {
             handleBuyFill(order);
+            publishPositionExposureAfterCommit(order);
         } else if ("SELL".equalsIgnoreCase(order.getSide())) {
             handleSellFill(order);
         }
@@ -2150,7 +2290,7 @@ public class OrderExecutionEngine {
 
             if (order.getSessionId() != null && telegramService != null) {
                 telegramService.bufferTradeEvent(
-                        "세션#" + order.getSessionId(), order.getCoinPair(), "BUY",
+                        TelegramNotificationService.sessionLabel(order.getSessionKind(), order.getSessionId()), order.getCoinPair(), "BUY",
                         avgFillPrice, filledQty, buyFee, null, order.getSignalReason());
             }
 
@@ -2183,6 +2323,21 @@ public class OrderExecutionEngine {
             order.setPositionId(pos.getId());
             orderRepository.save(order);
             log.info("새 포지션 생성: posId={}, {} @ {}", pos.getId(), order.getCoinPair(), avgFillPrice);
+        }
+    }
+
+    private void publishPositionExposureAfterCommit(OrderEntity order) {
+        if (exposureEventPublisher == null || order.getFilledQuantity() == null
+                || order.getFilledQuantity().signum() <= 0
+                || !OrderSettlementService.isSharedPoolKind(order.getSessionKind())) return;
+        Runnable publish = () -> exposureEventPublisher.publishEvent(
+                new PositionExposureChangedEvent(order.getSessionKind(), order.getCoinPair()));
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override public void afterCommit() { publish.run(); }
+            });
+        } else {
+            publish.run();
         }
     }
 

@@ -71,4 +71,14 @@ public interface LiveTradingSessionRepository extends JpaRepository<LiveTradingS
             nativeQuery = true)
     Optional<String> lockAndReadStatus(
             @org.springframework.data.repository.query.Param("id") Long id);
+
+    /**
+     * 잠금 없이 상태만 읽는다 (삭제 보호 2026-12-01) — 시작 전 DELETED 조기 거절용. 엔티티를 관리하지 않으므로
+     * 잠근 뒤 처음 엔티티를 읽는 시작 경로의 순서({@code startSession} 주석)를 바꾸지 않는다. 판정은 잠근 뒤 다시 한다.
+     */
+    @org.springframework.data.jpa.repository.Query(
+            value = "SELECT status FROM live_trading_session WHERE id = :id",
+            nativeQuery = true)
+    Optional<String> readStatus(
+            @org.springframework.data.repository.query.Param("id") Long id);
 }

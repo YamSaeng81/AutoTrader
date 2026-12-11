@@ -33,4 +33,7 @@ public class MultiStrategyPaperRequest {
     private BigDecimal initialCapital;
 
     private boolean enableTelegram = false;
+
+    /** 세션 전략 파라미터(선택, 예: paperExecutionMode=LIVE_ALIGNED) — 각 생성 세션에 동일 전달 */
+    private java.util.Map<String, Object> strategyParams;
 }

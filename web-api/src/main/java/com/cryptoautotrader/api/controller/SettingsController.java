@@ -418,6 +418,13 @@ public class SettingsController {
         String password = body.get("password");
         String target   = body.get("target");
 
+        // 🔴 삭제 보호(2026-12-01): 실전·모의 초기화는 비밀번호·설정 여부와 무관하게 먼저 거절한다.
+        //    서비스가 DELETE 문 전에 ResetDisabledException(IllegalStateException) 을 던지고 전역 처리기가 409 로 응답한다.
+        if (target != null && DbResetService.DISABLED_TARGETS.contains(target)) {
+            if ("LIVE_TRADING".equals(target)) dbResetService.resetLiveTrading();
+            else dbResetService.resetPaperTrading();
+        }
+
         // 미설정 상태를 "비밀번호 틀림"으로 뭉뚱그리면 원인 파악이 어렵다 — 따로 알린다.
         if (!dbResetService.isEnabled()) {
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,

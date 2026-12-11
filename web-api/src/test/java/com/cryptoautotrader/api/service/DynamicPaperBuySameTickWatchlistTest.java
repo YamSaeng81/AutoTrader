@@ -61,6 +61,15 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 class DynamicPaperBuySameTickWatchlistTest extends IntegrationTestBase {
 
+    /** v1.158 결정 2 — H2 에서 실자금 손실 관문을 승인으로 둔다(기존 손실 원천이 PostgreSQL 전용 구문). 관문은 실제 PG 시험이 검증한다. */
+    @org.springframework.boot.test.mock.mockito.SpyBean private RiskManagementService realLossGuardSpy;
+
+    @org.junit.jupiter.api.BeforeEach
+    void approveRealLossGuardOnH2() {
+        org.mockito.Mockito.doReturn(com.cryptoautotrader.core.risk.RiskCheckResult.approve()).when(realLossGuardSpy).checkRealLossGuard();
+    }
+
+
     private static final BigDecimal CAPITAL = new BigDecimal("10000.00");
     private static final String FILLED_LOG = "[Dynamic][PAPER] 매수 체결";
 
@@ -73,6 +82,14 @@ class DynamicPaperBuySameTickWatchlistTest extends IntegrationTestBase {
     /** 거래소 경계만 대역 — REAL 대조 시험의 주문 제출이 밖으로 나가지 않게. */
     @MockBean
     private com.cryptoautotrader.exchange.upbit.UpbitOrderClient upbitOrderClient;
+
+    /**
+     * 실시간 시세 경계 대역(총괄 v1.168 §3-1) — 매수 뒤 {@code refreshWsSubscription → WsSubscriptionManager.recompute} 가 실제
+     * {@code UpbitWebSocketClient.connect} 로 api.upbit.com 에 연결을 시도했고(출처 추적 n01), 실패 뒤 재연결 예약이 캐시된 컨텍스트에서
+     * 뒤 클래스까지 이어졌다. 이 시험은 WS 연결을 단언하지 않는다 — 구독 목록 계산은 관리자에서 그대로 돈다.
+     */
+    @MockBean
+    private com.cryptoautotrader.exchange.upbit.UpbitWebSocketClient upbitWebSocketClient;
 
     private final ListAppender<ILoggingEvent> logs = new ListAppender<>();
     private Logger serviceLogger;

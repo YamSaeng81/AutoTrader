@@ -145,6 +145,10 @@ public class LiveTradingService {
      */
     private final Map<Long, Instant> lastEvaluatedClosedCandle = new ConcurrentHashMap<>();
 
+    /** v1.152 D: 닫힌 봉 판정용 공통 시계(PAPER·회차와 같은 EntryClock). 없으면 시스템 시각. */
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private EntryClock entryClock;
+
     /** 낙폭 경고 쿨다운: 세션별 마지막 DRAWDOWN_WARNING 전송 시각 (30분 쿨다운) */
     private final Map<Long, Instant> lastDrawdownWarning = new ConcurrentHashMap<>();
     private static final long DRAWDOWN_WARNING_COOLDOWN_MIN = 30;
@@ -179,6 +183,15 @@ public class LiveTradingService {
     /** 거래소 DOWN으로 비상 정지된 세션 ID 목록 — 복구 시 자동 재시작 대상 */
     private final Set<Long> exchangeStoppedSessionIds = ConcurrentHashMap.newKeySet();
 
+    /**
+     * 제한시험 전략 (N01, 2026-11-01) — {@code DAILY_SMA20} 은 56일 제한시험 전용이다(SID 203, F1 이 다른 실자금 SMA20 세션이 없음을
+     * 확인한다). 제한시험은 중단 뒤 재개하지 않고 종료는 최초 {@code started_at} + 56일이므로 이 전략의 LIVE 세션은
+     * ① 거래소 복구 자동 재시작 대상이 아니고({@link #restartAfterExchangeRecovery}) ② 수동 시작도 {@code CREATED} 이고
+     * {@code started_at} 이 없는 최초 시작만 받는다({@link #startSession}).
+     * 🔴 판별은 전략 이름이다(총괄 수용 2026-11-01) — 앞으로 만드는 LIVE {@code DAILY_SMA20} 세션도 모두 자동 복구되지 않고 정지 뒤 다시 시작할 수 없다.
+     */
+    public static final Set<String> LIMITED_TEST_STRATEGIES = Set.of("DAILY_SMA20");
+
     private static final DateTimeFormatter KST_FMT =
             DateTimeFormatter.ofPattern("HH:mm").withZone(ZoneId.of("Asia/Seoul"));
 
@@ -186,6 +199,13 @@ public class LiveTradingService {
     private final Map<String, Deque<PriceSnapshot>> priceHistory = new ConcurrentHashMap<>();
     /** 급등/급락 감지 시 단축 throttle (1초) */
     private final Map<String, Long> spikeCheckLastMs = new ConcurrentHashMap<>();
+
+    /**
+     * 보호선 첫 발동 (총괄 v1.155 §4-2 → v1.157 §125) — 마지막 전체 점검 뒤 OPEN 으로 남은 포지션의 실제 손절 판정 입력.
+     * 점검 간격(5초/1초) 안이라도 어떤 보호선을 실제 판정 규칙대로 처음 발동하는 유효 시세는 한 번 점검한다. 매 틱 DB 조회를 하지 않고
+     * 마지막 점검 결과만 쓴다 — 그 뒤 새로 열린 포지션은 다음 정기 점검(최대 5초)부터 반영된다(한계). {@link RealtimeProtectLines}
+     */
+    private final RealtimeProtectLines rtProtect = new RealtimeProtectLines();
     private static final long SPIKE_WINDOW_MS        = 30_000;   // 감지 윈도우 30초
     private static final long SPIKE_HISTORY_TTL_MS   = 60_000;   // 버퍼 보존 60초
     private static final long SPIKE_CHECK_INTERVAL_MS = 1_000;   // 급등락 시 1초 throttle
@@ -202,6 +222,9 @@ public class LiveTradingService {
     private final PositionService positionService;
     private final ExchangeHealthMonitor exchangeHealthMonitor;
     private final TelegramNotificationService telegramService;
+    @org.springframework.beans.factory.annotation.Autowired
+    private EvaluationAttemptGate evaluationAttemptGate;
+
     private final RulesetRegistry rulesetRegistry;
     private final StrategyLogRepository strategyLogRepository;
     private final RiskManagementService riskManagementService;
@@ -359,6 +382,10 @@ public class LiveTradingService {
      */
     @Transactional
     public synchronized LiveTradingSessionEntity createSession(LiveTradingStartRequest req) {
+        // 2026-12-03 최소안A — 서버가 채우는 입력 키(호가·세션 문맥)는 생성 요청에서 받지 않는다. 모든 부수 효과보다 먼저.
+        ReservedStrategyInputs.rejectOnRealCreate(req.getStrategyParams(), "LIVE");
+        // v1.241 §3 — 1회 제한 옵션(strategy_params.maxEntries)은 생략하거나 정수 1 만. 잘못된 값은 자본 배정·계좌 동기화·저장보다 먼저 거절한다.
+        LiveEntryLimit.validateForCreate(req.getStrategyParams());
         // 비활성 전략 차단 — DYNAMIC에만 있던 검사를 2026-08-18에 이 경로에도 건다.
         // kill criteria가 폐기 시 전략을 비활성화하는 목적(같은 전략으로 새 세션을 만들어
         // 재개하는 것을 막는 것)이 세 진입점 중 하나만 막혀 있으면 달성되지 않는다.
@@ -511,17 +538,41 @@ public class LiveTradingService {
         // 🔴 잠금 순서 계좌 → 세션 (2026-10-14). 스냅숏은 잠금 밖에서 갱신하고, 세션은 **잠근 뒤에** 처음 읽는다 —
         //    잠그기 전에 읽은 엔티티를 저장하면 그 사이 늦은 체결 반영(주문 → 포지션 → 세션)이 바꾼 행과 버전이 엇갈려
         //    시작이 낙관적 잠금 실패로 끝난다. 잠근 뒤 읽으면 커밋까지 아무도 그 행을 바꾸지 못한다.
+        // 🔴 삭제 보호(2026-12-01, review-delete-guard §2): DELETED(보존 이력)는 다시 시작하지 않는다. 거래소 동기화·계좌 잠금·
+        //    배정 검사·상태 변경 전에 잠금 없는 상태 읽기로 먼저 거절하고(엔티티는 아직 읽지 않는다), 삭제와 엇갈린 경우는
+        //    아래 세션 행 잠금 뒤 다시 본다. 삭제도 같은 행을 잠그므로 둘은 직렬화된다. 잠금 순서(계좌 → 세션)는 그대로다.
+        // 🔴 세션 실행 잠금 (12-02 야간 §1): 새 실행(started_at)을 만들기 전, 다른 어떤 잠금보다 먼저 잡는다 — 기대값 있는 정지가 확인부터
+        //    커밋까지 쥔 잠금이다. 기다리는 동안 다른 잠금을 쥐지 않으므로 순환이 없다. 계좌 동기화(외부 호출) 동안에도 쥐지만 막는 것은
+        //    같은 세션의 기대값 있는 정지뿐이다. {@link SessionExecutionGuard} 참조.
+        lockExecution(sessionId);
+        requireNotDeleted(sessionRepository.readStatus(sessionId).orElse(null), sessionId);
         if (portfolioSyncService != null) {
             portfolioSyncService.syncBalance();
         }
         capitalReservationService.lockAccountBeforeSession("LIVE 세션 시작 #" + sessionId);
-        sessionRepository.lockAndReadStatus(sessionId);
+        requireNotDeleted(sessionRepository.lockAndReadStatus(sessionId).orElse(null), sessionId);
         LiveTradingSessionEntity session = getSessionOrThrow(sessionId);
 
         if ("RUNNING".equals(session.getStatus())) {
             throw new SessionStateException("세션이 이미 실행 중입니다: id=" + sessionId);
         }
+        // 🔴 N01 보완 (2026-11-01 총괄): 제한시험은 최초 시작(CREATED·started_at 없음)만 받는다. 정지·비상정지 뒤 수동 시작이
+        //    startLocked 를 지나면 재개 금지가 깨지고 started_at 이 덮여 56일 기산점이 밀린다. 거절은 예외라 상태·시각·주문이 그대로다.
+        if (LIMITED_TEST_STRATEGIES.contains(session.getStrategyType())
+                && !("CREATED".equals(session.getStatus()) && session.getStartedAt() == null)) {
+            log.warn("제한시험 세션 #{} ({}) 재시작 거절 — 상태 {}·started_at {} (최초 시작만 허용)",
+                    sessionId, session.getStrategyType(), session.getStatus(), session.getStartedAt());
+            throw new SessionStateException("제한시험 세션은 최초 시작(CREATED·started_at 없음)만 허용합니다 — 정지 뒤 재개할 수 없습니다: id="
+                    + sessionId + " 상태=" + session.getStatus());
+        }
         return startLocked(sessionId, session);
+    }
+
+    /** DELETED(삭제된 보존 이력) 세션 시작 거절 — 409. 상태를 바꾸지 않는다. NULL(행 없음)은 기존 404 경로가 처리한다. */
+    private static void requireNotDeleted(String status, Long sessionId) {
+        if ("DELETED".equals(status)) {
+            throw new SessionStateException("삭제된 세션(DELETED, 보존 이력)은 다시 시작할 수 없습니다: id=" + sessionId);
+        }
     }
 
     /**
@@ -535,6 +586,7 @@ public class LiveTradingService {
      */
     @Transactional
     public LiveTradingSessionEntity restartAfterExchangeRecovery(Long sessionId) {
+        lockExecution(sessionId);   // 세션 실행 잠금 — startSession 과 같은 위치·이유 (12-02 야간 §1)
         if (portfolioSyncService != null) {
             portfolioSyncService.syncBalance();
         }
@@ -547,6 +599,13 @@ public class LiveTradingService {
         if (!"EMERGENCY_STOPPED".equals(session.getStatus())) {
             log.warn("거래소 복구 — 세션 #{} 는 비상 정지 뒤 상태가 {} 로 바뀌었다(사람의 조작) — 자동 재시작하지 않는다",
                     sessionId, session.getStatus());
+            return null;
+        }
+        // 🔴 N01 (2026-11-01): 제한시험은 중단 뒤 재개하지 않고 종료는 최초 started_at + 56일이다(LIMITED_LIVE_TEST_PLAN §5-8 F4·F5·§6-2).
+        //    startLocked 는 started_at 을 지금으로 덮으므로 다시 켜면 재개 금지와 기산점이 함께 깨진다. 일반 세션의 자동 복구는 그대로다.
+        if (LIMITED_TEST_STRATEGIES.contains(session.getStrategyType())) {
+            log.warn("거래소 복구 — 세션 #{} ({}) 는 제한시험이다 — 자동 재시작하지 않는다(EMERGENCY_STOPPED·started_at {} 유지)",
+                    sessionId, session.getStrategyType(), session.getStartedAt());
             return null;
         }
         return startLocked(sessionId, session);
@@ -590,6 +649,43 @@ public class LiveTradingService {
     }
 
     // -- 세션 정지 -----------------------------------------------
+
+    /** 세션 실행 잠금·기대 실행 확인 (12-02 야간 §1) — 없으면(수동 조립 시험) 기대값 있는 정지는 거절한다. */
+    @Autowired(required = false)
+    private SessionExecutionGuard executionGuard;
+
+    /**
+     * 기대 실행 식별자가 있는 정지 — 기대값이 지금 RUNNING 실행의 started_at 과 같을 때만 기존 정지를 한다. 다르면 취소·청산·상태 전이 없이
+     * {@link com.cryptoautotrader.api.exception.ExecutionChangedException}(409). {@code null} 이면 기존 {@link #stopSession(Long)} 그대로다.
+     * 확인과 본체가 같은 세션 실행 잠금 안에 있다 — {@link SessionExecutionGuard} 참조.
+     */
+    @Transactional
+    public LiveTradingSessionEntity stopSession(Long sessionId, Instant expectedStartedAt) {
+        requireExpectedExecution(sessionId, expectedStartedAt);
+        return stopSession(sessionId);
+    }
+
+    /** 기대 실행 식별자가 있는 비상 정지 — 계약은 {@link #stopSession(Long, Instant)} 와 같다. */
+    @Transactional
+    public LiveTradingSessionEntity emergencyStopSession(Long sessionId, Instant expectedStartedAt) {
+        requireExpectedExecution(sessionId, expectedStartedAt);
+        return emergencyStopSession(sessionId);
+    }
+
+    /** 새 실행을 만드는 시작·복구 재시작의 세션 실행 잠금 — 구성 요소가 없는 수동 조립 시험에서는 잡지 않는다(기존 동작). */
+    private void lockExecution(Long sessionId) {
+        if (executionGuard != null) {
+            executionGuard.lockExecution(SessionExecutionGuard.Table.LIVE, sessionId);
+        }
+    }
+
+    private void requireExpectedExecution(Long sessionId, Instant expectedStartedAt) {
+        if (expectedStartedAt == null) return;
+        if (executionGuard == null) {
+            throw new IllegalStateException("기대 실행 확인 수단이 없다 — 정지하지 않는다: id=" + sessionId);
+        }
+        executionGuard.requireExpectedExecution(SessionExecutionGuard.Table.LIVE, sessionId, expectedStartedAt);
+    }
 
     /**
      * 세션 정지 -- 해당 세션의 열린 포지션을 청산하고 STOPPED로 전환
@@ -808,8 +904,16 @@ public class LiveTradingService {
 
     // -- 세션 삭제 -----------------------------------------------
 
+    /** 삭제 보호(2026-12-01) — 필드 주입: 생성자 인자를 늘리지 않는다(직접 생성하는 시험 보호). */
+    @org.springframework.beans.factory.annotation.Autowired
+    private SessionDeletionGuard sessionDeletionGuard;
+
     /**
-     * 세션 삭제 -- STOPPED 또는 EMERGENCY_STOPPED 상태만 삭제 가능.
+     * 세션 삭제 -- 확인된 PAPER 세션만, 잔여가 없을 때만 (삭제 보호 2026-12-01).
+     *
+     * <p>REAL·자금 모드 미확인 세션은 상태와 무관하게 거절한다(원장 보존). 세션 행을 먼저 잠그고(신규 진입 승인과 같은 잠금)
+     * 그 뒤 읽은 상태로 판정한다. <b>OPEN 포지션을 장부만 CLOSED 로 바꾸던 동작은 제거했다</b> — 잔여가 있으면 거절한다.
+     * 거래소 매도·취소는 하지 않는다.</p>
      *
      * <p>soft-delete: 행을 물리적으로 지우지 않고 status="DELETED"로 표시한다.
      * 주문/포지션/전략로그의 session_id 링크를 보존하므로, 삭제 후에도 이력·주문로그·전략로그에서
@@ -818,21 +922,13 @@ public class LiveTradingService {
      */
     @Transactional
     public void deleteSession(Long sessionId) {
+        sessionRepository.lockAndReadStatus(sessionId)
+                .orElseThrow(() -> new SessionNotFoundException(sessionId));
         LiveTradingSessionEntity session = getSessionOrThrow(sessionId);
         if ("RUNNING".equals(session.getStatus())) {
-            throw new SessionStateException("실행 중인 세션은 삭제할 수 없습니다. 먼저 정지하세요.");
+            throw new SessionStateException("실행 중인 세션은 삭제할 수 없습니다. 먼저 정지하세요. (LIVE #" + sessionId + " 상태 RUNNING)");
         }
-
-        // OPEN 포지션이 남아 있으면 강제 종료 (세션 정지 후 남은 orphan 포지션 정리)
-        List<PositionEntity> openPositions =
-                positionRepository.findBySessionKindAndSessionIdAndStatus("LIVE", sessionId, "OPEN");
-        for (PositionEntity pos : openPositions) {
-            pos.setStatus("CLOSED");
-            pos.setClosedAt(Instant.now());
-            positionRepository.save(pos);
-            log.warn("세션 삭제 시 미청산 포지션 강제 종료: posId={} {} (sessionId={})",
-                    pos.getId(), pos.getCoinPair(), sessionId);
-        }
+        sessionDeletionGuard.requireDeletableSession("LIVE #" + sessionId, session.getSessionType(), session.getStatus(), "LIVE", sessionId);
 
         // soft-delete — 행/링크 보존, 상태만 DELETED (이력·주문로그·전략로그 조회 유지)
         session.setStatus("DELETED");
@@ -1098,7 +1194,8 @@ public class LiveTradingService {
         // (DYNAMIC · BACKTEST 와 동일). 실시간 손절/익절 감시는 아래에서 currentPrice(최신가)를 그대로 쓴다.
         long periodMin = TimeframeUtils.toMinutes(timeframe);
         Instant lastCandleTime = candles.get(candles.size() - 1).getTime();
-        boolean lastCandleClosed = !lastCandleTime.plus(periodMin, ChronoUnit.MINUTES).isAfter(Instant.now());
+        // v1.152 D: 닫힌 봉 판정은 공통 시계(EntryClock — 운영 기본 시스템 UTC, 회차 마감 E 와 같은 시계)로 본다.
+        boolean lastCandleClosed = !lastCandleTime.plus(periodMin, ChronoUnit.MINUTES).isAfter(entryClock != null ? entryClock.now() : Instant.now());
         List<Candle> evalCandles = (lastCandleClosed || candles.size() < 2)
                 ? candles : candles.subList(0, candles.size() - 1);
         Instant closedCandleTime = evalCandles.get(evalCandles.size() - 1).getTime();
@@ -1159,6 +1256,8 @@ public class LiveTradingService {
             log.debug("닫힌 캔들 미갱신 — 전략 평가 스킵 (sessionId={}, closedCandle={})",
                     sessionId, closedCandleTime);
             signal = StrategySignal.hold("닫힌 캔들 미갱신 — 전략 평가 스킵");
+        } else if (!evaluationDecision(session,coinPair,closedCandleTime).permits()) {
+            signal = StrategySignal.hold("Evaluation attempt blocked — strategy skipped; protection continues");
         } else {
             lastEvaluatedClosedCandle.put(sessionId, closedCandleTime);
             com.cryptoautotrader.strategy.Strategy strategyInstance =
@@ -1348,12 +1447,15 @@ public class LiveTradingService {
                         //    사전 등록 순서로 승인한다 — 평가가 빨리 끝난 세션이 슬롯을 먼저 갖지 않게.
                         final String regimeAtSignal = regimeName;
                         final List<Candle> candlesAtSignal = evalCandles;
+                        final EntryPriorityRounds.RoundKey roundKey =
+                                new EntryPriorityRounds.RoundKey(timeframe, candlesAtSignal.get(candlesAtSignal.size() - 1).getTime());
+                        final Instant expiresAt = EntryPriorityRounds.expiry(roundKey);
                         String notQueued = entryPriorityRounds.submit(new EntryPriorityRounds.Candidate(
-                                "LIVE", sessionId, coinPair,
-                                new EntryPriorityRounds.RoundKey(timeframe, candlesAtSignal.get(candlesAtSignal.size() - 1).getTime()),
+                                "LIVE", sessionId, coinPair, roundKey,
                                 () -> approveQueuedEntry(sessionId, coinPair, buyReason, finalSignal,
-                                        regimeAtSignal, candlesAtSignal, signalLogRef)),
-                                Instant.now());
+                                        regimeAtSignal, candlesAtSignal, signalLogRef, expiresAt),
+                                expired -> saveSignalQuality(signalLogRef, false, expired)),
+                                judgeNow());   // 후보 접수 판단 시각 — 회차 마감과 같은 판단 시계(v1.155 §3)
                         if (notQueued != null) {
                             saveSignalQuality(signalLogRef, false, notQueued);
                         }
@@ -1365,7 +1467,7 @@ public class LiveTradingService {
                         saveSignalQuality(signalLogRef, false, "리스크 한도: " + riskResult.getReason());
                         return;
                     }
-                    executeSessionBuy(session, coinPair, currentPrice, buyReason, finalSignal, regimeName, evalCandles);
+                    executeSessionBuy(session, coinPair, currentPrice, buyReason, finalSignal, regimeName, evalCandles, null);
                     saveSignalQuality(signalLogRef, true, null);
                 } else {
                     String reason;
@@ -1397,7 +1499,7 @@ public class LiveTradingService {
                     PositionEntity pos = openPos.get();
                     Instant openedAt = pos.getOpenedAt();
                     long heldMinutes = openedAt != null
-                            ? Duration.between(openedAt, Instant.now()).toMinutes()
+                            ? Duration.between(openedAt, judgeNow()).toMinutes()   // B01 접점 ③ 최소 보유 시간 (v1.154 §5)
                             : Long.MAX_VALUE;
                     BigDecimal heldPnlPctSell = (pos.getAvgPrice() != null
                             && pos.getAvgPrice().compareTo(BigDecimal.ZERO) > 0)
@@ -1468,6 +1570,13 @@ public class LiveTradingService {
     String approveQueuedEntry(Long sessionId, String coinPair, String reason,
                               StrategySignal signal, String marketRegime, List<Candle> evalCandles,
                               StrategyLogEntity signalLog) {
+        return approveQueuedEntry(sessionId, coinPair, reason, signal, marketRegime, evalCandles, signalLog, null);
+    }
+
+    /** @param entryExpiresAt 승인 실행 만료(N15) — 계좌 잠금 안 예약 직전에 다시 본다. {@code null} 이면 보지 않는다. */
+    String approveQueuedEntry(Long sessionId, String coinPair, String reason,
+                              StrategySignal signal, String marketRegime, List<Candle> evalCandles,
+                              StrategyLogEntity signalLog, Instant entryExpiresAt) {
         String result;
         LiveTradingSessionEntity session = sessionRepository.findById(sessionId).orElse(null);
         if (session == null || !"RUNNING".equals(session.getStatus())) {
@@ -1480,7 +1589,7 @@ public class LiveTradingService {
             result = approvalTimeGate(session, coinPair, latest);
             if (result == null) {
                 BigDecimal priceNow = latest.get(latest.size() - 1).getClose();
-                result = executeSessionBuy(session, coinPair, priceNow, reason, signal, marketRegime, evalCandles);
+                result = executeSessionBuy(session, coinPair, priceNow, reason, signal, marketRegime, evalCandles, entryExpiresAt);
             }
         }
         saveSignalQuality(signalLog, result == null, result);
@@ -1500,7 +1609,7 @@ public class LiveTradingService {
         if (latest.size() < 10) {
             return "승인 차례에 최신 캔들을 못 읽었다(" + latest.size() + "건)";
         }
-        BlackSwanGuard.Result blackSwan = BlackSwanGuard.check(closedCandleSlice(latest, session.getTimeframe()));
+        BlackSwanGuard.Result blackSwan = BlackSwanGuard.check(latest);
         if (blackSwan.triggered()) {
             return "승인 차례에 BLACK_SWAN_GUARD 발동 — " + blackSwan.reason();
         }
@@ -1515,13 +1624,20 @@ public class LiveTradingService {
     private String executeSessionBuy(LiveTradingSessionEntity session,
                                     String coinPair, BigDecimal price, String reason,
                                     StrategySignal signal, String marketRegime,
-                                    List<Candle> evalCandles) {
+                                    List<Candle> evalCandles, Instant entryExpiresAt) {
         // 사전 검증: 이미 이 세션에 활성 BUY 주문이 있으면 스킵 (orphan 포지션 방지)
         boolean hasPendingBuy = orderRepository.existsBySessionIdAndCoinPairAndSideAndStateIn(
                 session.getId(), coinPair, "BUY", ACTIVE_ORDER_STATES);
         if (hasPendingBuy) {
             log.warn("매수 스킵: 세션({})에 이미 활성 BUY 주문이 있습니다 ({})", session.getId(), coinPair);
             return "이미 활성 매수 주문이 있다";
+        }
+        // 🔴 총괄 v1.191 §2: 연속 손실 줄에 확정 비용을 못 구한 청산이 걸리면 신규 매수만 막는다(즉시·회차 승인 공통 — 둘 다 여기를 지난다).
+        //    서킷 브레이커 발동(비상 정지)이 아니며 보유·청산 경로는 건드리지 않는다.
+        String costBlock = riskManagementService.costBasisEntryBlock(session);
+        if (costBlock != null) {
+            log.warn("매수 차단: 세션({}) {}", session.getId(), costBlock);
+            return costBlock;
         }
 
         BigDecimal ratio = session.getInvestRatio() != null ? session.getInvestRatio() : exitConfig().getInvestRatio();
@@ -1607,6 +1723,7 @@ public class LiveTradingService {
         order.setSignalPrice(price);  // §14 drift 측정 기준가 — 신호 평가 시점 현재가
         order.setSessionId(session.getId());
         order.setSessionKind("LIVE");
+        order.setEntryExpiresAt(entryExpiresAt);   // N15 — 잠금 안 예약 직전 만료 재검사
 
         // 🔴 **한도 확인 · 자금 예약 · 슬롯 · 주문 의도를 한 트랜잭션으로** (V85).
         //
@@ -1721,14 +1838,7 @@ public class LiveTradingService {
         // DYNAMIC은 2026-07-02 감사(#2 시장가 이중 매도 race)에서 이미 markClosingIfOpen으로
         // 전환했는데 LIVE에는 이식되지 않았다 — 같은 계정을 공유하므로 LIVE의 중복 매도가
         // 다른 세션 포지션의 코인을 팔 수 있어 위험은 오히려 LIVE 쪽이 크다.
-        int marked = positionStateTransition.markClosingIfOpen(pos.getId(), Instant.now(), exitReason);
-        if (marked == 0) {
-            log.debug("매도 건너뜀: 이미 CLOSING/CLOSED (posId={}, sessionId={})",
-                    pos.getId(), session.getId());
-            return false;
-        }
-
-        // 주문 제출 — sessionId/positionId를 request에 미리 설정 (@Async 리턴값 의존 회피)
+        // 주문 요청 — sessionId/positionId를 request에 미리 설정 (@Async 리턴값 의존 회피)
         OrderRequest order = new OrderRequest();
         order.setCoinPair(pos.getCoinPair());
         order.setSide("SELL");
@@ -1739,7 +1849,12 @@ public class LiveTradingService {
         order.setSessionId(session.getId());
         order.setSessionKind("LIVE");
         order.setPositionId(pos.getId());
-        orderExecutionEngine.submitOrder(order);
+        // 🔴 v1.158 결정 3: CLOSING 전환과 매도 의도를 한 트랜잭션으로 — 의도 생성 전 청산 확인이 주문 부재로 OPEN 되돌리는 경합 제거.
+        if (!orderExecutionEngine.markClosingWithSellIntent(pos.getId(), Instant.now(), exitReason, order).marked()) {
+            log.debug("매도 건너뜀: 이미 CLOSING/CLOSED (posId={}, sessionId={})",
+                    pos.getId(), session.getId());
+            return false;
+        }
 
         // KRW 복원·손익 확정은 reconcileClosingPositions()에서 실제 체결가 기반으로 처리
         log.info("실전 매도 주문 제출 (sessionId={}): {} {}개 (CLOSING 상태, 체결 대기)",
@@ -1790,17 +1905,6 @@ public class LiveTradingService {
                 // 원자적 CLOSING 전환 — executeSessionSell과 동일 이유(중복 매도 방지, 2026-08-18).
                 // 정지/비상정지 경로가 tick의 매도와 겹칠 수 있다.
                 // 운영자 개입 청산 — 청산가가 시장이 아니라 정지 시각으로 정해진다.
-                if (positionStateTransition.markClosingIfOpen(pos.getId(), Instant.now(),
-                        ExitReason.FORCED_STOP) == 0) {
-                    log.debug("세션 청산 건너뜀: 이미 CLOSING/CLOSED (posId={}, sessionId={})",
-                            pos.getId(), session.getId());
-                    continue;
-                }
-
-                // 🔴 정리 대기로 등록한다 (V87) — 이 매도가 실패해 OPEN 으로 되돌아가도 정리 작업이 다시 낸다.
-                //    완료는 포지션이 CLOSED 로 확인될 때만이다.
-                registerStopCleanup(pos, session.getId());
-
                 OrderRequest sellOrder = new OrderRequest();
                 sellOrder.setCoinPair(pos.getCoinPair());
                 sellOrder.setSide("SELL");
@@ -1810,7 +1914,17 @@ public class LiveTradingService {
                 sellOrder.setSessionId(session.getId());
                 sellOrder.setSessionKind("LIVE");
                 sellOrder.setPositionId(pos.getId());
-                orderExecutionEngine.submitOrder(sellOrder);
+                // 🔴 v1.158 결정 3: CLOSING 전환과 매도 의도를 한 트랜잭션으로 — 의도 생성 전 청산 확인이 주문 부재로 OPEN 되돌리는 경합 제거.
+                if (!orderExecutionEngine.markClosingWithSellIntent(pos.getId(), Instant.now(),
+                        ExitReason.FORCED_STOP, sellOrder).marked()) {
+                    log.debug("세션 청산 건너뜀: 이미 CLOSING/CLOSED (posId={}, sessionId={})",
+                            pos.getId(), session.getId());
+                    continue;
+                }
+
+                // 🔴 정리 대기로 등록한다 (V87) — 이 매도가 실패해 OPEN 으로 되돌아가도 정리 작업이 다시 낸다.
+                //    완료는 포지션이 CLOSED 로 확인될 때만이다.
+                registerStopCleanup(pos, session.getId());
 
                 log.info("세션 포지션 청산 주문: sessionId={} {} 수량={}",
                         session.getId(), pos.getCoinPair(), pos.getSize());
@@ -2107,10 +2221,6 @@ public class LiveTradingService {
                 return;
             }
         }
-        if (positionStateTransition.markClosingIfOpen(posId, Instant.now(), ExitReason.FORCED_STOP) == 0) {
-            positionCleanupRepository.note(posId, "다른 경로가 먼저 청산을 시작했다");
-            return;
-        }
         OrderRequest sellOrder = new OrderRequest();
         sellOrder.setCoinPair(pos.getCoinPair());
         sellOrder.setSide("SELL");
@@ -2120,9 +2230,16 @@ public class LiveTradingService {
         sellOrder.setSessionId(c.getSessionId());
         sellOrder.setSessionKind("LIVE");
         sellOrder.setPositionId(posId);
-        // 🔴 커밋 뒤에 낸다 — CLOSING 전환이 롤백되면 매도도 나가지 않는다.
-        orderExecutionEngine.submitOrderAfterCommit(sellOrder);
-        positionCleanupRepository.recordAttempt(posId, Instant.now(), "정지 청산 매도 제출 (수량 " + pos.getSize() + ")");
+        // 🔴 커밋 뒤에 낸다 — CLOSING 전환이 롤백되면 의도도 매도도 없다.
+        // 🔴 v1.158 결정 3: CLOSING 전환과 매도 의도를 한 트랜잭션으로 — 의도 생성 전 청산 확인이 주문 부재로 OPEN 되돌리는 경합 제거.
+        // 🔴 시도 시각은 의도 저장 **전에** 잡는다 — 의도가 CLOSING 과 같은 트랜잭션에서 생기므로, 위 "직전 제출이 주문으로 나타났나"
+        //    대조(생성 시각 ≥ 시도 시각)가 이 시도의 의도를 자기 것으로 알아보게 한다(v1.158 결정 3).
+        Instant attemptAt = Instant.now();
+        if (!orderExecutionEngine.markClosingWithSellIntent(posId, attemptAt, ExitReason.FORCED_STOP, sellOrder).marked()) {
+            positionCleanupRepository.note(posId, "다른 경로가 먼저 청산을 시작했다");
+            return;
+        }
+        positionCleanupRepository.recordAttempt(posId, attemptAt, "정지 청산 매도 제출 (수량 " + pos.getSize() + ")");
         log.warn("정지 후 정리 — 청산 매도 제출 (posId={}, sessionId={}, 수량={}, 사유={})",
                 posId, c.getSessionId(), pos.getSize(), c.getReason());
     }
@@ -2227,6 +2344,8 @@ public class LiveTradingService {
             List<PositionEntity> positions = positionsBySession.getOrDefault(session.getId(), List.of());
             List<PositionEntity> closed = positions.stream()
                     .filter(p -> "CLOSED".equals(p.getStatus()))
+                    // v1.193 §2 — 진입 예약 거절 빈 슬롯은 거래가 아니다(거래 수·승률 분모에서 제외)
+                    .filter(p -> com.cryptoautotrader.api.entity.ExitReason.isTrade(p.getExitReason()))
                     .filter(p -> closedSince == null || p.getClosedAt() == null || !p.getClosedAt().isBefore(closedSince))
                     .toList();
             List<PositionEntity> open   = positions.stream().filter(p -> "OPEN".equals(p.getStatus())).toList();
@@ -2582,6 +2701,34 @@ public class LiveTradingService {
     private volatile boolean restFallbackActive = false;
     /** 세션별 마지막 SL 점검 시각 — 미점검 경고용 */
     private final Map<Long, Instant> lastSlCheckAt = new ConcurrentHashMap<>();
+
+    // A checked price is not proof that a protective SELL was submitted.
+    private final Map<Long, Long> protectionSellBlockedAlertAt = new ConcurrentHashMap<>();
+
+    private void warnProtectionSellBlocked(Long sessionId, Long positionId, String coinCode) {
+        runAfterCommit(() -> {
+            long now = System.currentTimeMillis();
+            java.util.concurrent.atomic.AtomicBoolean report = new java.util.concurrent.atomic.AtomicBoolean();
+            protectionSellBlockedAlertAt.compute(positionId, (id, last) -> {
+                if (last == null || now < last || now - last >= 60_000L) {
+                    report.set(true);
+                    return now;
+                }
+                return last;
+            });
+            if (!report.get()) return;
+            log.warn("보호 매도 보류: sessionId={} posId={} coin={} reason=ACTIVE_SELL_UNRESOLVED — 손절 조건 충족, 기존 매도 대조 필요; 신규 매도 미제출",
+                    sessionId, positionId, coinCode);
+            try {
+                telegramService.sendCustomNotification(String.format(
+                        "⚠️ 보호 매도 보류: LIVE#%d %s (포지션 %d). 손절 조건은 충족됐지만 기존 미확정/진행 중 매도 때문에 추가 제출하지 않았습니다. 주문·잔고를 대조하세요.",
+                        sessionId, coinCode, positionId));
+            } catch (RuntimeException failure) {
+                log.warn("보호 매도 보류 알림 전달 실패: sessionId={} posId={}; 주문 대조 필요", sessionId, positionId);
+            }
+        });
+    }
+
     /** SL 미점검 경고 임계값 */
     private static final long SL_STALE_WARN_MINUTES = TradingConstants.SL_STALE_WARN_MINUTES;
 
@@ -2631,16 +2778,48 @@ public class LiveTradingService {
         try {
             List<Map<String, Object>> tickers = upbitRestClient.getTicker(markets);
             for (Map<String, Object> ticker : tickers) {
-                String market = (String) ticker.get("market");
+                Object marketObj = ticker.get("market");
                 Object tradePriceObj = ticker.get("trade_price");
-                if (market == null || tradePriceObj == null) continue;
-                BigDecimal tradePrice = new BigDecimal(tradePriceObj.toString());
+                if (marketObj == null || tradePriceObj == null) continue;
+                // 🔴 N19 보완 (총괄 v1.123): market 이 문자열이 아니면 이 항목만 건너뛴다(예전에는 형변환 예외로 배치 catch → 뒤 코인 발행 0).
+                // 건너뜀 WARN 에는 고정 사유·부호만 싣는다 — REST 응답의 market 원문·가격·예외 문구는 출력하지 않는다.
+                if (!(marketObj instanceof String market)) {
+                    log.warn("[§9] REST 폴백 시세 항목 건너뜀 — 코인 형식이 문자열이 아님");
+                    continue;
+                }
+                // 🔴 N19 (2026-11-05): 항목별 입력 방어 — 숫자 변환 실패는 이 항목의 입력 오류로만 건너뛴다. 예전에는 배치 전체의
+                // catch 로 넘어가 뒤의 다른 정상 코인 발행까지 막았다. 발행기 등 내부 예외는 여기서 잡지 않는다(아래 기존 catch).
+                BigDecimal tradePrice;
+                try {
+                    tradePrice = new BigDecimal(tradePriceObj.toString());
+                } catch (NumberFormatException e) {
+                    log.warn("[§9] REST 폴백 시세 항목 건너뜀 — 가격 형식이 숫자가 아님");
+                    continue;
+                }
+                // 🔴 N19: 가격(양수)만 발행한다 — 시세 장부·처리기(N16)·강제 갱신(N17)과 같은 정의. 원문 값은 싣지 않는다.
+                if (!MarkPriceBook.isPrice(tradePrice)) {
+                    log.warn("[§9] REST 폴백 시세 항목 건너뜀 — 가격이 아님 (부호={})",
+                            tradePrice.signum() == 0 ? "0" : "음수");
+                    continue;
+                }
                 eventPublisher.publishEvent(new RealtimePriceEvent(market, tradePrice, restTradeTime(ticker),
                         RealtimePriceEvent.REST_TRADE));
             }
         } catch (Exception e) {
             log.error("[§9] REST ticker fallback 실패: {}", e.getMessage());
         }
+    }
+
+    /** Clear transient throttling only after a confirmed failed-sell rollback commits. */
+    private static void runAfterCommit(Runnable action) {
+        if (!org.springframework.transaction.support.TransactionSynchronizationManager.isSynchronizationActive()) {
+            action.run();
+            return;
+        }
+        org.springframework.transaction.support.TransactionSynchronizationManager.registerSynchronization(
+                new org.springframework.transaction.support.TransactionSynchronization() {
+                    @Override public void afterCommit() { action.run(); }
+                });
     }
 
     /**
@@ -2683,13 +2862,25 @@ public class LiveTradingService {
                         s.getId(), s.getCoinPair(),
                         last != null ? last : "기록없음", SL_STALE_WARN_MINUTES);
 
-                boolean recovered = forceRefreshPrice(s.getCoinPair());
+                // 🔴 N02 보완 (2026-11-01 총괄): 발행 성공은 SL 점검 재개가 아니다 — 처리기는 비동기이고 낡은 시세는 거절한다.
+                //    실제 점검은 lastSlCheckAt 갱신으로만 확인되며, 기록이 없으면 다음 주기에 이 경보가 다시 나간다.
+                //    (cad3939 문구: "REST로 해당 코인 시세를 즉시 강제 갱신해 SL 감시를 재개했습니다." — 낡은 시세에도 나갔다)
+                ForceRefreshResult refresh = forceRefreshPrice(s.getCoinPair());
+                Instant now = Instant.now();
+                String detail = switch (refresh.outcome()) {
+                    case PUBLISHED -> String.format("REST로 해당 코인 시세를 강제 갱신해(%s) SL 점검 이벤트를 발행했습니다 — "
+                            + "실제 점검 기록은 다음 주기에 확인하며, 그때도 없으면 다시 알립니다.", refresh.describeAge(now));
+                    case STALE -> String.format("REST 시세도 %s 값이라(기준 %d초) SL 점검에 쓰지 않았습니다 — 점검·매도 없음.",
+                            refresh.describeAge(now), markPriceBook.maxAgeSeconds());
+                    case FAILED -> "자동 복구도 실패 — WS/거래소 상태를 직접 확인하세요.";
+                    // 🔴 N17: 가격 이상은 통신 실패·낡음과 다른 원인이다 — 이벤트를 내보내지 않았고 점검·매도도 없다.
+                    case INVALID_PRICE -> String.format("REST 시세가 가격으로 볼 수 없는 값(trade_price %s, %s)이라 "
+                            + "SL 점검에 쓰지 않았습니다 — 점검·매도 없음. 거래소 시세 응답을 확인하세요.",
+                            refresh.describePrice(), refresh.describeAge(now));
+                };
                 telegramService.sendCustomNotification(String.format(
                         "⚠️ SL 미점검 %d분 초과: 세션 %d (%s). %s",
-                        SL_STALE_WARN_MINUTES, s.getId(), s.getCoinPair(),
-                        recovered
-                                ? "REST로 해당 코인 시세를 즉시 강제 갱신해 SL 감시를 재개했습니다."
-                                : "자동 복구도 실패 — WS/거래소 상태를 직접 확인하세요."));
+                        SL_STALE_WARN_MINUTES, s.getId(), s.getCoinPair(), detail));
             }
         }
     }
@@ -2699,25 +2890,41 @@ public class LiveTradingService {
      * {@link #warnStaleSlCheck}가 개별 코인의 SL 미점검(전역 WS는 정상인데 이 코인만 조용히
      * 끊긴 경우)을 발견했을 때, 사람 개입 없이 그 자리에서 즉시 한 번 복구를 시도하는 용도.
      * 실패해도 다음 60초 주기에 다시 시도되며, 그사이엔 알림 문구로 자동 복구 실패를 알린다.
+     *
+     * <p>🔴 N02 보완 (2026-11-01): 결과는 조회·발행 결과다({@link ForceRefreshResult}) — 낡은 시세면 {@code STALE}(처리기가 거절),
+     * 신선하면 {@code PUBLISHED}(점검은 비동기로, 아직 확인 전).</p>
+     *
+     * <p>🔴 N17 (2026-11-05): 체결가가 0·음수면 발행하지 않고 {@code INVALID_PRICE}. 누락·null·형식 이상은 기존대로 {@code FAILED}.</p>
      */
-    boolean forceRefreshPrice(String coinPair) {
-        if (upbitRestClient == null) return false;
+    ForceRefreshResult forceRefreshPrice(String coinPair) {
+        if (upbitRestClient == null) return ForceRefreshResult.failed();
         try {
             List<Map<String, Object>> tickers = upbitRestClient.getTicker(coinPair);
-            boolean published = false;
+            ForceRefreshResult result = ForceRefreshResult.failed();
             for (Map<String, Object> ticker : tickers) {
                 String market = (String) ticker.get("market");
                 Object tradePriceObj = ticker.get("trade_price");
                 if (market == null || tradePriceObj == null) continue;
                 BigDecimal tradePrice = new BigDecimal(tradePriceObj.toString());
-                eventPublisher.publishEvent(new RealtimePriceEvent(market, tradePrice, restTradeTime(ticker),
+                Instant observedAt = restTradeTime(ticker);
+                // 🔴 N17 (2026-11-05): 가격 검사 뒤에만 발행한다 — 0·음수는 처리기(N16)가 버릴 값이고, 발행하면 감시기가 "발행"으로 분류했다.
+                if (!MarkPriceBook.isPrice(tradePrice)) {
+                    // 🔴 O1 (2026-11-07 총괄 v1.134): REST market·가격 원문을 출력 인자로 넘기지 않는다 — 유한한 분류(0/음수)만.
+                    log.warn("[§9] REST 강제 갱신 시세가 가격이 아님 — 발행하지 않음 (가격 분류={})",
+                            tradePrice.signum() == 0 ? "0" : "음수");
+                    result = ForceRefreshResult.invalidPrice(observedAt, tradePrice);
+                    continue;
+                }
+                eventPublisher.publishEvent(new RealtimePriceEvent(market, tradePrice, observedAt,
                         RealtimePriceEvent.REST_TRADE));
-                published = true;
+                boolean stale = markPriceBook != null && markPriceBook.isStale(observedAt, Instant.now());
+                result = new ForceRefreshResult(stale ? ForceRefreshResult.Outcome.STALE : ForceRefreshResult.Outcome.PUBLISHED, observedAt);
             }
-            return published;
+            return result;
         } catch (Exception e) {
-            log.error("[§9] SL 미점검 세션 강제 복구 실패 (coin={}): {}", coinPair, e.getMessage());
-            return false;
+            // 🔴 O1 (2026-11-07 총괄 v1.134): 예외 메시지·Throwable 을 넘기지 않는다(응답·URL 원문이 섞일 수 있다). 수준(ERROR)·건수는 그대로.
+            log.error("[§9] SL 미점검 세션 강제 복구 실패 — 조회·변환 예외(원문 생략)");
+            return ForceRefreshResult.failed();
         }
     }
 
@@ -2780,6 +2987,7 @@ public class LiveTradingService {
                 pos.setStatus("OPEN");
                 pos.setClosingAt(null);
                 positionRepository.save(pos);
+                runAfterCommit(() -> rtStopLossLastCheckMs.remove(pos.getCoinPair()));
                 continue;
             }
 
@@ -2813,6 +3021,7 @@ public class LiveTradingService {
                     pos.setStatus("OPEN");
                     pos.setClosingAt(null);
                     positionRepository.save(pos);
+                    runAfterCommit(() -> rtStopLossLastCheckMs.remove(pos.getCoinPair()));
                 }
                 default -> {
                     // PENDING/SUBMITTED/PARTIAL_FILLED — 체결 대기
@@ -3023,7 +3232,10 @@ public class LiveTradingService {
         // closeIfOpen 은 status/closedAt 만 변경했으므로 나머지 손익 필드를 반영
         pos.setStatus("CLOSED");
         pos.setClosedAt(Instant.now());
-        pos.setRealizedPnl(realizedPnl);
+        // 🔴 누적한다 (총괄 v1.157 §125-7) — 부분 매도로 이미 확정한 실현손익(주문 행 원천에도 있다)을 덮어 지우지 않는다.
+        //    이 값은 확정분 + 남은 수량의 추정분이다. 추정분은 주문 행이 없어 전역 확정 손실 합(주문 원천)에 들어가지 않는다.
+        final BigDecimal confirmedBefore = nzFee(pos.getRealizedPnl());
+        pos.setRealizedPnl(confirmedBefore.add(realizedPnl));
         pos.setPositionFee(nzFee(pos.getPositionFee()).add(fee));   // 누적 (2026-10-14, 매도 확정과 같은 규칙)
         pos.setUnrealizedPnl(BigDecimal.ZERO);
         positionRepository.save(pos);
@@ -3034,7 +3246,9 @@ public class LiveTradingService {
                 .isPresent();
         // 잔액에는 추정 순입금을 두 자리로 반올림해 넣는다 (리뷰 2026-10-31, {@link BalanceAmounts}) — 매도 확정과 같은 규칙.
         final BigDecimal balanceCredit = BalanceAmounts.toBalance(netProceeds);
-        balanceUpdater.apply(sessionId, s -> {
+        // 🔴 같은 트랜잭션 안에서 갱신한다 (총괄 v1.157 §125-7) — 종전 apply(REQUIRES_NEW)는 입금만 독립 커밋돼, 이 확정이 롤백되면
+        //    포지션은 OPEN 으로 남고 다음 주기 재확정에서 같은 추정 순입금이 두 번 들어갔다(실제 PG ③). 정산과 같은 applyWithin 규칙.
+        balanceUpdater.applyWithin(sessionId, s -> {
             BigDecimal newAvailableKrw = s.getAvailableKrw().add(balanceCredit);
             s.setAvailableKrw(newAvailableKrw);
             if (!hasOpenPosition) {
@@ -3044,9 +3258,9 @@ public class LiveTradingService {
             }
         });
 
-        log.warn("[§15] 팬텀 포지션 청산 확정 (추정가 기반): posId={} {} {}개 추정체결가={} 추정손익={} 수수료={} (거래소보유={}). "
+        log.warn("[§15] 팬텀 포지션 청산 확정 (추정가 기반): posId={} {} {}개 추정체결가={} 추정손익={} 수수료={} (거래소보유={}, 앞선 확정 실현손익={}). "
                         + "실제 체결가는 알 수 없어 추정값으로 기록 — 수동 확인 권장.",
-                pos.getId(), pos.getCoinPair(), soldQty, exitPrice, realizedPnl, fee, exchangeHeld);
+                pos.getId(), pos.getCoinPair(), soldQty, exitPrice, realizedPnl, fee, exchangeHeld, confirmedBefore);
 
         telegramService.sendCustomNotification(String.format(
                 "🔧 팬텀 포지션 자동 정리: 세션 %d %s%n" +
@@ -3249,8 +3463,11 @@ public class LiveTradingService {
             pos.setPositionFee(pos.getPositionFee().add(fee));
             pos.setStatus("OPEN");
             pos.setClosingAt(null);
+            runAfterCommit(() -> rtStopLossLastCheckMs.remove(pos.getCoinPair()));
         } else {
-            pos.setRealizedPnl(realizedPnl);
+            // 🔴 앞 부분 매도 손익에 더한다 (총괄 v1.155 §4-1, 2026-11-12) — 덮어쓰면 부분 매도 뒤 최종 매도가 앞 다리 손익을
+            //    지워 연속 손실·성과가 마지막 다리만 본다(실제 PG: −1,000.50 + −2,000 이 −2,000 으로, 손실→이익이면 이익으로).
+            pos.setRealizedPnl(nzFee(pos.getRealizedPnl()).add(realizedPnl));
             // 🔴 덮어쓰지 않고 더한다 (2026-10-14, DYNAMIC 2026-09-07 수정과 같은 규칙) — 덮어쓰면 매수 때 기록한 수수료가
             //    사라져 position_fee 가 매도분만 담는다.
             pos.setPositionFee(nzFee(pos.getPositionFee()).add(fee));
@@ -3285,7 +3502,7 @@ public class LiveTradingService {
                     sessionId, pos.getId(), isPartial, pos.getCoinPair(),
                     soldQty, fillPrice, realizedPnl, fee);
             telegramService.bufferTradeEvent(
-                    "세션#" + sessionId, pos.getCoinPair(), "SELL",
+                    TelegramNotificationService.sessionLabel("LIVE", sessionId), pos.getCoinPair(), "SELL",
                     fillPrice, soldQty, fee, realizedPnl, isPartial ? "전략 매도(부분체결)" : "전략 매도");
 
             // §14 drift 기록 — 청산 트리거 시점 가격(order.signalPrice) vs 실제 체결가.
@@ -3309,9 +3526,18 @@ public class LiveTradingService {
      *
      * WS 콜백 스레드(upbit-ws-scheduler)에서 직접 DB 접근하면 ping/pong 스케줄링이 지연될 수 있으므로
      * ApplicationEventPublisher → @Async("marketDataExecutor") 패턴으로 디커플링.
+     *
+     * <p>2026-11-12 (총괄 v1.153 F): 이벤트 수신·실행기 접수는 {@link RealtimeProtectionDispatcher} 가 한다(같은 marketDataExecutor 스레드에서
+     * 이 메서드를 프록시로 부른다). 실행기 포화의 접수 거절이 발행 쪽·다른 리스너로 번지지 않게 하려는 것이다. 처리 내용·트랜잭션은 그대로다.</p>
      */
-    @EventListener
-    @Async("marketDataExecutor")
+    @org.springframework.transaction.event.TransactionalEventListener(phase = org.springframework.transaction.event.TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
+    public void onCommittedPositionExposureChanged(PositionExposureChangedEvent event) {
+        if (!"LIVE".equals(event.sessionKind())) return;
+        rtProtect.invalidate(event.coinPair());
+        rtStopLossLastCheckMs.remove(event.coinPair());
+        spikeCheckLastMs.remove(event.coinPair());
+    }
+
     @Transactional
     public void onRealtimePriceEvent(RealtimePriceEvent event) {
         try {
@@ -3323,8 +3549,24 @@ public class LiveTradingService {
 
     private void doOnRealtimePriceEvent(RealtimePriceEvent event) {
         String coinCode = event.getCoinCode();
+        long protectGeneration = rtProtect.generation(coinCode);
         BigDecimal price = event.getPrice();
         long now = System.currentTimeMillis();
+
+        // 🔴 N02 (2026-11-01): 관측 시각이 유효기간을 넘은 가격은 현재가가 아니다 — 시세 장부와 같은 정의(MarkPriceBook).
+        //    이력·점검 간격·SL 점검 시각을 남기기 전에 버린다. 낡은 체결가로 손절 매도를 내거나 TP 를 올리지 않는다.
+        if (markPriceBook != null && markPriceBook.isStale(event.getObservedAt(), Instant.now())) {
+            log.debug("낡은 실시간 시세 무시: {} {} 관측 {}", coinCode, price, event.getObservedAt());
+            return;
+        }
+
+        // 🔴 N16 (2026-11-05): 가격이 아닌 값(null·0·음수)은 버린다 — 시세 장부와 같은 정의({@link MarkPriceBook#isPrice}).
+        //    0 은 '손절가 이하'로 읽혀 보호 매도를 냈고, null 은 이력·점검 시각을 오염시켜 다음 정상 가격의 점검을 막거나 가렸다.
+        //    운영 웹소켓 파서는 체결가가 없는 ticker 를 0 으로 메운다. 이력·점검 간격·SL 점검 시각을 남기기 전에 버린다.
+        if (!MarkPriceBook.isPrice(price)) {
+            log.warn("가격이 아닌 실시간 시세 무시: {} {} 관측 {} 출처 {}", coinCode, price, event.getObservedAt(), event.getSource());
+            return;
+        }
 
         // 1. 가격 이력 업데이트 (throttle 전 — 항상 기록)
         updatePriceHistory(coinCode, price, now);
@@ -3334,8 +3576,12 @@ public class LiveTradingService {
         boolean spikeDown = spikeRate.compareTo(SPIKE_DOWN_THRESHOLD) <= 0;
         boolean spikeUp   = spikeRate.compareTo(SPIKE_UP_THRESHOLD) >= 0;
 
-        // 3. throttle — 급등락 시 1초, 평상시 5초
-        if (spikeDown || spikeUp) {
+        // 3. throttle — 급등락 시 1초, 평상시 5초. 단, 남은 보호선을 실제 손절 판정 규칙대로 처음 발동하는 유효 시세는
+        //    간격과 무관하게 한 번 점검한다(v1.155 §4-2 → v1.157 §125: 근사선 조기 점검이 실제 첫 발동을 소비하지 않는다).
+        boolean firstCross = rtProtect.firstHit(coinCode, price, protectGeneration);
+        if (firstCross) {
+            log.info("보호선 첫 발동 — 점검 간격과 무관하게 점검: {} {}", coinCode, price);
+        } else if (spikeDown || spikeUp) {
             Long lastSpike = spikeCheckLastMs.get(coinCode);
             if (lastSpike != null && now - lastSpike < SPIKE_CHECK_INTERVAL_MS) return;
             spikeCheckLastMs.put(coinCode, now);
@@ -3348,19 +3594,27 @@ public class LiveTradingService {
         rtStopLossLastCheckMs.put(coinCode, now);
 
         List<LiveTradingSessionEntity> sessions = sessionRepository.findByStatus("RUNNING");
+        RealtimeProtectLines.Collector nextLines = rtProtect.collector(protectGeneration);   // 이번 점검 뒤에도 OPEN 으로 남는 포지션의 손절 판정 입력
         for (LiveTradingSessionEntity session : sessions) {
             if (!coinCode.equals(session.getCoinPair())) continue;
 
-            Optional<PositionEntity> openPos = positionRepository
-                    .findBySessionKindAndSessionIdAndCoinPairAndStatus("LIVE", session.getId(), coinCode, "OPEN");
-            if (openPos.isEmpty()) continue;
+            List<PositionEntity> openPositions = positionRepository
+                    .findBySessionKindAndSessionIdAndCoinPairAndStatusList("LIVE", session.getId(), coinCode, "OPEN");
+            if (openPositions.isEmpty()) continue;
 
-            PositionEntity pos = openPos.get();
+            // Duplicate OPEN rows are anomalous, but each retained protection line must still be checked.
+            if (openPositions.size() > 1) {
+                log.error("🔴 LIVE 중복 OPEN 포지션 {}건 — 보호선은 모두 점검하고 수동 확인 필요 (id={}, posIds={})",
+                        openPositions.size(), session.getId(),
+                        openPositions.stream().map(PositionEntity::getId).toList());
+            }
+            boolean sellIntentPending = orderRepository
+                    .existsBySessionKindAndSessionIdAndCoinPairAndSideAndStateIn("LIVE", session.getId(), coinCode,
+                            "SELL", OrderExecutionEngine.ACTIVE_STATES);
+            for (PositionEntity pos : openPositions) {
             if (pos.getAvgPrice() == null || pos.getAvgPrice().compareTo(BigDecimal.ZERO) <= 0) continue;
 
-            BigDecimal pnlPct = price.subtract(pos.getAvgPrice())
-                    .divide(pos.getAvgPrice(), 6, RoundingMode.HALF_UP)
-                    .multiply(BigDecimal.valueOf(100));
+            BigDecimal pnlPct = RealtimeProtectLines.pnlPct(price, pos.getAvgPrice());
 
             BigDecimal stopLossPct = session.getStopLossPct() != null
                     ? session.getStopLossPct() : exitConfig().getStopLossPct();
@@ -3368,21 +3622,32 @@ public class LiveTradingService {
             // §9 SL 점검 시각 기록
             recordSlCheck(session.getId());
 
-            // 기존 손절 체크 (stopLossPrice 절대가 우선, 없으면 stopLossPct %)
-            boolean slTriggered = (pos.getStopLossPrice() != null)
-                    ? price.compareTo(pos.getStopLossPrice()) <= 0
-                    : pnlPct.compareTo(stopLossPct.negate()) <= 0;
+            // 기존 손절 체크 (stopLossPrice 절대가 우선, 없으면 stopLossPct %) — 첫 발동 판단과 같은 메서드(v1.157 §125)
+            boolean slTriggered = RealtimeProtectLines.stopHit(price, pos.getAvgPrice(), pos.getStopLossPrice(), stopLossPct);
 
             if (slTriggered) {
-                log.warn("실시간 손절 발동 (WS): sessionId={}, {}, 손익={}%",
+                if (sellIntentPending) {
+                    warnProtectionSellBlocked(session.getId(), pos.getId(), coinCode);
+                    // Keep sibling exposure OPEN and protected while another LIVE SELL intent is unresolved.
+                    nextLines.add(pos.getAvgPrice(), pos.getStopLossPrice(), stopLossPct, null);
+                    continue;
+                }
+                sellIntentPending = true;
+                // O3 (2026-11-07 총괄 v1.134): REST 폴백 시세도 이 처리기를 지난다 — 출처를 단정하지 않는 '실시간 손절'.
+                log.warn("실시간 손절 발동: sessionId={}, {}, 손익={}%",
                         session.getId(), coinCode, pnlPct);
                 // 🔴 알림은 청산 성공 뒤에만 (2026-10-07) — 폴링 경로와 같은 이유다.
-                if (executeSessionSell(session, pos, price, "실시간 손절(WS) — 손익률 " + pnlPct + "%",
+                if (executeSessionSell(session, pos, price, "실시간 손절 — 손익률 " + pnlPct + "%",
                         ExitReason.STOP_LOSS)) {
                     telegramService.notifyStopLoss(coinCode, pnlPct.doubleValue(), session.getId());
+                } else {
+                    // 매도 실패 — 계속 보유. 이미 발동 구간이라 다음 시세는 첫 발동이 아니고 종전 간격대로 다시 점검한다(유계).
+                    nextLines.add(pos.getAvgPrice(), pos.getStopLossPrice(), stopLossPct, null);
                 }
                 continue;
             }
+            // LIVE 실시간 처리기는 익절로 매도하지 않는다(익절가는 아래 트레일링만) — 손절 판정 입력만 남긴다.
+            nextLines.add(pos.getAvgPrice(), pos.getStopLossPrice(), stopLossPct, null);
 
             // 급락 처리 — 2026-08-06 제거. SL을 좁히지 않는다.
             //
@@ -3398,17 +3663,8 @@ public class LiveTradingService {
                         session.getId(), coinCode, pnlPct, pos.getStopLossPrice());
             }
 
-            // 실시간 익절 체크 (Phase 0 Wave 1 — DYNAMIC WS 경로와 통일, TP 갱신 후 60초 폴링 누락 방지)
-            if (pos.getTakeProfitPrice() != null && price.compareTo(pos.getTakeProfitPrice()) >= 0) {
-                log.info("실시간 익절 발동 (WS): sessionId={}, {}, 현재가={} ≥ 익절가={} (손익={}%)",
-                        session.getId(), coinCode, price, pos.getTakeProfitPrice(), pnlPct);
-                executeSessionSell(session, pos, price,
-                        "실시간 익절(WS) — 현재가 " + price + " ≥ 익절가 " + pos.getTakeProfitPrice(),
-                        ExitReason.TAKE_PROFIT);
-                continue;
-            }
-
-            // TP 트레일링 (단방향 ratchet, 고점 추적) — 익절 미도달 시에만 갱신한다.
+            // TP 트레일링 (단방향 ratchet, 고점 추적) — LIVE 실시간 처리기는 익절로 매도하지 않고(3649행·S07/A07 계약)
+            // 고가로 TP만 끌어올린다. 익절 청산은 주기 평가 경로와 LIVE_ALIGNED 동일하게 처리한다.
             if (pos.getEntryPrice() != null && pos.getTakeProfitPrice() != null) {
                 var updatedLevels = riskManagementService.getExitRuleChecker().updateTrailingStops(
                         price, pos.getEntryPrice(),
@@ -3421,6 +3677,11 @@ public class LiveTradingService {
                     positionRepository.save(pos);
                 }
             }
+            }
+        }
+        if (!nextLines.store(coinCode)) {
+            rtStopLossLastCheckMs.remove(coinCode);
+            spikeCheckLastMs.remove(coinCode);
         }
     }
 
@@ -3544,7 +3805,16 @@ public class LiveTradingService {
 
     /** 세션 거래 코인의 캔들 — 최신 완료 봉·결측 조건을 어기면 빈 목록(판정 불가). BTC 관문 캔들에는 쓰지 않는다. */
     private List<Candle> freshCandles(String coinPair, String timeframe, List<Candle> candles) {
-        return candleFreshnessGuard == null ? candles : candleFreshnessGuard.filter("LIVE", coinPair, timeframe, candles);
+        return candleFreshnessGuard == null ? candles : candleFreshnessGuard.filter("LIVE", coinPair, timeframe, candles, judgeNow());
+    }
+
+    /**
+     * LIVE 판단 시각 (총괄 v1.154 §5 B01, 2026-11-12) — 공통 시계({@link EntryClock}), 운영 기본은 시스템 UTC 라 동작 같다.
+     * 쓰는 곳은 세 접점뿐: 캔들 조회 상한({@link #loadRecentCandles}), 캔들 최신성 관문({@link #freshCandles}), 신호 매도 최소 보유 시간.
+     * DB 감사·주문·체결 시각, 실시간 손절 throttle, 시간 손절·DYNAMIC 은 실제 시각 그대로다.
+     */
+    private Instant judgeNow() {
+        return entryClock != null ? entryClock.now() : Instant.now();
     }
 
     /**
@@ -3574,7 +3844,7 @@ public class LiveTradingService {
     }
 
     private List<Candle> loadRecentCandles(String coinPair, String timeframe) {
-        Instant to = Instant.now();
+        Instant to = judgeNow();   // B01 접점 ① 캔들 조회 상한 (v1.154 §5)
         Instant from = to.minus(CANDLE_LOOKBACK * TimeframeUtils.toMinutes(timeframe), ChronoUnit.MINUTES);
 
         return candleDataRepository.findCandles(coinPair, timeframe, from, to).stream()
@@ -3663,4 +3933,13 @@ public class LiveTradingService {
         Instant t = RealtimePriceEvent.tradeTime(ticker);
         return t != null ? t : Instant.EPOCH;
     }
+    private EvaluationAttemptGate.Decision evaluationDecision(LiveTradingSessionEntity session, String coin, Instant closed) {
+        if (evaluationAttemptGate == null) return EvaluationAttemptGate.Decision.LEGACY;
+        EvaluationAttemptGate.Decision decision=evaluationAttemptGate.decide(()->new EvaluationAttemptLedger.Key(
+                EvaluationAttemptLedger.Engine.LIVE, EvaluationAttemptLedger.Mode.REAL, session.getId(), session.getStartedAt(),
+                rulesetRegistry.hashFor(session),coin,session.getTimeframe(),closed));
+        if (!decision.permits()) log.warn("Evaluation attempt blocked: engine=LIVE sid={} coin={} decision={}",session.getId(),coin,decision);
+        return decision;
+    }
+
 }

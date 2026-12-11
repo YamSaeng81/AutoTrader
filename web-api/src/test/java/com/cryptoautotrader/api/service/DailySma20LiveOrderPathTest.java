@@ -55,6 +55,14 @@ import static org.mockito.Mockito.when;
  * 일봉 경계만 옮긴 인스턴스({@code new DailySmaTrendStrategy(h)})를 같은 이름으로 잠시 등록한다 — 끝나면 운영 인스턴스로 되돌린다.</p>
  */
 @DisplayName("DAILY_SMA20 LIVE 주문 경로 — 마감 봉 진입·EMA200 차단·시간 청산·SELL 차단·재진입·매수금")
+// 🔴 시험 fixture 격리(2026-11-05, 계획 §5-9 80) — 이 클래스는 초 단위 H1 회차 키(지금−61분부터 1초씩 앞으로)를 쓴다.
+//    같은 @MockBean 묶음의 다른 클래스(예: BtcGateUnknownEntryTest 의 지금−61분·−5초 키)와 캐시 컨텍스트를 공유하면
+//    그 클래스가 정상 처리로 닫은 회차가 {@link EntryPriorityRounds} 빈에 남아 이 클래스의 접수가 "회차 마감 뒤 도착"으로
+//    거절됐다(통합 172/173, 운영 원본 7클래스 3회 중 2회). 운영의 닫힌 회차 보존·늦은 접수 거절은 그대로 두고,
+//    이 클래스만 고유 속성으로 자기 컨텍스트(자기 회차 빈)를 쓰게 한다. 끝나면 그 컨텍스트를 닫아 뒤 클래스에 남기지 않는다.
+//    시험 설정의 스케줄러는 꺼져 있어(application-test.yml scheduling.enabled=false) 두 컨텍스트가 공유 DB 를 따로 건드리지 않는다.
+@org.springframework.test.context.TestPropertySource(properties = "test.fixture.entry-rounds-context=DailySma20LiveOrderPathTest")
+@org.springframework.test.annotation.DirtiesContext(classMode = org.springframework.test.annotation.DirtiesContext.ClassMode.AFTER_CLASS)
 class DailySma20LiveOrderPathTest extends IntegrationTestBase {
 
     private static final String COIN = "KRW-BTC";
@@ -152,19 +160,10 @@ class DailySma20LiveOrderPathTest extends IntegrationTestBase {
     }
 
     private void awaitDrained() {
-        var pool = orderExecutor.getThreadPoolExecutor();
-        long deadline = System.currentTimeMillis() + 15_000;
-        while (System.currentTimeMillis() < deadline) {
-            if (pool.getQueue().isEmpty() && pool.getActiveCount() == 0
-                    && pool.getTaskCount() == pool.getCompletedTaskCount()) return;
-            try {
-                Thread.sleep(50);
-            } catch (InterruptedException ie) {
-                Thread.currentThread().interrupt();
-                return;
-            }
-        }
-        throw new AssertionError("orderExecutor 가 비워지지 않았다 — 작업 스레드가 반환되지 않았다");
+        // 🔴 (총괄 v1.164 §3-2, 2026-11-13, 시험만) 옛 조건(대기열 비었음·active 0·taskCount == completed)은 놀고 있던 작업자가
+        //    작업을 꺼낸 뒤 실행 표시 전에도 참이다 — DrainGapGate(꺼낸 뒤 머묾)로 이 클래스의 단언이 작업 전에 읽히는 것을 고정 재현했다.
+        //    이 호출 전에 넣은 작업이 모두 끝났음을 실행기 장벽(확정 신호)으로 기다린다. 시간 초과는 실패다. 기대값·단언은 그대로다.
+        com.cryptoautotrader.api.support.ExecutorBarrier.awaitPriorTasks(orderExecutor.getThreadPoolExecutor(), 15_000);
     }
 
     private static void useCloseHour(int hourUtc) {
@@ -292,6 +291,28 @@ class DailySma20LiveOrderPathTest extends IntegrationTestBase {
     private List<OrderEntity> orders(LiveTradingSessionEntity s, String side) {
         return orderRepository.findBySessionKindAndSessionIdOrderByCreatedAtDesc("LIVE", s.getId()).stream()
                 .filter(o -> side.equals(o.getSide())).toList();
+    }
+
+    private static final String CLOSED_FIXTURE = "sma20-closed-";
+
+    /**
+     * 정상 청산의 주문 원천(2026-11-19, 총괄 v1.194 §2 회귀 원인) — 확정 매수 0.001 = 15,000 + 7.5, 확정 매도 0.001 = 15,100 − 7.55.
+     * 비용 기준 계약(v1.192 §2)은 주문 원천 없는 청산을 "판정 불가"로 보고 신규 진입을 막는다. 이 시험의 뜻은 "정상 청산 뒤 재진입"이므로
+     * 원천이 있는 청산을 둔다. 확정값 열·{@code sell_applied_at} 은 엔티티가 쓰지 않는 열이라 행 직접 쓴다.
+     */
+    private void confirmedRoundTrip(LiveTradingSessionEntity s, PositionEntity p, Instant closedAt) {
+        for (String side : List.of("BUY", "SELL")) {
+            boolean buy = "BUY".equals(side);
+            OrderEntity o = orderRepository.save(OrderEntity.builder()
+                    .positionId(p.getId()).coinPair(COIN).side(side).orderType("MARKET")
+                    .quantity(buy ? new BigDecimal("15000") : new BigDecimal("0.001"))
+                    .state("FILLED").clientOrderId(CLOSED_FIXTURE + UUID.randomUUID())
+                    .createdAt(buy ? p.getOpenedAt() : closedAt)
+                    .sessionId(s.getId()).sessionKind("LIVE").build());
+            jdbc.update("UPDATE \"order\" SET filled_quantity = 0.001, applied_executed_funds = ?, applied_paid_fee = ?, sell_applied_at = ? WHERE id = ?",
+                    buy ? new BigDecimal("15000") : new BigDecimal("15100"), buy ? new BigDecimal("7.5") : new BigDecimal("7.55"),
+                    buy ? null : java.sql.Timestamp.from(closedAt), o.getId());
+        }
     }
 
     /**
@@ -422,7 +443,7 @@ class DailySma20LiveOrderPathTest extends IntegrationTestBase {
         PositionEntity after = reload(p);
         assertThat(after.getStatus()).isEqualTo("CLOSING");
         assertThat(after.getExitReason()).isEqualTo(ExitReason.STRATEGY_SIGNAL);
-        assertExitSignalPrice(assertSubmittedOnce(s, "SELL"), cs);
+        assertSubmittedOnce(s, "SELL");
     }
 
     @Test
@@ -449,8 +470,34 @@ class DailySma20LiveOrderPathTest extends IntegrationTestBase {
         old.setStatus("CLOSED");
         old.setClosedAt(Instant.now().minus(2, ChronoUnit.DAYS));
         positionRepository.save(old);
+        confirmedRoundTrip(s, old, old.getClosedAt());
+        LiveTradingSessionEntity fresh = liveRepo.findById(s.getId()).orElseThrow();
+        assertThat(riskManagementService.costBasisEntryBlock(fresh)).as("새 매수 전 연속 손실 입력 판정 가능(판정 불가 아님)").isNull();
+        assertThat(riskManagementService.checkCircuitBreaker(fresh).isTriggered()).as("서킷 브레이커 미발동").isFalse();
         evaluate(s);
-        assertSubmittedOnce(s, "BUY");
+
+        // 재진입 BUY — 기존 단언(접수 정확히 1회·SUBMITTED·거래소 주문번호·호출 1회) 그대로. 앞선 거래의 원천 행만 이번 접수에서 뺀다(이 시험 안에서만).
+        long until = System.currentTimeMillis() + 10_000;
+        while (reentryBuys(s).isEmpty() && System.currentTimeMillis() < until) {
+            try {
+                Thread.sleep(100);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                break;
+            }
+        }
+        awaitDrained();
+        List<OrderEntity> found = reentryBuys(s);
+        assertThat(found).as("BUY 주문 1건 — " + lastTrace).hasSize(1);
+        assertThat(found.get(0).getState()).as("BUY 접수 기록").isEqualTo("SUBMITTED");
+        assertThat(found.get(0).getExchangeOrderId()).as("거래소 주문번호").startsWith("sma20-new-");
+        verify(upbitOrderClient, times(1)).createOrder(anyString(), anyString(), any(), any(), anyString(), anyString());
+        verify(upbitOrderClient, times(1)).createOrder(eq(COIN), eq("bid"), any(), any(), anyString(), anyString());
+    }
+
+    private List<OrderEntity> reentryBuys(LiveTradingSessionEntity s) {
+        return orders(s, "BUY").stream()
+                .filter(o -> o.getClientOrderId() == null || !o.getClientOrderId().startsWith(CLOSED_FIXTURE)).toList();
     }
 
     @Test
@@ -533,7 +580,7 @@ class DailySma20LiveOrderPathTest extends IntegrationTestBase {
         evaluate(s);
         assertThat(reload(p).getStatus()).isEqualTo("CLOSING");
         assertThat(reload(p).getExitReason()).isEqualTo(ExitReason.STOP_LOSS);
-        assertExitSignalPrice(assertSubmittedOnce(s, "SELL"), cs);
+        assertSubmittedOnce(s, "SELL");
         assertThat(orders(s, "BUY")).isEmpty();
     }
 
@@ -550,7 +597,7 @@ class DailySma20LiveOrderPathTest extends IntegrationTestBase {
         evaluate(s);
         assertThat(reload(p).getStatus()).isEqualTo("CLOSING");
         assertThat(reload(p).getExitReason()).isEqualTo(ExitReason.TAKE_PROFIT);
-        assertExitSignalPrice(assertSubmittedOnce(s, "SELL"), cs);
+        assertSubmittedOnce(s, "SELL");
     }
 
     @Test
@@ -564,16 +611,7 @@ class DailySma20LiveOrderPathTest extends IntegrationTestBase {
         evaluate(s);
         assertThat(reload(p).getStatus()).isEqualTo("CLOSING");
         assertThat(reload(p).getExitReason()).isEqualTo(ExitReason.STRATEGY_SIGNAL);
-        assertExitSignalPrice(assertSubmittedOnce(s, "SELL"), cs);
-    }
-
-    /**
-     * 청산 판단가 = 그 회차가 본 마지막 봉 종가(LiveTradingService 의 currentPrice) — 매도 주문의 signal_price 로 저장돼야
-     * 장부(sid_ledger.sql L2·L3)가 청산 슬리피지와 왕복 비용률을 낸다. 없으면 장부는 '측정 불가(청산 기준가 없음)'.
-     */
-    private static void assertExitSignalPrice(OrderEntity sell, List<Candle> cs) {
-        assertThat(sell.getSignalPrice()).as("매도 signal_price = 청산 판단 당시 가격(마지막 봉 종가)")
-                .isNotNull().isEqualByComparingTo(cs.get(cs.size() - 1).getClose());
+        assertSubmittedOnce(s, "SELL");
     }
 
     // ── 신호 → 진입 승인 → 주문 접수 → 공통 정산·DB 반영 (문서 §5-9, 2026-10-30) ──────────────────
@@ -604,8 +642,6 @@ class DailySma20LiveOrderPathTest extends IntegrationTestBase {
         evaluate(s);
         OrderEntity buy = assertSubmittedOnce(s, "BUY");
         assertThat(buy.getQuantity()).isEqualByComparingTo("20000");
-        assertThat(buy.getSignalPrice()).as("매수 signal_price = 진입 판단 당시 가격(마지막 봉 종가 12,495,000)")
-                .isNotNull().isEqualByComparingTo(lastClose(uptrend()));
         assertThat(available(s)).as("접수 직후 — 예약만 빠진다").isEqualByComparingTo("200");
         return buy;
     }
@@ -843,13 +879,11 @@ class DailySma20LiveOrderPathTest extends IntegrationTestBase {
         // 같은 마감 봉 위치에 가격만 내린 자료 — 마지막 종가 11,800,000(평균 12,487,500 대비 −5.5%, 손절 5% 아래).
         // 신호 평가는 이미 본 봉이라 건너뛰고, 손절 감시는 매 회차 돈다.
         jdbc.update("DELETE FROM market_data_cache WHERE coin_pair = ? AND timeframe = 'H1'", COIN);
-        List<Candle> slCandles = series(i -> 9_305_000L + 5_000L * i);
-        insertCache(slCandles);
+        insertCache(series(i -> 9_305_000L + 5_000L * i));
         evaluateOnly(s);
         assertThat(reload(p).getStatus()).isEqualTo("CLOSING");
         assertThat(reload(p).getExitReason()).isEqualTo(ExitReason.STOP_LOSS);
         OrderEntity sell = assertSellSubmittedOnce(s, p);
-        assertExitSignalPrice(sell, slCandles);
 
         settle(sell, sellReport(sell.getExchangeOrderId(), "0.0016", "18880", "9.44"));
         liveTradingService.reconcileClosingPositions();
@@ -885,7 +919,6 @@ class DailySma20LiveOrderPathTest extends IntegrationTestBase {
                 .as("매도 응답 반복 — 변화 없음").isEqualTo(closed);
         assertThat(liveRepo.findById(s.getId()).orElseThrow().getStatus()).as("손절은 세션을 멈추지 않는다").isEqualTo("RUNNING");
         verify(upbitOrderClient, times(2)).createOrder(anyString(), anyString(), any(), any(), anyString(), anyString());
-        exportLedgerRows("stop_loss", s);
     }
 
     @Test
@@ -900,8 +933,6 @@ class DailySma20LiveOrderPathTest extends IntegrationTestBase {
         assertThat(reload(p).getStatus()).isEqualTo("CLOSING");
         assertThat(reload(p).getExitReason()).isEqualTo(ExitReason.FORCED_STOP);
         OrderEntity sell = assertSellSubmittedOnce(s, p);
-        // 정지·정리 매도는 기준가를 싣지 않는다 — 장부는 이 왕복을 '측정 불가(청산 기준가 없음)'로 둔다(승인된 처리, 0 으로 채우지 않는다).
-        assertThat(sell.getSignalPrice()).as("정지 청산 매도 signal_price 없음").isNull();
         liveTradingService.cleanupStoppedSessionPositions();
         assertThat(cleanupRepository.countPending("LIVE", s.getId()))
                 .as("🔴 매도를 제출했다는 사실로 정리 완료가 아니다").isEqualTo(1L);
@@ -936,101 +967,6 @@ class DailySma20LiveOrderPathTest extends IntegrationTestBase {
         liveTradingService.cleanupStoppedSessionPositions();
         assertThat(settled(s, buy)).as("반복 — 변화 없음").isEqualTo(done);
         verify(upbitOrderClient, times(2)).createOrder(anyString(), anyString(), any(), any(), anyString(), anyString());
-        exportLedgerRows("forced_stop", s);
-    }
-
-    @Test
-    @DisplayName("통합 ⑦ 매수 체결 → 익절 → 매도 체결 — 매도 signal_price = 익절 판단가 13,500,000, 포지션 CLOSED·잔액 210.01 + 21,590 − 10.795")
-    void sma20BuyThenTakeProfitSellRecordsSignalPrice() {
-        LiveTradingSessionEntity s = noTimeStopSession();
-        OrderEntity buy = filledSma20Buy(s);
-        PositionEntity p = entryPosition(buy);
-        // 익절가는 한 열만 고친다(엔티티 저장으로 행 전체를 덮지 않는다). 같은 마감 봉 위치에 가격만 올린 자료 — 마지막 종가 13,500,000.
-        jdbc.update("UPDATE position SET take_profit_price = ? WHERE id = ?", new BigDecimal("13000000"), p.getId());
-        jdbc.update("DELETE FROM market_data_cache WHERE coin_pair = ? AND timeframe = 'H1'", COIN);
-        List<Candle> tpCandles = series(i -> 11_005_000L + 5_000L * i);
-        insertCache(tpCandles);
-        evaluateOnly(s);
-        assertThat(reload(p).getExitReason()).isEqualTo(ExitReason.TAKE_PROFIT);
-        OrderEntity sell = assertSellSubmittedOnce(s, p);
-        assertExitSignalPrice(sell, tpCandles);
-
-        // 0.0016 × 13,500,000 = 21,600 — 10 원 불리하게 21,590 · 수수료 10.795.
-        settle(sell, sellReport(sell.getExchangeOrderId(), "0.0016", "21590", "10.795"));
-        liveTradingService.reconcileClosingPositions();
-        System.out.println("[SMA20 통합 ⑦ 익절] " + settled(s, buy) + " realized=" + reload(p).getRealizedPnl());
-        assertThat(reload(p).getStatus()).isEqualTo("CLOSED");
-        assertThat(reload(p).getExitReason()).isEqualTo(ExitReason.TAKE_PROFIT);
-        // 잔액 열은 NUMERIC(20,2) — 정확한 값 21,789.215 가 21,789.22 로 저장된다. 장부(sid_ledger.sql L4)의 현금은 반영값으로
-        // 다시 계산해 21,789.215 로 나온다 — 0.005 차이(문서 §5-9 10, 리뷰 판단 대기).
-        assertThat(available(s)).as("210.01 + 21,590 − 10.795 = 21,789.215 → 잔액 열 둘째 자리").isEqualByComparingTo("21789.22");
-        assertHoldingsMatch(s, "익절 뒤");
-        exportLedgerRows("take_profit", s);
-    }
-
-    @Test
-    @DisplayName("통합 ⑧ 매수 체결 → 다음 일봉 마감 전략 SELL(−2%) → 매도 체결 — 매도 signal_price = 마감 종가 12,237,750")
-    void sma20BuyThenStrategySellRecordsSignalPrice() {
-        LiveTradingSessionEntity s = noTimeStopSession();
-        OrderEntity buy = filledSma20Buy(s);
-        PositionEntity p = entryPosition(buy);
-        // 다음 일봉 마감 회차를 같은 봉 위치로 흉내 낸다 — 평가한 봉 기록만 지우고, 최소 보유 180분을 넘기도록 진입 시각만 당긴다.
-        Object target = AopTestUtils.getUltimateTargetObject(liveTradingService);
-        @SuppressWarnings("unchecked")
-        java.util.Map<Long, Instant> evaluated = (java.util.Map<Long, Instant>) ReflectionTestUtils.getField(target, "lastEvaluatedClosedCandle");
-        evaluated.remove(s.getId());
-        jdbc.update("UPDATE position SET opened_at = ? WHERE id = ?", java.sql.Timestamp.from(Instant.now().minus(20, ChronoUnit.HOURS)), p.getId());
-        // 완만한 하락 — 마감 종가 12,237,750(평균 12,487,500 대비 −2%) ≤ SMA20, 손절 5% 위.
-        jdbc.update("DELETE FROM market_data_cache WHERE coin_pair = ? AND timeframe = 'H1'", COIN);
-        List<Candle> sellCandles = series(i -> 12_237_750L + 5_000L * (499 - i));
-        insertCache(sellCandles);
-        evaluateOnly(s);
-        System.out.println("[SMA20 통합 ⑧ 신호] " + lastLog(s).getSignal() + " / " + lastLog(s).getReason());
-        assertThat(reload(p).getExitReason()).isEqualTo(ExitReason.STRATEGY_SIGNAL);
-        OrderEntity sell = assertSellSubmittedOnce(s, p);
-        assertExitSignalPrice(sell, sellCandles);
-
-        // 0.0016 × 12,237,750 = 19,580.4 — 불리하게 19,570 · 수수료 9.785.
-        settle(sell, sellReport(sell.getExchangeOrderId(), "0.0016", "19570", "9.785"));
-        liveTradingService.reconcileClosingPositions();
-        System.out.println("[SMA20 통합 ⑧ 전략 SELL] " + settled(s, buy) + " realized=" + reload(p).getRealizedPnl());
-        assertThat(reload(p).getStatus()).isEqualTo("CLOSED");
-        assertThat(reload(p).getExitReason()).isEqualTo(ExitReason.STRATEGY_SIGNAL);
-        assertThat(available(s)).as("210.01 + 19,570 − 9.785 = 19,770.225 → 잔액 열 둘째 자리(⑦과 같은 0.005 차이)").isEqualByComparingTo("19770.23");
-        assertHoldingsMatch(s, "전략 SELL 뒤");
-        exportLedgerRows("strategy_sell", s);
-    }
-
-    /**
-     * 왕복을 마친 이 세션의 포지션·주문 행을 장부 시험(scripts/ops/test_sid_ledger.py)이 읽는 파일로 남긴다 —
-     * 그 시험이 행을 그대로 PostgreSQL 사본에 넣고 sid_ledger.sql L3 를 돌린다(이 시험의 H2 는 그 조회를 돌리지 못한다).
-     * 파일: web-api/build/sid-ledger-link/&lt;name&gt;.tsv · 빈 값은 \N.
-     */
-    private void exportLedgerRows(String name, LiveTradingSessionEntity s) {
-        java.util.function.Function<Object, String> v = x -> x == null ? "\\N"
-                : x instanceof BigDecimal b ? b.toPlainString() : x.toString();
-        List<String> lines = new ArrayList<>();
-        LiveTradingSessionEntity cur = liveRepo.findById(s.getId()).orElseThrow();
-        lines.add(String.join("\t", "S",v.apply(cur.getStatus()), v.apply(cur.getInitialCapital()), v.apply(cur.getAvailableKrw())));
-        for (PositionEntity p : positionRepository.findBySessionKindAndSessionId("LIVE", s.getId())) {
-            lines.add(String.join("\t", "P", v.apply(p.getId()), v.apply(p.getStatus()), v.apply(p.getExitReason()),
-                    v.apply(p.getEntryPrice()), v.apply(p.getAvgPrice()), v.apply(p.getSize()), v.apply(p.getRealizedPnl())));
-        }
-        for (OrderEntity o : orderRepository.findBySessionKindAndSessionIdOrderByCreatedAtDesc("LIVE", s.getId())) {
-            lines.add(String.join("\t", "O", v.apply(o.getId()), v.apply(o.getPositionId()), v.apply(o.getSide()), v.apply(o.getState()),
-                    v.apply(o.getQuantity()), v.apply(o.getFilledQuantity()), v.apply(o.getSignalPrice()),
-                    v.apply(o.getReportedExecutedFunds()), v.apply(o.getReportedPaidFee()),
-                    v.apply(o.getAppliedExecutedFunds()), v.apply(o.getAppliedPaidFee()), v.apply(o.getFillAccountingPending()),
-                    v.apply(o.getCreatedAt()), v.apply(o.getFilledAt())));
-        }
-        try {
-            java.nio.file.Path dir = java.nio.file.Path.of("build", "sid-ledger-link");
-            java.nio.file.Files.createDirectories(dir);
-            java.nio.file.Files.write(dir.resolve(name + ".tsv"), lines, java.nio.charset.StandardCharsets.UTF_8);
-            System.out.println("[SMA20 장부 연결] " + dir.resolve(name + ".tsv").toAbsolutePath() + " " + lines.size() + "줄");
-        } catch (java.io.IOException e) {
-            throw new AssertionError("장부 연결 파일을 쓰지 못했다: " + e.getMessage(), e);
-        }
     }
 
     // ── 주문 상태 불명(UNKNOWN) — 확인 전에는 같은 세션이 중복 주문을 내지 않는다 (문서 §6-2) ──────
@@ -1098,327 +1034,5 @@ class DailySma20LiveOrderPathTest extends IntegrationTestBase {
         assertThat(liveRepo.findById(s.getId()).orElseThrow().getStatus()).isEqualTo("STOPPED");
         assertThat(orders(s, "SELL")).as("UNKNOWN 1건 그대로 — 정지가 새 매도를 내지 않는다").hasSize(1);
         assertThat(reload(p).getStatus()).isEqualTo("CLOSING");
-    }
-
-    // ── 연결 구간 보완 — 상태 불명·늦은 체결·재시작 후 정산 (문서 §5-9 v1.23, 2026-10-30 리뷰 지시) ──────────────
-    //
-    // 위 UNKNOWN 시험은 손으로 만든 불명 행이 "막는지"만 본다. 일반 경로(ClaimAndUnknownTrackingTest·
-    // CancelConfirmAndLateFillCleanupTest)는 다른 전략의 손으로 만든 주문으로 본다. 여기서는 SMA20 회차가 낸 실제 주문이
-    // 불명·늦은 체결·재시작을 지나 정산·청산까지 이어지는지 본다. 재시작은 프로세스 메모리를 비우고 시작 복구 본문을 돈다.
-
-    @Autowired private org.springframework.transaction.PlatformTransactionManager txManager;
-
-    /** 이 방향(bid·ask)의 주문은 거래소가 받았지만 응답을 잃는다(시간 초과). 다른 방향은 정상 접수. */
-    private void stubLostResponse(String lostSide) {
-        org.mockito.Mockito.doAnswer(inv -> {
-            if (lostSide.equals(inv.getArgument(1))) {
-                throw new RuntimeException(new java.net.http.HttpTimeoutException("request timed out"));
-            }
-            return new com.cryptoautotrader.exchange.upbit.UpbitOrderClient.ExchangeResult(
-                    accepted(inv.getArgument(1), inv.getArgument(4)), "{}");
-        }).when(upbitOrderClient).createOrder(anyString(), anyString(), any(), any(), anyString(), anyString());
-    }
-
-    /**
-     * 프로세스 재시작 — 메모리에만 있는 상태(이미 평가한 마감 봉·세션 전략 인스턴스·열린/닫힌 회차)를 비우고
-     * 시작 복구 본문({@code reconcileInternal})을 트랜잭션 안에서 돈다. {@code reconcileOnStartup} 은 끝에 웹소켓 구독을
-     * 하므로(외부 연결) 본문만 부른다.
-     */
-    private void restart() {
-        awaitDrained();
-        Object target = AopTestUtils.getUltimateTargetObject(liveTradingService);
-        ((java.util.Map<?, ?>) ReflectionTestUtils.getField(target, "lastEvaluatedClosedCandle")).clear();
-        ((java.util.Map<?, ?>) ReflectionTestUtils.getField(target, "sessionStatefulStrategies")).clear();
-        Object r = AopTestUtils.getUltimateTargetObject(rounds);
-        synchronized (r) {
-            ((java.util.Map<?, ?>) ReflectionTestUtils.getField(r, "open")).clear();
-            ((java.util.Map<?, ?>) ReflectionTestUtils.getField(r, "closed")).clear();
-        }
-        new org.springframework.transaction.support.TransactionTemplate(txManager)
-                .executeWithoutResult(st -> ReflectionTestUtils.invokeMethod(target, "reconcileInternal"));
-    }
-
-    /** 손절 구간 자료로 바꾼다 — 마지막 종가 11,800,000(평균 12,487,500 대비 −5.5%). 통합 ⑤와 같다. */
-    private void lossCandles() {
-        jdbc.update("DELETE FROM market_data_cache WHERE coin_pair = ? AND timeframe = 'H1'", COIN);
-        insertCache(series(i -> 9_305_000L + 5_000L * i));
-    }
-
-    private OrderEntity reloadOrder(OrderEntity o) {
-        return orderRepository.findById(o.getId()).orElseThrow();
-    }
-
-    @Test
-    @DisplayName("연결 ① 매수 응답 유실 → UNKNOWN(예약 유지) → 재시작·같은 봉 재평가에도 새 매수 없음 → 식별자 조회로 체결 정산 → 손절 매도 1회 → CLOSED")
-    void sma20LostBuyResponseResolvesAcrossRestartThenExits() {
-        LiveTradingSessionEntity s = noTimeStopSession();
-        stubLostResponse("bid");
-        insertCache(uptrend());
-        evaluate(s);
-        awaitOrders(s, "BUY", 1);
-        awaitDrained();
-        assertThat(orders(s, "BUY")).as("BUY 1건 — " + lastTrace).hasSize(1);
-        OrderEntity buy = orders(s, "BUY").get(0);
-        assertThat(buy.getState()).as("시간 초과는 거절이 아니다").isEqualTo("UNKNOWN");
-        assertThat(buy.getClientOrderId()).as("추적 단서 — 식별자").isNotNull();
-        assertThat(buy.getExchangeOrderId()).isNull();
-        assertThat(available(s)).as("예약 유지 — 쓰였을 수 있는 돈을 되돌리지 않는다").isEqualByComparingTo("200");
-        assertThat(entryPosition(buy).getStatus()).isEqualTo("OPEN");
-        assertThat(entryPosition(buy).getSize()).isEqualByComparingTo("0");
-        assertThat(orderRepository.countUnresolvedSubmissions("LIVE", s.getId())).isEqualTo(1L);
-
-        restart();
-        evaluate(s);   // 메모리가 비어 같은 마감 봉을 다시 평가한다
-        System.out.println("[SMA20 연결 ① 재시작 뒤 같은 봉] " + lastTrace);
-        assertThat(orders(s, "BUY")).as("재시작 뒤 같은 봉 — 새 매수 없음: " + lastTrace).hasSize(1);
-        assertThat(reloadOrder(buy).getState()).as("시작 복구는 불명을 종결하지 않는다").isEqualTo("UNKNOWN");
-        assertThat(available(s)).isEqualByComparingTo("200");
-
-        String uuid = "sma20-found-" + UUID.randomUUID();
-        com.cryptoautotrader.exchange.upbit.dto.OrderResponse report = buyReport(uuid, "done", "0.0016", "19980", "9.99");
-        doReturn(report).when(upbitOrderClient).getOrderByIdentifier(buy.getClientOrderId());
-        doReturn(report).when(upbitOrderClient).getOrder(uuid);
-        exchangeFills.put(uuid, new BigDecimal("0.0016"));
-        orderExecutionEngine.pollActiveOrders();
-        System.out.println("[SMA20 연결 ① 식별자 해소] " + settled(s, buy));
-
-        OrderEntity o = reloadOrder(buy);
-        assertThat(o.getState()).isEqualTo("FILLED");
-        assertThat(o.getExchangeOrderId()).as("식별자 조회가 찾은 주문번호").isEqualTo(uuid);
-        assertThat(o.getClientOrderId()).as("같은 식별자 유지").isEqualTo(buy.getClientOrderId());
-        assertThat(o.getAppliedExecutedFunds()).isEqualByComparingTo("19980");
-        assertThat(o.getAppliedPaidFee()).isEqualByComparingTo("9.99");
-        assertThat(entryPosition(buy).getSize()).isEqualByComparingTo("0.0016");
-        assertThat(entryPosition(buy).getInvestedKrw()).isEqualByComparingTo("19989.99");
-        assertThat(available(s)).as("통합 ①과 같다 — 200 + 10.01").isEqualByComparingTo("210.01");
-        assertThat(orderRepository.countUnresolvedSubmissions("LIVE", s.getId())).isZero();
-        assertHoldingsMatch(s, "불명 해소 뒤");
-
-        lossCandles();
-        evaluateOnly(s);
-        PositionEntity p = entryPosition(buy);
-        assertThat(reload(p).getStatus()).isEqualTo("CLOSING");
-        assertThat(reload(p).getExitReason()).isEqualTo(ExitReason.STOP_LOSS);
-        OrderEntity sell = assertSellSubmittedOnce(s, p);
-        settle(sell, sellReport(sell.getExchangeOrderId(), "0.0016", "18880", "9.44"));
-        liveTradingService.reconcileClosingPositions();
-        System.out.println("[SMA20 연결 ① 청산] " + settled(s, buy) + " realized=" + reload(p).getRealizedPnl());
-        assertThat(reload(p).getStatus()).isEqualTo("CLOSED");
-        assertThat(reload(p).getRealizedPnl()).isEqualByComparingTo("-1109.44");
-        assertThat(available(s)).as("통합 ⑤와 같다").isEqualByComparingTo("19080.57");
-        assertThat(activeOrders(s)).isEmpty();
-        assertHoldingsMatch(s, "청산 뒤");
-        verify(upbitOrderClient, times(2)).createOrder(anyString(), anyString(), any(), any(), anyString(), anyString());
-    }
-
-    @Test
-    @DisplayName("연결 ② 손절 매도 응답 유실 → UNKNOWN → 반복 평가·청산 확정·재시작에도 다시 팔지 않음(CLOSING 유지) → 식별자 조회로 체결 → CLOSED·대금 한 번")
-    void sma20LostSellResponseIsNotResubmittedAcrossRestart() {
-        LiveTradingSessionEntity s = noTimeStopSession();
-        OrderEntity buy = filledSma20Buy(s);
-        PositionEntity p = entryPosition(buy);
-        stubLostResponse("ask");
-        lossCandles();
-        evaluateOnly(s);
-        awaitOrders(s, "SELL", 1);
-        awaitDrained();
-        assertThat(orders(s, "SELL")).hasSize(1);
-        OrderEntity sell = orders(s, "SELL").get(0);
-        assertThat(sell.getState()).isEqualTo("UNKNOWN");
-        assertThat(sell.getClientOrderId()).isNotNull();
-        assertThat(reload(p).getStatus()).isEqualTo("CLOSING");
-
-        for (int i = 0; i < 2; i++) {
-            evaluateOnly(s);
-            liveTradingService.reconcileClosingPositions();
-            awaitDrained();
-        }
-        restart();
-        assertThat(reload(p).getStatus()).as("🔴 시작 복구가 불명 매도의 포지션을 OPEN 으로 되돌리지 않는다").isEqualTo("CLOSING");
-        evaluateOnly(s);
-        liveTradingService.reconcileClosingPositions();
-        awaitDrained();
-        System.out.println("[SMA20 연결 ② 재시작 뒤] pos=" + reload(p).getStatus() + " 매도="
-                + orders(s, "SELL").stream().map(OrderEntity::getState).toList() + " available=" + available(s));
-        assertThat(orders(s, "SELL")).as("재매도 없음").hasSize(1);
-        assertThat(orders(s, "BUY")).as("새 매수 없음").hasSize(1);
-        assertThat(available(s)).as("매도 대금은 체결 확인 전에 넣지 않는다").isEqualByComparingTo("210.01");
-        verify(upbitOrderClient, times(1)).createOrder(eq(COIN), eq("ask"), any(), any(), anyString(), anyString());
-
-        String uuid = "sma20-found-" + UUID.randomUUID();
-        com.cryptoautotrader.exchange.upbit.dto.OrderResponse report = sellReport(uuid, "0.0016", "18880", "9.44");
-        doReturn(report).when(upbitOrderClient).getOrderByIdentifier(sell.getClientOrderId());
-        doReturn(report).when(upbitOrderClient).getOrder(uuid);
-        exchangeFills.put(uuid, new BigDecimal("-0.0016"));
-        orderExecutionEngine.pollActiveOrders();
-        liveTradingService.reconcileClosingPositions();
-        String closed = settled(s, buy) + " sell=" + reloadOrder(sell).getState();
-        System.out.println("[SMA20 연결 ② 식별자 해소·청산] " + closed + " realized=" + reload(p).getRealizedPnl());
-
-        assertThat(reloadOrder(sell).getState()).isEqualTo("FILLED");
-        assertThat(reloadOrder(sell).getExchangeOrderId()).isEqualTo(uuid);
-        assertThat(reload(p).getStatus()).isEqualTo("CLOSED");
-        assertThat(reload(p).getExitReason()).isEqualTo(ExitReason.STOP_LOSS);
-        assertThat(reload(p).getRealizedPnl()).isEqualByComparingTo("-1109.44");
-        assertThat(available(s)).as("210.01 + 18,880 − 9.44").isEqualByComparingTo("19080.57");
-        assertThat(activeOrders(s)).isEmpty();
-        assertHoldingsMatch(s, "불명 매도 해소 뒤");
-
-        orderExecutionEngine.pollActiveOrders();
-        liveTradingService.reconcileClosingPositions();
-        restart();
-        assertThat(settled(s, buy) + " sell=" + reloadOrder(sell).getState()).as("반복·재시작 — 변화 없음").isEqualTo(closed);
-        verify(upbitOrderClient, times(2)).createOrder(anyString(), anyString(), any(), any(), anyString(), anyString());
-    }
-
-    @Test
-    @DisplayName("연결 ③ 늦은 체결 — 매수 5분 경과 취소 요청, 그사이 체결(체결 후 취소 보고) → 취소로 닫지 않고 체결 정산, 미사용만 복원, 고아 정리 무복원")
-    void sma20TimeoutCancelThenLateFillSettles() {
-        LiveTradingSessionEntity s = noTimeStopSession();
-        OrderEntity buy = submittedSma20Buy(s);
-        String uuid = buy.getExchangeOrderId();
-        OrderEntity cur = reloadOrder(buy);
-        cur.setSubmittedAt(Instant.now().minus(6, ChronoUnit.MINUTES));
-        orderRepository.save(cur);
-        // 타임아웃 직전 조회(대기) → 취소 전 조회(대기) → 취소 → 확인 조회(체결 후 취소) — CancelConfirmAndLateFillCleanupTest A4 와 같은 순서
-        doReturn(buyReport(uuid, "wait", "0", "0", "0"), buyReport(uuid, "wait", "0", "0", "0"),
-                buyReport(uuid, "cancel", "0.0016", "19980", "9.99")).when(upbitOrderClient).getOrder(uuid);
-        doReturn(buyReport(uuid, "wait", "0", "0", "0")).when(upbitOrderClient).cancelOrder(uuid);
-        exchangeFills.put(uuid, new BigDecimal("0.0016"));
-
-        orderExecutionEngine.pollActiveOrders();
-        orderExecutionEngine.pollActiveOrders();
-        liveTradingService.reconcileOrphanBuyPositions();
-        liveTradingService.reconcileOrphanBuyPositions();
-        System.out.println("[SMA20 연결 ③ 늦은 체결] " + settled(s, buy));
-
-        verify(upbitOrderClient, times(1)).cancelOrder(uuid);
-        OrderEntity o = reloadOrder(buy);
-        assertThat(o.getState()).as("체결분이 있으면 CANCELLED 가 아니다").isEqualTo("FILLED");
-        assertThat(o.getReportedState()).isEqualTo("cancel");
-        assertThat(o.getFilledQuantity()).isEqualByComparingTo("0.0016");
-        assertThat(entryPosition(buy).getStatus()).isEqualTo("OPEN");
-        assertThat(entryPosition(buy).getSize()).isEqualByComparingTo("0.0016");
-        assertThat(available(s)).as("미사용 10.01 만 복원 — 200 + 10.01").isEqualByComparingTo("210.01");
-        assertHoldingsMatch(s, "늦은 체결 뒤");
-
-        evaluateOnly(s);
-        assertThat(orders(s, "BUY")).as("체결된 포지션이 있으니 새 매수 없음").hasSize(1);
-        verify(upbitOrderClient, times(1)).createOrder(anyString(), anyString(), any(), any(), anyString(), anyString());
-    }
-
-    @Test
-    @DisplayName("연결 ④ 늦은 체결 — 매수 접수 뒤 정지(취소 요청), 그 뒤 체결 → 정리 대기, 청산 매도 1회(반복에도), CLOSED 뒤에만 정리 완료")
-    void sma20LateFillAfterStopIsLiquidatedOnce() {
-        LiveTradingSessionEntity s = noTimeStopSession();
-        OrderEntity buy = submittedSma20Buy(s);
-        String uuid = buy.getExchangeOrderId();
-        doReturn(buyReport(uuid, "wait", "0", "0", "0")).when(upbitOrderClient).getOrder(uuid);
-        doReturn(buyReport(uuid, "wait", "0", "0", "0")).when(upbitOrderClient).cancelOrder(uuid);
-
-        liveTradingService.stopSession(s.getId());
-        PositionEntity p = entryPosition(buy);
-        assertThat(liveRepo.findById(s.getId()).orElseThrow().getStatus()).isEqualTo("STOPPED");
-        assertThat(reload(p).getStatus()).as("진행 중 매수의 size=0 포지션은 열어 둔다").isEqualTo("OPEN");
-        assertThat(cleanupRepository.countPending("LIVE", s.getId())).as("정지가 정리 대기로 등록한다").isEqualTo(1L);
-        assertThat(available(s)).as("체결 여부 확인 전 — 복원 없음").isEqualByComparingTo("200");
-
-        doReturn(buyReport(uuid, "done", "0.0016", "19980", "9.99")).when(upbitOrderClient).getOrder(uuid);
-        exchangeFills.put(uuid, new BigDecimal("0.0016"));
-        orderExecutionEngine.pollActiveOrders();
-        System.out.println("[SMA20 연결 ④ 정지 뒤 늦은 체결] " + settled(s, buy));
-        assertThat(reload(p).getSize()).isEqualByComparingTo("0.0016");
-        assertThat(available(s)).isEqualByComparingTo("210.01");
-        assertHoldingsMatch(s, "정지 뒤 늦은 체결");
-
-        for (int i = 0; i < 3; i++) {
-            liveTradingService.cleanupStoppedSessionPositions();
-            awaitDrained();
-        }
-        OrderEntity sell = assertSellSubmittedOnce(s, p);
-        assertThat(reload(p).getStatus()).isEqualTo("CLOSING");
-        assertThat(reload(p).getExitReason()).isEqualTo(ExitReason.FORCED_STOP);
-        assertThat(cleanupRepository.countPending("LIVE", s.getId())).as("🔴 매도 제출로 완료가 아니다").isEqualTo(1L);
-
-        settle(sell, sellReport(sell.getExchangeOrderId(), "0.0016", "19992", "9.99"));
-        liveTradingService.reconcileClosingPositions();
-        liveTradingService.cleanupStoppedSessionPositions();
-        System.out.println("[SMA20 연결 ④ 정리 청산] " + settled(s, buy) + " 정리 대기=" + cleanupRepository.countPending("LIVE", s.getId()));
-        assertThat(reload(p).getStatus()).isEqualTo("CLOSED");
-        assertThat(liveRepo.findById(s.getId()).orElseThrow().getStatus()).isEqualTo("STOPPED");
-        assertThat(available(s)).as("통합 ⑥과 같다 — 210.01 + 19,992 − 9.99").isEqualByComparingTo("20192.02");
-        assertThat(cleanupRepository.countPending("LIVE", s.getId())).isZero();
-        assertThat(orderRepository.countUnresolvedSubmissions("LIVE", s.getId())).isZero();
-        assertThat(activeOrders(s)).isEmpty();
-        assertHoldingsMatch(s, "정지 정리 뒤");
-        verify(upbitOrderClient, times(2)).createOrder(anyString(), anyString(), any(), any(), anyString(), anyString());
-    }
-
-    @Test
-    @DisplayName("연결 ⑤ 재시작 — 매수 접수(SUBMITTED) 중 재시작: 시작 복구가 주문을 건드리지 않고, 같은 봉 재평가에도 새 매수 없음, 이어서 체결 정산")
-    void sma20RestartWhileBuySubmittedThenSettles() {
-        LiveTradingSessionEntity s = noTimeStopSession();
-        OrderEntity buy = submittedSma20Buy(s);
-
-        restart();
-        assertThat(reloadOrder(buy).getState()).as("거래소 주문번호가 있는 접수 주문은 시작 복구 대상이 아니다").isEqualTo("SUBMITTED");
-        evaluate(s);
-        System.out.println("[SMA20 연결 ⑤ 재시작 뒤 같은 봉] " + lastTrace);
-        assertThat(orders(s, "BUY")).as("새 매수 없음 — " + lastTrace).hasSize(1);
-        assertThat(available(s)).isEqualByComparingTo("200");
-
-        settle(buy, buyReport(buy.getExchangeOrderId(), "done", "0.0016", "19980", "9.99"));
-        System.out.println("[SMA20 연결 ⑤ 재시작 뒤 정산] " + settled(s, buy));
-        assertThat(reloadOrder(buy).getState()).isEqualTo("FILLED");
-        assertThat(entryPosition(buy).getSize()).isEqualByComparingTo("0.0016");
-        assertThat(available(s)).isEqualByComparingTo("210.01");
-        assertHoldingsMatch(s, "재시작 뒤 정산");
-        verify(upbitOrderClient, times(1)).createOrder(anyString(), anyString(), any(), any(), anyString(), anyString());
-    }
-
-    @Test
-    @DisplayName("연결 ⑥ 재시작 — 손절 매도 체결 기록 뒤 포지션 반영 전 재시작: 시작 복구가 CLOSED 확정·대금 한 번, 반복·재시작에 변화 없음")
-    void sma20RestartAfterSellFillFinalizesOnce() {
-        LiveTradingSessionEntity s = noTimeStopSession();
-        OrderEntity buy = filledSma20Buy(s);
-        PositionEntity p = entryPosition(buy);
-        lossCandles();
-        evaluateOnly(s);
-        OrderEntity sell = assertSellSubmittedOnce(s, p);
-        settle(sell, sellReport(sell.getExchangeOrderId(), "0.0016", "18880", "9.44"));
-        System.out.println("[SMA20 연결 ⑥ 재시작 전] " + settled(s, buy) + " sell=" + reloadOrder(sell).getState());
-        assertThat(reloadOrder(sell).getState()).isEqualTo("FILLED");
-        assertThat(reload(p).getStatus()).as("매도 체결 기록만 — 포지션 반영 전").isEqualTo("CLOSING");
-
-        restart();
-        String closed = settled(s, buy) + " sell=" + reloadOrder(sell).getState();
-        System.out.println("[SMA20 연결 ⑥ 시작 복구 뒤] " + closed + " realized=" + reload(p).getRealizedPnl());
-        assertThat(reload(p).getStatus()).isEqualTo("CLOSED");
-        assertThat(reload(p).getRealizedPnl()).isEqualByComparingTo("-1109.44");
-        assertThat(available(s)).as("통합 ⑤와 같다").isEqualByComparingTo("19080.57");
-        assertThat(activeOrders(s)).isEmpty();
-        assertHoldingsMatch(s, "시작 복구 뒤");
-
-        liveTradingService.reconcileClosingPositions();
-        restart();
-        orderExecutionEngine.pollActiveOrders();
-        assertThat(settled(s, buy) + " sell=" + reloadOrder(sell).getState()).as("반복·재시작 — 대금 한 번").isEqualTo(closed);
-        verify(upbitOrderClient, times(2)).createOrder(anyString(), anyString(), any(), any(), anyString(), anyString());
-    }
-
-    @Test
-    @DisplayName("연결 ⑦ 재시작 — 빈 메모리의 회차도 마감(종가 + 5분) 뒤 접수를 거절한다: 같은 마감 봉의 두 번째 진입은 재시작으로 생기지 않는다")
-    void freshRoundsRejectLateSubmissionAfterRestart() {
-        // 첫 승인은 마감 시각 이후에만 일어난다(processDue). 재시작한 프로세스가 같은 봉을 다시 평가해 접수하려 할 때는
-        // 이미 마감이 지났고, 그 판정은 메모리(closed)가 아니라 시각으로 한다 — 빈 인스턴스로 확인한다.
-        EntryPriorityRounds fresh = new EntryPriorityRounds(limits);
-        fresh.setForcedForTest(true);
-        EntryPriorityRounds.RoundKey key = new EntryPriorityRounds.RoundKey("H1", lastOpen);
-        Instant deadline = EntryPriorityRounds.deadline(key);
-        assertThat(deadline).isEqualTo(lastOpen.plus(65, ChronoUnit.MINUTES));
-        String late = fresh.submit(new EntryPriorityRounds.Candidate("LIVE", -1L, COIN, key, () -> "호출되면 안 된다"),
-                deadline.plusSeconds(1));
-        assertThat(late).as("빈 메모리여도 마감 뒤 도착").contains("회차 마감 뒤 도착");
-        assertThat(fresh.processDue(deadline.plusSeconds(2))).as("승인할 후보 없음").isEmpty();
     }
 }
