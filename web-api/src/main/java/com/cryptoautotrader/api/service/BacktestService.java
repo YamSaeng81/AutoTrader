@@ -90,7 +90,12 @@ public class BacktestService {
         return rb.compareTo(ra);
     };
 
-    @Transactional
+    /**
+     * 단일 백테스트 실행.
+     *
+     * <p>CPU 연산 중 HikariCP 커넥션을 점유하지 않도록 메서드 전체 {@code @Transactional}을 두지 않고,
+     * 계산 완료 후 DB 저장 구간만 {@link #persistBacktestResult}의 짧은 트랜잭션으로 처리한다.</p>
+     */
     public Map<String, Object> runBacktest(String strategyType, String coinPair, String timeframe,
                                             LocalDate startDate, LocalDate endDate,
                                             BigDecimal initialCapital, BigDecimal slippagePct,
@@ -101,7 +106,11 @@ public class BacktestService {
                 fillSimEnabled, impactFactor, fillRatio, null, null, null, null);
     }
 
-    @Transactional
+    /**
+     * 단일 백테스트 실행 (청산 오버라이드·동적 프로필 포함).
+     *
+     * <p>캔들 조회와 엔진 연산은 트랜잭션 밖에서 실행하고, 결과 저장만 짧은 단일 트랜잭션으로 커밋한다.</p>
+     */
     public Map<String, Object> runBacktest(String strategyType, String coinPair, String timeframe,
                                             LocalDate startDate, LocalDate endDate,
                                             BigDecimal initialCapital, BigDecimal slippagePct,
@@ -148,15 +157,19 @@ public class BacktestService {
 
         BacktestResult result = runStrategy(config, candles);
 
-        // DB 저장
-        BacktestRunEntity runEntity = saveRun(config, false);
-        saveMetrics(runEntity.getId(), result.getMetrics());
-        saveTrades(runEntity.getId(), result.getTrades());
+        // DB 저장 (연산 완료 후 짧은 단일 트랜잭션)
+        Long savedId = persistBacktestResult(config, result);
 
-        return buildResponse(runEntity.getId(), result);
+        return buildResponse(savedId, result);
     }
 
-    @Transactional
+    /**
+     * Walk-Forward 검증 실행.
+     *
+     * <p>M15 2년 등 장시간 Walk-Forward 연산 중 HikariCP 커넥션을 점유하지 않도록 메서드 전체
+     * {@code @Transactional}을 두지 않고, 연산 완료 후 {@link #persistWalkForwardResult}에서만
+     * 짧은 트랜잭션을 열어 저장한다.</p>
+     */
     public Map<String, Object> runWalkForward(String strategyType, String coinPair, String timeframe,
                                                LocalDate startDate, LocalDate endDate,
                                                double inSampleRatio, int windowCount,
@@ -167,7 +180,12 @@ public class BacktestService {
                 null, null, null, null);
     }
 
-    @Transactional
+    /**
+     * Walk-Forward 검증 실행 (청산 오버라이드·동적 프로필 포함).
+     *
+     * <p>캔들 조회와 Walk-Forward CPU 연산은 트랜잭션 밖에서 수행하고, 결과 JSONB 저장만
+     * 짧은 단일 트랜잭션으로 커밋한다.</p>
+     */
     public Map<String, Object> runWalkForward(String strategyType, String coinPair, String timeframe,
                                                LocalDate startDate, LocalDate endDate,
                                                double inSampleRatio, int windowCount,
@@ -230,10 +248,8 @@ public class BacktestService {
         response.put("inSampleRatio", inSampleRatio);
         response.put("windowCount", windowCount);
 
-        // DB 저장 — 전체 결과 JSON 포함
-        BacktestRunEntity runEntity = saveRun(config, true);
-        runEntity.setWfResultJson(response);
-        backtestRunRepository.save(runEntity);
+        // DB 저장 — 연산 완료 후 짧은 단일 트랜잭션으로 결과 JSON 포함 일괄 INSERT
+        BacktestRunEntity runEntity = persistWalkForwardResult(config, response);
         response.put("id", runEntity.getId());
         response.put("createdAt", runEntity.getCreatedAt() != null ? runEntity.getCreatedAt().toString() : null);
 
@@ -381,7 +397,6 @@ public class BacktestService {
         List<Candle> candles = toCandles(entities);
         List<Candle> btcCandles = fetchBtcCandles(coinPair, timeframe, start, end, candles);
 
-        TransactionTemplate tx = new TransactionTemplate(transactionManager);
         List<Map<String, Object>> results = new java.util.ArrayList<>();
 
         for (String strategyName : strategyTypes) {
@@ -407,13 +422,7 @@ public class BacktestService {
                 PerformanceReport metrics = result.getMetrics();
 
                 // 전략별 독립 트랜잭션 — 저장 실패가 다른 전략 결과를 오염시키지 않음
-                final BacktestResult finalResult = result;
-                Long savedId = tx.execute(status -> {
-                    BacktestRunEntity runEntity = saveRun(config, false);
-                    saveMetrics(runEntity.getId(), metrics);
-                    saveTrades(runEntity.getId(), finalResult.getTrades());
-                    return runEntity.getId();
-                });
+                Long savedId = persistBacktestResult(config, result);
 
                 Map<String, Object> row = new java.util.LinkedHashMap<>();
                 row.put("id",           savedId);
@@ -500,12 +509,10 @@ public class BacktestService {
                     BacktestResult result = runStrategy(config, candles);
                     PerformanceReport metrics = result.getMetrics();
 
-                    BacktestRunEntity runEntity = saveRun(config, false);
-                    saveMetrics(runEntity.getId(), metrics);
-                    saveTrades(runEntity.getId(), result.getTrades());
+                    Long savedId = persistBacktestResult(config, result);
 
                     Map<String, Object> row = new java.util.LinkedHashMap<>();
-                    row.put("id",          runEntity.getId());
+                    row.put("id",          savedId);
                     row.put("coin",        coin);
                     row.put("strategy",    strategyName);
                     row.put("totalReturn", metrics.getTotalReturnPct());
@@ -555,7 +562,6 @@ public class BacktestService {
         BigDecimal slippage = slippagePct    != null ? slippagePct    : DEFAULT_SLIPPAGE;
         BigDecimal fee      = feePct         != null ? feePct         : DEFAULT_FEE;
 
-        TransactionTemplate tx = new TransactionTemplate(transactionManager);
         List<Map<String, Object>> results = new java.util.ArrayList<>();
 
         for (String coinPair : coinPairs) {
@@ -590,13 +596,7 @@ public class BacktestService {
                     BacktestResult result = runStrategy(config, candles);
                     PerformanceReport metrics = result.getMetrics();
 
-                    final BacktestResult finalResult = result;
-                    Long savedId = tx.execute(status -> {
-                        BacktestRunEntity runEntity = saveRun(config, false);
-                        saveMetrics(runEntity.getId(), metrics);
-                        saveTrades(runEntity.getId(), finalResult.getTrades());
-                        return runEntity.getId();
-                    });
+                    Long savedId = persistBacktestResult(config, result);
 
                     Map<String, Object> row = new java.util.LinkedHashMap<>();
                     row.put("id",          savedId);
@@ -797,7 +797,36 @@ public class BacktestService {
         return results;
     }
 
-    private BacktestRunEntity saveRun(BacktestConfig config, boolean isWalkForward) {
+    /**
+     * 백테스트 결과(실행·지표·체결 내역)를 짧은 단일 트랜잭션으로 저장한다.
+     *
+     * <p>CPU 연산 구간과 DB 쓰기 트랜잭션을 분리해, 장시간 백테스트 중 HikariCP 커넥션 점유와
+     * {@code Apparent connection leak detected} 경고를 방지한다.</p>
+     */
+    private Long persistBacktestResult(BacktestConfig config, BacktestResult result) {
+        TransactionTemplate tx = new TransactionTemplate(transactionManager);
+        return tx.execute(status -> {
+            BacktestRunEntity runEntity = saveRun(config, false, null);
+            saveMetrics(runEntity.getId(), result.getMetrics());
+            saveTrades(runEntity.getId(), result.getTrades());
+            return runEntity.getId();
+        });
+    }
+
+    /**
+     * Walk-Forward 결과를 짧은 단일 트랜잭션으로 저장한다.
+     *
+     * <p>Walk-Forward CPU 연산 중 DB 커넥션을 점유하지 않도록 연산이 완료된 직후에만 트랜잭션을 열고
+     * {@code wfResultJson}을 포함한 단일 INSERT로 저장한다. 호출자가 반환된 응답 맵에 {@code id}·
+     * {@code createdAt}을 추가하더라도 저장용 페이로드가 변이되지 않도록 얕은 복사본을 기록한다.</p>
+     */
+    private BacktestRunEntity persistWalkForwardResult(BacktestConfig config, Map<String, Object> wfResultPayload) {
+        TransactionTemplate tx = new TransactionTemplate(transactionManager);
+        Map<String, Object> snapshot = new HashMap<>(wfResultPayload);
+        return tx.execute(status -> saveRun(config, true, snapshot));
+    }
+
+    private BacktestRunEntity saveRun(BacktestConfig config, boolean isWalkForward, Map<String, Object> wfResultJson) {
         BacktestRunEntity entity = BacktestRunEntity.builder()
                 .strategyName(config.getStrategyName())
                 .coinPair(config.getCoinPair())
@@ -812,6 +841,7 @@ public class BacktestService {
                 // 어떤 청산 규칙으로 돌았는지 기록한다 — 게이트가 구버전 근거를 걸러낼 수 있는 유일한 단서.
                 // 코드에서 읽으므로 규칙을 바꾸고 상수만 올리면 자동으로 새 값이 남는다.
                 .exitRulesVersion(ExitRuleFormula.BACKTEST_RULESET_VERSION)
+                .wfResultJson(wfResultJson)
                 .build();
         return backtestRunRepository.save(entity);
     }
