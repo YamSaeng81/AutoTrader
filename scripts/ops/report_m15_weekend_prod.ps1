@@ -423,7 +423,9 @@ latest_wf AS (
     SELECT DISTINCT ON (r.strategy_name, r.coin_pair)
            r.strategy_name, r.coin_pair,
            COALESCE(r.wf_result_json->>'verdict', 'UNKNOWN') AS verdict,
-           NULLIF(r.wf_result_json->'aggregatedOutSample'->>'profitFactor', '')::numeric AS oos_pf
+           NULLIF(r.wf_result_json->'aggregatedOutSample'->>'totalReturn', '')::numeric AS oos_ret,
+           NULLIF(r.wf_result_json->'aggregatedOutSample'->>'profitFactor', '')::numeric AS oos_pf,
+           NULLIF(r.wf_result_json->'aggregatedOutSample'->>'totalTrades', '')::int AS oos_trades
       FROM backtest_run r
      WHERE r.timeframe = 'M15'
        AND r.is_walk_forward = true
@@ -433,7 +435,13 @@ latest_wf AS (
 ),
 wf_agg AS (
     SELECT strategy_name,
-           count(*) FILTER (WHERE verdict = 'ACCEPTABLE') AS wf_ok_coins,
+           -- 승격 적격 기준: ACCEPTABLE/CAUTION + OOS 수익률 > 0 + 표본 >= 5 (양쪽 음수 ACCEPTABLE 오탐 제외)
+           count(*) FILTER (
+               WHERE verdict IN ('ACCEPTABLE', 'CAUTION')
+                 AND COALESCE(oos_ret, 0) > 0
+                 AND COALESCE(oos_trades, 0) >= 5
+           ) AS wf_ok_coins,
+           count(*) FILTER (WHERE verdict = 'ACCEPTABLE') AS wf_acc_raw,
            ROUND(AVG(oos_pf), 2) AS wf_avg_oos_pf
       FROM latest_wf
      GROUP BY strategy_name
@@ -454,10 +462,16 @@ all_strats AS (
     UNION SELECT strategy_name FROM paper_agg
 )
 SELECT a.strategy_name,
+       CASE
+         WHEN a.strategy_name IN ('COMPOSITE_MOMENTUM_ICHIMOKU_V2', 'COMPOSITE_MTF_MOMENTUM', 'COMPOSITE_MTF_MOMENTUM_CLOSED') THEN 'GRP_CMI_V2'
+         WHEN a.strategy_name IN ('COMPOSITE_MTF_CONFIRMED', 'COMPOSITE_REGIME_ROUTER') THEN 'GRP_ROUTER'
+         ELSE '-'
+       END AS dup_grp,
        COALESCE(b.bt_pass_coins, 0) AS bt_pf12,
        b.bt_avg_pf,
        b.bt_avg_ret,
-       COALESCE(w.wf_ok_coins, 0) AS wf_ok,
+       COALESCE(w.wf_ok_coins, 0) AS wf_elig,
+       COALESCE(w.wf_acc_raw, 0) AS wf_acc,
        w.wf_avg_oos_pf,
        COALESCE(p.p_sessions, 0) AS paper_cnt,
        p.p_avg_ret,
@@ -468,7 +482,7 @@ SELECT a.strategy_name,
            THEN '부활 후보 (게이트 해제 후 모의 착수)'
          WHEN COALESCE(w.wf_ok_coins, 0) >= 1
            THEN '보류 (특정 코인 한정 관찰)'
-         ELSE '탈락/대기 (WF 통과 0)'
+         ELSE '탈락/대기 (WF 적격 0)'
        END AS recommendation
   FROM all_strats a
   LEFT JOIN bt_agg b ON b.strategy_name = a.strategy_name

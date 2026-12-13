@@ -1,0 +1,236 @@
+========================================================================
+  M15 24/7 검증 및 주말 운영 종합 판정 리포트 (READ ONLY)
+  조회 시각 (KST): 2026-12-14 08:08:18 KST
+  집계 기준 (KST): 2026-12-11 14:10:00 이후
+========================================================================
+
+=== [1/6] 운영 인프라 · 백업 · 실거래 주말 무사고 헬스 ===
+{"status":"UP"}
+SERVICE      STATUS                PORTS
+backend      Up 2 days             127.0.0.1:8080->8080/tcp
+db           Up 3 days (healthy)   127.0.0.1:5432->5432/tcp
+db-backup    Up 2 days (healthy)   5432/tcp
+frontend     Up 2 days             0.0.0.0:3000->3000/tcp, [::]:3000->3000/tcp
+grafana      Up 3 days             127.0.0.1:3001->3000/tcp
+prometheus   Up 3 days             127.0.0.1:9091->9090/tcp
+redis        Up 3 days (healthy)   6379/tcp
+--- db-backup 최근 완료 기록 (최대 5건) ---
+db-backup-1  | 2026-12-11T05:07:28Z 백업 완료: /backups/backup_20261211_050629.sql.gz (167741690 바이트, 덤프·압축·검사 통과)
+db-backup-1  | 2026-12-12T05:08:28Z 백업 완료: /backups/backup_20261212_050728.sql.gz (169281688 바이트, 덤프·압축·검사 통과)
+db-backup-1  | 2026-12-13T05:09:28Z 백업 완료: /backups/backup_20261213_050828.sql.gz (169712470 바이트, 덤프·압축·검사 통과)
+--- backend ERROR/OOM 카운트 (최근 72시간) ---
+BACKEND_ERROR_LINES_72H=51
+BEGIN
+  kind   | id  | status  |         strategy_type          | coin_pair | timeframe | initial_capital | available_krw 
+---------+-----+---------+--------------------------------+-----------+-----------+-----------------+---------------
+ DYNAMIC |  95 | RUNNING | COMPOSITE_MOMENTUM_ICHIMOKU_V2 | -         | H1        |        10000.00 |       9404.91
+ LIVE    | 216 | RUNNING | DAILY_SMA20                    | KRW-BTC   | H1        |        20200.00 |      20200.00
+(2 rows)
+
+ real_open_pos | real_unresolved_ord | cleanup_pending | settlement_unresolved 
+---------------+---------------------+-----------------+-----------------------
+             0 |                   0 |               0 |                     0
+(1 row)
+
+ legacy66_status | cnt 
+-----------------+-----
+ RUNNING         |  63
+ STOPPED         |   3
+(2 rows)
+
+ session_type | session_id | signal | was_executed |                                blocked_reason                                | cnt |  last_kst   
+--------------+------------+--------+--------------+------------------------------------------------------------------------------+-----+-------------
+ DYNAMIC      |         95 | HOLD   | f            | -                                                                            | 435 | 12-14 08:00
+ DYNAMIC      |         95 | BUY    | f            | 실자금 손실 보호식: [DYNAMIC REAL 보호식] 일일 손실 한도 초과: 5.95% > 3.00% |   1 | 12-13 11:00
+ DYNAMIC      |         95 | BUY    | f            | BLACK_SWAN_GUARD 발동 — 거래량 급증 31.0배 + 1시간 내 하락 -3.17% (최근 20캔 |   1 | 12-13 10:01
+ DYNAMIC      |         95 | SELL   | f            | SCANNING — 보유 포지션 없음(청산 대상 아님)                                  |   1 | 12-13 08:16
+ DYNAMIC      |         95 | BUY    | t            | -                                                                            |   2 | 12-13 03:00
+ LIVE         |        216 | HOLD   | f            | -                                                                            |  64 | 12-14 08:00
+ LIVE         |        216 | SELL   | f            | 청산할 포지션 없음                                                           |   2 | 12-13 09:00
+(7 rows)
+
+COMMIT
+
+=== [2/6] M15 비동기 배치 Job 진행·완료 현황 (Job #70 / #71) ===
+BEGIN
+ id |      job_type      |  status   | timeframe | progress | created_kst | updated_kst | elapsed_min |              err               
+----+--------------------+-----------+-----------+----------+-------------+-------------+-------------+--------------------------------
+ 71 | WALK_FORWARD_BATCH | COMPLETED | M15       | 72/72    | 12-11 14:15 | 12-11 16:59 |       164.1 | -
+ 70 | BATCH              | COMPLETED | M15       | 72/72    | 12-11 14:15 | 12-11 16:57 |       161.5 | -
+ 63 | WALK_FORWARD_BATCH | COMPLETED | M15       | 45/45    | 09-22 13:58 | 09-22 15:30 |        92.2 | -
+ 59 | WALK_FORWARD_BATCH | COMPLETED | M15       | 15/15    | 09-22 11:47 | 09-22 13:23 |        96.3 | -
+ 54 | WALK_FORWARD_BATCH | COMPLETED | M15       | 15/15    | 09-22 09:15 | 09-22 10:51 |        95.7 | -
+ 49 | WALK_FORWARD_BATCH | CANCELLED | M15       | 0/15     | 09-22 08:23 | 09-22 08:32 |         9.0 | 서버 재기동으로 인한 강제 중단
+(6 rows)
+
+ exit_rules_version | is_wf | runs 
+--------------------+-------+------
+                  6 | f     |   72
+                  6 | t     |   72
+(2 rows)
+
+COMMIT
+
+=== [3/6] M15 배치 백테스트 v6 결과 (8코인 × 9전략, exit_rules_version = 6) ===
+BEGIN
+         strategy_name          | coins | pos_coins | pass_pf12 | avg_ret_pct | med_ret_pct | avg_sharpe | avg_pf | avg_mdd_pct | sum_trades 
+--------------------------------+-------+-----------+-----------+-------------+-------------+------------+--------+-------------+------------
+ COMPOSITE_MTF_MOMENTUM         |     8 |         1 |         0 |      -26.74 |      -35.32 |      -0.75 |   0.76 |      -40.40 |        743
+ COMPOSITE_MTF_CONFIRMED        |     8 |         1 |         1 |      -23.55 |      -18.80 |      -0.81 |   0.73 |      -34.98 |        539
+ COMPOSITE_PULLBACK_MTF         |     8 |         0 |         0 |      -65.68 |      -68.61 |      -1.61 |   0.73 |      -68.31 |       2390
+ COMPOSITE_MOMENTUM_ICHIMOKU_V2 |     8 |         0 |         0 |      -38.79 |      -44.80 |      -1.05 |   0.71 |      -47.79 |        981
+ COMPOSITE_REGIME_ROUTER        |     8 |         1 |         0 |      -33.18 |      -36.39 |      -1.04 |   0.68 |      -42.64 |        714
+ HEIKIN_ASHI_STOCH              |     8 |         0 |         0 |      -63.90 |      -58.58 |      -1.71 |   0.68 |      -66.58 |       2068
+ COMPOSITE_MTF_BTC              |     8 |         0 |         0 |      -37.45 |      -38.36 |      -1.10 |   0.67 |      -42.53 |        802
+ COMPOSITE_BREAKOUT             |     8 |         0 |         0 |      -46.61 |      -48.25 |      -1.41 |   0.63 |      -51.10 |        971
+ COMPOSITE_MEANREV_BB           |     8 |         0 |         0 |      -60.31 |      -63.25 |      -1.67 |   0.58 |      -63.86 |       1417
+(9 rows)
+
+         strategy_name          | coin_pair | ret_pct |  pf  | sharpe | mdd_pct | win_pct | trades 
+--------------------------------+-----------+---------+------+--------+---------+---------+--------
+ COMPOSITE_MTF_CONFIRMED        | KRW-XRP   |   10.78 | 1.25 |   0.43 |  -13.66 |    40.5 |     37
+ COMPOSITE_MTF_MOMENTUM         | KRW-XRP   |   15.97 | 1.20 |   0.47 |  -15.52 |    44.3 |     70
+ COMPOSITE_REGIME_ROUTER        | KRW-XRP   |    4.14 | 1.06 |   0.20 |  -23.08 |    35.9 |     53
+ COMPOSITE_MOMENTUM_ICHIMOKU_V2 | KRW-XRP   |   -0.32 | 1.00 |   0.10 |  -24.82 |    40.5 |     89
+ COMPOSITE_MTF_MOMENTUM         | KRW-ETH   |   -2.89 | 0.97 |   0.02 |  -25.58 |    42.2 |    102
+ COMPOSITE_MTF_CONFIRMED        | KRW-DOGE  |  -13.62 | 0.91 |  -0.19 |  -33.16 |    32.7 |    110
+ COMPOSITE_PULLBACK_MTF         | KRW-ETH   |  -39.86 | 0.85 |  -0.76 |  -47.13 |    42.6 |    296
+ COMPOSITE_MTF_CONFIRMED        | KRW-ETH   |  -13.85 | 0.82 |  -0.38 |  -23.03 |    42.7 |     75
+ COMPOSITE_MTF_MOMENTUM         | KRW-DOGE  |  -35.39 | 0.82 |  -0.60 |  -49.12 |    32.2 |    143
+ COMPOSITE_MEANREV_BB           | KRW-LINK  |  -47.46 | 0.80 |  -0.87 |  -56.43 |    42.9 |    210
+ COMPOSITE_MOMENTUM_ICHIMOKU_V2 | KRW-ETH   |  -26.54 | 0.79 |  -0.59 |  -32.55 |    39.3 |    135
+ HEIKIN_ASHI_STOCH              | KRW-ETH   |  -45.86 | 0.79 |  -1.07 |  -52.88 |    41.0 |    244
+ COMPOSITE_BREAKOUT             | KRW-BTC   |  -17.68 | 0.78 |  -0.70 |  -22.48 |    43.5 |    147
+ COMPOSITE_REGIME_ROUTER        | KRW-DOGE  |  -45.05 | 0.77 |  -0.96 |  -58.59 |    33.5 |    164
+ COMPOSITE_MTF_CONFIRMED        | KRW-AVAX  |  -18.79 | 0.77 |  -0.49 |  -40.48 |    42.9 |     56
+(15 rows)
+
+COMMIT
+
+=== [4/6] M15 Walk-Forward v6 판정 매트릭스 및 스킵 3종 부활 적격표 ===
+BEGIN
+         strategy_name          | coins | ok | caution | overfit | insuff | avg_oos_ret | avg_oos_pf | sum_oos_trades 
+--------------------------------+-------+----+---------+---------+--------+-------------+------------+----------------
+ COMPOSITE_PULLBACK_MTF         |     8 |  1 |       1 |       3 |      3 |      -39.00 |       0.62 |            682
+ HEIKIN_ASHI_STOCH              |     8 |  1 |       0 |       6 |      1 |      -36.58 |       0.60 |            582
+ COMPOSITE_MTF_MOMENTUM         |     8 |  1 |       0 |       7 |      0 |      -19.37 |       0.58 |            204
+ COMPOSITE_MOMENTUM_ICHIMOKU_V2 |     8 |  1 |       0 |       6 |      1 |      -20.15 |       0.56 |            258
+ COMPOSITE_REGIME_ROUTER        |     8 |  1 |       1 |       5 |      1 |      -15.46 |       0.47 |            189
+ COMPOSITE_MEANREV_BB           |     8 |  0 |       0 |       5 |      3 |      -30.77 |       0.55 |            419
+ COMPOSITE_MTF_BTC              |     8 |  0 |       0 |       6 |      2 |      -15.58 |       0.54 |            211
+ COMPOSITE_BREAKOUT             |     8 |  0 |       0 |       6 |      2 |      -21.21 |       0.50 |            259
+ COMPOSITE_MTF_CONFIRMED        |     8 |  0 |       0 |       6 |      2 |      -14.25 |       0.45 |            148
+(9 rows)
+
+         strategy_name          | coin_pair |  verdict   | oos_ret | oos_pf | oos_mdd | oos_trades |  ovf  
+--------------------------------+-----------+------------+---------+--------+---------+------------+-------
+ HEIKIN_ASHI_STOCH              | KRW-DOGE  | ACCEPTABLE |  -24.99 |   0.72 |  -33.62 |         64 | 0.000
+ COMPOSITE_PULLBACK_MTF         | KRW-AVAX  | ACCEPTABLE |  -39.30 |   0.69 |  -50.34 |         98 | 0.000
+ COMPOSITE_MOMENTUM_ICHIMOKU_V2 | KRW-DOGE  | ACCEPTABLE |  -21.73 |   0.68 |  -35.64 |         53 | 0.000
+ COMPOSITE_MTF_MOMENTUM         | KRW-DOGE  | ACCEPTABLE |  -22.64 |   0.59 |  -30.09 |         35 | 0.000
+ COMPOSITE_REGIME_ROUTER        | KRW-LINK  | ACCEPTABLE |  -13.80 |   0.56 |  -22.38 |         17 | 0.000
+(5 rows)
+
+     gated_strategy      | coin_pair |      verdict      | oos_ret | oos_pf | oos_trades 
+-------------------------+-----------+-------------------+---------+--------+------------
+ COMPOSITE_BREAKOUT      | KRW-SOL   | OVERFITTING       |  -10.29 |   0.77 |         36
+ COMPOSITE_BREAKOUT      | KRW-BTC   | OVERFITTING       |  -10.11 |   0.64 |         39
+ COMPOSITE_BREAKOUT      | KRW-LINK  | OVERFITTING       |  -15.27 |   0.62 |         24
+ COMPOSITE_BREAKOUT      | KRW-ETH   | OVERFITTING       |  -21.65 |   0.50 |         32
+ COMPOSITE_BREAKOUT      | KRW-XRP   | OVERFITTING       |  -12.39 |   0.39 |         18
+ COMPOSITE_BREAKOUT      | KRW-AVAX  | OVERFITTING       |  -25.57 |   0.35 |         30
+ COMPOSITE_BREAKOUT      | KRW-DOGE  | INSUFFICIENT_DATA |  -35.59 |   0.54 |         50
+ COMPOSITE_BREAKOUT      | KRW-ADA   | INSUFFICIENT_DATA |  -38.81 |   0.23 |         30
+ COMPOSITE_REGIME_ROUTER | KRW-LINK  | ACCEPTABLE        |  -13.80 |   0.56 |         17
+ COMPOSITE_REGIME_ROUTER | KRW-DOGE  | CAUTION           |  -19.42 |   0.66 |         43
+ COMPOSITE_REGIME_ROUTER | KRW-ETH   | OVERFITTING       |  -11.59 |   0.65 |         27
+ COMPOSITE_REGIME_ROUTER | KRW-ADA   | OVERFITTING       |  -20.94 |   0.53 |         23
+ COMPOSITE_REGIME_ROUTER | KRW-AVAX  | OVERFITTING       |  -18.28 |   0.34 |         19
+ COMPOSITE_REGIME_ROUTER | KRW-BTC   | OVERFITTING       |  -21.38 |   0.21 |         27
+ COMPOSITE_REGIME_ROUTER | KRW-XRP   | OVERFITTING       |   -5.31 |   0.08 |          5
+ COMPOSITE_REGIME_ROUTER | KRW-SOL   | INSUFFICIENT_DATA |  -12.92 |   0.69 |         28
+ HEIKIN_ASHI_STOCH       | KRW-DOGE  | ACCEPTABLE        |  -24.99 |   0.72 |         64
+ HEIKIN_ASHI_STOCH       | KRW-SOL   | OVERFITTING       |  -19.33 |   0.79 |         71
+ HEIKIN_ASHI_STOCH       | KRW-XRP   | OVERFITTING       |  -25.75 |   0.70 |         69
+ HEIKIN_ASHI_STOCH       | KRW-BTC   | OVERFITTING       |  -19.11 |   0.61 |         72
+ HEIKIN_ASHI_STOCH       | KRW-ADA   | OVERFITTING       |  -40.94 |   0.60 |         78
+ HEIKIN_ASHI_STOCH       | KRW-LINK  | OVERFITTING       |  -59.03 |   0.47 |         78
+ HEIKIN_ASHI_STOCH       | KRW-ETH   | OVERFITTING       |  -47.45 |   0.44 |         69
+ HEIKIN_ASHI_STOCH       | KRW-AVAX  | INSUFFICIENT_DATA |  -56.07 |   0.50 |         81
+(24 rows)
+
+COMMIT
+
+=== [5/6] M15 LIVE_ALIGNED 모의투자 18세션 실전 관찰 요약 (기존 H1 66세션 제외) ===
+BEGIN
+         strategy_name          | sessions | min_hrs | sum_buys | sum_sells | open_pos | win_closed | avg_ret_pct | sum_realized_krw 
+--------------------------------+----------+---------+----------+-----------+----------+------------+-------------+------------------
+ COMPOSITE_MEANREV_BB           |        3 |    65.8 |        1 |         1 |        0 | 1/1        |        0.44 |            13171
+ COMPOSITE_PULLBACK_MTF         |        3 |    65.8 |        3 |         1 |        2 | 0/1        |       -0.29 |            -1768
+ COMPOSITE_MTF_BTC              |        3 |    65.8 |        1 |         0 |        1 | 0/0        |       -0.32 |                0
+ COMPOSITE_MOMENTUM_ICHIMOKU_V2 |        3 |    65.8 |        2 |         2 |        0 | 0/2        |       -0.55 |           -16602
+ COMPOSITE_MTF_CONFIRMED        |        3 |    65.8 |        2 |         2 |        0 | 0/2        |       -0.63 |           -19040
+ COMPOSITE_MTF_MOMENTUM         |        3 |    65.8 |        2 |         2 |        0 | 0/2        |       -0.63 |           -19040
+(6 rows)
+
+ id  | coin_pair |         strategy_name          | status  | hours | buys | sells | open_pos | ret_pct | realized_krw 
+-----+-----------+--------------------------------+---------+-------+------+-------+----------+---------+--------------
+ 605 | KRW-SOL   | COMPOSITE_MEANREV_BB           | RUNNING |  65.8 |    1 |     1 |        0 |    1.32 |        13171
+ 593 | KRW-BTC   | COMPOSITE_MEANREV_BB           | RUNNING |  65.8 |    0 |     0 |        0 |    0.00 |            0
+ 599 | KRW-ETH   | COMPOSITE_MEANREV_BB           | RUNNING |  65.8 |    0 |     0 |        0 |    0.00 |            0
+ 595 | KRW-ETH   | COMPOSITE_MOMENTUM_ICHIMOKU_V2 | RUNNING |  65.8 |    0 |     0 |        0 |    0.00 |            0
+ 596 | KRW-ETH   | COMPOSITE_MTF_BTC              | RUNNING |  65.8 |    0 |     0 |        0 |    0.00 |            0
+ 598 | KRW-ETH   | COMPOSITE_MTF_CONFIRMED        | RUNNING |  65.8 |    0 |     0 |        0 |    0.00 |            0
+ 597 | KRW-ETH   | COMPOSITE_MTF_MOMENTUM         | RUNNING |  65.8 |    0 |     0 |        0 |    0.00 |            0
+ 602 | KRW-SOL   | COMPOSITE_MTF_BTC              | RUNNING |  65.8 |    0 |     0 |        0 |    0.00 |            0
+ 606 | KRW-SOL   | COMPOSITE_PULLBACK_MTF         | RUNNING |  65.8 |    0 |     0 |        0 |    0.00 |            0
+ 589 | KRW-BTC   | COMPOSITE_MOMENTUM_ICHIMOKU_V2 | RUNNING |  65.8 |    1 |     1 |        0 |   -0.26 |        -2557
+ 594 | KRW-BTC   | COMPOSITE_PULLBACK_MTF         | RUNNING |  65.8 |    2 |     1 |        1 |   -0.39 |        -1768
+ 600 | KRW-ETH   | COMPOSITE_PULLBACK_MTF         | RUNNING |  65.8 |    1 |     0 |        1 |   -0.48 |            0
+ 592 | KRW-BTC   | COMPOSITE_MTF_CONFIRMED        | RUNNING |  65.8 |    1 |     1 |        0 |   -0.50 |        -4996
+ 591 | KRW-BTC   | COMPOSITE_MTF_MOMENTUM         | RUNNING |  65.8 |    1 |     1 |        0 |   -0.50 |        -4996
+ 590 | KRW-BTC   | COMPOSITE_MTF_BTC              | RUNNING |  65.8 |    1 |     0 |        1 |   -0.97 |            0
+ 601 | KRW-SOL   | COMPOSITE_MOMENTUM_ICHIMOKU_V2 | RUNNING |  65.8 |    1 |     1 |        0 |   -1.40 |       -14044
+ 604 | KRW-SOL   | COMPOSITE_MTF_CONFIRMED        | RUNNING |  65.8 |    1 |     1 |        0 |   -1.40 |       -14044
+ 603 | KRW-SOL   | COMPOSITE_MTF_MOMENTUM         | RUNNING |  65.8 |    1 |     1 |        0 |   -1.40 |       -14044
+(18 rows)
+
+         strategy_name          | signal | was_executed |                         blocked_reason                          | cnt |  last_kst   
+--------------------------------+--------+--------------+-----------------------------------------------------------------+-----+-------------
+ COMPOSITE_MTF_CONFIRMED        | HOLD   | f            | -                                                               | 789 | 12-14 08:00
+ COMPOSITE_MEANREV_BB           | HOLD   | f            | -                                                               | 789 | 12-14 08:00
+ COMPOSITE_MTF_MOMENTUM         | HOLD   | f            | -                                                               | 789 | 12-14 08:00
+ COMPOSITE_MTF_BTC              | HOLD   | f            | -                                                               | 789 | 12-14 08:00
+ COMPOSITE_MOMENTUM_ICHIMOKU_V2 | HOLD   | f            | -                                                               | 788 | 12-14 08:00
+ COMPOSITE_PULLBACK_MTF         | SELL   | f            | 청산할 포지션 없음                                              | 604 | 12-14 08:00
+ COMPOSITE_PULLBACK_MTF         | HOLD   | f            | -                                                               | 124 | 12-14 08:00
+ COMPOSITE_PULLBACK_MTF         | BUY    | f            | 이미 포지션 보유 중                                             |  26 | 12-14 06:45
+ COMPOSITE_PULLBACK_MTF         | BUY    | t            | -                                                               |   3 | 12-14 06:15
+ COMPOSITE_MEANREV_BB           | SELL   | f            | 청산할 포지션 없음                                              |   2 | 12-13 14:30
+ COMPOSITE_PULLBACK_MTF         | SELL   | f            | 전략 SELL 청산 비활성화 (pnl=-1.146%) — TP/SL/TIME_STOP 만 사용 |   2 | 12-14 07:30
+ COMPOSITE_MTF_CONFIRMED        | BUY    | t            | -                                                               |   2 | 12-12 23:15
+ COMPOSITE_MTF_MOMENTUM         | BUY    | t            | -                                                               |   2 | 12-12 23:15
+ COMPOSITE_MTF_BTC              | SELL   | f            | 청산할 포지션 없음                                              |   2 | 12-13 08:15
+ COMPOSITE_MOMENTUM_ICHIMOKU_V2 | BUY    | t            | -                                                               |   2 | 12-12 23:15
+(15 rows)
+
+COMMIT
+
+=== [6/6] 3축 교차 종합 판정표 (백테스트 v6 × Walk-Forward v6 × M15 LIVE_ALIGNED) ===
+BEGIN
+         strategy_name          | bt_pf12 | bt_avg_pf | bt_avg_ret | wf_ok | wf_avg_oos_pf | paper_cnt | p_avg_ret |       recommendation       
+--------------------------------+---------+-----------+------------+-------+---------------+-----------+-----------+----------------------------
+ COMPOSITE_MTF_MOMENTUM         |       0 |      0.76 |     -26.74 |     1 |          0.58 |         3 |     -0.63 | 보류 (특정 코인 한정 관찰)
+ COMPOSITE_PULLBACK_MTF         |       0 |      0.73 |     -65.68 |     1 |          0.62 |         3 |     -0.29 | 보류 (특정 코인 한정 관찰)
+ COMPOSITE_MOMENTUM_ICHIMOKU_V2 |       0 |      0.71 |     -38.79 |     1 |          0.56 |         3 |     -0.55 | 보류 (특정 코인 한정 관찰)
+ HEIKIN_ASHI_STOCH              |       0 |      0.68 |     -63.90 |     1 |          0.60 |         0 |           | 보류 (특정 코인 한정 관찰)
+ COMPOSITE_REGIME_ROUTER        |       0 |      0.68 |     -33.18 |     1 |          0.47 |         0 |           | 보류 (특정 코인 한정 관찰)
+ COMPOSITE_MTF_CONFIRMED        |       1 |      0.73 |     -23.55 |     0 |          0.45 |         3 |     -0.63 | 탈락/대기 (WF 통과 0)
+ COMPOSITE_MTF_BTC              |       0 |      0.67 |     -37.45 |     0 |          0.54 |         3 |     -0.32 | 탈락/대기 (WF 통과 0)
+ COMPOSITE_BREAKOUT             |       0 |      0.63 |     -46.61 |     0 |          0.50 |         0 |           | 탈락/대기 (WF 통과 0)
+ COMPOSITE_MEANREV_BB           |       0 |      0.58 |     -60.31 |     0 |          0.55 |         3 |      0.44 | 탈락/대기 (WF 통과 0)
+(9 rows)
+
+COMMIT
+
+=== 종합 판정 리포트 출력 완료 ===
