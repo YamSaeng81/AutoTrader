@@ -6,6 +6,7 @@ import { StrategyInfo, Timeframe, StrategyType } from '@/lib/types';
 import { useRouter } from 'next/navigation';
 import { Play, Loader2, ChevronDown, ChevronUp } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { ExitOverrideFields, toExitOverrides } from './ExitOverrideFields';
 
 const today = new Date().toISOString().slice(0, 10);
 const yearStart = '2025-01-01';
@@ -42,6 +43,7 @@ export function BacktestForm() {
     const [coinFilter, setCoinFilter] = useState('');
     const [singleCoinOpen, setSingleCoinOpen] = useState(false);
     const [singleCoinSearch, setSingleCoinSearch] = useState('');
+    const [exitOverrides, setExitOverrides] = useState({ maxHoldHours: '', stopLossPct: '' });
     const singleCoinRef = useRef<HTMLDivElement>(null);
 
     const [form, setForm] = useState({
@@ -121,25 +123,31 @@ export function BacktestForm() {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         if (selectedStrategies.length === 0) return;
+        const overrides = toExitOverrides(exitOverrides);
+        const hasOverrides = overrides.maxHoldHours !== undefined || overrides.stopLossPct !== undefined;
         setLoading(true);
 
         try {
             let res;
 
-            if (mode === 'batch') {
-                if (selectedCoins.length === 0) { alert('코인을 1개 이상 선택하세요.'); setLoading(false); return; }
+            // The batch endpoint supports exit overrides for multi-strategy runs.
+            if (mode === 'batch' || (selectedStrategies.length > 1 && hasOverrides)) {
+                const coinPairs = mode === 'batch' ? selectedCoins : [form.coinPair];
+                if (coinPairs.length === 0) { alert('코인을 1개 이상 선택하세요.'); return; }
                 res = await backtestApi.runBatch({
-                    coinPairs: selectedCoins,
+                    coinPairs,
                     strategyTypes: selectedStrategies,
                     timeframe: form.timeframe,
                     startDate: form.startDate,
                     endDate: form.endDate,
                     initialCapital: form.initialCapital,
+                    ...overrides,
                 });
             } else if (selectedStrategies.length === 1) {
                 res = await backtestApi.run({
                     ...form,
                     strategyType: selectedStrategies[0] as StrategyType,
+                    ...overrides,
                 });
             } else {
                 res = await backtestApi.runMultiStrategy({
@@ -431,6 +439,8 @@ export function BacktestForm() {
                     <input type="date" className="w-full p-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-800 dark:text-slate-100 transition-shadow focus:outline-none focus:ring-2 focus:ring-indigo-500/50 cursor-pointer" value={form.endDate} onChange={(e) => setForm({ ...form, endDate: e.target.value })} />
                 </div>
             </div>
+
+            <ExitOverrideFields values={exitOverrides} onChange={setExitOverrides} includesDailySma={isDailySmaIncluded} />
 
             {/* ── 제출 ── */}
             <div className="pt-6 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">

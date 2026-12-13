@@ -577,6 +577,21 @@ public class BacktestService {
             List<String> coinPairs, List<String> strategyTypes, String timeframe,
             LocalDate startDate, LocalDate endDate,
             BigDecimal initialCapital, BigDecimal slippagePct, BigDecimal feePct) {
+        return runBatchBacktest(coinPairs, strategyTypes, timeframe, startDate, endDate,
+                initialCapital, slippagePct, feePct, null, null, null);
+    }
+
+    /**
+     * 다수 코인 × 다수 전략 배치 백테스트 실행 (청산 오버라이드 지원).
+     *
+     * <p>{@code maxHoldHours}, {@code stopLossPct}, {@code signalExitEnabled} 가 모두 null이면
+     * 기존 v6 기본값(maxHoldHours=24, 기본 SL 하한 5%, 전역/전략 기본 SELL 정책)과 완전히 동일하게 동작한다.</p>
+     */
+    public List<Map<String, Object>> runBatchBacktest(
+            List<String> coinPairs, List<String> strategyTypes, String timeframe,
+            LocalDate startDate, LocalDate endDate,
+            BigDecimal initialCapital, BigDecimal slippagePct, BigDecimal feePct,
+            Integer maxHoldHours, BigDecimal stopLossPct, Boolean signalExitEnabled) {
 
         Instant start = startDate.atStartOfDay(ZoneId.of("Asia/Seoul")).toInstant();
         Instant end   = endDate.atStartOfDay(ZoneId.of("Asia/Seoul")).toInstant();
@@ -584,6 +599,7 @@ public class BacktestService {
         BigDecimal capital  = initialCapital != null ? initialCapital : DEFAULT_CAPITAL;
         BigDecimal slippage = slippagePct    != null ? slippagePct    : DEFAULT_SLIPPAGE;
         BigDecimal fee      = feePct         != null ? feePct         : DEFAULT_FEE;
+        int effectiveMaxHoldHours = maxHoldHours != null ? maxHoldHours : BACKTEST_MAX_HOLD_HOURS;
 
         List<Map<String, Object>> results = new java.util.ArrayList<>();
 
@@ -610,9 +626,10 @@ public class BacktestService {
                             .feePct(fee)
                             .strategyParams(Map.of())
                             .exitRuleConfig(riskManagementService.getExitRuleConfig())
-                            .maxHoldHours(BACKTEST_MAX_HOLD_HOURS)
+                            .maxHoldHours(effectiveMaxHoldHours)
+                            .stopLossPct(stopLossPct)
                             .strategySignalExitEnabled(SignalExitGate.resolveEnabled(
-                                strategyName, null, strategySignalExitEnabled))
+                                strategyName, signalExitEnabled, strategySignalExitEnabled))
                             .btcCandles(btcCandles)
                             .build();
 

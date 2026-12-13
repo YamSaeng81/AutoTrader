@@ -299,7 +299,8 @@ public class BacktestJobService {
             List<Map<String, Object>> results = backtestService.runBatchBacktest(
                     req.getCoinPairs(), req.getStrategyTypes(), req.getTimeframe(),
                     req.getStartDate(), req.getEndDate(),
-                    req.getInitialCapital(), req.getSlippagePct(), req.getFeePct()
+                    req.getInitialCapital(), req.getSlippagePct(), req.getFeePct(),
+                    req.getMaxHoldHours(), req.getStopLossPct(), req.getSignalExitEnabled()
             );
 
             if (cancelRequested.remove(jobId) != null) {
@@ -496,6 +497,8 @@ public class BacktestJobService {
                                 req.getStartDate(), req.getEndDate(),
                                 req.getInSampleRatio(), req.getWindowCount(),
                                 req.getInitialCapital(), req.getSlippagePct(), req.getFeePct(),
+                                null,
+                                req.getMaxHoldHours(), req.getStopLossPct(), req.getSignalExitEnabled(),
                                 null);
                         result.put("coin", coin);
                         result.put("strategy", strategy);

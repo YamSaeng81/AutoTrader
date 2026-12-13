@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useMemo } from 'react';
 import { strategyApi, backtestApi, systemApi, csvExportApi } from '@/lib/api';
+import { ExitOverrideFields, toExitOverrides } from '@/components/backtest/ExitOverrideFields';
 import { StrategyInfo, Timeframe, WalkForwardResult } from '@/lib/types';
 import { Play, Loader2, AlertTriangle, CheckCircle, History, Trash2, ChevronUp, ChevronDown, ChevronsUpDown, Download, HelpCircle, XCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -106,6 +107,7 @@ export default function WalkForwardPage() {
     const [eligibleOnly, setEligibleOnly] = useState(false);
     const [sortKey, setSortKey] = useState<WFSortKey>('createdAt');
     const [sortDir, setSortDir] = useState<SortDir>('desc');
+    const [exitOverrides, setExitOverrides] = useState({ maxHoldHours: '', stopLossPct: '' });
 
     const historyStrategies = useMemo(() => [...new Set(history.map(h => h.strategyType ?? ''))].filter(Boolean).sort(), [history]);
     const historyCoins = useMemo(() => [...new Set(history.map(h => h.coinPair ?? ''))].filter(Boolean).sort(), [history]);
@@ -194,6 +196,7 @@ export default function WalkForwardPage() {
                 ...form,
                 startDate: new Date(form.startDate).toISOString(),
                 endDate: new Date(form.endDate).toISOString(),
+                ...toExitOverrides(exitOverrides),
             });
 
             if (res.success && res.data) {
@@ -507,6 +510,12 @@ export default function WalkForwardPage() {
                         />
                     </div>
                 </div>
+
+                <ExitOverrideFields
+                    values={exitOverrides}
+                    onChange={setExitOverrides}
+                    includesDailySma={form.strategyType === 'DAILY_SMA20'}
+                />
 
                 <div className="pt-6 border-t border-slate-100 dark:border-slate-800 flex justify-end">
                     <button

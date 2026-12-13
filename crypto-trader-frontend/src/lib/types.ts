@@ -127,6 +127,8 @@ export interface BacktestRequest {
   initialCapital?: number;
   slippageRate?: number;
   feeRate?: number;
+  maxHoldHours?: number;
+  stopLossPct?: number;
   strategyParams?: Record<string, number>;
   fillSimulation?: { enabled: boolean; impactFactor: number; fillRatio: number };
 }
@@ -185,6 +187,8 @@ export interface WalkForwardRequest {
   initialCapital?: number;
   slippagePct?: number;
   feePct?: number;
+  maxHoldHours?: number;
+  stopLossPct?: number;
   config?: Record<string, number>;
 }
 
@@ -322,6 +326,17 @@ export interface MultiStrategyBacktestRequest {
   initialCapital?: number;
   slippagePct?: number;
   feePct?: number;
+}
+
+export interface BatchBacktestRequest {
+  coinPairs: string[];
+  strategyTypes: string[];
+  timeframe: string;
+  startDate: string;
+  endDate: string;
+  initialCapital: number;
+  maxHoldHours?: number;
+  stopLossPct?: number;
 }
 
 export interface PaperSession {

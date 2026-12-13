@@ -2,7 +2,7 @@ import axios from 'axios';
 import type {
     ApiResponse, BacktestRequest, BacktestResult, TradeRecord, PageResponse, StrategyType,
     StrategyInfo, PaperTradingBalance, PaperPosition, PaperTradingStartRequest,
-    MultiStrategyPaperRequest, MultiStrategyBacktestRequest,
+    MultiStrategyPaperRequest, MultiStrategyBacktestRequest, BatchBacktestRequest,
     WalkForwardRequest, WalkForwardResult,
     TradingStatus, Position, LiveOrder, ExchangeHealth, RiskConfig,
     LiveTradingSession, LiveTradingStartRequest, PerformanceSummary, WsStatusResponse,
@@ -21,7 +21,7 @@ export const backtestApi = {
         api.post<ApiResponse<{ jobId: number; message: string }>>('/api/v1/backtest/run-async', req).then(r => r.data),
     runMultiStrategy: (req: MultiStrategyBacktestRequest) =>
         api.post<ApiResponse<{ jobId: number; message: string }>>('/api/v1/backtest/multi-strategy-async', req).then(r => r.data),
-    runBatch: (req: { coinPairs: string[]; strategyTypes: string[]; timeframe: string; startDate: string; endDate: string; initialCapital: number }) =>
+    runBatch: (req: BatchBacktestRequest) =>
         api.post<ApiResponse<{ jobId: number; total: number; message: string }>>('/api/v1/backtest/batch-async', req).then(r => r.data),
     get: (id: string) =>
         api.get<ApiResponse<BacktestResult>>(`/api/v1/backtest/${id}`).then(r => r.data),
