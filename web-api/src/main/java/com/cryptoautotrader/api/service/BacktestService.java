@@ -239,6 +239,10 @@ public class BacktestService {
         response.put("rawOverfittingScore", wfResult.getRawOverfittingScore());
         response.put("scoreMethod", wfResult.getScoreMethod());
         response.put("verdict", wfResult.getVerdict());
+        response.put("dropRateSamples", wfResult.getDropRateSamples());
+        response.put("oosProfitable", wfResult.isOosProfitable());
+        response.put("promotionEligible", wfResult.isPromotionEligible());
+        response.put("eligibilityReason", wfResult.getEligibilityReason());
         response.put("mode", wfResult.getMode() != null ? wfResult.getMode().name() : "ROLLING");
         response.put("aggregatedOutSample", wfResult.getAggregatedOutSampleMetrics() != null
                 ? metricsToMap(wfResult.getAggregatedOutSampleMetrics()) : null);
@@ -315,11 +319,30 @@ public class BacktestService {
                     map.put("endDate", run.getEndDate());
                     map.put("createdAt", run.getCreatedAt());
                     if (run.getWfResultJson() != null) {
-                        map.put("overfittingScore", run.getWfResultJson().get("overfittingScore"));
-                        map.put("verdict", run.getWfResultJson().get("verdict"));
-                        map.put("windowCount", run.getWfResultJson().get("windowCount"));
-                        map.put("inSampleRatio", run.getWfResultJson().get("inSampleRatio"));
-                        map.put("windows", run.getWfResultJson().get("windows"));
+                        Map<String, Object> wfJson = run.getWfResultJson();
+                        String verdict = wfJson.get("verdict") != null ? wfJson.get("verdict").toString() : null;
+                        Object aggObj = wfJson.get("aggregatedOutSample");
+                        map.put("overfittingScore", wfJson.get("overfittingScore"));
+                        map.put("verdict", verdict);
+                        map.put("windowCount", wfJson.get("windowCount"));
+                        map.put("inSampleRatio", wfJson.get("inSampleRatio"));
+                        map.put("windows", wfJson.get("windows"));
+                        map.put("aggregatedOutSample", aggObj);
+                        if (wfJson.containsKey("dropRateSamples")) {
+                            map.put("dropRateSamples", wfJson.get("dropRateSamples"));
+                        }
+                        if (wfJson.containsKey("promotionEligible") && wfJson.containsKey("oosProfitable")) {
+                            map.put("oosProfitable", wfJson.get("oosProfitable"));
+                            map.put("promotionEligible", wfJson.get("promotionEligible"));
+                            map.put("eligibilityReason", wfJson.get("eligibilityReason"));
+                        } else {
+                            // 과거 저장본은 별도 마이그레이션 없이 verdict + aggregatedOutSample 로 즉석 판정
+                            WalkForwardTestRunner.PromotionEligibility eligibility =
+                                    evaluateEligibilityFromJson(verdict, aggObj);
+                            map.put("oosProfitable", eligibility.oosProfitable());
+                            map.put("promotionEligible", eligibility.promotionEligible());
+                            map.put("eligibilityReason", eligibility.reason());
+                        }
                     }
                     return map;
                 })
@@ -945,6 +968,44 @@ public class BacktestService {
         map.put("maxConsecutiveLoss", report.getMaxConsecutiveLoss());
         map.put("monthlyReturns", report.getMonthlyReturns());
         return map; // HashMap — caller may add more fields
+    }
+
+    /**
+     * 과거 DB에 저장된 {@code wf_result_json} 에서 승격 적격성을 즉석 계산한다.
+     *
+     * @param verdict Walk-Forward 판정 문자열
+     * @param aggObj  {@code aggregatedOutSample} 맵 객체 (null 가능)
+     * @return {@link WalkForwardTestRunner#evaluateEligibility(String, BigDecimal, Integer)} 결과
+     */
+    @SuppressWarnings("unchecked")
+    static WalkForwardTestRunner.PromotionEligibility evaluateEligibilityFromJson(String verdict, Object aggObj) {
+        BigDecimal expectancyPct = null;
+        Integer totalTrades = null;
+        if (aggObj instanceof Map<?, ?> aggMap) {
+            Object expRaw = aggMap.get("expectancyPct");
+            if (expRaw instanceof BigDecimal bd) {
+                expectancyPct = bd;
+            } else if (expRaw instanceof Number n) {
+                expectancyPct = BigDecimal.valueOf(n.doubleValue());
+            } else if (expRaw != null) {
+                try {
+                    expectancyPct = new BigDecimal(expRaw.toString());
+                } catch (NumberFormatException ignored) {
+                    expectancyPct = null;
+                }
+            }
+            Object tradesRaw = aggMap.get("totalTrades");
+            if (tradesRaw instanceof Number n) {
+                totalTrades = n.intValue();
+            } else if (tradesRaw != null) {
+                try {
+                    totalTrades = Integer.valueOf(tradesRaw.toString());
+                } catch (NumberFormatException ignored) {
+                    totalTrades = null;
+                }
+            }
+        }
+        return WalkForwardTestRunner.evaluateEligibility(verdict, expectancyPct, totalTrades);
     }
 
     /**

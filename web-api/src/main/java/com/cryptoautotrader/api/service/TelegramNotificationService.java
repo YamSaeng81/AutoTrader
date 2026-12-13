@@ -420,15 +420,19 @@ public class TelegramNotificationService {
     @SuppressWarnings("unchecked")
     public void notifyWalkForwardBatchCompleted(Long jobId, java.util.List<java.util.Map<String, Object>> results, String period) {
         try {
-            long total      = results.size();
-            long failCnt    = results.stream().filter(r -> r.containsKey("error")).count();
-            long acceptable = results.stream().filter(r -> "ACCEPTABLE".equals(r.get("verdict"))).count();
-            long caution    = results.stream().filter(r -> "CAUTION".equals(r.get("verdict"))).count();
-            // 2026-09-09: 표본 부족(판정 불가)을 따로 센다. 이전에는 나머지로 흘러들어
-            // **과적합으로 집계**됐다 — 둘은 전혀 다른 상태다.
+            long total        = results.size();
+            long failCnt      = results.stream().filter(r -> r.containsKey("error")).count();
+            long acceptable   = results.stream().filter(r -> !r.containsKey("error") && "ACCEPTABLE".equals(r.get("verdict"))).count();
+            long caution      = results.stream().filter(r -> !r.containsKey("error") && "CAUTION".equals(r.get("verdict"))).count();
+            // 2026-09-09: 표본 부족(판정 불가) 및 홀드아웃 실패를 과적합과 분리 집계한다.
             long insufficient = results.stream()
-                    .filter(r -> "INSUFFICIENT_DATA".equals(r.get("verdict"))).count();
-            long overfit    = total - failCnt - acceptable - caution - insufficient;
+                    .filter(r -> !r.containsKey("error") && "INSUFFICIENT_DATA".equals(r.get("verdict"))).count();
+            long holdOutFail  = results.stream()
+                    .filter(r -> !r.containsKey("error") && "HOLD_OUT_FAILED".equals(r.get("verdict"))).count();
+            long overfit      = results.stream()
+                    .filter(r -> !r.containsKey("error") && "OVERFITTING".equals(r.get("verdict"))).count();
+            long eligible     = results.stream()
+                    .filter(r -> !r.containsKey("error") && Boolean.TRUE.equals(r.get("promotionEligible"))).count();
 
             StringBuilder detail = new StringBuilder();
             for (var r : results) {
@@ -443,35 +447,50 @@ public class TelegramNotificationService {
                     detail.append(String.format("  ❌ %s/%s — 오류\n", coin, strategy));
                 } else {
                     String verdict = String.valueOf(r.getOrDefault("verdict", "?"));
-                    String icon    = "ACCEPTABLE".equals(verdict) ? "✅"
+                    boolean isEligible = Boolean.TRUE.equals(r.get("promotionEligible"));
+                    String icon    = isEligible ? "✅"
+                            : "ACCEPTABLE".equals(verdict) ? "⚠️" // 과적합 낮음이나 OOS 손실·부적격
                             : "CAUTION".equals(verdict) ? "⚠️"
                             : "INSUFFICIENT_DATA".equals(verdict) ? "➖"   // 판정 불가 — 과적합과 구분
                             : "🔴";
 
-                    // OOS 수익률 합산: windows[].outSample.totalReturn (BigDecimal, 소수 형태 e.g. 0.1254)
-                    double oosSum = 0.0;
-                    var windows = r.get("windows");
-                    if (windows instanceof java.util.List<?> wList) {
-                        for (var w : wList) {
-                            if (w instanceof java.util.Map<?, ?> wm) {
-                                var outSample = wm.get("outSample");
-                                if (outSample instanceof java.util.Map<?, ?> om) {
-                                    Object tr = om.get("totalReturn");
-                                    if (tr instanceof java.math.BigDecimal bd) oosSum += bd.doubleValue();
-                                    else if (tr instanceof Number n) oosSum += n.doubleValue();
+                    // 병합 OOS 수익률(aggregatedOutSample.totalReturn, 이미 % 단위) 우선 사용.
+                    // 구버전 페이로드 호환을 위해 없을 때만 windows[].outSample.totalReturn 합산.
+                    Double oosPct = null;
+                    Object aggObj = r.get("aggregatedOutSample");
+                    if (aggObj instanceof java.util.Map<?, ?> aggMap) {
+                        Object tr = aggMap.get("totalReturn");
+                        if (tr instanceof java.math.BigDecimal bd) oosPct = bd.doubleValue();
+                        else if (tr instanceof Number n) oosPct = n.doubleValue();
+                    }
+                    if (oosPct == null) {
+                        double oosSum = 0.0;
+                        var windows = r.get("windows");
+                        if (windows instanceof java.util.List<?> wList) {
+                            for (var w : wList) {
+                                if (w instanceof java.util.Map<?, ?> wm) {
+                                    var outSample = wm.get("outSample");
+                                    if (outSample instanceof java.util.Map<?, ?> om) {
+                                        Object tr = om.get("totalReturn");
+                                        if (tr instanceof java.math.BigDecimal bd) oosSum += bd.doubleValue();
+                                        else if (tr instanceof Number n) oosSum += n.doubleValue();
+                                    }
                                 }
                             }
                         }
+                        oosPct = oosSum;
                     }
-                    String oosStr = String.format("%+.2f%%", oosSum * 100);
+                    String oosStr = String.format("%+.2f%%", oosPct);
 
                     Object score = r.get("overfittingScore");
                     String scoreStr = (score instanceof java.math.BigDecimal bd2)
                             ? String.format("%.4f", bd2.doubleValue())
                             : (score instanceof Number n3) ? String.format("%.4f", n3.doubleValue()) : "-";
 
-                    detail.append(String.format("  %s %s/%s OOS:%s score:%s\n",
-                            icon, coin, strategy, oosStr, scoreStr));
+                    String eligTag = isEligible ? "적격"
+                            : ("ACCEPTABLE".equals(verdict) ? "OOS손실" : verdict);
+                    detail.append(String.format("  %s %s/%s (%s) OOS:%s score:%s\n",
+                            icon, coin, strategy, eligTag, oosStr, scoreStr));
                 }
             }
 
@@ -480,16 +499,17 @@ public class TelegramNotificationService {
                     "• Job ID: `%d`  \\|  총 `%d`개 조합\n" +
                     "• 기간: `%s`\n\n" +
                     "📊 *판정 요약*\n" +
-                    "• ✅ ACCEPTABLE: `%d`개\n" +
+                    "• 🏆 승격 적격(OOS 양수): `%d`개\n" +
+                    "• ✅ ACCEPTABLE(과적합 낮음): `%d`개\n" +
                     "• ⚠️ CAUTION: `%d`개\n" +
-                    "• 🔴 OVERFITTING: `%d`개\n" +
+                    "• 🔴 OVERFITTING: `%d`개  \\|  홀드아웃 실패: `%d`개\n" +
                     "• ➖ 판정불가(표본부족): `%d`개\n" +
                     "• ❌ 오류: `%d`개\n\n" +
                     "📋 *코인×전략 결과*\n%s\n" +
                     "• 완료 시각: `%s`",
                     jobId, total,
                     escapeMarkdownV2(period),
-                    acceptable, caution, overfit, insufficient, failCnt,
+                    eligible, acceptable, caution, overfit, holdOutFail, insufficient, failCnt,
                     detail.toString(),
                     KST_FMT.format(java.time.Instant.now()));
 

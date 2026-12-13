@@ -561,15 +561,20 @@ public class BacktestJobService {
         long acceptableCount = countVerdict(results, "ACCEPTABLE");
         long cautionCount    = countVerdict(results, "CAUTION");
         long insufficient    = countVerdict(results, WalkForwardTestRunner.VERDICT_INSUFFICIENT_DATA);
-        long errorCount      = results.stream().filter(r -> r.containsKey("error")).count();
+        long holdOutFailed   = countVerdict(results, WalkForwardTestRunner.VERDICT_HOLD_OUT_FAILED);
+        long overfitting     = countVerdict(results, "OVERFITTING");
+        long eligibleCount   = results.stream()
+                .filter(r -> !r.containsKey("error") && Boolean.TRUE.equals(r.get("promotionEligible")))
+                .count();
 
         summary.put("acceptableCount", acceptableCount);
         // 기존 소비자 호환 — robustCount 키를 읽는 화면이 있어 같은 값을 함께 싣는다.
         summary.put("robustCount", acceptableCount);
         summary.put("cautionCount", cautionCount);
         summary.put("insufficientCount", insufficient);
-        summary.put("overfittingCount",
-                results.size() - acceptableCount - cautionCount - insufficient - errorCount);
+        summary.put("holdOutFailedCount", holdOutFailed);
+        summary.put("overfittingCount", overfitting);
+        summary.put("eligibleCount", eligibleCount);
         return summary;
     }
 

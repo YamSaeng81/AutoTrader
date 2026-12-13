@@ -229,46 +229,18 @@ public class WalkForwardValidationGate {
     /**
      * 순수 판정 함수 — DB 접근 없이 테스트 가능. verdict/expectancyPct/totalTrades 는
      * 실행 이력이 없으면 전부 null 로 전달된다.
+     *
+     * <p>{@link WalkForwardTestRunner#evaluateEligibility(String, BigDecimal, Integer)} 를
+     * 단일 진실 원천으로 사용해 실행기·API·화면·게이트의 승격 적격 기준을 일치시킨다.</p>
      */
     static GateDecision decide(String strategyName, String verdict, BigDecimal expectancyPct,
                                 Integer totalTrades, String lastValidatedAt) {
-        if (verdict == null) {
-            return GateDecision.fail(strategyName,
-                    "Walk Forward 검증 이력 없음 — 아직 out-of-sample 기대값이 증명되지 않았습니다.");
+        WalkForwardTestRunner.PromotionEligibility eligibility =
+                WalkForwardTestRunner.evaluateEligibility(verdict, expectancyPct, totalTrades);
+        if (!eligibility.promotionEligible()) {
+            return GateDecision.fail(strategyName, eligibility.reason());
         }
-        if (WalkForwardTestRunner.VERDICT_INSUFFICIENT_DATA.equals(verdict)) {
-            // 2026-09-09: "과적합이 아니다" 와 구분한다. 표본이 없어 **판정 자체가 불가능**한
-            // 상태이므로 검증 이력이 없는 것과 같게 취급한다. 아래 표본 검사로도 대부분 걸리지만,
-            // 두 하한이 갈라져도 판정이 새지 않도록 여기서 먼저 막는다.
-            return GateDecision.fail(strategyName, String.format(
-                    "Walk Forward 판정 불가 — Out-of-Sample 거래가 %d건 미만이라 과적합 여부를 "
-                            + "잴 수 없습니다. 상장이 최근이거나 신호가 거의 없는 조합입니다.",
-                    WalkForwardTestRunner.MIN_OOS_TRADES_FOR_VERDICT));
-        }
-        if ("OVERFITTING".equals(verdict)) {
-            return GateDecision.fail(strategyName,
-                    "최근 Walk Forward 판정이 OVERFITTING — In-Sample 대비 Out-of-Sample 성과 하락폭이 커서 "
-                            + "기대값을 신뢰할 수 없습니다.");
-        }
-        if (WalkForwardTestRunner.VERDICT_HOLD_OUT_FAILED.equals(verdict)) {
-            // 홀드아웃은 파라미터 선택 과정을 보지 못한 독립 표본이다. 여기서 실패하면
-            // 튜닝 구간 OOS 성적이 아무리 좋아도 승격 근거가 되지 못한다.
-            return GateDecision.fail(strategyName,
-                    "홀드아웃 구간 검증 실패 — 파라미터 선택에 쓰이지 않은 독립 기간에서 "
-                            + "기대값이 양수가 아니거나 표본이 부족합니다.");
-        }
-        if (totalTrades == null || totalTrades < MIN_TRADES) {
-            return GateDecision.fail(strategyName, String.format(
-                    "Out-of-Sample 거래 표본 부족(n=%s < %d).", totalTrades == null ? "0" : totalTrades, MIN_TRADES));
-        }
-        if (expectancyPct == null || expectancyPct.signum() <= 0) {
-            return GateDecision.fail(strategyName, String.format(
-                    "Out-of-Sample 기대값이 0 이하(expectancyPct=%s%%).",
-                    expectancyPct == null ? "N/A" : expectancyPct.toPlainString()));
-        }
-        return GateDecision.pass(strategyName, String.format(
-                "verdict=%s, OOS expectancyPct=%s%%, n=%d", verdict, expectancyPct.toPlainString(), totalTrades),
-                lastValidatedAt);
+        return GateDecision.pass(strategyName, eligibility.reason(), lastValidatedAt);
     }
 
     private static String asString(Object o) {

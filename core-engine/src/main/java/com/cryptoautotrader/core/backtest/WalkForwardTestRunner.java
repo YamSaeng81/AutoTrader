@@ -89,7 +89,31 @@ public class WalkForwardTestRunner {
          * 아무도 보지 않는다.
          */
         private final Boolean holdOutPassed;
+        /** 과적합 하락률을 실제로 계산한 IS 양수 윈도우 수. */
+        private final int dropRateSamples;
+        /** 병합 OOS 기대값(expectancyPct)이 0 초과인지 여부. */
+        private final boolean oosProfitable;
+        /**
+         * 승격 적격 여부 (과적합 판정 + OOS 표본 + OOS 양수 기대값 단일 기준).
+         * {@link WalkForwardTestRunner#evaluateEligibility(String, PerformanceReport)} 로 계산한다.
+         */
+        private final boolean promotionEligible;
+        /** 승격 적격/부적격 판정 사유. */
+        private final String eligibilityReason;
     }
+
+    /**
+     * Walk-Forward 결과의 승격 적격성 판정 결과 (단일 진실 원천).
+     *
+     * <p>{@code verdict} 는 과적합 정도(IS→OOS 하락률)의 의미를 유지하고,
+     * 실제 수익성·표본 적격 여부는 이 레코드로 분리해 게이트·API·화면·텔레그램이
+     * 동일한 기준으로 판정하도록 한다.</p>
+     *
+     * @param oosProfitable     OOS 기대값이 0 초과인지 여부
+     * @param promotionEligible 승격 게이트 통과 적격 여부
+     * @param reason            적격/부적격 사유
+     */
+    public record PromotionEligibility(boolean oosProfitable, boolean promotionEligible, String reason) { }
 
     @Getter
     @Builder
@@ -179,6 +203,7 @@ public class WalkForwardTestRunner {
         // 원금 전액 손실 같은 최악의 구간이 점수에서 사라진다.
         String verdict = score.value() == null ? VERDICT_INSUFFICIENT_DATA
                 : resolveVerdict(score.value(), score.samples(), aggregated);
+        PromotionEligibility eligibility = evaluateEligibility(verdict, aggregated);
 
         return WalkForwardResult.builder()
                 .mode(mode)
@@ -188,6 +213,10 @@ public class WalkForwardTestRunner {
                 .scoreMethod(SCORE_METHOD)
                 .verdict(verdict)
                 .aggregatedOutSampleMetrics(aggregated)
+                .dropRateSamples(score.samples())
+                .oosProfitable(eligibility.oosProfitable())
+                .promotionEligible(eligibility.promotionEligible())
+                .eligibilityReason(eligibility.reason())
                 .build();
     }
 
@@ -308,6 +337,69 @@ public class WalkForwardTestRunner {
         if (avgDropRate.compareTo(BigDecimal.valueOf(0.5)) > 0) return "OVERFITTING";
         if (avgDropRate.compareTo(BigDecimal.valueOf(0.3)) > 0) return "CAUTION";
         return "ACCEPTABLE";
+    }
+
+    /**
+     * Walk-Forward 판정과 병합 OOS 지표로 승격 적격성을 평가한다.
+     *
+     * <p>{@code verdict == ACCEPTABLE} 이더라도 OOS 기대값이 0 이하이면(IS 양수 윈도우 소수에서만
+     * 하락률이 0으로 계산된 오탐 포함) {@code promotionEligible = false} 를 반환한다.</p>
+     *
+     * @param verdict    Walk-Forward 판정값
+     * @param aggregated 병합 OOS 성과 지표 (null 가능)
+     * @return 승격 적격성 판정 결과
+     */
+    public static PromotionEligibility evaluateEligibility(String verdict, PerformanceReport aggregated) {
+        BigDecimal expectancyPct = aggregated != null ? aggregated.getExpectancyPct() : null;
+        Integer totalTrades = aggregated != null ? aggregated.getTotalTrades() : null;
+        return evaluateEligibility(verdict, expectancyPct, totalTrades);
+    }
+
+    /**
+     * 원시 필드(판정값·OOS 기대값·OOS 거래 수)로 승격 적격성을 평가한다.
+     * {@code WalkForwardValidationGate} 및 저장된 과거 JSON 이력 조회에서 동일하게 사용한다.
+     *
+     * @param verdict       Walk-Forward 판정값 (null 가능)
+     * @param expectancyPct OOS 기대값(%) (null 가능)
+     * @param totalTrades   OOS 거래 수 (null 가능)
+     * @return 승격 적격성 판정 결과
+     */
+    public static PromotionEligibility evaluateEligibility(String verdict, BigDecimal expectancyPct,
+                                                           Integer totalTrades) {
+        boolean oosProfitable = expectancyPct != null && expectancyPct.signum() > 0;
+        if (verdict == null) {
+            return new PromotionEligibility(oosProfitable, false,
+                    "Walk Forward 검증 이력 없음 — 아직 out-of-sample 기대값이 증명되지 않았습니다.");
+        }
+        if (VERDICT_INSUFFICIENT_DATA.equals(verdict)) {
+            return new PromotionEligibility(oosProfitable, false, String.format(
+                    "Walk Forward 판정 불가 — Out-of-Sample 거래가 %d건 미만이라 과적합 여부를 "
+                            + "잴 수 없습니다. 상장이 최근이거나 신호가 거의 없는 조합입니다.",
+                    MIN_OOS_TRADES_FOR_VERDICT));
+        }
+        if ("OVERFITTING".equals(verdict)) {
+            return new PromotionEligibility(oosProfitable, false,
+                    "최근 Walk Forward 판정이 OVERFITTING — In-Sample 대비 Out-of-Sample 성과 하락폭이 커서 "
+                            + "기대값을 신뢰할 수 없습니다.");
+        }
+        if (VERDICT_HOLD_OUT_FAILED.equals(verdict)) {
+            return new PromotionEligibility(oosProfitable, false,
+                    "홀드아웃 구간 검증 실패 — 파라미터 선택에 쓰이지 않은 독립 기간에서 "
+                            + "기대값이 양수가 아니거나 표본이 부족합니다.");
+        }
+        if (totalTrades == null || totalTrades < MIN_OOS_TRADES_FOR_VERDICT) {
+            return new PromotionEligibility(oosProfitable, false, String.format(
+                    "Out-of-Sample 거래 표본 부족(n=%s < %d).",
+                    totalTrades == null ? "0" : totalTrades, MIN_OOS_TRADES_FOR_VERDICT));
+        }
+        if (!oosProfitable) {
+            return new PromotionEligibility(false, false, String.format(
+                    "Out-of-Sample 기대값이 0 이하(expectancyPct=%s%%).",
+                    expectancyPct == null ? "N/A" : expectancyPct.toPlainString()));
+        }
+        return new PromotionEligibility(true, true, String.format(
+                "verdict=%s, OOS expectancyPct=%s%%, n=%d",
+                verdict, expectancyPct.toPlainString(), totalTrades));
     }
 
     // ── ROLLING: 고정 크기, contiguous non-overlapping ─────────
@@ -467,6 +559,7 @@ public class WalkForwardTestRunner {
         // 합치면 독립 표본 하나가 다수의 튜닝 표본에 묻혀 판정에서 사라진다.
         boolean holdOutPassed = isHoldOutPassed(holdOutMetrics);
         String verdict = holdOutPassed ? base.getVerdict() : VERDICT_HOLD_OUT_FAILED;
+        PromotionEligibility eligibility = evaluateEligibility(verdict, base.getAggregatedOutSampleMetrics());
 
         return WalkForwardResult.builder()
                 .mode(mode)
@@ -478,6 +571,10 @@ public class WalkForwardTestRunner {
                 .aggregatedOutSampleMetrics(base.getAggregatedOutSampleMetrics())
                 .holdOutMetrics(holdOutMetrics)
                 .holdOutPassed(holdOutPassed)
+                .dropRateSamples(base.getDropRateSamples())
+                .oosProfitable(eligibility.oosProfitable())
+                .promotionEligible(eligibility.promotionEligible())
+                .eligibilityReason(eligibility.reason())
                 .build();
     }
 
@@ -500,6 +597,8 @@ public class WalkForwardTestRunner {
     }
 
     private WalkForwardResult empty(Mode mode) {
+        PerformanceReport emptyAgg = MetricsCalculator.calculate(List.of(), BigDecimal.ONE, "OOS_AGGREGATED");
+        PromotionEligibility eligibility = evaluateEligibility(VERDICT_INSUFFICIENT_DATA, emptyAgg);
         return WalkForwardResult.builder()
                 .mode(mode)
                 .windows(List.of())
@@ -509,7 +608,11 @@ public class WalkForwardTestRunner {
                 // 캔들이 부족해 윈도우를 하나도 만들지 못한 경우다. 2026-09-09 이전에는 여기서
                 // "ACCEPTABLE" 을 돌려줬다 — **데이터가 아예 없는데 양호 판정**이었다.
                 .verdict(VERDICT_INSUFFICIENT_DATA)
-                .aggregatedOutSampleMetrics(MetricsCalculator.calculate(List.of(), BigDecimal.ONE, "OOS_AGGREGATED"))
+                .aggregatedOutSampleMetrics(emptyAgg)
+                .dropRateSamples(0)
+                .oosProfitable(eligibility.oosProfitable())
+                .promotionEligible(eligibility.promotionEligible())
+                .eligibilityReason(eligibility.reason())
                 .build();
     }
 }

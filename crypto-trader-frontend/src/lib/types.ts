@@ -204,6 +204,16 @@ export interface WalkForwardWindow {
   outSample: WalkForwardWindowMetrics;
 }
 
+export interface WalkForwardAggregatedMetrics {
+  totalReturn: number;
+  winRate: number;
+  maxDrawdown: number;
+  sharpeRatio: number;
+  profitFactor: number;
+  expectancyPct: number;
+  totalTrades: number;
+}
+
 export interface WalkForwardResult {
   id?: number;
   windows: WalkForwardWindow[];
@@ -215,6 +225,11 @@ export interface WalkForwardResult {
    * 판정값을 추가하면 여기와 화면의 VERDICT_CONFIG 를 함께 갱신할 것.
    */
   verdict: 'ACCEPTABLE' | 'CAUTION' | 'OVERFITTING' | 'INSUFFICIENT_DATA' | 'HOLD_OUT_FAILED';
+  aggregatedOutSample?: WalkForwardAggregatedMetrics | null;
+  dropRateSamples?: number;
+  oosProfitable?: boolean;
+  promotionEligible?: boolean;
+  eligibilityReason?: string;
   strategyType?: string;
   coinPair?: string;
   timeframe?: string;

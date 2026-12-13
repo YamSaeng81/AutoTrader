@@ -33,8 +33,8 @@ type VerdictStyle = { label: string; color: string; bg: string; icon: typeof Che
  * `cfg.icon` 에서 터져 **이력 화면 전체가 흰 화면**이 됐다. 행 하나가 페이지를 죽인 것이다.
  * 모르는 판정값이 와도 화면은 살아 있어야 하므로 아래 UNKNOWN_VERDICT 로 폴백한다.
  */
-const VERDICT_CONFIG: Record<string, VerdictStyle> = {
-    ACCEPTABLE: { label: '통과', color: 'text-emerald-600 dark:text-emerald-400', bg: 'bg-emerald-50 dark:bg-emerald-900/30 border-emerald-200 dark:border-emerald-700', icon: CheckCircle },
+const VERDICT_CONFIG: Record<WalkForwardResult['verdict'], VerdictStyle> = {
+    ACCEPTABLE: { label: '과적합 낮음', color: 'text-emerald-600 dark:text-emerald-400', bg: 'bg-emerald-50 dark:bg-emerald-900/30 border-emerald-200 dark:border-emerald-700', icon: CheckCircle },
     CAUTION: { label: '주의', color: 'text-amber-600 dark:text-amber-400', bg: 'bg-amber-50 dark:bg-amber-900/30 border-amber-200 dark:border-amber-700', icon: AlertTriangle },
     OVERFITTING: { label: '과적합 경고', color: 'text-rose-600 dark:text-rose-400', bg: 'bg-rose-50 dark:bg-rose-900/30 border-rose-200 dark:border-rose-700', icon: AlertTriangle },
     // 표본이 판정 하한(OOS 5거래)에 못 미치거나, IS 수익이 양수인 윈도우가 하나도 없어
@@ -49,8 +49,45 @@ const UNKNOWN_VERDICT: VerdictStyle = {
     bg: 'bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700', icon: HelpCircle,
 };
 
-const verdictStyle = (v: string | undefined): VerdictStyle =>
-    (v && VERDICT_CONFIG[v]) || UNKNOWN_VERDICT;
+const verdictStyle = (verdict: WalkForwardResult['verdict']): VerdictStyle =>
+    Object.prototype.hasOwnProperty.call(VERDICT_CONFIG, verdict) ? VERDICT_CONFIG[verdict] : UNKNOWN_VERDICT;
+
+// 이전 API 응답에도 WalkForwardTestRunner.evaluateEligibility의 승격 기준을 적용한다.
+const MIN_OOS_TRADES_FOR_ELIGIBILITY = 5;
+
+function isPromotionEligible(result: WalkForwardResult): boolean {
+    if (typeof result.promotionEligible === 'boolean') return result.promotionEligible;
+
+    const { verdict, aggregatedOutSample } = result;
+    if ((verdict !== 'ACCEPTABLE' && verdict !== 'CAUTION') || !aggregatedOutSample) return false;
+
+    const { expectancyPct, totalTrades } = aggregatedOutSample;
+    return Number.isFinite(expectancyPct) && expectancyPct > 0
+        && Number.isInteger(totalTrades) && totalTrades >= MIN_OOS_TRADES_FOR_ELIGIBILITY;
+}
+
+function EligibilityBadge({ result }: { result: WalkForwardResult }) {
+    const eligible = isPromotionEligible(result);
+    const lowOverfitting = result.verdict === 'ACCEPTABLE';
+    const label = eligible ? '승격 적격' : lowOverfitting ? 'OOS 손실/부적격' : '승격 부적격';
+    return (
+        <div>
+            <span className={cn('inline-flex whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-semibold', eligible
+                ? 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-200'
+                : 'border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-700 dark:bg-rose-900/40 dark:text-rose-200')}>
+                {label}
+            </span>
+            {result.eligibilityReason && (
+                <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">{result.eligibilityReason}</p>
+            )}
+        </div>
+    );
+}
+
+function formatOosPercent(value?: number, digits = 2): string {
+    if (value === undefined || !Number.isFinite(value)) return '—';
+    return `${value > 0 ? '+' : ''}${value.toFixed(digits)}%`;
+}
 
 export default function WalkForwardPage() {
     const [tab, setTab] = useState<'run' | 'history'>('run');
@@ -66,6 +103,7 @@ export default function WalkForwardPage() {
     const [filterCoin, setFilterCoin] = useState('');
     const [filterVerdict, setFilterVerdict] = useState('');
     const [filterRunId, setFilterRunId] = useState('');
+    const [eligibleOnly, setEligibleOnly] = useState(false);
     const [sortKey, setSortKey] = useState<WFSortKey>('createdAt');
     const [sortDir, setSortDir] = useState<SortDir>('desc');
 
@@ -78,6 +116,7 @@ export default function WalkForwardPage() {
         if (filterCoin) list = list.filter(h => h.coinPair === filterCoin);
         if (filterVerdict) list = list.filter(h => h.verdict === filterVerdict);
         if (filterRunId) list = list.filter(h => String(h.id ?? '').includes(filterRunId.trim()));
+        if (eligibleOnly) list = list.filter(isPromotionEligible);
         return [...list].sort((a, b) => {
             const av = sortKey === 'createdAt'
                 ? new Date(a.createdAt ?? 0).getTime()
@@ -87,7 +126,7 @@ export default function WalkForwardPage() {
                 : Number(b.overfittingScore ?? 0);
             return sortDir === 'asc' ? av - bv : bv - av;
         });
-    }, [history, filterStrategy, filterCoin, filterVerdict, sortKey, sortDir]);
+    }, [history, filterStrategy, filterCoin, filterVerdict, filterRunId, eligibleOnly, sortKey, sortDir]);
 
     function toggleSort(key: WFSortKey) {
         if (sortKey === key) setSortDir(d => d === 'asc' ? 'desc' : 'asc');
@@ -172,13 +211,14 @@ export default function WalkForwardPage() {
     const displayResult = selectedHistory ?? result;
 
     const buildChartData = (r: WalkForwardResult | null) =>
-        r?.windows.map((w, i) => ({
+        r?.windows?.map((w, i) => ({
             name: `Window ${i + 1}`,
             inSample: Number(w.inSample?.totalReturn ?? 0),
             outSample: Number(w.outSample?.totalReturn ?? 0),
         })) ?? [];
 
     const chartData = buildChartData(displayResult);
+    const oos = displayResult?.aggregatedOutSample;
     const verdictCfg = displayResult ? verdictStyle(displayResult.verdict) : null;
     const VerdictIcon = verdictCfg?.icon ?? CheckCircle;
 
@@ -234,10 +274,19 @@ export default function WalkForwardPage() {
                                 className="px-3 py-1.5 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 rounded-lg text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
                             >
                                 <option value="">전체 판정</option>
-                                <option value="ACCEPTABLE">통과</option>
-                                <option value="CAUTION">주의</option>
-                                <option value="OVERFITTING">과적합</option>
+                                {Object.entries(VERDICT_CONFIG).map(([verdict, cfg]) => (
+                                    <option key={verdict} value={verdict}>{cfg.label}</option>
+                                ))}
                             </select>
+                            <label className="flex items-center gap-1.5 text-xs font-medium text-slate-700 dark:text-slate-200">
+                                <input
+                                    type="checkbox"
+                                    checked={eligibleOnly}
+                                    onChange={e => setEligibleOnly(e.target.checked)}
+                                    className="accent-emerald-600 dark:accent-emerald-400"
+                                />
+                                승격 적격만
+                            </label>
                             <input
                                 type="text"
                                 value={filterRunId}
@@ -245,9 +294,9 @@ export default function WalkForwardPage() {
                                 placeholder="ID 검색"
                                 className="w-24 px-3 py-1.5 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 rounded-lg text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
                             />
-                            {(filterStrategy || filterCoin || filterVerdict || filterRunId) && (
+                            {(filterStrategy || filterCoin || filterVerdict || filterRunId || eligibleOnly) && (
                                 <button
-                                    onClick={() => { setFilterStrategy(''); setFilterCoin(''); setFilterVerdict(''); setFilterRunId(''); }}
+                                    onClick={() => { setFilterStrategy(''); setFilterCoin(''); setFilterVerdict(''); setFilterRunId(''); setEligibleOnly(false); }}
                                     className="text-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"
                                 >
                                     초기화
@@ -279,6 +328,10 @@ export default function WalkForwardPage() {
                                             과적합 점수 <SortIcon col="overfittingScore" sortKey={sortKey} sortDir={sortDir} />
                                         </th>
                                         <th className="px-5 py-3 text-left">판정</th>
+                                        <th className="px-5 py-3 text-right whitespace-nowrap">OOS 수익률</th>
+                                        <th className="px-5 py-3 text-right whitespace-nowrap">OOS 기대값</th>
+                                        <th className="px-5 py-3 text-right whitespace-nowrap">OOS 거래수</th>
+                                        <th className="px-5 py-3 text-left whitespace-nowrap">승격 적격성</th>
                                         <th className="px-5 py-3 text-left cursor-pointer select-none hover:text-slate-700 dark:hover:text-slate-200" onClick={() => toggleSort('createdAt')}>
                                             실행일 <SortIcon col="createdAt" sortKey={sortKey} sortDir={sortDir} />
                                         </th>
@@ -287,10 +340,11 @@ export default function WalkForwardPage() {
                                 </thead>
                                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                                     {filteredHistory.length === 0 ? (
-                                        <tr><td colSpan={8} className="px-5 py-10 text-center text-slate-400 dark:text-slate-500 text-sm">필터 조건에 맞는 이력이 없습니다.</td></tr>
+                                        <tr><td colSpan={12} className="px-5 py-10 text-center text-slate-400 dark:text-slate-500 text-sm">필터 조건에 맞는 이력이 없습니다.</td></tr>
                                     ) : filteredHistory.map((h, i) => {
                                         const cfg = verdictStyle(h.verdict);
                                         const Icon = cfg.icon;
+                                        const metrics = h.aggregatedOutSample;
                                         return (
                                             <tr key={i} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/50">
                                                 <td className="px-4 py-3 text-right font-mono text-xs text-slate-400 dark:text-slate-500">{h.id ?? '-'}</td>
@@ -304,6 +358,18 @@ export default function WalkForwardPage() {
                                                     <span className={cn('flex items-center gap-1 text-xs font-bold', cfg.color)}>
                                                         <Icon className="w-3.5 h-3.5" />{cfg.label}
                                                     </span>
+                                                </td>
+                                                <td className="px-5 py-3 text-right font-mono text-slate-700 dark:text-slate-200">
+                                                    {formatOosPercent(metrics?.totalReturn)}
+                                                </td>
+                                                <td className="px-5 py-3 text-right font-mono text-slate-700 dark:text-slate-200">
+                                                    {formatOosPercent(metrics?.expectancyPct, 4)}
+                                                </td>
+                                                <td className="px-5 py-3 text-right font-mono text-slate-700 dark:text-slate-200">
+                                                    {metrics?.totalTrades ?? '—'}
+                                                </td>
+                                                <td className="min-w-44 px-5 py-3">
+                                                    <EligibilityBadge result={h} />
                                                 </td>
                                                 <td className="px-5 py-3 text-slate-500 dark:text-slate-400 text-xs">
                                                     {h.createdAt ? format(new Date(h.createdAt), 'yyyy.MM.dd HH:mm') : '-'}
@@ -468,19 +534,36 @@ export default function WalkForwardPage() {
                         </div>
                     )}
                     {/* Verdict */}
-                    <div className={cn('rounded-2xl border p-6 flex items-center gap-4', verdictCfg?.bg)}>
-                        <VerdictIcon className={cn('w-8 h-8', verdictCfg?.color)} />
-                        <div>
-                            <div className={cn('text-lg font-bold', verdictCfg?.color)}>
-                                {verdictCfg?.label}
+                    <div className={cn('rounded-2xl border p-6 space-y-4', verdictCfg?.bg)}>
+                        <div className="flex flex-wrap items-start justify-between gap-4">
+                            <div className="flex items-center gap-3">
+                                <VerdictIcon className={cn('w-8 h-8 shrink-0', verdictCfg?.color)} />
+                                <div>
+                                    <div className={cn('text-lg font-bold', verdictCfg?.color)}>
+                                        {verdictCfg?.label}
+                                    </div>
+                                    <div className="text-sm text-slate-600 dark:text-slate-300">
+                                        과적합 점수 <span className="font-mono font-bold">{(Number(displayResult.overfittingScore) * 100).toFixed(1)}%</span>
+                                        <p className="mt-1 text-xs">30% 미만 과적합 낮음 · 30~50% 주의 · 50% 초과 과적합 경고</p>
+                                    </div>
+                                </div>
                             </div>
-                            <div className="text-sm text-slate-600 dark:text-slate-300 mt-0.5">
-                                과적합 점수: <span className="font-mono font-bold">{(Number(displayResult.overfittingScore) * 100).toFixed(1)}%</span>
-                                <span className="text-slate-400 dark:text-slate-500 ml-2">
-                                    (30% 미만: 통과, 30~50%: 주의, 50% 초과: 과적합)
-                                </span>
-                            </div>
+                            <EligibilityBadge result={displayResult} />
                         </div>
+                        <dl className="grid grid-cols-2 gap-4 text-sm sm:grid-cols-3">
+                            <div>
+                                <dt className="text-slate-600 dark:text-slate-300">OOS 수익률</dt>
+                                <dd className="font-mono font-bold text-slate-900 dark:text-slate-100">{formatOosPercent(oos?.totalReturn)}</dd>
+                            </div>
+                            <div>
+                                <dt className="text-slate-600 dark:text-slate-300">OOS 기대값</dt>
+                                <dd className="font-mono font-bold text-slate-900 dark:text-slate-100">{formatOosPercent(oos?.expectancyPct, 4)}</dd>
+                            </div>
+                            <div>
+                                <dt className="text-slate-600 dark:text-slate-300">OOS 거래수</dt>
+                                <dd className="font-mono font-bold text-slate-900 dark:text-slate-100">{oos?.totalTrades ?? '—'}</dd>
+                            </div>
+                        </dl>
                     </div>
 
                     {/* Chart */}
@@ -521,7 +604,7 @@ export default function WalkForwardPage() {
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                                    {displayResult.windows.map((w, i) => {
+                                    {displayResult.windows?.map((w, i) => {
                                         const inPct  = Number(w.inSample?.totalReturn  ?? 0);
                                         const outPct = Number(w.outSample?.totalReturn ?? 0);
                                         const dropoff = inPct !== 0
