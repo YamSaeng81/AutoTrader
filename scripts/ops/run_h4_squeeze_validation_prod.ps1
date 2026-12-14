@@ -49,7 +49,7 @@ set -euo pipefail
 cd "`$HOME/crypto_trader/AutoTrader"
 START_DATE="$StartDate"
 END_DATE="$EndDate"
-"@ + @'
+"@ + "`n" + @'
 HEALTH=$(curl -fsS http://127.0.0.1:8080/actuator/health)
 echo "HEALTH=$HEALTH | PROD_HEAD=$(git rev-parse --short HEAD)"
 
