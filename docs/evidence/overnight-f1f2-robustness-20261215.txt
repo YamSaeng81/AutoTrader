@@ -1,0 +1,100 @@
+Permission denied, please try again.
+========================================================================
+  야간 F1+F2 평원 · 미열람 코인 · 전향 모의투자 아침 종합 리포트 (READ ONLY)
+  조회 시각 (KST): 2026-12-15 08:15:35 KST
+========================================================================
+
+=== [1/5] 운영 서버 헬스 · 백업 · 실거래(#216/#95) 야간 무사고 확인 ===
+{"status":"UP"}
+SERVICE      STATUS
+backend      Up 17 hours
+db           Up 4 days (healthy)
+db-backup    Up 3 days (healthy)
+frontend     Up 23 hours
+grafana      Up 4 days
+prometheus   Up 4 days
+redis        Up 4 days (healthy)
+--- db-backup 최근 완료 3건 ---
+db-backup-1  | 2026-12-12T05:08:28Z 백업 완료: /backups/backup_20261212_050728.sql.gz (169281688 바이트, 덤프·압축·검사 통과)
+db-backup-1  | 2026-12-13T05:09:28Z 백업 완료: /backups/backup_20261213_050828.sql.gz (169712470 바이트, 덤프·압축·검사 통과)
+db-backup-1  | 2026-12-14T05:10:29Z 백업 완료: /backups/backup_20261214_050928.sql.gz (171830042 바이트, 덤프·압축·검사 통과)
+BEGIN
+  kind   | id  | status  |         strategy_type          | coin_pair | timeframe | available_krw 
+---------+-----+---------+--------------------------------+-----------+-----------+---------------
+ DYNAMIC |  95 | RUNNING | COMPOSITE_MOMENTUM_ICHIMOKU_V2 | -         | H1        |       9404.91
+ LIVE    | 216 | RUNNING | DAILY_SMA20                    | KRW-BTC   | H1        |      20200.00
+(2 rows)
+
+ real_open_pos | real_unresolved_ord 
+---------------+---------------------
+             0 |                   0
+(1 row)
+
+
+=== [2/5] 야간 배치 Job 완료 현황 (#104~최신) ===
+ id  |      job_type      |  status   | timeframe | coin_pair | strategy_name | progress | created_kst | elapsed_min 
+-----+--------------------+-----------+-----------+-----------+---------------+----------+-------------+-------------
+ 113 | WALK_FORWARD_BATCH | COMPLETED | H1        | 8개 코인  | 4개 전략      | 32/32    | 12-14 16:30 |       118.5
+ 112 | BATCH              | COMPLETED | H1        | 8개 코인  | 4개 전략      | 32/32    | 12-14 16:30 |       117.5
+ 111 | WALK_FORWARD_BATCH | COMPLETED | H1        | 8개 코인  | 4개 전략      | 32/32    | 12-14 16:30 |        96.1
+ 110 | BATCH              | COMPLETED | H1        | 8개 코인  | 4개 전략      | 32/32    | 12-14 16:30 |        95.4
+ 109 | WALK_FORWARD_BATCH | COMPLETED | H1        | 8개 코인  | 4개 전략      | 32/32    | 12-14 16:30 |        74.0
+ 108 | BATCH              | COMPLETED | H1        | 8개 코인  | 4개 전략      | 32/32    | 12-14 16:30 |        73.3
+ 107 | WALK_FORWARD_BATCH | COMPLETED | H1        | 8개 코인  | 4개 전략      | 32/32    | 12-14 16:30 |        49.1
+ 106 | BATCH              | COMPLETED | H1        | 8개 코인  | 4개 전략      | 32/32    | 12-14 16:30 |        48.6
+ 105 | WALK_FORWARD_BATCH | COMPLETED | H1        | 8개 코인  | 4개 전략      | 32/32    | 12-14 16:30 |        24.5
+ 104 | BATCH              | COMPLETED | H1        | 8개 코인  | 4개 전략      | 32/32    | 12-14 16:30 |        24.2
+(10 rows)
+
+
+=== [3/5] F1+F2 임계값 평원(Plateau) 비교 — 기존 8코인 × 4전략 (CTRL vs 2% / 3% / 4% / 5%) ===
+     arm      | combos | pos_combos | avg_bt_ret | avg_bt_pf | avg_bt_exp | avg_bt_mdd | sum_bt_trades 
+--------------+--------+------------+------------+-----------+------------+------------+---------------
+ 0_CTRL_V6    |     32 |         16 |      -1.99 |      0.95 |     -0.041 |     -18.27 |          1275
+ 1_F1_F2_2PCT |     32 |         15 |       1.58 |      1.04 |      0.058 |     -16.06 |           871
+ 2_F1_F2_3PCT |     32 |         18 |       5.49 |      1.37 |      0.310 |     -12.77 |           664
+ 3_F1_F2_4PCT |     32 |         16 |       2.47 |     63.41 |      0.142 |     -10.29 |           442
+ 4_F1_F2_5PCT |     32 |         17 |       3.68 |     63.73 |      0.224 |      -6.97 |           300
+(5 rows)
+
+     arm      | combos | strict_pass | gate_elig | avg_oos_ret | avg_oos_exp | sum_oos_trades 
+--------------+--------+-------------+-----------+-------------+-------------+----------------
+ 0_CTRL_V6    |     32 |           0 |         4 |       -2.66 |      -0.395 |            298
+ 1_F1_F2_2PCT |     32 |           0 |         5 |       -0.62 |      -0.427 |            197
+ 2_F1_F2_3PCT |     32 |           0 |         2 |       -0.54 |      -0.379 |            164
+ 3_F1_F2_4PCT |     32 |           0 |         4 |        0.08 |      -0.103 |            110
+ 4_F1_F2_5PCT |     32 |           0 |         2 |       -0.13 |       0.142 |             81
+(5 rows)
+
+
+=== [4/5] 미열람 코인(Out-of-Universe) 검증: v6 대조군 vs F1+F2(3.0% 고정) ===
+       arm        | combos | coins | pos_combos | avg_bt_ret | avg_bt_pf | avg_bt_exp | avg_bt_mdd | sum_bt_trades 
+------------------+--------+-------+------------+------------+-----------+------------+------------+---------------
+ 1_OOU_CTRL_V6    |     32 |     8 |          8 |     -14.17 |      0.73 |     -0.412 |     -24.36 |          1074
+ 2_OOU_F1_F2_3PCT |     32 |     8 |          8 |      -7.26 |      0.70 |     -0.351 |     -15.48 |           538
+(2 rows)
+
+       arm        | combos | strict_pass | gate_elig | avg_oos_ret | avg_oos_exp | sum_oos_trades 
+------------------+--------+-------------+-----------+-------------+-------------+----------------
+ 1_OOU_CTRL_V6    |     32 |           4 |         4 |        0.57 |      -0.165 |            257
+ 2_OOU_F1_F2_3PCT |     32 |           0 |         2 |        3.00 |       1.204 |             90
+(2 rows)
+
+
+=== [5/5] 전향 모의투자 F1+F2 9세션(#607..615) 실시간 가동·필터 차단·체결 현황 ===
+ id  |         strategy_name          | coin_pair | status  | total_krw | realized_pnl | open_pos | closed_pos | ef_blocks 
+-----+--------------------------------+-----------+---------+-----------+--------------+----------+------------+-----------
+ 607 | COMPOSITE_MTF_BTC              | KRW-BTC   | RUNNING |  10000000 |            0 |        0 |          0 |         0
+ 608 | COMPOSITE_MTF_MOMENTUM         | KRW-BTC   | RUNNING |  10000000 |            0 |        0 |          0 |         0
+ 609 | COMPOSITE_MOMENTUM_ICHIMOKU_V2 | KRW-BTC   | RUNNING |  10000000 |            0 |        0 |          0 |         0
+ 610 | COMPOSITE_MTF_BTC              | KRW-ETH   | RUNNING |  10000000 |            0 |        0 |          0 |         0
+ 611 | COMPOSITE_MTF_MOMENTUM         | KRW-ETH   | RUNNING |  10000000 |            0 |        0 |          0 |         0
+ 612 | COMPOSITE_MOMENTUM_ICHIMOKU_V2 | KRW-ETH   | RUNNING |  10000000 |            0 |        0 |          0 |         0
+ 613 | COMPOSITE_MTF_BTC              | KRW-SOL   | RUNNING |  10000000 |            0 |        0 |          0 |         0
+ 614 | COMPOSITE_MTF_MOMENTUM         | KRW-SOL   | RUNNING |  10000000 |            0 |        0 |          0 |         0
+ 615 | COMPOSITE_MOMENTUM_ICHIMOKU_V2 | KRW-SOL   | RUNNING |  10000000 |            0 |        0 |          0 |         0
+(9 rows)
+
+COMMIT
+
+=== 아침 08:00 종합 리포트 출력 완료 ===

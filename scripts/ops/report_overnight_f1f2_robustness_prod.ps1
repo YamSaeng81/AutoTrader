@@ -211,7 +211,7 @@ FROM oou_wf WHERE arm <> 'OTHER' GROUP BY arm ORDER BY arm;
 \echo '=== [5/5] 전향 모의투자 F1+F2 9세션(#607..615) 실시간 가동·필터 차단·체결 현황 ==='
 SELECT
   v.id,
-  v.strategy_type,
+  v.strategy_name,
   v.coin_pair,
   v.status,
   round(v.total_krw::numeric, 0) AS total_krw,
