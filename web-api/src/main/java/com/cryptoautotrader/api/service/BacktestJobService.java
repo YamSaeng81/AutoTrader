@@ -5,6 +5,7 @@ import com.cryptoautotrader.api.dto.BatchBacktestRequest;
 import com.cryptoautotrader.api.dto.BulkBacktestRequest;
 import com.cryptoautotrader.api.dto.MultiStrategyBacktestRequest;
 import com.cryptoautotrader.api.dto.MultiTimeframeBatchRequest;
+import com.cryptoautotrader.api.dto.ProfitTrailingRequest;
 import com.cryptoautotrader.api.dto.WalkForwardBatchRequest;
 import com.cryptoautotrader.api.entity.BacktestJobEntity;
 import com.cryptoautotrader.api.repository.BacktestJobRepository;
@@ -133,7 +134,10 @@ public class BacktestJobService {
                     req.getConfig(),
                     fillSimEnabled,
                     fillSimEnabled ? req.getFillSimulation().getImpactFactor() : null,
-                    fillSimEnabled ? req.getFillSimulation().getFillRatio() : null
+                    fillSimEnabled ? req.getFillSimulation().getFillRatio() : null,
+                    req.getMaxHoldHours(), req.getStopLossPct(),
+                    req.getStrategySignalExitEnabled(), req.getDynamicEntryProfile(),
+                    ProfitTrailingRequest.toProfileOrNull(req.getProfitTrailing())
             );
 
             job.setStatus("COMPLETED");
@@ -300,7 +304,8 @@ public class BacktestJobService {
                     req.getCoinPairs(), req.getStrategyTypes(), req.getTimeframe(),
                     req.getStartDate(), req.getEndDate(),
                     req.getInitialCapital(), req.getSlippagePct(), req.getFeePct(),
-                    req.getMaxHoldHours(), req.getStopLossPct(), req.getSignalExitEnabled()
+                    req.getMaxHoldHours(), req.getStopLossPct(), req.getSignalExitEnabled(),
+                    ProfitTrailingRequest.toProfileOrNull(req.getProfitTrailing())
             );
 
             if (cancelRequested.remove(jobId) != null) {
@@ -499,7 +504,8 @@ public class BacktestJobService {
                                 req.getInitialCapital(), req.getSlippagePct(), req.getFeePct(),
                                 null,
                                 req.getMaxHoldHours(), req.getStopLossPct(), req.getSignalExitEnabled(),
-                                null);
+                                null,
+                                ProfitTrailingRequest.toProfileOrNull(req.getProfitTrailing()));
                         result.put("coin", coin);
                         result.put("strategy", strategy);
                         results.add(result);

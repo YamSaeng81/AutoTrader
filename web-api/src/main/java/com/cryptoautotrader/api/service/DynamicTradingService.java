@@ -1716,16 +1716,19 @@ public class DynamicTradingService {
         }
 
         // 손절
+        var profitTrailing = ExitRuleOverrides.from(session.getStrategyParams()).profitTrailingProfile();
         BigDecimal slNeg = session.getStopLossPct().negate();
         boolean slTriggered = pos.getStopLossPrice() != null
                 ? currentPrice.compareTo(pos.getStopLossPrice()) <= 0
                 : pnlPct.compareTo(slNeg) <= 0;
         if (slTriggered) {
+            boolean isTrailingExit = com.cryptoautotrader.core.risk.ExitRuleChecker.isProfitTrailingExit(
+                    profitTrailing, pos.getStopLossPrice(), pos.getAvgPrice());
             // SL 이탈폭 계측 — 2026-08-03 ELSA 건에서 SL −5.82%인데 −7.911%에 잡혔다(2.1%p 초과).
             // 07-29~31 청산 6건은 초과폭이 수수료 수준(0.07~0.24%p)이었으므로 양상이 다르다.
             // 갭(60초 안에 뚫림)인지 감시 지연(WS 미구독 등)인지는 표본이 쌓여야 판정할 수 있어,
             // 여기서는 **고치지 않고 재기만 한다**. 초과폭이 반복적으로 크면 감시 경로를 손봐야 한다.
-            if (pos.getStopLossPrice() != null && pos.getStopLossPrice().compareTo(BigDecimal.ZERO) > 0) {
+            if (!isTrailingExit && pos.getStopLossPrice() != null && pos.getStopLossPrice().compareTo(BigDecimal.ZERO) > 0) {
                 BigDecimal overshootPct = pos.getStopLossPrice().subtract(currentPrice)
                         .divide(pos.getStopLossPrice(), 6, RoundingMode.HALF_UP)
                         .multiply(BigDecimal.valueOf(100));
@@ -1734,12 +1737,29 @@ public class DynamicTradingService {
                         coinPair, pos.getStopLossPrice(), currentPrice,
                         overshootPct.setScale(3, RoundingMode.HALF_UP), sid, pos.getId());
             }
-            log.warn("[Dynamic] 손절: {} @ {} pnl={}% (id={})", coinPair, currentPrice, pnlPct, sid);
+            ExitReason slReason = isTrailingExit ? ExitReason.TRAILING_STOP : ExitReason.STOP_LOSS;
+            String slDesc = isTrailingExit ? "트레일링 익절 — pnl " + pnlPct + "%" : "손절 — pnl " + pnlPct + "%";
+            log.warn("[Dynamic] {}: {} @ {} pnl={}% (id={})",
+                    isTrailingExit ? "트레일링 익절" : "손절", coinPair, currentPrice, pnlPct, sid);
             // 🔴 알림은 청산 성공 뒤에만 (2026-10-07) — 순서를 뒤집으면 청산 실패 시 매 틱 알림만 나간다.
-            if (executeSell(session, pos, currentPrice, "손절 — pnl " + pnlPct + "%", ExitReason.STOP_LOSS)) {
-                telegramService.notifyStopLoss(coinPair, pnlPct.doubleValue(), sid);
+            if (executeSell(session, pos, currentPrice, slDesc, slReason)) {
+                if (!isTrailingExit) {
+                    telegramService.notifyStopLoss(coinPair, pnlPct.doubleValue(), sid);
+                }
             }
             return;
+        }
+        // 옵트인 이익 구간 전용 트레일링 SL (I6: 손절 판정 이후 갱신 → 다음 평가부터 적용)
+        if (profitTrailing != null && pos.getAvgPrice() != null) {
+            BigDecimal trailedSl = exitChecker().applyProfitTrailingSl(
+                    profitTrailing, currentPrice, pos.getAvgPrice(), pos.getStopLossPrice());
+            if (trailedSl != null && (pos.getStopLossPrice() == null
+                    || trailedSl.compareTo(pos.getStopLossPrice()) > 0)) {
+                log.info("[Dynamic] 이익 구간 트레일링 SL: {} SL {} → {} (id={})",
+                        coinPair, pos.getStopLossPrice(), trailedSl, sid);
+                pos.setStopLossPrice(trailedSl);
+                pos = positionRepository.save(pos);
+            }
         }
 
         // 시간 초과 청산 (time stop) — SL/TP 는 가격 기반이라 저변동 종목에서는 영원히 도달하지
@@ -2682,9 +2702,16 @@ public class DynamicTradingService {
                     ? price.compareTo(pos.getStopLossPrice()) <= 0
                     : pnlPct.compareTo(session.getStopLossPct().negate()) <= 0;
             if (slTriggered) {
-                log.warn("[Dynamic] 손절 — 캔들 없음, {} pnl={}% (id={}, {})", priceNote, pnlPct, sid, coinPair);
-                if (executeSell(session, pos, price, "손절(캔들 판정 불가 회차, " + priceNote + ") — pnl " + pnlPct + "%",
-                        ExitReason.STOP_LOSS)) {
+                var profitTrailing = ExitRuleOverrides.from(session.getStrategyParams()).profitTrailingProfile();
+                boolean isTrailingExit = com.cryptoautotrader.core.risk.ExitRuleChecker.isProfitTrailingExit(
+                        profitTrailing, pos.getStopLossPrice(), pos.getAvgPrice());
+                ExitReason slReason = isTrailingExit ? ExitReason.TRAILING_STOP : ExitReason.STOP_LOSS;
+                String slDesc = isTrailingExit
+                        ? "트레일링 익절(캔들 판정 불가 회차, " + priceNote + ") — pnl " + pnlPct + "%"
+                        : "손절(캔들 판정 불가 회차, " + priceNote + ") — pnl " + pnlPct + "%";
+                log.warn("[Dynamic] {} — 캔들 없음, {} pnl={}% (id={}, {})",
+                        isTrailingExit ? "트레일링 익절" : "손절", priceNote, pnlPct, sid, coinPair);
+                if (executeSell(session, pos, price, slDesc, slReason) && !isTrailingExit) {
                     telegramService.notifyStopLoss(coinPair, pnlPct.doubleValue(), sid);
                 }
                 return true;
@@ -3842,11 +3869,20 @@ public class DynamicTradingService {
             boolean slTriggered = RealtimeProtectLines.stopHit(
                     price, pos.getAvgPrice(), pos.getStopLossPrice(), session.getStopLossPct());
             if (slTriggered) {
+                var profitTrailing = ExitRuleOverrides.from(session.getStrategyParams()).profitTrailingProfile();
+                boolean isTrailingExit = com.cryptoautotrader.core.risk.ExitRuleChecker.isProfitTrailingExit(
+                        profitTrailing, pos.getStopLossPrice(), pos.getAvgPrice());
+                ExitReason slReason = isTrailingExit ? ExitReason.TRAILING_STOP : ExitReason.STOP_LOSS;
+                String slDesc = isTrailingExit
+                        ? "실시간 트레일링 익절 — pnl " + pnlPct + "%"
+                        : "실시간 손절 — pnl " + pnlPct + "%";
                 // O3 (2026-11-07 총괄 v1.134): REST 폴백 시세도 이 처리기를 지난다 — 출처를 단정하지 않는 '실시간 손절'.
-                log.warn("[Dynamic] 실시간 손절: {} @ {} pnl={}% (id={})",
-                        coinCode, price, pnlPct, session.getId());
-                telegramService.notifyStopLoss(coinCode, pnlPct.doubleValue(), session.getId());
-                executeSell(session, pos, price, "실시간 손절 — pnl " + pnlPct + "%", ExitReason.STOP_LOSS);
+                log.warn("[Dynamic] {}: {} @ {} pnl={}% (id={})",
+                        isTrailingExit ? "실시간 트레일링 익절" : "실시간 손절", coinCode, price, pnlPct, session.getId());
+                if (!isTrailingExit) {
+                    telegramService.notifyStopLoss(coinCode, pnlPct.doubleValue(), session.getId());
+                }
+                executeSell(session, pos, price, slDesc, slReason);
                 continue;
             }
             // 이번 점검 뒤에도 보유 — 다음 첫 발동 판단의 기준(실제 판정 입력 그대로)

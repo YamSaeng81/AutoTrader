@@ -118,6 +118,12 @@ export interface TradeRecord {
   executedAt: string;
 }
 
+export interface ProfitTrailingRequest {
+  activationPct: number;
+  distancePct: number;
+  breakevenBufferPct: number;
+}
+
 export interface BacktestRequest {
   strategyType: StrategyType;
   coinPair: string;
@@ -129,6 +135,7 @@ export interface BacktestRequest {
   feeRate?: number;
   maxHoldHours?: number;
   stopLossPct?: number;
+  profitTrailing?: ProfitTrailingRequest;
   strategyParams?: Record<string, number>;
   fillSimulation?: { enabled: boolean; impactFactor: number; fillRatio: number };
 }
@@ -189,7 +196,13 @@ export interface WalkForwardRequest {
   feePct?: number;
   maxHoldHours?: number;
   stopLossPct?: number;
+  profitTrailing?: ProfitTrailingRequest;
   config?: Record<string, number>;
+}
+
+export interface WalkForwardBatchRequest extends Omit<WalkForwardRequest, 'coinPair' | 'strategyType' | 'config'> {
+  coinPairs: string[];
+  strategyTypes: string[];
 }
 
 export interface WalkForwardWindowMetrics {
@@ -337,6 +350,7 @@ export interface BatchBacktestRequest {
   initialCapital: number;
   maxHoldHours?: number;
   stopLossPct?: number;
+  profitTrailing?: ProfitTrailingRequest;
 }
 
 export interface PaperSession {

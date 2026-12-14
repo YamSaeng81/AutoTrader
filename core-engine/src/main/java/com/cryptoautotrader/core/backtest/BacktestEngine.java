@@ -244,6 +244,11 @@ public class BacktestEngine {
                             currentCandle.getHigh(), entryPrice, stopLossPrice, takeProfitPrice);
                     stopLossPrice = updatedLevels.getStopLossPrice();
                     takeProfitPrice = updatedLevels.getTakeProfitPrice();
+                    if (config.getProfitTrailingProfile() != null) {
+                        stopLossPrice = exitChecker.applyProfitTrailingSl(
+                                config.getProfitTrailingProfile(), currentCandle.getHigh(),
+                                entryPrice, stopLossPrice);
+                    }
                 }
 
                 // 2) 시간 초과 청산 (TIME_STOP) — 봉 i+1 시작 시점 판정, 시가 체결
@@ -382,6 +387,11 @@ public class BacktestEngine {
                     capital = capital.add(executionPrice.multiply(position)).subtract(fee);
 
                     String exitReason = exitCheck.getReason();
+                    if (exitCheck.getType() == ExitRuleChecker.ExitType.STOP_LOSS
+                            && ExitRuleChecker.isProfitTrailingExit(
+                                    config.getProfitTrailingProfile(), stopLossPrice, entryPrice)) {
+                        exitReason = "트레일링 익절(TRAILING_STOP) — " + exitReason;
+                    }
                     if (exitCheck.isAmbiguous()) {
                         exitReason = "[AMBIGUOUS:SL+TP] " + exitReason;
                     }

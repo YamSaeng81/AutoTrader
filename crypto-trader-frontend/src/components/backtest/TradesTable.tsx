@@ -1,5 +1,7 @@
 'use client';
 
+import { ExitReason } from '@/components/ExitReason';
+
 import { TradeRecord } from '@/lib/types';
 import { cn, parseUtc } from '@/lib/utils';
 import { format } from 'date-fns';
@@ -85,7 +87,7 @@ export function TradesTable({ trades }: TradesTableProps) {
                                 <td className="px-5 py-4 text-slate-500 dark:text-slate-400 max-w-[220px]">
                                     <div className="flex flex-col gap-0.5">
                                         <span className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider hidden group-hover:block transition-all">{trade.marketRegime}</span>
-                                        <span className="text-xs font-medium text-slate-600 dark:text-slate-300 line-clamp-2" title={trade.signalReason}>{trade.signalReason}</span>
+                                        <span className="text-xs font-medium text-slate-600 dark:text-slate-300 line-clamp-2" title={trade.signalReason}><ExitReason reason={trade.signalReason} /></span>
                                     </div>
                                 </td>
                             </tr>

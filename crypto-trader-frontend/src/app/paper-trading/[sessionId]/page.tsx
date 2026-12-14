@@ -1,5 +1,7 @@
 'use client';
 
+import { ExitReason, isTrailingExit } from '@/components/ExitReason';
+
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { paperTradingApi, logApi } from '@/lib/api';
@@ -34,7 +36,7 @@ function ChartTooltip({ active, payload, label }: ChartTooltipProps) {
                     <div>수량: <span className="font-semibold">{Number(order.quantity).toFixed(6)}</span></div>
                     <div>금액: <span className="font-semibold">{(Number(order.price) * Number(order.quantity)).toLocaleString()} KRW</span></div>
                     {order.signalReason && (
-                        <div className="text-slate-500 pt-1 border-t border-slate-100 leading-relaxed">{order.signalReason}</div>
+                        <div className="text-slate-500 pt-1 border-t border-slate-100 leading-relaxed"><ExitReason reason={order.signalReason} /></div>
                     )}
                 </div>
             )}
@@ -658,7 +660,8 @@ export default function SessionDetailPage() {
                                         {pos.coinPair.replace('KRW-', '')}
                                         {pos.status === 'CLOSING' && (
                                             <div className="text-[11px] font-medium text-amber-700 dark:text-amber-400">
-                                                {positionStatusLabel(pos.status, pos.pendingExitReason)}
+                                                {positionStatusLabel(pos.status, isTrailingExit(pos.pendingExitReason) ? null : pos.pendingExitReason)}
+                                                {isTrailingExit(pos.pendingExitReason) && <> <ExitReason reason={pos.pendingExitReason} /></>}
                                                 {pos.exitDecidedAt ? ` · 판단 ${format(new Date(pos.exitDecidedAt), 'MM.dd HH:mm')}` : ' · 판단 시각 미상'}
                                             </div>
                                         )}
@@ -762,7 +765,7 @@ export default function SessionDetailPage() {
                                             </div>
                                             {ord.signalReason && (
                                                 <div className="text-xs text-indigo-500 mt-0.5 truncate max-w-xs" title={ord.signalReason}>
-                                                    {ord.signalReason}
+                                                    <ExitReason reason={ord.signalReason} />
                                                 </div>
                                             )}
                                         </div>

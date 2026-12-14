@@ -1,5 +1,7 @@
 'use client';
 
+import { ExitReason } from '@/components/ExitReason';
+
 /**
  * LIVE(고정 코인) 세션 상세 — FE03 1차.
  * 원천: GET /api/v1/trading/sessions/{id} · /positions · /orders(허용 필드 OrderView 페이지) · /chart, /logs/strategy(LIVE),
@@ -316,7 +318,7 @@ function ClosedTable({ rows }: { rows: Row[] }) {
         return r.ok && i.ok && i.v > 0 ? <span className="tabular-nums">{fmtPctValue((r.v / i.v) * 100)}</span> : <Unknown />;
       },
     },
-    { key: 'e', head: '청산 사유', mobileHide: true, cell: p => str(p.exitReason) ?? '—' },
+    { key: 'e', head: '청산 사유', mobileHide: true, cell: p => <ExitReason reason={str(p.exitReason)} /> },
     { key: 'o', head: '진입', mobileHide: true, cell: p => <Time raw={p.openedAt} /> },
     { key: 'x', head: '청산', cell: p => <Time raw={p.closedAt} meaning="포지션 closed_at" /> },
   ];

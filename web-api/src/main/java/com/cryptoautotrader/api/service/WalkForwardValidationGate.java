@@ -102,7 +102,17 @@ public class WalkForwardValidationGate {
         if (runs.isEmpty()) {
             return decide(label, null, null, null, null);
         }
-        return decideFromRun(label, runs.get(0));
+        // 커스텀 청산 오버라이드(_exitOverrides)로 실행된 실험 결과는 최신 1건 선택 전에 제외한다.
+        // 그래야 최근 오버라이드 실험이 과거의 정상 기본값 PASS를 가리지 않는다.
+        List<BacktestRunEntity> defaultRuns = runs.stream()
+                .filter(r -> !hasCustomExitOverrides(r))
+                .toList();
+        if (defaultRuns.isEmpty()) {
+            return GateDecision.fail(label,
+                    "커스텀 청산 오버라이드(_exitOverrides)로 실행된 Walk Forward 결과만 존재해 "
+                            + "기본 청산 규칙 세션의 승격 근거로 사용할 수 없습니다 — 기본 설정으로 재실행하세요.");
+        }
+        return decideFromRun(label, defaultRuns.get(0));
     }
 
     /** 타임프레임을 모를 때 — {@link #evaluate(String, String, String)} 참조. */
@@ -134,10 +144,20 @@ public class WalkForwardValidationGate {
             return decide(strategyName, null, null, null, null);
         }
 
-        // 조합(코인 × 타임프레임)별 최신 실행만 남긴다 — runs 는 이미 createdAt desc 이므로 첫 등장이 최신.
+        // 커스텀 청산 오버라이드(_exitOverrides) 실험 행은 조합별 최신 1건 선택 전에 제외한다.
+        List<BacktestRunEntity> defaultRuns = runs.stream()
+                .filter(r -> !hasCustomExitOverrides(r))
+                .toList();
+        if (defaultRuns.isEmpty()) {
+            return GateDecision.fail(strategyName,
+                    "커스텀 청산 오버라이드(_exitOverrides)로 실행된 Walk Forward 결과만 존재해 "
+                            + "기본 청산 규칙 세션의 승격 근거로 사용할 수 없습니다 — 기본 설정으로 재실행하세요.");
+        }
+
+        // 조합(코인 × 타임프레임)별 최신 실행만 남긴다 — defaultRuns 는 이미 createdAt desc 이므로 첫 등장이 최신.
         // 2026-09-08 이전에는 키가 코인뿐이라 같은 코인의 H1/M15 가 서로를 덮어썼다.
         Map<String, BacktestRunEntity> latestPerCombo = new LinkedHashMap<>();
-        for (BacktestRunEntity run : runs) {
+        for (BacktestRunEntity run : defaultRuns) {
             latestPerCombo.putIfAbsent(run.getCoinPair() + "@" + run.getTimeframe(), run);
         }
 
@@ -174,6 +194,21 @@ public class WalkForwardValidationGate {
         return v != null && v >= ExitRuleFormula.BACKTEST_RULESET_VERSION;
     }
 
+    /**
+     * 커스텀 청산 오버라이드({@code _exitOverrides})로 실행된 결과인지 판정한다.
+     *
+     * <p>오버라이드 없이 기본 v6 규칙으로 실행된 과거/신규 행은 {@code configJson}이 null이거나
+     * {@code _exitOverrides} 키가 없으므로 false를 반환한다.</p>
+     */
+    private static boolean hasCustomExitOverrides(BacktestRunEntity run) {
+        Map<String, Object> cfg = run.getConfigJson();
+        if (cfg == null || cfg.isEmpty()) {
+            return false;
+        }
+        Object overrides = cfg.get(BacktestService.CONFIG_EXIT_OVERRIDES_KEY);
+        return overrides instanceof Map<?, ?> m && !m.isEmpty();
+    }
+
     private GateDecision decideFromRun(String label, BacktestRunEntity run) {
         if (!isCurrentRuleset(run)) {
             return GateDecision.fail(label, String.format(
@@ -182,6 +217,11 @@ public class WalkForwardValidationGate {
                             + "못합니다. /backtest/walk-forward 에서 재실행하세요.",
                     run.getExitRulesVersion() == null ? "미상" : run.getExitRulesVersion(),
                     ExitRuleFormula.BACKTEST_RULESET_VERSION));
+        }
+        if (hasCustomExitOverrides(run)) {
+            return GateDecision.fail(label,
+                    "커스텀 청산 오버라이드(_exitOverrides)로 실행된 Walk Forward 결과는 기본 청산 규칙 세션의 "
+                            + "승격 근거로 사용할 수 없습니다 — 기본 설정으로 재실행하세요.");
         }
         Map<String, Object> wf = run.getWfResultJson();
         String verdict = wf != null ? asString(wf.get("verdict")) : null;

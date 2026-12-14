@@ -8,6 +8,7 @@ import com.cryptoautotrader.api.dto.BulkDeleteRequest;
 import com.cryptoautotrader.api.dto.MacdGridSearchRequest;
 import com.cryptoautotrader.api.dto.MultiStrategyBacktestRequest;
 import com.cryptoautotrader.api.dto.MultiTimeframeBatchRequest;
+import com.cryptoautotrader.api.dto.ProfitTrailingRequest;
 import com.cryptoautotrader.api.dto.WalkForwardBatchRequest;
 import com.cryptoautotrader.api.dto.WalkForwardRequest;
 import com.cryptoautotrader.api.entity.BacktestTradeEntity;
@@ -47,7 +48,8 @@ public class BacktestController {
                 fillSimEnabled ? req.getFillSimulation().getImpactFactor() : null,
                 fillSimEnabled ? req.getFillSimulation().getFillRatio() : null,
                 req.getMaxHoldHours(), req.getStopLossPct(),
-                req.getStrategySignalExitEnabled(), req.getDynamicEntryProfile()
+                req.getStrategySignalExitEnabled(), req.getDynamicEntryProfile(),
+                ProfitTrailingRequest.toProfileOrNull(req.getProfitTrailing())
         );
         return ApiResponse.ok(result);
     }
@@ -61,7 +63,8 @@ public class BacktestController {
                 req.getInitialCapital(), req.getSlippagePct(), req.getFeePct(),
                 req.getConfig(),
                 req.getMaxHoldHours(), req.getStopLossPct(),
-                req.getStrategySignalExitEnabled(), req.getDynamicEntryProfile()
+                req.getStrategySignalExitEnabled(), req.getDynamicEntryProfile(),
+                ProfitTrailingRequest.toProfileOrNull(req.getProfitTrailing())
         );
         return ApiResponse.ok(result);
     }
@@ -321,7 +324,7 @@ public class BacktestController {
      */
     @PostMapping("/walk-forward-batch-async")
     public ApiResponse<Map<String, Object>> runWalkForwardBatchAsync(
-            @RequestBody WalkForwardBatchRequest req) {
+            @Valid @RequestBody WalkForwardBatchRequest req) {
         Long jobId = backtestJobService.submitWalkForwardBatchJob(req);
         int total = req.getCoinPairs().size() * req.getStrategyTypes().size();
         return ApiResponse.ok(Map.of(

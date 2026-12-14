@@ -44,7 +44,7 @@ class BatchExitOverridePropagationTest {
         BacktestJobEntity job = BacktestJobEntity.builder().id(101L).status("PENDING").totalChunks(1).build();
         when(jobRepo.findById(101L)).thenReturn(Optional.of(job));
         when(backtestService.runBatchBacktest(
-                any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any()))
+                any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any()))
                 .thenReturn(List.of(Map.of("coinPair", "KRW-BTC", "strategy", "DAILY_SMA20", "totalReturn", BigDecimal.ZERO)));
 
         BatchBacktestRequest req = new BatchBacktestRequest();
@@ -68,7 +68,8 @@ class BatchExitOverridePropagationTest {
                 isNull(), isNull(), isNull(),
                 eq(0),
                 eq(new BigDecimal("2.0")),
-                eq(Boolean.TRUE)
+                eq(Boolean.TRUE),
+                isNull()
         );
     }
 
@@ -85,7 +86,7 @@ class BatchExitOverridePropagationTest {
         BacktestJobEntity job = BacktestJobEntity.builder().id(102L).status("PENDING").totalChunks(1).build();
         when(jobRepo.findById(102L)).thenReturn(Optional.of(job));
         when(backtestService.runBatchBacktest(
-                any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any()))
+                any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any()))
                 .thenReturn(List.of(Map.of("coinPair", "KRW-BTC", "strategy", "COMPOSITE_BREAKOUT", "totalReturn", BigDecimal.ZERO)));
 
         BatchBacktestRequest req = new BatchBacktestRequest();
@@ -104,7 +105,7 @@ class BatchExitOverridePropagationTest {
                 eq(LocalDate.of(2025, 1, 1)),
                 eq(LocalDate.of(2025, 6, 1)),
                 isNull(), isNull(), isNull(),
-                isNull(), isNull(), isNull()
+                isNull(), isNull(), isNull(), isNull()
         );
     }
 

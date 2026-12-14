@@ -1,5 +1,7 @@
 'use client';
 
+import { ExitReason } from '@/components/ExitReason';
+
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { tradingApi, csvExportApi } from '@/lib/api';
@@ -459,7 +461,7 @@ export default function UpbitLogsPage() {
                                                     <div>
                                                         <p className="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wide mb-1">신호 사유</p>
                                                         <p className="text-xs text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-900/60 rounded-lg px-3 py-2 border border-slate-200 dark:border-slate-700">
-                                                            {order.signalReason}
+                                                            <ExitReason reason={order.signalReason} />
                                                         </p>
                                                     </div>
                                                 )}

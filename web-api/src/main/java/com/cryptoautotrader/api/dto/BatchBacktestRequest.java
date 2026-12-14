@@ -1,5 +1,6 @@
 package com.cryptoautotrader.api.dto;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Min;
@@ -59,4 +60,10 @@ public class BatchBacktestRequest {
      * 선택적 전략 SELL 청산 허용 스위치. null이면 전역 설정/전략 기본값을 따른다.
      */
     private Boolean signalExitEnabled;
+
+    /**
+     * 옵트인 이익 구간 전용 트레일링 SL 프로파일. null이면 비활성(기존 v6 동일).
+     */
+    @Valid
+    private ProfitTrailingRequest profitTrailing;
 }

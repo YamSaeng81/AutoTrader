@@ -355,6 +355,69 @@ public class ExitRuleChecker {
         return new StopLevels(currentSl, newTp);
     }
 
+    /**
+     * 옵트인 이익 구간 전용 트레일링 손절(SL) 계산 — 2026-09-08 재발 방지 불변식(I1~I7)을 강제한다.
+     *
+     * <ul>
+     *   <li>I1: {@code observedHigh < basePrice × (1 + act/100)} 이면 {@code currentSl} 그대로 반환</li>
+     *   <li>I2: 새 SL은 항상 {@code currentSl} 이상(단방향 상향 래칫)</li>
+     *   <li>I3: 갱신된 SL은 항상 {@code basePrice × (1 + buf/100)} 이상(본전+비용 버퍼 보장)</li>
+     *   <li>I5: 관측 최고가({@code observedHigh})만 입력으로 받으며 저가·손실 인자를 받지 않는다</li>
+     *   <li>I7: {@code profile == null}이면 계산·반올림 없이 {@code currentSl} 그대로 반환</li>
+     * </ul>
+     *
+     * @param profile      이익 구간 트레일링 프로파일 (null이면 비활성)
+     * @param observedHigh 관측된 고가(백테스트: 마감 봉 고가, 실시간: 현재가)
+     * @param basePrice    진입 기준가(매수 평균가 또는 진입가)
+     * @param currentSl    현재 손절가
+     * @return 갱신된 손절가 (조건 미달 또는 비활성 시 {@code currentSl} 동일 인스턴스 반환)
+     */
+    public BigDecimal applyProfitTrailingSl(ProfitTrailingProfile profile,
+                                            BigDecimal observedHigh,
+                                            BigDecimal basePrice,
+                                            BigDecimal currentSl) {
+        if (profile == null || observedHigh == null || basePrice == null
+                || basePrice.compareTo(BigDecimal.ZERO) <= 0) {
+            return currentSl;
+        }
+
+        BigDecimal hundred = BigDecimal.valueOf(100);
+        BigDecimal activationPrice = basePrice.multiply(
+                BigDecimal.ONE.add(profile.activationPct().divide(hundred, SCALE, RoundingMode.HALF_UP)));
+        if (observedHigh.compareTo(activationPrice) < 0) {
+            return currentSl;
+        }
+
+        BigDecimal breakevenFloor = basePrice.multiply(
+                BigDecimal.ONE.add(profile.breakevenBufferPct().divide(hundred, SCALE, RoundingMode.HALF_UP)))
+                .setScale(SCALE, RoundingMode.HALF_UP);
+        BigDecimal trailedSl = observedHigh.multiply(
+                BigDecimal.ONE.subtract(profile.distancePct().divide(hundred, SCALE, RoundingMode.HALF_UP)))
+                .setScale(SCALE, RoundingMode.HALF_DOWN);
+        BigDecimal candidate = breakevenFloor.max(trailedSl);
+
+        if (currentSl != null && currentSl.compareTo(candidate) >= 0) {
+            return currentSl;
+        }
+        return candidate;
+    }
+
+    /**
+     * 현재 손절 청산이 옵트인 이익 구간 트레일링 SL({@code TRAILING_STOP})에 의한 익절인지 판정한다.
+     *
+     * <p>{@code profile == null}이면 항상 {@code false}를 반환하여 기본 경로의 {@code STOP_LOSS}
+     * 집계와 알림을 그대로 보존한다.</p>
+     */
+    public static boolean isProfitTrailingExit(ProfitTrailingProfile profile,
+                                               BigDecimal stopLossPrice,
+                                               BigDecimal basePrice) {
+        return profile != null
+                && stopLossPrice != null
+                && basePrice != null
+                && basePrice.compareTo(BigDecimal.ZERO) > 0
+                && stopLossPrice.compareTo(basePrice) > 0;
+    }
+
     // ── 전략 SELL 신호 게이트 ─────────────────────────────────
 
     /**

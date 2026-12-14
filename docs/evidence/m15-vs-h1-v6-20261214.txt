@@ -1,0 +1,163 @@
+========================================================================
+  M15 vs H1 (v6 동일 엔진) 백테스트 · Walk-Forward 비교 리포트 (READ ONLY)
+  조회 시각 (KST): 2026-12-14 09:14:09 KST
+  집계 기준 (KST): 2026-12-11 14:10:00 이후 (exit_rules_version = 6)
+========================================================================
+
+=== [1/5] M15 · H1 배치 Job 현황 및 v6 저장 건수 ===
+BEGIN
+ id |      job_type      |  status   | timeframe | progress | created_kst | updated_kst | elapsed_min | err 
+----+--------------------+-----------+-----------+----------+-------------+-------------+-------------+-----
+ 73 | WALK_FORWARD_BATCH | COMPLETED | H1        | 80/80    | 12-14 08:22 | 12-14 09:04 |        42.2 | -
+ 72 | BATCH              | COMPLETED | H1        | 80/80    | 12-14 08:22 | 12-14 09:04 |        41.3 | -
+ 71 | WALK_FORWARD_BATCH | COMPLETED | M15       | 72/72    | 12-11 14:15 | 12-11 16:59 |       164.1 | -
+ 70 | BATCH              | COMPLETED | M15       | 72/72    | 12-11 14:15 | 12-11 16:57 |       161.5 | -
+(4 rows)
+
+ timeframe | is_wf | v6_runs 
+-----------+-------+---------
+ H1        | f     |      80
+ H1        | t     |      80
+ M15       | f     |      72
+ M15       | t     |      72
+(4 rows)
+
+COMMIT
+
+=== [2/5] 전략별 M15 vs H1 백테스트 v6 나란히 비교 (8코인 기준) ===
+BEGIN
+         strategy_name          | m15_ret | h1_ret | h1_minus_m15 | m15_pf | h1_pf | h1_pos | h1_pf12 | m15_trades | h1_trades 
+--------------------------------+---------+--------+--------------+--------+-------+--------+---------+------------+-----------
+ COMPOSITE_MTF_BTC              |  -37.45 |   1.04 |        38.49 |   0.67 |  1.00 |      5 |       1 |        802 |       242
+ COMPOSITE_BREAKOUT             |  -46.61 |   0.14 |        46.75 |   0.63 |  0.99 |      4 |       1 |        971 |       291
+ COMPOSITE_MTF_MOMENTUM         |  -26.74 |  -1.89 |        24.85 |   0.76 |  0.95 |      4 |       3 |        743 |       329
+ HEIKIN_ASHI_STOCH              |  -63.90 | -13.30 |        50.60 |   0.68 |  0.86 |      2 |       0 |       2068 |       669
+ COMPOSITE_MOMENTUM_ICHIMOKU_V2 |  -38.79 |  -7.24 |        31.55 |   0.71 |  0.85 |      3 |       1 |        981 |       413
+ DAILY_SMA20                    |         | -25.43 |              |        |  0.78 |      1 |       0 |            |      1048
+ COMPOSITE_MTF_CONFIRMED        |  -23.55 |  -7.85 |        15.70 |   0.73 |  0.72 |      2 |       1 |        539 |       221
+ COMPOSITE_REGIME_ROUTER        |  -33.18 | -10.54 |        22.64 |   0.68 |  0.70 |      1 |       0 |        714 |       272
+ COMPOSITE_MEANREV_BB           |  -60.31 | -38.65 |        21.66 |   0.58 |  0.51 |      0 |       0 |       1417 |       575
+ COMPOSITE_PULLBACK_MTF         |  -65.68 | -56.25 |         9.43 |   0.73 |  0.51 |      0 |       0 |       2390 |      1091
+(10 rows)
+
+COMMIT
+
+=== [3/5] 전략별 M15 vs H1 Walk-Forward v6 비교 및 진짜 OOS 양수 합격 조합 ===
+BEGIN
+         strategy_name          | m15_oos_ret | h1_oos_ret | m15_oos_pf | h1_oos_pf | h1_oos_pos | h1_true_pass | h1_oos_tr 
+--------------------------------+-------------+------------+------------+-----------+------------+--------------+-----------
+ HEIKIN_ASHI_STOCH              |      -36.58 |      -6.34 |       0.60 |      0.83 |          2 |            2 |       182
+ COMPOSITE_BREAKOUT             |      -21.21 |      -1.87 |       0.50 |      1.03 |          4 |            0 |        65
+ COMPOSITE_MTF_MOMENTUM         |      -19.37 |      -2.76 |       0.58 |      1.00 |          3 |            0 |        79
+ COMPOSITE_MTF_BTC              |      -15.58 |      -2.13 |       0.54 |      0.89 |          3 |            0 |        53
+ DAILY_SMA20                    |             |      -5.95 |            |      0.80 |          2 |            0 |       286
+ COMPOSITE_MOMENTUM_ICHIMOKU_V2 |      -20.15 |      -3.86 |       0.56 |      0.74 |          2 |            0 |       101
+ COMPOSITE_MTF_CONFIRMED        |      -14.25 |      -4.13 |       0.45 |      0.60 |          2 |            0 |        59
+ COMPOSITE_REGIME_ROUTER        |      -15.46 |      -5.15 |       0.47 |      0.57 |          3 |            0 |        73
+ COMPOSITE_PULLBACK_MTF         |      -39.00 |     -23.73 |       0.62 |      0.51 |          0 |            0 |       301
+ COMPOSITE_MEANREV_BB           |      -30.77 |     -18.45 |       0.55 |      0.40 |          0 |            0 |       173
+(10 rows)
+
+ timeframe |         strategy_name          | coin_pair |      verdict      | oos_ret | oos_pf | oos_mdd | oos_trades |  ovf   
+-----------+--------------------------------+-----------+-------------------+---------+--------+---------+------------+--------
+ H1        | COMPOSITE_MTF_MOMENTUM         | KRW-DOGE  | CAUTION           |   17.82 |   3.82 |   -5.77 |          9 |  0.310
+ H1        | COMPOSITE_BREAKOUT             | KRW-LINK  | CAUTION           |   11.17 |   2.21 |   -4.12 |          7 |  0.500
+ H1        | COMPOSITE_MTF_BTC              | KRW-LINK  | CAUTION           |   11.17 |   2.21 |   -4.12 |          7 |  0.500
+ H1        | COMPOSITE_BREAKOUT             | KRW-XRP   | INSUFFICIENT_DATA |    4.72 |   1.96 |   -2.85 |          4 |  1.311
+ H1        | COMPOSITE_MOMENTUM_ICHIMOKU_V2 | KRW-DOGE  | OVERFITTING       |   14.39 |   1.90 |   -9.42 |         16 |  0.689
+ H1        | COMPOSITE_MTF_BTC              | KRW-ETH   | OVERFITTING       |    4.71 |   1.76 |   -2.15 |          8 |  1.106
+ H1        | COMPOSITE_BREAKOUT             | KRW-SOL   | OVERFITTING       |    6.16 |   1.49 |   -4.16 |         11 |  1.882
+ H1        | COMPOSITE_BREAKOUT             | KRW-ETH   | OVERFITTING       |    3.29 |   1.43 |   -3.19 |          9 |  4.351
+ M15       | COMPOSITE_MTF_MOMENTUM         | KRW-XRP   | OVERFITTING       |    4.32 |   1.39 |   -4.60 |         12 | 24.853
+ H1        | COMPOSITE_MTF_BTC              | KRW-SOL   | OVERFITTING       |    3.46 |   1.27 |   -4.20 |         10 |  1.868
+ H1        | COMPOSITE_MTF_CONFIRMED        | KRW-DOGE  | OVERFITTING       |    2.81 |   1.26 |   -9.39 |          7 |  0.886
+ H1        | HEIKIN_ASHI_STOCH              | KRW-ETH   | ACCEPTABLE        |    2.68 |   1.20 |   -5.28 |         19 |  0.170
+ H1        | DAILY_SMA20                    | KRW-LINK  | INSUFFICIENT_DATA |    6.97 |   1.15 |  -13.55 |         39 |  0.000
+ H1        | COMPOSITE_MTF_CONFIRMED        | KRW-ADA   | OVERFITTING       |    2.28 |   1.14 |   -8.35 |         11 |  1.156
+ H1        | HEIKIN_ASHI_STOCH              | KRW-BTC   | ACCEPTABLE        |    1.05 |   1.11 |   -2.77 |         23 |  0.000
+(15 rows)
+
+COMMIT
+
+=== [4/5] H1 백테스트 v6 상위 20개 조합 (DAILY_SMA20 포함) ===
+BEGIN
+         strategy_name          | coin_pair | ret_pct |  pf  | sharpe | mdd_pct | win_pct | trades 
+--------------------------------+-----------+---------+------+--------+---------+---------+--------
+ COMPOSITE_MTF_MOMENTUM         | KRW-DOGE  |   43.34 | 1.65 |   1.08 |  -12.00 |    49.0 |     49
+ COMPOSITE_MTF_MOMENTUM         | KRW-XRP   |   14.99 | 1.48 |   0.71 |   -6.41 |    57.1 |     28
+ COMPOSITE_BREAKOUT             | KRW-XRP   |    9.34 | 1.25 |   0.42 |  -10.57 |    46.4 |     28
+ COMPOSITE_MOMENTUM_ICHIMOKU_V2 | KRW-DOGE  |   23.58 | 1.24 |   0.62 |  -13.41 |    47.1 |     70
+ COMPOSITE_MTF_CONFIRMED        | KRW-ADA   |   10.16 | 1.23 |   0.41 |  -22.53 |    48.4 |     31
+ COMPOSITE_MTF_BTC              | KRW-ETH   |    6.08 | 1.23 |   0.46 |   -8.77 |    48.5 |     33
+ COMPOSITE_MTF_MOMENTUM         | KRW-ADA   |    9.67 | 1.21 |   0.39 |  -29.52 |    45.0 |     40
+ COMPOSITE_REGIME_ROUTER        | KRW-ADA   |    9.50 | 1.19 |   0.38 |  -22.68 |    44.7 |     38
+ COMPOSITE_MTF_BTC              | KRW-DOGE  |    8.53 | 1.17 |   0.36 |   -8.50 |    44.4 |     36
+ COMPOSITE_BREAKOUT             | KRW-SOL   |    7.36 | 1.15 |   0.33 |  -13.70 |    50.0 |     36
+ COMPOSITE_MTF_BTC              | KRW-LINK  |    7.49 | 1.14 |   0.34 |  -15.85 |    53.1 |     32
+ COMPOSITE_BREAKOUT             | KRW-LINK  |    6.84 | 1.12 |   0.32 |  -17.33 |    52.9 |     34
+ COMPOSITE_MTF_CONFIRMED        | KRW-DOGE  |    6.51 | 1.11 |   0.29 |  -16.43 |    47.4 |     38
+ COMPOSITE_MTF_BTC              | KRW-XRP   |    3.65 | 1.11 |   0.22 |  -13.32 |    45.5 |     22
+ COMPOSITE_MOMENTUM_ICHIMOKU_V2 | KRW-ADA   |    5.69 | 1.10 |   0.26 |  -32.42 |    42.6 |     54
+ COMPOSITE_MOMENTUM_ICHIMOKU_V2 | KRW-XRP   |    3.52 | 1.08 |   0.21 |   -8.00 |    51.4 |     37
+ COMPOSITE_MTF_BTC              | KRW-SOL   |    3.12 | 1.06 |   0.18 |  -15.48 |    48.6 |     35
+ COMPOSITE_MTF_MOMENTUM         | KRW-SOL   |    1.79 | 1.04 |   0.13 |  -17.05 |    50.0 |     42
+ COMPOSITE_BREAKOUT             | KRW-ETH   |    1.32 | 1.04 |   0.14 |  -11.04 |    42.9 |     42
+ DAILY_SMA20                    | KRW-DOGE  |    4.84 | 1.03 |   0.22 |  -30.79 |    41.5 |    106
+(20 rows)
+
+COMMIT
+
+=== [5/5] 체결 원장 정밀 분해 (Gross vs Net PF · 실측 비용 · 청산 사유 · 진입 레짐) ===
+BEGIN
+ tf  |         strategy_name          | trades | net_win_pct | gross_win_pct | gross_pf | net_pf | gross_pnl_krw | cost_drag_krw | net_pnl_krw | avg_hold_h 
+-----+--------------------------------+--------+-------------+---------------+----------+--------+---------------+---------------+-------------+------------
+ H1  | COMPOSITE_MTF_BTC              |    242 |        47.1 |          48.8 |     1.25 |   1.03 |       6792166 |       5962231 |      829934 |       20.6
+ H1  | COMPOSITE_BREAKOUT             |    291 |        45.4 |          46.7 |     1.23 |   1.00 |       7225640 |       7117825 |      107815 |       21.1
+ H1  | COMPOSITE_MTF_MOMENTUM         |    329 |        45.0 |          48.0 |     1.17 |   0.96 |       6046542 |       7555834 |    -1509292 |       21.1
+ H1  | COMPOSITE_MOMENTUM_ICHIMOKU_V2 |    413 |        45.0 |          47.9 |     1.08 |   0.88 |       3416119 |       9206610 |    -5790490 |       21.4
+ H1  | HEIKIN_ASHI_STOCH              |    669 |        45.0 |          47.7 |     1.07 |   0.86 |       4390106 |      15028974 |   -10638869 |       21.7
+ H1  | DAILY_SMA20                    |   1048 |        40.4 |          46.5 |     1.02 |   0.80 |       1957624 |      22300354 |   -20342730 |       21.9
+ H1  | COMPOSITE_MTF_CONFIRMED        |    221 |        44.8 |          47.5 |     0.95 |   0.78 |      -1284377 |       4997261 |    -6281637 |       20.5
+ H1  | COMPOSITE_REGIME_ROUTER        |    272 |        44.9 |          47.4 |     0.92 |   0.75 |      -2412282 |       6018303 |    -8430585 |       20.9
+ H1  | COMPOSITE_PULLBACK_MTF         |   1091 |        36.0 |          39.8 |     0.67 |   0.53 |     -27722854 |      17279552 |   -45002406 |       22.1
+ H1  | COMPOSITE_MEANREV_BB           |    575 |        39.5 |          42.4 |     0.66 |   0.54 |     -20554070 |      10369751 |   -30923821 |       19.8
+ M15 | COMPOSITE_PULLBACK_MTF         |   2390 |        39.6 |          43.7 |     0.92 |   0.73 |     -13960504 |      38583031 |   -52543535 |       21.9
+ M15 | COMPOSITE_MTF_MOMENTUM         |    743 |        37.0 |          39.8 |     0.92 |   0.76 |      -5976715 |      15415947 |   -21392662 |       21.2
+ M15 | COMPOSITE_MOMENTUM_ICHIMOKU_V2 |    981 |        36.6 |          40.3 |     0.88 |   0.71 |     -11865877 |      19169158 |   -31035035 |       21.2
+ M15 | COMPOSITE_MTF_CONFIRMED        |    539 |        35.3 |          38.0 |     0.88 |   0.72 |      -7204585 |      11632947 |   -18837533 |       21.1
+ M15 | HEIKIN_ASHI_STOCH              |   2068 |        38.2 |          42.3 |     0.86 |   0.69 |     -20391522 |      30728572 |   -51120094 |       21.6
+ M15 | COMPOSITE_REGIME_ROUTER        |    714 |        35.2 |          38.7 |     0.84 |   0.69 |     -11831810 |      14709030 |   -26540840 |       21.2
+ M15 | COMPOSITE_MTF_BTC              |    802 |        36.5 |          40.9 |     0.82 |   0.66 |     -14327492 |      15630186 |   -29957679 |       21.2
+ M15 | COMPOSITE_BREAKOUT             |    971 |        36.1 |          40.7 |     0.77 |   0.62 |     -19946672 |      17340939 |   -37287611 |       21.4
+ M15 | COMPOSITE_MEANREV_BB           |   1417 |        40.1 |          45.3 |     0.76 |   0.62 |     -27171496 |      21073265 |   -48244761 |       20.6
+(19 rows)
+
+ tf  |  exit_type  | trades | share_pct | win_pct | sum_net_pnl_krw | avg_net_pnl_krw | avg_hold_h 
+-----+-------------+--------+-----------+---------+-----------------+-----------------+------------
+ H1  | TIME_STOP   |   4015 |      77.9 |    44.9 |       -28060706 |           -6989 |       24.0
+ H1  | STOP_LOSS   |    792 |      15.4 |     0.0 |      -292879210 |         -369797 |       11.5
+ H1  | TAKE_PROFIT |    342 |       6.6 |   100.0 |       193159321 |          564793 |       13.3
+ H1  | FORCED_END  |      2 |       0.0 |     0.0 |         -201487 |         -100743 |       22.0
+ M15 | TIME_STOP   |   8127 |      76.5 |    41.1 |       -78690008 |           -9683 |       24.0
+ M15 | STOP_LOSS   |   1802 |      17.0 |     0.0 |      -563535708 |         -312728 |       12.6
+ M15 | TAKE_PROFIT |    687 |       6.5 |   100.0 |       325686935 |          474071 |       13.4
+ M15 | FORCED_END  |      9 |       0.1 |    11.1 |         -420969 |          -46774 |       14.3
+(8 rows)
+
+ tf  | entry_regime | trades | win_pct | net_pf | sum_net_pnl_krw 
+-----+--------------+--------+---------+--------+-----------------
+ H1  | TREND        |   3998 |    41.9 |   0.77 |      -104149316
+ H1  | TRANSITIONAL |   1110 |    40.0 |   0.70 |       -28998833
+ H1  | VOLATILITY   |     34 |    64.7 |   3.68 |         5006047
+ H1  | RANGE        |      5 |    20.0 |   0.10 |         -285431
+ H1  | UNKNOWN      |      4 |    25.0 |   3.50 |          445450
+ M15 | TREND        |   7257 |    37.3 |   0.69 |      -231605283
+ M15 | TRANSITIONAL |   3074 |    39.7 |   0.70 |       -73000402
+ M15 | VOLATILITY   |    218 |    32.6 |   0.45 |       -10200682
+ M15 | RANGE        |     72 |    41.7 |   0.58 |        -2129824
+ M15 | UNKNOWN      |      4 |    25.0 |   0.91 |          -23560
+(10 rows)
+
+COMMIT
+
+=== M15 vs H1 v6 비교 리포트 출력 완료 ===

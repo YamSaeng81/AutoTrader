@@ -1,5 +1,7 @@
 'use client';
 
+import { ExitReason, isTrailingExit, trailingExitLabel } from '@/components/ExitReason';
+
 /**
  * DYNAMIC(다수 코인) 세션 상세 — FE03 1차.
  * 원천: GET /api/v1/dynamic-sessions/{id}(세션 + currentPosition + 손익 분해) · /{id}/positions(보유 이력) · /{id}/orders(주문 페이지),
@@ -34,10 +36,13 @@ type TabKey = 'summary' | 'positions' | 'decisions' | 'settings';
 const KEY = (id: number, ...rest: unknown[]) => ['session-detail', 'DYNAMIC', id, ...rest] as const;
 
 const EXIT_REASON: Record<string, string> = {
-  STOP_LOSS: '손절', TAKE_PROFIT: '익절', TRAILING_STOP: '트레일링', TIME_STOP: '시간초과',
+  STOP_LOSS: '손절', TAKE_PROFIT: '익절', TIME_STOP: '시간초과',
   STRATEGY_SIGNAL: '전략신호', BLACK_SWAN: '급락가드', FORCED_STOP: '강제정지', ENTRY_REJECTED: '예약 거절', UNKNOWN: '미분류',
 };
-const exitLabel = (r: unknown) => (typeof r === 'string' ? EXIT_REASON[r] ?? r : null);
+const exitLabel = (r: unknown) => {
+  if (typeof r !== 'string') return null;
+  return isTrailingExit(r) ? trailingExitLabel : EXIT_REASON[r] ?? r;
+};
 
 export default function DynamicSessionDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -404,7 +409,14 @@ function ClosedTable({ rows }: { rows: Row[] }) {
     {
       key: 's', head: '결과', cell: p => {
         const v = positionStatusView(p.status, p);
-        return <span className="flex flex-wrap gap-1"><Badge tone={v.tone}>{v.label}</Badge>{exitLabel(p.exitReason) && <Badge>{exitLabel(p.exitReason)}</Badge>}{p.countsTowardPerformance === false && <Badge tone="warn">성과 제외</Badge>}</span>;
+        const label = exitLabel(p.exitReason);
+        return (
+          <span className="flex flex-wrap gap-1">
+            <Badge tone={v.tone}>{v.label}</Badge>
+            {label && <ExitReason reason={p.exitReason} fallback={<Badge>{label}</Badge>} />}
+            {p.countsTowardPerformance === false && <Badge tone="warn">성과 제외</Badge>}
+          </span>
+        );
       },
     },
     { key: 'q', head: '기록 수량', align: 'right', mobileHide: true, cell: p => <Val raw={p.size} kind="qty" /> },
@@ -416,7 +428,7 @@ function ClosedTable({ rows }: { rows: Row[] }) {
     { key: 'f', head: '수수료 환산(참고)', align: 'right', mobileHide: true, cell: p => <Val raw={p.totalFee} /> },
     { key: 'h', head: '보유', mobileHide: true, cell: p => fmtMinutes(p.holdMinutes) ?? <Unknown /> },
     { key: 't', head: '매도 확인', cell: p => (p.sellAt ? <Time raw={p.sellAt} meaning="매도 주문 filled_at — 앱 체결 확인 시각" /> : <Time raw={p.closedAt} meaning="포지션 closed_at" />) },
-    { key: 'why', head: '매수/매도 사유', mobileHide: true, className: 'max-w-sm', cell: p => <span className="text-xs text-slate-600 dark:text-slate-300">매수: {str(p.buyReason) ?? '기록 없음'}<br />매도: {str(p.sellReason) ?? '기록 없음'}</span> },
+    { key: 'why', head: '매수/매도 사유', mobileHide: true, className: 'max-w-sm', cell: p => <span className="text-xs text-slate-600 dark:text-slate-300">매수: {str(p.buyReason) ?? '기록 없음'}<br />매도: <ExitReason reason={str(p.sellReason)} fallback={str(p.sellReason) ?? '기록 없음'} /></span> },
   ];
   return <DataTable rows={rows} cols={cols} rowKey={p => String(p.id)} caption="청산 이력" empty="정상 응답 — 청산 이력 0건." />;
 }

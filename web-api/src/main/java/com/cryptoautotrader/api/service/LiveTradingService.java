@@ -1420,13 +1420,20 @@ public class LiveTradingService {
                     ? currentPrice.compareTo(pos.getStopLossPrice()) <= 0
                     : pnlPct.compareTo(stopLossNeg) <= 0;
             if (slTriggered) {
-                log.warn("손절 발동 (sessionId={}): {} 현재가={} 손익률={}% (손절가={}/한도={}%)",
+                var profitTrailing = ExitRuleOverrides.from(session.getStrategyParams()).profitTrailingProfile();
+                boolean isTrailingExit = com.cryptoautotrader.core.risk.ExitRuleChecker.isProfitTrailingExit(
+                        profitTrailing, pos.getStopLossPrice(), pos.getAvgPrice());
+                ExitReason slReason = isTrailingExit ? ExitReason.TRAILING_STOP : ExitReason.STOP_LOSS;
+                String slDesc = isTrailingExit
+                        ? "트레일링 익절 발동 -- 손익률 " + pnlPct + "%"
+                        : "손절 발동 -- 손익률 " + pnlPct + "%";
+                log.warn("{} (sessionId={}): {} 현재가={} 손익률={}% (손절가={}/한도={}%)",
+                        isTrailingExit ? "트레일링 익절 발동" : "손절 발동",
                         sessionId, coinPair, currentPrice, pnlPct,
                         pos.getStopLossPrice() != null ? pos.getStopLossPrice() : "pct",
                         rawStopLoss);
                 // 🔴 알림은 청산 성공 뒤에만 — 위 time stop 과 같은 이유다 (2026-10-07).
-                if (executeSessionSell(session, pos, currentPrice,
-                        "손절 발동 -- 손익률 " + pnlPct + "%", ExitReason.STOP_LOSS)) {
+                if (executeSessionSell(session, pos, currentPrice, slDesc, slReason) && !isTrailingExit) {
                     telegramService.notifyStopLoss(coinPair, pnlPct.doubleValue(), sessionId);
                 }
                 return;
@@ -3624,6 +3631,7 @@ public class LiveTradingService {
 
             // 기존 손절 체크 (stopLossPrice 절대가 우선, 없으면 stopLossPct %) — 첫 발동 판단과 같은 메서드(v1.157 §125)
             boolean slTriggered = RealtimeProtectLines.stopHit(price, pos.getAvgPrice(), pos.getStopLossPrice(), stopLossPct);
+            var profitTrailing = ExitRuleOverrides.from(session.getStrategyParams()).profitTrailingProfile();
 
             if (slTriggered) {
                 if (sellIntentPending) {
@@ -3633,21 +3641,27 @@ public class LiveTradingService {
                     continue;
                 }
                 sellIntentPending = true;
+                boolean isTrailingExit = com.cryptoautotrader.core.risk.ExitRuleChecker.isProfitTrailingExit(
+                        profitTrailing, pos.getStopLossPrice(), pos.getAvgPrice());
+                ExitReason slReason = isTrailingExit ? ExitReason.TRAILING_STOP : ExitReason.STOP_LOSS;
+                String slDesc = isTrailingExit
+                        ? "실시간 트레일링 익절 — 손익률 " + pnlPct + "%"
+                        : "실시간 손절 — 손익률 " + pnlPct + "%";
                 // O3 (2026-11-07 총괄 v1.134): REST 폴백 시세도 이 처리기를 지난다 — 출처를 단정하지 않는 '실시간 손절'.
-                log.warn("실시간 손절 발동: sessionId={}, {}, 손익={}%",
+                log.warn("{}: sessionId={}, {}, 손익={}%",
+                        isTrailingExit ? "실시간 트레일링 익절 발동" : "실시간 손절 발동",
                         session.getId(), coinCode, pnlPct);
                 // 🔴 알림은 청산 성공 뒤에만 (2026-10-07) — 폴링 경로와 같은 이유다.
-                if (executeSessionSell(session, pos, price, "실시간 손절 — 손익률 " + pnlPct + "%",
-                        ExitReason.STOP_LOSS)) {
-                    telegramService.notifyStopLoss(coinCode, pnlPct.doubleValue(), session.getId());
+                if (executeSessionSell(session, pos, price, slDesc, slReason)) {
+                    if (!isTrailingExit) {
+                        telegramService.notifyStopLoss(coinCode, pnlPct.doubleValue(), session.getId());
+                    }
                 } else {
                     // 매도 실패 — 계속 보유. 이미 발동 구간이라 다음 시세는 첫 발동이 아니고 종전 간격대로 다시 점검한다(유계).
                     nextLines.add(pos.getAvgPrice(), pos.getStopLossPrice(), stopLossPct, null);
                 }
                 continue;
             }
-            // LIVE 실시간 처리기는 익절로 매도하지 않는다(익절가는 아래 트레일링만) — 손절 판정 입력만 남긴다.
-            nextLines.add(pos.getAvgPrice(), pos.getStopLossPrice(), stopLossPct, null);
 
             // 급락 처리 — 2026-08-06 제거. SL을 좁히지 않는다.
             //
@@ -3677,6 +3691,20 @@ public class LiveTradingService {
                     positionRepository.save(pos);
                 }
             }
+            // 옵트인 이익 구간 전용 트레일링 SL (I6: 이번 틱 손절 판정 이후 갱신 → 다음 틱부터 적용)
+            if (profitTrailing != null) {
+                BigDecimal trailedSl = riskManagementService.getExitRuleChecker().applyProfitTrailingSl(
+                        profitTrailing, price, pos.getAvgPrice(), pos.getStopLossPrice());
+                if (trailedSl != null && (pos.getStopLossPrice() == null
+                        || trailedSl.compareTo(pos.getStopLossPrice()) > 0)) {
+                    log.info("이익 구간 트레일링 SL: sessionId={}, {} SL {} → {}",
+                            session.getId(), coinCode, pos.getStopLossPrice(), trailedSl);
+                    pos.setStopLossPrice(trailedSl);
+                    positionRepository.save(pos);
+                }
+            }
+            // LIVE 실시간 처리기는 익절로 매도하지 않는다(익절가는 위 트레일링만) — 손절 판정 입력만 남긴다.
+            nextLines.add(pos.getAvgPrice(), pos.getStopLossPrice(), stopLossPct, null);
             }
         }
         if (!nextLines.store(coinCode)) {
@@ -3793,9 +3821,16 @@ public class LiveTradingService {
                 ? price.compareTo(pos.getStopLossPrice()) <= 0
                 : pnlPct.compareTo(rawStopLoss.negate()) <= 0;
         if (slTriggered) {
-            log.warn("손절 발동 — 캔들 없음, {} (sessionId={}): {} 손익률={}%", priceNote, sessionId, coinPair, pnlPct);
-            if (executeSessionSell(session, pos, price, "손절 발동(캔들 판정 불가 회차, " + priceNote + ") -- 손익률 " + pnlPct + "%",
-                    ExitReason.STOP_LOSS)) {
+            var profitTrailing = ExitRuleOverrides.from(session.getStrategyParams()).profitTrailingProfile();
+            boolean isTrailingExit = com.cryptoautotrader.core.risk.ExitRuleChecker.isProfitTrailingExit(
+                    profitTrailing, pos.getStopLossPrice(), pos.getAvgPrice());
+            ExitReason slReason = isTrailingExit ? ExitReason.TRAILING_STOP : ExitReason.STOP_LOSS;
+            String slDesc = isTrailingExit
+                    ? "트레일링 익절 발동(캔들 판정 불가 회차, " + priceNote + ") -- 손익률 " + pnlPct + "%"
+                    : "손절 발동(캔들 판정 불가 회차, " + priceNote + ") -- 손익률 " + pnlPct + "%";
+            log.warn("{} — 캔들 없음, {} (sessionId={}): {} 손익률={}%",
+                    isTrailingExit ? "트레일링 익절 발동" : "손절 발동", priceNote, sessionId, coinPair, pnlPct);
+            if (executeSessionSell(session, pos, price, slDesc, slReason) && !isTrailingExit) {
                 telegramService.notifyStopLoss(coinPair, pnlPct.doubleValue(), sessionId);
             }
             return true;

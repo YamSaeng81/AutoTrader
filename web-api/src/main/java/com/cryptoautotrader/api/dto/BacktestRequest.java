@@ -1,5 +1,6 @@
 package com.cryptoautotrader.api.dto;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
@@ -41,6 +42,9 @@ public class BacktestRequest {
     private Boolean strategySignalExitEnabled;
     /** true이면 동적 엔진(DynamicTradingService)의 진입 문턱/감액/쿨다운 프로파일 재현 */
     private Boolean dynamicEntryProfile;
+    /** 옵트인 이익 구간 전용 트레일링 SL 프로파일 — null이면 비활성 */
+    @Valid
+    private ProfitTrailingRequest profitTrailing;
 
     // Fill Simulation
     private FillSimulationConfig fillSimulation;

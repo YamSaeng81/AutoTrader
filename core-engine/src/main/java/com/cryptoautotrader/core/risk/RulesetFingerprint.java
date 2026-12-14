@@ -156,6 +156,20 @@ public final class RulesetFingerprint {
             return this;
         }
 
+        /**
+         * 옵트인 이익 구간 트레일링 프로파일을 지문에 기록한다.
+         * {@code profile == null}이면 아무 키도 추가하지 않아 기존 v6 지문 문자열과 완전히 동일하게 유지한다.
+         */
+        public Builder putProfitTrailing(ProfitTrailingProfile profile) {
+            if (profile == null) {
+                return this;
+            }
+            put("exit.profitTrailing.activationPct", profile.activationPct());
+            put("exit.profitTrailing.distancePct", profile.distancePct());
+            put("exit.profitTrailing.breakevenBufferPct", profile.breakevenBufferPct());
+            return this;
+        }
+
         public RulesetFingerprint build() {
             return new RulesetFingerprint(new TreeMap<>(p));
         }

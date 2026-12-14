@@ -1,5 +1,7 @@
 'use client';
 
+import { ExitReason } from '@/components/ExitReason';
+
 /**
  * LIVE 상세의 기존 가격 차트 — 데이터 정의는 이전 화면 그대로다:
  * `GET /trading/sessions/{id}/chart` 의 candles(time=epoch ms, close)와 orders(filledAt 에 가장 가까운 캔들에 표시).
@@ -59,7 +61,7 @@ function TooltipBody({ active, payload, label }: ChartTooltipProps<Point>) {
           </div>
           <div className="text-slate-700 dark:text-slate-200">가격 {price.ok ? `${fmtKrwValue(price.v)}원` : '미확인'} · 수량 {fmtOrderQuantity(order)}</div>
           <div className="text-slate-500">앱 체결 확인 {fmtKstFull(order.filledAt) ?? '미확인'} KST</div>
-          {order.signalReason && <div className="pt-1 leading-relaxed text-slate-500">{order.signalReason}</div>}
+          {order.signalReason && <div className="pt-1 leading-relaxed text-slate-500"><ExitReason reason={order.signalReason} /></div>}
         </div>
       )}
     </div>

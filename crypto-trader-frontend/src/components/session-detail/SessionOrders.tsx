@@ -1,5 +1,7 @@
 'use client';
 
+import { ExitReason } from '@/components/ExitReason';
+
 /**
  * 세션 주문 표·페이지 — LIVE·DYNAMIC 공용(backend 12af16c0 OrderView 계약).
  * 🔴 주문 행은 체결 완료가 아니다. 실패 원문·거래소 주문번호 전체값은 계약상 없으며, 다른 API 로 다시 가져오지 않는다.
@@ -40,7 +42,7 @@ export function OrderTable({ rows, compact, empty = '정상 응답 — 주문 0�
           const f = failureView(o);
           return (
             <span className="text-slate-600 dark:text-slate-300">
-              {str(o.signalReason) ?? '—'}
+              <ExitReason reason={str(o.signalReason)} />
               {f && <span className="block text-rose-700 dark:text-rose-400">{f}</span>}
               {str(o.unknownReason) && <span className="block text-amber-800 dark:text-amber-300">불명 근거 {String(o.unknownReason)}</span>}
             </span>

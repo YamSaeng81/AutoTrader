@@ -1,5 +1,6 @@
 package com.cryptoautotrader.api.service;
 
+import com.cryptoautotrader.core.risk.ProfitTrailingProfile;
 import lombok.extern.slf4j.Slf4j;
 
 import java.math.BigDecimal;
@@ -33,13 +34,16 @@ import java.util.Map;
 public final class ExitRuleOverrides {
 
     /** 오버라이드 없음 — 코드 기본값을 그대로 쓴다. */
-    public static final ExitRuleOverrides NONE = new ExitRuleOverrides(null, null, null, null, null);
+    public static final ExitRuleOverrides NONE = new ExitRuleOverrides(null, null, null, null, null, null);
 
     static final String KEY_SL_ATR_MULTIPLIER = "slAtrMultiplier";
     static final String KEY_TP_RR_MULTIPLIER  = "tpRrMultiplier";
     static final String KEY_MIN_PNL_PCT_FOR_SIGNAL_EXIT = "minPnlPctForSignalExit";
     static final String KEY_LOSS_ESCAPE_THRESHOLD_PCT   = "lossEscapeThresholdPct";
     static final String KEY_STRATEGY_SIGNAL_EXIT_ENABLED = "strategySignalExitEnabled";
+    static final String KEY_PROFIT_TRAILING_ACTIVATION_PCT       = "profitTrailingActivationPct";
+    static final String KEY_PROFIT_TRAILING_DISTANCE_PCT         = "profitTrailingDistancePct";
+    static final String KEY_PROFIT_TRAILING_BREAKEVEN_BUFFER_PCT = "profitTrailingBreakevenBufferPct";
 
     // 상한/하한 — 오타나 잘못된 실험 설정이 청산 규칙을 망가뜨리지 않게 막는다.
     // SL 0.5 ATR 미만은 사실상 즉시 손절, 6 ATR 초과는 SL_PCT_MAX(8%)에 항상 걸려 무의미하다.
@@ -62,15 +66,18 @@ public final class ExitRuleOverrides {
     private final BigDecimal minPnlPctForSignalExit;  // null = 기본값 사용
     private final BigDecimal lossEscapeThresholdPct;  // null = 기본값 사용
     private final Boolean strategySignalExitEnabled;  // null = 전역 설정 사용
+    private final ProfitTrailingProfile profitTrailingProfile;  // null = 비활성(기본 v6)
 
     private ExitRuleOverrides(BigDecimal slAtrMultiplier, BigDecimal tpRrMultiplier,
                               BigDecimal minPnlPctForSignalExit, BigDecimal lossEscapeThresholdPct,
-                              Boolean strategySignalExitEnabled) {
+                              Boolean strategySignalExitEnabled,
+                              ProfitTrailingProfile profitTrailingProfile) {
         this.slAtrMultiplier = slAtrMultiplier;
         this.tpRrMultiplier  = tpRrMultiplier;
         this.minPnlPctForSignalExit = minPnlPctForSignalExit;
         this.lossEscapeThresholdPct = lossEscapeThresholdPct;
         this.strategySignalExitEnabled = strategySignalExitEnabled;
+        this.profitTrailingProfile = profitTrailingProfile;
     }
 
     /**
@@ -89,8 +96,31 @@ public final class ExitRuleOverrides {
         BigDecimal lossEscape = read(strategyParams, KEY_LOSS_ESCAPE_THRESHOLD_PCT,
                 LOSS_ESCAPE_MIN, LOSS_ESCAPE_MAX);
         Boolean signalExit = readBoolean(strategyParams, KEY_STRATEGY_SIGNAL_EXIT_ENABLED);
-        return (sl == null && tp == null && minPnl == null && lossEscape == null && signalExit == null)
-                ? NONE : new ExitRuleOverrides(sl, tp, minPnl, lossEscape, signalExit);
+        ProfitTrailingProfile profitTrailing = readProfitTrailing(strategyParams);
+        return (sl == null && tp == null && minPnl == null && lossEscape == null
+                && signalExit == null && profitTrailing == null)
+                ? NONE : new ExitRuleOverrides(sl, tp, minPnl, lossEscape, signalExit, profitTrailing);
+    }
+
+    private static ProfitTrailingProfile readProfitTrailing(Map<String, Object> params) {
+        boolean anyKeyPresent = params.containsKey(KEY_PROFIT_TRAILING_ACTIVATION_PCT)
+                || params.containsKey(KEY_PROFIT_TRAILING_DISTANCE_PCT)
+                || params.containsKey(KEY_PROFIT_TRAILING_BREAKEVEN_BUFFER_PCT);
+        if (!anyKeyPresent) {
+            return null;
+        }
+        BigDecimal act = read(params, KEY_PROFIT_TRAILING_ACTIVATION_PCT,
+                ProfitTrailingProfile.MIN_ACTIVATION_PCT, ProfitTrailingProfile.MAX_ACTIVATION_PCT);
+        BigDecimal dist = read(params, KEY_PROFIT_TRAILING_DISTANCE_PCT,
+                ProfitTrailingProfile.MIN_DISTANCE_PCT, ProfitTrailingProfile.MAX_DISTANCE_PCT);
+        BigDecimal buf = read(params, KEY_PROFIT_TRAILING_BREAKEVEN_BUFFER_PCT,
+                ProfitTrailingProfile.MIN_BREAKEVEN_BUFFER_PCT, ProfitTrailingProfile.MAX_BREAKEVEN_BUFFER_PCT);
+        ProfitTrailingProfile profile = ProfitTrailingProfile.tryCreate(act, dist, buf);
+        if (profile == null) {
+            log.warn("[ExitRule] 이익 트레일링 파라미터 누락 또는 불변식 위반(act={}, dist={}, buf={}) — 트레일링 SL 비활성",
+                    act, dist, buf);
+        }
+        return profile;
     }
 
     private static Boolean readBoolean(Map<String, Object> params, String key) {
@@ -141,6 +171,11 @@ public final class ExitRuleOverrides {
     /** 손실 탈출 하한(%) — 오버라이드가 있으면 그 값, 없으면 {@code fallback}. */
     public BigDecimal lossEscapeThresholdPctOr(BigDecimal fallback) {
         return lossEscapeThresholdPct != null ? lossEscapeThresholdPct : fallback;
+    }
+
+    /** 옵트인 이익 구간 전용 트레일링 SL 프로파일 (미지정·범위 위반 시 null = 비활성). */
+    public ProfitTrailingProfile profitTrailingProfile() {
+        return profitTrailingProfile;
     }
 
     /** 명시적 전략 SELL 스위치 오버라이드 값 (미지정 시 null). */

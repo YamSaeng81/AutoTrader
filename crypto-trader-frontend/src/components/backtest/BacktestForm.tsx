@@ -6,7 +6,7 @@ import { StrategyInfo, Timeframe, StrategyType } from '@/lib/types';
 import { useRouter } from 'next/navigation';
 import { Play, Loader2, ChevronDown, ChevronUp } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { ExitOverrideFields, toExitOverrides } from './ExitOverrideFields';
+import { ExitOverrideFields, defaultExitOverrideInput, toExitOverrides } from './ExitOverrideFields';
 
 const today = new Date().toISOString().slice(0, 10);
 const yearStart = '2025-01-01';
@@ -43,7 +43,7 @@ export function BacktestForm() {
     const [coinFilter, setCoinFilter] = useState('');
     const [singleCoinOpen, setSingleCoinOpen] = useState(false);
     const [singleCoinSearch, setSingleCoinSearch] = useState('');
-    const [exitOverrides, setExitOverrides] = useState({ maxHoldHours: '', stopLossPct: '' });
+    const [exitOverrides, setExitOverrides] = useState(defaultExitOverrideInput);
     const singleCoinRef = useRef<HTMLDivElement>(null);
 
     const [form, setForm] = useState({
@@ -124,7 +124,8 @@ export function BacktestForm() {
         e.preventDefault();
         if (selectedStrategies.length === 0) return;
         const overrides = toExitOverrides(exitOverrides);
-        const hasOverrides = overrides.maxHoldHours !== undefined || overrides.stopLossPct !== undefined;
+        if (!overrides) return;
+        const hasOverrides = overrides.maxHoldHours !== undefined || overrides.stopLossPct !== undefined || overrides.profitTrailing !== undefined;
         setLoading(true);
 
         try {

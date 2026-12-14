@@ -81,6 +81,7 @@ function RegimeBreakdownSection({ data }: { data: Record<string, RegimeStat> }) 
 
 const EXIT_REASON_COLOR: Record<string, string> = {
     STOP_LOSS:      'bg-red-500/20 text-red-300 border-red-500/30',
+    TRAILING_STOP:  'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
     TAKE_PROFIT:    'bg-green-500/20 text-green-300 border-green-500/30',
     STRATEGY_SELL:  'bg-blue-500/20 text-blue-300 border-blue-500/30',
     FORCED_STOP:    'bg-yellow-500/20 text-yellow-300 border-yellow-500/30',
@@ -88,7 +89,7 @@ const EXIT_REASON_COLOR: Record<string, string> = {
     OTHER:          'bg-slate-600/40 text-slate-400 border-slate-600/50',
 };
 const EXIT_REASON_LABEL: Record<string, string> = {
-    STOP_LOSS: '손절(SL)', TAKE_PROFIT: '익절(TP)', STRATEGY_SELL: '전략 매도',
+    STOP_LOSS: '손절(SL)', TRAILING_STOP: '트레일링 익절', TAKE_PROFIT: '익절(TP)', STRATEGY_SELL: '전략 매도',
     FORCED_STOP: '강제청산(정지)', PHANTOM: '자동정리(팬텀)', OTHER: '기타',
 };
 

@@ -294,6 +294,7 @@ paired AS (
     EXTRACT(EPOCH FROM (executed_at - entry_at)) / 3600.0 AS held_hours,
     COALESCE(entry_regime, 'UNKNOWN') AS entry_regime,
     CASE
+      WHEN signal_reason LIKE '트레일링%' OR signal_reason LIKE '%TRAILING_STOP%' THEN 'TRAILING_STOP'
       WHEN signal_reason LIKE '시간 초과 청산%' THEN 'TIME_STOP'
       WHEN signal_reason LIKE '%손절%' THEN 'STOP_LOSS'
       WHEN signal_reason LIKE '%익절%' THEN 'TAKE_PROFIT'
@@ -359,6 +360,7 @@ paired AS (
     net_pnl,
     EXTRACT(EPOCH FROM (executed_at - entry_at)) / 3600.0 AS held_hours,
     CASE
+      WHEN signal_reason LIKE '트레일링%' OR signal_reason LIKE '%TRAILING_STOP%' THEN 'TRAILING_STOP'
       WHEN signal_reason LIKE '시간 초과 청산%' THEN 'TIME_STOP'
       WHEN signal_reason LIKE '%손절%' THEN 'STOP_LOSS'
       WHEN signal_reason LIKE '%익절%' THEN 'TAKE_PROFIT'

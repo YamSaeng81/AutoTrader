@@ -23,6 +23,8 @@ public final class ExitReasonClassifier {
     public enum Category {
         /** 손절(SL) — 틱 스케줄 또는 WS 실시간 감시 */
         STOP_LOSS,
+        /** 이익 구간 트레일링 익절(TRAILING_STOP) */
+        TRAILING_STOP,
         /** 익절(TP) */
         TAKE_PROFIT,
         /** 전략 SELL 신호로 청산 */
@@ -65,9 +67,10 @@ public final class ExitReasonClassifier {
         return hasFilledBuy ? Category.PHANTOM : Category.BUY_FAILED;
     }
 
-    private static Category classifyReason(String reason) {
+    static Category classifyReason(String reason) {
         if (reason == null) return Category.OTHER;
         String r = reason.trim();
+        if (r.startsWith("트레일링") || r.startsWith("실시간 트레일링")) return Category.TRAILING_STOP;
         if (r.startsWith("손절") || r.startsWith("실시간 손절")) return Category.STOP_LOSS;
         if (r.startsWith("익절")) return Category.TAKE_PROFIT;
         if (r.startsWith("세션 정지") || r.startsWith("비상 정지") || r.startsWith("전체 비상 정지")) {

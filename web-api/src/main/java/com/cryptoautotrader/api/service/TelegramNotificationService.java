@@ -495,20 +495,20 @@ public class TelegramNotificationService {
             }
 
             String msg = String.format(
-                    "📈 *Walk\\-Forward 배치 완료*\n\n" +
-                    "• Job ID: `%d`  \\|  총 `%d`개 조합\n" +
+                    "📈 *Walk-Forward 배치 완료*\n\n" +
+                    "• Job ID: `%d`  |  총 `%d`개 조합\n" +
                     "• 기간: `%s`\n\n" +
                     "📊 *판정 요약*\n" +
                     "• 🏆 승격 적격(OOS 양수): `%d`개\n" +
                     "• ✅ ACCEPTABLE(과적합 낮음): `%d`개\n" +
                     "• ⚠️ CAUTION: `%d`개\n" +
-                    "• 🔴 OVERFITTING: `%d`개  \\|  홀드아웃 실패: `%d`개\n" +
+                    "• 🔴 OVERFITTING: `%d`개  |  홀드아웃 실패: `%d`개\n" +
                     "• ➖ 판정불가(표본부족): `%d`개\n" +
                     "• ❌ 오류: `%d`개\n\n" +
                     "📋 *코인×전략 결과*\n%s\n" +
                     "• 완료 시각: `%s`",
                     jobId, total,
-                    escapeMarkdownV2(period),
+                    period,
                     eligible, acceptable, caution, overfit, holdOutFail, insufficient, failCnt,
                     detail.toString(),
                     KST_FMT.format(java.time.Instant.now()));

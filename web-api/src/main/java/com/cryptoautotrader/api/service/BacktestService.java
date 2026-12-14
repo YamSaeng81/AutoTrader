@@ -36,6 +36,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import com.cryptoautotrader.core.risk.ExitRuleFormula;
+import com.cryptoautotrader.core.risk.ProfitTrailingProfile;
 import com.cryptoautotrader.core.risk.SignalExitGate;
 import com.cryptoautotrader.api.entity.DynamicSessionEntity;
 
@@ -118,6 +119,23 @@ public class BacktestService {
                                             boolean fillSimEnabled, BigDecimal impactFactor, BigDecimal fillRatio,
                                             Integer maxHoldHours, BigDecimal stopLossPct,
                                             Boolean signalExitEnabled, Boolean dynamicEntryProfile) {
+        return runBacktest(strategyType, coinPair, timeframe, startDate, endDate,
+                initialCapital, slippagePct, feePct, strategyParams,
+                fillSimEnabled, impactFactor, fillRatio,
+                maxHoldHours, stopLossPct, signalExitEnabled, dynamicEntryProfile, null);
+    }
+
+    /**
+     * 단일 백테스트 실행 (청산 오버라이드·동적 프로필·옵트인 이익 트레일링 포함).
+     */
+    public Map<String, Object> runBacktest(String strategyType, String coinPair, String timeframe,
+                                            LocalDate startDate, LocalDate endDate,
+                                            BigDecimal initialCapital, BigDecimal slippagePct,
+                                            BigDecimal feePct, Map<String, Object> strategyParams,
+                                            boolean fillSimEnabled, BigDecimal impactFactor, BigDecimal fillRatio,
+                                            Integer maxHoldHours, BigDecimal stopLossPct,
+                                            Boolean signalExitEnabled, Boolean dynamicEntryProfile,
+                                            ProfitTrailingProfile profitTrailingProfile) {
 
         StrategyEnablementGate.assertAllowedTimeframe(strategyType, timeframe);
 
@@ -152,6 +170,7 @@ public class BacktestService {
                 .strategySignalExitEnabled(SignalExitGate.resolveEnabled(
                         strategyType, signalExitEnabled, strategySignalExitEnabled))
                 .dynamicEntryProfile(Boolean.TRUE.equals(dynamicEntryProfile))
+                .profitTrailingProfile(profitTrailingProfile)
                 .btcCandles(btcCandles)
                 .build();
 
@@ -193,6 +212,22 @@ public class BacktestService {
                                                BigDecimal feePct, Map<String, Object> strategyParams,
                                                Integer maxHoldHours, BigDecimal stopLossPct,
                                                Boolean signalExitEnabled, Boolean dynamicEntryProfile) {
+        return runWalkForward(strategyType, coinPair, timeframe, startDate, endDate,
+                inSampleRatio, windowCount, initialCapital, slippagePct, feePct, strategyParams,
+                maxHoldHours, stopLossPct, signalExitEnabled, dynamicEntryProfile, null);
+    }
+
+    /**
+     * Walk-Forward 검증 실행 (청산 오버라이드·동적 프로필·옵트인 이익 트레일링 포함).
+     */
+    public Map<String, Object> runWalkForward(String strategyType, String coinPair, String timeframe,
+                                               LocalDate startDate, LocalDate endDate,
+                                               double inSampleRatio, int windowCount,
+                                               BigDecimal initialCapital, BigDecimal slippagePct,
+                                               BigDecimal feePct, Map<String, Object> strategyParams,
+                                               Integer maxHoldHours, BigDecimal stopLossPct,
+                                               Boolean signalExitEnabled, Boolean dynamicEntryProfile,
+                                               ProfitTrailingProfile profitTrailingProfile) {
 
         StrategyEnablementGate.assertAllowedTimeframe(strategyType, timeframe);
 
@@ -223,6 +258,7 @@ public class BacktestService {
                 .strategySignalExitEnabled(SignalExitGate.resolveEnabled(
                         strategyType, signalExitEnabled, strategySignalExitEnabled))
                 .dynamicEntryProfile(Boolean.TRUE.equals(dynamicEntryProfile))
+                .profitTrailingProfile(profitTrailingProfile)
                 .btcCandles(btcCandles)
                 .build();
 
@@ -592,6 +628,20 @@ public class BacktestService {
             LocalDate startDate, LocalDate endDate,
             BigDecimal initialCapital, BigDecimal slippagePct, BigDecimal feePct,
             Integer maxHoldHours, BigDecimal stopLossPct, Boolean signalExitEnabled) {
+        return runBatchBacktest(coinPairs, strategyTypes, timeframe, startDate, endDate,
+                initialCapital, slippagePct, feePct,
+                maxHoldHours, stopLossPct, signalExitEnabled, null);
+    }
+
+    /**
+     * 다수 코인 × 다수 전략 배치 백테스트 실행 (청산 오버라이드·옵트인 이익 트레일링 지원).
+     */
+    public List<Map<String, Object>> runBatchBacktest(
+            List<String> coinPairs, List<String> strategyTypes, String timeframe,
+            LocalDate startDate, LocalDate endDate,
+            BigDecimal initialCapital, BigDecimal slippagePct, BigDecimal feePct,
+            Integer maxHoldHours, BigDecimal stopLossPct, Boolean signalExitEnabled,
+            ProfitTrailingProfile profitTrailingProfile) {
 
         Instant start = startDate.atStartOfDay(ZoneId.of("Asia/Seoul")).toInstant();
         Instant end   = endDate.atStartOfDay(ZoneId.of("Asia/Seoul")).toInstant();
@@ -630,6 +680,7 @@ public class BacktestService {
                             .stopLossPct(stopLossPct)
                             .strategySignalExitEnabled(SignalExitGate.resolveEnabled(
                                 strategyName, signalExitEnabled, strategySignalExitEnabled))
+                            .profitTrailingProfile(profitTrailingProfile)
                             .btcCandles(btcCandles)
                             .build();
 
@@ -866,6 +917,9 @@ public class BacktestService {
         return tx.execute(status -> saveRun(config, true, snapshot));
     }
 
+    /** {@code configJson} 내에 커스텀 청산 오버라이드를 기록하는 예약 키 — 게이트가 기본값 실행과 구분하는 데 사용한다. */
+    public static final String CONFIG_EXIT_OVERRIDES_KEY = "_exitOverrides";
+
     private BacktestRunEntity saveRun(BacktestConfig config, boolean isWalkForward, Map<String, Object> wfResultJson) {
         BacktestRunEntity entity = BacktestRunEntity.builder()
                 .strategyName(config.getStrategyName())
@@ -876,7 +930,7 @@ public class BacktestService {
                 .initialCapital(config.getInitialCapital())
                 .slippagePct(config.getSlippagePct())
                 .feePct(config.getFeePct())
-                .configJson(config.getStrategyParams())
+                .configJson(buildPersistedConfigJson(config))
                 .isWalkForward(isWalkForward)
                 // 어떤 청산 규칙으로 돌았는지 기록한다 — 게이트가 구버전 근거를 걸러낼 수 있는 유일한 단서.
                 // 코드에서 읽으므로 규칙을 바꾸고 상수만 올리면 자동으로 새 값이 남는다.
@@ -884,6 +938,42 @@ public class BacktestService {
                 .wfResultJson(wfResultJson)
                 .build();
         return backtestRunRepository.save(entity);
+    }
+
+    /**
+     * 기본 v6 청산 규칙에서 벗어난 오버라이드(maxHoldHours ≠ 24, stopLossPct, signalExitEnabled, profitTrailing)가
+     * 하나라도 있으면 {@code _exitOverrides} 키에 기록한다.
+     * 모두 기본값이면 {@code config.getStrategyParams()}를 그대로 반환해 과거 v6 행과 동일 구조를 유지한다.
+     */
+    private Map<String, Object> buildPersistedConfigJson(BacktestConfig config) {
+        Map<String, Object> overrides = new java.util.LinkedHashMap<>();
+        if (config.getMaxHoldHours() != null && !config.getMaxHoldHours().equals(BACKTEST_MAX_HOLD_HOURS)) {
+            overrides.put("maxHoldHours", config.getMaxHoldHours());
+        }
+        if (config.getStopLossPct() != null) {
+            overrides.put("stopLossPct", config.getStopLossPct().stripTrailingZeros().toPlainString());
+        }
+        boolean defaultSignalExit = SignalExitGate.resolveEnabled(
+                config.getStrategyName(), null, this.strategySignalExitEnabled);
+        if (config.getStrategySignalExitEnabled() != null
+                && config.getStrategySignalExitEnabled().booleanValue() != defaultSignalExit) {
+            overrides.put("signalExitEnabled", config.getStrategySignalExitEnabled());
+        }
+        if (config.getProfitTrailingProfile() != null) {
+            overrides.put("profitTrailing", config.getProfitTrailingProfile().toMap());
+        }
+        if (config.isDynamicEntryProfile()) {
+            overrides.put("dynamicEntryProfile", true);
+        }
+        if (overrides.isEmpty()) {
+            return config.getStrategyParams();
+        }
+        Map<String, Object> merged = new java.util.LinkedHashMap<>();
+        if (config.getStrategyParams() != null) {
+            merged.putAll(config.getStrategyParams());
+        }
+        merged.put(CONFIG_EXIT_OVERRIDES_KEY, overrides);
+        return merged;
     }
 
     private void saveMetrics(Long runId, PerformanceReport report) {

@@ -3,7 +3,7 @@ import type {
     ApiResponse, BacktestRequest, BacktestResult, TradeRecord, PageResponse, StrategyType,
     StrategyInfo, PaperTradingBalance, PaperPosition, PaperTradingStartRequest,
     MultiStrategyPaperRequest, MultiStrategyBacktestRequest, BatchBacktestRequest,
-    WalkForwardRequest, WalkForwardResult,
+    WalkForwardRequest, WalkForwardBatchRequest, WalkForwardResult,
     TradingStatus, Position, LiveOrder, ExchangeHealth, RiskConfig,
     LiveTradingSession, LiveTradingStartRequest, PerformanceSummary, WsStatusResponse,
     SignalStatsResponse, NightlySchedulerConfig, BacktestJob,
@@ -33,6 +33,8 @@ export const backtestApi = {
         api.get<ApiResponse<PageResponse<TradeRecord>>>(`/api/v1/backtest/${id}/trades`, { params: { page, size } }).then(r => r.data),
     walkForward: (req: WalkForwardRequest) =>
         api.post<ApiResponse<WalkForwardResult>>('/api/v1/backtest/walk-forward', req, { timeout: 300000 }).then(r => r.data),
+    walkForwardBatch: (req: WalkForwardBatchRequest) =>
+        api.post<ApiResponse<{ jobId: number; total: number; message: string }>>('/api/v1/backtest/walk-forward-batch-async', req).then(r => r.data),
     walkForwardHistory: () =>
         api.get<ApiResponse<WalkForwardResult[]>>('/api/v1/backtest/walk-forward/history').then(r => r.data),
     delete: (id: string | number) =>

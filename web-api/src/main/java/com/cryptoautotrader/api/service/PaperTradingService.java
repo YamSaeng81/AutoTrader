@@ -1077,15 +1077,30 @@ public class PaperTradingService {
                 }
             }
 
+            var profitTrailing = ExitRuleOverrides.from(session.getStrategyParams()).profitTrailingProfile();
             var exitCheck = exitChecker().checkPriceExit(
                     currentPrice, pos.getStopLossPrice(), pos.getTakeProfitPrice());
             if (exitCheck.isShouldExit()) {
+                boolean isTrailingExit = exitCheck.getType() == com.cryptoautotrader.core.risk.ExitRuleChecker.ExitType.STOP_LOSS
+                        && com.cryptoautotrader.core.risk.ExitRuleChecker.isProfitTrailingExit(
+                                profitTrailing, pos.getStopLossPrice(), pos.getAvgPrice());
+                ExitReason reason = isTrailingExit ? ExitReason.TRAILING_STOP : ExitReason.from(exitCheck.getType());
+                String desc = isTrailingExit ? "트레일링 익절 — " + exitCheck.getReason() : exitCheck.getReason();
                 log.warn("모의투자 {} (sessionId={}): {} 현재가={}",
-                        exitCheck.getReason(), sessionId, coinPair, currentPrice);
+                        desc, sessionId, coinPair, currentPrice);
                 // ExitType 은 SL/TP 를 이미 구분하고 있었는데 여기서 버려지고 있었다 (V73)
-                closePosition(pos, currentPrice, session, exitCheck.getReason(),
-                        ExitReason.from(exitCheck.getType()));
+                closePosition(pos, currentPrice, session, desc, reason);
                 return;
+            }
+            // 옵트인 이익 구간 전용 트레일링 SL (I6: 이번 틱 판정 이후 갱신 → 다음 틱부터 적용)
+            if (profitTrailing != null && pos.getAvgPrice() != null) {
+                BigDecimal trailedSl = exitChecker().applyProfitTrailingSl(
+                        profitTrailing, currentPrice, pos.getAvgPrice(), pos.getStopLossPrice());
+                if (trailedSl != null && (pos.getStopLossPrice() == null
+                        || trailedSl.compareTo(pos.getStopLossPrice()) > 0)) {
+                    pos.setStopLossPrice(trailedSl);
+                    positionRepo.save(pos);
+                }
             }
 
             // time stop — LIVE와 동일하게 ExitRuleCalculator로 판정. 기본 비활성(0)이라
@@ -1330,7 +1345,14 @@ public class PaperTradingService {
                 ? price.compareTo(pos.getStopLossPrice()) <= 0
                 : pnlPct.compareTo(rawStopLoss.negate()) <= 0;
         if (sl) {
-            closeAligned(pos, price, session, "손절 발동" + note + " -- 손익률 " + pnlPct + "%", ExitReason.STOP_LOSS);
+            var profitTrailing = ExitRuleOverrides.from(session.getStrategyParams()).profitTrailingProfile();
+            boolean isTrailingExit = com.cryptoautotrader.core.risk.ExitRuleChecker.isProfitTrailingExit(
+                    profitTrailing, pos.getStopLossPrice(), pos.getAvgPrice());
+            ExitReason slReason = isTrailingExit ? ExitReason.TRAILING_STOP : ExitReason.STOP_LOSS;
+            String slDesc = isTrailingExit
+                    ? "트레일링 익절 발동" + note + " -- 손익률 " + pnlPct + "%"
+                    : "손절 발동" + note + " -- 손익률 " + pnlPct + "%";
+            closeAligned(pos, price, session, slDesc, slReason);
             return true;
         }
         return false;
@@ -1813,9 +1835,16 @@ public class PaperTradingService {
                 boolean sl = pos.getStopLossPrice() != null
                         ? price.compareTo(pos.getStopLossPrice()) <= 0
                         : pnlPct.compareTo(rawStopLoss.negate()) <= 0;
+                var profitTrailing = ExitRuleOverrides.from(session.getStrategyParams()).profitTrailingProfile();
                 if (sl) {
                     alignedRaceHook.accept("RT_BEFORE_CLOSE");
-                    closeAligned(pos, price, session, "실시간 손절 — 손익률 " + pnlPct + "%", ExitReason.STOP_LOSS);
+                    boolean isTrailingExit = com.cryptoautotrader.core.risk.ExitRuleChecker.isProfitTrailingExit(
+                            profitTrailing, pos.getStopLossPrice(), pos.getAvgPrice());
+                    ExitReason slReason = isTrailingExit ? ExitReason.TRAILING_STOP : ExitReason.STOP_LOSS;
+                    String slDesc = isTrailingExit
+                            ? "실시간 트레일링 익절 — 손익률 " + pnlPct + "%"
+                            : "실시간 손절 — 손익률 " + pnlPct + "%";
+                    closeAligned(pos, price, session, slDesc, slReason);
                     continue;
                 }
                 if (pos.getEntryPrice() != null && pos.getTakeProfitPrice() != null) {
@@ -1823,6 +1852,15 @@ public class PaperTradingService {
                             pos.getStopLossPrice(), pos.getTakeProfitPrice());
                     if (updated.getTakeProfitPrice().compareTo(pos.getTakeProfitPrice()) != 0) {
                         pos.setTakeProfitPrice(updated.getTakeProfitPrice());
+                        positionRepo.save(pos);
+                    }
+                }
+                if (profitTrailing != null) {
+                    BigDecimal trailedSl = exitChecker().applyProfitTrailingSl(
+                            profitTrailing, price, pos.getAvgPrice(), pos.getStopLossPrice());
+                    if (trailedSl != null && (pos.getStopLossPrice() == null
+                            || trailedSl.compareTo(pos.getStopLossPrice()) > 0)) {
+                        pos.setStopLossPrice(trailedSl);
                         positionRepo.save(pos);
                     }
                 }
@@ -2167,11 +2205,16 @@ public class PaperTradingService {
                 ? price.compareTo(pos.getStopLossPrice()) <= 0
                 : (pnlPct != null && pnlPct.compareTo(rawStopLoss.negate()) <= 0);
         if (slTriggered) {
-            log.warn("모의투자 손절 발동 — 캔들 없음, {} (sessionId={}): {} 손익률={}%",
-                    priceNote, sessionId, coinPair, pnlPct);
-            closePosition(pos, price, session,
-                    "손절 발동(캔들 판정 불가 회차, " + priceNote + ") — 손익률 " + pnlPct + "%",
-                    ExitReason.STOP_LOSS);
+            var profitTrailing = ExitRuleOverrides.from(session.getStrategyParams()).profitTrailingProfile();
+            boolean isTrailingExit = com.cryptoautotrader.core.risk.ExitRuleChecker.isProfitTrailingExit(
+                    profitTrailing, pos.getStopLossPrice(), pos.getAvgPrice());
+            ExitReason slReason = isTrailingExit ? ExitReason.TRAILING_STOP : ExitReason.STOP_LOSS;
+            String slDesc = isTrailingExit
+                    ? "트레일링 익절 발동(캔들 판정 불가 회차, " + priceNote + ") — 손익률 " + pnlPct + "%"
+                    : "손절 발동(캔들 판정 불가 회차, " + priceNote + ") — 손익률 " + pnlPct + "%";
+            log.warn("모의투자 {} — 캔들 없음, {} (sessionId={}): {} 손익률={}%",
+                    isTrailingExit ? "트레일링 익절 발동" : "손절 발동", priceNote, sessionId, coinPair, pnlPct);
+            closePosition(pos, price, session, slDesc, slReason);
             return true;
         }
         return false;

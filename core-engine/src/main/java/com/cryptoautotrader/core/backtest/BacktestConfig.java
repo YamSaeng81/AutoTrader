@@ -1,6 +1,7 @@
 package com.cryptoautotrader.core.backtest;
 
 import com.cryptoautotrader.core.risk.ExitRuleConfig;
+import com.cryptoautotrader.core.risk.ProfitTrailingProfile;
 import com.cryptoautotrader.strategy.Candle;
 import lombok.Builder;
 import lombok.Getter;
@@ -108,6 +109,9 @@ public class BacktestConfig {
 
     /** 세션별 손절 하한(%) 오버라이드 — null이면 {@code exitRuleConfig.getStopLossPct()} 사용. */
     private final BigDecimal stopLossPct;
+
+    /** 옵트인 이익 구간 전용 트레일링 SL 프로파일 — null이면 비활성(기존 v6와 동일). */
+    private final ProfitTrailingProfile profitTrailingProfile;
 
     public ExitRuleConfig getExitRuleConfig() {
         return exitRuleConfig != null ? exitRuleConfig : ExitRuleConfig.defaults();
