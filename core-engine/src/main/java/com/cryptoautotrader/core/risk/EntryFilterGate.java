@@ -4,6 +4,7 @@ import com.cryptoautotrader.strategy.Candle;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
@@ -19,6 +20,9 @@ public final class EntryFilterGate {
     public static final int BTC_LONG_SMA_BARS = 480;   // H1 기준 20일
     public static final int BTC_SHORT_SMA_BARS = 168;  // H1 기준 7일
     public static final int VOLUME_AVG_LOOKBACK = 20;  // 신호 봉 제외 직전 20봉
+    /** 최신 완료 봉 여유 시간 — {@code CandleFreshnessGuard.GRACE}와 동일(2분). */
+    public static final Duration FRESHNESS_GRACE = Duration.ofMinutes(2);
+    private static final long H1_SECONDS = 3600L;
     private static final BigDecimal HUNDRED = new BigDecimal("100");
 
     private EntryFilterGate() {}
@@ -40,12 +44,14 @@ public final class EntryFilterGate {
      * @param profile             옵트인 프로파일 (null 또는 비활성이면 즉시 통과)
      * @param closedCoinCandles   신호 평가 시점의 닫힌 코인 캔들 목록 (시간 오름차순)
      * @param closedBtcH1Candles  신호 평가 시점의 닫힌 BTC H1 캔들 목록 (F1 활성 시 필요, 시간 오름차순)
+     * @param decisionTime        판단 시각(백테스트는 체결 시각, 실거래 3엔진은 판단 시계) — F1 최신성 검사에 사용
      * @return 통과 또는 차단 사유
      */
     public static Result check(
             EntryFilterProfile profile,
             List<Candle> closedCoinCandles,
-            List<Candle> closedBtcH1Candles) {
+            List<Candle> closedBtcH1Candles,
+            Instant decisionTime) {
         if (profile == null || !profile.isActive()) {
             return Result.allow();
         }
@@ -58,7 +64,18 @@ public final class EntryFilterGate {
                         "ENTRY_FILTER_F1 판정 불가 — BTC H1 닫힌 봉 부족 (%d/%d)", have, BTC_LONG_SMA_BARS));
             }
             int n = closedBtcH1Candles.size();
-            BigDecimal btcClose = closedBtcH1Candles.get(n - 1).getClose();
+            Candle lastBtc = closedBtcH1Candles.get(n - 1);
+            // BTC H1 최신 완료 봉 지연 검사 (CandleFreshnessGuard ① 공식과 동일)
+            if (decisionTime != null) {
+                long ref = decisionTime.minus(FRESHNESS_GRACE).getEpochSecond();
+                Instant latestClosedStart = Instant.ofEpochSecond(ref - Math.floorMod(ref, H1_SECONDS) - H1_SECONDS);
+                if (lastBtc.getTime() == null || lastBtc.getTime().isBefore(latestClosedStart)) {
+                    return Result.block(String.format(
+                            "ENTRY_FILTER_F1 판정 불가 — BTC H1 최신 완료 봉 지연 (마지막=%s, 필요≥%s)",
+                            lastBtc.getTime(), latestClosedStart));
+                }
+            }
+            BigDecimal btcClose = lastBtc.getClose();
             if (btcClose == null || btcClose.signum() <= 0) {
                 return Result.block("ENTRY_FILTER_F1 판정 불가 — BTC 종가 유효하지 않음");
             }

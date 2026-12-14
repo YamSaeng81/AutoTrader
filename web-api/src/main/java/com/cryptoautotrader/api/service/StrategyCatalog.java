@@ -74,13 +74,13 @@ public final class StrategyCatalog {
                     "[일봉 20일 SMA 추세 추종 — H1 전용] H1 23:00 마감 봉으로 일봉 종가를 집계해 "
                             + "종가 > 20일 SMA이면 보유(BUY), 종가 ≤ 20일 SMA이면 현금화(SELL). H1 타임프레임에서만 동작."),
 
-            e("H4_SQUEEZE_BREAKOUT", Visibility.TRADABLE, true, true,
-                    LiveReadiness.EXPERIMENTAL,
-                    "H4 변동성 수축 후 20H4 고가 돌파 (H1 전용). 신규 알파 검증 후보.",
+            e("H4_SQUEEZE_BREAKOUT", Visibility.LEGACY_HIDDEN, true, true,
+                    LiveReadiness.DEPRECATED,
+                    "2026-12-14 8코인 H1 검증 FAIL 기각(BT -16.62%, PF 0.63, WF 0/8). "
+                            + "근거: docs/evidence/h4-squeeze-validation-20261214.txt. 실자금 생성 차단 및 재현용 보존.",
                     H1_ONLY, List.of("BTC", "ETH", "SOL"),
-                    "[H4 변동성 수축 후 돌파 — H1 전용] H4 마감 칸(UTC 시%4==3)에서 직전 마감 H4의 "
-                            + "단순평균 ATR(14)/종가가 이전 60개 H4 중 하위 25%로 수축된 뒤, "
-                            + "신호 봉 종가가 직전 20개 H4 고가 최댓값을 돌파할 때 BUY. H1 타임프레임에서만 동작."),
+                    "[기각·보존] H4 변동성 수축 후 돌파 (H1 전용) — 2026-12-14 8코인 H1 검증에서 FAIL 기각되어 "
+                            + "신규 실전·동적 세션 생성이 차단되었습니다(재현용 보존)."),
 
             e("COMPOSITE_MOMENTUM_ICHIMOKU_V2", Visibility.TRADABLE, true, true,
                     LiveReadiness.ENABLED,

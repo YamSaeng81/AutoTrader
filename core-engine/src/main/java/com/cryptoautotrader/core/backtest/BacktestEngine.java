@@ -527,7 +527,7 @@ public class BacktestEngine {
                         btcMacroSlice = btcMacroCandles.subList(startIdx, btcMacroPtr + 1);
                     }
                 }
-                if (!EntryFilterGate.check(entryFilter, window, btcMacroSlice).allowed()) {
+                if (!EntryFilterGate.check(entryFilter, window, btcMacroSlice, nextCandle.getTime()).allowed()) {
                     continue;
                 }
             }

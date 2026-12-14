@@ -50,7 +50,8 @@ class EntryFilterGateTest {
 
         // 479봉 -> 판정 불가(fail-closed 차단)
         List<Candle> shortBtc = constantCandles(479, t0, 60, 100_000, 10);
-        EntryFilterGate.Result r479 = EntryFilterGate.check(f1, List.of(), shortBtc);
+        Instant decisionAt480 = t0.plus(480, ChronoUnit.HOURS).plus(5, ChronoUnit.MINUTES);
+        EntryFilterGate.Result r479 = EntryFilterGate.check(f1, List.of(), shortBtc, decisionAt480);
         assertThat(r479.allowed()).isFalse();
         assertThat(r479.reason()).contains("판정 불가");
 
@@ -61,7 +62,7 @@ class EntryFilterGateTest {
                 .open(BigDecimal.valueOf(95_000)).high(BigDecimal.valueOf(95_000))
                 .low(BigDecimal.valueOf(95_000)).close(BigDecimal.valueOf(95_000))
                 .volume(BigDecimal.TEN).build());
-        assertThat(EntryFilterGate.check(f1, List.of(), bearBtc).allowed()).isFalse();
+        assertThat(EntryFilterGate.check(f1, List.of(), bearBtc, decisionAt480).allowed()).isFalse();
 
         // 480봉, 마지막 봉이 480H SMA 아래지만 168H SMA 위(BOUNCE) -> 통과
         List<Candle> bounceBtc = new ArrayList<>(480);
@@ -72,7 +73,17 @@ class EntryFilterGateTest {
                     .time(t0.plus(i, ChronoUnit.HOURS))
                     .open(bd).high(bd).low(bd).close(bd).volume(BigDecimal.TEN).build());
         }
-        assertThat(EntryFilterGate.check(f1, List.of(), bounceBtc).allowed()).isTrue();
+        assertThat(EntryFilterGate.check(f1, List.of(), bounceBtc, decisionAt480).allowed()).isTrue();
+
+        // 최신성(staleness) 경계: 마지막 BTC 봉은 t0+479h (마감 t0+480h)
+        // - decisionTime = t0+481h+01m (GRACE 2분 이내 -> latestClosedStart = t0+479h) -> 통과
+        assertThat(EntryFilterGate.check(f1, List.of(), bounceBtc,
+                t0.plus(481, ChronoUnit.HOURS).plus(1, ChronoUnit.MINUTES)).allowed()).isTrue();
+        // - decisionTime = t0+481h+03m (GRACE 초과 -> latestClosedStart = t0+480h > t0+479h) -> 지연 차단
+        EntryFilterGate.Result staleRes = EntryFilterGate.check(f1, List.of(), bounceBtc,
+                t0.plus(481, ChronoUnit.HOURS).plus(3, ChronoUnit.MINUTES));
+        assertThat(staleRes.allowed()).isFalse();
+        assertThat(staleRes.reason()).contains("최신 완료 봉 지연");
     }
 
     @Test
@@ -87,7 +98,7 @@ class EntryFilterGateTest {
                 .open(BigDecimal.valueOf(103)).high(BigDecimal.valueOf(103))
                 .low(BigDecimal.valueOf(103)).close(BigDecimal.valueOf(103))
                 .volume(BigDecimal.TEN).build());
-        assertThat(EntryFilterGate.check(f2, exact3, null).allowed()).isTrue();
+        assertThat(EntryFilterGate.check(f2, exact3, null, null).allowed()).isTrue();
 
         // +2.99% -> 차단
         List<Candle> below3 = new ArrayList<>(exact3);
@@ -95,12 +106,12 @@ class EntryFilterGateTest {
                 .open(BigDecimal.valueOf(102.99)).high(BigDecimal.valueOf(102.99))
                 .low(BigDecimal.valueOf(102.99)).close(BigDecimal.valueOf(102.99))
                 .volume(BigDecimal.TEN).build());
-        assertThat(EntryFilterGate.check(f2, below3, null).allowed()).isFalse();
+        assertThat(EntryFilterGate.check(f2, below3, null, null).allowed()).isFalse();
 
         // 24시간 전 봉 결측 -> 판정 불가 차단
         List<Candle> missing24h = new ArrayList<>(exact3);
         missing24h.remove(0);
-        EntryFilterGate.Result rMissing = EntryFilterGate.check(f2, missing24h, null);
+        EntryFilterGate.Result rMissing = EntryFilterGate.check(f2, missing24h, null, null);
         assertThat(rMissing.allowed()).isFalse();
         assertThat(rMissing.reason()).contains("결측");
     }
@@ -118,14 +129,14 @@ class EntryFilterGateTest {
                 .open(BigDecimal.valueOf(100)).high(BigDecimal.valueOf(100))
                 .low(BigDecimal.valueOf(100)).close(BigDecimal.valueOf(100))
                 .volume(BigDecimal.valueOf(30)).build());
-        assertThat(EntryFilterGate.check(f3, candles, null).allowed()).isTrue();
+        assertThat(EntryFilterGate.check(f3, candles, null, null).allowed()).isTrue();
 
         // 29.9 -> 2.99x 차단
         candles.set(20, Candle.builder().time(t0.plus(20, ChronoUnit.HOURS))
                 .open(BigDecimal.valueOf(100)).high(BigDecimal.valueOf(100))
                 .low(BigDecimal.valueOf(100)).close(BigDecimal.valueOf(100))
                 .volume(BigDecimal.valueOf(29.9)).build());
-        assertThat(EntryFilterGate.check(f3, candles, null).allowed()).isFalse();
+        assertThat(EntryFilterGate.check(f3, candles, null, null).allowed()).isFalse();
     }
 
     @Test

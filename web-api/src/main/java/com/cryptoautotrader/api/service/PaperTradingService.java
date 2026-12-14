@@ -217,7 +217,7 @@ public class PaperTradingService {
         // 페이퍼에도 거는 이유: 페이퍼에서 죽은 전략을 페이퍼로 다시 돌릴 이유가 없다.
         // 타임프레임까지 확인한다 (2026-09-08 V80) — 폐기된 (전략, 타임프레임) 재생성 차단.
         strategyEnablementGate.assertEnabled(req.getStrategyType(), req.getTimeframe());
-        com.cryptoautotrader.api.dto.EntryFilterRequest.validateStrategyParams(
+        EntryFilterValidation.validateStrategyParams(
                 req.getStrategyParams(), req.getTimeframe(), req.getStrategyType());
         // 1회 매수 상한·최소 원금 (2026-11-10, PaperMaxInvestment) — DTO 검증을 거치지 않는 호출도 같은 조건으로 막는다.
         String capitalViolation = PaperMaxInvestment.capitalViolation(req.getInitialCapital(), req.getStrategyParams());
@@ -1033,7 +1033,7 @@ public class PaperTradingService {
                 List<Candle> btcH1Macro = entryFilter.blockBtcBearMacro()
                         ? closedCandleSliceAt(fetchBtcH1MacroCandles(aligned, nowRef), "H1", nowRef)
                         : null;
-                var efRes = com.cryptoautotrader.core.risk.EntryFilterGate.check(entryFilter, evalCandles, btcH1Macro);
+                var efRes = com.cryptoautotrader.core.risk.EntryFilterGate.check(entryFilter, evalCandles, btcH1Macro, nowRef);
                 if (!efRes.allowed()) {
                     log.info("모의투자 ENTRY_FILTER_GATE 차단 (sessionId={}, {}): {}",
                             sessionId, coinPair, efRes.reason());

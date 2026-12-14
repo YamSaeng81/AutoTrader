@@ -16,6 +16,7 @@ import com.cryptoautotrader.api.entity.BacktestTradeEntity;
 import com.cryptoautotrader.api.repository.BacktestTradeRepository;
 import com.cryptoautotrader.api.service.BacktestJobService;
 import com.cryptoautotrader.api.service.BacktestService;
+import com.cryptoautotrader.api.service.EntryFilterValidation;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -40,8 +41,8 @@ public class BacktestController {
     @PostMapping("/run")
     public ApiResponse<Map<String, Object>> runBacktest(@Valid @RequestBody BacktestRequest req) {
         var entryFilterProfile = EntryFilterRequest.toProfileOrNull(req.getEntryFilter());
-        EntryFilterRequest.validateForRequest(entryFilterProfile, req.getTimeframe(), List.of(req.getStrategyType()));
-        EntryFilterRequest.validateStrategyParams(req.getConfig(), req.getTimeframe(), req.getStrategyType());
+        EntryFilterValidation.validateForRequest(entryFilterProfile, req.getTimeframe(), List.of(req.getStrategyType()));
+        EntryFilterValidation.validateStrategyParams(req.getConfig(), req.getTimeframe(), req.getStrategyType());
         boolean fillSimEnabled = req.getFillSimulation() != null && req.getFillSimulation().isEnabled();
         Map<String, Object> result = backtestService.runBacktest(
                 req.getStrategyType(), req.getCoinPair(), req.getTimeframe(),
@@ -62,8 +63,8 @@ public class BacktestController {
     @PostMapping("/walk-forward")
     public ApiResponse<Map<String, Object>> runWalkForward(@Valid @RequestBody WalkForwardRequest req) {
         var entryFilterProfile = EntryFilterRequest.toProfileOrNull(req.getEntryFilter());
-        EntryFilterRequest.validateForRequest(entryFilterProfile, req.getTimeframe(), List.of(req.getStrategyType()));
-        EntryFilterRequest.validateStrategyParams(req.getConfig(), req.getTimeframe(), req.getStrategyType());
+        EntryFilterValidation.validateForRequest(entryFilterProfile, req.getTimeframe(), List.of(req.getStrategyType()));
+        EntryFilterValidation.validateStrategyParams(req.getConfig(), req.getTimeframe(), req.getStrategyType());
         Map<String, Object> result = backtestService.runWalkForward(
                 req.getStrategyType(), req.getCoinPair(), req.getTimeframe(),
                 req.getStartDate(), req.getEndDate(),
@@ -252,7 +253,7 @@ public class BacktestController {
      */
     @PostMapping("/batch-async")
     public ApiResponse<Map<String, Object>> runBatchAsync(@Valid @RequestBody BatchBacktestRequest req) {
-        EntryFilterRequest.validateForRequest(
+        EntryFilterValidation.validateForRequest(
                 EntryFilterRequest.toProfileOrNull(req.getEntryFilter()), req.getTimeframe(), req.getStrategyTypes());
         Long jobId = backtestJobService.submitBatchJob(req);
         int total = req.getCoinPairs().size() * req.getStrategyTypes().size();
@@ -336,7 +337,7 @@ public class BacktestController {
     @PostMapping("/walk-forward-batch-async")
     public ApiResponse<Map<String, Object>> runWalkForwardBatchAsync(
             @Valid @RequestBody WalkForwardBatchRequest req) {
-        EntryFilterRequest.validateForRequest(
+        EntryFilterValidation.validateForRequest(
                 EntryFilterRequest.toProfileOrNull(req.getEntryFilter()), req.getTimeframe(), req.getStrategyTypes());
         Long jobId = backtestJobService.submitWalkForwardBatchJob(req);
         int total = req.getCoinPairs().size() * req.getStrategyTypes().size();

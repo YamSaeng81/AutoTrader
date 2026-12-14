@@ -528,7 +528,7 @@ public class DynamicTradingService {
         }
 
         StrategyRegistry.get(req.getStrategyType()); // 유효성 검증
-        com.cryptoautotrader.api.dto.EntryFilterRequest.validateStrategyParams(
+        EntryFilterValidation.validateStrategyParams(
                 req.getStrategyParams(), req.getTimeframe(), req.getStrategyType());
 
         // 금액/BTC 후보 (총괄 v1.187 §3-4): maxOrderKrw·excludeCoins 는 새 세션에서만, 둘 다 명시해야 하고 저장 전에 검사한다.
@@ -1482,7 +1482,7 @@ public class DynamicTradingService {
                 List<Candle> btcH1Macro = entryFilter.blockBtcBearMacro()
                         ? closedCandleSlice(fetchBtcH1MacroCandles(), "H1")
                         : null;
-                var efRes = com.cryptoautotrader.core.risk.EntryFilterGate.check(entryFilter, evalCandles, btcH1Macro);
+                var efRes = com.cryptoautotrader.core.risk.EntryFilterGate.check(entryFilter, evalCandles, btcH1Macro, judgeNow());
                 if (!efRes.allowed()) {
                     log.info("[Dynamic] ENTRY_FILTER_GATE BUY 차단: {} (id={}): {}", coinPair, sid, efRes.reason());
                     gateBlockReason = efRes.reason();

@@ -46,7 +46,6 @@ class StrategyLiveStatusRegistryTest {
     @DisplayName("EXPERIMENTAL 전략(관찰 핵심 4종 + 내부 부품 9종) — isExperimental() true")
     void experimentalStrategies_areNotHardBlocked() {
         for (String name : new String[]{
-                "H4_SQUEEZE_BREAKOUT",
                 "COMPOSITE_MTF_CONFIRMED", "COMPOSITE_MEANREV_BB",
                 "COMPOSITE_PULLBACK_MTF", "HEIKIN_ASHI_STOCH",
                 "VWAP", "EMA_CROSS", "BOLLINGER", "GRID",
@@ -61,9 +60,10 @@ class StrategyLiveStatusRegistryTest {
     }
 
     @Test
-    @DisplayName("DEPRECATED 보존·숨김 전략 5종 — isBlocked() true, 신규 실전 세션 차단")
+    @DisplayName("DEPRECATED 보존·숨김 전략 6종 — isBlocked() true, 신규 실전 세션 차단")
     void deprecatedStrategies_areBlocked() {
         for (String name : new String[]{
+                "H4_SQUEEZE_BREAKOUT",
                 "COMPOSITE_MOMENTUM",
                 "COMPOSITE_MOMENTUM_ICHIMOKU",
                 "COMPOSITE_MTF_MOMENTUM_CLOSED",
@@ -87,13 +87,13 @@ class StrategyLiveStatusRegistryTest {
     }
 
     @Test
-    @DisplayName("getAll() — 카탈로그 전체 26종이 포함되며 BLOCKED/DEPRECATED 6종이 차단 대상")
+    @DisplayName("getAll() — 카탈로그 전체 26종이 포함되며 BLOCKED/DEPRECATED 7종이 차단 대상")
     void getAll_matchesCatalog() {
         assertThat(registry.getAll()).hasSize(26);
         long blockedOrDeprecated = registry.getAll().values().stream()
                 .filter(e -> e.readiness() == StrategyLiveStatusRegistry.LiveReadiness.BLOCKED
                         || e.readiness() == StrategyLiveStatusRegistry.LiveReadiness.DEPRECATED)
                 .count();
-        assertThat(blockedOrDeprecated).isEqualTo(6);
+        assertThat(blockedOrDeprecated).isEqualTo(7);
     }
 }

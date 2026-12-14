@@ -386,7 +386,7 @@ public class LiveTradingService {
         ReservedStrategyInputs.rejectOnRealCreate(req.getStrategyParams(), "LIVE");
         // v1.241 §3 — 1회 제한 옵션(strategy_params.maxEntries)은 생략하거나 정수 1 만. 잘못된 값은 자본 배정·계좌 동기화·저장보다 먼저 거절한다.
         LiveEntryLimit.validateForCreate(req.getStrategyParams());
-        com.cryptoautotrader.api.dto.EntryFilterRequest.validateStrategyParams(
+        EntryFilterValidation.validateStrategyParams(
                 req.getStrategyParams(), req.getTimeframe(), req.getStrategyType());
         // 비활성 전략 차단 — DYNAMIC에만 있던 검사를 2026-08-18에 이 경로에도 건다.
         // kill criteria가 폐기 시 전략을 비활성화하는 목적(같은 전략으로 새 세션을 만들어
@@ -1325,7 +1325,7 @@ public class LiveTradingService {
                 List<Candle> btcH1Macro = entryFilter.blockBtcBearMacro()
                         ? closedCandleSlice(fetchBtcH1MacroCandles(), "H1")
                         : null;
-                var efRes = com.cryptoautotrader.core.risk.EntryFilterGate.check(entryFilter, evalCandles, btcH1Macro);
+                var efRes = com.cryptoautotrader.core.risk.EntryFilterGate.check(entryFilter, evalCandles, btcH1Macro, judgeNow());
                 if (!efRes.allowed()) {
                     log.info("ENTRY_FILTER_GATE 차단 — BUY 차단 (sessionId={}, {}): {}",
                             sessionId, coinPair, efRes.reason());
@@ -3884,7 +3884,7 @@ public class LiveTradingService {
         if (candles == null || candles.size() < 2) return candles == null ? List.of() : candles;
         long periodMin = TimeframeUtils.toMinutes(timeframe);
         Instant lastTime = candles.get(candles.size() - 1).getTime();
-        boolean closed = !lastTime.plus(periodMin, ChronoUnit.MINUTES).isAfter(Instant.now());
+        boolean closed = !lastTime.plus(periodMin, ChronoUnit.MINUTES).isAfter(judgeNow());
         return closed ? candles : candles.subList(0, candles.size() - 1);
     }
 
