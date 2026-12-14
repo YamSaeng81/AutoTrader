@@ -74,6 +74,14 @@ public final class StrategyCatalog {
                     "[일봉 20일 SMA 추세 추종 — H1 전용] H1 23:00 마감 봉으로 일봉 종가를 집계해 "
                             + "종가 > 20일 SMA이면 보유(BUY), 종가 ≤ 20일 SMA이면 현금화(SELL). H1 타임프레임에서만 동작."),
 
+            e("H4_SQUEEZE_BREAKOUT", Visibility.TRADABLE, true, true,
+                    LiveReadiness.EXPERIMENTAL,
+                    "H4 변동성 수축 후 20H4 고가 돌파 (H1 전용). 신규 알파 검증 후보.",
+                    H1_ONLY, List.of("BTC", "ETH", "SOL"),
+                    "[H4 변동성 수축 후 돌파 — H1 전용] H4 마감 칸(UTC 시%4==3)에서 직전 마감 H4의 "
+                            + "단순평균 ATR(14)/종가가 이전 60개 H4 중 하위 25%로 수축된 뒤, "
+                            + "신호 봉 종가가 직전 20개 H4 고가 최댓값을 돌파할 때 BUY. H1 타임프레임에서만 동작."),
+
             e("COMPOSITE_MOMENTUM_ICHIMOKU_V2", Visibility.TRADABLE, true, true,
                     LiveReadiness.ENABLED,
                     "SOL +131.1% MDD -12%, DOGE +134.4%, XRP +49.9%. VWAP→SUPERTREND 교체로 방향 일치성 개선.",

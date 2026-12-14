@@ -67,6 +67,8 @@ WITH bt_raw AS (
   SELECT r.id, r.strategy_name, r.coin_pair,
     CASE
       WHEN r.config_json->'_exitOverrides' IS NULL THEN '1_CTRL_V6'
+      WHEN (r.config_json->'_exitOverrides'->'entryFilter'->>'blockBtcBearMacro') = 'true'
+           AND (r.config_json->'_exitOverrides'->'entryFilter'->>'minCoinRet24hPct') IN ('3','3.0') THEN '5_F1_F2_COMBO'
       WHEN (r.config_json->'_exitOverrides'->'entryFilter'->>'blockBtcBearMacro') = 'true' THEN '2_F1_BTC_MACRO'
       WHEN (r.config_json->'_exitOverrides'->'entryFilter'->>'minCoinRet24hPct') IN ('3','3.0') THEN '3_F2_RET24_3PCT'
       WHEN (r.config_json->'_exitOverrides'->'entryFilter'->>'minVolumeRatio20') IN ('3','3.0') THEN '4_F3_VOL_3X'
@@ -95,6 +97,8 @@ WITH wf_raw AS (
   SELECT r.id, r.strategy_name, r.coin_pair,
     CASE
       WHEN r.config_json->'_exitOverrides' IS NULL THEN '1_CTRL_V6'
+      WHEN (r.config_json->'_exitOverrides'->'entryFilter'->>'blockBtcBearMacro') = 'true'
+           AND (r.config_json->'_exitOverrides'->'entryFilter'->>'minCoinRet24hPct') IN ('3','3.0') THEN '5_F1_F2_COMBO'
       WHEN (r.config_json->'_exitOverrides'->'entryFilter'->>'blockBtcBearMacro') = 'true' THEN '2_F1_BTC_MACRO'
       WHEN (r.config_json->'_exitOverrides'->'entryFilter'->>'minCoinRet24hPct') IN ('3','3.0') THEN '3_F2_RET24_3PCT'
       WHEN (r.config_json->'_exitOverrides'->'entryFilter'->>'minVolumeRatio20') IN ('3','3.0') THEN '4_F3_VOL_3X'
@@ -138,6 +142,8 @@ WITH latest_runs AS (
     r.id AS run_id, r.coin_pair,
     CASE
       WHEN r.config_json->'_exitOverrides' IS NULL THEN '1_CTRL_V6'
+      WHEN (r.config_json->'_exitOverrides'->'entryFilter'->>'blockBtcBearMacro') = 'true'
+           AND (r.config_json->'_exitOverrides'->'entryFilter'->>'minCoinRet24hPct') IN ('3','3.0') THEN '5_F1_F2_COMBO'
       WHEN (r.config_json->'_exitOverrides'->'entryFilter'->>'blockBtcBearMacro') = 'true' THEN '2_F1_BTC_MACRO'
       WHEN (r.config_json->'_exitOverrides'->'entryFilter'->>'minCoinRet24hPct') IN ('3','3.0') THEN '3_F2_RET24_3PCT'
       WHEN (r.config_json->'_exitOverrides'->'entryFilter'->>'minVolumeRatio20') IN ('3','3.0') THEN '4_F3_VOL_3X'
@@ -183,6 +189,8 @@ FROM tot t ORDER BY t.arm;
 WITH wf_exp AS (
   SELECT DISTINCT ON (arm, r.strategy_name, r.coin_pair)
     CASE
+      WHEN (r.config_json->'_exitOverrides'->'entryFilter'->>'blockBtcBearMacro') = 'true'
+           AND (r.config_json->'_exitOverrides'->'entryFilter'->>'minCoinRet24hPct') IN ('3','3.0') THEN 'F1_F2'
       WHEN (r.config_json->'_exitOverrides'->'entryFilter'->>'blockBtcBearMacro') = 'true' THEN 'F1_BTC'
       WHEN (r.config_json->'_exitOverrides'->'entryFilter'->>'minCoinRet24hPct') IN ('3','3.0') THEN 'F2_RET24'
       WHEN (r.config_json->'_exitOverrides'->'entryFilter'->>'minVolumeRatio20') IN ('3','3.0') THEN 'F3_VOL3X'

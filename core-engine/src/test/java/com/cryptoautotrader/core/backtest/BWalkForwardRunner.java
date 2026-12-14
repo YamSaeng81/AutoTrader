@@ -86,7 +86,9 @@ class BWalkForwardRunner {
             "COMPOSITE_MTF_MOMENTUM_CLOSED", "66세션·B 와 같은 계열",
             "COMPOSITE_MTF_BTC_STRICT", "폐기(DEPRECATED)",
             // 2026-10-29 — 풀 확정(리뷰 12차) 뒤 등록. 종료한 풀은 그대로 두고 여기 넣는다.
-            "DAILY_SMA20", "풀 확정 뒤 등록 — 제한 실거래 시험 후보");
+            "DAILY_SMA20", "풀 확정 뒤 등록 — 제한 실거래 시험 후보",
+            // 2026-12-14 — 풀 확정 뒤 등록. H4 변동성 수축 후 돌파 신규 알파 후보.
+            "H4_SQUEEZE_BREAKOUT", "풀 확정 뒤 등록 — H4 수축 돌파 신규 알파 후보");
 
     /** B_VALIDATION_PREREG.md §2 의 21코인 — 개수가 아니라 이 목록과 정확히 같아야 실행한다(리뷰 4차). */
     static final List<String> COINS = List.of(
@@ -245,7 +247,7 @@ class BWalkForwardRunner {
             String top = st.getClass().getName().split("\\$")[0];
             if (!top.endsWith("Test") && !top.endsWith("Runner")) registered.add(name);
         });
-        assertThat(registered).hasSize(25); // Phase 1 이후 현행 등록 25종(풀 18 + 제외 7)
+        assertThat(registered).hasSize(26); // 현행 등록 26종(풀 18 + 제외 8)
         assertThat(SELECTION_POOL).doesNotHaveDuplicates().doesNotContainAnyElementsOf(EXCLUDED.keySet());
         java.util.Set<String> expected = new java.util.TreeSet<>(SELECTION_POOL);
         expected.addAll(EXCLUDED.keySet());

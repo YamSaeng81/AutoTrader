@@ -80,8 +80,11 @@ class StrategyBehaviourFingerprintTest {
      */
     private static final int WINDOW = 250;
 
-    /** 테스트 전용 더미는 제외 — 시간 기반이라 결정적이지 않다. */
-    private static final List<String> EXCLUDED = List.of("TEST_TIMED");
+    /**
+     * 테스트 전용 더미(TEST_TIMED) 및 250봉 창보다 큰 최소 캔들이 필요한 신규 전략(H4_SQUEEZE_BREAKOUT, min=307) 제외.
+     * H4_SQUEEZE_BREAKOUT의 동작·정합성은 500봉 전용 테스트({@code H4SqueezeBreakoutStrategyTest})로 검증한다.
+     */
+    private static final List<String> EXCLUDED = List.of("TEST_TIMED", "H4_SQUEEZE_BREAKOUT");
 
     /**
      * 전략별 거동 지문. <b>갱신 전에 위 javadoc 의 판단 절차를 먼저 밟을 것.</b>

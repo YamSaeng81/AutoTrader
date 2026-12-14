@@ -46,6 +46,7 @@ class StrategyLiveStatusRegistryTest {
     @DisplayName("EXPERIMENTAL 전략(관찰 핵심 4종 + 내부 부품 9종) — isExperimental() true")
     void experimentalStrategies_areNotHardBlocked() {
         for (String name : new String[]{
+                "H4_SQUEEZE_BREAKOUT",
                 "COMPOSITE_MTF_CONFIRMED", "COMPOSITE_MEANREV_BB",
                 "COMPOSITE_PULLBACK_MTF", "HEIKIN_ASHI_STOCH",
                 "VWAP", "EMA_CROSS", "BOLLINGER", "GRID",
@@ -86,9 +87,9 @@ class StrategyLiveStatusRegistryTest {
     }
 
     @Test
-    @DisplayName("getAll() — 카탈로그 전체 25종이 포함되며 BLOCKED/DEPRECATED 6종이 차단 대상")
+    @DisplayName("getAll() — 카탈로그 전체 26종이 포함되며 BLOCKED/DEPRECATED 6종이 차단 대상")
     void getAll_matchesCatalog() {
-        assertThat(registry.getAll()).hasSize(25);
+        assertThat(registry.getAll()).hasSize(26);
         long blockedOrDeprecated = registry.getAll().values().stream()
                 .filter(e -> e.readiness() == StrategyLiveStatusRegistry.LiveReadiness.BLOCKED
                         || e.readiness() == StrategyLiveStatusRegistry.LiveReadiness.DEPRECATED)

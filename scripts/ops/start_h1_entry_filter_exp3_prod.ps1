@@ -14,6 +14,7 @@
 [CmdletBinding()]
 param(
     [switch]$IncludeControl,
+    [switch]$ComboF1F2,
     [string]$SshHost = "yhpapa.iptime.org",
     [int]$SshPort = 1822,
     [string]$SshUser = "manicstr",
@@ -38,14 +39,16 @@ function Invoke-RemoteBash {
 }
 
 $includeControlFlag = if ($IncludeControl) { "1" } else { "0" }
+$comboF1F2Flag = if ($ComboF1F2) { "1" } else { "0" }
 
-Write-Host "=== 운영 24/7 H1 진입 품질 필터 3차 실험 착수 (F1 / F2 / F3 단독군, IncludeControl=$IncludeControl) ===" -ForegroundColor Cyan
+Write-Host "=== 운영 24/7 H1 진입 품질 필터 3차 실험 착수 (ComboF1F2=$ComboF1F2, IncludeControl=$IncludeControl) ===" -ForegroundColor Cyan
 Write-Host "※ OpenSSH가 비밀번호를 직접 요청합니다 (비밀번호는 저장되지 않습니다)." -ForegroundColor Yellow
 
 $remoteScript = @"
 set -euo pipefail
 cd "`$HOME/crypto_trader/AutoTrader"
 INCLUDE_CONTROL="$includeControlFlag"
+COMBO_F1F2="$comboF1F2Flag"
 START_DATE="$StartDate"
 END_DATE="$EndDate"
 "@ + @'
@@ -72,7 +75,7 @@ if [[ -z "$TOKEN" ]]; then
   exit 13
 fi
 
-export TOKEN INCLUDE_CONTROL START_DATE END_DATE
+export TOKEN INCLUDE_CONTROL COMBO_F1F2 START_DATE END_DATE
 python3 - <<'PY'
 import json
 import os
@@ -83,6 +86,7 @@ import urllib.request
 BASE = "http://127.0.0.1:8080"
 TOKEN = os.environ["TOKEN"]
 INCLUDE_CONTROL = os.environ["INCLUDE_CONTROL"] == "1"
+COMBO_F1F2 = os.environ["COMBO_F1F2"] == "1"
 START_DATE = os.environ["START_DATE"]
 END_DATE = os.environ["END_DATE"]
 
@@ -135,13 +139,18 @@ def api_post(path, payload):
         sys.exit(20)
 
 ARMS = []
-if INCLUDE_CONTROL:
-    ARMS.append(("Arm CTRL: v6 기본 진입(필터 OFF)", {}))
-ARMS.extend([
-    ("Arm F1: BTC 약세 매크로 차단 (480H & 168H)", {"entryFilter": {"blockBtcBearMacro": True}}),
-    ("Arm F2: 코인 24h 모멘텀 >= +3.0%", {"entryFilter": {"minCoinRet24hPct": 3.0}}),
-    ("Arm F3: 신호 봉 거래량 >= 20봉 평균 × 3.0", {"entryFilter": {"minVolumeRatio20": 3.0}}),
-])
+if COMBO_F1F2:
+    ARMS.append(("Arm F1+F2: BTC 약세 차단 + 코인 24h >= +3.0%", {
+        "entryFilter": {"blockBtcBearMacro": True, "minCoinRet24hPct": 3.0}
+    }))
+else:
+    if INCLUDE_CONTROL:
+        ARMS.append(("Arm CTRL: v6 기본 진입(필터 OFF)", {}))
+    ARMS.extend([
+        ("Arm F1: BTC 약세 매크로 차단 (480H & 168H)", {"entryFilter": {"blockBtcBearMacro": True}}),
+        ("Arm F2: 코인 24h 모멘텀 >= +3.0%", {"entryFilter": {"minCoinRet24hPct": 3.0}}),
+        ("Arm F3: 신호 봉 거래량 >= 20봉 평균 × 3.0", {"entryFilter": {"minVolumeRatio20": 3.0}}),
+    ])
 
 print("\n=== [2/3] 진입 필터 실험군 비동기 제출 (군당 BT 32 + WF 32) ===")
 for label, extra in ARMS:

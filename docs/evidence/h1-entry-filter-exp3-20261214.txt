@@ -1,0 +1,79 @@
+========================================================================
+  H1 진입 품질 필터 3차 실험 종합 비교 리포트 (READ ONLY)
+  조회 시각 (KST): 2026-12-14 15:15:27 KST
+========================================================================
+BEGIN
+
+=== [1/4] 배치 Job 진행/완료 현황 (#88~최신) ===
+ id |      job_type      |  status   | timeframe | strategy_name | progress | created_kst | elapsed_min 
+----+--------------------+-----------+-----------+---------------+----------+-------------+-------------
+ 95 | WALK_FORWARD_BATCH | COMPLETED | H1        | 4개 전략      | 32/32    | 12-14 14:46 |        24.3
+ 94 | BATCH              | COMPLETED | H1        | 4개 전략      | 32/32    | 12-14 14:46 |        24.2
+ 93 | WALK_FORWARD_BATCH | COMPLETED | H1        | 4개 전략      | 32/32    | 12-14 13:30 |        71.7
+ 92 | BATCH              | COMPLETED | H1        | 4개 전략      | 32/32    | 12-14 13:30 |        71.0
+ 91 | WALK_FORWARD_BATCH | COMPLETED | H1        | 4개 전략      | 32/32    | 12-14 13:30 |        47.8
+ 90 | BATCH              | COMPLETED | H1        | 4개 전략      | 32/32    | 12-14 13:30 |        47.3
+ 89 | WALK_FORWARD_BATCH | COMPLETED | H1        | 4개 전략      | 32/32    | 12-14 13:30 |        23.9
+ 88 | BATCH              | COMPLETED | H1        | 4개 전략      | 32/32    | 12-14 13:30 |        23.6
+(8 rows)
+
+
+=== [2/4] 4군 합산 요약 (BT 32조합 + WF 32조합, Codex 강화 기준) ===
+       arm       | combos | pos_combos | avg_bt_ret | avg_bt_pf | avg_bt_exp | avg_bt_mdd | sum_bt_trades 
+-----------------+--------+------------+------------+-----------+------------+------------+---------------
+ 1_CTRL_V6       |     32 |         16 |      -1.99 |      0.95 |     -0.041 |     -18.27 |          1275
+ 2_F1_BTC_MACRO  |     32 |         18 |       0.69 |      1.01 |      0.033 |     -17.00 |          1181
+ 3_F2_RET24_3PCT |     32 |         18 |       4.08 |      1.16 |      0.178 |     -13.28 |           720
+ 4_F3_VOL_3X     |     32 |         16 |       1.00 |      1.22 |     -0.086 |      -9.26 |           546
+ 5_F1_F2_COMBO   |     32 |         18 |       5.49 |      1.37 |      0.310 |     -12.77 |           664
+(5 rows)
+
+       arm       | combos | strict_pass_cnt | pass_strats | pass_coins | gate_elig_cnt | avg_oos_ret | avg_oos_pf | avg_oos_exp | sum_oos_trades 
+-----------------+--------+-----------------+-------------+------------+---------------+-------------+------------+-------------+----------------
+ 1_CTRL_V6       |     32 |               0 |           0 |          0 |             4 |       -2.66 |       0.91 |      -0.395 |            298
+ 2_F1_BTC_MACRO  |     32 |               0 |           0 |          0 |             4 |       -1.11 |       1.19 |      -0.220 |            261
+ 3_F2_RET24_3PCT |     32 |               0 |           0 |          0 |             3 |       -0.84 |       1.15 |      -0.353 |            180
+ 4_F3_VOL_3X     |     32 |               0 |           0 |          0 |             0 |       -1.22 |      63.19 |      -0.248 |            117
+ 5_F1_F2_COMBO   |     32 |               0 |           0 |          0 |             2 |       -0.54 |       1.18 |      -0.379 |            164
+(5 rows)
+
+
+=== [3/4] 군별 분기 분산 · 코인 편중 검증 (Codex 사전 등록 기준) ===
+       arm       | total_trades | sum_net_pf | sum_pnl_krw | qtrs_ge_25 | max_qtr_share_pct | max_coin_share_pct 
+-----------------+--------------+------------+-------------+------------+-------------------+--------------------
+ 1_CTRL_V6       |         1275 |       0.96 |    -6362033 |          9 |              20.3 |               16.0
+ 2_F1_BTC_MACRO  |         1181 |       1.02 |     2192056 |          9 |              19.1 |               15.9
+ 3_F2_RET24_3PCT |          720 |       1.14 |    13041567 |          8 |              25.0 |               17.6
+ 4_F3_VOL_3X     |          546 |       1.05 |     3182891 |          7 |              20.9 |               19.2
+ 5_F1_F2_COMBO   |          664 |       1.21 |    17571335 |          8 |              24.8 |               17.3
+(5 rows)
+
+
+=== [4/4] 3차 실험 WF 강화 OOS 통과 / 적격 개별 조합 Top 20 ===
+   arm    |         strategy_name          | coin_pair |   verdict   | oos_ret | oos_pf | oos_exp | oos_trades |     grade     
+----------+--------------------------------+-----------+-------------+---------+--------+---------+------------+---------------
+ F1_F2    | COMPOSITE_MTF_BTC              | KRW-SOL   | CAUTION     |   12.30 |   7.00 |   2.050 |          6 | GATE_ELIGIBLE
+ F1_F2    | COMPOSITE_BREAKOUT             | KRW-SOL   | CAUTION     |   12.30 |   7.00 |   2.050 |          6 | GATE_ELIGIBLE
+ F2_RET24 | COMPOSITE_MTF_BTC              | KRW-SOL   | CAUTION     |   12.30 |   7.00 |   2.050 |          6 | GATE_ELIGIBLE
+ F2_RET24 | COMPOSITE_BREAKOUT             | KRW-SOL   | CAUTION     |   12.30 |   7.00 |   2.050 |          6 | GATE_ELIGIBLE
+ F1_BTC   | COMPOSITE_MOMENTUM_ICHIMOKU_V2 | KRW-DOGE  | CAUTION     |   20.81 |   3.90 |   1.734 |         12 | GATE_ELIGIBLE
+ F1_BTC   | COMPOSITE_MTF_MOMENTUM         | KRW-DOGE  | OVERFITTING |   14.90 |   3.36 |   1.863 |          8 | -
+ F1_BTC   | COMPOSITE_BREAKOUT             | KRW-SOL   | OVERFITTING |   12.65 |   2.96 |   1.406 |          9 | -
+ F3_VOL3X | COMPOSITE_MTF_BTC              | KRW-ETH   | OVERFITTING |    6.73 |   2.65 |   1.122 |          6 | -
+ F1_BTC   | COMPOSITE_MTF_BTC              | KRW-SOL   | OVERFITTING |    9.83 |   2.52 |   1.229 |          8 | -
+ F1_BTC   | COMPOSITE_BREAKOUT             | KRW-LINK  | ACCEPTABLE  |   11.17 |   2.21 |   1.596 |          7 | GATE_ELIGIBLE
+ F1_BTC   | COMPOSITE_MTF_BTC              | KRW-LINK  | ACCEPTABLE  |   11.17 |   2.21 |   1.596 |          7 | GATE_ELIGIBLE
+ F2_RET24 | COMPOSITE_MTF_BTC              | KRW-LINK  | OVERFITTING |   10.15 |   2.10 |   1.692 |          6 | -
+ F1_F2    | COMPOSITE_BREAKOUT             | KRW-LINK  | OVERFITTING |   10.15 |   2.10 |   1.692 |          6 | -
+ F1_F2    | COMPOSITE_MTF_BTC              | KRW-LINK  | OVERFITTING |   10.15 |   2.10 |   1.692 |          6 | -
+ F2_RET24 | COMPOSITE_BREAKOUT             | KRW-LINK  | OVERFITTING |   10.15 |   2.10 |   1.692 |          6 | -
+ F3_VOL3X | COMPOSITE_BREAKOUT             | KRW-ETH   | OVERFITTING |    5.31 |   1.97 |   0.759 |          7 | -
+ F1_F2    | COMPOSITE_MOMENTUM_ICHIMOKU_V2 | KRW-DOGE  | OVERFITTING |    5.38 |   1.87 |   0.897 |          6 | -
+ F1_BTC   | COMPOSITE_MTF_BTC              | KRW-ETH   | OVERFITTING |    4.71 |   1.76 |   0.589 |          8 | -
+ F1_F2    | COMPOSITE_MTF_MOMENTUM         | KRW-ADA   | OVERFITTING |    7.44 |   1.74 |   0.930 |          8 | -
+ F2_RET24 | COMPOSITE_MOMENTUM_ICHIMOKU_V2 | KRW-ADA   | CAUTION     |    7.44 |   1.74 |   0.930 |          8 | GATE_ELIGIBLE
+(20 rows)
+
+COMMIT
+
+=== H1 진입 품질 필터 3차 실험 리포트 출력 완료 ===

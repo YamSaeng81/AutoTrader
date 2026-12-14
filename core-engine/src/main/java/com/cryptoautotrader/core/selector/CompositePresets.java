@@ -204,6 +204,9 @@ public final class CompositePresets {
                 new WeightedStrategy(new VwapStrategy(),      0.15)
         )));
 
+        // H4_SQUEEZE_BREAKOUT: H4 변동성 수축(직전 H4 SMA-ATR(14)/종가 하위 25%) 후 20H4 고가 상향 돌파 (H1 전용).
+        m.put(H4SqueezeBreakoutStrategy.STRATEGY_NAME, H4SqueezeBreakoutStrategy::new);
+
         return m;
     }
 
