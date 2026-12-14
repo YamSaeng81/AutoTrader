@@ -46,6 +46,10 @@ public class BacktestRequest {
     @Valid
     private ProfitTrailingRequest profitTrailing;
 
+    /** 옵트인 진입 품질 필터 프로파일(F1·F2·F3) — null이면 비활성 */
+    @Valid
+    private EntryFilterRequest entryFilter;
+
     // Fill Simulation
     private FillSimulationConfig fillSimulation;
 

@@ -170,7 +170,7 @@ btc_raw AS (
   SELECT time AS h, close,
     AVG(close) OVER (ORDER BY time ROWS BETWEEN 479 PRECEDING AND CURRENT ROW) AS sma_480h,
     AVG(close) OVER (ORDER BY time ROWS BETWEEN 167 PRECEDING AND CURRENT ROW) AS sma_168h
-  FROM market_data_cache
+  FROM candle_data
   WHERE coin_pair = 'KRW-BTC' AND timeframe = 'H1' AND time >= '2024-10-01T00:00:00Z'
 ),
 btc_macro AS (
@@ -190,7 +190,7 @@ SELECT p.arm,
   round(100.0 * count(*) FILTER (WHERE p.exit_type = 'TAKE_PROFIT') / NULLIF(count(*), 0), 1) AS tp_pct,
   round(SUM(CASE WHEN p.net_pnl > 0 THEN p.net_pnl ELSE 0 END) / NULLIF(ABS(SUM(CASE WHEN p.net_pnl < 0 THEN p.net_pnl ELSE 0 END)), 0), 2) AS net_pf,
   round(SUM(p.net_pnl)::numeric, 0) AS sum_pnl_krw
-FROM paired p LEFT JOIN btc_macro m ON m.h = p.entry_hour
+FROM paired p LEFT JOIN btc_macro m ON m.h = p.entry_hour - INTERVAL '1 hour'
 GROUP BY p.arm, btc_macro ORDER BY p.arm, btc_macro;
 
 \echo ''
@@ -225,7 +225,7 @@ paired AS (
 coin_raw AS (
   SELECT coin_pair, time AS h, close,
     LAG(close, 24) OVER (PARTITION BY coin_pair ORDER BY time) AS close_24h_ago
-  FROM market_data_cache
+  FROM candle_data
   WHERE timeframe = 'H1'
     AND coin_pair IN ('KRW-BTC','KRW-ETH','KRW-SOL','KRW-XRP','KRW-DOGE','KRW-ADA','KRW-LINK','KRW-AVAX')
     AND time >= '2024-11-01T00:00:00Z'
@@ -247,7 +247,7 @@ SELECT p.arm,
   round(100.0 * count(*) FILTER (WHERE p.exit_type = 'STOP_LOSS') / NULLIF(count(*), 0), 1) AS sl_pct,
   round(SUM(CASE WHEN p.net_pnl > 0 THEN p.net_pnl ELSE 0 END) / NULLIF(ABS(SUM(CASE WHEN p.net_pnl < 0 THEN p.net_pnl ELSE 0 END)), 0), 2) AS net_pf,
   round(SUM(p.net_pnl)::numeric, 0) AS sum_pnl_krw
-FROM paired p LEFT JOIN coin_ctx c ON c.coin_pair = p.coin_pair AND c.h = p.entry_hour
+FROM paired p LEFT JOIN coin_ctx c ON c.coin_pair = p.coin_pair AND c.h = p.entry_hour - INTERVAL '1 hour'
 GROUP BY p.arm, ret24_bucket ORDER BY p.arm, ret24_bucket;
 
 \echo ''
@@ -276,7 +276,7 @@ paired AS (
 vol_raw AS (
   SELECT coin_pair, time AS h, volume,
     AVG(volume) OVER (PARTITION BY coin_pair ORDER BY time ROWS BETWEEN 20 PRECEDING AND 1 PRECEDING) AS avg_vol_20
-  FROM market_data_cache
+  FROM candle_data
   WHERE timeframe = 'H1'
     AND coin_pair IN ('KRW-BTC','KRW-ETH','KRW-SOL','KRW-XRP','KRW-DOGE','KRW-ADA','KRW-LINK','KRW-AVAX')
     AND time >= '2024-11-01T00:00:00Z'
@@ -297,7 +297,7 @@ SELECT
   round(100.0 * count(*) FILTER (WHERE p.exit_type = 'STOP_LOSS') / NULLIF(count(*), 0), 1) AS sl_pct,
   round(SUM(CASE WHEN p.net_pnl > 0 THEN p.net_pnl ELSE 0 END) / NULLIF(ABS(SUM(CASE WHEN p.net_pnl < 0 THEN p.net_pnl ELSE 0 END)), 0), 2) AS net_pf,
   round(SUM(p.net_pnl)::numeric, 0) AS sum_pnl_krw
-FROM paired p LEFT JOIN vol_ctx c ON c.coin_pair = p.coin_pair AND c.h = p.entry_hour
+FROM paired p LEFT JOIN vol_ctx c ON c.coin_pair = p.coin_pair AND c.h = p.entry_hour - INTERVAL '1 hour'
 GROUP BY vol_bucket ORDER BY vol_bucket;
 
 \echo ''

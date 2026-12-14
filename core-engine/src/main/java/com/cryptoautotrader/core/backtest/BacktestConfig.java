@@ -1,5 +1,6 @@
 package com.cryptoautotrader.core.backtest;
 
+import com.cryptoautotrader.core.risk.EntryFilterProfile;
 import com.cryptoautotrader.core.risk.ExitRuleConfig;
 import com.cryptoautotrader.core.risk.ProfitTrailingProfile;
 import com.cryptoautotrader.strategy.Candle;
@@ -112,6 +113,15 @@ public class BacktestConfig {
 
     /** 옵트인 이익 구간 전용 트레일링 SL 프로파일 — null이면 비활성(기존 v6와 동일). */
     private final ProfitTrailingProfile profitTrailingProfile;
+
+    /** 옵트인 진입 품질 필터 프로파일(F1·F2·F3) — null이면 비활성(기존 v6와 동일). */
+    private final EntryFilterProfile entryFilterProfile;
+
+    /**
+     * F1(BTC 매크로 480H/168H SMA) 판정용 BTC H1 캔들 목록 (시간 오름차순, 조회 시작 전 480H+ 워밍업 포함).
+     * {@code entryFilterProfile}이 null이거나 F1이 꺼져 있으면 사용하지 않는다.
+     */
+    private final List<Candle> entryFilterBtcH1Candles;
 
     public ExitRuleConfig getExitRuleConfig() {
         return exitRuleConfig != null ? exitRuleConfig : ExitRuleConfig.defaults();

@@ -35,6 +35,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import com.cryptoautotrader.core.risk.EntryFilterProfile;
 import com.cryptoautotrader.core.risk.ExitRuleFormula;
 import com.cryptoautotrader.core.risk.ProfitTrailingProfile;
 import com.cryptoautotrader.core.risk.SignalExitGate;
@@ -136,8 +137,28 @@ public class BacktestService {
                                             Integer maxHoldHours, BigDecimal stopLossPct,
                                             Boolean signalExitEnabled, Boolean dynamicEntryProfile,
                                             ProfitTrailingProfile profitTrailingProfile) {
+        return runBacktest(strategyType, coinPair, timeframe, startDate, endDate,
+                initialCapital, slippagePct, feePct, strategyParams,
+                fillSimEnabled, impactFactor, fillRatio,
+                maxHoldHours, stopLossPct, signalExitEnabled, dynamicEntryProfile,
+                profitTrailingProfile, null);
+    }
+
+    /**
+     * 단일 백테스트 실행 (청산 오버라이드·동적 프로필·옵트인 이익 트레일링·옵트인 진입 품질 필터 포함).
+     */
+    public Map<String, Object> runBacktest(String strategyType, String coinPair, String timeframe,
+                                            LocalDate startDate, LocalDate endDate,
+                                            BigDecimal initialCapital, BigDecimal slippagePct,
+                                            BigDecimal feePct, Map<String, Object> strategyParams,
+                                            boolean fillSimEnabled, BigDecimal impactFactor, BigDecimal fillRatio,
+                                            Integer maxHoldHours, BigDecimal stopLossPct,
+                                            Boolean signalExitEnabled, Boolean dynamicEntryProfile,
+                                            ProfitTrailingProfile profitTrailingProfile,
+                                            EntryFilterProfile entryFilterProfile) {
 
         StrategyEnablementGate.assertAllowedTimeframe(strategyType, timeframe);
+        EntryFilterProfile effectiveEntryFilter = resolveEffectiveEntryFilter(entryFilterProfile, strategyParams);
 
         Instant start = startDate.atStartOfDay(ZoneId.of("Asia/Seoul")).toInstant();
         Instant end = endDate.atStartOfDay(ZoneId.of("Asia/Seoul")).toInstant();
@@ -150,6 +171,9 @@ public class BacktestService {
 
         List<Candle> candles = toCandles(entities);
         List<Candle> btcCandles = fetchBtcCandles(coinPair, timeframe, start, end, candles);
+        List<Candle> btcH1MacroCandles = (effectiveEntryFilter != null && effectiveEntryFilter.blockBtcBearMacro())
+                ? fetchBtcH1MacroCandles(start, end)
+                : null;
 
         BacktestConfig config = BacktestConfig.builder()
                 .strategyName(strategyType)
@@ -171,6 +195,8 @@ public class BacktestService {
                         strategyType, signalExitEnabled, strategySignalExitEnabled))
                 .dynamicEntryProfile(Boolean.TRUE.equals(dynamicEntryProfile))
                 .profitTrailingProfile(profitTrailingProfile)
+                .entryFilterProfile(effectiveEntryFilter)
+                .entryFilterBtcH1Candles(btcH1MacroCandles)
                 .btcCandles(btcCandles)
                 .build();
 
@@ -228,8 +254,27 @@ public class BacktestService {
                                                Integer maxHoldHours, BigDecimal stopLossPct,
                                                Boolean signalExitEnabled, Boolean dynamicEntryProfile,
                                                ProfitTrailingProfile profitTrailingProfile) {
+        return runWalkForward(strategyType, coinPair, timeframe, startDate, endDate,
+                inSampleRatio, windowCount, initialCapital, slippagePct, feePct, strategyParams,
+                maxHoldHours, stopLossPct, signalExitEnabled, dynamicEntryProfile,
+                profitTrailingProfile, null);
+    }
+
+    /**
+     * Walk-Forward 검증 실행 (청산 오버라이드·동적 프로필·옵트인 이익 트레일링·옵트인 진입 품질 필터 포함).
+     */
+    public Map<String, Object> runWalkForward(String strategyType, String coinPair, String timeframe,
+                                               LocalDate startDate, LocalDate endDate,
+                                               double inSampleRatio, int windowCount,
+                                               BigDecimal initialCapital, BigDecimal slippagePct,
+                                               BigDecimal feePct, Map<String, Object> strategyParams,
+                                               Integer maxHoldHours, BigDecimal stopLossPct,
+                                               Boolean signalExitEnabled, Boolean dynamicEntryProfile,
+                                               ProfitTrailingProfile profitTrailingProfile,
+                                               EntryFilterProfile entryFilterProfile) {
 
         StrategyEnablementGate.assertAllowedTimeframe(strategyType, timeframe);
+        EntryFilterProfile effectiveEntryFilter = resolveEffectiveEntryFilter(entryFilterProfile, strategyParams);
 
         Instant start = startDate.atStartOfDay(ZoneId.of("Asia/Seoul")).toInstant();
         Instant end = endDate.atStartOfDay(ZoneId.of("Asia/Seoul")).toInstant();
@@ -241,6 +286,9 @@ public class BacktestService {
 
         List<Candle> candles = toCandles(entities);
         List<Candle> btcCandles = fetchBtcCandles(coinPair, timeframe, start, end, candles);
+        List<Candle> btcH1MacroCandles = (effectiveEntryFilter != null && effectiveEntryFilter.blockBtcBearMacro())
+                ? fetchBtcH1MacroCandles(start, end)
+                : null;
 
         BacktestConfig config = BacktestConfig.builder()
                 .strategyName(strategyType)
@@ -259,6 +307,8 @@ public class BacktestService {
                         strategyType, signalExitEnabled, strategySignalExitEnabled))
                 .dynamicEntryProfile(Boolean.TRUE.equals(dynamicEntryProfile))
                 .profitTrailingProfile(profitTrailingProfile)
+                .entryFilterProfile(effectiveEntryFilter)
+                .entryFilterBtcH1Candles(btcH1MacroCandles)
                 .btcCandles(btcCandles)
                 .build();
 
@@ -642,6 +692,21 @@ public class BacktestService {
             BigDecimal initialCapital, BigDecimal slippagePct, BigDecimal feePct,
             Integer maxHoldHours, BigDecimal stopLossPct, Boolean signalExitEnabled,
             ProfitTrailingProfile profitTrailingProfile) {
+        return runBatchBacktest(coinPairs, strategyTypes, timeframe, startDate, endDate,
+                initialCapital, slippagePct, feePct, maxHoldHours, stopLossPct, signalExitEnabled,
+                profitTrailingProfile, null);
+    }
+
+    /**
+     * 다수 코인 × 다수 전략 배치 백테스트 실행 (청산 오버라이드·옵트인 이익 트레일링·옵트인 진입 품질 필터 지원).
+     */
+    public List<Map<String, Object>> runBatchBacktest(
+            List<String> coinPairs, List<String> strategyTypes, String timeframe,
+            LocalDate startDate, LocalDate endDate,
+            BigDecimal initialCapital, BigDecimal slippagePct, BigDecimal feePct,
+            Integer maxHoldHours, BigDecimal stopLossPct, Boolean signalExitEnabled,
+            ProfitTrailingProfile profitTrailingProfile,
+            EntryFilterProfile entryFilterProfile) {
 
         Instant start = startDate.atStartOfDay(ZoneId.of("Asia/Seoul")).toInstant();
         Instant end   = endDate.atStartOfDay(ZoneId.of("Asia/Seoul")).toInstant();
@@ -650,6 +715,10 @@ public class BacktestService {
         BigDecimal slippage = slippagePct    != null ? slippagePct    : DEFAULT_SLIPPAGE;
         BigDecimal fee      = feePct         != null ? feePct         : DEFAULT_FEE;
         int effectiveMaxHoldHours = maxHoldHours != null ? maxHoldHours : BACKTEST_MAX_HOLD_HOURS;
+        EntryFilterProfile effectiveEntryFilter = EntryFilterProfile.normalize(entryFilterProfile);
+        List<Candle> btcH1MacroCandles = (effectiveEntryFilter != null && effectiveEntryFilter.blockBtcBearMacro())
+                ? fetchBtcH1MacroCandles(start, end)
+                : null;
 
         List<Map<String, Object>> results = new java.util.ArrayList<>();
 
@@ -681,6 +750,8 @@ public class BacktestService {
                             .strategySignalExitEnabled(SignalExitGate.resolveEnabled(
                                 strategyName, signalExitEnabled, strategySignalExitEnabled))
                             .profitTrailingProfile(profitTrailingProfile)
+                            .entryFilterProfile(effectiveEntryFilter)
+                            .entryFilterBtcH1Candles(btcH1MacroCandles)
                             .btcCandles(btcCandles)
                             .build();
 
@@ -962,6 +1033,11 @@ public class BacktestService {
         if (config.getProfitTrailingProfile() != null) {
             overrides.put("profitTrailing", config.getProfitTrailingProfile().toMap());
         }
+        EntryFilterProfile effectiveEntryFilter = resolveEffectiveEntryFilter(
+                config.getEntryFilterProfile(), config.getStrategyParams());
+        if (effectiveEntryFilter != null) {
+            overrides.put("entryFilter", effectiveEntryFilter.toMap());
+        }
         if (config.isDynamicEntryProfile()) {
             overrides.put("dynamicEntryProfile", true);
         }
@@ -1127,6 +1203,22 @@ public class BacktestService {
         }
         List<CandleDataEntity> btcEntities = candleDataRepository.findCandles("KRW-BTC", timeframe, start, end);
         return btcEntities.isEmpty() ? null : toCandles(btcEntities);
+    }
+
+    /**
+     * F1(BTC 매크로 480H/168H SMA) 판정용 BTC H1 캔들을 조회 시작 전 25일(600h) 워밍업까지 포함해 조회한다.
+     * F1이 켜졌을 때만 호출되며, KRW-BTC 자체 거래 시에도 앞 20일 워밍업을 보장한다.
+     */
+    private List<Candle> fetchBtcH1MacroCandles(Instant start, Instant end) {
+        Instant warmupStart = start.minus(java.time.Duration.ofHours(600));
+        List<CandleDataEntity> btcEntities = candleDataRepository.findCandles("KRW-BTC", "H1", warmupStart, end);
+        return btcEntities.isEmpty() ? null : toCandles(btcEntities);
+    }
+
+    private static EntryFilterProfile resolveEffectiveEntryFilter(
+            EntryFilterProfile explicit, Map<String, Object> strategyParams) {
+        EntryFilterProfile normalized = EntryFilterProfile.normalize(explicit);
+        return normalized != null ? normalized : EntryFilterProfile.fromMap(strategyParams);
     }
 
     private List<Candle> toCandles(List<CandleDataEntity> entities) {

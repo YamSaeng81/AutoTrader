@@ -1024,6 +1024,21 @@ public class PaperTradingService {
                 signal = StrategySignal.hold("BTC_MARKET_GUARD 발동 — " + btcMarketGuard.reason());
             }
 
+            // 옵트인 진입 품질 게이트(F1·F2·F3) — 기존 관문 전부 통과 뒤, 닫힌 봉(evalCandles)으로 BUY만 평가.
+            var entryFilter = com.cryptoautotrader.core.risk.EntryFilterProfile.fromMap(session.getStrategyParams());
+            if (entryFilter != null && signal.getAction() == StrategySignal.Action.BUY) {
+                Instant nowRef = aligned ? judgeNow() : Instant.now();
+                List<Candle> btcH1Macro = entryFilter.blockBtcBearMacro()
+                        ? closedCandleSliceAt(fetchBtcH1MacroCandles(aligned, nowRef), "H1", nowRef)
+                        : null;
+                var efRes = com.cryptoautotrader.core.risk.EntryFilterGate.check(entryFilter, evalCandles, btcH1Macro);
+                if (!efRes.allowed()) {
+                    log.info("모의투자 ENTRY_FILTER_GATE 차단 (sessionId={}, {}): {}",
+                            sessionId, coinPair, efRes.reason());
+                    signal = StrategySignal.hold(efRes.reason());
+                }
+            }
+
             // 전략 로그 DB 저장
             try {
                 BigDecimal conf = (signal.getAction() != StrategySignal.Action.HOLD)
@@ -2256,6 +2271,20 @@ public class PaperTradingService {
      */
     private List<Candle> alignedCandlesFor(String coinPair, String timeframe) {
         return TickCandleCache.get(coinPair, timeframe + "@판단시계", () -> fetchRecentCandles(coinPair, timeframe, judgeNow()));
+    }
+
+    /** F1(BTC 매크로 480H/168H SMA) 전용 600봉 조회 — 전용 캐시 키로 기존 500봉 캐시와 분리한다. */
+    private List<Candle> fetchBtcH1MacroCandles(boolean aligned, Instant to) {
+        String cacheKey = aligned ? "H1@entryFilter600@판단시계" : "H1@entryFilter600";
+        return TickCandleCache.get("KRW-BTC", cacheKey, () -> {
+            Instant from = to.minus(600, ChronoUnit.HOURS);
+            return marketDataCacheRepo.findCandles("KRW-BTC", "H1", from, to).stream()
+                    .map(c -> Candle.builder()
+                            .time(c.getTime()).open(c.getOpen()).high(c.getHigh())
+                            .low(c.getLow()).close(c.getClose()).volume(c.getVolume())
+                            .build())
+                    .toList();
+        });
     }
 
     /** 선택 모드 판단 시각 — 공통 시계(운영 기본 시스템 UTC). 감사·체결·주문 생성·실시간 시세 시각에는 쓰지 않는다. */

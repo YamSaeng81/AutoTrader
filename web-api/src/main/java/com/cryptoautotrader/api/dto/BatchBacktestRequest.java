@@ -66,4 +66,10 @@ public class BatchBacktestRequest {
      */
     @Valid
     private ProfitTrailingRequest profitTrailing;
+
+    /**
+     * 옵트인 진입 품질 필터 프로파일(F1·F2·F3). null이면 비활성(기존 v6 동일).
+     */
+    @Valid
+    private EntryFilterRequest entryFilter;
 }

@@ -48,4 +48,8 @@ public class WalkForwardRequest {
     /** 옵트인 이익 구간 전용 트레일링 SL 프로파일 — null이면 비활성 */
     @Valid
     private ProfitTrailingRequest profitTrailing;
+
+    /** 옵트인 진입 품질 필터 프로파일(F1·F2·F3) — null이면 비활성 */
+    @Valid
+    private EntryFilterRequest entryFilter;
 }

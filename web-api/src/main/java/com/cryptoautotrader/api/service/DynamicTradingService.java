@@ -1474,6 +1474,19 @@ public class DynamicTradingService {
                 }
             }
 
+            // 옵트인 진입 품질 게이트(F1·F2·F3) — 기존 관문 전부 통과 뒤, BUY만 평가 (신호는 BUY 보존, gateBlockReason 기록).
+            var entryFilter = com.cryptoautotrader.core.risk.EntryFilterProfile.fromMap(session.getStrategyParams());
+            if (gateBlockReason == null && entryFilter != null && signal.getAction() == StrategySignal.Action.BUY) {
+                List<Candle> btcH1Macro = entryFilter.blockBtcBearMacro()
+                        ? closedCandleSlice(fetchBtcH1MacroCandles(), "H1")
+                        : null;
+                var efRes = com.cryptoautotrader.core.risk.EntryFilterGate.check(entryFilter, evalCandles, btcH1Macro);
+                if (!efRes.allowed()) {
+                    log.info("[Dynamic] ENTRY_FILTER_GATE BUY 차단: {} (id={}): {}", coinPair, sid, efRes.reason());
+                    gateBlockReason = efRes.reason();
+                }
+            }
+
             // 코인별 평가 결과 로그 (BUY/SELL은 INFO, HOLD는 DEBUG) — 전략로그 페이지 노출용으로 DB에도 저장
             if (signal.getAction() != StrategySignal.Action.HOLD) {
                 log.info("[Dynamic] 평가결과: {} → {}{} ({})", coinPair, signal.getAction(),
@@ -2753,6 +2766,21 @@ public class DynamicTradingService {
     private List<Candle> fetchCandles(String coinPair, String timeframe) {
         // 틱 스코프가 열려 있으면 같은 (코인, 타임프레임) 은 틱당 1회만 실제 조회한다.
         return TickCandleCache.get(coinPair, timeframe, () -> loadCandles(coinPair, timeframe));
+    }
+
+    /** F1(BTC 매크로 480H/168H SMA) 전용 600봉 조회 — 전용 캐시 키로 기존 500봉 캐시와 분리한다. */
+    private List<Candle> fetchBtcH1MacroCandles() {
+        return TickCandleCache.get("KRW-BTC", "H1@entryFilter600", () -> {
+            if (upbitRestClient == null) return List.of();
+            try {
+                List<Candle> all = marketDataSyncService.fetchWithCache("KRW-BTC", "H1", 600);
+                Instant to = judgeNow();
+                return all.stream().filter(c -> c.getTime() == null || !c.getTime().isAfter(to)).toList();
+            } catch (Exception e) {
+                log.warn("[Dynamic] BTC H1 매크로 캔들 조회 실패: {}", e.getMessage());
+                return List.of();
+            }
+        });
     }
 
     private List<Candle> loadCandles(String coinPair, String timeframe) {

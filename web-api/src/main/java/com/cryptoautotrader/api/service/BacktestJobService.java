@@ -137,7 +137,8 @@ public class BacktestJobService {
                     fillSimEnabled ? req.getFillSimulation().getFillRatio() : null,
                     req.getMaxHoldHours(), req.getStopLossPct(),
                     req.getStrategySignalExitEnabled(), req.getDynamicEntryProfile(),
-                    ProfitTrailingRequest.toProfileOrNull(req.getProfitTrailing())
+                    ProfitTrailingRequest.toProfileOrNull(req.getProfitTrailing()),
+                    com.cryptoautotrader.api.dto.EntryFilterRequest.toProfileOrNull(req.getEntryFilter())
             );
 
             job.setStatus("COMPLETED");
@@ -305,7 +306,8 @@ public class BacktestJobService {
                     req.getStartDate(), req.getEndDate(),
                     req.getInitialCapital(), req.getSlippagePct(), req.getFeePct(),
                     req.getMaxHoldHours(), req.getStopLossPct(), req.getSignalExitEnabled(),
-                    ProfitTrailingRequest.toProfileOrNull(req.getProfitTrailing())
+                    ProfitTrailingRequest.toProfileOrNull(req.getProfitTrailing()),
+                    com.cryptoautotrader.api.dto.EntryFilterRequest.toProfileOrNull(req.getEntryFilter())
             );
 
             if (cancelRequested.remove(jobId) != null) {
@@ -505,7 +507,8 @@ public class BacktestJobService {
                                 null,
                                 req.getMaxHoldHours(), req.getStopLossPct(), req.getSignalExitEnabled(),
                                 null,
-                                ProfitTrailingRequest.toProfileOrNull(req.getProfitTrailing()));
+                                ProfitTrailingRequest.toProfileOrNull(req.getProfitTrailing()),
+                                com.cryptoautotrader.api.dto.EntryFilterRequest.toProfileOrNull(req.getEntryFilter()));
                         result.put("coin", coin);
                         result.put("strategy", strategy);
                         results.add(result);

@@ -1317,6 +1317,20 @@ public class LiveTradingService {
                 signal = StrategySignal.hold("BTC_MARKET_GUARD " + what + " — " + btcMarketGuard.reason());
             }
 
+            // 옵트인 진입 품질 게이트(F1·F2·F3) — 기존 관문 전부 통과 뒤, BUY만 평가 (null=꺼짐, 0% 영향).
+            var entryFilter = com.cryptoautotrader.core.risk.EntryFilterProfile.fromMap(session.getStrategyParams());
+            if (entryFilter != null && signal.getAction() == StrategySignal.Action.BUY) {
+                List<Candle> btcH1Macro = entryFilter.blockBtcBearMacro()
+                        ? closedCandleSlice(fetchBtcH1MacroCandles(), "H1")
+                        : null;
+                var efRes = com.cryptoautotrader.core.risk.EntryFilterGate.check(entryFilter, evalCandles, btcH1Macro);
+                if (!efRes.allowed()) {
+                    log.info("ENTRY_FILTER_GATE 차단 — BUY 차단 (sessionId={}, {}): {}",
+                            sessionId, coinPair, efRes.reason());
+                    signal = StrategySignal.hold(efRes.reason());
+                }
+            }
+
             // 전략 로그 DB 저장 (신호 품질 + 레짐 + 지표 스냅샷)
             try {
                 // BUY/SELL 신호의 confidence: strength(0~100) → 0.0~1.0
@@ -3876,6 +3890,20 @@ public class LiveTradingService {
         // 틱 스코프가 열려 있으면 같은 (코인, 타임프레임) 은 틱당 1회만 DB를 친다.
         // 스코프 밖(웹소켓 콜백 등)에서는 종전대로 매번 조회한다 — 동작은 같다.
         return TickCandleCache.get(coinPair, timeframe, () -> loadRecentCandles(coinPair, timeframe));
+    }
+
+    /** F1(BTC 매크로 480H/168H SMA) 전용 600봉 조회 — 전용 캐시 키로 기존 500봉 캐시와 분리한다. */
+    private List<Candle> fetchBtcH1MacroCandles() {
+        return TickCandleCache.get("KRW-BTC", "H1@entryFilter600", () -> {
+            Instant to = judgeNow();
+            Instant from = to.minus(600, ChronoUnit.HOURS);
+            return candleDataRepository.findCandles("KRW-BTC", "H1", from, to).stream()
+                    .map(c -> Candle.builder()
+                            .time(c.getTime()).open(c.getOpen()).high(c.getHigh())
+                            .low(c.getLow()).close(c.getClose()).volume(c.getVolume())
+                            .build())
+                    .toList();
+        });
     }
 
     private List<Candle> loadRecentCandles(String coinPair, String timeframe) {

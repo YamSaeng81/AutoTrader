@@ -9,6 +9,8 @@ import com.cryptoautotrader.core.regime.MarketRegimeDetector;
 import com.cryptoautotrader.core.selector.BlackSwanGuard;
 import com.cryptoautotrader.core.selector.Ema200RegimeGate;
 import com.cryptoautotrader.core.selector.RangeRegimeGate;
+import com.cryptoautotrader.core.risk.EntryFilterGate;
+import com.cryptoautotrader.core.risk.EntryFilterProfile;
 import com.cryptoautotrader.core.risk.ExitRuleChecker;
 import com.cryptoautotrader.core.risk.ExitRuleChecker.ExitCheck;
 import com.cryptoautotrader.core.risk.ExitRuleChecker.StopLevels;
@@ -155,6 +157,15 @@ public class BacktestEngine {
         // 투 포인터로 O(n+m)에 정렬 위치를 추적한다. btcCandles가 null이면 게이트 비활성.
         List<Candle> btcCandles = config.getBtcCandles();
         int btcPtr = -1;
+
+        // 옵트인 진입 품질 필터(F1·F2·F3) — null이면 비활성(기존 v6 0% 영향).
+        EntryFilterProfile entryFilter = config.getEntryFilterProfile() != null
+                ? EntryFilterProfile.normalize(config.getEntryFilterProfile())
+                : EntryFilterProfile.fromMap(config.getStrategyParams());
+        List<Candle> btcMacroCandles = (entryFilter != null && entryFilter.blockBtcBearMacro())
+                ? config.getEntryFilterBtcH1Candles()
+                : null;
+        int btcMacroPtr = -1;
 
         for (int i = Math.max(minCandles, tradeStart); i < candles.size() - 1; i++) {
             evaluatedBars++;
@@ -498,6 +509,27 @@ public class BacktestEngine {
 
             if (blackSwanSizeMult.signum() == 0) {
                 continue;
+            }
+
+            // 옵트인 진입 품질 게이트(F1·F2·F3) — 기존 관문 전부 통과 뒤, 사이징 직전, BUY만 평가.
+            // F1 BTC H1 포인터는 "BTC 봉 시작 + 1h <= 체결 시각(nextCandle.time)" 조건으로만 전진해
+            // 타임프레임이 달라도(예: M15 + H1) 미래 봉을 절대 참조하지 않는다(Look-ahead Zero).
+            if (entryFilter != null) {
+                List<Candle> btcMacroSlice = null;
+                if (btcMacroCandles != null && !btcMacroCandles.isEmpty()) {
+                    Instant execTime = nextCandle.getTime();
+                    while (btcMacroPtr + 1 < btcMacroCandles.size()
+                            && !btcMacroCandles.get(btcMacroPtr + 1).getTime().plus(Duration.ofHours(1)).isAfter(execTime)) {
+                        btcMacroPtr++;
+                    }
+                    if (btcMacroPtr >= 0) {
+                        int startIdx = Math.max(0, btcMacroPtr + 1 - EntryFilterGate.BTC_LONG_SMA_BARS);
+                        btcMacroSlice = btcMacroCandles.subList(startIdx, btcMacroPtr + 1);
+                    }
+                }
+                if (!EntryFilterGate.check(entryFilter, window, btcMacroSlice).allowed()) {
+                    continue;
+                }
             }
 
             // 손절폭(%) — 실전 세 엔진과 동일한 공식 + 세션 오버라이드 반영
