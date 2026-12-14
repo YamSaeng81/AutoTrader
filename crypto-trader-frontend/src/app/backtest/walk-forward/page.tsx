@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useMemo } from 'react';
 import { strategyApi, backtestApi, systemApi, csvExportApi } from '@/lib/api';
+import { EntryFilterFields, parseEntryFilter, type EntryFilterInput } from '@/components/backtest/EntryFilterFields';
 import { ExitOverrideFields, defaultExitOverrideInput, toExitOverrides } from '@/components/backtest/ExitOverrideFields';
 import { StrategyInfo, Timeframe, WalkForwardResult } from '@/lib/types';
 import { Play, Loader2, AlertTriangle, CheckCircle, History, Trash2, ChevronUp, ChevronDown, ChevronsUpDown, Download, HelpCircle, XCircle } from 'lucide-react';
@@ -108,6 +109,7 @@ export default function WalkForwardPage() {
     const [sortKey, setSortKey] = useState<WFSortKey>('createdAt');
     const [sortDir, setSortDir] = useState<SortDir>('desc');
     const [exitOverrides, setExitOverrides] = useState(defaultExitOverrideInput);
+    const [entryFilter, setEntryFilter] = useState<EntryFilterInput | null>(null);
 
     const historyStrategies = useMemo(() => [...new Set(history.map(h => h.strategyType ?? ''))].filter(Boolean).sort(), [history]);
     const historyCoins = useMemo(() => [...new Set(history.map(h => h.coinPair ?? ''))].filter(Boolean).sort(), [history]);
@@ -144,6 +146,8 @@ export default function WalkForwardPage() {
         inSampleRatio: 0.7,
         windowCount: 3,
     });
+    const includesDailySma = form.strategyType === 'DAILY_SMA20';
+    const entryFilterResult = parseEntryFilter(entryFilter, form.timeframe, includesDailySma);
 
     useEffect(() => {
         Promise.all([strategyApi.list(), systemApi.coins()]).then(([stRes, cRes]) => {
@@ -188,6 +192,7 @@ export default function WalkForwardPage() {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        if (entryFilterResult.error) return;
         const overrides = toExitOverrides(exitOverrides);
         if (!overrides) return;
         setLoading(true);
@@ -199,6 +204,7 @@ export default function WalkForwardPage() {
                 startDate: new Date(form.startDate).toISOString(),
                 endDate: new Date(form.endDate).toISOString(),
                 ...overrides,
+                entryFilter: entryFilterResult.value,
             });
 
             if (res.success && res.data) {
@@ -516,13 +522,20 @@ export default function WalkForwardPage() {
                 <ExitOverrideFields
                     values={exitOverrides}
                     onChange={setExitOverrides}
-                    includesDailySma={form.strategyType === 'DAILY_SMA20'}
+                    includesDailySma={includesDailySma}
+                />
+                <EntryFilterFields
+                    values={entryFilter}
+                    onChange={setEntryFilter}
+                    timeframe={form.timeframe}
+                    includesDailySma={includesDailySma}
+                    error={entryFilterResult.error}
                 />
 
                 <div className="pt-6 border-t border-slate-100 dark:border-slate-800 flex justify-end">
                     <button
                         type="submit"
-                        disabled={loading}
+                        disabled={loading || Boolean(entryFilterResult.error)}
                         className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 px-8 rounded-xl shadow-md shadow-indigo-600/20 transition-all active:scale-[0.98] disabled:opacity-70 disabled:pointer-events-none"
                     >
                         {loading ? (

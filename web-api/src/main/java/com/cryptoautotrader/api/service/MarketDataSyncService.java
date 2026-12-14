@@ -101,8 +101,12 @@ public class MarketDataSyncService {
         List<String[]> rawPairs = new ArrayList<>();
         // 🔴 위험 관문이 요구하는 캔들을 먼저 — 세션이 그 코인을 거래하지 않아도 관문이 판정할 수 있어야 한다.
         if (riskGateData != null) rawPairs.addAll(riskGateData.requiredCandles());
-        balanceRepo.findByStatusOrderByStartedAtAsc("RUNNING")
-                .forEach(s -> rawPairs.add(new String[]{s.getCoinPair(), s.getTimeframe()}));
+        List<com.cryptoautotrader.api.entity.paper.VirtualBalanceEntity> runningPaper =
+                balanceRepo.findByStatusOrderByStartedAtAsc("RUNNING");
+        if (runningPaper.stream().anyMatch(MarketDataSyncService::needsBtcH1ForEntryFilter)) {
+            rawPairs.add(new String[]{RiskGateDataRequirements.BTC, "H1"});
+        }
+        runningPaper.forEach(s -> rawPairs.add(new String[]{s.getCoinPair(), s.getTimeframe()}));
         liveTradingSessionRepository.findByStatus("RUNNING")
                 .forEach(s -> rawPairs.add(new String[]{s.getCoinPair(), s.getTimeframe()}));
         // 🔴 N08 (2026-11-02): 제한시험(SID 203)은 12-01 최초 시작까지 CREATED 다. 다른 H1 매매 세션이 모두 멈추자 KRW-BTC H1 수집이
@@ -125,6 +129,12 @@ public class MarketDataSyncService {
                 && RiskGateDataRequirements.BTC.equals(s.getCoinPair())
                 && "H1".equals(s.getTimeframe())
                 && s.getStartedAt() == null;
+    }
+
+    /** PAPER 세션이 옵트인 진입 품질 필터 F1(BTC 매크로 480H/168H SMA)을 켰는지 판정한다. */
+    static boolean needsBtcH1ForEntryFilter(com.cryptoautotrader.api.entity.paper.VirtualBalanceEntity s) {
+        var ef = com.cryptoautotrader.core.risk.EntryFilterProfile.fromMap(s.getStrategyParams());
+        return ef != null && ef.blockBtcBearMacro();
     }
 
     /**

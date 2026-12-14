@@ -97,4 +97,49 @@ class EntryFilterIntegrationTest {
 
         assertThat(gate.evaluate("COMPOSITE_MTF_BTC", "KRW-BTC", "H1").passed()).isTrue();
     }
+
+    @Test
+    @DisplayName("validateStrategyParams: 키 없음/정상 F1+F2 통과, 오타·형식오류·범위이탈·비H1 F1·DAILY_SMA20은 거부")
+    void validateStrategyParamsStrictContract() {
+        // 키가 없으면 통과 (기존 세션 0% 영향)
+        EntryFilterRequest.validateStrategyParams(null, "M15", "DAILY_SMA20");
+        EntryFilterRequest.validateStrategyParams(Map.of("paperExecutionMode", "LIVE_ALIGNED"), "M15", "DAILY_SMA20");
+
+        // 정상 F1+F2 통과
+        EntryFilterRequest.validateStrategyParams(Map.of(
+                EntryFilterProfile.KEY_BLOCK_BTC_BEAR_MACRO, true,
+                EntryFilterProfile.KEY_MIN_COIN_RET_24H_PCT, 3.0
+        ), "H1", "COMPOSITE_MTF_BTC");
+
+        // 오타 키 거부
+        assertThatThrownBy(() -> EntryFilterRequest.validateStrategyParams(
+                Map.of("entryFilter.minCoinRet24Pct", 3.0), "H1", "COMPOSITE_MTF_BTC"))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("알 수 없는");
+
+        // 숫자 아닌 값 거부
+        assertThatThrownBy(() -> EntryFilterRequest.validateStrategyParams(
+                Map.of(EntryFilterProfile.KEY_MIN_COIN_RET_24H_PCT, "abc"), "H1", "COMPOSITE_MTF_BTC"))
+                .isInstanceOf(IllegalArgumentException.class);
+
+        // 범위 이탈 거부 (25 > 20, 0.5 < 1.0)
+        assertThatThrownBy(() -> EntryFilterRequest.validateStrategyParams(
+                Map.of(EntryFilterProfile.KEY_MIN_COIN_RET_24H_PCT, 25), "H1", "COMPOSITE_MTF_BTC"))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> EntryFilterRequest.validateStrategyParams(
+                Map.of(EntryFilterProfile.KEY_MIN_VOLUME_RATIO_20, 0.5), "H1", "COMPOSITE_MTF_BTC"))
+                .isInstanceOf(IllegalArgumentException.class);
+
+        // F1 + M15 거부
+        assertThatThrownBy(() -> EntryFilterRequest.validateStrategyParams(
+                Map.of(EntryFilterProfile.KEY_BLOCK_BTC_BEAR_MACRO, true), "M15", "COMPOSITE_MTF_BTC"))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("H1");
+
+        // DAILY_SMA20 거부
+        assertThatThrownBy(() -> EntryFilterRequest.validateStrategyParams(
+                Map.of(EntryFilterProfile.KEY_MIN_COIN_RET_24H_PCT, 3.0), "H1", "DAILY_SMA20"))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("DAILY_SMA20");
+    }
 }

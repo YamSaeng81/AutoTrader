@@ -409,6 +409,36 @@ class EngineParityTest {
         }
     }
 
+    @Test
+    @DisplayName("옵트인 진입 품질 게이트(EntryFilterGate)와 단일 파서를 네 경로가 공유하며 닫힌 BTC H1만 사용한다")
+    void entryFilterGateIsShared() {
+        String bt = stripComments(backtestSource());
+        assertThat(bt)
+                .as("BACKTEST 가 공용 진입 품질 게이트(EntryFilterGate.check)를 쓰지 않는다")
+                .contains("EntryFilterGate.check");
+        assertThat(bt)
+                .as("BACKTEST 가 공용 파서(EntryFilterProfile.fromMap)를 쓰지 않는다")
+                .contains("EntryFilterProfile.fromMap");
+
+        for (String engine : new String[] {"Live", "Dynamic", "Paper"}) {
+            String src = stripComments(source(engine));
+            assertThat(src)
+                    .as("%s 가 공용 진입 품질 게이트(EntryFilterGate.check)를 쓰지 않는다", engine)
+                    .contains("EntryFilterGate.check");
+            assertThat(src)
+                    .as("%s 가 공용 파서(EntryFilterProfile.fromMap)를 쓰지 않는다", engine)
+                    .contains("EntryFilterProfile.fromMap");
+            assertThat(src)
+                    .as("%s 가 세션 생성 시 entryFilter 검증(validateStrategyParams)을 빠뜨렸다", engine)
+                    .contains("validateStrategyParams");
+            boolean usesClosedBtcH1 = src.contains("closedCandleSlice(fetchBtcH1MacroCandles")
+                    || src.contains("closedCandleSliceAt(fetchBtcH1MacroCandles");
+            assertThat(usesClosedBtcH1)
+                    .as("%s 가 F1 BTC H1 입력을 닫힌 봉 슬라이스로 넘기지 않는다", engine)
+                    .isTrue();
+        }
+    }
+
     /**
      * 판정 <b>구현</b>이 한 곳뿐이다 — 호출만 공유하고 조건식을 남겨 두면 의미가 없다.
      *

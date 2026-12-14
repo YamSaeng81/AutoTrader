@@ -41,6 +41,7 @@ public class BacktestController {
     public ApiResponse<Map<String, Object>> runBacktest(@Valid @RequestBody BacktestRequest req) {
         var entryFilterProfile = EntryFilterRequest.toProfileOrNull(req.getEntryFilter());
         EntryFilterRequest.validateForRequest(entryFilterProfile, req.getTimeframe(), List.of(req.getStrategyType()));
+        EntryFilterRequest.validateStrategyParams(req.getConfig(), req.getTimeframe(), req.getStrategyType());
         boolean fillSimEnabled = req.getFillSimulation() != null && req.getFillSimulation().isEnabled();
         Map<String, Object> result = backtestService.runBacktest(
                 req.getStrategyType(), req.getCoinPair(), req.getTimeframe(),
@@ -62,6 +63,7 @@ public class BacktestController {
     public ApiResponse<Map<String, Object>> runWalkForward(@Valid @RequestBody WalkForwardRequest req) {
         var entryFilterProfile = EntryFilterRequest.toProfileOrNull(req.getEntryFilter());
         EntryFilterRequest.validateForRequest(entryFilterProfile, req.getTimeframe(), List.of(req.getStrategyType()));
+        EntryFilterRequest.validateStrategyParams(req.getConfig(), req.getTimeframe(), req.getStrategyType());
         Map<String, Object> result = backtestService.runWalkForward(
                 req.getStrategyType(), req.getCoinPair(), req.getTimeframe(),
                 req.getStartDate(), req.getEndDate(),

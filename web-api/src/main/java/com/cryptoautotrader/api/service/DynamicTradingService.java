@@ -528,6 +528,8 @@ public class DynamicTradingService {
         }
 
         StrategyRegistry.get(req.getStrategyType()); // 유효성 검증
+        com.cryptoautotrader.api.dto.EntryFilterRequest.validateStrategyParams(
+                req.getStrategyParams(), req.getTimeframe(), req.getStrategyType());
 
         // 금액/BTC 후보 (총괄 v1.187 §3-4): maxOrderKrw·excludeCoins 는 새 세션에서만, 둘 다 명시해야 하고 저장 전에 검사한다.
         //   상한 기준 — 실자금은 공유 풀 포지션당 상한, 모의는 초기 자본. 두 키가 없으면 strategy_params 를 그대로 둔다(기존 계약·지문 불변).

@@ -124,6 +124,12 @@ export interface ProfitTrailingRequest {
   breakevenBufferPct: number;
 }
 
+export interface EntryFilterRequest {
+  blockBtcBearMacro?: boolean;
+  minCoinRet24hPct?: number;
+  minVolumeRatio20?: number;
+}
+
 export interface BacktestRequest {
   strategyType: StrategyType;
   coinPair: string;
@@ -136,6 +142,7 @@ export interface BacktestRequest {
   maxHoldHours?: number;
   stopLossPct?: number;
   profitTrailing?: ProfitTrailingRequest;
+  entryFilter?: EntryFilterRequest;
   strategyParams?: Record<string, number>;
   fillSimulation?: { enabled: boolean; impactFactor: number; fillRatio: number };
 }
@@ -197,6 +204,7 @@ export interface WalkForwardRequest {
   maxHoldHours?: number;
   stopLossPct?: number;
   profitTrailing?: ProfitTrailingRequest;
+  entryFilter?: EntryFilterRequest;
   config?: Record<string, number>;
 }
 
@@ -351,6 +359,7 @@ export interface BatchBacktestRequest {
   maxHoldHours?: number;
   stopLossPct?: number;
   profitTrailing?: ProfitTrailingRequest;
+  entryFilter?: EntryFilterRequest;
 }
 
 export interface PaperSession {
