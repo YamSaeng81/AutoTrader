@@ -1,0 +1,137 @@
+========================================================================
+  H1 개선 검증 배치 종합 비교 리포트 (READ ONLY)
+  조회 시각 (KST): 2026-12-14 10:39:47 KST
+  대조군 기준(KST): 2026-12-14 08:20:00 이후 | 실험군 기준(KST): 2026-12-14 09:40:00 이후
+========================================================================
+
+=== [1/5] 배치 Job 진행/완료 현황 (#72~최신) ===
+BEGIN
+ id |      job_type      |  status   | timeframe | strategy_name | progress | created_kst | updated_kst | elapsed_min 
+----+--------------------+-----------+-----------+---------------+----------+-------------+-------------+-------------
+ 79 | WALK_FORWARD_BATCH | COMPLETED | H1        | 5개 전략      | 40/40    | 12-14 09:44 | 12-14 10:37 |        53.5
+ 78 | BATCH              | COMPLETED | H1        | 5개 전략      | 40/40    | 12-14 09:44 | 12-14 10:37 |        53.2
+ 77 | WALK_FORWARD_BATCH | COMPLETED | H1        | 5개 전략      | 40/40    | 12-14 09:44 | 12-14 10:11 |        27.1
+ 76 | BATCH              | COMPLETED | H1        | 5개 전략      | 40/40    | 12-14 09:44 | 12-14 10:11 |        27.1
+ 75 | WALK_FORWARD_BATCH | COMPLETED | H1        | 1개 전략      | 8/8      | 12-14 09:44 | 12-14 09:44 |         0.7
+ 74 | BATCH              | COMPLETED | H1        | 1개 전략      | 8/8      | 12-14 09:44 | 12-14 09:44 |         0.7
+ 73 | WALK_FORWARD_BATCH | COMPLETED | H1        | 10개 전략     | 80/80    | 12-14 08:22 | 12-14 09:04 |        42.2
+ 72 | BATCH              | COMPLETED | H1        | 10개 전략     | 80/80    | 12-14 08:22 | 12-14 09:04 |        41.3
+(8 rows)
+
+COMMIT
+
+=== [2/5] 실험 1: DAILY_SMA20 (H1) — v6 기본(24h) vs maxHoldHours=0(무제한) ===
+BEGIN
+       arm       | coins | pos_coins | avg_ret_pct | avg_pf | avg_exp_pct | avg_mdd_pct | sum_trades | sum_time_stop 
+-----------------+-------+-----------+-------------+--------+-------------+-------------+------------+---------------
+ CTRL_V6_24H     |     8 |         1 |      -25.43 |   0.78 |      -0.190 |      -38.75 |       1048 |           868
+ EXP_NO_TIMESTOP |     8 |         1 |      -22.66 |   0.84 |      -0.308 |      -39.03 |        560 |             0
+(2 rows)
+
+   coin   |  arm   | bt_ret | bt_pf | bt_mdd | bt_trades |      verdict      | oos_ret | oos_pf | oos_exp | oos_trades 
+----------+--------+--------+-------+--------+-----------+-------------------+---------+--------+---------+------------
+ KRW-ADA  | NO_TS  | -25.14 |  0.87 | -40.83 |        83 | OVERFITTING       |   -2.05 |   0.96 |  -0.108 |         19
+ KRW-ADA  | V6_24H | -21.34 |  0.87 | -35.47 |       119 | OVERFITTING       |   -2.83 |   0.93 |  -0.091 |         31
+ KRW-AVAX | NO_TS  | -52.73 |  0.67 | -52.73 |        80 | OVERFITTING       |  -19.97 |   0.65 |  -0.868 |         23
+ KRW-AVAX | V6_24H | -39.45 |  0.73 | -41.39 |       128 | ACCEPTABLE        |   -7.19 |   0.85 |  -0.171 |         42
+ KRW-BTC  | NO_TS  |  -0.78 |  0.99 | -15.62 |        48 | OVERFITTING       |  -11.40 |   0.55 |  -0.671 |         17
+ KRW-BTC  | V6_24H | -37.11 |  0.55 | -42.18 |       154 | INSUFFICIENT_DATA |  -13.39 |   0.45 |  -0.352 |         38
+ KRW-DOGE | NO_TS  |  -5.82 |  0.96 | -30.23 |        67 | OVERFITTING       |    0.69 |   1.02 |   0.036 |         19
+ KRW-DOGE | V6_24H |   4.84 |  1.03 | -30.79 |       106 | OVERFITTING       |   -3.69 |   0.90 |  -0.132 |         28
+ KRW-ETH  | NO_TS  |  -2.79 |  0.98 | -27.54 |        67 | OVERFITTING       |   -4.36 |   0.87 |  -0.273 |         16
+ KRW-ETH  | V6_24H | -31.61 |  0.75 | -37.50 |       142 | OVERFITTING       |   -7.76 |   0.76 |  -0.228 |         34
+ KRW-LINK | NO_TS  | -40.15 |  0.74 | -48.44 |        85 | OVERFITTING       |   -1.63 |   0.97 |  -0.065 |         25
+ KRW-LINK | V6_24H | -43.32 |  0.70 | -44.35 |       142 | INSUFFICIENT_DATA |    6.97 |   1.15 |   0.179 |         39
+ KRW-SOL  | NO_TS  |   0.12 |  1.00 | -39.78 |        69 | OVERFITTING       |   -1.53 |   0.97 |  -0.070 |         22
+ KRW-SOL  | V6_24H |  -0.36 |  1.00 | -32.21 |       142 | CAUTION           |    3.25 |   1.08 |   0.069 |         47
+ KRW-XRP  | NO_TS  | -53.95 |  0.51 | -57.03 |        61 | OVERFITTING       |  -37.25 |   0.15 |  -2.661 |         14
+ KRW-XRP  | V6_24H | -35.09 |  0.64 | -46.10 |       115 | OVERFITTING       |  -22.96 |   0.26 |  -0.850 |         27
+(16 rows)
+
+COMMIT
+
+=== [3/5] 실험 2: 상위 5전략 × 8코인 × 3군 (v6 대조군 vs 보수형 2.5/1.5/0.5 vs 표준형 3.0/2.0/0.5) ===
+BEGIN
+         arm         | combos | pos_combos | avg_bt_ret | avg_bt_pf | avg_bt_exp | avg_bt_mdd | sum_bt_trades 
+---------------------+--------+------------+------------+-----------+------------+------------+---------------
+ 1_CTRL_V6           |     40 |         18 |      -4.25 |      0.93 |     -0.062 |     -19.65 |          1944
+ 2_TRAIL_2.5_1.5_0.5 |     40 |          6 |      -8.72 |      0.83 |     -0.185 |     -18.21 |          2017
+ 3_TRAIL_3.0_2.0_0.5 |     40 |          9 |      -8.04 |      0.85 |     -0.169 |     -18.98 |          1986
+(3 rows)
+
+         arm         | combos | strict_pass_cnt | pass_strats | pass_coins | gate_elig_cnt | avg_oos_ret | avg_oos_pf | avg_oos_exp | sum_oos_trades 
+---------------------+--------+-----------------+-------------+------------+---------------+-------------+------------+-------------+----------------
+ 1_CTRL_V6           |     40 |               2 |           1 |          2 |             6 |       -3.39 |       0.90 |      -0.375 |            480
+ 2_TRAIL_2.5_1.5_0.5 |     40 |               2 |           2 |          2 |             5 |       -3.46 |       0.88 |      -0.410 |            501
+ 3_TRAIL_3.0_2.0_0.5 |     40 |               0 |           0 |          0 |             2 |       -3.69 |       0.87 |      -0.432 |            489
+(3 rows)
+
+         strategy_name          |  arm   | bt_ret | bt_pf | oos_ret | oos_pf | oos_exp | strict_pass 
+--------------------------------+--------+--------+-------+---------+--------+---------+-------------
+ COMPOSITE_BREAKOUT             | 1_CTRL |   0.14 |  0.99 |   -1.87 |   1.03 |  -0.230 |           0
+ COMPOSITE_BREAKOUT             | 2_T25  |  -5.74 |  0.86 |   -2.45 |   0.87 |  -0.369 |           0
+ COMPOSITE_BREAKOUT             | 3_T30  |  -7.70 |  0.82 |   -2.77 |   0.84 |  -0.416 |           0
+ COMPOSITE_MOMENTUM_ICHIMOKU_V2 | 1_CTRL |  -7.24 |  0.85 |   -3.86 |   0.74 |  -0.502 |           0
+ COMPOSITE_MOMENTUM_ICHIMOKU_V2 | 2_T25  | -12.85 |  0.77 |   -4.57 |   0.73 |  -0.489 |           0
+ COMPOSITE_MOMENTUM_ICHIMOKU_V2 | 3_T30  |  -9.24 |  0.84 |   -4.40 |   0.72 |  -0.484 |           0
+ COMPOSITE_MTF_BTC              | 1_CTRL |   1.04 |  1.00 |   -2.13 |   0.89 |  -0.474 |           0
+ COMPOSITE_MTF_BTC              | 2_T25  |  -5.99 |  0.83 |   -2.93 |   0.73 |  -0.637 |           0
+ COMPOSITE_MTF_BTC              | 3_T30  |  -7.37 |  0.81 |   -3.22 |   0.70 |  -0.690 |           0
+ COMPOSITE_MTF_MOMENTUM         | 1_CTRL |  -1.89 |  0.95 |   -2.76 |   1.00 |  -0.374 |           0
+ COMPOSITE_MTF_MOMENTUM         | 2_T25  |  -9.51 |  0.80 |   -3.57 |   1.11 |  -0.414 |           1
+ COMPOSITE_MTF_MOMENTUM         | 3_T30  |  -5.80 |  0.89 |   -3.25 |   1.14 |  -0.364 |           0
+ HEIKIN_ASHI_STOCH              | 1_CTRL | -13.30 |  0.86 |   -6.34 |   0.83 |  -0.296 |           2
+ HEIKIN_ASHI_STOCH              | 2_T25  |  -9.52 |  0.89 |   -3.77 |   0.97 |  -0.141 |           1
+ HEIKIN_ASHI_STOCH              | 3_T30  | -10.11 |  0.89 |   -4.83 |   0.93 |  -0.207 |           0
+(15 rows)
+
+COMMIT
+
+=== [4/5] 실험 2 청산 사유 분해 (TRAILING_STOP vs TIME_STOP 감소폭 확인) ===
+BEGIN
+     arm     |   exit_type   | trades | share_pct | win_pct | sum_net_pnl_krw 
+-------------+---------------+--------+-----------+---------+-----------------
+ 1_CTRL_V6   | TIME_STOP     |   1496 |      77.0 |    47.2 |       -10828535
+ 1_CTRL_V6   | STOP_LOSS     |    273 |      14.0 |     0.0 |      -112385356
+ 1_CTRL_V6   | TAKE_PROFIT   |    175 |       9.0 |   100.0 |       106212990
+ 2_TRAIL_2.5 | TIME_STOP     |    986 |      48.9 |    28.7 |       -77804536
+ 2_TRAIL_2.5 | TRAILING_STOP |    735 |      36.4 |    98.4 |       115270918
+ 2_TRAIL_2.5 | STOP_LOSS     |    249 |      12.3 |     0.0 |       -99946710
+ 2_TRAIL_2.5 | TAKE_PROFIT   |     47 |       2.3 |   100.0 |        27598051
+ 3_TRAIL_3.0 | TIME_STOP     |   1125 |      56.6 |    35.1 |       -61595299
+ 3_TRAIL_3.0 | TRAILING_STOP |    528 |      26.6 |    98.9 |        86166220
+ 3_TRAIL_3.0 | STOP_LOSS     |    256 |      12.9 |     0.0 |      -102613211
+ 3_TRAIL_3.0 | TAKE_PROFIT   |     77 |       3.9 |   100.0 |        45869925
+(11 rows)
+
+COMMIT
+
+=== [5/5] 실험군별 WF 승격 적격 / 강화 OOS 통과 개별 조합 Top 20 ===
+BEGIN
+    arm    |         strategy_name          | coin_pair |      verdict      | oos_ret | oos_pf | oos_exp | oos_trades |     grade     
+-----------+--------------------------------+-----------+-------------------+---------+--------+---------+------------+---------------
+ TRAIL_2.5 | COMPOSITE_MTF_MOMENTUM         | KRW-DOGE  | ACCEPTABLE        |   16.81 |   5.04 |   1.681 |         10 | STRICT_PASS
+ TRAIL_2.5 | HEIKIN_ASHI_STOCH              | KRW-BTC   | ACCEPTABLE        |    4.81 |   1.50 |   0.200 |         24 | STRICT_PASS
+ TRAIL_3.0 | COMPOSITE_MTF_MOMENTUM         | KRW-DOGE  | ACCEPTABLE        |   17.79 |   5.28 |   1.977 |          9 | GATE_ELIGIBLE
+ TRAIL_2.5 | COMPOSITE_MOMENTUM_ICHIMOKU_V2 | KRW-DOGE  | INSUFFICIENT_DATA |   15.87 |   2.22 |   0.934 |         17 | -
+ TRAIL_3.0 | COMPOSITE_MOMENTUM_ICHIMOKU_V2 | KRW-DOGE  | INSUFFICIENT_DATA |   15.33 |   2.11 |   0.958 |         16 | -
+ TRAIL_3.0 | HEIKIN_ASHI_STOCH              | KRW-XRP   | OVERFITTING       |    7.74 |   1.64 |   0.484 |         16 | -
+ TRAIL_2.5 | COMPOSITE_MTF_BTC              | KRW-LINK  | CAUTION           |    5.38 |   1.62 |   0.673 |          8 | GATE_ELIGIBLE
+ TRAIL_2.5 | COMPOSITE_BREAKOUT             | KRW-LINK  | CAUTION           |    5.38 |   1.62 |   0.673 |          8 | GATE_ELIGIBLE
+ TRAIL_2.5 | COMPOSITE_MTF_BTC              | KRW-ETH   | OVERFITTING       |    3.66 |   1.59 |   0.458 |          8 | -
+ TRAIL_2.5 | HEIKIN_ASHI_STOCH              | KRW-XRP   | OVERFITTING       |    6.99 |   1.58 |   0.388 |         18 | -
+ TRAIL_3.0 | COMPOSITE_MTF_BTC              | KRW-ETH   | OVERFITTING       |    3.60 |   1.58 |   0.450 |          8 | -
+ TRAIL_3.0 | COMPOSITE_BREAKOUT             | KRW-LINK  | OVERFITTING       |    3.88 |   1.45 |   0.485 |          8 | -
+ TRAIL_3.0 | COMPOSITE_MTF_BTC              | KRW-LINK  | OVERFITTING       |    3.88 |   1.45 |   0.485 |          8 | -
+ TRAIL_2.5 | COMPOSITE_BREAKOUT             | KRW-ETH   | ACCEPTABLE        |    2.24 |   1.29 |   0.249 |          9 | GATE_ELIGIBLE
+ TRAIL_3.0 | COMPOSITE_BREAKOUT             | KRW-ETH   | OVERFITTING       |    2.18 |   1.29 |   0.242 |          9 | -
+ TRAIL_3.0 | HEIKIN_ASHI_STOCH              | KRW-LINK  | OVERFITTING       |    5.10 |   1.25 |   0.189 |         27 | -
+ TRAIL_2.5 | HEIKIN_ASHI_STOCH              | KRW-LINK  | OVERFITTING       |    3.30 |   1.13 |   0.118 |         28 | -
+ TRAIL_3.0 | COMPOSITE_BREAKOUT             | KRW-SOL   | OVERFITTING       |    1.68 |   1.13 |   0.153 |         11 | -
+ TRAIL_3.0 | HEIKIN_ASHI_STOCH              | KRW-BTC   | ACCEPTABLE        |    0.92 |   1.10 |   0.040 |         23 | GATE_ELIGIBLE
+ TRAIL_3.0 | COMPOSITE_MTF_MOMENTUM         | KRW-ADA   | OVERFITTING       |    1.29 |   1.08 |   0.117 |         11 | -
+(20 rows)
+
+COMMIT
+
+=== H1 개선 검증 종합 비교 리포트 출력 완료 ===

@@ -1,0 +1,94 @@
+========================================================================
+  H1 청산 레버 2차 실험 종합 비교 리포트 (READ ONLY)
+  조회 시각 (KST): 2026-12-14 12:40:05 KST
+========================================================================
+
+=== [1/4] 배치 Job 진행/완료 현황 (#80~최신) ===
+BEGIN
+ id |      job_type      |  status   | timeframe | strategy_name | progress | created_kst | updated_kst | elapsed_min 
+----+--------------------+-----------+-----------+---------------+----------+-------------+-------------+-------------
+ 87 | WALK_FORWARD_BATCH | COMPLETED | H1        | 4개 전략      | 32/32    | 12-14 10:43 | 12-14 12:20 |        97.4
+ 86 | BATCH              | COMPLETED | H1        | 4개 전략      | 32/32    | 12-14 10:43 | 12-14 12:19 |        96.5
+ 85 | WALK_FORWARD_BATCH | COMPLETED | H1        | 4개 전략      | 32/32    | 12-14 10:43 | 12-14 11:56 |        73.2
+ 84 | BATCH              | COMPLETED | H1        | 4개 전략      | 32/32    | 12-14 10:43 | 12-14 11:55 |        72.5
+ 83 | WALK_FORWARD_BATCH | COMPLETED | H1        | 4개 전략      | 32/32    | 12-14 10:43 | 12-14 11:32 |        48.9
+ 82 | BATCH              | COMPLETED | H1        | 4개 전략      | 32/32    | 12-14 10:43 | 12-14 11:31 |        48.5
+ 81 | WALK_FORWARD_BATCH | COMPLETED | H1        | 4개 전략      | 32/32    | 12-14 10:43 | 12-14 11:07 |        24.4
+ 80 | BATCH              | COMPLETED | H1        | 4개 전략      | 32/32    | 12-14 10:43 | 12-14 11:07 |        24.1
+(8 rows)
+
+COMMIT
+
+=== [2/4] 5군 합산 요약 (상위 4추세 전략 × 8코인 = 32조합/군) ===
+BEGIN
+      arm       | combos | pos_combos | avg_bt_ret | avg_bt_pf | avg_bt_exp | avg_bt_mdd | sum_bt_trades 
+----------------+--------+------------+------------+-----------+------------+------------+---------------
+ 1_CTRL_24H_SL5 |     32 |         16 |      -1.99 |      0.95 |     -0.041 |     -18.27 |          1275
+ 2_HOLD_48H     |     32 |          9 |      -5.34 |      0.94 |     -0.139 |     -21.85 |          1173
+ 3_HOLD_72H     |     32 |          7 |     -11.48 |      0.85 |     -0.300 |     -27.18 |          1125
+ 4_HOLD_UNLIM   |     32 |          8 |     -11.25 |      0.86 |     -0.350 |     -28.61 |           985
+ 5_SL_3PCT      |     32 |          8 |      -7.15 |      0.84 |     -0.173 |     -18.34 |          1304
+(5 rows)
+
+      arm       | combos | strict_pass_cnt | pass_strats | pass_coins | gate_elig_cnt | avg_oos_ret | avg_oos_pf | avg_oos_exp | sum_oos_trades 
+----------------+--------+-----------------+-------------+------------+---------------+-------------+------------+-------------+----------------
+ 1_CTRL_24H_SL5 |     32 |               0 |           0 |          0 |             4 |       -2.66 |       0.91 |      -0.395 |            298
+ 2_HOLD_48H     |     32 |               2 |           2 |          2 |             6 |       -4.03 |       0.93 |      -0.540 |            276
+ 3_HOLD_72H     |     32 |               1 |           1 |          1 |             6 |       -6.83 |       0.80 |      -0.775 |            273
+ 4_HOLD_UNLIM   |     32 |               1 |           1 |          1 |             2 |       -9.40 |       0.68 |      -1.179 |            260
+ 5_SL_3PCT      |     32 |               2 |           2 |          1 |             4 |       -0.81 |       1.05 |      -0.183 |            310
+(5 rows)
+
+COMMIT
+
+=== [3/4] 군별 청산 사유 분해 (TAKE_PROFIT 증가 / STOP_LOSS 축소 확인) ===
+BEGIN
+      arm       |  exit_type  | trades | share_pct | win_pct | sum_net_pnl_krw 
+----------------+-------------+--------+-----------+---------+-----------------
+ 1_CTRL_24H_SL5 | TIME_STOP   |    963 |      75.5 |    46.8 |        -9005216
+ 1_CTRL_24H_SL5 | STOP_LOSS   |    183 |      14.4 |     0.0 |       -75481149
+ 1_CTRL_24H_SL5 | TAKE_PROFIT |    129 |      10.1 |   100.0 |        78124332
+ 2_HOLD_48H     | TIME_STOP   |    678 |      57.8 |    45.3 |         2423223
+ 2_HOLD_48H     | STOP_LOSS   |    313 |      26.7 |     0.0 |      -126463727
+ 2_HOLD_48H     | TAKE_PROFIT |    182 |      15.5 |   100.0 |       106959602
+ 3_HOLD_72H     | TIME_STOP   |    479 |      42.6 |    49.5 |         6145074
+ 3_HOLD_72H     | STOP_LOSS   |    426 |      37.9 |     0.0 |      -166601618
+ 3_HOLD_72H     | TAKE_PROFIT |    220 |      19.6 |   100.0 |       123728683
+ 4_HOLD_UNLIM   | STOP_LOSS   |    622 |      63.1 |     0.0 |      -249782544
+ 4_HOLD_UNLIM   | TAKE_PROFIT |    363 |      36.9 |   100.0 |       213786054
+ 5_SL_3PCT      | TIME_STOP   |    666 |      51.1 |    54.7 |        15149634
+ 5_SL_3PCT      | STOP_LOSS   |    464 |      35.6 |     0.0 |      -114553957
+ 5_SL_3PCT      | TAKE_PROFIT |    174 |      13.3 |   100.0 |        76519993
+(14 rows)
+
+COMMIT
+
+=== [4/4] 2차 실험 WF 강화 OOS 통과 / 적격 개별 조합 Top 20 ===
+BEGIN
+    arm     |         strategy_name          | coin_pair |   verdict   | oos_ret | oos_pf | oos_exp | oos_trades |     grade     
+------------+--------------------------------+-----------+-------------+---------+--------+---------+------------+---------------
+ HOLD_48H   | COMPOSITE_BREAKOUT             | KRW-SOL   | ACCEPTABLE  |   16.24 |   2.70 |   1.624 |         10 | STRICT_PASS
+ HOLD_UNLIM | COMPOSITE_BREAKOUT             | KRW-SOL   | ACCEPTABLE  |   21.28 |   2.24 |   2.128 |         10 | STRICT_PASS
+ HOLD_72H   | COMPOSITE_BREAKOUT             | KRW-SOL   | ACCEPTABLE  |   12.70 |   1.98 |   1.270 |         10 | STRICT_PASS
+ SL_3PCT    | COMPOSITE_BREAKOUT             | KRW-SOL   | ACCEPTABLE  |    9.84 |   1.83 |   0.820 |         12 | STRICT_PASS
+ SL_3PCT    | COMPOSITE_MTF_BTC              | KRW-SOL   | ACCEPTABLE  |    7.13 |   1.60 |   0.648 |         11 | STRICT_PASS
+ HOLD_48H   | COMPOSITE_MOMENTUM_ICHIMOKU_V2 | KRW-ETH   | ACCEPTABLE  |    3.75 |   1.20 |   0.313 |         12 | STRICT_PASS
+ SL_3PCT    | COMPOSITE_MTF_MOMENTUM         | KRW-DOGE  | OVERFITTING |   19.00 |   5.01 |   2.111 |          9 | -
+ HOLD_48H   | COMPOSITE_MTF_MOMENTUM         | KRW-DOGE  | CAUTION     |   17.04 |   3.20 |   1.893 |          9 | GATE_ELIGIBLE
+ SL_3PCT    | COMPOSITE_MOMENTUM_ICHIMOKU_V2 | KRW-DOGE  | OVERFITTING |   20.23 |   2.56 |   1.264 |         16 | -
+ HOLD_48H   | COMPOSITE_MTF_BTC              | KRW-SOL   | ACCEPTABLE  |   14.81 |   2.55 |   1.646 |          9 | GATE_ELIGIBLE
+ SL_3PCT    | COMPOSITE_MTF_BTC              | KRW-LINK  | ACCEPTABLE  |    8.88 |   2.38 |   1.110 |          8 | GATE_ELIGIBLE
+ SL_3PCT    | COMPOSITE_BREAKOUT             | KRW-LINK  | ACCEPTABLE  |    8.88 |   2.38 |   1.110 |          8 | GATE_ELIGIBLE
+ HOLD_72H   | COMPOSITE_BREAKOUT             | KRW-ETH   | CAUTION     |    9.45 |   2.10 |   1.350 |          7 | GATE_ELIGIBLE
+ HOLD_48H   | COMPOSITE_BREAKOUT             | KRW-LINK  | CAUTION     |   11.78 |   2.09 |   1.683 |          7 | GATE_ELIGIBLE
+ HOLD_48H   | COMPOSITE_MTF_BTC              | KRW-LINK  | CAUTION     |   11.78 |   2.09 |   1.683 |          7 | GATE_ELIGIBLE
+ HOLD_72H   | COMPOSITE_MTF_BTC              | KRW-LINK  | ACCEPTABLE  |   12.22 |   1.91 |   1.746 |          7 | GATE_ELIGIBLE
+ HOLD_72H   | COMPOSITE_BREAKOUT             | KRW-LINK  | ACCEPTABLE  |   12.22 |   1.91 |   1.746 |          7 | GATE_ELIGIBLE
+ HOLD_UNLIM | COMPOSITE_MTF_BTC              | KRW-LINK  | OVERFITTING |   12.22 |   1.91 |   1.746 |          7 | -
+ HOLD_UNLIM | COMPOSITE_BREAKOUT             | KRW-LINK  | OVERFITTING |   12.22 |   1.91 |   1.746 |          7 | -
+ HOLD_UNLIM | COMPOSITE_MTF_BTC              | KRW-SOL   | ACCEPTABLE  |   14.53 |   1.85 |   1.614 |          9 | GATE_ELIGIBLE
+(20 rows)
+
+COMMIT
+
+=== H1 청산 레버 2차 실험 리포트 출력 완료 ===
