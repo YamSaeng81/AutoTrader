@@ -5,11 +5,17 @@
 :root {
   --background: #f8fafc;
   --foreground: #0f172a;
+  --dashboard-chart-surface: #ffffff;
+  --dashboard-chart-grid: #cbd5e1;
+  --dashboard-chart-text: #475569;
 }
 
 .dark {
   --background: #0f172a;
   --foreground: #e2e8f0;
+  --dashboard-chart-surface: #1e293b;
+  --dashboard-chart-grid: #475569;
+  --dashboard-chart-text: #e2e8f0;
 }
 
 @theme inline {
