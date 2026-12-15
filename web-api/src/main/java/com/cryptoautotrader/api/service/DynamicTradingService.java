@@ -870,7 +870,7 @@ public class DynamicTradingService {
                         reason,
                         stoppedSummaries.isEmpty() ? "없음" : String.join(", ", stoppedSummaries),
                         failedSummaries.isEmpty() ? "" : "\n• 실패(수동 확인 필요): " + String.join(", ", failedSummaries));
-                telegramService.sendCustomNotification(msg);
+                telegramService.notifyDynamicEmergency(msg);
             } catch (Exception e) {
                 log.warn("[Dynamic] 거래소 장애 비상 정지 텔레그램 알림 실패: {}", e.getMessage());
             }
@@ -1069,7 +1069,7 @@ public class DynamicTradingService {
                 s.setCircuitBreakerReason(cbResult.getReason());
                 s.setCircuitBreakerTripCount(tripCount);
             });
-            telegramService.sendCustomNotification(String.format(
+            telegramService.notifyDynamicEmergency(String.format(
                     "🚨 [동적#%d] 서킷 브레이커 발동 — 비상 정지: %s", sid, cbResult.getReason()));
             return;
         }

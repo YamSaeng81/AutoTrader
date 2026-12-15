@@ -5,6 +5,7 @@ import { useBacktests, useDeleteBacktest, useBulkDeleteBacktests } from '@/hooks
 import Link from 'next/link';
 import { Plus, Trash2, ChevronUp, ChevronDown, ChevronsUpDown, Download } from 'lucide-react';
 import { format } from 'date-fns';
+import { BacktestExperimentBadges } from '@/components/backtest/BacktestExperimentBadges';
 import { csvExportApi } from '@/lib/api';
 
 type SortKey = 'createdAt' | 'totalReturn' | 'winRate' | 'maxDrawdown';
@@ -271,6 +272,7 @@ export default function BacktestListPage() {
                                             <Link href={`/backtest/${bt.id}`} className="hover:text-indigo-600 transition-colors flex items-center gap-1.5">
                                                 {bt.strategyType}
                                             </Link>
+                                            <BacktestExperimentBadges result={bt} />
                                         </td>
                                         <td className="px-6 py-4">
                                             <div className="font-semibold text-slate-700 dark:text-slate-200">{bt.coinPair}</div>

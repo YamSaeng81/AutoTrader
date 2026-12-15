@@ -17,10 +17,10 @@ import { useQueryClient } from '@tanstack/react-query';
 import { dynamicSessionApi, logApi, tradingApi } from '@/lib/api';
 import type { StrategyLogEntry, PageResponse, DynamicOrderPage, TrialCostCapView, SupervisionLeaseView } from '@/lib/types';
 import { useStartDynamicSession, useStopDynamicSession, useEmergencyStopDynamicSession } from '@/hooks';
-import { num, numOrNull, str, coinLabel, fmtPctValue, fmtMinutes, toDate } from '@/lib/sessionDetail/format';
+import { num, str, coinLabel, fmtPctValue, fmtMinutes, toDate } from '@/lib/sessionDetail/format';
 import { strict, isArr, isObj, isPage, hasIdStatus, useDetailQuery, useNow, dataOf, isFresh } from '@/lib/sessionDetail/query';
 import { checkDynamicPage, dynamicOrderKind, ORDER_PAGE_SIZE, type OrderSort } from '@/lib/sessionDetail/orders';
-import { sessionStatusView, fundModeView, positionGroup, positionStatusView, closedTradeKind, ratioToPct, scanStateView, parseWatchlist, closedPointerReference } from '@/lib/sessionDetail/model';
+import { sessionStatusView, fundModeView, positionGroup, positionStatusView, closedTradeKind, scanStateView, parseWatchlist, closedPointerReference } from '@/lib/sessionDetail/model';
 import {
   Badge, Val, Time, Unknown, Panel, Metric, MetricRow, KV, Notice, QueryState, WithData, Tabs, TabPanel,
   DataTable, HeaderFacts, RefreshState, ControlButton, type Col,
@@ -29,6 +29,7 @@ import { DecisionTable, latestDecisionLine } from '@/components/session-detail/D
 import { OrderTable, OrderPager } from '@/components/session-detail/SessionOrders';
 import { TrialCostCapPanel } from '@/components/session-detail/TrialCostCapPanel';
 import { SupervisionLeaseStatus } from '@/components/session-detail/SupervisionLeaseStatus';
+import { SessionConfigSummary } from '@/components/session-detail/SessionConfigSummary';
 import { isLeaseView } from '@/lib/sessionDetail/lease';
 
 type Row = Record<string, unknown>;
@@ -187,6 +188,7 @@ export default function DynamicSessionDetailPage({ params }: { params: Promise<{
           </div>
         )}
       </header>
+      <SessionConfigSummary session={s} kind="DYNAMIC" />
       {(startM.isError || stopM.isError || emergencyM.isError) && <Notice tone="danger">운영 요청이 실패했습니다. 세션 상태를 다시 확인하세요.</Notice>}
 
       <SupervisionLeaseStatus d={lease} now={now} who={{ kind: 'DYNAMIC', id: sid, mode: mode.mode, status: s.status }} />
@@ -323,19 +325,7 @@ export default function DynamicSessionDetailPage({ params }: { params: Promise<{
             <KV rows={[
               { k: '자금 모드', v: <Badge tone={mode.tone}>{mode.label}</Badge> },
               { k: '초기 자본', v: <Val raw={s.initialCapital} /> },
-              { k: '투자 비율', v: (() => { const r = ratioToPct(s.investRatio); return r.ok ? `${r.v.toFixed(1)}%` : <Unknown n={r} />; })(), hint: '가용 KRW 대비' },
-              { k: '손절률 하한', v: <Val raw={s.stopLossPct} kind="pct" signed={false} unit="" />, hint: '실제 손절가는 진입 시 ATR 와 비교해 넓은 쪽 — 포지션의 손절가를 보세요' },
-              { k: '최대 보유', v: s.maxHoldHours == null ? <Unknown /> : (numOrNull(s.maxHoldHours) ?? 0) > 0 ? `${String(s.maxHoldHours)}시간` : '제한 없음(0)' },
               { k: '응답 수익률(returnPct)', v: <Val raw={s.returnPct} kind="pct" />, hint: '서버는 입력 누락 시 0 을 돌려준다 — 요약에서는 직접 계산값을 씀' },
-            ]} />
-          </Panel>
-          <Panel title="감시목록 필터">
-            <KV rows={[
-              { k: '거래량 상위 후보', v: num(s.maxCandidateSize).ok ? `${String(s.maxCandidateSize)}개` : <Unknown /> },
-              { k: '최종 감시 최대', v: num(s.targetWatchSize).ok ? `${String(s.targetWatchSize)}개` : <Unknown /> },
-              { k: '최소 ATR(14)', v: <Val raw={s.minAtrPct} kind="pct" signed={false} unit="" /> },
-              { k: '최대 스프레드', v: <Val raw={s.maxSpreadPct} kind="pct" signed={false} unit="" /> },
-              { k: '감시목록 갱신 설정', v: num(s.watchlistRefreshMin).ok ? `${String(s.watchlistRefreshMin)}분` : <Unknown />, hint: '세션 설정값. 공유 유니버스 사용 시 실제 주기가 아닐 수 있음' },
             ]} />
           </Panel>
           <Panel title="세션 기록">

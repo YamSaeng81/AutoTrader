@@ -16,7 +16,7 @@ import type { StrategyLogEntry, SessionChartResponse, PageResponse, AccountSumma
 import { num, str, coinLabel, fmtPctValue } from '@/lib/sessionDetail/format';
 import { strict, isArr, isObj, isPage, hasIdStatus, useDetailQuery, useNow, dataOf, isFresh } from '@/lib/sessionDetail/query';
 import {
-  sessionStatusView, fundModeView, positionGroup, positionStatusView, closedTradeKind, orderStateView, sumNums, ratioToPct,
+  sessionStatusView, fundModeView, positionGroup, positionStatusView, closedTradeKind, orderStateView, sumNums,
 } from '@/lib/sessionDetail/model';
 import { checkLivePage, ORDER_PAGE_SIZE, type OrderSort } from '@/lib/sessionDetail/orders';
 import {
@@ -243,7 +243,6 @@ export default function LiveSessionDetailPage({ params }: { params: Promise<{ se
           <Panel title="자본·위험 설정">
             <KV rows={[
               { k: '초기 자본', v: <Val raw={s.initialCapital} /> },
-              { k: '투자 비율', v: (() => { const r = ratioToPct(s.investRatio); return r.ok ? `${r.v.toFixed(1)}%` : <Unknown n={r} />; })(), hint: '원값 그대로 — 0~1 은 비율로 환산' },
               { k: '1회 최대 투자', v: s.maxInvestment == null ? '설정 없음' : <Val raw={s.maxInvestment} /> },
               { k: '서킷브레이커', v: str(s.circuitBreakerReason) ?? '기록 없음', hint: s.circuitBreakerTriggeredAt ? <>발동 <Time raw={s.circuitBreakerTriggeredAt} /></> : undefined },
               { k: '서킷브레이커 누적', v: s.circuitBreakerTripCount == null ? '—' : `${String(s.circuitBreakerTripCount)}회` },

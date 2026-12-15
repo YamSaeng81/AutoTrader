@@ -10,6 +10,7 @@ import { StrategyInfo, Timeframe, WalkForwardResult } from '@/lib/types';
 import { Play, Loader2, AlertTriangle, CheckCircle, History, Trash2, ChevronUp, ChevronDown, ChevronsUpDown, Download, HelpCircle, XCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
+import { BacktestExperimentBadges } from '@/components/backtest/BacktestExperimentBadges';
 import {
     BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Legend,
 } from 'recharts';
@@ -363,7 +364,9 @@ export default function WalkForwardPage() {
                                         return (
                                             <tr key={i} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/50">
                                                 <td className="px-4 py-3 text-right font-mono text-xs text-slate-400 dark:text-slate-500">{h.id ?? '-'}</td>
-                                                <td className="px-5 py-3 font-medium text-slate-700 dark:text-slate-200">{h.strategyType}</td>
+                                                <td className="px-5 py-3 font-medium text-slate-700 dark:text-slate-200">{h.strategyType}
+                                                    <BacktestExperimentBadges result={h} />
+                                                </td>
                                                 <td className="px-5 py-3 text-slate-600 dark:text-slate-300">{h.coinPair}</td>
                                                 <td className="px-5 py-3 text-slate-600 dark:text-slate-300">{h.timeframe}</td>
                                                 <td className="px-5 py-3 text-right font-mono font-bold text-slate-700 dark:text-slate-200">

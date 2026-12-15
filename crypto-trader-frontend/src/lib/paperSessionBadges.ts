@@ -76,15 +76,35 @@ export interface SessionConfigInput {
   strategyParams?: unknown;
   maxHoldHours?: unknown;
   stopLossPct?: unknown;
+  investRatio?: unknown;
+  maxCandidateSize?: unknown;
+  targetWatchSize?: unknown;
+  minAtrPct?: unknown;
+  maxSpreadPct?: unknown;
+  watchlistRefreshMin?: unknown;
+}
+
+export type SessionConfigKind = 'PAPER' | 'LIVE' | 'DYNAMIC';
+
+const ratioFormat = new Intl.NumberFormat('ko-KR', { style: 'percent', maximumFractionDigits: 10 });
+
+function watchFilterValue(raw: unknown, unit: '%' | '개' | '분') {
+  const value = readNumber(raw);
+  if (value === undefined || value < 0 || (unit !== '%' && !Number.isSafeInteger(value))) {
+    return '미확인';
+  }
+  return `${value}${unit}`;
 }
 
 export function getSessionConfigSummary(
-  { strategyParams, maxHoldHours, stopLossPct }: SessionConfigInput,
-  kind: 'PAPER' | 'LIVE',
+  session: SessionConfigInput,
+  kind: SessionConfigKind,
 ) {
+  const { strategyParams, maxHoldHours, stopLossPct, investRatio } = session;
   const params = asRecord(strategyParams) ?? {};
   const holdHours = readNumber(maxHoldHours);
   const stopLoss = readNumber(stopLossPct);
+  const ratio = readNumber(investRatio);
   const paperMode = readMode(params.paperExecutionMode);
   const executionMode = readMode(params.executionMode);
 
@@ -92,15 +112,27 @@ export function getSessionConfigSummary(
   return {
     entryFilterLabels: parseEntryFilterLabels(params, 'session'),
     volTarget: parseVolTarget(params),
-    maxHoldLabel: maxHoldHours === null ? '기본(24h)'
+    inactiveFilterLabel: kind === 'DYNAMIC' && strategyParams === undefined ? '미확인' : '미적용',
+    maxHoldLabel: maxHoldHours === null ? (kind === 'DYNAMIC' ? '무제한(미설정)' : '기본(24h)')
       : holdHours === 0 ? '무제한(0h)'
       : holdHours !== undefined && Number.isSafeInteger(holdHours) && holdHours > 0 ? `${holdHours}h`
       : '미확인',
-    stopLossLabel: stopLossPct === null ? '전역 기본'
+    stopLossLabel: stopLossPct === null && kind !== 'DYNAMIC' ? '전역 기본'
       : stopLoss !== undefined && stopLoss >= 0 ? `${stopLoss}%`
       : '미확인',
-    executionMode: kind === 'PAPER'
-      ? paperMode ?? executionMode ?? 'PAPER (기본)'
-      : executionMode ?? 'LIVE (기본)',
+    investRatioLabel: investRatio === null && kind !== 'DYNAMIC' ? '전역 기본'
+      : ratio !== undefined && ratio >= 0 && ratio <= 100 ? ratioFormat.format(ratio > 1 ? ratio / 100 : ratio)
+      : '미확인',
+    executionMode: kind === 'DYNAMIC' ? null
+      : kind === 'PAPER' ? paperMode ?? executionMode ?? 'PAPER (기본)'
+        : executionMode ?? 'LIVE (기본)',
+    watchFilters: kind === 'DYNAMIC' ? [
+      { label: '최소 24시간 거래대금', value: '전역 설정 · 미확인' },
+      { label: '최소 ATR(14)', value: watchFilterValue(session.minAtrPct, '%') },
+      { label: '최대 스프레드', value: watchFilterValue(session.maxSpreadPct, '%') },
+      { label: '거래대금 상위 후보', value: watchFilterValue(session.maxCandidateSize, '개') },
+      { label: '최종 감시 최대', value: watchFilterValue(session.targetWatchSize, '개') },
+      { label: '감시목록 설정 갱신 주기', value: watchFilterValue(session.watchlistRefreshMin, '분') },
+    ] : [],
   };
 }

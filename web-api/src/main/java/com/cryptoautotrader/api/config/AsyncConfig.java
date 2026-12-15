@@ -55,6 +55,9 @@ public class AsyncConfig {
         // 큐가 차면 거절을 호출한 쪽으로 던진다(2026-10-21 리뷰) — 여기서 WARN 만 남기고 버리면 어떤 유형이 빠졌는지 모르고
         // 이력에도 남지 않는다. TelegramNotificationService.sendMarkdownAndLog 가 받아 중요 경보는 유형과 함께 기록한다.
         executor.setRejectedExecutionHandler(new java.util.concurrent.ThreadPoolExecutor.AbortPolicy());
+        // FD04 (2026-12-15): 서버 재기동 시 큐에 남아 있던 비상/위험 알림이 이력 없이 유실되지 않도록 graceful shutdown 대기.
+        executor.setWaitForTasksToCompleteOnShutdown(true);
+        executor.setAwaitTerminationSeconds(45);
         executor.initialize();
         return executor;
     }

@@ -344,7 +344,15 @@ export default function SessionDetailPage() {
                 )}
             </div>
 
-            <SessionConfigSummary session={balance} kind="PAPER" />
+            <SessionConfigSummary
+                kind="PAPER"
+                session={{
+                    strategyParams: balance.strategyParams,
+                    maxHoldHours: balance.maxHoldHours,
+                    stopLossPct: balance.stopLossPct,
+                    investRatio: balance.investRatio,
+                }}
+            />
 
             {/* Balance cards */}
             <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden">

@@ -117,19 +117,25 @@ test('malformed parameters and thresholds are ignored', () => {
 });
 
 test('the summary shows inactive filters and the legacy execution defaults', () => {
-  assert.deepEqual(getSessionConfigSummary({ strategyParams: null, maxHoldHours: null, stopLossPct: null }, 'PAPER'), {
+  assert.deepEqual(getSessionConfigSummary({ strategyParams: null, maxHoldHours: null, stopLossPct: null, investRatio: null }, 'PAPER'), {
     entryFilterLabels: [],
     volTarget: null,
+    inactiveFilterLabel: '미적용',
     maxHoldLabel: '기본(24h)',
     stopLossLabel: '전역 기본',
+    investRatioLabel: '전역 기본',
     executionMode: 'PAPER (기본)',
+    watchFilters: [],
   });
   assert.deepEqual(getSessionConfigSummary({}, 'LIVE'), {
     entryFilterLabels: [],
     volTarget: null,
+    inactiveFilterLabel: '미적용',
     maxHoldLabel: '미확인',
     stopLossLabel: '미확인',
+    investRatioLabel: '미확인',
     executionMode: 'LIVE (기본)',
+    watchFilters: [],
   });
 });
 
@@ -146,13 +152,17 @@ test('the summary displays active options with their stored values', () => {
     },
     maxHoldHours: '0',
     stopLossPct: '3.50',
+    investRatio: 0.8,
   };
   assert.deepEqual(getSessionConfigSummary(session, 'PAPER'), {
     entryFilterLabels: ['F1', 'F2 ≥0%', 'F3 ≥1×'],
     volTarget: { label: 'VT 2.5%', minScale: 0.1 },
+    inactiveFilterLabel: '미적용',
     maxHoldLabel: '무제한(0h)',
     stopLossLabel: '3.5%',
+    investRatioLabel: '80%',
     executionMode: 'LIVE_ALIGNED',
+    watchFilters: [],
   });
   assert.equal(getSessionConfigSummary(session, 'LIVE').executionMode, 'LIVE');
   assert.equal(getSessionConfigSummary({ strategyParams: { executionMode: 'LIVE_ALIGNED' } }, 'PAPER').executionMode, 'LIVE_ALIGNED');
@@ -189,4 +199,76 @@ test('malformed risk fields do not look like session defaults', () => {
     assert.equal(summary.stopLossLabel, '미확인');
   }
   assert.equal(getSessionConfigSummary({ maxHoldHours: 1.5 }, 'LIVE').maxHoldLabel, '미확인');
+});
+
+test('paper detail distinguishes omitted fields from explicit defaults and numeric values', () => {
+  const legacy = getSessionConfigSummary({}, 'PAPER');
+  assert.equal(legacy.maxHoldLabel, '미확인');
+  assert.equal(legacy.stopLossLabel, '미확인');
+  assert.equal(legacy.investRatioLabel, '미확인');
+
+  const saved = getSessionConfigSummary({ maxHoldHours: 0, stopLossPct: 5, investRatio: 1 }, 'PAPER');
+  assert.equal(saved.maxHoldLabel, '무제한(0h)');
+  assert.equal(saved.stopLossLabel, '5%');
+  assert.equal(saved.investRatioLabel, '100%');
+  assert.equal(getSessionConfigSummary({ investRatio: 0.333 }, 'PAPER').investRatioLabel, '33.3%');
+});
+
+test('dynamic detail shows the available watchlist thresholds and leaves missing settings unconfirmed', () => {
+  const config = getSessionConfigSummary({
+    maxHoldHours: 48,
+    stopLossPct: 5,
+    investRatio: '80',
+    minAtrPct: 1.5,
+    maxSpreadPct: '0.30',
+    maxCandidateSize: 30,
+    targetWatchSize: 5,
+    watchlistRefreshMin: 60,
+  }, 'DYNAMIC');
+  assert.equal(config.inactiveFilterLabel, '미확인');
+  assert.equal(config.maxHoldLabel, '48h');
+  assert.equal(config.stopLossLabel, '5%');
+  assert.equal(config.investRatioLabel, '80%');
+  assert.deepEqual(config.watchFilters, [
+    { label: '최소 24시간 거래대금', value: '전역 설정 · 미확인' },
+    { label: '최소 ATR(14)', value: '1.5%' },
+    { label: '최대 스프레드', value: '0.3%' },
+    { label: '거래대금 상위 후보', value: '30개' },
+    { label: '최종 감시 최대', value: '5개' },
+    { label: '감시목록 설정 갱신 주기', value: '60분' },
+  ]);
+});
+
+test('dynamic detail uses the shared filter parsers when strategy parameters are present', () => {
+  const active = getSessionConfigSummary({
+    strategyParams: {
+      'entryFilter.blockBtcBearMacro': true,
+      'entryFilter.minCoinRet24hPct': 3,
+      'entryFilter.minVolumeRatio20': 1.2,
+      'volTarget.targetDailyVolPct': 2.5,
+    },
+    maxHoldHours: 0,
+  }, 'DYNAMIC');
+  assert.deepEqual(active.entryFilterLabels, ['F1', 'F2 ≥3%', 'F3 ≥1.2×']);
+  assert.deepEqual(active.volTarget, { label: 'VT 2.5%', minScale: 0.25 });
+  assert.equal(active.maxHoldLabel, '무제한(0h)');
+  assert.equal(getSessionConfigSummary({ strategyParams: null }, 'DYNAMIC').inactiveFilterLabel, '미적용');
+});
+
+test('dynamic detail keeps zero thresholds, rejects malformed filters, and handles legacy null fields', () => {
+  const config = getSessionConfigSummary({
+    maxHoldHours: null,
+    stopLossPct: null,
+    investRatio: null,
+    minAtrPct: 0,
+    maxSpreadPct: -1,
+    maxCandidateSize: 8.5,
+    targetWatchSize: null,
+  }, 'DYNAMIC');
+  assert.equal(config.maxHoldLabel, '무제한(미설정)');
+  assert.equal(config.stopLossLabel, '미확인');
+  assert.equal(config.investRatioLabel, '미확인');
+  assert.deepEqual(config.watchFilters.map(({ value }) => value), [
+    '전역 설정 · 미확인', '0%', '미확인', '미확인', '미확인', '미확인',
+  ]);
 });

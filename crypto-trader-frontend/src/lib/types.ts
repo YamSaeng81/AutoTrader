@@ -93,6 +93,8 @@ export interface PerformanceMetrics {
 }
 
 export interface BacktestResult {
+  configJson?: Record<string, unknown> | string | null;
+  config?: Record<string, unknown> | null;
   id: string;
   strategyType: StrategyType;
   coinPair: string;
@@ -246,7 +248,7 @@ export interface WalkForwardAggregatedMetrics {
   totalTrades: number;
 }
 
-export interface WalkForwardResult {
+export interface WalkForwardResult extends Pick<BacktestResult, 'configJson' | 'config'> {
   id?: number;
   windows: WalkForwardWindow[];
   overfittingScore: number;
@@ -270,12 +272,16 @@ export interface WalkForwardResult {
   createdAt?: string;
 }
 
-export interface PaperTradingBalance {
+interface PaperSessionRiskSettings {
+  maxHoldHours?: number | null;
+  stopLossPct?: number | null;
+  investRatio?: number | null;
+}
+
+export interface PaperTradingBalance extends PaperSessionRiskSettings {
   id: number;
   timeframe: string;
   strategyParams?: Record<string, unknown> | null;
-  maxHoldHours?: number | null;
-  stopLossPct?: number | null;
   // v1.150 §3-4: 청산 대기(평가 불가)면 서버가 null 을 준다 — 0 으로 표시하지 않는다.
   totalAssetKrw: number | null;
   availableKrw: number;
@@ -376,7 +382,7 @@ export interface BatchBacktestRequest {
   volTarget?: VolTargetRequest;
 }
 
-export interface PaperSession {
+export interface PaperSession extends PaperSessionRiskSettings {
   id: number;
   strategyName: string;
   strategyParams?: Record<string, unknown> | null;

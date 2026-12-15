@@ -674,6 +674,20 @@ public class TelegramNotificationService {
     /** 캔들 갱신 보고의 알림 유형 — 이력 {@code type} 열(30자) 안. */
     static final String CANDLE_REFRESH_REPORT = "CANDLE_REFRESH_REPORT";
 
+    /**
+     * 동적 실거래(DYNAMIC) 비상 정지 알림(거래소 연결 끊김·서킷브레이커) — FD04 (2026-12-15).
+     *
+     * <p>종전 {@code CUSTOM}은 1회 시도 + 큐 포화 시 이력 없이 드롭되므로, 실거래 비상 정지 알림을
+     * {@link #RETRY_TYPES} 전용 유형({@link #DYN_EMERGENCY})으로 분리해 최대 3회 재시도와
+     * 큐 포화 이력({@code success=false}) 보존을 보장한다.</p>
+     */
+    public void notifyDynamicEmergency(String message) {
+        sendMarkdownAndLog(message, DYN_EMERGENCY, "동적비상");
+    }
+
+    /** 동적 실거래 비상 정지 알림 유형 — 이력 {@code type} 열(30자) 안. */
+    static final String DYN_EMERGENCY = "DYN_EMERGENCY";
+
     // ── 데이터 수집 완료 알림 ─────────────────────────────────────────────────
 
     /**
@@ -781,7 +795,7 @@ public class TelegramNotificationService {
      */
     static final Set<String> RETRY_TYPES = Set.of(
             "STOP_LOSS", "SESSION_STOP", "RISK_LIMIT", "CLEANUP_NEEDS_HUMAN", "CLEANUP_INCOMPLETE", "EXCHANGE_DOWN",
-            "CANDLE_REFRESH_REPORT");
+            "CANDLE_REFRESH_REPORT", DYN_EMERGENCY);
 
     /** 재시도 총 횟수(최초 시도 포함) */
     private static final int RETRY_MAX_ATTEMPTS = 3;

@@ -138,7 +138,7 @@ class DynamicExchangeDownTest {
         assertThat(realSession.getStoppedAt()).isNotNull();
         assertThat(paperSession.getStatus()).isEqualTo("RUNNING");
         verify(balanceUpdater, never()).apply(eq(96L), any());
-        verify(telegramService).sendCustomNotification(contains("#95"));
+        verify(telegramService).notifyDynamicEmergency(contains("#95"));
     }
 
     @Test
@@ -166,7 +166,7 @@ class DynamicExchangeDownTest {
                 501L, "DYNAMIC", 95L, PositionCleanupEntity.REASON_STOPPED_OPEN);
         assertThat(realSession.getStatus()).isEqualTo("EMERGENCY_STOPPED");
         assertThat(realSession.getStoppedAt()).isNotNull();
-        verify(telegramService).sendCustomNotification(contains("#95"));
+        verify(telegramService).notifyDynamicEmergency(contains("#95"));
     }
 
     @Test
@@ -185,7 +185,7 @@ class DynamicExchangeDownTest {
 
         assertThat(realSession.getStatus()).isEqualTo("RUNNING");
         verify(balanceUpdater, never()).apply(eq(95L), any());
-        verify(telegramService).sendCustomNotification(contains("실패(수동 확인 필요)"));
+        verify(telegramService).notifyDynamicEmergency(contains("실패(수동 확인 필요)"));
     }
 
     @Test
@@ -197,7 +197,7 @@ class DynamicExchangeDownTest {
         service.onExchangeDown(new ExchangeDownEvent(this, "Upbit API down"));
 
         verify(balanceUpdater, never()).apply(anyLong(), any());
-        verify(telegramService, never()).sendCustomNotification(any());
+        verify(telegramService, never()).notifyDynamicEmergency(any());
     }
 
     @Test
