@@ -8,6 +8,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { Loader2, Play, Square, Plus, TrendingUp, TrendingDown, Activity, Settings, History, Bell } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { parsePaperSessionBadges } from '@/lib/paperSessionBadges';
 import { isPendingValuation, krwOrDash, pctOrNull, positionStatusLabel, PENDING_VALUATION_LABEL, stopResultText, PaperStopResult } from '@/lib/paperValuation';
 import { format } from 'date-fns';
 
@@ -20,6 +21,12 @@ const TIMEFRAMES = [
 ];
 
 const MAX_SESSIONS = 120;
+const SESSION_FILTERS = [
+    { value: 'all', label: '전체' },
+    { value: 'ab', label: 'F1+F2 A/B' },
+    { value: 'general', label: '일반' },
+] as const;
+type SessionFilter = typeof SESSION_FILTERS[number]['value'];
 
 const ALL_STRATEGIES = [
     'DAILY_SMA20',
@@ -40,6 +47,7 @@ const STRATEGY_LABELS: Record<string, string> = {
 
 export default function PaperTradingPage() {
     const [showNewForm, setShowNewForm] = useState(false);
+    const [sessionFilter, setSessionFilter] = useState<SessionFilter>('all');
     // v1.153 G: 정지 응답의 청산 대기 수를 그대로 보인다(대기가 있으면 정산 완료가 아니다).
     const [stopNotice, setStopNotice] = useState<{ text: string; pending: boolean } | null>(null);
     const showStop = (r: PaperStopResult | undefined, kind: 'single' | 'all') =>
@@ -84,6 +92,14 @@ export default function PaperTradingPage() {
     const stopMutation = useStopPaperSession();
     const stopAllMutation = useStopAllPaperSessions();
     const runningSessions = sessions.filter(s => s.status === 'RUNNING');
+    const runningCards = runningSessions.map(session => ({
+        session,
+        badges: parsePaperSessionBadges(session.strategyParams),
+    }));
+    const abSessionCount = runningCards.filter(({ badges }) => badges.isF1F2AbSession).length;
+    const visibleCards = runningCards.filter(({ badges }) =>
+        sessionFilter === 'all' || badges.isF1F2AbSession === (sessionFilter === 'ab')
+    );
     const canAddMore = runningSessions.length < MAX_SESSIONS;
 
     const strategyList = availableStrategies.length > 0
@@ -398,18 +414,52 @@ export default function PaperTradingPage() {
             )}
 
             {/* Running sessions */}
+            <div role="group" aria-label="실행 중인 세션 필터" className="flex flex-wrap gap-2">
+                {SESSION_FILTERS.map(({ value, label }) => {
+                    const selected = sessionFilter === value;
+                    return (
+                        <button
+                            key={value}
+                            type="button"
+                            aria-pressed={selected}
+                            onClick={() => setSessionFilter(value)}
+                            className={cn(
+                                'inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500',
+                                selected
+                                    ? 'border-indigo-600 bg-indigo-600 text-white dark:border-indigo-400'
+                                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800'
+                            )}
+                        >
+                            {label}
+                            {value === 'ab' && (
+                                <span className={cn(
+                                    'rounded-full px-1.5 text-xs tabular-nums',
+                                    selected ? 'bg-indigo-800 text-white' : 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-100'
+                                )}>
+                                    {abSessionCount}
+                                </span>
+                            )}
+                        </button>
+                    );
+                })}
+            </div>
             {runningSessions.length === 0 && !showNewForm ? (
                 <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 p-16 text-center">
                     <Activity className="w-12 h-12 text-slate-300 dark:text-slate-600 mx-auto mb-4" />
                     <p className="text-slate-500 dark:text-slate-400 font-medium">실행 중인 세션이 없습니다.</p>
                     <p className="text-slate-400 dark:text-slate-500 text-sm mt-1">상단의 &quot;새 세션&quot; 버튼으로 모의투자를 시작하세요.</p>
                 </div>
+            ) : runningSessions.length > 0 && visibleCards.length === 0 ? (
+                <p role="status" className="py-8 text-center text-sm text-slate-600 dark:text-slate-300">
+                    선택한 필터에 해당하는 실행 중인 세션이 없습니다.
+                </p>
             ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                    {runningSessions.map(session => (
+                    {visibleCards.map(({ session, badges }) => (
                         <SessionCard
                             key={session.id}
                             session={session}
+                            badges={badges}
                             onStop={() => {
                                 if (confirm(`세션 #${session.id}을 중단하시겠습니까?`)) {
                                     stopMutation.mutate(session.id, { onSuccess: res => showStop(res?.data as PaperStopResult | undefined, 'single') });
@@ -424,8 +474,9 @@ export default function PaperTradingPage() {
     );
 }
 
-function SessionCard({ session, onStop, isStopping }: {
+function SessionCard({ session, badges, onStop, isStopping }: {
     session: PaperSession;
+    badges: ReturnType<typeof parsePaperSessionBadges>;
     onStop: () => void;
     isStopping: boolean;
 }) {
@@ -436,16 +487,39 @@ function SessionCard({ session, onStop, isStopping }: {
     return (
         <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden flex flex-col">
             {/* Card header */}
-            <div className="px-5 py-4 bg-slate-50/80 dark:bg-slate-800/50 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-                <div>
-                    <div className="font-bold text-slate-800 dark:text-slate-100 text-sm">{session.strategyName}</div>
-                    <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                        {session.coinPair} · {session.timeframe}
+            <div className="px-5 py-4 bg-slate-50/80 dark:bg-slate-800/50 border-b border-slate-100 dark:border-slate-800">
+                <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                        <div className="break-words font-bold text-slate-800 dark:text-slate-100 text-sm">{session.strategyName}</div>
+                        <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                            {session.coinPair} · {session.timeframe}
+                        </div>
                     </div>
+                    <span className="shrink-0 px-2 py-0.5 text-[10px] font-bold tracking-wider uppercase rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950 dark:text-emerald-300 dark:border-emerald-800">
+                        ● 실행 중
+                    </span>
                 </div>
-                <span className="px-2 py-0.5 text-[10px] font-bold tracking-wider uppercase rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-                    ● 실행 중
-                </span>
+                {(badges.entryFilterLabel || badges.abGroup || badges.isLiveAligned) && (
+                    <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                        {badges.entryFilterLabel ? (
+                            <span className="rounded-full border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-800 dark:border-indigo-800 dark:bg-indigo-950 dark:text-indigo-200">
+                                {badges.entryFilterLabel}
+                            </span>
+                        ) : badges.abGroup && (
+                            <span
+                                title={`A/B 대조군 (OFF) · ${badges.abGroup}`}
+                                className="rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200"
+                            >
+                                A/B 대조군
+                            </span>
+                        )}
+                        {badges.isLiveAligned && (
+                            <span className="rounded-full border border-slate-300 bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-700 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200">
+                                LIVE_ALIGNED
+                            </span>
+                        )}
+                    </div>
+                )}
             </div>
 
             {/* Metrics */}

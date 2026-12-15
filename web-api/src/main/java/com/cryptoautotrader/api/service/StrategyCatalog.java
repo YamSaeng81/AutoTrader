@@ -17,7 +17,7 @@ import java.util.Optional;
  * <ul>
  *   <li>{@link Visibility#TRADABLE} — 백테스트·모의투자·실전/동적 UI 전면 노출 핵심 전략 (10종)</li>
  *   <li>{@link Visibility#COMPONENT_ONLY} — 복합 전략 조합 내부 부품 전용 (10종, 매매 UI 비노출)</li>
- *   <li>{@link Visibility#LEGACY_HIDDEN} — 운영 DB RUNNING/과거 이력/V41 호환 보존 (5종, UI 비노출·신규 실전 차단)</li>
+ *   <li>{@link Visibility#LEGACY_HIDDEN} — 운영 DB RUNNING/과거 이력/V41 호환 보존 (6종, UI 비노출·신규 실전 차단)</li>
  * </ul>
  */
 public final class StrategyCatalog {
@@ -73,14 +73,6 @@ public final class StrategyCatalog {
                     H1_ONLY, List.of("BTC"),
                     "[일봉 20일 SMA 추세 추종 — H1 전용] H1 23:00 마감 봉으로 일봉 종가를 집계해 "
                             + "종가 > 20일 SMA이면 보유(BUY), 종가 ≤ 20일 SMA이면 현금화(SELL). H1 타임프레임에서만 동작."),
-
-            e("H4_SQUEEZE_BREAKOUT", Visibility.LEGACY_HIDDEN, true, true,
-                    LiveReadiness.DEPRECATED,
-                    "2026-12-14 8코인 H1 검증 FAIL 기각(BT -16.62%, PF 0.63, WF 0/8). "
-                            + "근거: docs/evidence/h4-squeeze-validation-20261214.txt. 실자금 생성 차단 및 재현용 보존.",
-                    H1_ONLY, List.of("BTC", "ETH", "SOL"),
-                    "[기각·보존] H4 변동성 수축 후 돌파 (H1 전용) — 2026-12-14 8코인 H1 검증에서 FAIL 기각되어 "
-                            + "신규 실전·동적 세션 생성이 차단되었습니다(재현용 보존)."),
 
             e("COMPOSITE_MOMENTUM_ICHIMOKU_V2", Visibility.TRADABLE, true, true,
                     LiveReadiness.ENABLED,
@@ -217,8 +209,16 @@ public final class StrategyCatalog {
                     "[내부 부품] 누적 볼륨 Delta + 다이버전스 필터 지표 (복합 전략 조합용)"),
 
             // ══════════════════════════════════════════════════════════════════════
-            // ③ LEGACY_HIDDEN — 운영 DB RUNNING·이력·V41 호환 보존 (5종, UI 숨김·신규 실전/동적 차단)
+            // ③ LEGACY_HIDDEN — 운영 DB RUNNING·이력·V41 호환 보존 (6종, UI 숨김·신규 실전/동적 차단)
             // ══════════════════════════════════════════════════════════════════════
+            e("H4_SQUEEZE_BREAKOUT", Visibility.LEGACY_HIDDEN, true, true,
+                    LiveReadiness.DEPRECATED,
+                    "2026-12-14 8코인 H1 검증 FAIL 기각(BT -16.62%, PF 0.63, WF 0/8). "
+                            + "근거: docs/evidence/h4-squeeze-validation-20261214.txt. 실자금 생성 차단 및 재현용 보존.",
+                    H1_ONLY, List.of("BTC", "ETH", "SOL"),
+                    "[기각·보존] H4 변동성 수축 후 돌파 (H1 전용) — 2026-12-14 8코인 H1 검증에서 FAIL 기각되어 "
+                            + "신규 실전·동적 세션 생성이 차단되었습니다(재현용 보존)."),
+
             e("COMPOSITE_MOMENTUM", Visibility.LEGACY_HIDDEN, true, true,
                     LiveReadiness.DEPRECATED,
                     "V1 무필터 구버전. V41 스케줄러·StrategySelector 호환 위해 등록 유지, 신규 실전/동적 차단 (V2 사용 권장).",

@@ -365,6 +365,7 @@ export interface BatchBacktestRequest {
 export interface PaperSession {
   id: number;
   strategyName: string;
+  strategyParams?: Record<string, unknown> | null;
   coinPair: string;
   timeframe: string;
   status: 'RUNNING' | 'STOPPED';

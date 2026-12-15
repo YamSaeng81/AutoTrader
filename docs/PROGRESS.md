@@ -1,5 +1,9 @@
 # 최근 작업 이력
 
+**12-15 운영 7d781b7ad 배포·전향 A/B 9쌍 착수:** 4엔진 옵트인 진입 품질 필터(`EntryFilterGate` F1 BTC 480H/168H 약세 차단+2분 최신성 검사·F2 24h 수익률·F3 거래량, `EntryFilterValidation` 분리, `EngineParityTest` 28/28, FE UI 포함) 및 H4 기각(`H4_SQUEEZE_BREAKOUT` `LEGACY_HIDDEN`+`DEPRECATED`) 운영 반영 완료. 12-14~15 대규모 H1 검증 결과(트레일링·보유시간·SL3%·H4 스퀴즈·D1 크로스섹셔널·H1 단기 역추세 전부 기각, `F1+F2 3.0%`만 기존 8코인 BT +5.49%·PF 1.21 및 미열람 8코인 WF OOS +3.00%·기대값 +1.204% 통과)에 따라 `T0=2026-12-15 08:29 KST` 기준 9쌍 전향 모의투자 A/B(`#607..615 ON` vs `#616..624 OFF`, 3.0% 고정, 실거래 `#216/#95` 무영향) 착수 및 비교 리포트 정상 확인. [사전등록](F1F2_FORWARD_AB_PREREG_20261215.md) · [야간강건성](evidence/overnight-f1f2-robustness-20261215.txt) · [3차필터](evidence/h1-entry-filter-exp3-20261214.txt)
+
+**12-14 H1 청산·진입·신규 알파 체계적 검증:** M15 9전략 전패 대비 H1 우위 확정 후 M15 모의 18세션(`#589..606`) 정리. 옵트인 이익 트레일링(`c744a1058`, WF 게이트 `_exitOverrides` 분리) 및 청산 레버(48h/72h/무제한/SL3%) 실험에서 v6 기본(`24h/SL 5%`) 우위 확인, 6축 진입 손실 진단으로 `F1+F2` 도출. `H4_SQUEEZE_BREAKOUT`(BT -16.62%·WF 0/8)·D1 크로스섹셔널(-37.95%)·H1 단기 역추세(4군 전패) 사전 실증 기각. [M15vsH1](evidence/m15-vs-h1-v6-20261214.txt) · [청산2차](evidence/h1-exit-lever-exp2-20261214.txt) · [진입진단](evidence/h1-entry-loss-diagnosis-20261214.txt) · [H4](evidence/h4-squeeze-validation-20261214.txt) · [D1](evidence/d1-cross-sectional-momentum-20261214.txt) · [역추세](evidence/h1-mean-reversion-prestudy-20261214.txt)
+
 12-07 Codex 16:20: 유한읽기16:15 정상종료63/오류0·95상시감시/임대유지.첫16시봉 평가5/원장5·전부HOLD/신규주문0 확인.입력제외 STABLE이력74<100·WLFI/BSV결측과분리,12칸41줄검증·추가제어/빌드0. [결과](evidence/postdeploy95-result-20261207/README.md)
 
 12-07 Codex: 사용자 명시승인으로94정지/잔여0·95 REAL1만원/H1 생성,581994e6/BE60c5da7d backend재기동·V97/평가원장활성 인수·95시작1회 완료.15:39:59 주보조/임대정상·203/95 RUNNING·신규주문0,옛94비용/기록·누적50000 유지.신규감시 관련69통과·기존전체2140/실패0/skip167연결,최초renewCount null 판정오류는재기동 없이 회복. [결과](evidence/evaluation-deploy-20261207/DEPLOYED.md)
