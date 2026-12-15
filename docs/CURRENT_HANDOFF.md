@@ -8,8 +8,8 @@
 - **Next Alpha #1 드롭 확정:** 무기한선물 음수 펀딩+베이시스 반등 24h 현물 매수는 개발 구간 Net PF `1.01`·Daily Sharpe `0.06`·AVAX/LINK 72% 편중·BTC/ETH 0건으로 홀드아웃 미개방 드롭([funding-basis-dev-20261215.json](evidence/funding-basis-dev-20261215.json)).
 - **차기 진행 상태 (로컬 검증 완료·미배포 + 진행 중):**
   - ✅ **FD03 풀스택 완료(로컬 커밋, 미배포):** 백엔드 `V100__session_equity_snapshot.sql`·`SessionEquitySnapshotService`(기본 `enabled=false`, `#522..587` 수집 제외·API 403, Claude **110/110 GO**) + UI `SessionEquityCurveCard` & FE05 3·4차(`/performance`·`/paper-trading/history` 보호 66세션 차단, `/trading/history`·`/logs`·`/logs/signal-quality`, Codex **114/114 + 브라우저 14/14 PASS**, `ae53a63c`).
-  - ✅ **FD02 1·2차 백엔드 GO(86/86, 커밋 대기):** `V101__capital_ledger_event.sql` 실자금 Append-only 원장(`available_before_krw`·`id DESC` 인덱스·17곳 전수 연결) + 단건 조회 API(`GET /api/v1/trading/capital-ledger/{kind}/{sessionId}`). 3차 UI(`SessionCapitalLedgerCard`) 구현 중.
-  - 🔒 **Next Alpha #2 구현 완료:** [사전등록서](KRW_BTC_DISCOUNT_PREREG_20261215.md) + `scripts/krw_btc_discount_study/` 수집·평가·합성 8테스트 완료(로컬 `--window dev` 1회 평가 대기).
+  - ✅ **FD02 풀스택 GO(BE 86/86 · FE 120/120, 커밋·배포 대기):** `V101__capital_ledger_event.sql` 실자금 Append-only 원장(`available_before_krw`·`id DESC` 인덱스·17곳 전수 연결) + 단건 조회 API(`GET /api/v1/trading/capital-ledger/{kind}/{sessionId}`) + LIVE/DYNAMIC `REAL` 전용 `SessionCapitalLedgerCard` 지연 로드 탭.
+  - 🔒 **Next Alpha #2 구현·합성 검증 GO(8/8):** [사전등록서](KRW_BTC_DISCOUNT_PREREG_20261215.md) + `scripts/krw_btc_discount_study/` 수집·평가·합성 8테스트(Claude **8/8 GO**, `--window dev` 1회 평가 대기).
   - 🔄 **차기 우선 A 후보:** **FD06**(읽기 전용 공유 계좌 ↔ 세션 자본 대조 API + `LiveTradingService.detectUntrackedBalances` 결함 2건 별도 검토).
 - **H1 `F1+F2 (3.0%)` 전향 모의투자 A/B 9쌍 (`T0 = 2026-12-15 08:29:00 KST`):** 실험군 ON(`#607..615`) vs 대조군 OFF(`#616..624`), `KRW-BTC/ETH/SOL` × 3전략, `H1 LIVE_ALIGNED` 24h/SL5%. 주간 점검: `.\scripts\ops\report_h1_f1f2_ab_prod.ps1`. 파라미터·코인 중도 변경 금지. [사전 등록서](F1F2_FORWARD_AB_PREREG_20261215.md)
 - **H1 `F1+F2 + VolTarget (2.5%)` 전향 모의투자 Arm C 9세션 (`T0_VT = 2026-12-15 12:58:00 KST`):** `#625..633`, `KRW-BTC/ETH/SOL` × 3전략. 주간 점검: `.\scripts\ops\report_h1_f1f2_vt_armc_prod.ps1`. [부속 사전등록서](F1F2_VT_FORWARD_ARM_C_PREREG_20261215.md)
