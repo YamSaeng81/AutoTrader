@@ -189,12 +189,7 @@ export function lifecycleOf(raw: unknown): Lifecycle {
  * LIVE/DYNAMIC: 확인된 PAPER 이고 시작 전·종료 상태일 때만 삭제 버튼을 쓸 수 있다. REAL·모드 미확인은 원장 보존으로 막는다.
  * (잔여 포지션·주문·정산·정리 대기는 화면이 모른다 — 서버가 거절한다.)
  */
-export function sessionDeleteBlock(mode: unknown, status: unknown): string | null {
-  if (mode === 'REAL') return '삭제 불가 — REAL 실자금 세션은 원장 보존 대상';
-  if (mode !== 'PAPER') return '삭제 불가 — 자금 모드 미확인(실자금일 수 있음)';
-  if (status !== 'CREATED' && status !== 'STOPPED' && status !== 'EMERGENCY_STOPPED') return '삭제 불가 — 시작 전·종료 상태가 아님';
-  return null;
-}
+export { sessionDeleteBlock } from '../tradingHistory';
 
 /** 보존 대상 모의 세션(paper_trading 522~587) — 단건·다건 삭제 불가. 다른 종류의 세션 번호에는 쓰지 않는다. */
 export const PROTECTED_PAPER_MIN = 522;

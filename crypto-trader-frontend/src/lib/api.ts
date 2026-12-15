@@ -215,9 +215,10 @@ export const tradingApi = {
     // 성과 통계
     // closedSince: "YYYY-MM-DD" — 지정 시 그 이후 청산된 포지션만 집계 (P0 체결가 버그 이전
     // 오염 데이터 제외용, 2026-07-02 감사)
-    getPerformance: (closedSince?: string) =>
+    getPerformance: (closedSince?: string, signal?: AbortSignal) =>
         api.get<ApiResponse<PerformanceSummary>>('/api/v1/trading/performance', {
             params: closedSince ? { closedSince } : undefined,
+            signal,
         }).then(r => r.data),
 
     /** 벤치마크(매수 후 보유) 대비 알파 — 시장 대비 실제로 잘하고 있는지 판정용 */
@@ -284,8 +285,8 @@ export const accountApi = {
 };
 
 export const logsApi = {
-    regimeHistory: (size = 100) =>
-        api.get<ApiResponse<import('./types').RegimeChangeLog[]>>(`/api/v1/logs/regime-history?size=${size}`).then(r => r.data),
+    regimeHistory: (size = 100, signal?: AbortSignal) =>
+        api.get<ApiResponse<import('./types').RegimeChangeLog[]>>(`/api/v1/logs/regime-history?size=${size}`, { signal }).then(r => r.data),
     strategyWeights: () =>
         api.get<ApiResponse<Record<string, unknown>>>('/api/v1/logs/strategy-weights').then(r => r.data),
     optimizeWeights: () =>

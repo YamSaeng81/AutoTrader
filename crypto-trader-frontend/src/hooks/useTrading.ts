@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { tradingApi } from '@/lib/api';
+import { requireTradingSessions } from '@/lib/tradingHistory';
 import type {
   TradingStatus, Position, LiveOrder, ExchangeHealth, RiskConfig,
   PageResponse, LiveTradingSession, LiveTradingStartRequest, MultiStrategyLiveTradingRequest,
@@ -30,12 +31,12 @@ export function useTradingStatus() {
 }
 
 // ─── 세션 목록 (5초 갱신) ─────────────────────────────────────────────────────
-export function useTradingSessions() {
+export function useTradingSessions({ strict = false } = {}) {
   return useQuery({
     queryKey: tradingKeys.sessions(),
     queryFn: () => tradingApi.listSessions(),
     refetchInterval: 5000,
-    select: (res) => (res?.data as unknown as LiveTradingSession[]) ?? [],
+    select: strict ? requireTradingSessions : (res) => res?.data ?? [],
   });
 }
 

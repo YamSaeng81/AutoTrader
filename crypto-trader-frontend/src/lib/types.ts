@@ -588,10 +588,10 @@ export interface SessionPerformance {
   status: string;
   initialCapital: number;
   currentAsset: number;
-  realizedPnl: number;
-  unrealizedPnl: number;
-  totalPnl: number;
-  returnRatePct: number;
+  realizedPnl: number | null;
+  unrealizedPnl: number | null;
+  totalPnl: number | null;
+  returnRatePct: number | null;
   totalFee: number;
   totalTrades: number;
   winCount: number;
@@ -621,11 +621,11 @@ export interface RegimeStat {
 }
 
 export interface PerformanceSummary {
-  totalRealizedPnl: number;
-  totalUnrealizedPnl: number;
-  totalPnl: number;
+  totalRealizedPnl: number | null;
+  totalUnrealizedPnl: number | null;
+  totalPnl: number | null;
   totalInitialCapital: number;
-  returnRatePct: number;
+  returnRatePct: number | null;
   totalFee: number;
   totalTrades: number;
   winCount: number;

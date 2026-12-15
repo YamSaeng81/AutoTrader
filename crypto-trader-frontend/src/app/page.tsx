@@ -261,11 +261,11 @@ export default function DashboardPage() {
     const { data: livePerfRaw } = performance;
 
     // 실전 세션별 수익률 바 차트
-    const perfChartData = (livePerfRaw?.sessions ?? []).map(s => ({
+    const perfChartData = (livePerfRaw?.sessions ?? []).flatMap(s => s.returnRatePct == null ? [] : [{
         name: `${s.strategyType} / ${s.coinPair}`,
         returnPct: Number(s.returnRatePct.toFixed(2)),
         status: s.status,
-    }));
+    }]);
     const CHART_BAR_WIDTH = 72; // 세션 1개당 픽셀 폭
     const chartScrollWidth = Math.max(500, perfChartData.length * CHART_BAR_WIDTH);
 
