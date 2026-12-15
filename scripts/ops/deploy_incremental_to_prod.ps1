@@ -9,7 +9,7 @@
        - 서버 HEAD가 BaseCommit과 일치하는지 확인
        - 추적 수정 파일이 docker-compose.prod.yml 1개뿐인지 확인
        - docker-compose.prod.yml Stage-C SHA-256(f4c40a97...) 확인
-       - 실자금 열린 포지션(OPEN/CLOSING) = 0 및 미결 주문(PENDING/SUBMITTED/PARTIAL) = 0 강제
+       - 실자금 열린 포지션(OPEN/CLOSING) = 0 및 미결 주문(PENDING/INTENT_READY/SUBMITTING/UNKNOWN/SUBMITTED/PARTIAL_FILLED) = 0 강제
        - 미추적/무시 파일(.gitignore 포함)과 신규 커밋 경로 충돌 0건 검증
        - Flyway 최신 버전(V98) 확인
     3) 사용자 최종 승인('YES') 후 2차 SSH 연결(총 SSH 2회로 포트 1822 연속 접속 제한 회피):
@@ -154,7 +154,7 @@ POS_LINE=$(docker compose -f docker-compose.prod.yml exec -T db psql -U trader -
 BEGIN TRANSACTION READ ONLY;
 SELECT
   (SELECT count(*) FROM position WHERE session_kind IN ('LIVE','DYNAMIC') AND status IN ('OPEN','CLOSING')),
-  (SELECT count(*) FROM \"order\" WHERE state IN ('PENDING','SUBMITTED','PARTIAL'));
+  (SELECT count(*) FROM \"order\" WHERE state IN ('PENDING','INTENT_READY','SUBMITTING','UNKNOWN','SUBMITTED','PARTIAL_FILLED'));
 COMMIT;
 " | grep -E '^[0-9]+\|[0-9]+$' | head -n 1)
 OPEN_POS=$(echo "$POS_LINE" | cut -d'|' -f1)
@@ -239,7 +239,7 @@ POS_LINE=$(docker compose -f docker-compose.prod.yml exec -T db psql -U trader -
 BEGIN TRANSACTION READ ONLY;
 SELECT
   (SELECT count(*) FROM position WHERE session_kind IN ('LIVE','DYNAMIC') AND status IN ('OPEN','CLOSING')),
-  (SELECT count(*) FROM \"order\" WHERE state IN ('PENDING','SUBMITTED','PARTIAL'));
+  (SELECT count(*) FROM \"order\" WHERE state IN ('PENDING','INTENT_READY','SUBMITTING','UNKNOWN','SUBMITTED','PARTIAL_FILLED'));
 COMMIT;
 " | grep -E '^[0-9]+\|[0-9]+$' | head -n 1)
 if [[ "$POS_LINE" != "0|0" ]]; then
