@@ -7,6 +7,8 @@ import { accountApi } from '@/lib/api';
 import type { AccountReconciliationResponse, ApiResponse } from '@/lib/types';
 import {
   classifyReconciliationError,
+  countExcludedExternalCoins,
+  countReconciliationWarnings,
   formatReconcileKrw,
   formatReconcileKst,
   formatReconcileQty,
@@ -87,6 +89,8 @@ export function AccountReconciliationCard() {
   }, [load]);
 
   const busy = loading || refreshing;
+  const warningCount = data?.status === 'UNJUDGED' ? countReconciliationWarnings(data) : 0;
+  const excludedExternalCount = data ? countExcludedExternalCoins(data) : 0;
 
   return (
     <section
@@ -115,6 +119,14 @@ export function AccountReconciliationCard() {
                   {data.status === 'MISMATCH' && <ShieldAlert className="w-3.5 h-3.5" />}
                   {data.status === 'UNJUDGED' && <AlertTriangle className="w-3.5 h-3.5" />}
                   {getOverallStatusMeta(data.status).label}
+                </span>
+              )}
+              {warningCount > 0 && (
+                <span
+                  className={`inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full border ${getOverallStatusMeta('MISMATCH').badgeClass}`}
+                >
+                  <ShieldAlert aria-hidden="true" className="w-3.5 h-3.5" />
+                  불일치 {warningCount}건 함께 감지
                 </span>
               )}
             </div>
@@ -338,6 +350,7 @@ export function AccountReconciliationCard() {
                 >
                   · DB 초과 {data.coinSummary.dbExcessCount}
                 </span>
+                {excludedExternalCount > 0 && <span>· 제외 {excludedExternalCount}</span>}
               </div>
             </div>
 
@@ -409,7 +422,12 @@ export function AccountReconciliationCard() {
                             {formatSignedReconcileQty(c.diffQty)}
                           </td>
                           <td className="py-2.5 px-3 text-right tabular-nums text-slate-900 dark:text-slate-100">
-                            {formatReconcileKrw(c.estimatedDiffKrw)}
+                            <div>{formatReconcileKrw(c.estimatedDiffKrw)}</div>
+                            {c.estimatedDiffKrw === null && c.estimatedValueSource === 'UNKNOWN' && (
+                              <div className="text-[11px] text-slate-600 dark:text-slate-300">
+                                매수평균가 미확인
+                              </div>
+                            )}
                           </td>
                         </tr>
                       );

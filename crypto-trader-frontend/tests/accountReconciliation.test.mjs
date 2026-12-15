@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   classifyReconciliationError,
+  countExcludedExternalCoins,
+  countReconciliationWarnings,
   formatReconcileKrw,
   formatReconcileKst,
   formatReconcileQty,
@@ -66,6 +68,47 @@ test('종합·원화·코인 상태 배지 메타가 라이트·다크 클래스
   assert.notEqual(dust.badgeClass, untracked.badgeClass);
   assert.notEqual(untracked.badgeClass, dbExcess.badgeClass);
   assert.ok(dbExcess.badgeClass.includes('dark:'));
+});
+
+test('판정 보류 중 원화 초과 배정과 실제 코인 불일치를 각각 한 번 집계한다', () => {
+  const data = {
+    status: 'UNJUDGED',
+    krw: { status: 'OVER_ALLOCATED' },
+    coinSummary: { dbExcessCount: 1, untrackedExcessCount: 1 },
+    coins: ['DB_EXCESS', 'UNTRACKED_EXCESS', 'EXCLUDED_EXTERNAL', 'DUST', 'MATCH']
+      .map((status) => ({ status })),
+  };
+
+  assert.equal(countReconciliationWarnings(data), 3);
+  assert.equal(countReconciliationWarnings({ ...data, krw: null, coins: undefined }), 0);
+  assert.equal(countReconciliationWarnings(null), 0);
+  assert.equal(countReconciliationWarnings(undefined), 0);
+});
+
+test('외부·에어드랍 제외 배지는 라이트·다크 인디고 색상으로 기존 네 상태와 구분한다', () => {
+  const { label, badgeClass } = getCoinStatusMeta('EXCLUDED_EXTERNAL');
+  assert.equal(label, '외부·에어드랍 제외');
+
+  const classes = badgeClass.split(' ');
+  for (const token of ['bg-indigo-100', 'text-indigo-900', 'dark:bg-indigo-950', 'dark:text-indigo-200']) {
+    assert.ok(classes.includes(token));
+  }
+
+  for (const status of ['MATCH', 'DUST', 'UNTRACKED_EXCESS', 'DB_EXCESS']) {
+    const otherClasses = getCoinStatusMeta(status).badgeClass.split(' ');
+    assert.ok(!otherClasses.includes('bg-indigo-100'));
+    assert.ok(!otherClasses.includes('dark:bg-indigo-950'));
+  }
+});
+
+test('제외 건수가 생략된 응답은 코인 행에서 집계하고 서버가 제공한 0을 유지한다', () => {
+  const legacy = { coins: [{ status: 'DUST' }] };
+  assert.equal(countExcludedExternalCoins(legacy), 0);
+
+  const withoutCount = { coins: [...legacy.coins, { status: 'EXCLUDED_EXTERNAL' }] };
+  assert.equal(countExcludedExternalCoins(withoutCount), 1);
+  assert.equal(countExcludedExternalCoins({ ...withoutCount, excludedExternalCount: 0 }), 0);
+  assert.equal(countExcludedExternalCoins({ ...withoutCount, excludedExternalCount: 2 }), 2);
 });
 
 test('미판정 사유 라벨이 3종 사유와 미지 사유를 안전하게 매핑한다', () => {

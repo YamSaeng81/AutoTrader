@@ -1137,7 +1137,7 @@ export interface SessionCapitalLedgerResponse {
 /** FD06 읽기 전용 공유 계좌 ↔ 실자금 세션 자본 대조 응답 타입. */
 export type AccountReconciliationOverallStatus = 'MATCH' | 'MISMATCH' | 'UNJUDGED';
 export type AccountReconciliationKrwStatus = 'MATCH' | 'SURPLUS_UNASSIGNED' | 'OVER_ALLOCATED' | 'UNJUDGED';
-export type AccountReconciliationCoinStatus = 'MATCH' | 'DUST' | 'UNTRACKED_EXCESS' | 'DB_EXCESS';
+export type AccountReconciliationCoinStatus = 'MATCH' | 'DUST' | 'UNTRACKED_EXCESS' | 'DB_EXCESS' | 'EXCLUDED_EXTERNAL';
 export type AccountReconciliationUnjudgedReason =
   | 'IN_FLIGHT_ORDERS'
   | 'PENDING_FILL_ACCOUNTING'
@@ -1213,5 +1213,6 @@ export interface AccountReconciliationResponse {
   dustThresholdKrw: number;
   krw: AccountReconciliationKrw;
   coinSummary: AccountReconciliationCoinSummary;
+  excludedExternalCount?: number;
   coins: AccountReconciliationCoin[];
 }

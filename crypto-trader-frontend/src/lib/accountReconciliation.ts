@@ -2,6 +2,7 @@ import type {
   AccountReconciliationCoinStatus,
   AccountReconciliationKrwStatus,
   AccountReconciliationOverallStatus,
+  AccountReconciliationResponse,
   AccountReconciliationUnjudgedReason,
 } from './types';
 
@@ -80,7 +81,29 @@ const COIN_STATUS_META: Record<AccountReconciliationCoinStatus, ReconciliationBa
     badgeClass:
       'bg-red-50 text-red-800 border-red-700 dark:bg-red-950 dark:text-red-200 dark:border-red-400',
   },
+  EXCLUDED_EXTERNAL: {
+    label: '외부·에어드랍 제외',
+    badgeClass:
+      'bg-indigo-100 text-indigo-900 border-indigo-600 dark:bg-indigo-950 dark:text-indigo-200 dark:border-indigo-400',
+  },
 };
+
+export function countReconciliationWarnings(
+  data: Pick<AccountReconciliationResponse, 'krw' | 'coins'> | null | undefined,
+): number {
+  const krwWarnings = data?.krw?.status === 'OVER_ALLOCATED' ? 1 : 0;
+  const coinWarnings = data?.coins?.filter(
+    (coin) => coin.status === 'DB_EXCESS' || coin.status === 'UNTRACKED_EXCESS',
+  ).length ?? 0;
+  return krwWarnings + coinWarnings;
+}
+
+export function countExcludedExternalCoins(
+  data: Pick<AccountReconciliationResponse, 'excludedExternalCount' | 'coins'>,
+): number {
+  return data.excludedExternalCount ??
+    data.coins.filter((coin) => coin.status === 'EXCLUDED_EXTERNAL').length;
+}
 
 const UNJUDGED_REASON_LABELS: Record<AccountReconciliationUnjudgedReason, string> = {
   IN_FLIGHT_ORDERS: '진행·불명 상태 주문 존재',
