@@ -31,11 +31,12 @@ import { TrialCostCapPanel } from '@/components/session-detail/TrialCostCapPanel
 import { SupervisionLeaseStatus } from '@/components/session-detail/SupervisionLeaseStatus';
 import { SessionConfigSummary } from '@/components/session-detail/SessionConfigSummary';
 import { SessionEquityCurveCard } from '@/components/session-detail/SessionEquityCurveCard';
+import { SessionCapitalLedgerCard } from '@/components/session-detail/SessionCapitalLedgerCard';
 import { EntryPauseNotice } from '@/components/trading/EntryPauseNotice';
 import { isLeaseView } from '@/lib/sessionDetail/lease';
 
 type Row = Record<string, unknown>;
-type TabKey = 'summary' | 'positions' | 'decisions' | 'settings';
+type TabKey = 'summary' | 'positions' | 'decisions' | 'ledger' | 'settings';
 const KEY = (id: number, ...rest: unknown[]) => ['session-detail', 'DYNAMIC', id, ...rest] as const;
 
 const EXIT_REASON: Record<string, string> = {
@@ -220,6 +221,7 @@ export default function DynamicSessionDetailPage({ params }: { params: Promise<{
         { key: 'summary', label: '요약' },
         { key: 'positions', label: '포지션·이력', count: history.state === 'ok' ? hist?.length : undefined },
         { key: 'decisions', label: '판단 기록' },
+        ...(mode.mode === 'REAL' ? [{ key: 'ledger' as const, label: '자금 원장' }] : []),
         { key: 'settings', label: '설정·위험' },
       ]} />
 
@@ -343,6 +345,12 @@ export default function DynamicSessionDetailPage({ params }: { params: Promise<{
         </div>
         <TrialCostCapPanel d={cap} now={now} who={{ kind: 'DYNAMIC', id: sid, mode: mode.mode }} />
       </TabPanel>
+
+      {mode.mode === 'REAL' && (
+        <TabPanel k="ledger" active={tab}>
+          {tab === 'ledger' && <SessionCapitalLedgerCard detailKind="DYNAMIC" sessionId={sid} fundMode={mode.mode} />}
+        </TabPanel>
+      )}
     </Shell>
   );
 }

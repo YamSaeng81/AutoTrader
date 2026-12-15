@@ -9,6 +9,7 @@ import type {
     SignalStatsResponse, NightlySchedulerConfig, BacktestJob,
     EntryPauseStatus, EntryPauseRequest, EntryResumeRequest,
     EquitySnapshotSessionKind, EquitySnapshotGranularity, SessionEquitySnapshotSeries,
+    CapitalLedgerSessionKind, CapitalLedgerEventType, SessionCapitalLedgerResponse,
 } from './types';
 
 // 클라이언트 컴포넌트에서 사용: /api/proxy 경유 → 서버사이드에서 API_TOKEN 주입
@@ -233,6 +234,31 @@ export const tradingApi = {
     /** 벤치마크(매수 후 보유) 대비 알파 — 시장 대비 실제로 잘하고 있는지 판정용 */
     getBenchmarkAlpha: () =>
         api.get<ApiResponse<BenchmarkAlpha>>('/api/v1/trading/benchmark-alpha').then(r => r.data),
+};
+
+/** FD02 — 실자금(LIVE · DYNAMIC REAL) 단건 세션 자금 변동 원장 조회 API. */
+export const capitalLedgerApi = {
+    get: (
+        kind: CapitalLedgerSessionKind,
+        sessionId: number,
+        options?: {
+            eventType?: CapitalLedgerEventType;
+            beforeId?: number;
+            limit?: number;
+            signal?: AbortSignal;
+        },
+    ) => {
+        const params: Record<string, string | number> = {};
+        if (options?.eventType) params.eventType = options.eventType;
+        if (options?.beforeId != null) params.beforeId = options.beforeId;
+        if (options?.limit != null) params.limit = options.limit;
+        return api
+            .get<ApiResponse<SessionCapitalLedgerResponse>>(
+                `/api/v1/trading/capital-ledger/${kind}/${sessionId}`,
+                { params, signal: options?.signal },
+            )
+            .then(r => r.data);
+    },
 };
 
 /** GET /api/v1/trading/benchmark-alpha 응답 */

@@ -1075,3 +1075,61 @@ export interface TrialCostCapView {
   lastDecisionSource: string | null;
   snapshot: string | null;
 }
+
+/** FD02 단건 자금 변동 원장 — 실자금(LIVE · DYNAMIC REAL) 세션 전용. */
+export type CapitalLedgerSessionKind = 'LIVE' | 'DYNAMIC';
+
+export type CapitalLedgerEventType =
+  | 'RESERVE'
+  | 'RESERVE_RELEASE'
+  | 'BUY_REFUND'
+  | 'SELL_CREDIT'
+  | 'PHANTOM_SELL_CREDIT'
+  | 'MANUAL_RELEASE'
+  | 'ORPHAN_RESTORE'
+  | 'RECONCILE'
+  | 'OTHER';
+
+export type CapitalLedgerCoverage = 'NO_EVENTS' | 'SINCE_LEDGER_START' | 'FROM_CREATION';
+
+export interface CapitalLedgerEventItem {
+  id: number;
+  eventType: CapitalLedgerEventType | string;
+  deltaAvailableKrw: number;
+  deltaTotalAssetKrw: number | null;
+  availableBeforeKrw: number | null;
+  availableAfterKrw: number | null;
+  orderId: number | null;
+  positionId: number | null;
+  settlementOrderRef: string | null;
+  source: string;
+  txMode: 'WITHIN' | 'REQUIRES_NEW' | string;
+  createdAt: string;
+}
+
+export interface CapitalLedgerSummary {
+  coverage: CapitalLedgerCoverage | string;
+  totalEventCount: number;
+  firstEventId: number | null;
+  firstEventAt: string | null;
+  openingAvailableKrw: number | null;
+  recordedDeltaSumKrw: number;
+  latestEventId: number | null;
+  latestEventAt: string | null;
+  latestAvailableAfterKrw: number | null;
+  currentAvailableKrw: number | null;
+  currentReadAt: string;
+  chainConsistent: boolean | null;
+  currentMatchesLatest: boolean | null;
+  preLedgerDeltaKrw: number | null;
+}
+
+export interface SessionCapitalLedgerResponse {
+  sessionKind: CapitalLedgerSessionKind;
+  sessionId: number;
+  summary: CapitalLedgerSummary;
+  count: number;
+  hasMore: boolean;
+  nextBeforeId: number | null;
+  items: CapitalLedgerEventItem[];
+}

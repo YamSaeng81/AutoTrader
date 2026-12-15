@@ -26,6 +26,7 @@ import {
 import { SessionPriceChart } from '@/components/session-detail/SessionPriceChart';
 import { SessionConfigSummary } from '@/components/session-detail/SessionConfigSummary';
 import { SessionEquityCurveCard } from '@/components/session-detail/SessionEquityCurveCard';
+import { SessionCapitalLedgerCard } from '@/components/session-detail/SessionCapitalLedgerCard';
 import { EntryPauseNotice } from '@/components/trading/EntryPauseNotice';
 import { DecisionTable, latestDecisionLine } from '@/components/session-detail/DecisionLog';
 import { OrderTable, OrderPager } from '@/components/session-detail/SessionOrders';
@@ -34,7 +35,7 @@ import { SupervisionLeaseStatus } from '@/components/session-detail/SupervisionL
 import { isLeaseView } from '@/lib/sessionDetail/lease';
 
 type Row = Record<string, unknown>;
-type TabKey = 'summary' | 'positions' | 'decisions' | 'settings';
+type TabKey = 'summary' | 'positions' | 'decisions' | 'ledger' | 'settings';
 
 const KEY = (id: number, ...rest: unknown[]) => ['session-detail', 'LIVE', id, ...rest] as const;
 
@@ -197,6 +198,7 @@ export default function LiveSessionDetailPage({ params }: { params: Promise<{ se
         { key: 'summary', label: '요약' },
         { key: 'positions', label: '포지션·주문', count: positions.state === 'ok' ? current.length : undefined },
         { key: 'decisions', label: '판단 기록' },
+        ...(mode.mode === 'REAL' ? [{ key: 'ledger' as const, label: '자금 원장' }] : []),
         { key: 'settings', label: '설정·위험' },
       ]} />
 
@@ -275,6 +277,12 @@ export default function LiveSessionDetailPage({ params }: { params: Promise<{ se
         </Panel>
         <TrialCostCapPanel d={cap} now={now} who={{ kind: 'LIVE', id: sid, mode: mode.mode }} />
       </TabPanel>
+
+      {mode.mode === 'REAL' && (
+        <TabPanel k="ledger" active={tab}>
+          {tab === 'ledger' && <SessionCapitalLedgerCard detailKind="LIVE" sessionId={sid} fundMode={mode.mode} />}
+        </TabPanel>
+      )}
     </Shell>
   );
 }
