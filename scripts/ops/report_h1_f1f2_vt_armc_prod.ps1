@@ -17,8 +17,8 @@ param(
     [string]$SshHost = "yhpapa.iptime.org",
     [int]$SshPort = 1822,
     [string]$SshUser = "manicstr",
-    [string]$T0VtKst = "",
-    [string]$ArmCIds = "",
+    [string]$T0VtKst = "2026-12-15 12:58:00",
+    [string]$ArmCIds = "625,626,627,628,629,630,631,632,633",
     [string]$SavePath = ""
 )
 
@@ -60,13 +60,25 @@ ARMC_IDS="$ArmCIds"
 if [[ -z "$T0_VT_KST" ]]; then
   T0_VT_KST=$(docker compose -f docker-compose.prod.yml exec -T db psql -U trader -d crypto_auto_trader -tA -c "
   BEGIN TRANSACTION READ ONLY;
-  SELECT to_char(MAX(created_at) AT TIME ZONE 'Asia/Seoul', 'YYYY-MM-DD HH24:MI:SS')
+  SELECT to_char(MAX(started_at) AT TIME ZONE 'Asia/Seoul', 'YYYY-MM-DD HH24:MI:SS')
   FROM paper_trading.virtual_balance
   WHERE timeframe = 'H1'
     AND strategy_params->>'entryFilter.blockBtcBearMacro' = 'true'
     AND (COALESCE(strategy_params, '{}'::jsonb) ? 'volTarget.targetDailyVolPct');
   COMMIT;
   " | grep -E '^[0-9]{4}-[0-9]{2}-[0-9]{2}' | head -n 1 || true)
+fi
+
+if [[ -z "$ARMC_IDS" ]]; then
+  ARMC_IDS=$(docker compose -f docker-compose.prod.yml exec -T db psql -U trader -d crypto_auto_trader -tA -c "
+  BEGIN TRANSACTION READ ONLY;
+  SELECT string_agg(id::text, ',' ORDER BY id)
+  FROM paper_trading.virtual_balance
+  WHERE timeframe = 'H1'
+    AND strategy_params->>'entryFilter.blockBtcBearMacro' = 'true'
+    AND (COALESCE(strategy_params, '{}'::jsonb) ? 'volTarget.targetDailyVolPct');
+  COMMIT;
+  " | grep -E '^[0-9]+(,[0-9]+)*$' | head -n 1 || true)
 fi
 
 if [[ -z "$T0_VT_KST" ]]; then

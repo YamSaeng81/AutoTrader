@@ -35,7 +35,12 @@
 - 기존 66세션(`#522..587`) 중간 성과 열람 금지 및 기존 실거래(`LIVE #216`, `DYNAMIC #95`) 현상 유지.
 - 전용 리포트([report_h1_f1f2_vt_armc_prod.ps1](../scripts/ops/report_h1_f1f2_vt_armc_prod.ps1))는 명시적 Arm C ID 목록과 `strategy_params ? 'volTarget.targetDailyVolPct'` 이중 조건으로만 집계한다(가드 G3).
 
-## 4. 착수 기록 (착수 후 기입)
+## 4. 착수 기록 (확정)
 
-- **Arm C 세션 ID**: _(착수 직후 기입)_
-- **공통 기준 시각 `T0_VT` (KST)**: _(착수 직후 기입)_
+- **운영 기준 HEAD**: `f3e03cb8` (`HEALTH=UP`, `LIVE #216` / `DYNAMIC #95` `RUNNING` 불변, 모의투자 슬롯 `94 → 103/120`)
+- **Arm C 세션 ID (9세션)**: **`#625..633`** (`625,626,627,628,629,630,631,632,633`)
+  - `KRW-BTC`: `#625` (`COMPOSITE_MTF_BTC`), `#626` (`COMPOSITE_MTF_MOMENTUM`), `#627` (`COMPOSITE_MOMENTUM_ICHIMOKU_V2`)
+  - `KRW-ETH`: `#628` (`COMPOSITE_MTF_BTC`), `#629` (`COMPOSITE_MTF_MOMENTUM`), `#630` (`COMPOSITE_MOMENTUM_ICHIMOKU_V2`)
+  - `KRW-SOL`: `#631` (`COMPOSITE_MTF_BTC`), `#632` (`COMPOSITE_MTF_MOMENTUM`), `#633` (`COMPOSITE_MOMENTUM_ICHIMOKU_V2`)
+- **공통 기준 시각 `T0_VT` (KST)**: **`2026-12-15 12:58:00 KST`**
+- **초기 비교 리포트 검증**: `2026-12-15 12:59:32 KST` (`report_h1_f1f2_vt_armc_prod.ps1`) — Arm B `9/9 RUNNING` vs Arm C `9/9 RUNNING`, G8 `deadline_late=0` / `expired=0` 정상 확인.
