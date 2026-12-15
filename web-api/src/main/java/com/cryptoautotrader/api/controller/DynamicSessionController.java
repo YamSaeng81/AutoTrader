@@ -493,6 +493,7 @@ public class DynamicSessionController {
         m.put("maxSpreadPct",      s.getMaxSpreadPct());
         m.put("watchlistRefreshMin", s.getWatchlistRefreshMin());
         m.put("maxHoldHours",      s.getMaxHoldHours());
+        m.put("strategyParams",    s.getStrategyParams());
         m.put("watchlistRefreshedAt", s.getWatchlistRefreshedAt() != null
                 ? s.getWatchlistRefreshedAt().toString() : null);
         m.put("watchlistJson",     s.getWatchlistJson());

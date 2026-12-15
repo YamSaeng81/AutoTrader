@@ -3378,7 +3378,7 @@ public class DynamicTradingService {
         if (!"RUNNING".equals(session.getStatus())) {
             log.error("[Dynamic] 매도 롤백 포지션 재결속 불가 — 세션 비가동 (posId={}, sessionId={}, status={}). 수동 조치 필요",
                     pos.getId(), sessionId, session.getStatus());
-            telegramService.sendCustomNotification(String.format(
+            telegramService.notifyDynamicEmergency(String.format(
                     "⚠️ [동적#%d] 매도 실패 포지션 방치 위험: %s (posId=%d) — 세션이 %s 상태라 자동 재결속 불가. 수동 청산 필요",
                     sessionId, pos.getCoinPair(), pos.getId(), session.getStatus()));
             return;
@@ -3407,7 +3407,7 @@ public class DynamicTradingService {
             // 세션이 이미 다른 코인을 매수한 경우 — 단일 포지션 상태 머신으로는 자동 복구 불가
             log.error("[Dynamic] 매도 롤백 포지션 재결속 불가 — 세션이 다른 코인 감시 중 (posId={}, coin={}, sessionId={}, current={})",
                     pos.getId(), pos.getCoinPair(), sessionId, session.getCurrentCoinPair());
-            telegramService.sendCustomNotification(String.format(
+            telegramService.notifyDynamicEmergency(String.format(
                     "🚨 [동적#%d] 매도 실패 포지션 방치: %s (posId=%d) — 세션은 이미 %s 감시 중이라 자동 재결속 불가. 수동 청산 필요",
                     sessionId, pos.getCoinPair(), pos.getId(), session.getCurrentCoinPair()));
         }
@@ -3796,7 +3796,7 @@ public class DynamicTradingService {
                 sid, kind, available, total, openPositions.size(), invested, coins);
 
         try {
-            telegramService.sendCustomNotification(String.format(
+            telegramService.notifyDynamicEmergency(String.format(
                     "🔴 [동적#%d] 잔고 정합성 이상\n"
                             + "포지션 %d건(%s)을 들고 있는데 원금 %s원이 가용 잔고에 그대로 있습니다.\n"
                             + "가용 %s / 평가 %s — 같은 돈으로 재매수될 수 있어 중복 포지션 위험이 있습니다.\n"

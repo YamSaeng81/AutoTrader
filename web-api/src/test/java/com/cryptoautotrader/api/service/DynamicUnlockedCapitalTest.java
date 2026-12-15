@@ -12,6 +12,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.util.AopTestUtils;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.math.BigDecimal;
@@ -115,7 +116,8 @@ class DynamicUnlockedCapitalTest extends IntegrationTestBase {
 
         dynamicTradingService.reconcileDynamicSessionBalance();
 
-        verify(telegramService).sendCustomNotification(contains("잔고 정합성 이상"));
+        verify(telegramService).notifyDynamicEmergency(contains("잔고 정합성 이상"));
+        verify(telegramService, never()).sendCustomNotification(contains("잔고 정합성 이상"));
         assertThat(warnedSet()).contains(s.getId());
     }
 
@@ -127,7 +129,8 @@ class DynamicUnlockedCapitalTest extends IntegrationTestBase {
 
         dynamicTradingService.reconcileDynamicSessionBalance();
 
-        verify(telegramService).sendCustomNotification(contains("잔고 정합성 이상"));
+        verify(telegramService).notifyDynamicEmergency(contains("잔고 정합성 이상"));
+        verify(telegramService, never()).sendCustomNotification(contains("잔고 정합성 이상"));
     }
 
     @Test
@@ -138,7 +141,8 @@ class DynamicUnlockedCapitalTest extends IntegrationTestBase {
 
         dynamicTradingService.reconcileDynamicSessionBalance();
 
-        verify(telegramService).sendCustomNotification(contains("잔고 정합성 이상"));
+        verify(telegramService).notifyDynamicEmergency(contains("잔고 정합성 이상"));
+        verify(telegramService, never()).sendCustomNotification(contains("잔고 정합성 이상"));
     }
 
     @Test
@@ -149,6 +153,7 @@ class DynamicUnlockedCapitalTest extends IntegrationTestBase {
 
         dynamicTradingService.reconcileDynamicSessionBalance();
 
+        verify(telegramService, never()).notifyDynamicEmergency(contains("잔고 정합성 이상"));
         verify(telegramService, never()).sendCustomNotification(contains("잔고 정합성 이상"));
         assertThat(warnedSet()).doesNotContain(s.getId());
     }
@@ -160,6 +165,7 @@ class DynamicUnlockedCapitalTest extends IntegrationTestBase {
 
         dynamicTradingService.reconcileDynamicSessionBalance();
 
+        verify(telegramService, never()).notifyDynamicEmergency(contains("잔고 정합성 이상"));
         verify(telegramService, never()).sendCustomNotification(contains("잔고 정합성 이상"));
     }
 
@@ -173,7 +179,8 @@ class DynamicUnlockedCapitalTest extends IntegrationTestBase {
         dynamicTradingService.reconcileDynamicSessionBalance();
         dynamicTradingService.reconcileDynamicSessionBalance();
 
-        verify(telegramService).sendCustomNotification(contains("잔고 정합성 이상"));
+        verify(telegramService).notifyDynamicEmergency(contains("잔고 정합성 이상"));
+        verify(telegramService, never()).sendCustomNotification(contains("잔고 정합성 이상"));
     }
 
     @Test
@@ -188,6 +195,46 @@ class DynamicUnlockedCapitalTest extends IntegrationTestBase {
 
         // PAPER 관점에선 포지션이 없고 available < total → 기존 "고아 잔고" 경로로 간다.
         // 불변식 ② 알림은 나오면 안 된다.
+        verify(telegramService, never()).notifyDynamicEmergency(contains("잔고 정합성 이상"));
         verify(telegramService, never()).sendCustomNotification(contains("잔고 정합성 이상"));
+    }
+
+    @Test
+    @DisplayName("매도 롤백 재결속 불가(세션 비가동) — DYN_EMERGENCY로 경보한다")
+    void reattachRolledBackPosition_stoppedSession_notifiesDynamicEmergency() {
+        DynamicSessionEntity s = newSession(false, "1775.00", "8875.00", null);
+        s.setStatus("STOPPED");
+        s.setScanState("SCANNING");
+        dynamicSessionRepository.saveAndFlush(s);
+        PositionEntity pos = positionRepository.saveAndFlush(PositionEntity.builder()
+                .coinPair("KRW-BTC").side("BUY")
+                .entryPrice(new BigDecimal("100000000")).avgPrice(new BigDecimal("100000000"))
+                .size(new BigDecimal("0.0001")).investedKrw(new BigDecimal("10000.00"))
+                .status("OPEN").sessionId(s.getId()).sessionKind("DYNAMIC")
+                .build());
+
+        DynamicTradingService target = AopTestUtils.getUltimateTargetObject(dynamicTradingService);
+        ReflectionTestUtils.invokeMethod(target, "reattachRolledBackPosition", pos, false);
+
+        verify(telegramService).notifyDynamicEmergency(contains("매도 실패 포지션 방치 위험"));
+        verify(telegramService, never()).sendCustomNotification(contains("매도 실패 포지션 방치"));
+    }
+
+    @Test
+    @DisplayName("매도 롤백 재결속 불가(세션이 다른 코인 감시 중) — DYN_EMERGENCY로 경보한다")
+    void reattachRolledBackPosition_monitoringOtherCoin_notifiesDynamicEmergency() {
+        DynamicSessionEntity s = newSession(false, "1775.00", "8875.00", "KRW-ETH");
+        PositionEntity pos = positionRepository.saveAndFlush(PositionEntity.builder()
+                .coinPair("KRW-BTC").side("BUY")
+                .entryPrice(new BigDecimal("100000000")).avgPrice(new BigDecimal("100000000"))
+                .size(new BigDecimal("0.0001")).investedKrw(new BigDecimal("10000.00"))
+                .status("OPEN").sessionId(s.getId()).sessionKind("DYNAMIC")
+                .build());
+
+        DynamicTradingService target = AopTestUtils.getUltimateTargetObject(dynamicTradingService);
+        ReflectionTestUtils.invokeMethod(target, "reattachRolledBackPosition", pos, false);
+
+        verify(telegramService).notifyDynamicEmergency(contains("매도 실패 포지션 방치:"));
+        verify(telegramService, never()).sendCustomNotification(contains("매도 실패 포지션 방치"));
     }
 }

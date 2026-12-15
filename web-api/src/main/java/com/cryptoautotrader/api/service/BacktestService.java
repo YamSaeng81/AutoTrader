@@ -407,6 +407,7 @@ public class BacktestService {
         result.put("initialCapital", run.getInitialCapital());
         result.put("status", "COMPLETED");
         result.put("createdAt", run.getCreatedAt());
+        result.put("configJson", run.getConfigJson());
         if (metrics != null) {
             result.put("metrics", entityToMetricsMap(metrics));
         }
@@ -428,6 +429,7 @@ public class BacktestService {
                     map.put("initialCapital", run.getInitialCapital());
                     map.put("status", "COMPLETED");
                     map.put("createdAt", run.getCreatedAt());
+                    map.put("configJson", run.getConfigJson());
                     backtestMetricsRepository.findByBacktestRunIdAndSegment(run.getId(), "FULL")
                             .ifPresent(m -> map.put("metrics", entityToMetricsMap(m)));
                     return map;
@@ -448,6 +450,7 @@ public class BacktestService {
                     map.put("startDate", run.getStartDate());
                     map.put("endDate", run.getEndDate());
                     map.put("createdAt", run.getCreatedAt());
+                    map.put("configJson", run.getConfigJson());
                     if (run.getWfResultJson() != null) {
                         Map<String, Object> wfJson = run.getWfResultJson();
                         String verdict = wfJson.get("verdict") != null ? wfJson.get("verdict").toString() : null;
