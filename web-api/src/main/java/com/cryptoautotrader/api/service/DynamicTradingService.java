@@ -3991,6 +3991,19 @@ public class DynamicTradingService {
     private static final int SL_STALE_NOTIFY_STREAK = 5;
 
     /**
+     * FD04 (2026-12-15) — 동일 원인 SL 워치독 경보 재발송 쿨다운(분).
+     * 거래소 REST 장애와 텔레그램 장애/429가 겹칠 때 DYN_EMERGENCY 재시도(건당 최대 ~37초)로
+     * 50슬롯 텔레그램 큐가 포화되는 것을 막는다.
+     * 단, 가격 이상(INVALID_PRICE)은 기존 N17 수용 계약(매 주기 경보)을 유지하기 위해 쿨다운에서 제외한다.
+     */
+    static final long SL_ALERT_COOLDOWN_MINUTES = 15;
+
+    /** 세션별 마지막 SL 워치독 경보 기록 (원인 키 + 발송 시각). 테스트 시간 제어용 package-private. */
+    record SlAlertRecord(String causeKey, Instant sentAt) {}
+
+    final Map<Long, SlAlertRecord> slAlertCooldown = new ConcurrentHashMap<>();
+
+    /**
      * §9 — SL 미점검 세션 감시 (2026-08-06 신규, LIVE {@code warnStaleSlCheck}와 동일 패턴).
      *
      * <p>DYNAMIC은 이제껏 이런 워치독 자체가 없었다. WS 실시간 SL/TP 판정({@link #doOnRealtimePriceEvent})이
@@ -4024,6 +4037,7 @@ public class DynamicTradingService {
         List<DynamicSessionEntity> sessions = dynamicSessionRepo.findByStatus("RUNNING");
         if (sessions.isEmpty()) {
             slStaleStreak.clear();
+            slAlertCooldown.clear();
             return;
         }
 
@@ -4036,12 +4050,14 @@ public class DynamicTradingService {
                             sessionKind(s), s.getId(), "OPEN"));
             if (open.isEmpty()) {
                 slStaleStreak.remove(s.getId());
+                slAlertCooldown.remove(s.getId());
                 continue;   // 감시할 포지션이 없다 — SL 점검 대상이 아니다
             }
 
             Instant last = lastSlCheckAt.get(s.getId());
             if (last != null && !last.isBefore(threshold)) {
                 slStaleStreak.remove(s.getId());
+                slAlertCooldown.remove(s.getId());
                 continue;   // 정상 점검 중
             }
 
@@ -4070,26 +4086,52 @@ public class DynamicTradingService {
             boolean needsHuman = !fetched || !subscribed || streak >= SL_STALE_NOTIFY_STREAK;
             if (!needsHuman) continue;
 
+            String causeKey = !subscribed
+                    ? "UNSUBSCRIBED"
+                    : invalidPrice
+                    ? "INVALID_PRICE"
+                    : !fetched
+                    ? "FETCH_FAILED"
+                    : refresh.outcome() == ForceRefreshResult.Outcome.STALE
+                    ? "STALE"
+                    : "EVENT_PATH";
+
+            // FD04: 동일 원인 반복 경보는 15분 쿨다운으로 억제한다.
+            // 가격 이상(INVALID_PRICE)은 기존 N17 수용 계약(매 주기 경보) 유지를 위해 쿨다운에서 제외한다.
+            Instant now = Instant.now();
+            SlAlertRecord prevAlert = slAlertCooldown.get(s.getId());
+            boolean cooldownActive = !invalidPrice
+                    && prevAlert != null
+                    && causeKey.equals(prevAlert.causeKey())
+                    && now.isBefore(prevAlert.sentAt().plus(SL_ALERT_COOLDOWN_MINUTES, ChronoUnit.MINUTES));
+            if (cooldownActive) {
+                log.warn("[Dynamic][§9] SL 워치독 경보 쿨다운 억제: sessionId={} coin={} cause={} lastSent={}",
+                        s.getId(), coin, causeKey, prevAlert.sentAt());
+                slStaleStreak.put(s.getId(), 0);
+                continue;
+            }
+
             String cause = !subscribed
                     ? "이 코인이 WS 구독 목록에 없습니다 — 구독 배선 확인 필요."
                     : invalidPrice
                     ? String.format("REST 시세가 가격으로 볼 수 없는 값(trade_price %s, %s)이라 SL 점검에 쓰지 않았습니다 "
                             + "— 점검·매도 없음. 거래소 시세 응답을 확인하세요.",
-                            refresh.describePrice(), refresh.describeAge(Instant.now()))
+                            refresh.describePrice(), refresh.describeAge(now))
                     : !fetched
                     ? "REST 강제 갱신도 실패 — 거래소 API 상태를 확인하세요."
                     : refresh.outcome() == ForceRefreshResult.Outcome.STALE
                     ? String.format("REST 시세도 %s 값이라(기준 %d초) %d분 연속 실시간 SL 점검에 쓰지 못했습니다 "
                             + "— 낡은 시세로는 점검·매도하지 않습니다.",
-                            refresh.describeAge(Instant.now()), markPriceBook.maxAgeSeconds(), streak)
+                            refresh.describeAge(now), markPriceBook.maxAgeSeconds(), streak)
                     : String.format("REST 강제 갱신을 %d분 연속 시도했는데도 점검이 기록되지 않습니다 "
                             + "— 실시간 이벤트 경로가 죽었을 수 있습니다.", streak);
 
             // 🔴 N17: 가격 이상일 때는 "손절 자체가 멈춘 것은 아닙니다"를 붙이지 않는다 — 받은 값으로는 손절 판정을 할 수 없다.
             String tail = invalidPrice ? "" : " 60초 폴링은 계속 돌고 있으므로 손절 자체가 멈춘 것은 아닙니다.";
-            telegramService.sendCustomNotification(String.format(
+            telegramService.notifyDynamicEmergency(String.format(
                     "⚠️ [동적#%d] SL 실시간 감시 이상: %s (%d분 이상 미점검). %s%s",
                     s.getId(), coin, SL_STALE_WARN_MINUTES, cause, tail));
+            slAlertCooldown.put(s.getId(), new SlAlertRecord(causeKey, now));
 
             // 알림을 한 번 보냈으면 streak 을 다시 쌓게 해 같은 이상으로 매분 울리지 않도록 한다.
             slStaleStreak.put(s.getId(), 0);

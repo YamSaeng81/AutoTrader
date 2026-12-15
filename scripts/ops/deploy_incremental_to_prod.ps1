@@ -255,8 +255,8 @@ fi
 echo "=== 4. backend & frontend Docker 이미지 빌드 ==="
 docker compose -f docker-compose.prod.yml build backend frontend
 
-echo "=== 5. backend & frontend 재기동 (db/db-backup/redis/prometheus/grafana 무중단) ==="
-docker compose -f docker-compose.prod.yml up -d --no-deps backend frontend
+echo "=== 5. backend & frontend 재기동 (db/db-backup/redis/prometheus/grafana 무중단, graceful 90s) ==="
+docker compose -f docker-compose.prod.yml up -d --no-deps -t 90 backend frontend
 
 echo "=== 6. backend /actuator/health 기동 대기 (최대 120초) ==="
 HEALTH_OK=0
@@ -300,7 +300,7 @@ $rcDep = Invoke-RemoteBash -ScriptText $deployScript -RemoteTempPath $tmpDep
 if ($rcDep -ne 0) {
     Write-Host ""
     Write-Host "배포 중 오류 발생! 필요 시 서버 롤백 명령:" -ForegroundColor Red
-    Write-Host "  cd ~/crypto_trader/AutoTrader && git checkout -- docker-compose.prod.yml && git checkout $BaseCommit && cp -p docker-compose.prod.yml.bak-inc docker-compose.prod.yml && docker compose -f docker-compose.prod.yml build backend frontend && docker compose -f docker-compose.prod.yml up -d --no-deps backend frontend" -ForegroundColor Yellow
+    Write-Host "  cd ~/crypto_trader/AutoTrader && git checkout -- docker-compose.prod.yml && git checkout $BaseCommit && cp -p docker-compose.prod.yml.bak-inc docker-compose.prod.yml && docker compose -f docker-compose.prod.yml build backend frontend && docker compose -f docker-compose.prod.yml up -d --no-deps -t 90 backend frontend" -ForegroundColor Yellow
     throw "운영 배포 실패 (exit=$rcDep)"
 }
 

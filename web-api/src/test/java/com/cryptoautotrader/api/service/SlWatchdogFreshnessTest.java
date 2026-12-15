@@ -214,7 +214,8 @@ class SlWatchdogFreshnessTest extends IntegrationTestBase {
     private List<String> alerts(Fx f) {
         String tag = "DYNAMIC".equals(f.kind()) ? "[동적#" + f.sessionId() + "]" : "세션 " + f.sessionId() + " (";
         return Mockito.mockingDetails(telegramService).getInvocations().stream()
-                .filter(i -> "sendCustomNotification".equals(i.getMethod().getName()))
+                .filter(i -> "sendCustomNotification".equals(i.getMethod().getName())
+                        || "notifyDynamicEmergency".equals(i.getMethod().getName()))
                 .map(i -> (String) i.getArgument(0))
                 .filter(m -> m.contains(tag))
                 .toList();

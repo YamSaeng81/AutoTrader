@@ -12,6 +12,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.util.AopTestUtils;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.math.BigDecimal;
@@ -64,6 +65,8 @@ class DynamicTradingSlWatchdogRecoveryTest extends IntegrationTestBase {
     void cleanup() {
         positionRepository.deleteAll();
         dynamicSessionRepository.deleteAll();
+        DynamicTradingService target = AopTestUtils.getUltimateTargetObject(dynamicTradingService);
+        target.slAlertCooldown.clear();
     }
 
     private DynamicSessionEntity newMonitoringSession(String coinPair) {
@@ -152,6 +155,7 @@ class DynamicTradingSlWatchdogRecoveryTest extends IntegrationTestBase {
         // 복구는 실제로 시도된다 — 이걸 안 하면 감시가 빈 채 남는다.
         verify(upbitRestClient).getTicker("KRW-XRP");
         // 그러나 사람을 부르지는 않는다.
+        verify(telegramService, never()).notifyDynamicEmergency(any());
         verify(telegramService, never()).sendCustomNotification(any());
     }
 
@@ -167,8 +171,9 @@ class DynamicTradingSlWatchdogRecoveryTest extends IntegrationTestBase {
         dynamicTradingService.warnStaleSlCheck();
 
         // 거래소 장애는 기다릴 일이 아니라 첫 주기에 바로 알린다.
-        verify(telegramService).sendCustomNotification(
+        verify(telegramService).notifyDynamicEmergency(
                 argThat(msg -> msg.contains("REST 강제 갱신도 실패")));
+        verify(telegramService, never()).sendCustomNotification(any());
     }
 
     @Test
@@ -180,6 +185,7 @@ class DynamicTradingSlWatchdogRecoveryTest extends IntegrationTestBase {
 
         dynamicTradingService.warnStaleSlCheck();
 
+        verify(telegramService, never()).notifyDynamicEmergency(any());
         verify(telegramService, never()).sendCustomNotification(any());
     }
 
@@ -206,6 +212,7 @@ class DynamicTradingSlWatchdogRecoveryTest extends IntegrationTestBase {
 
         dynamicTradingService.warnStaleSlCheck();
 
+        verify(telegramService, never()).notifyDynamicEmergency(any());
         verify(telegramService, never()).sendCustomNotification(any());
     }
 }

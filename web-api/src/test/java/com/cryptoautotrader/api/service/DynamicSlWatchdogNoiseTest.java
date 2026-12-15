@@ -12,6 +12,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.util.AopTestUtils;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -19,9 +21,12 @@ import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Map;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.atLeastOnce;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -62,6 +67,15 @@ class DynamicSlWatchdogNoiseTest extends IntegrationTestBase {
     void cleanup() {
         positionRepository.deleteAll();
         sessionRepo.deleteAll();
+        DynamicTradingService target = AopTestUtils.getUltimateTargetObject(service);
+        target.slAlertCooldown.clear();
+        lastSlCheckAt().clear();
+    }
+
+    @SuppressWarnings("unchecked")
+    private Map<Long, Instant> lastSlCheckAt() {
+        DynamicTradingService target = AopTestUtils.getUltimateTargetObject(service);
+        return (Map<Long, Instant>) ReflectionTestUtils.getField(target, "lastSlCheckAt");
     }
 
     /** REST 강제 갱신이 성공하는 상태 — 정상적인 거래소(N02 보완 2026-11-01: 체결 시각을 싣는다 — 없으면 낡은 시세로 본다). */
@@ -121,6 +135,7 @@ class DynamicSlWatchdogNoiseTest extends IntegrationTestBase {
 
         for (int i = 0; i < 10; i++) service.warnStaleSlCheck();
 
+        verify(telegramService, never()).notifyDynamicEmergency(anyString());
         verify(telegramService, never()).sendCustomNotification(anyString());
     }
 
@@ -132,6 +147,7 @@ class DynamicSlWatchdogNoiseTest extends IntegrationTestBase {
 
         for (int i = 0; i < 10; i++) service.warnStaleSlCheck();
 
+        verify(telegramService, never()).notifyDynamicEmergency(anyString());
         verify(telegramService, never()).sendCustomNotification(anyString());
     }
 
@@ -147,6 +163,7 @@ class DynamicSlWatchdogNoiseTest extends IntegrationTestBase {
         // 연속 4회(=4분)까지는 자가복구에 맡기고 사람을 부르지 않는다.
         for (int i = 0; i < 4; i++) service.warnStaleSlCheck();
 
+        verify(telegramService, never()).notifyDynamicEmergency(anyString());
         verify(telegramService, never()).sendCustomNotification(anyString());
     }
 
@@ -164,7 +181,8 @@ class DynamicSlWatchdogNoiseTest extends IntegrationTestBase {
         // 5회 연속(=5분) 미점검이면 실시간 이벤트 경로가 죽었다고 본다.
         for (int i = 0; i < 5; i++) service.warnStaleSlCheck();
 
-        verify(telegramService, atLeastOnce()).sendCustomNotification(anyString());
+        verify(telegramService, atLeastOnce()).notifyDynamicEmergency(anyString());
+        verify(telegramService, never()).sendCustomNotification(anyString());
     }
 
     @Test
@@ -176,7 +194,8 @@ class DynamicSlWatchdogNoiseTest extends IntegrationTestBase {
 
         service.warnStaleSlCheck();
 
-        verify(telegramService, atLeastOnce()).sendCustomNotification(anyString());
+        verify(telegramService, atLeastOnce()).notifyDynamicEmergency(anyString());
+        verify(telegramService, never()).sendCustomNotification(anyString());
     }
 
     @Test
@@ -187,6 +206,118 @@ class DynamicSlWatchdogNoiseTest extends IntegrationTestBase {
 
         for (int i = 0; i < 10; i++) service.warnStaleSlCheck();
 
+        verify(telegramService, never()).notifyDynamicEmergency(anyString());
+        verify(telegramService, never()).sendCustomNotification(anyString());
+    }
+
+    // ── FD04 (2026-12-15): 15분 쿨다운 · 복구 리셋 · 원인 변경 즉시 발송 ──────────
+
+    @Test
+    @DisplayName("FD04: 조회 실패가 10주기 연속돼도 15분 쿨다운 안에서는 DYN_EMERGENCY 1건만 발송한다")
+    void forceRefreshFails_repeatedCycles_throttledToOnceWithinCooldown() throws Exception {
+        exchangeDown();
+        DynamicSessionEntity s = monitoringSession(false);
+        openPosition(s);
+
+        for (int i = 0; i < 10; i++) service.warnStaleSlCheck();
+
+        verify(telegramService, times(1)).notifyDynamicEmergency(anyString());
+        verify(telegramService, never()).sendCustomNotification(anyString());
+    }
+
+    @Test
+    @DisplayName("FD04: 쿨다운 15분이 지나면 동일 원인도 재발송한다")
+    void forceRefreshFails_afterCooldownElapsed_notifiesAgain() throws Exception {
+        exchangeDown();
+        DynamicSessionEntity s = monitoringSession(false);
+        openPosition(s);
+
+        service.warnStaleSlCheck();
+        verify(telegramService, times(1)).notifyDynamicEmergency(anyString());
+
+        DynamicTradingService target = AopTestUtils.getUltimateTargetObject(service);
+        DynamicTradingService.SlAlertRecord prev = target.slAlertCooldown.get(s.getId());
+        assertThat(prev).isNotNull();
+        target.slAlertCooldown.put(s.getId(),
+                new DynamicTradingService.SlAlertRecord(prev.causeKey(), Instant.now().minus(16, ChronoUnit.MINUTES)));
+
+        service.warnStaleSlCheck();
+
+        verify(telegramService, times(2)).notifyDynamicEmergency(anyString());
+        verify(telegramService, never()).sendCustomNotification(anyString());
+    }
+
+    @Test
+    @DisplayName("FD04: 실제 점검이 기록(정상 복구)되면 쿨다운이 지워져 다음 장애 때 즉시 알린다")
+    void recoveryClearsCooldown_nextFailureNotifiesImmediately() throws Exception {
+        exchangeDown();
+        DynamicSessionEntity s = monitoringSession(false);
+        openPosition(s);
+
+        service.warnStaleSlCheck();
+        verify(telegramService, times(1)).notifyDynamicEmergency(anyString());
+
+        // 정상 점검 기록 후 한 주기 → 쿨다운 제거
+        lastSlCheckAt().put(s.getId(), Instant.now());
+        service.warnStaleSlCheck();
+
+        DynamicTradingService target = AopTestUtils.getUltimateTargetObject(service);
+        assertThat(target.slAlertCooldown).doesNotContainKey(s.getId());
+
+        // 다시 미점검 + 조회 실패 → 15분 안이라도 즉시 재발송
+        lastSlCheckAt().put(s.getId(), Instant.now().minus(10, ChronoUnit.MINUTES));
+        service.warnStaleSlCheck();
+
+        verify(telegramService, times(2)).notifyDynamicEmergency(anyString());
+        verify(telegramService, never()).sendCustomNotification(anyString());
+    }
+
+    @Test
+    @DisplayName("FD04: 쿨다운 중이라도 장애 원인이 바뀌면(조회 실패 -> 낡은 시세) 즉시 알린다")
+    void causeChangeBypassesCooldown_notifiesImmediately() throws Exception {
+        exchangeDown();
+        DynamicSessionEntity s = monitoringSession(false);
+        openPosition(s);
+
+        service.warnStaleSlCheck();
+        verify(telegramService, times(1)).notifyDynamicEmergency(anyString());
+
+        // 조회 실패 -> 낡은 시세(121초 전)로 원인 전환 (5회 연속 시 STALE 경보)
+        // 기존 thenThrow 스텁을 덮어쓰므로 doAnswer().when() 형식을 사용한다.
+        doAnswer(inv -> List.of(
+                Map.of("market", COIN, "trade_price", new BigDecimal("1000"),
+                        "trade_timestamp", Instant.now().minusSeconds(121).toEpochMilli())))
+                .when(upbitRestClient).getTicker(anyString());
+        for (int i = 0; i < 5; i++) service.warnStaleSlCheck();
+
+        verify(telegramService, times(2)).notifyDynamicEmergency(anyString());
+        verify(telegramService, never()).sendCustomNotification(anyString());
+    }
+
+    @Test
+    @DisplayName("FD04: 포지션이 없어지면 쿨다운 기록이 지워져 이후 새 포지션 장애 시 즉시 알린다")
+    void positionClosedClearsCooldown_nextFailureNotifiesImmediately() throws Exception {
+        exchangeDown();
+        DynamicSessionEntity s = monitoringSession(false);
+        PositionEntity pos = openPosition(s);
+
+        service.warnStaleSlCheck();
+        verify(telegramService, times(1)).notifyDynamicEmergency(anyString());
+
+        // 포지션 종료 -> 워치독이 쿨다운 제거
+        pos.setStatus("CLOSED");
+        positionRepository.saveAndFlush(pos);
+        service.warnStaleSlCheck();
+
+        DynamicTradingService target = AopTestUtils.getUltimateTargetObject(service);
+        assertThat(target.slAlertCooldown).doesNotContainKey(s.getId());
+
+        // 새 포지션 오픈(@Version 갱신본 재조회) + 장애 -> 즉시 2차 경보
+        s = sessionRepo.findById(s.getId()).orElseThrow();
+        openPosition(s);
+        service.warnStaleSlCheck();
+
+        verify(telegramService, times(2)).notifyDynamicEmergency(anyString());
         verify(telegramService, never()).sendCustomNotification(anyString());
     }
 }
