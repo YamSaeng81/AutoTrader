@@ -702,11 +702,11 @@ export interface RegimeChangeLog {
 
 export interface SignalStatsBucket {
   evaluated4h: number;
-  winRate4h: number;
-  avgReturn4h: number;
+  winRate4h: number | null;
+  avgReturn4h: number | null;
   evaluated24h: number;
-  winRate24h: number;
-  avgReturn24h: number;
+  winRate24h: number | null;
+  avgReturn24h: number | null;
 }
 
 export interface SignalStatsOverall extends SignalStatsBucket {

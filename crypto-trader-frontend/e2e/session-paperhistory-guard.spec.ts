@@ -104,16 +104,21 @@ test('F1 — 청산 대기 9703: 정지와 별도 배지, 선택·삭제 불가,
   await expect(tRow(page, 9703)).not.toContainText('정산 완료');
   await expectBlocked(page, 9703, /청산 대기 2건/);
   expect(await sameJudgement(page)).toEqual([9702, 9704, 588, 521]);
-  await expect(page.getByText(/서버가 삭제 직전에 다시 검사/)).toBeVisible();
+  await expect(page.getByText(/^정지 상태에서 청산 대기가 0건으로 확인된 세션/)).toBeVisible();
   await table(page).getByLabel('삭제 요청 대상 전체 선택').check();
   await expect(page.getByRole('button', { name: '선택 삭제 (4)' })).toBeVisible();
   await expect(tRow(page, 9703).getByLabel('세션 #9703 선택')).not.toBeChecked();
   await sameJudgement(page);
   // 요청 대상 행의 버튼은 살아 있다 — 확인창(서버 최종 검사 안내)까지만 보고 취소
-  await tRow(page, 588).getByRole('button', { name: '세션 #588 삭제', exact: true }).click();
-  await expect.poll(() => s.dialogs.length).toBe(1);
-  expect(s.dialogs[0].type).toBe('confirm');
-  expect(s.dialogs[0].message).toMatch(/서버가 삭제 직전에 다시 검사/);
+  const trigger = tRow(page, 588).getByRole('button', { name: '세션 #588 삭제', exact: true });
+  await trigger.click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toContainText(/서버가 삭제 직전에 다시 검사/);
+  await expect(dialog.getByRole('button', { name: '취소' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(dialog).not.toBeVisible();
+  await expect(trigger).toBeFocused();
+  expect(s.dialogs).toEqual([]);
   await noTableOverflow(page);
   await page.screenshot({ path: path.join(OUT, 'guard-1280-rows.png'), fullPage: true });
   await s.verify('F1-rows');
@@ -164,8 +169,8 @@ for (const mode of ['http500', 'fail200', 'notlist', 'datanull'] as const) {
     await expect(page.getByTestId('paper-history-load-failed')).toContainText('이력이 없다는 뜻이 아닙니다');
     await expect(page.getByTestId('paper-history-summary')).toHaveText('목록 조회 실패 — 세션 수를 알 수 없습니다');
     await expect(page.getByTestId('paper-history-empty')).toHaveCount(0);
-    await expect(page.getByText('모의투자 이력이 없습니다.')).toHaveCount(0);
-    await expect(page.getByText(/전체 0개/)).toHaveCount(0);
+    await expect(page.getByText('열람 가능한 모의투자 이력이 없습니다.')).toHaveCount(0);
+    await expect(page.getByText(/열람 가능 0개/)).toHaveCount(0);
     await expect(page.locator('input[type="checkbox"]')).toHaveCount(0);
     await expect(page.getByRole('button', { name: /선택 삭제|세션 #\d+ 삭제/ })).toHaveCount(0);
     await expect(page.locator('body')).not.toContainText('INTERNAL_TRACE');
@@ -176,10 +181,10 @@ for (const mode of ['http500', 'fail200', 'notlist', 'datanull'] as const) {
   });
 }
 
-test('F3 — 성공한 빈 배열만 확정 빈 이력·전체 0개', async ({ page }) => {
+test('F3 — 성공한 빈 배열만 확정 빈 이력·열람 가능 0개', async ({ page }) => {
   const s = await open(page, 'empty', { expectLoaded: false });
   await expect(page.getByTestId('paper-history-empty')).toBeVisible();
-  await expect(page.getByTestId('paper-history-summary')).toContainText('전체 0개 세션');
+  await expect(page.getByTestId('paper-history-summary')).toContainText('열람 가능 0개 세션');
   await expect(page.getByTestId('paper-history-load-failed')).toHaveCount(0);
   await s.verify('F3-empty');
 });
@@ -237,20 +242,20 @@ test('갱신 뒤 선택한 588→청산 대기·521→실행 중: 표시 후 클
 
   // 일괄 삭제를 눌러도 확인창 없이 거절 안내만 — 나머지(9702·9704)만 보내지 않는다
   await page.getByRole('button', { name: '선택 삭제 (4)' }).click();
-  await expect.poll(() => s.dialogs.length).toBe(1);
-  expect(s.dialogs[0].type).toBe('alert');
-  expect(s.dialogs[0].message).toMatch(/삭제를 요청하지 않았습니다/);
-  expect(s.dialogs[0].message).toMatch(/#588\(청산 대기\)/);
-  expect(s.dialogs[0].message).toMatch(/#521\(실행 중\)/);
-  expect(s.dialogs[0].message).toMatch(/선택에서 뺐습니다/);
+  const rejection = page.getByRole('alert').filter({ hasText: '삭제를 요청하지 않았습니다' });
+  await expect(rejection).toContainText('#588(청산 대기)');
+  await expect(rejection).toContainText('#521(실행 중)');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.getByRole('button', { name: '선택 삭제 (2)' })).toBeVisible();
   await expect(note).toHaveCount(0);
   await expect(tRow(page, 588).getByLabel('세션 #588 선택')).not.toBeChecked();
 
   // 남은 선택으로 다시 누르면 그때 확인창(취소) — 여기까지 쓰기 요청 0
   await page.getByRole('button', { name: '선택 삭제 (2)' }).click();
-  await expect.poll(() => s.dialogs.length).toBe(2);
-  expect(s.dialogs[1].type).toBe('confirm');
-  expect(s.dialogs[1].message).toMatch(/선택한 2개/);
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toContainText('선택한 세션 2개');
+  await dialog.getByRole('button', { name: '취소' }).click();
+  await expect(page.getByRole('button', { name: '선택 삭제 (2)' })).toBeFocused();
+  expect(s.dialogs).toEqual([]);
   await s.verify('transition');
 });

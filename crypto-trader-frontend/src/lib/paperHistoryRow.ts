@@ -86,6 +86,12 @@ export function parseSessionList(res: unknown): ParsedList {
     return { ok: true, rows: r.data as Record<string, unknown>[] };
 }
 
+/** 이력 조회 결과에서 보호 세션과 번호를 확인할 수 없는 행을 제외한다. */
+export function visiblePaperHistoryRows<T extends { id?: unknown }>(rows: readonly T[]): T[] {
+    return rows.filter(row => typeof row.id === 'number' && Number.isSafeInteger(row.id)
+        && row.id > 0 && !isProtectedPaper(row.id));
+}
+
 /**
  * 클릭 직전 검사 — 최신 목록에서 ids 를 다시 판정한다. 하나라도 요청 대상이 아니면(목록에서 사라진 것 포함) 그 목록을 돌려주고
  * 호출 쪽은 요청을 보내지 않는다. 금지 행을 말없이 빼고 나머지만 보내지 않는다.
@@ -94,6 +100,7 @@ export function recheckIds(ids: number[], rows: Record<string, unknown>[]): { id
     const byId = new Map<unknown, Record<string, unknown>>(rows.map(r => [r.id, r]));
     const out: { id: number; why: string }[] = [];
     for (const id of ids) {
+        if (isProtectedPaper(id)) { out.push({ id, why: '보존 대상' }); continue; }
         const row = byId.get(id);
         if (!row) { out.push({ id, why: '최신 목록에 없음' }); continue; }
         const c = classifyRow(row);

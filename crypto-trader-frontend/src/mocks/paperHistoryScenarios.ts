@@ -41,8 +41,9 @@ export const PAPER_HISTORY_ROWS: Row[] = [
   base(9702, { strategyName: 'COMPOSITE_BREAKOUT_MOMENTUM_WITH_VOLUME_FILTER_V2', totalAssetKrw: 873_210, totalReturnPct: -12.679 }),
   base(9703, { coinPair: 'KRW-SOL', totalAssetKrw: null, totalReturnPct: null, pendingCloseCount: 2, valuationStatus: PENDING, lastRecordedTotalKrw: 998_765 }),
   base(9704, { totalReturnPct: null }),                       // 수익률 미확인 — 0% 로 보이면 안 된다
-  base(588, {}),
+  base(588, { totalReturnPct: 0 }),
   base(587, { totalReturnPct: 0 }),
+  base(550, { totalAssetKrw: 960_000, totalReturnPct: -4 }),
   base(522, { totalAssetKrw: 950_000, totalReturnPct: -5 }),
   base(521, { startedAt: null, stoppedAt: null }),            // 날짜 미기록
 ];

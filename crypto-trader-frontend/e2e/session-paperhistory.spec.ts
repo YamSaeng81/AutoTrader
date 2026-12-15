@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 /**
- * 모의 이력 화면 가독성(2026-12-01) — 1280px 표·390px 카드 × 밝은/어두운 테마 (Next dev + Chromium + MSW 합성).
- * 시나리오: src/mocks/paperHistoryScenarios.ts (localStorage 'e2e:paper-history'='on'). 값은 시험 대역이며 522·587 도 합성이다.
+ * 모의 이력 화면 가독성(2026-12-01) — 1280px 표·375px 카드 × 밝은/어두운 테마 (Next dev + Chromium + MSW 합성).
+ * 시나리오: src/mocks/paperHistoryScenarios.ts (localStorage 'e2e:paper-history'='on'). 값은 시험 대역이며 522·550·587 도 합성이다.
  * 모든 시험에서 확인: /api/proxy 요청은 GET 만 · 전부 MSW 응답 · localhost:3100 밖 요청 0건.
  */
 const OUT = process.env.SESSION_DETAIL_OUT ?? path.join(__dirname, '..', 'test-results', 'session-paperhistory');
@@ -55,7 +55,7 @@ async function commonValueRules(scope: Locator, row: (id: number) => Locator) {
   // 수익률 미확인(null) → '평가 불가', 0% 로 바꾸지 않는다. 0 은 그대로 +0.00%.
   await expect(row(9704).getByText('평가 불가', { exact: true })).toBeVisible();
   await expect(row(9704)).not.toContainText('0.00%');
-  await expect(row(587)).toContainText('+0.00%');
+  await expect(row(588)).toContainText('+0.00%');
   // 청산 대기 — 평가 불가 + 마지막 기록(현재 평가 아님)
   await expect(row(9703)).toContainText('평가 불가 — 청산 대기');
   await expect(row(9703)).toContainText('마지막 기록 998,765(현재 평가 아님)');
@@ -66,21 +66,21 @@ async function commonValueRules(scope: Locator, row: (id: number) => Locator) {
   await expect(row(9701)).toContainText('진행 중');
   await expect(row(9701).getByText('실행 중', { exact: true })).toBeVisible();
   await expect(row(588).getByText('정지', { exact: true })).toBeVisible();   // 검토 F2: STOPPED 는 '정지'
-  // 삭제 비활성 + 이유, 과거 상세 접근 유지
-  for (const [id, re] of [[522, /보존 대상\(522~587\)/], [587, /보존 대상\(522~587\)/], [9701, /실행 중인 세션/]] as const) {
+  // 일반 행의 삭제 비활성 사유와 상세 접근 유지
+  for (const [id, re] of [[9701, /실행 중인 세션/]] as const) {
     await expect(row(id).getByLabel(`세션 #${id} 선택`)).toBeDisabled();
     const b = row(id).getByRole('button', { name: `세션 #${id} 삭제 불가` });
     await expect(b).toBeDisabled();
     await expect(b).toHaveAttribute('title', re);
     await expect(row(id)).toContainText('삭제 불가');
   }
-  for (const id of [522, 587]) await expect(row(id).getByText('보존 대상', { exact: true })).toBeVisible();
+  for (const id of [522, 550, 587]) await expect(row(id)).toHaveCount(0);
   for (const id of [521, 588]) {
     await expect(row(id).getByLabel(`세션 #${id} 선택`)).toBeEnabled();
     await expect(row(id).getByRole('button', { name: `세션 #${id} 삭제`, exact: true })).toBeVisible();
     await expect(row(id).getByText('보존 대상', { exact: true })).toHaveCount(0);
   }
-  for (const id of [522, 587, 9701, 521]) {
+  for (const id of [9701, 521, 588]) {
     await expect(row(id).getByRole('link', { name: /상세/ })).toHaveAttribute('href', `/paper-trading/${id}`);
   }
   expect(await clipped(scope), '잘린 글자 없음').toEqual([]);
@@ -108,8 +108,8 @@ for (const theme of ['light', 'dark'] as const) {
     await s.verify(`paperhistory-1280-${theme}`);
   });
 
-  test(`390px ${theme} — 카드: 페이지 가로 넘침 없음`, async ({ page }) => {
-    const s = await open(page, theme, 390);
+  test(`375px ${theme} — 카드: 페이지 가로 넘침 없음`, async ({ page }) => {
+    const s = await open(page, theme, 375);
     const c = page.getByTestId('paper-history-cards');
     await expect(c).toBeVisible();
     await expect(page.getByTestId('paper-history-table')).toBeHidden();
@@ -120,9 +120,13 @@ for (const theme of ['light', 'dark'] as const) {
     await c.getByLabel('삭제 요청 대상 전체 선택').check();
     await expect(page.getByRole('button', { name: '선택 삭제 (4)' })).toBeVisible();
     await expect(row(9703).getByLabel('세션 #9703 선택')).not.toBeChecked();
-    await expect(row(522).getByLabel('세션 #522 선택')).not.toBeChecked();
-    await page.screenshot({ path: path.join(OUT, `paperhistory-390-${theme}.png`), fullPage: true });
-    for (const id of [9701, 9703, 522]) await row(id).screenshot({ path: path.join(OUT, `paperhistory-390-${theme}-card-${id}.png`) });
-    await s.verify(`paperhistory-390-${theme}`);
+    await expect(page.getByText(/보호 세션 #522~587/)).toBeVisible();
+    await expect(page.getByTestId('paper-history-summary')).toContainText('열람 가능 6개 세션');
+    for (const id of [522, 550, 587]) {
+      await expect(page.locator(`[data-session-id="${id}"], a[href="/paper-trading/${id}"]`)).toHaveCount(0);
+    }
+    await page.screenshot({ path: path.join(OUT, `paperhistory-375-${theme}.png`), fullPage: true });
+    for (const id of [9701, 9703, 588]) await row(id).screenshot({ path: path.join(OUT, `paperhistory-375-${theme}-card-${id}.png`) });
+    await s.verify(`paperhistory-375-${theme}`);
   });
 }
