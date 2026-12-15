@@ -317,6 +317,11 @@ export const paperTradingApi = {
 export const accountApi = {
     summary: () =>
         api.get<ApiResponse<import('./types').AccountSummary>>('/api/v1/account/summary').then(r => r.data),
+    reconciliation: (refresh = false) =>
+        api.get<ApiResponse<import('./types').AccountReconciliationResponse>>(
+            '/api/v1/trading/account-reconciliation',
+            refresh ? { params: { refresh: true } } : undefined,
+        ).then(r => r.data),
 };
 
 export const logsApi = {

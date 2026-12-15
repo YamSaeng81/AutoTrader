@@ -1133,3 +1133,85 @@ export interface SessionCapitalLedgerResponse {
   nextBeforeId: number | null;
   items: CapitalLedgerEventItem[];
 }
+
+/** FD06 읽기 전용 공유 계좌 ↔ 실자금 세션 자본 대조 응답 타입. */
+export type AccountReconciliationOverallStatus = 'MATCH' | 'MISMATCH' | 'UNJUDGED';
+export type AccountReconciliationKrwStatus = 'MATCH' | 'SURPLUS_UNASSIGNED' | 'OVER_ALLOCATED' | 'UNJUDGED';
+export type AccountReconciliationCoinStatus = 'MATCH' | 'DUST' | 'UNTRACKED_EXCESS' | 'DB_EXCESS';
+export type AccountReconciliationUnjudgedReason =
+  | 'IN_FLIGHT_ORDERS'
+  | 'PENDING_FILL_ACCOUNTING'
+  | 'POST_AS_OF_FILLS';
+
+export interface AccountReconciliationStoppedRef {
+  liveStoppedCount: number;
+  liveStoppedAvailableKrw: number;
+  dynamicStoppedCount: number;
+  dynamicStoppedAvailableKrw: number;
+}
+
+export interface AccountReconciliationKrw {
+  status: AccountReconciliationKrwStatus | string;
+  exchangeAvailableKrw: number;
+  exchangeLockedKrw: number;
+  exchangeTotalKrw: number;
+  liveActiveSessionCount: number;
+  liveActiveAvailableKrw: number;
+  dynamicActiveSessionCount: number;
+  dynamicActiveAvailableKrw: number;
+  allocatedSessionKrw: number;
+  openBuyCommitmentKrw: number;
+  filledSinceAsOfBuyKrw: number;
+  expectedTrackedKrw: number;
+  unassignedKrw: number;
+  toleranceKrw: number;
+  stoppedReference: AccountReconciliationStoppedRef;
+}
+
+export interface AccountReconciliationCoin {
+  currency: string;
+  coinPair: string;
+  status: AccountReconciliationCoinStatus | string;
+  exchangeBalance: number;
+  exchangeLocked: number;
+  exchangeTotal: number;
+  exchangeAvgBuyPrice: number;
+  dbTrackedSize: number;
+  dbLiveSize: number;
+  dbDynamicSize: number;
+  dbPositionCount: number;
+  dbReservedSlotCount: number;
+  diffQty: number;
+  estimatedDiffKrw: number | null;
+  estimatedValueSource: 'EXCHANGE_AVG_BUY_PRICE' | 'DB_AVG_PRICE' | 'UNKNOWN' | string;
+}
+
+export interface AccountReconciliationCoinSummary {
+  totalCoins: number;
+  matchCount: number;
+  dustCount: number;
+  untrackedExcessCount: number;
+  dbExcessCount: number;
+}
+
+export interface AccountReconciliationDiagnostics {
+  inFlightOrderCount: number;
+  pendingFillAccountingCount: number;
+  postAsOfFillCount: number;
+}
+
+export interface AccountReconciliationResponse {
+  status: AccountReconciliationOverallStatus | string;
+  judged: boolean;
+  unjudgedReasons: (AccountReconciliationUnjudgedReason | string)[];
+  diagnostics: AccountReconciliationDiagnostics;
+  asOf: string;
+  completedAt: string;
+  fromCache: boolean;
+  cacheAgeSeconds: number;
+  cacheTtlSeconds: number;
+  dustThresholdKrw: number;
+  krw: AccountReconciliationKrw;
+  coinSummary: AccountReconciliationCoinSummary;
+  coins: AccountReconciliationCoin[];
+}

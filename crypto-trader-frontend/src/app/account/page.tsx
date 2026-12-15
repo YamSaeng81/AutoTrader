@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState, useCallback } from 'react';
 import { EntryPauseNotice } from '@/components/trading/EntryPauseNotice';
+import { AccountReconciliationCard } from '@/components/account/AccountReconciliationCard';
 import { accountApi } from '@/lib/api';
 import type { AccountSummary, UpbitHolding } from '@/lib/types';
 import { RefreshCw, Wallet, TrendingUp, TrendingDown, AlertCircle, Key, Lock, Coins } from 'lucide-react';
@@ -71,6 +72,7 @@ export default function AccountPage() {
         <div className="max-w-7xl mx-auto space-y-6">
             <EntryPauseNotice />
             <AccountSummaryContent />
+            <AccountReconciliationCard />
         </div>
     );
 }

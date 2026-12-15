@@ -9,9 +9,10 @@
 - **알파 사전 연구 드롭 기록 (홀드아웃 미개방·사후 튜닝 0건):**
   - **Next Alpha #1 드롭:** 무기한선물 음수 펀딩+베이시스 반등 24h 현물 매수 — 개발 구간 Net PF `1.01`·Sharpe `0.06`·BTC/ETH 0건 ([funding-basis-dev-20261215.json](evidence/funding-basis-dev-20261215.json)).
   - **Next Alpha #2 드롭:** 업비트 `KRW-BTC` 국지적 할인 회복([사전등록서](KRW_BTC_DISCOUNT_PREREG_20261215.md)) — 개발 구간 커버리지 `99.64%`·2건 승률 `100%`·평균 순수익 `+1.093%`·할인 축소 중앙값 `+1.150%p`였으나 완료 거래 **2건/30건** 미달(`DROP_DEV_FAILED`, [krw-btc-discount-dev-20261215.json](evidence/krw-btc-discount-dev-20261215.json)).
-- **차기 진행 상태:**
-  - 🔄 **우선 A 차기 과제 — FD06:** 읽기 전용 공유 계좌 ↔ 세션 자본 대조 API(`GET /api/v1/trading/account-reconciliation`) + `LiveTradingService.detectUntrackedBalances` 결함 2건 별도 검토(Claude 사전 계약 감사 진행 중).
-  - ⏸️ **FD03 스냅숏 스케줄러 활성화 여부:** 현재 `SESSION_EQUITY_SNAPSHOT_ENABLED=false` 기본 유지(운영 `.env` 반영 시점 별도 확인).
+- **차기 진행 상태 (내일 12-16 착수 순):**
+  - ✅ **FD06 1·2차 풀스택 (읽기 전용 계좌 ↔ 세션 자본 대조):** `AccountReconciliationService`·`AccountReconciliationController`(`GET /api/v1/trading/account-reconciliation`) + `/account` 독립 카드(`AccountReconciliationCard`) 구현 및 Claude 운영 코드 0결함 감사 완료(테스트 7번 `doThrow`/`doReturn` 및 UI null/프로토타입 키 보완 반영). 로컬 검증·커밋 후 운영 배포하여 실제 계좌 대조 첫 관측 예정.
+  - 🔄 **우선 A 차기 패치 — `LiveTradingService.detectUntrackedBalances` 결함 3건 (`:3232`·`:3307`·`:3363`):** FD06 운영 관측 후 LIVE 포지션 0건 조기 반환 제거 + `DYN_PAPER` 포지션·실패 매수 배제 일괄 수정 및 통합 테스트 예정. (함께 검토: FD06 비차단 2건 — 시장가 `SUBMITTED` 보류 판정, `UNJUDGED` 시 불일치 경고 병기)
+  - ⏸️ **FD03 스냅숏 스케줄러 활성화 여부:** `application.yml`은 `${SESSION_EQUITY_SNAPSHOT_ENABLED:false}` 바인딩 완료이나 운영 `docker-compose.prod.yml`(Stage-C 고정 SHA)에 환경변수 전달 줄이 아직 없음 — 내일 compose 바인딩·활성화 후 모니터링 예정.
 - **H1 `F1+F2 (3.0%)` 전향 모의투자 A/B 9쌍 (`T0 = 2026-12-15 08:29:00 KST`):** 실험군 ON(`#607..615`) vs 대조군 OFF(`#616..624`), `KRW-BTC/ETH/SOL` × 3전략, `H1 LIVE_ALIGNED` 24h/SL5%. 주간 점검: `.\scripts\ops\report_h1_f1f2_ab_prod.ps1`. 파라미터·코인 중도 변경 금지. [사전 등록서](F1F2_FORWARD_AB_PREREG_20261215.md)
 - **H1 `F1+F2 + VolTarget (2.5%)` 전향 모의투자 Arm C 9세션 (`T0_VT = 2026-12-15 12:58:00 KST`):** `#625..633`, `KRW-BTC/ETH/SOL` × 3전략. 주간 점검: `.\scripts\ops\report_h1_f1f2_vt_armc_prod.ps1`. [부속 사전등록서](F1F2_VT_FORWARD_ARM_C_PREREG_20261215.md)
 
