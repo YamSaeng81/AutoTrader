@@ -3216,6 +3216,13 @@ public class LiveTradingService {
      *   <li>보유 10분 미만 포지션 제외.</li>
      * </ul></p>
      */
+    /** 테스트 격리용: 팬텀·미추적 감지 메모리 상태 초기화. */
+    void resetPhantomAndUntrackedStateForTest() {
+        phantomDetectionCount.clear();
+        untrackedDetectionCount.clear();
+        untrackedAlertCooldown.clear();
+    }
+
     @Scheduled(fixedDelay = 60_000)
     @Transactional
     public void reconcilePhantomPositions() {
@@ -3229,85 +3236,108 @@ public class LiveTradingService {
                 .filter(p -> p.getSize() != null && p.getSize().compareTo(BigDecimal.ZERO) > 0)
                 .filter(p -> p.getSessionId() != null)
                 .toList();
+
+        // §15-역 사전 확인: LIVE 오픈 포지션이 없더라도 최근 24h 실자금(LIVE/DYNAMIC REAL) 매수 실패/취소가
+        // 있으면 조기 반환하지 않고 거래소 잔고 대조까지 수행한다(결함 #1 해소: LIVE 현금 상태·DYNAMIC 단독
+        // 운용 중 미추적 잔고 감지 사각지대 제거). 둘 다 비어 있으면 불필요한 getAccounts() 호출을 생략한다.
+        Instant now = Instant.now();
+        Map<String, OrderEntity> recentFailedBuysByCurrency =
+                findRecentFailedRealBuysByCurrency(now.minus(24, ChronoUnit.HOURS), now);
+
         if (openPositions.isEmpty()) {
             phantomDetectionCount.clear();
-            return;
+            if (recentFailedBuysByCurrency.isEmpty()) {
+                untrackedDetectionCount.clear();
+                return;
+            }
         }
 
         // 거래소 실잔고 1회 조회 → 통화별 보유량(free+locked) 맵
-        Map<String, BigDecimal> heldByCurrency;
+        List<AccountResponse> accounts;
         try {
-            heldByCurrency = upbitOrderClient.getAccounts().stream()
-                    .filter(a -> a.getCurrency() != null)
-                    .collect(Collectors.toMap(
-                            AccountResponse::getCurrency,
-                            a -> (a.getBalance() != null ? a.getBalance() : BigDecimal.ZERO)
-                                    .add(a.getLocked() != null ? a.getLocked() : BigDecimal.ZERO),
-                            (x, y) -> x));
+            accounts = upbitOrderClient.getAccounts();
         } catch (Exception e) {
-            log.warn("[§15] 거래소 잔고 조회 실패 — 팬텀 대조 건너뜀: {}", e.getMessage());
+            log.warn("[§15] 거래소 잔고 조회 실패 — 팬텀/미추적 대조 건너뜀: {}", e.getMessage());
             return;
         }
-
-        // 통화별 DB 기대 보유량 합산 (다중 세션이 동일 코인을 보유할 수 있으므로)
-        Map<String, BigDecimal> expectedByCurrency = new HashMap<>();
-        for (PositionEntity p : openPositions) {
-            expectedByCurrency.merge(currencyOf(p.getCoinPair()), p.getSize(), BigDecimal::add);
+        if (accounts == null) {
+            log.warn("[§15] 거래소 잔고 응답 null — 팬텀/미추적 대조 건너뜀");
+            return;
         }
+        Map<String, BigDecimal> heldByCurrency = accounts.stream()
+                .filter(a -> a.getCurrency() != null && !a.getCurrency().isBlank())
+                .collect(Collectors.toMap(
+                        a -> a.getCurrency().trim().toUpperCase(java.util.Locale.ROOT),
+                        a -> (a.getBalance() != null ? a.getBalance() : BigDecimal.ZERO)
+                                .add(a.getLocked() != null ? a.getLocked() : BigDecimal.ZERO),
+                        BigDecimal::add));
 
-        Set<Long> suspectedThisCycle = ConcurrentHashMap.newKeySet();
-
-        for (PositionEntity pos : openPositions) {
-            String cur = currencyOf(pos.getCoinPair());
-            BigDecimal expected = expectedByCurrency.getOrDefault(cur, BigDecimal.ZERO);
-            BigDecimal held = heldByCurrency.getOrDefault(cur, BigDecimal.ZERO);
-
-            // 거래소 보유량이 기대량의 5% 이상이면 정상 — 팬텀 아님
-            if (expected.compareTo(BigDecimal.ZERO) <= 0
-                    || held.compareTo(expected.multiply(PHANTOM_BALANCE_RATIO)) >= 0) {
-                continue;
-            }
-            // 보유 10분 미만 — 매수 직후 잔고 반영 지연 가능, 제외
-            if (pos.getOpenedAt() != null
-                    && Duration.between(pos.getOpenedAt(), Instant.now()).toMinutes() < PHANTOM_MIN_AGE_MINUTES) {
-                continue;
+        if (!openPositions.isEmpty()) {
+            // 통화별 DB 기대 보유량 합산 (다중 세션이 동일 코인을 보유할 수 있으므로)
+            Map<String, BigDecimal> expectedByCurrency = new HashMap<>();
+            for (PositionEntity p : openPositions) {
+                expectedByCurrency.merge(currencyOf(p.getCoinPair()), p.getSize(), BigDecimal::add);
             }
 
-            suspectedThisCycle.add(pos.getId());
-            int count = phantomDetectionCount.merge(pos.getId(), 1, Integer::sum);
-            log.warn("[§15] 팬텀 포지션 의심 ({}/{}): posId={} {} DB보유={} 거래소보유={} sessionId={}",
-                    count, PHANTOM_CONFIRM_COUNT, pos.getId(), pos.getCoinPair(),
-                    pos.getSize(), held, pos.getSessionId());
+            Set<Long> suspectedThisCycle = ConcurrentHashMap.newKeySet();
 
-            if (count >= PHANTOM_CONFIRM_COUNT) {
-                reconcilePhantomPosition(pos, held);
-                phantomDetectionCount.remove(pos.getId());
-                suspectedThisCycle.remove(pos.getId());
+            for (PositionEntity pos : openPositions) {
+                String cur = currencyOf(pos.getCoinPair());
+                BigDecimal expected = expectedByCurrency.getOrDefault(cur, BigDecimal.ZERO);
+                BigDecimal held = heldByCurrency.getOrDefault(cur, BigDecimal.ZERO);
+
+                // 거래소 보유량이 기대량의 5% 이상이면 정상 — 팬텀 아님
+                if (expected.compareTo(BigDecimal.ZERO) <= 0
+                        || held.compareTo(expected.multiply(PHANTOM_BALANCE_RATIO)) >= 0) {
+                    continue;
+                }
+                // 보유 10분 미만 — 매수 직후 잔고 반영 지연 가능, 제외
+                if (pos.getOpenedAt() != null
+                        && Duration.between(pos.getOpenedAt(), Instant.now()).toMinutes() < PHANTOM_MIN_AGE_MINUTES) {
+                    continue;
+                }
+
+                suspectedThisCycle.add(pos.getId());
+                int count = phantomDetectionCount.merge(pos.getId(), 1, Integer::sum);
+                log.warn("[§15] 팬텀 포지션 의심 ({}/{}): posId={} {} DB보유={} 거래소보유={} sessionId={}",
+                        count, PHANTOM_CONFIRM_COUNT, pos.getId(), pos.getCoinPair(),
+                        pos.getSize(), held, pos.getSessionId());
+
+                if (count >= PHANTOM_CONFIRM_COUNT) {
+                    reconcilePhantomPosition(pos, held);
+                    phantomDetectionCount.remove(pos.getId());
+                    suspectedThisCycle.remove(pos.getId());
+                }
             }
+
+            // 이번 주기에 팬텀으로 잡히지 않은 포지션의 카운터는 리셋 (일시적 잔고 흔들림 무시)
+            phantomDetectionCount.keySet().retainAll(suspectedThisCycle);
         }
-
-        // 이번 주기에 팬텀으로 잡히지 않은 포지션의 카운터는 리셋 (일시적 잔고 흔들림 무시)
-        phantomDetectionCount.keySet().retainAll(suspectedThisCycle);
 
         // §15-역방향: 거래소엔 코인이 있는데 DB는 미보유로 기록한 '추적 안 되는 잔고' 감지 (경고만)
-        detectUntrackedBalances(heldByCurrency);
+        detectUntrackedBalances(heldByCurrency, recentFailedBuysByCurrency);
     }
 
     /**
-     * §15-역 — 거래소 보유량이 DB 추적량을 초과하는 통화를 감지해 경고한다 (자동 처리 없음).
+     * §15-역 — 거래소 보유량이 DB 실자금 추적량을 초과하는 통화를 감지해 경고한다 (자동 처리 없음).
      *
      * <p>매수 체결이 실패로 오기록되면 코인은 거래소에 있는데 DB는 미보유로 알아 추적이 끊긴다.
-     * dust·수동 입금과 구분하기 위해 <b>최근 24h 내 FAILED/CANCELLED 매수 주문이 있는 통화</b>에만,
-     * 3회 연속 확인 + 6시간 쿨다운으로 텔레그램 경고를 보낸다.</p>
+     * dust·수동 입금·에어드랍과 구분하기 위해 <b>최근 24h 내 실자금(LIVE/DYNAMIC REAL) FAILED/CANCELLED
+     * 매수 주문이 있는 통화</b>에만, 3회 연속 확인 + 6시간 쿨다운으로 텔레그램 비상 경보를 보낸다.
+     * {@code DYN_PAPER}·{@code PAPER} 포지션과 주문은 DB 조회 단계에서 원천 배제한다.</p>
      */
-    private void detectUntrackedBalances(Map<String, BigDecimal> heldByCurrency) {
-        // DB 추적량 = OPEN(size>0) + CLOSING 포지션 합산 (진행 중 매도의 locked 코인 포함)
+    private void detectUntrackedBalances(Map<String, BigDecimal> heldByCurrency,
+                                         Map<String, OrderEntity> recentFailedBuysByCurrency) {
+        if (recentFailedBuysByCurrency.isEmpty()) {
+            untrackedDetectionCount.clear();
+            return;
+        }
+
+        // DB 실자금 추적량 = LIVE/DYNAMIC REAL 의 OPEN(size>0) + CLOSING 포지션 합산 (DYN_PAPER·PAPER 배제)
         Map<String, BigDecimal> trackedByCurrency = new HashMap<>();
-        for (String status : List.of("OPEN", "CLOSING")) {
-            for (PositionEntity p : positionRepository.findByStatus(status)) {
-                if (p.getSize() != null && p.getSize().compareTo(BigDecimal.ZERO) > 0) {
-                    trackedByCurrency.merge(currencyOf(p.getCoinPair()), p.getSize(), BigDecimal::add);
-                }
+        for (PositionEntity p : positionRepository.findActiveRealPositionsForReconcile()) {
+            if (p.getSize() != null && p.getSize().compareTo(BigDecimal.ZERO) > 0) {
+                trackedByCurrency.merge(currencyOf(p.getCoinPair()), p.getSize(), BigDecimal::add);
             }
         }
 
@@ -3322,15 +3352,15 @@ public class LiveTradingService {
             // 거래소 보유가 DB 추적량의 110% 이하면 정상 (수수료·반올림 여유) — 스킵
             if (held.compareTo(tracked.multiply(UNTRACKED_MARGIN_RATIO)) <= 0) continue;
 
-            // 원인으로 의심되는 최근(24h) 매수 실패/취소 주문 — dust/수동입금과 구분
-            OrderEntity culprit = findRecentFailedBuy(cur);
+            // 원인으로 의심되는 최근(24h) 실자금(LIVE/DYNAMIC REAL) 매수 실패/취소 주문 — dust/수동입금·모의 주문과 구분
+            OrderEntity culprit = recentFailedBuysByCurrency.get(cur);
             if (culprit == null) continue;
 
             BigDecimal untracked = held.subtract(tracked);
             suspected.add(cur);
             int count = untrackedDetectionCount.merge(cur, 1, Integer::sum);
-            log.warn("[§15-역] 추적 안 되는 잔고 의심 ({}/{}): {} 거래소보유={} DB추적={} 미추적={} (의심주문 orderId={})",
-                    count, PHANTOM_CONFIRM_COUNT, cur, held, tracked, untracked, culprit.getId());
+            log.warn("[§15-역] 추적 안 되는 잔고 의심 ({}/{}): {} 거래소보유={} DB추적={} 미추적={} (의심주문 orderId={}, sessionKind={})",
+                    count, PHANTOM_CONFIRM_COUNT, cur, held, tracked, untracked, culprit.getId(), culprit.getSessionKind());
 
             if (count >= PHANTOM_CONFIRM_COUNT) {
                 Instant last = untrackedAlertCooldown.get(cur);
@@ -3338,8 +3368,8 @@ public class LiveTradingService {
                         || Duration.between(last, Instant.now()).toHours() >= UNTRACKED_ALERT_COOLDOWN_HOURS;
                 if (cooled) {
                     untrackedAlertCooldown.put(cur, Instant.now());
-                    log.error("[§15-역] 추적 안 되는 잔고 확정: {} 미추적 수량={}. 매수 체결이 실패로 오기록된 것으로 의심 — 수동 확인 필요 (orderId={}).",
-                            cur, untracked, culprit.getId());
+                    log.error("[§15-역] 추적 안 되는 잔고 확정: {} 미추적 수량={}. 매수 체결이 실패로 오기록된 것으로 의심 — 수동 확인 필요 (orderId={}, sessionKind={}).",
+                            cur, untracked, culprit.getId(), culprit.getSessionKind());
                     // FD04 최종 마감 (2026-12-15): 손절 감시 누락 잔고 확정 경보는 재시도 대상(LIVE_EMERGENCY)으로 승격한다.
                     telegramService.notifyLiveEmergency(String.format(
                             "⚠️ 추적 안 되는 잔고 감지: %s%n" +
@@ -3352,22 +3382,33 @@ public class LiveTradingService {
         untrackedDetectionCount.keySet().retainAll(suspected);
     }
 
-    /** 최근 24시간 내 해당 통화의 FAILED/CANCELLED 매수 주문 (가장 최근 1건) */
-    private OrderEntity findRecentFailedBuy(String currency) {
-        String coinPair = "KRW-" + currency;
-        Instant from = Instant.now().minus(24, ChronoUnit.HOURS);
-        return orderRepository.findByCreatedAtBetweenOrderByCreatedAtDesc(from, Instant.now()).stream()
-                .filter(o -> coinPair.equalsIgnoreCase(o.getCoinPair()))
-                .filter(o -> "BUY".equalsIgnoreCase(o.getSide()))
-                .filter(o -> "FAILED".equals(o.getState()) || "CANCELLED".equals(o.getState()))
-                .findFirst().orElse(null);
+    /** 최근 지정 기간 내 실자금(LIVE/DYNAMIC REAL) FAILED/CANCELLED 매수 주문을 통화별 최신 1건 맵으로 수집한다. */
+    private Map<String, OrderEntity> findRecentFailedRealBuysByCurrency(Instant from, Instant to) {
+        List<OrderEntity> orders = orderRepository.findRecentFailedRealBuys(from, to);
+        if (orders == null || orders.isEmpty()) {
+            return Collections.emptyMap();
+        }
+        Map<String, OrderEntity> byCurrency = new LinkedHashMap<>();
+        for (OrderEntity o : orders) {
+            String pair = o.getCoinPair();
+            if (pair == null || !pair.toUpperCase(java.util.Locale.ROOT).startsWith("KRW-")) {
+                continue;
+            }
+            String cur = currencyOf(pair);
+            if (cur.isEmpty() || "KRW".equals(cur)) {
+                continue;
+            }
+            byCurrency.putIfAbsent(cur, o);
+        }
+        return byCurrency;
     }
 
-    /** "KRW-ADA" → "ADA" */
+    /** "KRW-ADA" → "ADA" (대문자 정규화) */
     private String currencyOf(String coinPair) {
         if (coinPair == null) return "";
         int i = coinPair.indexOf('-');
-        return i >= 0 ? coinPair.substring(i + 1) : coinPair;
+        String raw = i >= 0 ? coinPair.substring(i + 1) : coinPair;
+        return raw.trim().toUpperCase(java.util.Locale.ROOT);
     }
 
     /**

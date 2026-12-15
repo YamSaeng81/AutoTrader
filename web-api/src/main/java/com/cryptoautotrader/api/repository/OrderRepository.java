@@ -644,4 +644,28 @@ public interface OrderRepository extends JpaRepository<OrderEntity, Long> {
             + "AND o.cancelConfirmedAt IS NULL AND o.exchangeOrderId IS NOT NULL "
             + "AND (o.cancelCheckedAt IS NULL OR o.cancelCheckedAt <= :before) ORDER BY o.id")
     List<OrderEntity> findUnconfirmedCancelledBuys(@Param("before") Instant before);
+
+    /**
+     * §15-역 미추적 잔고 의심 주문 조회 — 지정 기간 내 실자금(LIVE/DYNAMIC REAL) FAILED/CANCELLED 매수 주문 최신순.
+     *
+     * <p>{@code DYN_PAPER} 및 {@code PAPER} 세션의 실패·취소 매수 주문을 DB 단계에서 배제해
+     * 모의 주문 실패가 실거래 비상 알림({@code LIVE_EMERGENCY}) 오경보를 유발하는 결함을 방지한다.</p>
+     */
+    @Query("SELECT o FROM OrderEntity o "
+            + "WHERE o.createdAt >= :from AND o.createdAt <= :to "
+            + "AND UPPER(o.side) = 'BUY' "
+            + "AND o.state IN ('FAILED', 'CANCELLED') "
+            + "AND ("
+            + "  (o.sessionKind = 'LIVE' AND NOT EXISTS ("
+            + "    SELECT 1 FROM LiveTradingSessionEntity l "
+            + "    WHERE l.id = o.sessionId AND (l.sessionType IS NULL OR l.sessionType <> 'REAL')"
+            + "  )) "
+            + "  OR "
+            + "  (o.sessionKind = 'DYNAMIC' AND NOT EXISTS ("
+            + "    SELECT 1 FROM DynamicSessionEntity d "
+            + "    WHERE d.id = o.sessionId AND (d.tradingMode IS NULL OR d.tradingMode <> 'REAL')"
+            + "  ))"
+            + ") "
+            + "ORDER BY o.createdAt DESC, o.id DESC")
+    List<OrderEntity> findRecentFailedRealBuys(@Param("from") Instant from, @Param("to") Instant to);
 }

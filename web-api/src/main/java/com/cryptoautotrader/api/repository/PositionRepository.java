@@ -24,6 +24,28 @@ public interface PositionRepository extends JpaRepository<PositionEntity, Long> 
     List<PositionEntity> findBySessionKindAndStatus(String sessionKind, String status);
 
     /**
+     * §15-역 미추적 잔고 대조용 실자금 활성 포지션 조회 (OPEN/CLOSING, size &gt; 0).
+     *
+     * <p>{@code DYN_PAPER} 및 {@code PAPER} 세션 소속 포지션을 DB 단계에서 배제해
+     * 모의 보유량이 실자금 추적량({@code trackedByCurrency})을 부풀리는 거짓 음성을 방지한다.
+     * OPEN↔CLOSING 전환 중 누락을 막기 위해 단일 SQL로 조회한다.</p>
+     */
+    @Query("SELECT p FROM PositionEntity p WHERE p.status IN ('OPEN', 'CLOSING') "
+            + "AND p.size > 0 "
+            + "AND ("
+            + "  (p.sessionKind = 'LIVE' AND NOT EXISTS ("
+            + "    SELECT 1 FROM LiveTradingSessionEntity l "
+            + "    WHERE l.id = p.sessionId AND (l.sessionType IS NULL OR l.sessionType <> 'REAL')"
+            + "  )) "
+            + "  OR "
+            + "  (p.sessionKind = 'DYNAMIC' AND NOT EXISTS ("
+            + "    SELECT 1 FROM DynamicSessionEntity d "
+            + "    WHERE d.id = p.sessionId AND (d.tradingMode IS NULL OR d.tradingMode <> 'REAL')"
+            + "  ))"
+            + ")")
+    List<PositionEntity> findActiveRealPositionsForReconcile();
+
+    /**
      * 특정 코인+상태의 포지션 조회.
      *
      * <p>⚠️ 여러 세션(실전 N개 + 동적 N개)이 <b>같은 코인을 동시에 보유</b>할 수 있으므로 이 조회는
