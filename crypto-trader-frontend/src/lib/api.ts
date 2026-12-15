@@ -206,7 +206,7 @@ export const tradingApi = {
 
     // 리스크 / 거래소
     getRiskConfig: () =>
-        api.get<ApiResponse<RiskConfig>>('/api/v1/trading/risk/config').then(r => r.data),
+        api.get<ApiResponse<RiskConfig & { maxPortfolioDrawdownPct?: number | null }>>('/api/v1/trading/risk/config').then(r => r.data),
     updateRiskConfig: (config: Omit<RiskConfig, 'id'>) =>
         api.put<ApiResponse<RiskConfig>>('/api/v1/trading/risk/config', config).then(r => r.data),
     getExchangeHealth: () =>

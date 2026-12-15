@@ -191,7 +191,7 @@ export function useRiskConfig() {
   return useQuery({
     queryKey: tradingKeys.riskConfig(),
     queryFn: () => tradingApi.getRiskConfig(),
-    select: (res) => (res?.data as unknown as RiskConfig) ?? null,
+    select: (res) => res?.success ? res.data ?? null : null,
   });
 }
 
@@ -199,7 +199,11 @@ export function useRiskConfig() {
 export function useUpdateRiskConfig() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (config: Omit<RiskConfig, 'id'>) => tradingApi.updateRiskConfig(config),
+    mutationFn: async (config: Omit<RiskConfig, 'id'>) => {
+      const response = await tradingApi.updateRiskConfig(config);
+      if (!response.success) throw new Error(response.error?.message ?? '리스크 설정 저장 실패');
+      return response;
+    },
     onSuccess: () => { qc.invalidateQueries({ queryKey: tradingKeys.riskConfig() }); },
   });
 }
