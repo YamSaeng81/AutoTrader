@@ -30,6 +30,7 @@ export function parsePaperSessionBadges(strategyParams: unknown) {
   const btcBearMacro = readFilter('blockBtcBearMacro');
   const coinRet24hPct = readNumber(readFilter('minCoinRet24hPct'));
   const volumeRatio20 = readNumber(readFilter('minVolumeRatio20'));
+  const targetDailyVolPct = readNumber(params['volTarget.targetDailyVolPct']);
   const labels: string[] = [];
 
   if (btcBearMacro === true || btcBearMacro === 'true') labels.push('F1');
@@ -40,6 +41,7 @@ export function parsePaperSessionBadges(strategyParams: unknown) {
 
   return {
     entryFilterLabel: labels.join('+'),
+    volTargetLabel: targetDailyVolPct !== undefined && targetDailyVolPct > 0 ? `VT ${targetDailyVolPct}%` : '',
     abGroup,
     isLiveAligned: params.executionMode === 'LIVE_ALIGNED' || params.paperExecutionMode === 'LIVE_ALIGNED',
     isF1F2AbSession: labels.length > 0 || abGroup !== '',

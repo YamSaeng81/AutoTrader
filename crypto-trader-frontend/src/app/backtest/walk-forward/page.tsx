@@ -4,6 +4,8 @@ import { useState, useEffect, useMemo } from 'react';
 import { strategyApi, backtestApi, systemApi, csvExportApi } from '@/lib/api';
 import { EntryFilterFields, parseEntryFilter, type EntryFilterInput } from '@/components/backtest/EntryFilterFields';
 import { ExitOverrideFields, defaultExitOverrideInput, toExitOverrides } from '@/components/backtest/ExitOverrideFields';
+import { VolTargetFields } from '@/components/session-create/VolTargetFields';
+import { parseVolTarget, type VolTargetInput } from '@/lib/tradingFormOptions';
 import { StrategyInfo, Timeframe, WalkForwardResult } from '@/lib/types';
 import { Play, Loader2, AlertTriangle, CheckCircle, History, Trash2, ChevronUp, ChevronDown, ChevronsUpDown, Download, HelpCircle, XCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -110,6 +112,7 @@ export default function WalkForwardPage() {
     const [sortDir, setSortDir] = useState<SortDir>('desc');
     const [exitOverrides, setExitOverrides] = useState(defaultExitOverrideInput);
     const [entryFilter, setEntryFilter] = useState<EntryFilterInput | null>(null);
+    const [volTarget, setVolTarget] = useState<VolTargetInput | null>(null);
 
     const historyStrategies = useMemo(() => [...new Set(history.map(h => h.strategyType ?? ''))].filter(Boolean).sort(), [history]);
     const historyCoins = useMemo(() => [...new Set(history.map(h => h.coinPair ?? ''))].filter(Boolean).sort(), [history]);
@@ -148,6 +151,8 @@ export default function WalkForwardPage() {
     });
     const includesDailySma = form.strategyType === 'DAILY_SMA20';
     const entryFilterResult = parseEntryFilter(entryFilter, form.timeframe, includesDailySma);
+    const volTargetResult = parseVolTarget(volTarget, form.timeframe, includesDailySma);
+    const hasOptionError = Boolean(entryFilterResult.error || volTargetResult.error);
 
     useEffect(() => {
         Promise.all([strategyApi.list(), systemApi.coins()]).then(([stRes, cRes]) => {
@@ -192,7 +197,7 @@ export default function WalkForwardPage() {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (entryFilterResult.error) return;
+        if (hasOptionError) return;
         const overrides = toExitOverrides(exitOverrides);
         if (!overrides) return;
         setLoading(true);
@@ -205,6 +210,7 @@ export default function WalkForwardPage() {
                 endDate: new Date(form.endDate).toISOString(),
                 ...overrides,
                 entryFilter: entryFilterResult.value,
+                volTarget: volTargetResult.value,
             });
 
             if (res.success && res.data) {
@@ -531,11 +537,12 @@ export default function WalkForwardPage() {
                     includesDailySma={includesDailySma}
                     error={entryFilterResult.error}
                 />
+                <VolTargetFields values={volTarget} onChange={setVolTarget} error={volTargetResult.error} />
 
                 <div className="pt-6 border-t border-slate-100 dark:border-slate-800 flex justify-end">
                     <button
                         type="submit"
-                        disabled={loading || Boolean(entryFilterResult.error)}
+                        disabled={loading || hasOptionError}
                         className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 px-8 rounded-xl shadow-md shadow-indigo-600/20 transition-all active:scale-[0.98] disabled:opacity-70 disabled:pointer-events-none"
                     >
                         {loading ? (

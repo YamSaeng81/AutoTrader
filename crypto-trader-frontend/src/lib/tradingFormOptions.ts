@@ -1,4 +1,4 @@
-import type { EntryFilterRequest } from './types';
+import type { EntryFilterRequest, VolTargetRequest } from './types';
 
 export interface EntryFilterInput {
     blockBtcBearMacro: boolean;
@@ -53,11 +53,52 @@ export function parseMaxHoldHours(input: string, isMultiPaper = false): { value?
     return { value };
 }
 
-/** Flatten configured entry filters and preserve omitted options in the session request. */
+export interface VolTargetInput {
+    preset: 'conservative' | 'balanced' | 'custom';
+    targetDailyVolPct: string;
+    minScale: string;
+}
+
+export const volTargetPresets = { conservative: 2.5, balanced: 3.0 } as const;
+export const volTargetDailyVolLimits = { min: 0.5, max: 10.0 } as const;
+export const volTargetScaleLimits = { min: 0.10, max: 1.00 } as const;
+const defaultMinScale = 0.25;
+
+export const defaultVolTargetInput: VolTargetInput = {
+    preset: 'conservative',
+    targetDailyVolPct: String(volTargetPresets.conservative),
+    minScale: String(defaultMinScale),
+};
+
+export function parseVolTarget(values: VolTargetInput | null, timeframe: string, includesDailySma: boolean): {
+    value?: VolTargetRequest;
+    error?: string;
+} {
+    if (!values) return {};
+    if (includesDailySma) return { error: 'DAILY_SMA20에는 VolTarget을 적용할 수 없습니다.' };
+    if (timeframe.toUpperCase() !== 'H1') return { error: 'VolTarget은 H1 타임프레임에서만 사용할 수 있습니다.' };
+
+    const targetDailyVolPct = values.preset === 'custom'
+        ? Number(values.targetDailyVolPct)
+        : volTargetPresets[values.preset];
+    if (!Number.isFinite(targetDailyVolPct) || targetDailyVolPct < volTargetDailyVolLimits.min || targetDailyVolPct > volTargetDailyVolLimits.max) {
+        return { error: '목표 일변동성은 0.5~10.0% 사이로 입력하세요.' };
+    }
+
+    const minScale = Number(values.minScale);
+    if (!Number.isFinite(minScale) || minScale < volTargetScaleLimits.min || minScale > volTargetScaleLimits.max) {
+        return { error: '최소 비중 배수는 0.10~1.00 사이로 입력하세요.' };
+    }
+
+    return { value: { targetDailyVolPct, minScale } };
+}
+
+/** Flatten configured strategy options and preserve omitted options in the session request. */
 export function sessionCreationOptions(
     entryFilter: EntryFilterRequest | undefined,
     maxHoldHours: number | undefined,
     strategyParams?: Record<string, unknown>,
+    volTarget?: VolTargetRequest,
 ): { maxHoldHours?: number; strategyParams?: Record<string, unknown> } {
     if (entryFilter) {
         strategyParams = {
@@ -67,6 +108,14 @@ export function sessionCreationOptions(
         for (const { key } of entryFilterNumberFields) {
             if (entryFilter[key] !== undefined) strategyParams[`entryFilter.${key}`] = entryFilter[key];
         }
+    }
+
+    if (volTarget) {
+        strategyParams = {
+            ...strategyParams,
+            'volTarget.targetDailyVolPct': volTarget.targetDailyVolPct,
+            'volTarget.minScale': volTarget.minScale ?? defaultMinScale,
+        };
     }
 
     return {

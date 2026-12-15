@@ -9,9 +9,10 @@ import {
 } from '@/hooks';
 import { strategyApi, tradingApi } from '@/lib/api';
 import type { LiveTradingStartRequest, StrategyInfo } from '@/lib/types';
-import { parseEntryFilter, parseMaxHoldHours, sessionCreationOptions, type EntryFilterInput } from '@/lib/tradingFormOptions';
+import { parseEntryFilter, parseMaxHoldHours, parseVolTarget, sessionCreationOptions, type EntryFilterInput, type VolTargetInput } from '@/lib/tradingFormOptions';
 import { EntryFilterFields } from '@/components/backtest/EntryFilterFields';
 import { MaxHoldHoursField } from '@/components/session-create/MaxHoldHoursField';
+import { VolTargetFields } from '@/components/session-create/VolTargetFields';
 import { num, str } from '@/lib/sessionDetail/format';
 import { strict, isArr, isObj, useDetailQuery, useNow, dataOf } from '@/lib/sessionDetail/query';
 import { Metric, MetricRow, Unknown, Val } from '@/components/session-detail/ui';
@@ -69,6 +70,7 @@ export default function TradingPage() {
   const [showEmergencyConfirm, setShowEmergencyConfirm] = useState(false);
   const [form, setForm] = useState<LiveTradingStartRequest>({ ...defaultForm });
   const [entryFilter, setEntryFilter] = useState<EntryFilterInput | null>(null);
+  const [volTarget, setVolTarget] = useState<VolTargetInput | null>(null);
   const [maxHoldHours, setMaxHoldHours] = useState('');
   const [selectedStrategies, setSelectedStrategies] = useState<string[]>([]);
   const [createError, setCreateError] = useState<string | null>(null);
@@ -91,9 +93,10 @@ export default function TradingPage() {
     name => strategyInfoMap[name]?.liveReadiness === 'EXPERIMENTAL'
   );
   const entryFilterResult = parseEntryFilter(entryFilter, form.timeframe, isDailySmaIncluded);
+  const volTargetResult = parseVolTarget(volTarget, form.timeframe, isDailySmaIncluded);
   const holdHoursResult = parseMaxHoldHours(maxHoldHours);
   const cannotCreate = !isTestTimed && (
-    selectedStrategies.length === 0 || Boolean(entryFilterResult.error || holdHoursResult.error)
+    selectedStrategies.length === 0 || Boolean(entryFilterResult.error || holdHoursResult.error || volTargetResult.error)
   );
 
   // DAILY_SMA20 단독 선택으로 전환되면(복수 선택 해제 포함) 항상 H1로 보정한다.
@@ -110,6 +113,7 @@ export default function TradingPage() {
     setForm({ ...initialForm });
     setSelectedStrategies(strategies);
     setEntryFilter(null);
+    setVolTarget(null);
     setMaxHoldHours('');
     setCreateError(null);
     setShowCreateForm(true);
@@ -130,7 +134,7 @@ export default function TradingPage() {
       return;
     }
 
-    const options = sessionCreationOptions(entryFilterResult.value, holdHoursResult.value, form.strategyParams);
+    const options = sessionCreationOptions(entryFilterResult.value, holdHoursResult.value, form.strategyParams, volTargetResult.value);
     if (selectedStrategies.length >= 2) {
       createMulti.mutate({
         strategyTypes: selectedStrategies,
@@ -424,6 +428,7 @@ export default function TradingPage() {
                     includesDailySma={isDailySmaIncluded}
                     error={entryFilterResult.error}
                   />
+                  <VolTargetFields values={volTarget} onChange={setVolTarget} error={volTargetResult.error} />
                 </>
               )}
 

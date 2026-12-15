@@ -8,6 +8,8 @@ import { Play, Loader2, ChevronDown, ChevronUp } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { ExitOverrideFields, defaultExitOverrideInput, toExitOverrides } from './ExitOverrideFields';
 import { EntryFilterFields, parseEntryFilter, type EntryFilterInput } from './EntryFilterFields';
+import { VolTargetFields } from '@/components/session-create/VolTargetFields';
+import { parseVolTarget, type VolTargetInput } from '@/lib/tradingFormOptions';
 
 const today = new Date().toISOString().slice(0, 10);
 const yearStart = '2025-01-01';
@@ -46,6 +48,7 @@ export function BacktestForm() {
     const [singleCoinSearch, setSingleCoinSearch] = useState('');
     const [exitOverrides, setExitOverrides] = useState(defaultExitOverrideInput);
     const [entryFilter, setEntryFilter] = useState<EntryFilterInput | null>(null);
+    const [volTarget, setVolTarget] = useState<VolTargetInput | null>(null);
     const singleCoinRef = useRef<HTMLDivElement>(null);
 
     const [form, setForm] = useState({
@@ -100,6 +103,8 @@ export function BacktestForm() {
     const isDailySmaIncluded = selectedStrategies.includes('DAILY_SMA20');
     const isDailySmaOnly = isDailySmaIncluded && selectedStrategies.length === 1;
     const entryFilterResult = parseEntryFilter(entryFilter, form.timeframe, isDailySmaIncluded);
+    const volTargetResult = parseVolTarget(volTarget, form.timeframe, isDailySmaIncluded);
+    const hasOptionError = Boolean(entryFilterResult.error || volTargetResult.error);
 
     // DAILY_SMA20 단독 선택으로 전환되면(복수 선택 해제 포함) 항상 H1로 보정한다.
     useEffect(() => {
@@ -125,11 +130,12 @@ export function BacktestForm() {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (selectedStrategies.length === 0 || entryFilterResult.error) return;
+        if (selectedStrategies.length === 0 || hasOptionError) return;
         const overrides = toExitOverrides(exitOverrides);
         if (!overrides) return;
+        const volTargetRequest = volTargetResult.value;
         const hasCustomRules = overrides.maxHoldHours !== undefined || overrides.stopLossPct !== undefined
-            || overrides.profitTrailing !== undefined || entryFilterResult.value !== undefined;
+            || overrides.profitTrailing !== undefined || entryFilterResult.value !== undefined || volTargetRequest !== undefined;
         setLoading(true);
 
         try {
@@ -148,14 +154,18 @@ export function BacktestForm() {
                     initialCapital: form.initialCapital,
                     ...overrides,
                     entryFilter: entryFilterResult.value,
+                    volTarget: volTargetRequest,
                 });
             } else if (selectedStrategies.length === 1) {
-                res = await backtestApi.run({
+                const request = {
                     ...form,
                     strategyType: selectedStrategies[0] as StrategyType,
                     ...overrides,
                     entryFilter: entryFilterResult.value,
-                });
+                };
+                res = volTargetRequest
+                    ? await backtestApi.runSingle({ ...request, volTarget: volTargetRequest })
+                    : await backtestApi.run(request);
             } else {
                 res = await backtestApi.runMultiStrategy({
                     strategyTypes: selectedStrategies,
@@ -455,6 +465,7 @@ export function BacktestForm() {
                 includesDailySma={isDailySmaIncluded}
                 error={entryFilterResult.error}
             />
+            <VolTargetFields values={volTarget} onChange={setVolTarget} error={volTargetResult.error} />
 
             {/* ── 제출 ── */}
             <div className="pt-6 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
@@ -473,7 +484,7 @@ export function BacktestForm() {
                 </div>
                 <button
                     type="submit"
-                    disabled={loading || Boolean(entryFilterResult.error) || selectedStrategies.length === 0 || (mode === 'batch' && selectedCoins.length === 0)}
+                    disabled={loading || hasOptionError || selectedStrategies.length === 0 || (mode === 'batch' && selectedCoins.length === 0)}
                     className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 px-8 rounded-xl shadow-md shadow-indigo-600/20 transition-all active:scale-[0.98] disabled:opacity-70 disabled:pointer-events-none"
                 >
                     {loading ? (

@@ -130,6 +130,11 @@ export interface EntryFilterRequest {
   minVolumeRatio20?: number;
 }
 
+export interface VolTargetRequest {
+  targetDailyVolPct: number;
+  minScale?: number;
+}
+
 export interface BacktestRequest {
   strategyType: StrategyType;
   coinPair: string;
@@ -143,6 +148,7 @@ export interface BacktestRequest {
   stopLossPct?: number;
   profitTrailing?: ProfitTrailingRequest;
   entryFilter?: EntryFilterRequest;
+  volTarget?: VolTargetRequest;
   strategyParams?: Record<string, number>;
   fillSimulation?: { enabled: boolean; impactFactor: number; fillRatio: number };
 }
@@ -205,6 +211,7 @@ export interface WalkForwardRequest {
   stopLossPct?: number;
   profitTrailing?: ProfitTrailingRequest;
   entryFilter?: EntryFilterRequest;
+  volTarget?: VolTargetRequest;
   config?: Record<string, number>;
 }
 
@@ -361,6 +368,7 @@ export interface BatchBacktestRequest {
   stopLossPct?: number;
   profitTrailing?: ProfitTrailingRequest;
   entryFilter?: EntryFilterRequest;
+  volTarget?: VolTargetRequest;
 }
 
 export interface PaperSession {

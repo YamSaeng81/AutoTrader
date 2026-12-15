@@ -9,9 +9,10 @@ import Link from 'next/link';
 import { Loader2, Play, Square, Plus, TrendingUp, TrendingDown, Activity, Settings, History, Bell } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { parsePaperSessionBadges } from '@/lib/paperSessionBadges';
-import { parseEntryFilter, parseMaxHoldHours, sessionCreationOptions, type EntryFilterInput } from '@/lib/tradingFormOptions';
+import { parseEntryFilter, parseMaxHoldHours, parseVolTarget, sessionCreationOptions, type EntryFilterInput, type VolTargetInput } from '@/lib/tradingFormOptions';
 import { EntryFilterFields } from '@/components/backtest/EntryFilterFields';
 import { MaxHoldHoursField } from '@/components/session-create/MaxHoldHoursField';
+import { VolTargetFields } from '@/components/session-create/VolTargetFields';
 import { isPendingValuation, krwOrDash, pctOrNull, positionStatusLabel, PENDING_VALUATION_LABEL, stopResultText, PaperStopResult } from '@/lib/paperValuation';
 import { format } from 'date-fns';
 
@@ -51,6 +52,7 @@ const STRATEGY_LABELS: Record<string, string> = {
 export default function PaperTradingPage() {
     const [showNewForm, setShowNewForm] = useState(false);
     const [entryFilter, setEntryFilter] = useState<EntryFilterInput | null>(null);
+    const [volTarget, setVolTarget] = useState<VolTargetInput | null>(null);
     const [maxHoldHours, setMaxHoldHours] = useState('');
     const [sessionFilter, setSessionFilter] = useState<SessionFilter>('all');
     // v1.153 G: 정지 응답의 청산 대기 수를 그대로 보인다(대기가 있으면 정산 완료가 아니다).
@@ -115,8 +117,9 @@ export default function PaperTradingPage() {
     const isDailySmaOnly = isDailySmaIncluded && selectedStrategies.length === 1;
     const isMulti = selectedStrategies.length >= 2;
     const entryFilterResult = parseEntryFilter(entryFilter, config.timeframe, isDailySmaIncluded);
+    const volTargetResult = parseVolTarget(volTarget, config.timeframe, isDailySmaIncluded);
     const holdHoursResult = parseMaxHoldHours(maxHoldHours, isMulti);
-    const hasOptionError = Boolean(entryFilterResult.error || holdHoursResult.error);
+    const hasOptionError = Boolean(entryFilterResult.error || holdHoursResult.error || volTargetResult.error);
 
     // DAILY_SMA20 단독 선택으로 전환되면(복수 선택 해제 포함) 항상 H1로 보정한다.
     useEffect(() => {
@@ -144,6 +147,7 @@ export default function PaperTradingPage() {
     const closeNewForm = () => {
         setShowNewForm(false);
         setEntryFilter(null);
+        setVolTarget(null);
         setMaxHoldHours('');
     };
 
@@ -152,7 +156,7 @@ export default function PaperTradingPage() {
         // 신규 모의투자 세션은 백테스트·실전과 동일한 Phase 0 정합성(LIVE_ALIGNED)으로 기본 생성한다.
         // 기존 운영 중인 66개 검증 세션(522~587)은 키가 없는 상태로 유지되어 종전 경로를 보존한다.
         const alignedParams = { ...(config.strategyParams ?? {}), paperExecutionMode: 'LIVE_ALIGNED' };
-        const options = sessionCreationOptions(entryFilterResult.value, holdHoursResult.value, alignedParams);
+        const options = sessionCreationOptions(entryFilterResult.value, holdHoursResult.value, alignedParams, volTargetResult.value);
         if (isMulti) {
             startMultiMutation.mutate(
                 { ...config, strategyTypes: selectedStrategies, strategyParams: options.strategyParams },
@@ -390,6 +394,7 @@ export default function PaperTradingPage() {
                         includesDailySma={isDailySmaIncluded}
                         error={entryFilterResult.error}
                     />
+                    <VolTargetFields values={volTarget} onChange={setVolTarget} error={volTargetResult.error} />
 
                     {/* Telegram notification toggle */}
                     <label className="flex items-center gap-3 cursor-pointer select-none w-fit">
@@ -528,7 +533,7 @@ function SessionCard({ session, badges, onStop, isStopping }: {
                         ● 실행 중
                     </span>
                 </div>
-                {(badges.entryFilterLabel || badges.abGroup || badges.isLiveAligned) && (
+                {(badges.entryFilterLabel || badges.abGroup || badges.isLiveAligned || badges.volTargetLabel) && (
                     <div className="mt-2 flex flex-wrap items-center gap-1.5">
                         {badges.entryFilterLabel ? (
                             <span className="rounded-full border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-800 dark:border-indigo-800 dark:bg-indigo-950 dark:text-indigo-200">
@@ -540,6 +545,11 @@ function SessionCard({ session, badges, onStop, isStopping }: {
                                 className="rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200"
                             >
                                 A/B 대조군
+                            </span>
+                        )}
+                        {badges.volTargetLabel && (
+                            <span className="rounded-full border border-teal-200 bg-teal-50 px-2 py-0.5 text-xs font-semibold text-teal-800 dark:border-teal-800 dark:bg-teal-950 dark:text-teal-200">
+                                {badges.volTargetLabel}
                             </span>
                         )}
                         {badges.isLiveAligned && (

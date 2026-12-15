@@ -3,7 +3,7 @@ import type {
     ApiResponse, BacktestRequest, BacktestResult, TradeRecord, PageResponse, StrategyType,
     StrategyInfo, PaperTradingBalance, PaperPosition, PaperTradingStartRequest,
     MultiStrategyPaperRequest, MultiStrategyBacktestRequest, BatchBacktestRequest,
-    WalkForwardRequest, WalkForwardBatchRequest, WalkForwardResult, EntryFilterRequest,
+    WalkForwardRequest, WalkForwardBatchRequest, WalkForwardResult, EntryFilterRequest, VolTargetRequest,
     TradingStatus, Position, LiveOrder, ExchangeHealth, RiskConfig,
     LiveTradingSession, LiveTradingStartRequest, PerformanceSummary, WsStatusResponse,
     SignalStatsResponse, NightlySchedulerConfig, BacktestJob,
@@ -16,21 +16,25 @@ const api = axios.create({
     timeout: 30000,
 });
 
-function withActiveEntryFilter<T extends { entryFilter?: EntryFilterRequest }>(request: T) {
-    const { entryFilter, ...payload } = request;
-    if (entryFilter && (entryFilter.blockBtcBearMacro || entryFilter.minCoinRet24hPct !== undefined || entryFilter.minVolumeRatio20 !== undefined)) {
-        return { ...payload, entryFilter };
-    }
-    return payload;
+function backtestPayload<T extends { entryFilter?: EntryFilterRequest; volTarget?: VolTargetRequest }>(request: T) {
+    const { entryFilter, volTarget, ...payload } = request;
+    return {
+        ...payload,
+        ...(entryFilter && (entryFilter.blockBtcBearMacro || entryFilter.minCoinRet24hPct !== undefined || entryFilter.minVolumeRatio20 !== undefined) && { entryFilter }),
+        ...(volTarget && { volTarget }),
+    };
 }
 
 export const backtestApi = {
-    run: (req: BacktestRequest) =>
-        api.post<ApiResponse<{ jobId: number; message: string }>>('/api/v1/backtest/run-async', withActiveEntryFilter(req)).then(r => r.data),
+    run: (req: Omit<BacktestRequest, 'volTarget'> & { volTarget?: never }) =>
+        api.post<ApiResponse<{ jobId: number; message: string }>>('/api/v1/backtest/run-async', backtestPayload(req)).then(r => r.data),
+    // The backend's single async job does not forward VolTarget to the engine.
+    runSingle: (req: BacktestRequest) =>
+        api.post<ApiResponse<{ id: number }>>('/api/v1/backtest/run', backtestPayload(req), { timeout: 300000 }).then(r => r.data),
     runMultiStrategy: (req: MultiStrategyBacktestRequest) =>
         api.post<ApiResponse<{ jobId: number; message: string }>>('/api/v1/backtest/multi-strategy-async', req).then(r => r.data),
     runBatch: (req: BatchBacktestRequest) =>
-        api.post<ApiResponse<{ jobId: number; total: number; message: string }>>('/api/v1/backtest/batch-async', withActiveEntryFilter(req)).then(r => r.data),
+        api.post<ApiResponse<{ jobId: number; total: number; message: string }>>('/api/v1/backtest/batch-async', backtestPayload(req)).then(r => r.data),
     get: (id: string) =>
         api.get<ApiResponse<BacktestResult>>(`/api/v1/backtest/${id}`).then(r => r.data),
     list: (_page = 0) =>
@@ -40,9 +44,9 @@ export const backtestApi = {
     trades: (id: string, page = 0, size = 10000) =>
         api.get<ApiResponse<PageResponse<TradeRecord>>>(`/api/v1/backtest/${id}/trades`, { params: { page, size } }).then(r => r.data),
     walkForward: (req: WalkForwardRequest) =>
-        api.post<ApiResponse<WalkForwardResult>>('/api/v1/backtest/walk-forward', withActiveEntryFilter(req), { timeout: 300000 }).then(r => r.data),
+        api.post<ApiResponse<WalkForwardResult>>('/api/v1/backtest/walk-forward', backtestPayload(req), { timeout: 300000 }).then(r => r.data),
     walkForwardBatch: (req: WalkForwardBatchRequest) =>
-        api.post<ApiResponse<{ jobId: number; total: number; message: string }>>('/api/v1/backtest/walk-forward-batch-async', withActiveEntryFilter(req)).then(r => r.data),
+        api.post<ApiResponse<{ jobId: number; total: number; message: string }>>('/api/v1/backtest/walk-forward-batch-async', backtestPayload(req)).then(r => r.data),
     walkForwardHistory: () =>
         api.get<ApiResponse<WalkForwardResult[]>>('/api/v1/backtest/walk-forward/history').then(r => r.data),
     delete: (id: string | number) =>
