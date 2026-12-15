@@ -282,6 +282,7 @@ public class PaperTradingController {
         map.put("timeframe", b.getTimeframe() != null ? b.getTimeframe() : "");
         map.put("startedAt", b.getStartedAt() != null ? b.getStartedAt().toString() : null);
         map.put("stoppedAt", b.getStoppedAt() != null ? b.getStoppedAt().toString() : null);
+        map.put("strategyParams", b.getStrategyParams());
         return map;
     }
 

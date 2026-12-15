@@ -515,19 +515,33 @@ public class LiveTradingService {
 
         List<LiveTradingSessionEntity> sessions = new ArrayList<>();
         for (String strategyType : req.getStrategyTypes()) {
-            LiveTradingStartRequest single = new LiveTradingStartRequest();
-            single.setStrategyType(strategyType);
-            single.setCoinPair(req.getCoinPair());
-            single.setTimeframe(req.getTimeframe());
-            single.setInitialCapital(req.getInitialCapital());
-            single.setStopLossPct(req.getStopLossPct());
-            single.setInvestRatio(req.getInvestRatio());
-            single.setAllowExperimentalLive(req.isAllowExperimentalLive());
-            sessions.add(createSession(single));
+            sessions.add(createSession(toSingleStartRequest(req, strategyType)));
         }
         log.info("다중 전략 실전매매 {} 세션 생성: {} {} {}",
                 count, req.getCoinPair(), req.getTimeframe(), req.getStrategyTypes());
         return sessions;
+    }
+
+    /**
+     * 다중 실전매매 요청을 전략별 단건 생성 요청으로 변환한다.
+     *
+     * <p>{@code strategyParams}는 세션 간 변이 간섭을 막기 위해 매 전략마다 새 {@link HashMap}으로 방어적 복사하며,
+     * 이후 {@link #createSession(LiveTradingStartRequest)}의 예약 키·진입 필터 검증을 동일하게 거친다.</p>
+     */
+    static LiveTradingStartRequest toSingleStartRequest(MultiStrategyLiveTradingRequest req, String strategyType) {
+        LiveTradingStartRequest single = new LiveTradingStartRequest();
+        single.setStrategyType(strategyType);
+        single.setCoinPair(req.getCoinPair());
+        single.setTimeframe(req.getTimeframe());
+        single.setInitialCapital(req.getInitialCapital());
+        single.setStopLossPct(req.getStopLossPct());
+        single.setInvestRatio(req.getInvestRatio());
+        single.setMaxHoldHours(req.getMaxHoldHours());
+        single.setAllowExperimentalLive(req.isAllowExperimentalLive());
+        if (req.getStrategyParams() != null && !req.getStrategyParams().isEmpty()) {
+            single.setStrategyParams(new HashMap<>(req.getStrategyParams()));
+        }
+        return single;
     }
 
     // -- 세션 시작 -----------------------------------------------
