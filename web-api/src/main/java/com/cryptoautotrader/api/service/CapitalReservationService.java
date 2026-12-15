@@ -125,6 +125,7 @@ public class CapitalReservationService {
     private final CapitalPoolLimits limits;
     private final PoolLossGuard poolLossGuard;
     private final PositionLimitGuard positionLimitGuard;
+    private final EntryPauseService entryPauseService;
 
     @Autowired(required = false)
     private DynamicSessionRepository dynamicSessionRepository;
@@ -154,7 +155,8 @@ public class CapitalReservationService {
                                       PortfolioManager portfolioManager,
                                       CapitalPoolLimits limits,
                                       PoolLossGuard poolLossGuard,
-                                      PositionLimitGuard positionLimitGuard) {
+                                      PositionLimitGuard positionLimitGuard,
+                                      EntryPauseService entryPauseService) {
         this.sessionRepository = sessionRepository;
         this.orderRepository = orderRepository;
         this.positionRepository = positionRepository;
@@ -162,6 +164,7 @@ public class CapitalReservationService {
         this.limits = limits;
         this.poolLossGuard = poolLossGuard;
         this.positionLimitGuard = positionLimitGuard;
+        this.entryPauseService = entryPauseService;
     }
 
     /**
@@ -212,6 +215,13 @@ public class CapitalReservationService {
         Decision expiredAfterLock = entryExpiry(entryExpiresAt, "잠금 뒤");
         if (expiredAfterLock != null) {
             return logged(sessionId, expiredAfterLock);
+        }
+
+        // ①-2b FD01 실자금 신규 진입 일시중지 — 운영자 수동 중단 또는 달력월(KST) 손실 한도 자동 중단(재기동·월 경계 보존).
+        //      매도·손절·정지·청산·PAPER 는 이 경로를 지나지 않는다. 네이티브 JDBC 직접 조회로 최신 커밋을 확인한다.
+        Decision pausedAfterLock = entryPauseService.checkForEntry("잠금 뒤");
+        if (pausedAfterLock != null) {
+            return logged(sessionId, pausedAfterLock);
         }
 
         // ①-3 LIVE 새 매수 의도 최대 1회(v1.241 §3, 선택 옵션 strategy_params.maxEntries) — 잠금 뒤, 한도·차감·의도 확정 전.
@@ -295,6 +305,10 @@ public class CapitalReservationService {
             if (leaseBeforeDeduct != null) {
                 return logged(sessionId, leaseBeforeDeduct);
             }
+            Decision pausedBeforeDeduct = entryPauseService.checkForEntry("차감 직전");
+            if (pausedBeforeDeduct != null) {
+                return logged(sessionId, pausedBeforeDeduct);
+            }
             after = before.subtract(amount);
             session.setAvailableKrw(after);
             sessionRepository.save(session);
@@ -328,6 +342,10 @@ public class CapitalReservationService {
             Decision leaseBeforeDeduct = leaseCheck(kind, sessionId, "④-0");
             if (leaseBeforeDeduct != null) {
                 return logged(sessionId, leaseBeforeDeduct);
+            }
+            Decision pausedBeforeDeduct = entryPauseService.checkForEntry("차감 직전");
+            if (pausedBeforeDeduct != null) {
+                return logged(sessionId, pausedBeforeDeduct);
             }
             after = before.subtract(amount);
             // 🔴 같은 트랜잭션의 **관리 엔티티**를 바꾼다. 별도 트랜잭션(REQUIRES_NEW)으로 쓰면 이

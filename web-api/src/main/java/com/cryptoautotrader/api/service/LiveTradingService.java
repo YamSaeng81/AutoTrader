@@ -256,6 +256,10 @@ public class LiveTradingService {
     @Autowired
     private EntryPriorityRounds entryPriorityRounds;
 
+    /** FD01 실자금 신규 진입 일시중지 상태 — LIVE 신호/매수 사전 확인용 (보유 청산·손절·추적 불변). */
+    @Autowired
+    private EntryPauseService entryPauseService;
+
     /** 호가창 조회용 (선택적 의존성 — exchange-adapter 빈이 없을 경우 null) */
     @Autowired(required = false)
     private UpbitRestClient upbitRestClient;
@@ -1480,6 +1484,13 @@ public class LiveTradingService {
                 boolean hasClosingPos = positionRepository
                         .findBySessionKindAndSessionIdAndCoinPairAndStatus("LIVE", sessionId, coinPair, "CLOSING").isPresent();
                 if (openPos.isEmpty() && !hasClosingPos) {
+                    String pauseBlock = entryPauseService.preCheckBlockReason();
+                    if (pauseBlock != null) {
+                        log.warn("[Live] FD01 신규 진입 일시중지로 매수 신호 차단 (sessionId={}, {}): {}",
+                                sessionId, coinPair, pauseBlock);
+                        saveSignalQuality(signalLogRef, false, pauseBlock);
+                        return;
+                    }
                     String buyReason = String.format("전략 신호: %s -- %s", strategyType, finalSignal.getReason());
                     if (entryPriorityRounds.isActive()) {
                         // 🔴 등록 단계 (2026-10-14, 선행 조건 3-e): 여기서 사지 않는다. 같은 마감 캔들의 후보를 모아 마감 뒤
@@ -1677,6 +1688,13 @@ public class LiveTradingService {
         if (costBlock != null) {
             log.warn("매수 차단: 세션({}) {}", session.getId(), costBlock);
             return costBlock;
+        }
+        // FD01 실자금 신규 진입 일시중지 — 즉시 진입·회차 승인 공통 매수 진입점. 보유 손절·청산·추적 경로는 건드리지 않는다.
+        String pauseBlock = entryPauseService.preCheckBlockReason();
+        if (pauseBlock != null) {
+            log.warn("[Live] FD01 신규 진입 일시중지로 매수 차단 (sessionId={}, {}): {}",
+                    session.getId(), coinPair, pauseBlock);
+            return pauseBlock;
         }
 
         BigDecimal ratio = session.getInvestRatio() != null ? session.getInvestRatio() : exitConfig().getInvestRatio();

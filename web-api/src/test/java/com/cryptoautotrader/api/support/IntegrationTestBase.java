@@ -41,6 +41,9 @@ public abstract class IntegrationTestBase {
     @Autowired(required = false)
     private com.cryptoautotrader.core.portfolio.PortfolioManager portfolioManager;
 
+    @Autowired(required = false)
+    private com.cryptoautotrader.api.service.EntryPauseService entryPauseService;
+
     /**
      * 🔴 계좌 스냅숏을 "충분하고 신선한 값" 으로 둔다 (2026-10-12).
      *
@@ -53,6 +56,9 @@ public abstract class IntegrationTestBase {
     void seedAccountSnapshot() {
         if (portfolioManager != null) {
             portfolioManager.syncTotalCapital(new java.math.BigDecimal("1000000000000"));
+        }
+        if (entryPauseService != null) {
+            entryPauseService.resetForTest();
         }
     }
 

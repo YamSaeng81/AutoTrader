@@ -56,6 +56,7 @@ public class TradingController {
     private final com.cryptoautotrader.api.service.UnknownOrderAdjustmentService unknownOrderAdjustmentService;
     private final com.cryptoautotrader.api.service.SellQuarantineReleaseService sellQuarantineReleaseService;
     private final SessionOrderPages sessionOrderPages;
+    private final EntryPauseService entryPauseService;
 
     @Autowired(required = false)
     private UpbitOrderClient upbitOrderClient;
@@ -237,6 +238,44 @@ public class TradingController {
     @GetMapping("/status")
     public ApiResponse<TradingStatusResponse> getStatus() {
         return ApiResponse.ok(liveTradingService.getGlobalStatus());
+    }
+
+    // -- FD01 실자금 신규 진입 일시중지 (청산·손절·추적 유지) -------------
+
+    /** 신규 진입 일시중지 요청 — 사유 필수(최대 500자). */
+    public record EntryPauseRequest(String reason, String updatedBy) {}
+
+    /** 신규 진입 재개 요청 — 사유 선택(최대 500자). */
+    public record EntryPauseResumeRequest(String reason, String updatedBy) {}
+
+    /** FD01 현재 실자금 신규 진입 일시중지 상태 조회 */
+    @GetMapping("/entry-pause")
+    public ApiResponse<EntryPauseService.Status> getEntryPauseStatus() {
+        return ApiResponse.ok(entryPauseService.currentStatus());
+    }
+
+    /** FD01 운영자 수동 신규 진입 일시중지(ON) — LIVE·DYNAMIC 신규 매수만 중단, 기존 보유 손절·청산 유지 */
+    @PostMapping("/entry-pause")
+    public ApiResponse<EntryPauseService.Status> pauseEntry(@RequestBody(required = false) EntryPauseRequest req) {
+        try {
+            String reason = req == null ? null : req.reason();
+            String updatedBy = req == null ? null : req.updatedBy();
+            return ApiResponse.ok(entryPauseService.pauseManual(reason, updatedBy));
+        } catch (IllegalArgumentException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage(), e);
+        }
+    }
+
+    /** FD01 운영자 수동 신규 진입 재개(OFF) */
+    @PostMapping("/entry-pause/resume")
+    public ApiResponse<EntryPauseService.Status> resumeEntry(@RequestBody(required = false) EntryPauseResumeRequest req) {
+        try {
+            String reason = req == null ? null : req.reason();
+            String updatedBy = req == null ? null : req.updatedBy();
+            return ApiResponse.ok(entryPauseService.resume(reason, updatedBy, Instant.now()));
+        } catch (IllegalArgumentException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage(), e);
+        }
     }
 
     // -- 포지션 관리 (전체) ----------------------------------------

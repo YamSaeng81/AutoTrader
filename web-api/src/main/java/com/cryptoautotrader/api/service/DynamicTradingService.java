@@ -323,6 +323,10 @@ public class DynamicTradingService {
     @Autowired
     private EntryPriorityRounds entryPriorityRounds;
 
+    /** FD01 실자금 신규 진입 일시중지 — REAL 신규 매수만 사전 차단(청산·손절·PAPER 불변). */
+    @Autowired
+    private EntryPauseService entryPauseService;
+
     /** 정지 후 정리 대기 (V87) — 정지가 남긴 포지션을 닫힐 때까지 맡는다. */
     @Autowired
     private com.cryptoautotrader.api.repository.PositionCleanupRepository positionCleanupRepository;
@@ -1966,6 +1970,12 @@ public class DynamicTradingService {
             if (costBlock != null) {
                 log.warn("[Dynamic] 매수 차단 (id={}, {}): {}", sid, coinPair, costBlock);
                 return costBlock;
+            }
+            // FD01 실자금 신규 진입 일시중지 — 즉시 진입·회차 승인 공통 매수 진입점. 청산·손절·PAPER 불변.
+            String pauseBlock = entryPauseService.preCheckBlockReason();
+            if (pauseBlock != null) {
+                log.warn("[Dynamic] FD01 신규 진입 일시중지로 매수 차단 (id={}, {}): {}", sid, coinPair, pauseBlock);
+                return pauseBlock;
             }
         }
 

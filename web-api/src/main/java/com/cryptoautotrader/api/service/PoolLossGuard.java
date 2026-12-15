@@ -17,6 +17,9 @@ import java.math.RoundingMode;
 import java.sql.Timestamp;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -70,12 +73,15 @@ public class PoolLossGuard {
     static final BigDecimal REGISTERED_CUMULATIVE_PCT = new BigDecimal("15.0");
 
     static final Duration WINDOW = Duration.ofHours(24);
-    /** 24시간 전 기준 스냅숏이 이만큼 넘게 비어 있으면 공백으로 본다 — 기록 주기 1분의 10배. */
+    /** 24시간 전 및 달력월 초 기준 스냅숏이 이만큼 넘게 비어 있으면 공백으로 본다 — 기록 주기 1분의 10배. */
     static final Duration SNAPSHOT_TOLERANCE = Duration.ofMinutes(10);
-    static final Duration SNAPSHOT_RETENTION = Duration.ofDays(8);
+    /** FD01 (2026-12-15): 달력월(KST, 최대 31일) 월초 기준 확보를 위해 8일 → 35일로 확장. */
+    static final Duration SNAPSHOT_RETENTION = Duration.ofDays(35);
+    static final ZoneId KST = ZoneId.of("Asia/Seoul");
     static final BigDecimal FEE_RATE = new BigDecimal("0.0005");
 
     public static final String POOL_LOSS_LIMIT = "POOL_LOSS_LIMIT";
+    public static final String CALENDAR_MONTH_LOSS = "CALENDAR_MONTH_LOSS";
     public static final String RISK_CONFIG_MISMATCH = "RISK_CONFIG_MISMATCH";
     public static final String POOL_VALUATION_UNKNOWN = "POOL_VALUATION_UNKNOWN";
 
@@ -102,6 +108,7 @@ public class PoolLossGuard {
     private final CapitalPoolLimits limits;
     private final RiskConfigRepository riskConfigRepository;
     private final MarkPriceBook markPriceBook;
+    private final EntryPauseService entryPauseService;
 
     @Autowired(required = false)
     private TelegramNotificationService telegram;
@@ -113,12 +120,22 @@ public class PoolLossGuard {
     @Value("${trading.pool-loss-guard.enabled:true}")
     private boolean enabledSetting = true;
 
+    /**
+     * FD01 달력월(KST) 손실 금액 상한(KRW, 양수). 0 이하면 비활성(기존 동작 유지).
+     * 예: 40000 설정 시 해당 KST 달력월 순자산 변화가 −40,000원 이하에 도달하면 신규 진입 차단 +
+     * 실제 월초 기준일 때 {@link EntryPauseService#activateCalendarMonthPause}로 영구 일시중지를 활성화한다.
+     */
+    @Value("${trading.pool-loss-guard.calendar-month-loss-cap-krw:0}")
+    private BigDecimal calendarMonthLossCapKrw = BigDecimal.ZERO;
+
     private final AtomicReference<String> lastAlert = new AtomicReference<>();
 
-    public PoolLossGuard(CapitalPoolLimits limits, RiskConfigRepository riskConfigRepository, MarkPriceBook markPriceBook) {
+    public PoolLossGuard(CapitalPoolLimits limits, RiskConfigRepository riskConfigRepository,
+                         MarkPriceBook markPriceBook, EntryPauseService entryPauseService) {
         this.limits = limits;
         this.riskConfigRepository = riskConfigRepository;
         this.markPriceBook = markPriceBook;
+        this.entryPauseService = entryPauseService;
     }
 
     @PostConstruct
@@ -146,6 +163,15 @@ public class PoolLossGuard {
     /** 시험용. 운영에서는 끄더라도 {@link #isEnabled()} 가 참이다. */
     public void setEnabledSetting(boolean v) {
         this.enabledSetting = v;
+    }
+
+    /** 시험용. 달력월(KST) 손실 금액 상한(KRW)을 설정한다. 0 또는 null이면 비활성. */
+    public void setCalendarMonthLossCapKrw(BigDecimal capKrw) {
+        this.calendarMonthLossCapKrw = capKrw == null ? BigDecimal.ZERO : capKrw;
+    }
+
+    public BigDecimal getCalendarMonthLossCapKrw() {
+        return calendarMonthLossCapKrw == null ? BigDecimal.ZERO : calendarMonthLossCapKrw;
     }
 
     // ── 판정 ────────────────────────────────────────────────────────
@@ -204,8 +230,55 @@ public class PoolLossGuard {
         if (rolling.compareTo(l.rolling().negate()) <= 0) {
             return breach("ROLLING_24H", "최근 24시간 순자산 감소 한도 도달 — " + detail);
         }
+        CapitalReservationService.Decision calendarBreach = checkCalendarMonth(start, now, v);
+        if (calendarBreach != null) {
+            return calendarBreach;
+        }
         lastAlert.set(null);
         return CapitalReservationService.Decision.approve("손실 한도: " + detail);
+    }
+
+    /**
+     * FD01 달력월(KST) 손실 한도 판정. 한도가 비활성(<=0)이거나 운영자가 같은 달에 수동 재개했으면 통과({@code null}).
+     *
+     * <p>실제 월초 기준({@code !ref.substitute()})으로 한도에 도달하면 별도 트랜잭션({@code REQUIRES_NEW})으로
+     * 영구 일시중지({@code source=CALENDAR_MONTH_LOSS})를 기록해 월 경계를 넘겨도 차단을 보존한다.
+     * 월초 스냅숏 공백으로 구간 최댓값 대체({@code ref.substitute()})를 쓴 경우에는 월중 고점 대비 낙폭 오발동을
+     * 막기 위해 이번 매수만 일시 거절하고 영구 일시중지는 걸지 않는다.</p>
+     */
+    private CapitalReservationService.Decision checkCalendarMonth(Instant start, Instant now, Valuation v) {
+        BigDecimal cap = getCalendarMonthLossCapKrw();
+        if (cap.signum() <= 0) {
+            return null;
+        }
+        if (entryPauseService.isCalendarMonthSuppressed(now)) {
+            return null;
+        }
+        Reference monthRef = referenceCalendarMonth(start, now);
+        if (monthRef == null) {
+            return CapitalReservationService.Decision.reject(POOL_VALUATION_UNKNOWN,
+                    "달력월(KST) 월초 순자산 기록이 없다 — 달력월 손실 한도를 확인할 수 없으므로 승인하지 않는다");
+        }
+        BigDecimal monthChange = v.net().subtract(monthRef.net());
+        if (monthChange.compareTo(cap.negate()) > 0) {
+            return null;
+        }
+        String monthKst = EntryPauseService.yearMonthKst(now);
+        String msg = String.format("달력월(%s KST) 순자산 손실 한도 도달 — 월 변화 %s (현재 %s − 기준 %s, %s) ≤ 한도 −%s",
+                monthKst, plain(monthChange), plain(v.net()), plain(monthRef.net()), monthRef.basis(), plain(cap));
+        if (!monthRef.substitute()) {
+            boolean newlyPaused = entryPauseService.activateCalendarMonthPause(msg, now);
+            if (newlyPaused && telegram != null) {
+                try {
+                    telegram.notifyRiskLimitBreached("공유 풀 " + msg + " — 실자금 신규 진입 영구 일시중지(월 경계 유지, 청산·손절은 계속)");
+                } catch (Exception e) {
+                    log.warn("달력월 손실 한도 경보 전송 실패: {}", e.getMessage());
+                }
+            }
+            return CapitalReservationService.Decision.reject(CALENDAR_MONTH_LOSS, msg + " (영구 일시중지 활성화)");
+        }
+        log.warn("🔴 [FD01] 월초 스냅숏 공백 대체값으로 달력월 한도 도달 — 이번 매수만 일시 거절(영구 일시중지 미기록): {}", msg);
+        return CapitalReservationService.Decision.reject(CALENDAR_MONTH_LOSS, msg + " (공백 대체·일시 거절)");
     }
 
     /** 같은 종류의 도달은 풀릴 때까지 경보를 한 번만 보낸다. */
@@ -428,6 +501,48 @@ public class PoolLossGuard {
         return new Reference(best, "공백 대체(구간 최댓값)", true);
     }
 
+    /**
+     * KST 달력월 1일 00:00 시점의 순자산 변화 기준값.
+     * 단계가 이번 달 중에 시작했으면 0, 월초 직전 {@link #SNAPSHOT_TOLERANCE} 이내 기록이 있으면 그 값,
+     * 공백이면 구간 최댓값({@code substitute=true})으로 대체한다.
+     */
+    Reference referenceCalendarMonth(Instant start, Instant now) {
+        Instant monthStart = ZonedDateTime.ofInstant(now, KST)
+                .withDayOfMonth(1)
+                .truncatedTo(ChronoUnit.DAYS)
+                .toInstant();
+        if (start.isAfter(monthStart) || start.equals(monthStart)) {
+            return new Reference(BigDecimal.ZERO, "단계 시작(월중)", false);
+        }
+        @SuppressWarnings("unchecked")
+        List<Object[]> before = em.createNativeQuery(
+                "SELECT taken_at, net_change_krw FROM pool_equity_snapshot WHERE stage = ?1 AND taken_at <= ?2 "
+                        + "ORDER BY taken_at DESC LIMIT 1")
+                .setParameter(1, stageKey()).setParameter(2, Timestamp.from(monthStart)).getResultList();
+        if (!before.isEmpty()) {
+            Instant at = toInstant(before.get(0)[0]);
+            if (Duration.between(at, monthStart).compareTo(SNAPSHOT_TOLERANCE) <= 0) {
+                return new Reference(toDecimal(before.get(0)[1]), "월초 기록 " + at, false);
+            }
+        }
+        Object maxAfter = em.createNativeQuery(
+                "SELECT MAX(net_change_krw) FROM pool_equity_snapshot WHERE stage = ?1 AND taken_at > ?2 AND taken_at <= ?3")
+                .setParameter(1, stageKey())
+                .setParameter(2, Timestamp.from(monthStart))
+                .setParameter(3, Timestamp.from(now))
+                .getSingleResult();
+        BigDecimal best = maxAfter == null ? null : toDecimal(maxAfter);
+        if (!before.isEmpty()) {
+            BigDecimal b = toDecimal(before.get(0)[1]);
+            best = best == null ? b : best.max(b);
+        }
+        if (best == null) {
+            return null;
+        }
+        log.warn("[FD01] 달력월 초({}) 순자산 기록에 공백이 있다 — 구간 최댓값 {} 로 보수 대체(일시 거절 전용)", monthStart, best);
+        return new Reference(best, "월초 공백 대체(구간 최댓값)", true);
+    }
+
     // ── 기록 ────────────────────────────────────────────────────────
 
     /**
@@ -462,6 +577,16 @@ public class PoolLossGuard {
                 .executeUpdate();
         em.createNativeQuery("DELETE FROM pool_equity_snapshot WHERE taken_at < ?1")
                 .setParameter(1, Timestamp.from(now.minus(SNAPSHOT_RETENTION))).executeUpdate();
+        // FD01 보조 경로: 매수 시도가 없더라도 1분 주기 관측에서 달력월 손실 한도 도달 시
+        // 월말 자정(KST) 이전에 영구 일시중지를 선제 기록해 월 경계 상태 보존을 보장한다.
+        // 보조 판정 예외가 1분 스냅숏 저장(24시간 한도 기준 자료)을 되돌리지 않도록 반드시 격리한다.
+        if (isEnabled() && getCalendarMonthLossCapKrw().signum() > 0) {
+            try {
+                checkCalendarMonth(start, now, v);
+            } catch (Exception ex) {
+                log.warn("[공유 풀 손실 한도] 1분 스냅숏 보조 달력월 판정 실패 — 스냅숏 기록은 유지: {}", ex.getMessage());
+            }
+        }
         return v;
     }
 

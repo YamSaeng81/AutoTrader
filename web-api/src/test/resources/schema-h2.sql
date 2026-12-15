@@ -799,3 +799,16 @@ CREATE TABLE IF NOT EXISTS sell_quarantine_release (
 -- V96 (2026-11-11, 총괄 v1.148 §3-3) — 선택 모드 런타임 상태 2열. NULL 허용·기본값 없음·기존 행 채우지 않음.
 ALTER TABLE paper_trading.position        ADD COLUMN IF NOT EXISTS exit_decided_at TIMESTAMP;
 ALTER TABLE paper_trading.virtual_balance ADD COLUMN IF NOT EXISTS mdd_peak_krw    DECIMAL(20, 2);
+
+-- V99 — FD01 실자금 신규 진입 일시중지 상태 (단일 행, id = 1 고정, 2026-12-15)
+CREATE TABLE IF NOT EXISTS entry_pause_state (
+    id                   SMALLINT                 PRIMARY KEY CHECK (id = 1),
+    paused               BOOLEAN                  NOT NULL DEFAULT FALSE,
+    reason               VARCHAR(500),
+    source               VARCHAR(30)              CHECK (source IS NULL OR source IN ('MANUAL', 'CALENDAR_MONTH_LOSS')),
+    updated_by           VARCHAR(100),
+    updated_at           TIMESTAMP WITH TIME ZONE,
+    suppressed_month_kst VARCHAR(7)
+);
+MERGE INTO entry_pause_state (id, paused)
+    VALUES (1, FALSE);
