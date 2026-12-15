@@ -25,6 +25,7 @@ import {
 } from '@/components/session-detail/ui';
 import { SessionPriceChart } from '@/components/session-detail/SessionPriceChart';
 import { SessionConfigSummary } from '@/components/session-detail/SessionConfigSummary';
+import { SessionEquityCurveCard } from '@/components/session-detail/SessionEquityCurveCard';
 import { EntryPauseNotice } from '@/components/trading/EntryPauseNotice';
 import { DecisionTable, latestDecisionLine } from '@/components/session-detail/DecisionLog';
 import { OrderTable, OrderPager } from '@/components/session-detail/SessionOrders';
@@ -167,6 +168,7 @@ export default function LiveSessionDetailPage({ params }: { params: Promise<{ se
       {(stopM.isError || emergencyM.isError) && <Notice tone="danger">정지 요청이 실패했습니다. 세션 상태를 다시 확인하세요.</Notice>}
 
       <SessionConfigSummary session={s} kind="LIVE" />
+      <SessionEquityCurveCard detailKind="LIVE" sessionId={sid} fundMode={mode.mode} />
 
       {/* ── 핵심 요약 ── */}
       <SupervisionLeaseStatus d={lease} now={now} who={{ kind: 'LIVE', id: sid, mode: mode.mode, status: s.status }} />

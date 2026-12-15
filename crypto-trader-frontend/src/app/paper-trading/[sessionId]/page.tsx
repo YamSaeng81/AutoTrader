@@ -2,6 +2,7 @@
 
 import { ExitReason, isTrailingExit } from '@/components/ExitReason';
 import { SessionConfigSummary } from '@/components/session-detail/SessionConfigSummary';
+import { SessionEquityCurveCard } from '@/components/session-detail/SessionEquityCurveCard';
 
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -353,6 +354,8 @@ export default function SessionDetailPage() {
                     investRatio: balance.investRatio,
                 }}
             />
+
+            <SessionEquityCurveCard detailKind="PAPER" sessionId={Number(sessionId)} />
 
             {/* Balance cards */}
             <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden">

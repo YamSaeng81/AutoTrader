@@ -8,6 +8,7 @@ import type {
     DynamicSession, LiveTradingSession, LiveTradingStartRequest, PerformanceSummary, WsStatusResponse,
     SignalStatsResponse, NightlySchedulerConfig, BacktestJob,
     EntryPauseStatus, EntryPauseRequest, EntryResumeRequest,
+    EquitySnapshotSessionKind, EquitySnapshotGranularity, SessionEquitySnapshotSeries,
 } from './types';
 
 // 클라이언트 컴포넌트에서 사용: /api/proxy 경유 → 서버사이드에서 API_TOKEN 주입
@@ -145,6 +146,14 @@ export const entryPauseApi = {
         api.post<ApiResponse<EntryPauseStatus>>(entryPausePath, request).then(r => r.data),
     resume: (request: EntryResumeRequest = {}) =>
         api.post<ApiResponse<EntryPauseStatus>>(`${entryPausePath}/resume`, request).then(r => r.data),
+};
+
+export const sessionEquitySnapshotApi = {
+    get: (kind: EquitySnapshotSessionKind, sessionId: number, granularity: EquitySnapshotGranularity, signal?: AbortSignal) =>
+        api.get<ApiResponse<SessionEquitySnapshotSeries>>(
+            `/api/v1/trading/equity-snapshots/${kind}/${sessionId}`,
+            { params: { granularity, limit: 200 }, signal },
+        ).then(r => r.data),
 };
 
 export const tradingApi = {

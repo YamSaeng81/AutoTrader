@@ -21,6 +21,32 @@ export interface ApiResponse<T> {
   error: { code: string; message: string } | null;
 }
 
+export type EquitySnapshotSessionKind = 'LIVE' | 'DYNAMIC' | 'PAPER' | 'DYN_PAPER';
+export type EquitySnapshotGranularity = 'M1' | 'H1';
+
+export interface SessionEquitySnapshot {
+  bucketAt: string;
+  takenAt: string;
+  availableKrw: number;
+  openBuyCommitKrw: number;
+  holdingsCostKrw: number;
+  holdingsMarkKrw: number | null;
+  equityKrw: number | null;
+  openPositions: number;
+  closingPositions: number;
+  priceSource: string;
+  judged: boolean;
+  sourceUpdatedAt: string | null;
+}
+
+export interface SessionEquitySnapshotSeries {
+  sessionKind: EquitySnapshotSessionKind;
+  sessionId: number;
+  granularity: EquitySnapshotGranularity;
+  count: number;
+  items: SessionEquitySnapshot[];
+}
+
 export interface TelegramNotificationLog {
   id: number;
   type: string;
