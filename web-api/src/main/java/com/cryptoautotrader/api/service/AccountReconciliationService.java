@@ -5,6 +5,7 @@ import com.cryptoautotrader.exchange.upbit.UpbitOrderClient;
 import com.cryptoautotrader.exchange.upbit.dto.AccountResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowCallbackHandler;
 import org.springframework.stereotype.Service;
@@ -94,7 +95,9 @@ public class AccountReconciliationService {
         MATCH,
         DUST,
         UNTRACKED_EXCESS,
-        DB_EXCESS
+        DB_EXCESS,
+        /** 설정된 외부·에어드랍 제외 통화(DB 실자금 추적 0건일 때만 분류 — 숨기지 않고 투명 표시). */
+        EXCLUDED_EXTERNAL
     }
 
     public enum UnjudgedReason {
@@ -188,6 +191,7 @@ public class AccountReconciliationService {
             BigDecimal dustThresholdKrw,
             KrwReconciliation krw,
             CoinSummary coinSummary,
+            int excludedExternalCount,
             List<CoinReconciliation> coins
     ) {
         AccountReconciliationResponse asCachedCopy(long ageSeconds) {
@@ -204,6 +208,7 @@ public class AccountReconciliationService {
                     dustThresholdKrw,
                     krw,
                     coinSummary,
+                    excludedExternalCount,
                     coins
             );
         }
@@ -267,14 +272,17 @@ public class AccountReconciliationService {
 
     private volatile Clock clock = Clock.systemUTC();
     private volatile CachedEntry cachedEntry;
+    private volatile Set<String> ignoredCurrencies;
 
     public AccountReconciliationService(
             JdbcTemplate jdbcTemplate,
-            PlatformTransactionManager transactionManager
+            PlatformTransactionManager transactionManager,
+            @Value("${app.reconciliation.ignored-currencies:}") String ignoredCurrenciesCsv
     ) {
         this.jdbcTemplate = jdbcTemplate;
         this.readTx = new TransactionTemplate(transactionManager);
         this.readTx.setReadOnly(true);
+        this.ignoredCurrencies = parseIgnoredCurrencies(ignoredCurrenciesCsv);
     }
 
     /**
@@ -441,9 +449,13 @@ public class AccountReconciliationService {
             ));
 
             // 5) 미판정 사유 진단 카운트 (실자금 LIVE/DYNAMIC 주문 한정)
+            //    시장가(MARKET) SUBMITTED 주문은 거래소에서 이미 체결됐으나 로컬 폴러가 아직
+            //    FILLED 로 갱신하기 직전일 수 있어 일시 불일치 오탐 방지를 위해 보류에 포함한다.
+            //    지정가(LIMIT) SUBMITTED 는 체결 전 장시간 대기할 수 있으므로 제외한다.
             long[] diag = jdbcTemplate.queryForObject(
                     "SELECT "
-                            + "COALESCE(SUM(CASE WHEN state IN ('SUBMITTING', 'UNKNOWN', 'PARTIAL_FILLED') THEN 1 ELSE 0 END), 0) AS in_flight_cnt, "
+                            + "COALESCE(SUM(CASE WHEN state IN ('SUBMITTING', 'UNKNOWN', 'PARTIAL_FILLED') "
+                            + "  OR (state = 'SUBMITTED' AND UPPER(order_type) = 'MARKET') THEN 1 ELSE 0 END), 0) AS in_flight_cnt, "
                             + "COALESCE(SUM(CASE WHEN fill_accounting_pending = TRUE THEN 1 ELSE 0 END), 0) AS pending_acc_cnt, "
                             + "COALESCE(SUM(CASE WHEN filled_at IS NOT NULL AND filled_at >= ? THEN 1 ELSE 0 END), 0) AS post_asof_cnt "
                             + "FROM \"order\" "
@@ -596,6 +608,8 @@ public class AccountReconciliationService {
         int dustCount = 0;
         int untrackedCount = 0;
         int dbExcessCount = 0;
+        int excludedExternalCount = 0;
+        Set<String> ignored = this.ignoredCurrencies;
 
         for (String currency : allCurrencies) {
             ExchangeCoinBalance ex = exCoins.getOrDefault(
@@ -631,7 +645,13 @@ public class AccountReconciliationService {
                 coinStatus = CoinStatus.MATCH;
                 matchCount++;
             } else if (diffQty.compareTo(BigDecimal.ZERO) > 0) {
-                if (estDiffKrw != null && estDiffKrw.compareTo(DUST_THRESHOLD_KRW) < 0) {
+                if (ignored.contains(currency)
+                        && dbTotal.compareTo(BigDecimal.ZERO) == 0
+                        && pos.positionCount() == 0) {
+                    // 에어드랍·외부 보유로 등록된 통화라도 DB 실자금 포지션이 없을 때만 투명 제외한다.
+                    coinStatus = CoinStatus.EXCLUDED_EXTERNAL;
+                    excludedExternalCount++;
+                } else if (estDiffKrw != null && estDiffKrw.compareTo(DUST_THRESHOLD_KRW) < 0) {
                     coinStatus = CoinStatus.DUST;
                     dustCount++;
                 } else {
@@ -692,6 +712,7 @@ public class AccountReconciliationService {
                 DUST_THRESHOLD_KRW,
                 krwRec,
                 new CoinSummary(coinList.size(), matchCount, dustCount, untrackedCount, dbExcessCount),
+                excludedExternalCount,
                 List.copyOf(coinList)
         );
     }
@@ -763,7 +784,26 @@ public class AccountReconciliationService {
             case UNTRACKED_EXCESS -> 1;
             case DUST -> 2;
             case MATCH -> 3;
+            case EXCLUDED_EXTERNAL -> 4;
         };
+    }
+
+    /**
+     * 외부·에어드랍 제외 통화 CSV를 대문자 통화 코드 집합으로 파싱한다.
+     * {@code KRW-} 접두어가 붙어 있어도 통화 코드만 추출하며, 원화({@code KRW})는 절대 제외하지 않는다.
+     */
+    static Set<String> parseIgnoredCurrencies(String csv) {
+        if (csv == null || csv.isBlank()) {
+            return Set.of();
+        }
+        Set<String> result = new TreeSet<>();
+        for (String token : csv.split(",")) {
+            String cur = extractCurrency(token);
+            if (cur != null && !cur.isBlank() && !"KRW".equals(cur)) {
+                result.add(cur);
+            }
+        }
+        return Set.copyOf(result);
     }
 
     private static String extractCurrency(String coinPair) {
@@ -810,6 +850,13 @@ public class AccountReconciliationService {
 
     void clearCacheForTest() {
         synchronized (cacheLock) {
+            this.cachedEntry = null;
+        }
+    }
+
+    void setIgnoredCurrenciesForTest(String csv) {
+        synchronized (cacheLock) {
+            this.ignoredCurrencies = parseIgnoredCurrencies(csv);
             this.cachedEntry = null;
         }
     }

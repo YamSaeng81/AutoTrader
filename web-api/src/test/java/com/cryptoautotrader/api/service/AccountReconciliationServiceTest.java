@@ -80,6 +80,7 @@ class AccountReconciliationServiceTest extends IntegrationTestBase {
         mockClient = mock(UpbitOrderClient.class);
         reconciliationService.setUpbitOrderClientForTest(mockClient);
         reconciliationService.setClockForTest(Clock.fixed(FIXED_T0, ZoneOffset.UTC));
+        reconciliationService.setIgnoredCurrenciesForTest("");
         reconciliationService.clearCacheForTest();
         cleanFixtures();
     }
@@ -89,6 +90,7 @@ class AccountReconciliationServiceTest extends IntegrationTestBase {
         cleanFixtures();
         reconciliationService.setUpbitOrderClientForTest(originalClient);
         reconciliationService.setClockForTest(Clock.systemUTC());
+        reconciliationService.setIgnoredCurrenciesForTest("");
         reconciliationService.clearCacheForTest();
     }
 
@@ -233,11 +235,12 @@ class AccountReconciliationServiceTest extends IntegrationTestBase {
     }
 
     @Test
-    @DisplayName("3. 열린 매수 약정액(reserved_krw / MARKET / LIMIT) 반영 및 DYN_PAPER 주문 제외")
+    @DisplayName("3. 열린 매수 약정액(reserved_krw / LIMIT SUBMITTED / MARKET PENDING) 반영 및 DYN_PAPER 주문 제외")
     void openBuyCommitmentsAccountedCorrectlyAndExcludesDynPaper() {
         insertLiveSession(10L, "REAL", "RUNNING", "10000.00");
-        // LIVE SUBMITTED(reserved_krw 우선 12,000) + DYNAMIC PENDING(MARKET quantity=8,000) + LIVE PENDING(LIMIT 5,000*2=10,000)
-        insertOrder(101L, "LIVE", 10L, "BUY", "MARKET", "SUBMITTED", null, "15000", "12000", null, false);
+        // LIVE LIMIT SUBMITTED(reserved_krw 우선 12,000 — 지정가 대기는 보류 아님)
+        // + DYNAMIC PENDING(MARKET quantity=8,000) + LIVE PENDING(LIMIT 5,000*2=10,000)
+        insertOrder(101L, "LIVE", 10L, "BUY", "LIMIT", "SUBMITTED", "15000", "1", "12000", null, false);
         insertOrder(102L, "DYNAMIC", 95L, "BUY", "MARKET", "PENDING", null, "8000", null, null, false);
         insertOrder(103L, "LIVE", 10L, "BUY", "LIMIT", "PENDING", "5000", "2", null, null, false);
         // DYN_PAPER 열린 매수(제외 대상)
@@ -248,6 +251,7 @@ class AccountReconciliationServiceTest extends IntegrationTestBase {
         AccountReconciliationResponse res = reconciliationService.reconcile(true).response();
 
         assertThat(res.status()).isEqualTo(OverallStatus.MATCH);
+        assertThat(res.judged()).isTrue();
         assertThat(res.krw().openBuyCommitmentKrw()).isEqualByComparingTo("30000.00");
         assertThat(res.krw().expectedTrackedKrw()).isEqualByComparingTo("40000.00");
         assertThat(res.krw().unassignedKrw()).isEqualByComparingTo("0.00");
@@ -351,6 +355,21 @@ class AccountReconciliationServiceTest extends IntegrationTestBase {
         assertThat(r3.unjudgedReasons()).containsExactly(UnjudgedReason.POST_AS_OF_FILLS);
         assertThat(r3.diagnostics().postAsOfFillCount()).isEqualTo(1L);
         assertThat(r3.krw().filledSinceAsOfBuyKrw()).isEqualByComparingTo("10000.00");
+
+        // ④ 시장가(MARKET) SUBMITTED 주문은 보류(IN_FLIGHT_ORDERS)에 포함되고,
+        //    동시에 존재하는 코인 DB_EXCESS 불일치는 코인 목록·집계에서 가려지지 않는다.
+        cleanFixtures();
+        insertLiveSession(1L, "REAL", "RUNNING", "20000.00");
+        insertOrder(204L, "LIVE", 1L, "BUY", "MARKET", "SUBMITTED", null, "10000", "10000", null, false);
+        insertPosition(70L, "LIVE", 1L, "KRW-SOL", "OPEN", "0.50000000", "200000");
+        AccountReconciliationResponse r4 = reconciliationService.reconcile(true).response();
+        assertThat(r4.judged()).isFalse();
+        assertThat(r4.status()).isEqualTo(OverallStatus.UNJUDGED);
+        assertThat(r4.unjudgedReasons()).containsExactly(UnjudgedReason.IN_FLIGHT_ORDERS);
+        assertThat(r4.diagnostics().inFlightOrderCount()).isEqualTo(1L);
+        assertThat(r4.coinSummary().dbExcessCount()).isEqualTo(1);
+        assertThat(r4.coins()).hasSize(1);
+        assertThat(r4.coins().get(0).status()).isEqualTo(CoinStatus.DB_EXCESS);
     }
 
     @Test
@@ -478,5 +497,51 @@ class AccountReconciliationServiceTest extends IntegrationTestBase {
                 .andExpect(jsonPath("$.data").doesNotExist())
                 .andExpect(jsonPath("$.error.code").value("API_KEY_NOT_CONFIGURED"))
                 .andExpect(jsonPath("$.error.message").isString());
+    }
+
+    @Test
+    @DisplayName("10. 외부·에어드랍 제외(EXCLUDED_EXTERNAL): DB=0일 때만 투명 제외·MATCH 유지, DB 포지션 존재 시 정상 불일치 판정")
+    void ignoredCurrenciesClassifiedAsExcludedExternalOnlyWhenDbTrackedIsZero() {
+        insertLiveSession(216L, "REAL", "RUNNING", "20200.00");
+        insertDynamicSession(95L, "REAL", "RUNNING", "9404.91");
+        // KRW 접두어·소문자·원화(KRW) 혼입 입력 정규화 검증 (KRW는 절대 제외 불가)
+        reconciliationService.setIgnoredCurrenciesForTest("KRW, krw-apenft , customair ");
+
+        doReturn(List.of(
+                acc("KRW", "55376.47", "0", "0"),
+                acc("APENFT", "3070.99808821", "0", "0")
+        )).when(mockClient).getAccounts();
+
+        // ① DB 추적 0건 → EXCLUDED_EXTERNAL 로 투명 표시, 종합 상태는 MATCH
+        AccountReconciliationResponse res = reconciliationService.reconcile(true).response();
+        assertThat(res.status()).isEqualTo(OverallStatus.MATCH);
+        assertThat(res.excludedExternalCount()).isEqualTo(1);
+        assertThat(res.coinSummary().totalCoins()).isEqualTo(1);
+        assertThat(res.coinSummary().untrackedExcessCount()).isEqualTo(0);
+        assertThat(res.coins()).hasSize(1);
+        assertThat(res.coins().get(0).currency()).isEqualTo("APENFT");
+        assertThat(res.coins().get(0).status()).isEqualTo(CoinStatus.EXCLUDED_EXTERNAL);
+        assertThat(res.coins().get(0).exchangeTotal()).isEqualByComparingTo("3070.99808821");
+        assertThat(res.coins().get(0).estimatedDiffKrw()).isNull();
+        assertThat(res.coins().get(0).estimatedValueSource()).isEqualTo("UNKNOWN");
+
+        // ② 제외 목록에 있는 통화라도 DB 실자금 포지션이 생기면 절대 EXCLUDED_EXTERNAL로 숨기지 않는다
+        //    (차이 2,970.99808821 × 평균가 10원 ≈ 29,710원 >= 5,000원 DUST 임계값 → UNTRACKED_EXCESS / MISMATCH)
+        insertPosition(80L, "LIVE", 216L, "KRW-APENFT", "OPEN", "100.00000000", "10");
+        AccountReconciliationResponse withPos = reconciliationService.reconcile(true).response();
+        assertThat(withPos.status()).isEqualTo(OverallStatus.MISMATCH);
+        assertThat(withPos.excludedExternalCount()).isEqualTo(0);
+        assertThat(withPos.coinSummary().untrackedExcessCount()).isEqualTo(1);
+        assertThat(withPos.coins().get(0).status()).isEqualTo(CoinStatus.UNTRACKED_EXCESS);
+
+        // ③ DB 포지션이 거래소보다 크면(DB 초과) 역시 DB_EXCESS 로 경고한다
+        cleanFixtures();
+        insertLiveSession(216L, "REAL", "RUNNING", "20200.00");
+        insertPosition(81L, "LIVE", 216L, "KRW-APENFT", "OPEN", "5000.00000000", "10");
+        AccountReconciliationResponse dbExcess = reconciliationService.reconcile(true).response();
+        assertThat(dbExcess.status()).isEqualTo(OverallStatus.MISMATCH);
+        assertThat(dbExcess.excludedExternalCount()).isEqualTo(0);
+        assertThat(dbExcess.coinSummary().dbExcessCount()).isEqualTo(1);
+        assertThat(dbExcess.coins().get(0).status()).isEqualTo(CoinStatus.DB_EXCESS);
     }
 }
