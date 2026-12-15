@@ -78,8 +78,8 @@ try {
         Write-Host "※ OpenSSH가 비밀번호를 직접 요청합니다 (비밀번호는 저장되지 않습니다)." -ForegroundColor Yellow
         & scp -P $SshPort $localBundle "${SshUser}@${SshHost}:${remoteBundle}"
         if ($LASTEXITCODE -ne 0) { throw "scp 업로드 실패 (exit=$LASTEXITCODE)" }
-        Write-Host "SSH 연속 접속 제한 회피를 위해 5초 대기..." -ForegroundColor DarkGray
-        Start-Sleep -Seconds 5
+        Write-Host "SSH 연속 접속 제한 회피를 위해 15초 대기..." -ForegroundColor DarkGray
+        Start-Sleep -Seconds 15
     } else {
         Write-Host "업로드 생략 (-SkipUpload: 서버 $remoteBundle 재사용)" -ForegroundColor Yellow
     }

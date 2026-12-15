@@ -206,8 +206,6 @@ export default function WalkForwardPage() {
         try {
             const res = await backtestApi.walkForward({
                 ...form,
-                startDate: new Date(form.startDate).toISOString(),
-                endDate: new Date(form.endDate).toISOString(),
                 ...overrides,
                 entryFilter: entryFilterResult.value,
                 volTarget: volTargetResult.value,

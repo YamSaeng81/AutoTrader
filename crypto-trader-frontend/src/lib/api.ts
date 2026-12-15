@@ -18,9 +18,12 @@ const api = axios.create({
 
 function backtestPayload<T extends { entryFilter?: EntryFilterRequest; volTarget?: VolTargetRequest }>(request: T) {
     const { entryFilter, volTarget, ...payload } = request;
+    const hasEntryFilter = entryFilter && (
+        entryFilter.blockBtcBearMacro || entryFilter.minCoinRet24hPct !== undefined || entryFilter.minVolumeRatio20 !== undefined
+    );
     return {
         ...payload,
-        ...(entryFilter && (entryFilter.blockBtcBearMacro || entryFilter.minCoinRet24hPct !== undefined || entryFilter.minVolumeRatio20 !== undefined) && { entryFilter }),
+        ...(hasEntryFilter && { entryFilter }),
         ...(volTarget && { volTarget }),
     };
 }

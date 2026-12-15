@@ -4,10 +4,32 @@ import { parsePaperSessionBadges } from '../src/lib/paperSessionBadges.ts';
 
 const general = {
   entryFilterLabel: '',
+  volTargetLabel: '',
   abGroup: '',
   isLiveAligned: false,
   isF1F2AbSession: false,
 };
+
+test('flat VolTarget values create a badge and keep the A/B classification independent', () => {
+  for (const value of [2.5, '2.50']) {
+    assert.deepEqual(parsePaperSessionBadges({
+      'volTarget.targetDailyVolPct': value,
+      'volTarget.minScale': 0.25,
+    }), { ...general, volTargetLabel: 'VT 2.5%' });
+  }
+  assert.deepEqual(parsePaperSessionBadges({
+    'volTarget.targetDailyVolPct': 3,
+    'entryFilter.blockBtcBearMacro': true,
+    paperExecutionMode: 'LIVE_ALIGNED',
+  }), { ...general, volTargetLabel: 'VT 3%', entryFilterLabel: 'F1', isF1F2AbSession: true, isLiveAligned: true });
+});
+
+test('invalid or missing daily volatility targets do not create badges', () => {
+  assert.deepEqual(parsePaperSessionBadges({ 'volTarget.minScale': 0.25 }), general);
+  for (const value of [null, '', '2.5%', true, NaN, Infinity, 0, -1]) {
+    assert.deepEqual(parsePaperSessionBadges({ 'volTarget.targetDailyVolPct': value }), general);
+  }
+});
 
 test('missing, null and empty strategy parameters are general sessions', () => {
   for (const params of [undefined, null, {}]) {

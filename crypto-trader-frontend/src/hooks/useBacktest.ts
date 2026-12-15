@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { backtestApi } from '@/lib/api';
-import type { BacktestRequest, BacktestResult, TradeRecord, PageResponse } from '@/lib/types';
+import type { BacktestResult, TradeRecord, PageResponse } from '@/lib/types';
 
 // ─── Query Keys ──────────────────────────────────────────────────────────────
 export const backtestKeys = {
@@ -44,7 +44,7 @@ export function useBacktestTrades(id: string, page = 0) {
 export function useRunBacktest() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (req: BacktestRequest) => backtestApi.run(req),
+    mutationFn: backtestApi.run,
     onSuccess: () => {
       // 비동기 실행 — 완료 시 텔레그램 알림으로 결과 수신
       queryClient.invalidateQueries({ queryKey: backtestKeys.lists() });

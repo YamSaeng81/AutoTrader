@@ -2,8 +2,10 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
     MAX_HOLD_HOURS,
+    defaultVolTargetInput,
     parseEntryFilter,
     parseMaxHoldHours,
+    parseVolTarget,
     sessionCreationOptions,
 } from '../src/lib/tradingFormOptions.ts';
 
@@ -14,6 +16,73 @@ const emptyFilter = {
 };
 const recommended = { ...emptyFilter, blockBtcBearMacro: true, minCoinRet24hPct: '3.0' };
 const paperParams = { paperExecutionMode: 'LIVE_ALIGNED' };
+
+test('VolTarget opt-out skips validation and adds no session parameters', () => {
+    const result = parseVolTarget(null, 'D1', true);
+    assert.deepEqual(result, {});
+    assert.deepEqual(sessionCreationOptions(undefined, undefined, undefined, result.value), {});
+    assert.deepEqual(sessionCreationOptions(undefined, undefined, paperParams, result.value), { strategyParams: paperParams });
+});
+
+test('VolTarget presets and custom input emit numeric values', () => {
+    assert.deepEqual(parseVolTarget(defaultVolTargetInput, 'H1', false), {
+        value: { targetDailyVolPct: 2.5, minScale: 0.25 },
+    });
+    assert.deepEqual(parseVolTarget({ ...defaultVolTargetInput, preset: 'balanced' }, 'H1', false), {
+        value: { targetDailyVolPct: 3, minScale: 0.25 },
+    });
+    assert.deepEqual(parseVolTarget({
+        preset: 'custom', targetDailyVolPct: '3.75', minScale: '0.5',
+    }, 'H1', false), { value: { targetDailyVolPct: 3.75, minScale: 0.5 } });
+});
+
+test('enabled VolTarget rejects non-H1 timeframes and any DAILY_SMA20 inclusion', () => {
+    for (const timeframe of ['M1', 'M15', 'H4', 'D1']) {
+        const result = parseVolTarget(defaultVolTargetInput, timeframe, false);
+        assert.match(result.error, /H1/);
+        assert.equal(result.value, undefined);
+    }
+    const result = parseVolTarget(defaultVolTargetInput, 'H1', true);
+    assert.match(result.error, /DAILY_SMA20/);
+    assert.equal(result.value, undefined);
+});
+
+test('VolTarget bounds are inclusive and reject blank, nonfinite and out-of-range input', () => {
+    for (const [targetDailyVolPct, minScale] of [[0.5, 0.10], [10.0, 1.00]]) {
+        assert.deepEqual(parseVolTarget({
+            preset: 'custom', targetDailyVolPct: String(targetDailyVolPct), minScale: String(minScale),
+        }, 'H1', false), { value: { targetDailyVolPct, minScale } });
+    }
+    const custom = { ...defaultVolTargetInput, preset: 'custom' };
+    for (const value of ['', 'NaN', 'Infinity', '0.49', '10.01']) {
+        const result = parseVolTarget({ ...custom, targetDailyVolPct: value }, 'H1', false);
+        assert.match(result.error, /0\.5~10\.0/);
+        assert.equal(result.value, undefined);
+    }
+    for (const value of ['', 'NaN', 'Infinity', '0.09', '1.01']) {
+        const result = parseVolTarget({ ...custom, minScale: value }, 'H1', false);
+        assert.match(result.error, /0\.10~1\.00/);
+        assert.equal(result.value, undefined);
+    }
+});
+
+test('session creation merges flat VolTarget keys with other options and uses the default scale', () => {
+    const filter = parseEntryFilter(recommended, 'H1', false);
+    assert.deepEqual(sessionCreationOptions(filter.value, 24, paperParams, { targetDailyVolPct: 2.5, minScale: 0.35 }), {
+        strategyParams: {
+            paperExecutionMode: 'LIVE_ALIGNED',
+            'entryFilter.blockBtcBearMacro': true,
+            'entryFilter.minCoinRet24hPct': 3,
+            'volTarget.targetDailyVolPct': 2.5,
+            'volTarget.minScale': 0.35,
+        },
+        maxHoldHours: 24,
+    });
+    assert.deepEqual(sessionCreationOptions(undefined, undefined, undefined, { targetDailyVolPct: 3 }), {
+        strategyParams: { 'volTarget.targetDailyVolPct': 3, 'volTarget.minScale': 0.25 },
+    });
+    assert.deepEqual(paperParams, { paperExecutionMode: 'LIVE_ALIGNED' });
+});
 
 test('OFF and blank hold hours leave the regular live and paper request JSON unchanged', () => {
     const filter = parseEntryFilter(null, 'M15', false);
