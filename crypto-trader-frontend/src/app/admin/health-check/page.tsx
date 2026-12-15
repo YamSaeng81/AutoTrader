@@ -1,36 +1,15 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { adminHealthCheckApi } from '@/lib/api';
+import { EntryPauseNotice } from '@/components/trading/EntryPauseNotice';
+import { getHealthHistoryState, summarizeHealthSnapshot } from '@/lib/healthCheckView';
+import type { DetailRow, HealthSnapshot } from '@/lib/healthCheckView';
 import { fmtKst } from '@/lib/utils';
 import {
     HeartPulse, RefreshCw, PlayCircle, CheckCircle2, AlertTriangle,
     Wallet, Hash, Ghost, Clock, ChevronDown, ChevronUp,
 } from 'lucide-react';
-
-interface DetailRow {
-    sessionKind?: string;
-    sessionId?: number;
-    positionId?: number;
-    coinPair?: string;
-    availableKrw?: number;
-    totalAssetKrw?: number;
-    heldHours?: number;
-    [key: string]: unknown;
-}
-
-interface HealthSnapshot {
-    id: number;
-    checkedAt: string;
-    balanceMismatchCount: number;
-    balanceMismatchDetail: DetailRow[] | null;
-    orderSequenceGap: number;
-    sequenceGapChecked: boolean;
-    ghostPositionCount: number;
-    ghostPositionDetail: DetailRow[] | null;
-    stuckPositionCount: number;
-    stuckPositionDetail: DetailRow[] | null;
-}
 
 function Metric({
     icon: Icon, label, count, ok, unchecked,
@@ -41,7 +20,7 @@ function Metric({
     ok: boolean;
     unchecked?: boolean;
 }) {
-    const color = unchecked ? 'text-slate-500 bg-slate-800' : ok ? 'text-emerald-400 bg-emerald-500/10' : 'text-red-400 bg-red-500/10';
+    const color = unchecked ? 'text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800' : ok ? 'text-emerald-800 dark:text-emerald-200 bg-emerald-50 dark:bg-emerald-950' : 'text-red-800 dark:text-red-200 bg-red-50 dark:bg-red-950';
     return (
         <div className={`flex items-center gap-2 px-3 py-2 rounded-lg ${color}`}>
             <Icon className="w-4 h-4 shrink-0" />
@@ -57,7 +36,7 @@ function DetailList({ rows }: { rows: DetailRow[] }) {
     return (
         <div className="mt-2 space-y-1">
             {rows.map((r, i) => (
-                <div key={i} className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-slate-400 font-mono bg-slate-800/60 rounded px-2 py-1.5">
+                <div key={i} className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-slate-700 dark:text-slate-300 font-mono bg-slate-100 dark:bg-slate-800 rounded px-2 py-1.5">
                     {r.sessionKind && <span>{r.sessionKind}#{r.sessionId}</span>}
                     {r.positionId != null && <span>posId={r.positionId}</span>}
                     {r.coinPair && <span>{r.coinPair}</span>}
@@ -71,38 +50,51 @@ function DetailList({ rows }: { rows: DetailRow[] }) {
 }
 
 export default function HealthCheckPage() {
-    const [snapshots, setSnapshots] = useState<HealthSnapshot[]>([]);
+    const [snapshots, setSnapshots] = useState<HealthSnapshot[] | null>(null);
     const [loading, setLoading] = useState(true);
     const [triggering, setTriggering] = useState(false);
-    const [error, setError] = useState('');
+    const [historyError, setHistoryError] = useState('');
+    const [triggerError, setTriggerError] = useState('');
+    const queryEpochRef = useRef(0);
+    const historyState = getHealthHistoryState(snapshots, historyError);
     const [expanded, setExpanded] = useState<Set<number>>(new Set());
 
     const fetchHistory = useCallback(async () => {
+        const epoch = ++queryEpochRef.current;
         setLoading(true);
-        setError('');
+        setHistoryError('');
         try {
             const res = await adminHealthCheckApi.history(20);
+            if (epoch !== queryEpochRef.current) return;
             if (res.success && res.data) {
                 setSnapshots(res.data as unknown as HealthSnapshot[]);
             } else {
-                setError('이력 조회 실패');
+                setHistoryError('점검 이력을 조회하지 못했습니다.');
             }
         } catch {
-            setError('서버 오류가 발생했습니다.');
+            if (epoch === queryEpochRef.current) setHistoryError('점검 이력을 조회하지 못했습니다.');
         } finally {
-            setLoading(false);
+            if (epoch === queryEpochRef.current) setLoading(false);
         }
     }, []);
 
-    useEffect(() => { fetchHistory(); }, [fetchHistory]);
+    useEffect(() => {
+        void fetchHistory();
+        return () => { queryEpochRef.current += 1; };
+    }, [fetchHistory]);
 
     const handleTrigger = async () => {
         setTriggering(true);
+        setTriggerError('');
         try {
-            await adminHealthCheckApi.trigger();
+            const res = await adminHealthCheckApi.trigger();
+            if (!res.success || !res.data?.triggered) {
+                setTriggerError('수동 점검을 실행하지 못했습니다.');
+                return;
+            }
             await fetchHistory();
         } catch {
-            setError('점검 실행 실패');
+            setTriggerError('수동 점검을 실행하지 못했습니다.');
         } finally {
             setTriggering(false);
         }
@@ -117,16 +109,16 @@ export default function HealthCheckPage() {
     };
 
     return (
-        <div className="max-w-4xl">
+        <div className="min-w-0 max-w-4xl space-y-4">
             {/* 헤더 */}
-            <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
+            <div className="flex items-center justify-between flex-wrap gap-3">
                 <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-lg bg-rose-500/10 flex items-center justify-center">
-                        <HeartPulse className="w-5 h-5 text-rose-400" />
+                    <div className="w-9 h-9 rounded-lg bg-rose-50 dark:bg-rose-950 flex items-center justify-center">
+                        <HeartPulse className="w-5 h-5 text-rose-800 dark:text-rose-200" />
                     </div>
                     <div>
-                        <h1 className="text-xl font-bold text-slate-100">운영 건전성 점검</h1>
-                        <p className="text-xs text-slate-500 mt-0.5">
+                        <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100">운영 건전성 점검</h1>
+                        <p className="text-xs text-slate-700 dark:text-slate-300 mt-0.5">
                             세션 잔고 정합성 · 주문 시퀀스 갭 · 유령 포지션 · 무출구 고착 포지션. 매일 08:30 KST 자동 실행.
                         </p>
                     </div>
@@ -135,7 +127,7 @@ export default function HealthCheckPage() {
                     <button
                         onClick={handleTrigger}
                         disabled={triggering}
-                        className="flex items-center gap-2 px-3 py-2 rounded-lg bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 text-sm font-medium transition-colors disabled:opacity-50"
+                        className="flex items-center gap-2 px-3 py-2 rounded-lg bg-rose-50 dark:bg-rose-950 text-rose-800 dark:text-rose-200 hover:bg-rose-100 dark:hover:bg-rose-900 text-sm font-medium transition-colors disabled:cursor-not-allowed"
                     >
                         <PlayCircle className={`w-4 h-4 ${triggering ? 'animate-pulse' : ''}`} />
                         {triggering ? '실행 중...' : '지금 점검 실행'}
@@ -143,7 +135,7 @@ export default function HealthCheckPage() {
                     <button
                         onClick={fetchHistory}
                         disabled={loading}
-                        className="flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-800 text-slate-400 hover:text-slate-200 text-sm transition-colors disabled:opacity-50"
+                        className="flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 text-sm transition-colors disabled:cursor-not-allowed"
                     >
                         <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
                         새로고침
@@ -151,43 +143,52 @@ export default function HealthCheckPage() {
                 </div>
             </div>
 
-            {error && (
-                <div className="flex items-center gap-3 p-4 rounded-xl bg-red-500/10 border border-red-500/20 mb-6 text-sm text-red-400">
+            <EntryPauseNotice />
+
+            {(historyError || triggerError) && (
+                <div role="alert" className="flex flex-wrap items-center gap-3 p-4 rounded-xl bg-red-50 dark:bg-red-950 border border-red-200 dark:border-red-800 my-4 text-sm text-red-800 dark:text-red-200">
                     <AlertTriangle className="w-4 h-4 shrink-0" />
-                    {error}
+                    <div className="flex-1">
+                        {historyError && <p>{historyError}</p>}
+                        {triggerError && <p>{triggerError}</p>}
+                    </div>
+                    {historyError && (
+                        <button type="button" onClick={fetchHistory} className="font-semibold underline underline-offset-2">
+                            이력 조회 재시도
+                        </button>
+                    )}
                 </div>
             )}
 
-            {loading ? (
+            {historyState === 'error' ? null : historyState === 'loading' ? (
                 <div className="h-32 flex items-center justify-center">
-                    <RefreshCw className="w-5 h-5 text-slate-600 animate-spin" />
+                    <RefreshCw className="w-5 h-5 text-slate-700 dark:text-slate-300 animate-spin" />
                 </div>
-            ) : snapshots.length === 0 ? (
-                <div className="text-center py-12 text-sm text-slate-500">
+            ) : historyState === 'empty' ? (
+                <div className="text-center py-12 text-sm text-slate-700 dark:text-slate-300">
                     점검 이력이 아직 없습니다. &ldquo;지금 점검 실행&rdquo;으로 첫 점검을 실행하세요.
                 </div>
             ) : (
                 <div className="space-y-3">
-                    {snapshots.map(s => {
-                        const anomalyCount =
-                            s.balanceMismatchCount + s.ghostPositionCount + s.stuckPositionCount +
-                            (s.sequenceGapChecked && s.orderSequenceGap > 0 ? 1 : 0);
+                    {snapshots?.map(s => {
+                        const { anomalyCount, status, details } = summarizeHealthSnapshot(s);
                         const isOpen = expanded.has(s.id);
-                        const hasDetail =
-                            (s.balanceMismatchDetail?.length ?? 0) > 0 ||
-                            (s.ghostPositionDetail?.length ?? 0) > 0 ||
-                            (s.stuckPositionDetail?.length ?? 0) > 0;
+                        const hasDetail = details.some(rows => rows.length > 0);
 
                         return (
-                            <div key={s.id} className="bg-slate-900/60 border border-slate-800 rounded-xl p-4">
+                            <div key={s.id} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl p-4">
                                 <div className="flex items-center justify-between mb-3">
-                                    <span className="text-xs text-slate-500 font-mono">{fmtKst(s.checkedAt)}</span>
-                                    {anomalyCount === 0 ? (
-                                        <span className="flex items-center gap-1 text-xs text-emerald-400">
+                                    <span className="text-xs text-slate-700 dark:text-slate-300 font-mono">{fmtKst(s.checkedAt)}</span>
+                                    {status === 'clear' ? (
+                                        <span className="flex items-center gap-1 text-xs text-emerald-800 dark:text-emerald-200">
                                             <CheckCircle2 className="w-3.5 h-3.5" /> 이상 없음
                                         </span>
+                                    ) : status === 'partial' ? (
+                                        <span className="flex items-center gap-1 text-xs text-amber-900 dark:text-amber-200">
+                                            <AlertTriangle className="w-3.5 h-3.5" /> 일부 항목 미확인
+                                        </span>
                                     ) : (
-                                        <span className="flex items-center gap-1 text-xs text-red-400 font-semibold">
+                                        <span className="flex items-center gap-1 text-xs text-red-800 dark:text-red-200 font-semibold">
                                             <AlertTriangle className="w-3.5 h-3.5" /> 이상 {anomalyCount}건
                                         </span>
                                     )}
@@ -203,7 +204,8 @@ export default function HealthCheckPage() {
                                 {hasDetail && (
                                     <button
                                         onClick={() => toggle(s.id)}
-                                        className="flex items-center gap-1 mt-3 text-xs text-slate-500 hover:text-slate-300"
+                                        aria-expanded={isOpen}
+                                        className="flex items-center gap-1 mt-3 text-xs text-slate-700 dark:text-slate-300 hover:underline"
                                     >
                                         {isOpen ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
                                         상세 {isOpen ? '접기' : '보기'}
@@ -212,9 +214,7 @@ export default function HealthCheckPage() {
 
                                 {isOpen && (
                                     <>
-                                        {(s.balanceMismatchDetail?.length ?? 0) > 0 && <DetailList rows={s.balanceMismatchDetail!} />}
-                                        {(s.ghostPositionDetail?.length ?? 0) > 0 && <DetailList rows={s.ghostPositionDetail!} />}
-                                        {(s.stuckPositionDetail?.length ?? 0) > 0 && <DetailList rows={s.stuckPositionDetail!} />}
+                                        {details.map((rows, index) => rows.length > 0 && <DetailList key={index} rows={rows} />)}
                                     </>
                                 )}
                             </div>
