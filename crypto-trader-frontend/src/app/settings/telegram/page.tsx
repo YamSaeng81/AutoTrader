@@ -2,20 +2,14 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { settingsApi } from '@/lib/api';
+import {
+    filterTelegramNotificationLogs,
+    getTelegramNotificationTypeInfo,
+    TELEGRAM_NOTIFICATION_FILTERS,
+    type TelegramNotificationFilter,
+} from '@/lib/telegramNotificationTypes';
 import { TelegramNotificationLog } from '@/lib/types';
 import { MessageSquare, CheckCircle, XCircle, ChevronLeft, ChevronRight, Send, RefreshCw } from 'lucide-react';
-
-const TYPE_LABELS: Record<string, { label: string; color: string }> = {
-    TRADE_SUMMARY:  { label: '거래 요약',    color: 'bg-blue-500/15 text-blue-400' },
-    SESSION_START:  { label: '세션 시작',    color: 'bg-green-500/15 text-green-400' },
-    SESSION_STOP:   { label: '세션 종료',    color: 'bg-slate-500/15 text-slate-400' },
-    STOP_LOSS:      { label: '손절',         color: 'bg-red-500/15 text-red-400' },
-    EXCHANGE_DOWN:  { label: '거래소 장애',  color: 'bg-orange-500/15 text-orange-400' },
-    RISK_LIMIT:     { label: '리스크 한도',  color: 'bg-yellow-500/15 text-yellow-400' },
-    DYN_EMERGENCY:  { label: '동적 비상',    color: 'bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200' },
-    TEST:           { label: '테스트',       color: 'bg-purple-500/15 text-purple-400' },
-    CANDLE_REFRESH_REPORT: { label: '캔들 갱신 보고', color: 'bg-cyan-500/15 text-cyan-400' },
-};
 
 const PAGE_SIZE = 50;
 
@@ -28,7 +22,7 @@ export default function TelegramHistoryPage() {
     const [testSending, setTestSending] = useState(false);
     const [testResult, setTestResult] = useState<boolean | null>(null);
     const [expandedId, setExpandedId] = useState<number | null>(null);
-    const [typeFilter, setTypeFilter] = useState<string>('ALL');
+    const [typeFilter, setTypeFilter] = useState<TelegramNotificationFilter>('ALL');
 
     const fetchLogs = useCallback(async (p: number) => {
         setLoading(true);
@@ -62,9 +56,7 @@ export default function TelegramHistoryPage() {
         }
     };
 
-    const filteredLogs = typeFilter === 'ALL'
-        ? logs
-        : logs.filter(l => l.type === typeFilter);
+    const filteredLogs = filterTelegramNotificationLogs(logs, typeFilter);
 
     return (
         <div className="space-y-6">
@@ -103,7 +95,7 @@ export default function TelegramHistoryPage() {
 
             {/* 타입 필터 */}
             <div className="flex items-center gap-2 flex-wrap">
-                {['ALL', ...Object.keys(TYPE_LABELS)].map(t => (
+                {TELEGRAM_NOTIFICATION_FILTERS.map(t => (
                     <button
                         key={t}
                         onClick={() => setTypeFilter(t)}
@@ -113,7 +105,7 @@ export default function TelegramHistoryPage() {
                                 : 'bg-slate-800 text-slate-400 border-slate-700 hover:border-slate-500'
                         }`}
                     >
-                        {t === 'ALL' ? '전체' : TYPE_LABELS[t]?.label ?? t}
+                        {t === 'ALL' ? '전체' : getTelegramNotificationTypeInfo(t).label}
                     </button>
                 ))}
             </div>
@@ -145,7 +137,7 @@ export default function TelegramHistoryPage() {
                         </thead>
                         <tbody>
                             {filteredLogs.map(log => {
-                                const typeInfo = TYPE_LABELS[log.type] ?? { label: log.type, color: 'bg-slate-500/15 text-slate-400' };
+                                const typeInfo = getTelegramNotificationTypeInfo(log.type);
                                 const isExpanded = expandedId === log.id;
                                 // 첫 줄만 미리보기
                                 const preview = log.messageText.split('\n').find(l => l.trim())?.replace(/[*`\\]/g, '').trim() ?? '';

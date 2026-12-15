@@ -745,8 +745,9 @@ class PoolLossLimitTest extends IntegrationTestBase {
                 refresher.refreshNow(now);
                 refresher.refreshNow(now.plusSeconds(15));
                 assertThat(check(now).code()).as("REST 실패 — 차단 유지").isEqualTo(PoolLossGuard.POOL_VALUATION_UNKNOWN);
-                org.mockito.Mockito.verify(tg, org.mockito.Mockito.times(1)).sendCustomNotification(
+                org.mockito.Mockito.verify(tg, org.mockito.Mockito.times(1)).notifyLiveEmergency(
                         org.mockito.ArgumentMatchers.argThat(m -> m.contains("KRW-RESTART") && m.contains("시세 공급 실패")));
+                org.mockito.Mockito.verify(tg, org.mockito.Mockito.never()).sendCustomNotification(org.mockito.ArgumentMatchers.anyString());
 
                 // 복구 — REST 가 다시 응답한다(최근 체결)
                 Instant later = now.plusSeconds(30);

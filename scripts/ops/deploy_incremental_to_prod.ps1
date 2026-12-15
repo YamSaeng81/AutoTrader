@@ -4,21 +4,21 @@
 
 .DESCRIPTION
     1) 로컬 nerite 작업 트리가 깨끗하고 BaseCommit(기본 f67fbc20a)의 후손인지 검증 후
-       git bundle(BaseCommit..HEAD) 생성 및 업로드
-    2) 운영 서버 읽기 전용 사전 점검:
+       git bundle(BaseCommit..HEAD) 생성
+    2) 운영 서버 1차 SSH 연결 — 번들 인라인 업로드(base64) + 읽기 전용 사전 점검:
        - 서버 HEAD가 BaseCommit과 일치하는지 확인
        - 추적 수정 파일이 docker-compose.prod.yml 1개뿐인지 확인
        - docker-compose.prod.yml Stage-C SHA-256(f4c40a97...) 확인
        - 실자금 열린 포지션(OPEN/CLOSING) = 0 및 미결 주문(PENDING/SUBMITTED/PARTIAL) = 0 강제
        - 미추적/무시 파일(.gitignore 포함)과 신규 커밋 경로 충돌 0건 검증
        - Flyway 최신 버전(V98) 확인
-    3) 사용자 최종 승인('YES') 후:
+    3) 사용자 최종 승인('YES') 후 2차 SSH 연결(총 SSH 2회로 포트 1822 연속 접속 제한 회피):
        - docker-compose.prod.yml을 docker-compose.prod.yml.bak-inc로 백업
        - bundle 체크아웃 후 Stage-C docker-compose.prod.yml 그대로 복원 (SHA-256 불변 검증)
-       - backend, frontend만 빌드 및 재기동 (db/db-backup/redis/prometheus/grafana 무중단)
+       - backend, frontend만 빌드 및 재기동 (db/db-backup/redis/prometheus/grafana 무중단, -t 90)
     4) 사후 자동 검증:
-       - /actuator/health UP, frontend 3000 응답, compose SHA-256, 127.0.0.1 포트 바인딩,
-         LIVE #216 & DYNAMIC #95 RUNNING 유지 및 모의투자 세션 수 확인
+       - /actuator/health UP, frontend 3000 응답, backend PID 1 프로세스(java) 확인,
+         compose SHA-256, 127.0.0.1 포트 바인딩, LIVE #216 & DYNAMIC #95 RUNNING 유지 및 모의투자 세션 수 확인
 #>
 [CmdletBinding()]
 param(
@@ -68,18 +68,26 @@ try {
         throw "로컬 HEAD($headShort)가 이미 운영 기준($BaseCommit)과 동일합니다. 배포할 새 커밋이 없습니다."
     }
 
-    Write-Host "=== [1/4] 로컬 git bundle 생성 및 업로드 ($BaseCommit..$headShort) ===" -ForegroundColor Cyan
+    Write-Host "=== [1/4] 로컬 git bundle 생성 ($BaseCommit..$headShort) ===" -ForegroundColor Cyan
+    $bundleUploadBlock = ""
     if (-not $SkipUpload) {
         if (Test-Path $localBundle) { Remove-Item -Force $localBundle }
         git bundle create $localBundle "${BaseCommit}..HEAD"
         if ($LASTEXITCODE -ne 0) { throw "git bundle create 실패" }
-        $bundleSizeKb = [math]::Round((Get-Item $localBundle).Length / 1KB, 1)
-        Write-Host "번들 생성 완료: $localBundle (${bundleSizeKb} KB, target=$headShort)" -ForegroundColor Green
-        Write-Host "※ OpenSSH가 비밀번호를 직접 요청합니다 (비밀번호는 저장되지 않습니다)." -ForegroundColor Yellow
-        & scp -P $SshPort $localBundle "${SshUser}@${SshHost}:${remoteBundle}"
-        if ($LASTEXITCODE -ne 0) { throw "scp 업로드 실패 (exit=$LASTEXITCODE)" }
-        Write-Host "SSH 연속 접속 제한 회피를 위해 15초 대기..." -ForegroundColor DarkGray
-        Start-Sleep -Seconds 15
+        $bundleBytes = [System.IO.File]::ReadAllBytes($localBundle)
+        if ($bundleBytes.Length -gt 5MB) {
+            throw "증분 번들 크기($([math]::Round($bundleBytes.Length / 1MB, 2)) MB)가 5MB를 초과합니다. 대용량 파일 포함 여부를 확인하세요."
+        }
+        $bundleSizeKb = [math]::Round($bundleBytes.Length / 1KB, 1)
+        $bundleB64 = [Convert]::ToBase64String($bundleBytes, [System.Base64FormattingOptions]::InsertLineBreaks)
+        $bundleUploadBlock = @"
+echo "=== 0. 증분 git bundle 인라인 수신 (${bundleSizeKb} KB) ==="
+cat <<'__PROD_INC_BUNDLE_B64__' | tr -d '\r\n' | base64 -d > "`$BUNDLE_PATH"
+$bundleB64
+__PROD_INC_BUNDLE_B64__
+ls -lh "`$BUNDLE_PATH"
+"@
+        Write-Host "번들 생성 완료: $localBundle (${bundleSizeKb} KB, target=$headShort — 사전 점검 SSH 연결에 통합 전송)" -ForegroundColor Green
     } else {
         Write-Host "업로드 생략 (-SkipUpload: 서버 $remoteBundle 재사용)" -ForegroundColor Yellow
     }
@@ -88,8 +96,8 @@ try {
 }
 
 Write-Host ""
-Write-Host "=== [2/4] 운영 서버 사전 안전 점검 (READ ONLY) ===" -ForegroundColor Cyan
-Write-Host "※ OpenSSH가 비밀번호를 직접 요청합니다." -ForegroundColor Yellow
+Write-Host "=== [2/4] 운영 서버 번들 전송 + 사전 안전 점검 (SSH #1/2, DB READ ONLY) ===" -ForegroundColor Cyan
+Write-Host "※ OpenSSH가 비밀번호를 직접 요청합니다 (비밀번호는 저장되지 않습니다)." -ForegroundColor Yellow
 
 $preflightScript = @"
 set -euo pipefail
@@ -98,6 +106,7 @@ TARGET_SHA="$headSha"
 BASE_COMMIT="$BaseCommit"
 EXPECTED_COMPOSE_SHA="$ExpectedComposeSha"
 BUNDLE_PATH="$remoteBundle"
+$bundleUploadBlock
 "@ + @'
 
 echo "=== 1. 서버 git HEAD, 수정 파일 목록, 번들 무결성 확인 ==="
@@ -210,7 +219,7 @@ if ($confirm -ne "YES") {
 }
 
 Write-Host ""
-Write-Host "=== [3/4] 운영 서버 코드 전환 + Stage-C compose 보존 + backend/frontend 재빌드·재기동 ===" -ForegroundColor Cyan
+Write-Host "=== [3/4] 운영 서버 코드 전환 + Stage-C compose 보존 + backend/frontend 재빌드·재기동 (SSH #2/2) ===" -ForegroundColor Cyan
 Write-Host "※ 빌드(backend Gradle + frontend Next.js)에 약 3~5분 걸릴 수 있습니다." -ForegroundColor Yellow
 Write-Host "※ OpenSSH가 비밀번호를 직접 요청합니다." -ForegroundColor Yellow
 
@@ -274,8 +283,9 @@ if [[ "$HEALTH_OK" != "1" ]]; then
   exit 23
 fi
 
-echo "=== 7. 사후 검증 (HEAD / compose SHA / 포트 / 실거래·모의 세션) ==="
+echo "=== 7. 사후 검증 (HEAD / compose SHA / PID 1 / 포트 / 실거래·모의 세션) ==="
 echo "NEW_HEAD=$(git rev-parse --short HEAD)"
+echo "BACKEND_PID1=$(docker compose -f docker-compose.prod.yml exec -T backend cat /proc/1/comm 2>/dev/null | tr -d '\r\n' || echo unknown)"
 sha256sum docker-compose.prod.yml
 docker compose -f docker-compose.prod.yml ps --format "table {{.Service}}\t{{.Status}}\t{{.Ports}}"
 curl -fsS -o /dev/null -w "FRONTEND_HTTP=%{http_code}\n" http://127.0.0.1:3000/

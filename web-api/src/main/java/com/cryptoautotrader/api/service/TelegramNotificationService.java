@@ -689,7 +689,7 @@ public class TelegramNotificationService {
     static final String DYN_EMERGENCY = "DYN_EMERGENCY";
 
     /**
-     * 일반 실거래(LIVE) 비상·SL 감시 이상 알림 — FD04 3차 (2026-12-15).
+     * 일반 실거래(LIVE) 및 공유 실자금 계좌 비상·SL 감시 이상 알림 — FD04 3·4차 (2026-12-15).
      *
      * <p>{@link #DYN_EMERGENCY}와 동일하게 {@link #RETRY_TYPES}에 편입해 최대 3회 재시도와
      * 큐 포화 시 {@code success=false} 이력 보존을 보장하면서, 이력의 세션 라벨을 {@code "실거래비상"}으로

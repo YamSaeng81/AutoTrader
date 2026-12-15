@@ -312,12 +312,14 @@ class UnknownSellProtectionAlarmTest extends IntegrationTestBase {
         assertThat(status(fresh)).isEqualTo("OPEN");
         assertThat(sells(fresh)).isEqualTo(before);
         assertThat(output.getOut()).contains("보호 매도 보류", "ACTIVE_SELL_UNRESOLVED");
-        Mockito.verify(telegramProbe, Mockito.times(1)).sendCustomNotification(Mockito.contains("보호 매도 보류"));
+        Mockito.verify(telegramProbe, Mockito.times(1)).notifyLiveEmergency(Mockito.contains("보호 매도 보류"));
+        Mockito.verify(telegramProbe, Mockito.never()).sendCustomNotification(Mockito.contains("보호 매도 보류"));
         elapsed(fresh, LIVE_NORMAL, 6_000);
         tick(fresh, "279");
         assertThat(status(fresh)).isEqualTo("OPEN");
         assertThat(sells(fresh)).isEqualTo(before);
-        Mockito.verify(telegramProbe, Mockito.times(1)).sendCustomNotification(Mockito.contains("보호 매도 보류"));
+        Mockito.verify(telegramProbe, Mockito.times(1)).notifyLiveEmergency(Mockito.contains("보호 매도 보류"));
+        Mockito.verify(telegramProbe, Mockito.never()).sendCustomNotification(Mockito.contains("보호 매도 보류"));
     }
     // ── Claude 반례 2: 커밋 후 콜백(afterCommit) 안에서 발행한 이벤트가 AFTER_COMMIT 수신기에 실제로 닿는가 (DYNAMIC PAPER 매수 발행 형식) ──
     @Test

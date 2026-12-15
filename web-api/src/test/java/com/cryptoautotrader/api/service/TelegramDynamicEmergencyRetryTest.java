@@ -42,6 +42,7 @@ class TelegramDynamicEmergencyRetryTest {
         verify(logRepo).save(captor.capture());
         TelegramNotificationLogEntity saved = captor.getValue();
         assertThat(saved.getType()).isEqualTo(TelegramNotificationService.DYN_EMERGENCY);
+        assertThat(saved.getSessionLabel()).isEqualTo("동적비상");
         assertThat(saved.isSuccess()).isFalse();
         assertThat(saved.getMessageText()).startsWith(TelegramNotificationService.QUEUE_REJECTED_MARK);
         assertThat(saved.getMessageText()).contains("동적#95");
@@ -67,6 +68,7 @@ class TelegramDynamicEmergencyRetryTest {
         verify(logRepo).save(captor.capture());
         TelegramNotificationLogEntity saved = captor.getValue();
         assertThat(saved.getType()).isEqualTo(TelegramNotificationService.LIVE_EMERGENCY);
+        assertThat(saved.getSessionLabel()).isEqualTo("실거래비상");
         assertThat(saved.isSuccess()).isFalse();
         assertThat(saved.getMessageText()).startsWith(TelegramNotificationService.QUEUE_REJECTED_MARK);
         assertThat(saved.getMessageText()).contains("세션 216");

@@ -392,7 +392,7 @@ class N20HeldMarkItemIsolationTest {
     @Test
     @DisplayName("⑦ 경보 전송 실패 — 원문 없는 고정 WARN, 실패 표시는 남는다(성공으로 바꾸지 않음)")
     void alertSendFailureTextIsNotPropagated() throws Exception {
-        Mockito.doThrow(new RuntimeException("telegram 429 " + FORGED)).when(tg).sendCustomNotification(Mockito.anyString());
+        Mockito.doThrow(new RuntimeException("telegram 429 " + FORGED)).when(tg).notifyLiveEmergency(Mockito.anyString());
         stubTicker(badItem("PRICE_FORGED"));
         for (String c : List.of(A, B, C)) stubBook(c, "FAIL");
 

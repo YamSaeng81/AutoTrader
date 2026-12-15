@@ -2775,7 +2775,8 @@ public class LiveTradingService {
             log.warn("보호 매도 보류: sessionId={} posId={} coin={} reason=ACTIVE_SELL_UNRESOLVED — 손절 조건 충족, 기존 매도 대조 필요; 신규 매도 미제출",
                     sessionId, positionId, coinCode);
             try {
-                telegramService.sendCustomNotification(String.format(
+                // FD04 최종 마감 (2026-12-15): 보호 매도 보류는 손절 조건 충족 시 미제출 경보이므로 재시도 대상(LIVE_EMERGENCY)으로 승격한다.
+                telegramService.notifyLiveEmergency(String.format(
                         "⚠️ 보호 매도 보류: LIVE#%d %s (포지션 %d). 손절 조건은 충족됐지만 기존 미확정/진행 중 매도 때문에 추가 제출하지 않았습니다. 주문·잔고를 대조하세요.",
                         sessionId, coinCode, positionId));
             } catch (RuntimeException failure) {
@@ -2955,7 +2956,8 @@ public class LiveTradingService {
 
                 String detail = switch (refresh.outcome()) {
                     case PUBLISHED -> String.format("REST로 해당 코인 시세를 강제 갱신해(%s) SL 점검 이벤트를 발행했습니다 — "
-                            + "실제 점검 기록은 다음 주기에 확인하며, 그때도 없으면 다시 알립니다.", refresh.describeAge(now));
+                            + "실제 점검 기록은 다음 주기에 확인하며, 동일 원인 미점검이 지속되면 %d분 간격으로 다시 알립니다.",
+                            refresh.describeAge(now), SL_ALERT_COOLDOWN_MINUTES);
                     case STALE -> String.format("REST 시세도 %s 값이라(기준 %d초) SL 점검에 쓰지 않았습니다 — 점검·매도 없음.",
                             refresh.describeAge(now), markPriceBook.maxAgeSeconds());
                     case FAILED -> "자동 복구도 실패 — WS/거래소 상태를 직접 확인하세요.";
@@ -3271,7 +3273,8 @@ public class LiveTradingService {
                     untrackedAlertCooldown.put(cur, Instant.now());
                     log.error("[§15-역] 추적 안 되는 잔고 확정: {} 미추적 수량={}. 매수 체결이 실패로 오기록된 것으로 의심 — 수동 확인 필요 (orderId={}).",
                             cur, untracked, culprit.getId());
-                    telegramService.sendCustomNotification(String.format(
+                    // FD04 최종 마감 (2026-12-15): 손절 감시 누락 잔고 확정 경보는 재시도 대상(LIVE_EMERGENCY)으로 승격한다.
+                    telegramService.notifyLiveEmergency(String.format(
                             "⚠️ 추적 안 되는 잔고 감지: %s%n" +
                             "거래소엔 코인이 있는데 DB는 미보유로 기록돼 있습니다 (미추적 ≈ %s).%n" +
                             "매수 체결이 실패로 오기록됐을 수 있어요 — 주문 %d 및 계좌를 확인하세요.",

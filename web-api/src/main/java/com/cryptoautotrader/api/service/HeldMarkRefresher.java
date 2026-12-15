@@ -234,7 +234,8 @@ public class HeldMarkRefresher {
                     unobserved, error);
             if (telegram != null) {
                 try {
-                    telegram.sendCustomNotification("⚠️ 보유 코인 시세 공급 실패 " + unobserved
+                    // FD04 최종 마감 (2026-12-15): 장애 시작 시 1회만 발송되는 공유 실자금 풀 진입 차단 경보이므로 재시도 대상(LIVE_EMERGENCY)으로 승격한다.
+                    telegram.notifyLiveEmergency("⚠️ 보유 코인 시세 공급 실패 " + unobserved
                             + " — 관측 가격이 없어 공유 풀 신규 진입이 막혀 있다(청산·추적은 계속). 원인: " + error);
                 } catch (Exception e) {
                     log.warn("[시세 보강] 경보 전송 실패 (종류={})", e.getClass().getSimpleName());

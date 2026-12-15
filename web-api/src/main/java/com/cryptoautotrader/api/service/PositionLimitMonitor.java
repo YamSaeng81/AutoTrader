@@ -155,7 +155,7 @@ public class PositionLimitMonitor {
                                     + "시세 경로를 확인하라. 이 세션의 신규 진입은 판정 불가가 확인된 순간부터 막혀 있다(정지는 걸려 있지 않다) | %s",
                             secs, e.sessionKind(), e.sessionId(), e.positionId(), e.coinPair(), e.code(), e.detail());
                     log.error("🔴 [포지션 한도] {}", msg);
-                    send(msg);
+                    sendEmergency(e.sessionKind(), msg);
                 }
                 unjudged.put(e.positionId(), new Unjudged(e.positionId(), e.sessionKind(), e.sessionId(), e.coinPair(),
                         since, e.code(), e.detail(), alerted));
@@ -166,7 +166,7 @@ public class PositionLimitMonitor {
                             e.sessionKind(), e.sessionId(), e.positionId(), e.coinPair(),
                             Duration.between(prev.since(), now).getSeconds(), prev.code());
                     log.warn("[포지션 한도] {}", msg);
-                    send(msg);
+                    sendRecovery(msg);
                 }
             }
         }
@@ -178,7 +178,25 @@ public class PositionLimitMonitor {
         return List.copyOf(unjudged.values());
     }
 
-    private void send(String msg) {
+    /**
+     * FD04 최종 마감 (2026-12-15): 포지션 한도 판정 불가 경보는 1회만 발송되므로 세션 종류에 따라
+     * 재시도 대상({@code DYN_EMERGENCY} / {@code LIVE_EMERGENCY})으로 분기 발송한다.
+     */
+    private void sendEmergency(String sessionKind, String msg) {
+        if (telegram == null) return;
+        try {
+            if ("DYNAMIC".equalsIgnoreCase(sessionKind)) {
+                telegram.notifyDynamicEmergency("⚠️ " + msg);
+            } else {
+                telegram.notifyLiveEmergency("⚠️ " + msg);
+            }
+        } catch (Exception ex) {
+            log.warn("포지션 한도 경보 전송 실패: {}", ex.getMessage());
+        }
+    }
+
+    /** 판정 재개 회복 안내는 일반 알림({@code CUSTOM})을 유지한다. */
+    private void sendRecovery(String msg) {
         if (telegram == null) return;
         try {
             telegram.sendCustomNotification("⚠️ " + msg);
