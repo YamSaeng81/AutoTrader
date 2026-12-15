@@ -132,7 +132,7 @@ WITH wf_raw AS (
     (r.wf_result_json->'aggregatedOutSample'->>'totalReturn')::numeric AS oos_ret,
     (r.wf_result_json->'aggregatedOutSample'->>'profitFactor')::numeric AS oos_pf,
     (r.wf_result_json->'aggregatedOutSample'->>'expectancyPct')::numeric AS oos_exp,
-    (r.wf_result_json->'aggregatedOutSample'->>'mdd')::numeric AS oos_mdd,
+    (r.wf_result_json->'aggregatedOutSample'->>'maxDrawdown')::numeric AS oos_mdd,
     (r.wf_result_json->'aggregatedOutSample'->>'totalTrades')::int AS oos_trades
   FROM backtest_run r
   WHERE r.is_walk_forward = true AND r.timeframe = 'H1' AND r.exit_rules_version = 6
@@ -215,7 +215,7 @@ WITH oou_wf_raw AS (
     (r.wf_result_json->'aggregatedOutSample'->>'totalReturn')::numeric AS oos_ret,
     (r.wf_result_json->'aggregatedOutSample'->>'profitFactor')::numeric AS oos_pf,
     (r.wf_result_json->'aggregatedOutSample'->>'expectancyPct')::numeric AS oos_exp,
-    (r.wf_result_json->'aggregatedOutSample'->>'mdd')::numeric AS oos_mdd,
+    (r.wf_result_json->'aggregatedOutSample'->>'maxDrawdown')::numeric AS oos_mdd,
     (r.wf_result_json->'aggregatedOutSample'->>'totalTrades')::int AS oos_trades
   FROM backtest_run r
   WHERE r.is_walk_forward = true AND r.timeframe = 'H1' AND r.exit_rules_version = 6

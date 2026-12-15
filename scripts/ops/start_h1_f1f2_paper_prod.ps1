@@ -53,7 +53,8 @@ SELECT count(*) FROM paper_trading.virtual_balance
 WHERE status = 'RUNNING'
   AND timeframe = 'H1'
   AND strategy_params->>'entryFilter.blockBtcBearMacro' = 'true'
-  AND strategy_params->>'entryFilter.minCoinRet24hPct' IN ('3', '3.0');
+  AND strategy_params->>'entryFilter.minCoinRet24hPct' IN ('3', '3.0')
+  AND NOT (COALESCE(strategy_params, '{}'::jsonb) ? 'volTarget.targetDailyVolPct');
 COMMIT;
 " | grep -E '^[0-9]+$' | head -n 1)
 echo "EXISTING_H1_F1F2_RUNNING=$EXISTING"
@@ -151,7 +152,8 @@ SELECT
   count(*) FILTER (WHERE status = 'RUNNING') AS total_paper_running,
   count(*) FILTER (WHERE status = 'RUNNING' AND timeframe = 'H1'
     AND strategy_params->>'entryFilter.blockBtcBearMacro' = 'true'
-    AND strategy_params->>'entryFilter.minCoinRet24hPct' IN ('3', '3.0')) AS h1_f1f2_running,
+    AND strategy_params->>'entryFilter.minCoinRet24hPct' IN ('3', '3.0')
+    AND NOT (COALESCE(strategy_params, '{}'::jsonb) ? 'volTarget.targetDailyVolPct')) AS h1_f1f2_running,
   count(*) FILTER (WHERE status = 'RUNNING' AND id BETWEEN 522 AND 587) AS legacy66_running
 FROM paper_trading.virtual_balance;
 

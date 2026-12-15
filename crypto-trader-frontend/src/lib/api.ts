@@ -29,11 +29,8 @@ function backtestPayload<T extends { entryFilter?: EntryFilterRequest; volTarget
 }
 
 export const backtestApi = {
-    run: (req: Omit<BacktestRequest, 'volTarget'> & { volTarget?: never }) =>
+    run: (req: BacktestRequest) =>
         api.post<ApiResponse<{ jobId: number; message: string }>>('/api/v1/backtest/run-async', backtestPayload(req)).then(r => r.data),
-    // The backend's single async job does not forward VolTarget to the engine.
-    runSingle: (req: BacktestRequest) =>
-        api.post<ApiResponse<{ id: number }>>('/api/v1/backtest/run', backtestPayload(req), { timeout: 300000 }).then(r => r.data),
     runMultiStrategy: (req: MultiStrategyBacktestRequest) =>
         api.post<ApiResponse<{ jobId: number; message: string }>>('/api/v1/backtest/multi-strategy-async', req).then(r => r.data),
     runBatch: (req: BatchBacktestRequest) =>

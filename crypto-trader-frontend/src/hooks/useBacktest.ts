@@ -45,9 +45,11 @@ export function useRunBacktest() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: backtestApi.run,
-    onSuccess: () => {
-      // 비동기 실행 — 완료 시 텔레그램 알림으로 결과 수신
-      queryClient.invalidateQueries({ queryKey: backtestKeys.lists() });
+    onSuccess: (response) => {
+      // 작업 접수 후 백엔드에서 실행하며, 완료 시 텔레그램 알림을 보낸다.
+      if (response.success) {
+        queryClient.invalidateQueries({ queryKey: backtestKeys.lists() });
+      }
     },
   });
 }

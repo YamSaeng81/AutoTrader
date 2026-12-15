@@ -10,6 +10,7 @@ import { ExitOverrideFields, defaultExitOverrideInput, toExitOverrides } from '.
 import { EntryFilterFields, parseEntryFilter, type EntryFilterInput } from './EntryFilterFields';
 import { VolTargetFields } from '@/components/session-create/VolTargetFields';
 import { parseVolTarget, type VolTargetInput } from '@/lib/tradingFormOptions';
+import { useRunBacktest } from '@/hooks/useBacktest';
 
 const today = new Date().toISOString().slice(0, 10);
 const yearStart = '2025-01-01';
@@ -35,6 +36,7 @@ type Mode = 'single-coin' | 'batch';
 
 export function BacktestForm() {
     const router = useRouter();
+    const { mutateAsync: runBacktest } = useRunBacktest();
     const [loading, setLoading] = useState(false);
     const [mode, setMode] = useState<Mode>('single-coin');
     const [strategies, setStrategies] = useState<StrategyInfo[]>([]);
@@ -157,15 +159,13 @@ export function BacktestForm() {
                     volTarget: volTargetRequest,
                 });
             } else if (selectedStrategies.length === 1) {
-                const request = {
+                res = await runBacktest({
                     ...form,
                     strategyType: selectedStrategies[0] as StrategyType,
                     ...overrides,
                     entryFilter: entryFilterResult.value,
-                };
-                res = volTargetRequest
-                    ? await backtestApi.runSingle({ ...request, volTarget: volTargetRequest })
-                    : await backtestApi.run(request);
+                    volTarget: volTargetRequest,
+                });
             } else {
                 res = await backtestApi.runMultiStrategy({
                     strategyTypes: selectedStrategies,

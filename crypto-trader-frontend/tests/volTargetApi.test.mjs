@@ -4,11 +4,12 @@ import axios from 'axios';
 
 test('all four VolTarget endpoints serialize ON as a nested object and omit OFF', async (t) => {
     const sent = [];
+    const job = { success: true, data: { jobId: 42, message: 'Job accepted' } };
     const originalAdapter = axios.defaults.adapter;
     t.after(() => { axios.defaults.adapter = originalAdapter; });
     axios.defaults.adapter = async (config) => {
         sent.push({ url: config.url, body: JSON.parse(config.data) });
-        return { data: { success: true }, status: 200, statusText: 'OK', headers: {}, config };
+        return { data: job, status: 200, statusText: 'OK', headers: {}, config };
     };
 
     const { backtestApi } = await import('../src/lib/api.ts');
@@ -16,7 +17,7 @@ test('all four VolTarget endpoints serialize ON as a nested object and omit OFF'
     const single = { ...dates, coinPair: 'KRW-BTC', strategyType: 'COMPOSITE_BREAKOUT' };
     const batch = { ...dates, coinPairs: ['KRW-BTC'], strategyTypes: ['COMPOSITE_BREAKOUT'] };
     const cases = [
-        [backtestApi.runSingle, '/api/v1/backtest/run', single],
+        [backtestApi.run, '/api/v1/backtest/run-async', single],
         [backtestApi.runBatch, '/api/v1/backtest/batch-async', batch],
         [backtestApi.walkForward, '/api/v1/backtest/walk-forward', { ...single, inSampleRatio: 0.7, windowCount: 3 }],
         [backtestApi.walkForwardBatch, '/api/v1/backtest/walk-forward-batch-async', { ...batch, inSampleRatio: 0.7, windowCount: 3 }],
@@ -30,6 +31,19 @@ test('all four VolTarget endpoints serialize ON as a nested object and omit OFF'
         assert.deepEqual(sent.pop(), { url, body: { ...request, volTarget, entryFilter: { minCoinRet24hPct: 3 } } });
     }
 
-    await backtestApi.run(single);
-    assert.deepEqual(sent.pop(), { url: '/api/v1/backtest/run-async', body: single });
+    const singleAsyncCases = [
+        [{}, {}],
+        [{ entryFilter: { minVolumeRatio20: 1.5 } }, { entryFilter: { minVolumeRatio20: 1.5 } }],
+        [
+            { volTarget: { targetDailyVolPct: 3 }, entryFilter: { blockBtcBearMacro: false } },
+            { volTarget: { targetDailyVolPct: 3 } },
+        ],
+    ];
+    for (const [options, serializedOptions] of singleAsyncCases) {
+        assert.deepEqual(await backtestApi.run({ ...single, ...options }), job);
+        assert.deepEqual(sent.pop(), {
+            url: '/api/v1/backtest/run-async',
+            body: { ...single, ...serializedOptions },
+        });
+    }
 });
