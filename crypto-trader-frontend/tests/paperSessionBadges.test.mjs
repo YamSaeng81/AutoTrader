@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { getSessionConfigSummary, parsePaperSessionBadges } from '../src/lib/paperSessionBadges.ts';
+import { getSessionConfigSummary, parsePaperSessionBadges, parseSessionStrategyBadges } from '../src/lib/paperSessionBadges.ts';
 
 const general = {
   entryFilterLabel: '',
@@ -8,7 +8,35 @@ const general = {
   abGroup: '',
   isLiveAligned: false,
   isF1F2AbSession: false,
+  isF1F2VolTargetSession: false,
 };
+
+test('LIVE and DYNAMIC list badges display combined filters, zero F2, and VolTarget', () => {
+  const combined = parseSessionStrategyBadges({
+    'entryFilter.blockBtcBearMacro': true,
+    'entryFilter.minCoinRet24hPct': 3,
+    'volTarget.targetDailyVolPct': 2.5,
+  });
+  assert.equal(combined.entryFilterLabels.join('+'), 'F1+F2 ≥3%');
+  assert.equal(combined.volTarget?.label, 'VT 2.5%');
+  assert.deepEqual(parseSessionStrategyBadges({ 'entryFilter.minCoinRet24hPct': 0 }), {
+    entryFilterLabels: ['F2 ≥0%'],
+    volTarget: null,
+  });
+});
+
+test('LIVE and DYNAMIC list badges omit missing, inactive and out-of-range settings', () => {
+  for (const params of [
+    undefined,
+    null,
+    'invalid',
+    { 'entryFilter.blockBtcBearMacro': false, 'volTarget.minScale': 0.25 },
+    { 'entryFilter.minCoinRet24hPct': 20.01, 'volTarget.targetDailyVolPct': 0.49 },
+    { 'entryFilter.minVolumeRatio20': 0.99, 'volTarget.targetDailyVolPct': 2.5, 'volTarget.minScale': 1.01 },
+  ]) {
+    assert.deepEqual(parseSessionStrategyBadges(params), { entryFilterLabels: [], volTarget: null });
+  }
+});
 
 test('flat VolTarget values create a badge and keep the A/B classification independent', () => {
   for (const value of [2.5, '2.50']) {
@@ -43,6 +71,48 @@ test('the experiment payload uses flat filter keys and paperExecutionMode', () =
     'entryFilter.minCoinRet24hPct': 3,
     paperExecutionMode: 'LIVE_ALIGNED',
   }), { ...general, entryFilterLabel: 'F1+F2 ≥3%', isLiveAligned: true, isF1F2AbSession: true });
+});
+
+test('F1+F2 with valid VolTarget is counted separately from the nine A/B pairs', () => {
+  const filterOn = {
+    'entryFilter.blockBtcBearMacro': true,
+    'entryFilter.minCoinRet24hPct': '3.0',
+    paperExecutionMode: 'LIVE_ALIGNED',
+  };
+  const control = { abGroup: 'F1F2_CTRL_20261215', paperExecutionMode: 'LIVE_ALIGNED' };
+  const withVolTarget = { ...filterOn, 'volTarget.targetDailyVolPct': 2.5 };
+  const sessions = Array.from({ length: 9 }, () => [control, filterOn, withVolTarget]).flat();
+  const badges = sessions.map(parsePaperSessionBadges);
+  assert.equal(badges.filter(b => b.isF1F2AbSession).length, 18);
+  assert.equal(badges.filter(b => b.isF1F2VolTargetSession).length, 9);
+  assert.deepEqual(parsePaperSessionBadges(withVolTarget), {
+    ...general,
+    entryFilterLabel: 'F1+F2 ≥3%',
+    volTargetLabel: 'VT 2.5%',
+    isLiveAligned: true,
+    isF1F2VolTargetSession: true,
+  });
+});
+
+test('the F1+F2+VT group requires both filters and a valid VT profile', () => {
+  const combined = {
+    'entryFilter.blockBtcBearMacro': true,
+    'entryFilter.minCoinRet24hPct': 3,
+    'volTarget.targetDailyVolPct': 3,
+  };
+  assert.equal(parsePaperSessionBadges(combined).isF1F2VolTargetSession, true);
+  for (const inactive of [
+    { 'entryFilter.blockBtcBearMacro': false },
+    { 'entryFilter.minCoinRet24hPct': 0 },
+    { 'entryFilter.minCoinRet24hPct': 20.01 },
+    { 'volTarget.targetDailyVolPct': undefined },
+    { 'volTarget.targetDailyVolPct': 10.01 },
+    { 'volTarget.minScale': 0.09 },
+  ]) {
+    const badges = parsePaperSessionBadges({ ...combined, ...inactive });
+    assert.equal(badges.isF1F2VolTargetSession, false);
+    assert.equal(badges.isF1F2AbSession, true);
+  }
 });
 
 test('nested filter keys accept string values', () => {
@@ -253,6 +323,26 @@ test('dynamic detail uses the shared filter parsers when strategy parameters are
   assert.deepEqual(active.volTarget, { label: 'VT 2.5%', minScale: 0.25 });
   assert.equal(active.maxHoldLabel, '무제한(0h)');
   assert.equal(getSessionConfigSummary({ strategyParams: null }, 'DYNAMIC').inactiveFilterLabel, '미적용');
+});
+
+test('dynamic detail distinguishes legacy missing strategy parameters from returned parameters for both display rows', () => {
+  const configRows = (session) => {
+    const { entryFilterLabels, volTarget, inactiveFilterLabel } = getSessionConfigSummary(session, 'DYNAMIC');
+    return [entryFilterLabels.length ? entryFilterLabels : inactiveFilterLabel, volTarget?.label ?? inactiveFilterLabel];
+  };
+  const session = { id: 95, maxHoldHours: 24 };
+  assert.deepEqual(configRows(session), ['미확인', '미확인']);
+  assert.deepEqual(configRows({ ...session, strategyParams: null }), ['미적용', '미적용']);
+  assert.deepEqual(configRows({
+    ...session,
+    strategyParams: {
+      'entryFilter.blockBtcBearMacro': true,
+      'entryFilter.minCoinRet24hPct': '3.0',
+      'entryFilter.minVolumeRatio20': '1.5',
+      'volTarget.targetDailyVolPct': '2.50',
+      'volTarget.minScale': '0.25',
+    },
+  }), [['F1', 'F2 ≥3%', 'F3 ≥1.5×'], 'VT 2.5%']);
 });
 
 test('dynamic detail keeps zero thresholds, rejects malformed filters, and handles legacy null fields', () => {

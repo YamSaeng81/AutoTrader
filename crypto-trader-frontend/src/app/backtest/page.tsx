@@ -6,7 +6,9 @@ import Link from 'next/link';
 import { Plus, Trash2, ChevronUp, ChevronDown, ChevronsUpDown, Download } from 'lucide-react';
 import { format } from 'date-fns';
 import { BacktestExperimentBadges } from '@/components/backtest/BacktestExperimentBadges';
+import { BacktestExperimentFilterSelect } from '@/components/backtest/BacktestExperimentFilterSelect';
 import { csvExportApi } from '@/lib/api';
+import { matchesBacktestExperimentFilter, type BacktestExperimentFilter } from '@/lib/backtestExperimentBadges';
 
 type SortKey = 'createdAt' | 'totalReturn' | 'winRate' | 'maxDrawdown';
 type SortDir = 'asc' | 'desc';
@@ -27,6 +29,7 @@ export default function BacktestListPage() {
     const [filterStrategy, setFilterStrategy] = useState('');
     const [filterCoin, setFilterCoin] = useState('');
     const [filterRunId, setFilterRunId] = useState('');
+    const [experimentFilter, setExperimentFilter] = useState<BacktestExperimentFilter>('ALL');
     const [sortKey, setSortKey] = useState<SortKey>('createdAt');
     const [sortDir, setSortDir] = useState<SortDir>('desc');
 
@@ -38,6 +41,9 @@ export default function BacktestListPage() {
         if (filterStrategy) list = list.filter(b => b.strategyType === filterStrategy);
         if (filterCoin) list = list.filter(b => b.coinPair === filterCoin);
         if (filterRunId) list = list.filter(b => String(b.id).includes(filterRunId.trim()));
+        if (experimentFilter !== 'ALL') {
+            list = list.filter(b => matchesBacktestExperimentFilter(b, experimentFilter));
+        }
         return [...list].sort((a, b) => {
             let av: number, bv: number;
             if (sortKey === 'createdAt') {
@@ -49,7 +55,7 @@ export default function BacktestListPage() {
             }
             return sortDir === 'asc' ? av - bv : bv - av;
         });
-    }, [backtests, filterStrategy, filterCoin, sortKey, sortDir]);
+    }, [backtests, filterStrategy, filterCoin, filterRunId, experimentFilter, sortKey, sortDir]);
 
     function toggleSort(key: SortKey) {
         if (sortKey === key) setSortDir(d => d === 'asc' ? 'desc' : 'asc');
@@ -177,6 +183,11 @@ export default function BacktestListPage() {
                         <option value="">전체 코인</option>
                         {coins.map(c => <option key={c} value={c}>{c}</option>)}
                     </select>
+                    <BacktestExperimentFilterSelect
+                        value={experimentFilter}
+                        onChange={setExperimentFilter}
+                        className="py-2 text-sm"
+                    />
                     <input
                         type="text"
                         value={filterRunId}
@@ -184,9 +195,14 @@ export default function BacktestListPage() {
                         placeholder="ID 검색"
                         className="w-24 px-3 py-2 text-sm bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 rounded-lg text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
                     />
-                    {(filterStrategy || filterCoin || filterRunId) && (
+                    {(filterStrategy || filterCoin || filterRunId || experimentFilter !== 'ALL') && (
                         <button
-                            onClick={() => { setFilterStrategy(''); setFilterCoin(''); setFilterRunId(''); }}
+                            onClick={() => {
+                                setFilterStrategy('');
+                                setFilterCoin('');
+                                setFilterRunId('');
+                                setExperimentFilter('ALL');
+                            }}
                             className="text-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"
                         >
                             필터 초기화

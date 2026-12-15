@@ -19,6 +19,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { num, str, coinLabel, fmtPctValue } from '@/lib/sessionDetail/format';
 import type { Detail } from '@/lib/sessionDetail/query';
+import { parseSessionStrategyBadges } from '@/lib/paperSessionBadges';
 import {
   sessionStatusView, fundModeView, scanStateView, parseWatchlist, statusGroup, lifecycleOf, sessionDeleteBlock, type Lifecycle,
 } from '@/lib/sessionDetail/model';
@@ -143,7 +144,22 @@ export function SessionListView({ kind, list, now, defaultFilter, controls, onCr
         );
       },
     },
-    { key: 'sg', head: '전략·주기', cell: r => <span className="break-all">{str(r.strategyType) ?? <Unknown />} <span className="text-slate-500">· {str(r.timeframe) ?? '?'}</span></span> },
+    {
+      key: 'sg', head: '전략·주기', cell: r => {
+        const { entryFilterLabels, volTarget } = parseSessionStrategyBadges(r.strategyParams);
+        return (
+          <>
+            <span className="break-all">{str(r.strategyType) ?? <Unknown />} <span className="text-slate-500">· {str(r.timeframe) ?? '?'}</span></span>
+            {(entryFilterLabels.length > 0 || volTarget) && (
+              <span className="mt-1 flex flex-wrap gap-1">
+                {entryFilterLabels.length > 0 && <Badge tone="info" title="진입 품질 필터">{entryFilterLabels.join('+')}</Badge>}
+                {volTarget && <Badge tone="ok" title="VolTarget">{volTarget.label}</Badge>}
+              </span>
+            )}
+          </>
+        );
+      },
+    },
     {
       key: 'coin', head: kind === 'LIVE' ? '코인' : '감시', cell: r => {
         if (kind === 'LIVE') return <>{coinLabel(r.coinPair) ?? <Unknown />} <span className="text-xs text-slate-500">(고정)</span></>;

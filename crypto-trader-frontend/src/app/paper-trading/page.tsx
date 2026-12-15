@@ -28,6 +28,7 @@ const MAX_SESSIONS = 120;
 const SESSION_FILTERS = [
     { value: 'all', label: '전체' },
     { value: 'ab', label: 'F1+F2 A/B' },
+    { value: 'f1f2-vt', label: 'F1+F2+VT' },
     { value: 'general', label: '일반' },
 ] as const;
 type SessionFilter = typeof SESSION_FILTERS[number]['value'];
@@ -99,13 +100,13 @@ export default function PaperTradingPage() {
     const stopMutation = useStopPaperSession();
     const stopAllMutation = useStopAllPaperSessions();
     const runningSessions = sessions.filter(s => s.status === 'RUNNING');
-    const runningCards = runningSessions.map(session => ({
-        session,
-        badges: parsePaperSessionBadges(session.strategyParams),
-    }));
-    const abSessionCount = runningCards.filter(({ badges }) => badges.isF1F2AbSession).length;
-    const visibleCards = runningCards.filter(({ badges }) =>
-        sessionFilter === 'all' || badges.isF1F2AbSession === (sessionFilter === 'ab')
+    const runningCards = runningSessions.map(session => {
+        const badges = parsePaperSessionBadges(session.strategyParams);
+        const group = badges.isF1F2VolTargetSession ? 'f1f2-vt' : badges.isF1F2AbSession ? 'ab' : 'general';
+        return { session, badges, group };
+    });
+    const visibleCards = runningCards.filter(({ group }) =>
+        sessionFilter === 'all' || group === sessionFilter
     );
     const canAddMore = runningSessions.length < MAX_SESSIONS;
 
@@ -465,12 +466,12 @@ export default function PaperTradingPage() {
                             )}
                         >
                             {label}
-                            {value === 'ab' && (
+                            {(value === 'ab' || value === 'f1f2-vt') && (
                                 <span className={cn(
                                     'rounded-full px-1.5 text-xs tabular-nums',
                                     selected ? 'bg-indigo-800 text-white' : 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-100'
                                 )}>
-                                    {abSessionCount}
+                                    {runningCards.filter(({ group }) => group === value).length}
                                 </span>
                             )}
                         </button>

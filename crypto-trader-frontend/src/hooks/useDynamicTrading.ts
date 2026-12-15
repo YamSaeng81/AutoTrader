@@ -13,7 +13,7 @@ export function useDynamicSessions() {
     queryKey: dynamicKeys.sessions(),
     queryFn: () => dynamicSessionApi.list(),
     refetchInterval: 5000,
-    select: (res) => (res?.data as Record<string, unknown>[] | null) ?? [],
+    select: (res) => res?.data ?? [],
   });
 }
 
@@ -23,7 +23,7 @@ export function useDynamicSession(id: number) {
     queryFn: () => dynamicSessionApi.get(id),
     enabled: id > 0,
     refetchInterval: 5000,
-    select: (res) => (res?.data as Record<string, unknown> | null) ?? null,
+    select: (res) => res?.data ?? null,
   });
 }
 

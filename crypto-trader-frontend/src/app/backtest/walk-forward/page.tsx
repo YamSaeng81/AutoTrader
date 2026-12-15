@@ -11,6 +11,8 @@ import { Play, Loader2, AlertTriangle, CheckCircle, History, Trash2, ChevronUp, 
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { BacktestExperimentBadges } from '@/components/backtest/BacktestExperimentBadges';
+import { BacktestExperimentFilterSelect } from '@/components/backtest/BacktestExperimentFilterSelect';
+import { matchesBacktestExperimentFilter, type BacktestExperimentFilter } from '@/lib/backtestExperimentBadges';
 import {
     BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Legend,
 } from 'recharts';
@@ -108,6 +110,7 @@ export default function WalkForwardPage() {
     const [filterCoin, setFilterCoin] = useState('');
     const [filterVerdict, setFilterVerdict] = useState('');
     const [filterRunId, setFilterRunId] = useState('');
+    const [experimentFilter, setExperimentFilter] = useState<BacktestExperimentFilter>('ALL');
     const [eligibleOnly, setEligibleOnly] = useState(false);
     const [sortKey, setSortKey] = useState<WFSortKey>('createdAt');
     const [sortDir, setSortDir] = useState<SortDir>('desc');
@@ -125,6 +128,9 @@ export default function WalkForwardPage() {
         if (filterVerdict) list = list.filter(h => h.verdict === filterVerdict);
         if (filterRunId) list = list.filter(h => String(h.id ?? '').includes(filterRunId.trim()));
         if (eligibleOnly) list = list.filter(isPromotionEligible);
+        if (experimentFilter !== 'ALL') {
+            list = list.filter(h => matchesBacktestExperimentFilter(h, experimentFilter));
+        }
         return [...list].sort((a, b) => {
             const av = sortKey === 'createdAt'
                 ? new Date(a.createdAt ?? 0).getTime()
@@ -134,7 +140,7 @@ export default function WalkForwardPage() {
                 : Number(b.overfittingScore ?? 0);
             return sortDir === 'asc' ? av - bv : bv - av;
         });
-    }, [history, filterStrategy, filterCoin, filterVerdict, filterRunId, eligibleOnly, sortKey, sortDir]);
+    }, [history, filterStrategy, filterCoin, filterVerdict, filterRunId, eligibleOnly, experimentFilter, sortKey, sortDir]);
 
     function toggleSort(key: WFSortKey) {
         if (sortKey === key) setSortDir(d => d === 'asc' ? 'desc' : 'asc');
@@ -294,6 +300,11 @@ export default function WalkForwardPage() {
                                     <option key={verdict} value={verdict}>{cfg.label}</option>
                                 ))}
                             </select>
+                            <BacktestExperimentFilterSelect
+                                value={experimentFilter}
+                                onChange={setExperimentFilter}
+                                className="py-1.5 text-xs"
+                            />
                             <label className="flex items-center gap-1.5 text-xs font-medium text-slate-700 dark:text-slate-200">
                                 <input
                                     type="checkbox"
@@ -310,9 +321,16 @@ export default function WalkForwardPage() {
                                 placeholder="ID 검색"
                                 className="w-24 px-3 py-1.5 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 rounded-lg text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
                             />
-                            {(filterStrategy || filterCoin || filterVerdict || filterRunId || eligibleOnly) && (
+                            {(filterStrategy || filterCoin || filterVerdict || filterRunId || eligibleOnly || experimentFilter !== 'ALL') && (
                                 <button
-                                    onClick={() => { setFilterStrategy(''); setFilterCoin(''); setFilterVerdict(''); setFilterRunId(''); setEligibleOnly(false); }}
+                                    onClick={() => {
+                                        setFilterStrategy('');
+                                        setFilterCoin('');
+                                        setFilterVerdict('');
+                                        setFilterRunId('');
+                                        setEligibleOnly(false);
+                                        setExperimentFilter('ALL');
+                                    }}
                                     className="text-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"
                                 >
                                     초기화

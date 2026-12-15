@@ -2,6 +2,7 @@
 
 import { use } from 'react';
 import { useBacktestDetail, useBacktestTrades } from '@/hooks';
+import { BacktestExperimentBadges } from '@/components/backtest/BacktestExperimentBadges';
 import { MetricsCard } from '@/components/backtest/MetricsCard';
 import { CumulativePnlChart } from '@/components/charts/CumulativePnlChart';
 import { MonthlyReturnsHeatmap } from '@/components/charts/MonthlyReturnsHeatmap';
@@ -66,6 +67,7 @@ export default function BacktestDetailPage({ params }: { params: Promise<{ id: s
                             <span className="w-1.5 h-1.5 rounded-full bg-slate-300"></span>
                             {result.initialCapital != null && <span className="font-semibold text-indigo-900 bg-indigo-50 px-2 py-0.5 rounded-md border border-indigo-100">초기 {result.initialCapital.toLocaleString()}원</span>}
                         </p>
+                        <BacktestExperimentBadges result={result} />
                     </div>
                 </div>
                 <div className="flex gap-2">

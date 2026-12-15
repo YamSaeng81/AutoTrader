@@ -11,6 +11,13 @@ import {
 } from '@/hooks';
 import { strategyApi, dynamicSessionApi } from '@/lib/api';
 import type { StrategyInfo } from '@/lib/types';
+import {
+  parseEntryFilter, parseMaxHoldHours, parseVolTarget, sessionCreationOptions,
+  type EntryFilterInput, type VolTargetInput,
+} from '@/lib/tradingFormOptions';
+import { EntryFilterFields } from '@/components/backtest/EntryFilterFields';
+import { MaxHoldHoursField } from '@/components/session-create/MaxHoldHoursField';
+import { VolTargetFields } from '@/components/session-create/VolTargetFields';
 import { strict, isArr, useDetailQuery, useNow, dataOf } from '@/lib/sessionDetail/query';
 import { Metric, MetricRow, Unknown } from '@/components/session-detail/ui';
 import { SessionListView, type Row } from '@/components/session-list/SessionListView';
@@ -78,6 +85,17 @@ export default function DynamicTradingPage() {
   const [form, setForm]               = useState<CreateForm>({ ...defaultForm });
   const [createError, setCreateError] = useState<string | null>(null);
   const [activeStrategies, setActiveStrategies] = useState<StrategyInfo[]>([]);
+  const [maxHoldHours, setMaxHoldHours] = useState('');
+  const [entryFilter, setEntryFilter] = useState<EntryFilterInput | null>(null);
+  const [volTarget, setVolTarget] = useState<VolTargetInput | null>(null);
+
+  const isDailySma = form.strategyType === 'DAILY_SMA20';
+  const holdHoursResult = parseMaxHoldHours(maxHoldHours);
+  const entryFilterResult = parseEntryFilter(entryFilter, form.timeframe, isDailySma);
+  const volTargetResult = parseVolTarget(volTarget, form.timeframe, isDailySma);
+  const cannotCreate = createSession.isPending || Boolean(
+    holdHoursResult.error || entryFilterResult.error || volTargetResult.error
+  );
 
   useEffect(() => {
     strategyApi.list().then(res => {
@@ -94,6 +112,7 @@ export default function DynamicTradingPage() {
   }, []);
 
   const handleCreate = () => {
+    if (cannotCreate) return;
     setCreateError(null);
     createSession.mutate(
       {
@@ -109,6 +128,7 @@ export default function DynamicTradingPage() {
         watchlistRefreshMin:   form.watchlistRefreshMin,
         tradingMode:           form.tradingMode,
         allowExperimentalLive: form.tradingMode === 'REAL' ? form.allowExperimentalLive : false,
+        ...sessionCreationOptions(entryFilterResult.value, holdHoursResult.value, undefined, volTargetResult.value),
       },
       {
         onSuccess: () => { setShowForm(false); setForm({ ...defaultForm }); },
@@ -124,6 +144,9 @@ export default function DynamicTradingPage() {
   const openCreate = () => {
     // 활성 전략 첫 항목을 기본 선택 — defaultForm의 전략이 비활성이면 select 표시/상태 불일치 발생
     setForm({ ...defaultForm, strategyType: activeStrategies[0]?.name ?? defaultForm.strategyType });
+    setMaxHoldHours('');
+    setEntryFilter(null);
+    setVolTarget(null);
     setCreateError(null);
     setShowForm(true);
   };
@@ -171,8 +194,8 @@ export default function DynamicTradingPage() {
 
       {/* 세션 생성 모달 */}
       {showForm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 overflow-y-auto py-8">
-          <div className="bg-slate-800 border border-slate-600/50 rounded-xl p-8 max-w-lg w-full mx-4 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 py-8">
+          <div className="bg-slate-800 border border-slate-600/50 rounded-xl p-8 max-w-lg max-h-full w-full mx-4 overflow-y-auto shadow-2xl">
             <h2 className="text-xl font-bold text-white mb-6">동적 멀티코인 세션 생성</h2>
 
             <div className="space-y-4">
@@ -362,6 +385,18 @@ export default function DynamicTradingPage() {
                 </div>
               </div>
 
+              <div className="space-y-4 rounded-xl bg-slate-50 p-4 dark:bg-slate-900/50">
+                <MaxHoldHoursField value={maxHoldHours} onChange={setMaxHoldHours} error={holdHoursResult.error} />
+                <EntryFilterFields
+                  values={entryFilter}
+                  onChange={setEntryFilter}
+                  timeframe={form.timeframe}
+                  includesDailySma={isDailySma}
+                  error={entryFilterResult.error}
+                />
+                <VolTargetFields values={volTarget} onChange={setVolTarget} error={volTargetResult.error} />
+              </div>
+
               {form.tradingMode === 'REAL'
                 && activeStrategies.find(st => st.name === form.strategyType)?.liveReadiness === 'EXPERIMENTAL' && (
                 <label className="flex items-start gap-2.5 p-3 rounded-lg bg-amber-500/10 border border-amber-500/30 cursor-pointer">
@@ -393,7 +428,7 @@ export default function DynamicTradingPage() {
               </button>
               <button
                 onClick={handleCreate}
-                disabled={createSession.isPending}
+                disabled={cannotCreate}
                 className="flex-1 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg transition-colors disabled:opacity-50"
               >
                 {createSession.isPending ? '생성 중...' : '세션 생성'}

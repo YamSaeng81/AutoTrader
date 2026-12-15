@@ -962,6 +962,10 @@ export interface SessionOrderView {
   reportedObservedAt: string | null;
 }
 
+export interface DynamicSession extends Record<string, unknown> {
+  strategyParams?: Record<string, unknown> | null;
+}
+
 /** GET /dynamic-sessions/{id}/orders — 세션 종류·ID·모드를 함께 돌려준다. */
 export interface DynamicOrderPage {
   sessionKind: string;

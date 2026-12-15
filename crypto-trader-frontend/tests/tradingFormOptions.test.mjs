@@ -17,6 +17,34 @@ const emptyFilter = {
 const recommended = { ...emptyFilter, blockBtcBearMacro: true, minCoinRet24hPct: '3.0' };
 const paperParams = { paperExecutionMode: 'LIVE_ALIGNED' };
 
+test('Dynamic session options omit all OFF keys and serialize enabled options with unlimited hold', () => {
+    const request = { strategyType: 'CMI_V2', timeframe: 'M15', initialCapital: 10000 };
+    const off = sessionCreationOptions(
+        parseEntryFilter(null, request.timeframe, false).value,
+        parseMaxHoldHours('').value,
+        undefined,
+        parseVolTarget(null, request.timeframe, false).value,
+    );
+    assert.deepEqual(off, {});
+    assert.equal(JSON.stringify({ ...request, ...off }), JSON.stringify(request));
+
+    const enabled = sessionCreationOptions(
+        parseEntryFilter(recommended, 'H1', false).value,
+        parseMaxHoldHours('0').value,
+        undefined,
+        parseVolTarget(defaultVolTargetInput, 'H1', false).value,
+    );
+    assert.deepEqual(enabled, {
+        maxHoldHours: 0,
+        strategyParams: {
+            'entryFilter.blockBtcBearMacro': true,
+            'entryFilter.minCoinRet24hPct': 3,
+            'volTarget.targetDailyVolPct': 2.5,
+            'volTarget.minScale': 0.25,
+        },
+    });
+});
+
 test('VolTarget opt-out skips validation and adds no session parameters', () => {
     const result = parseVolTarget(null, 'D1', true);
     assert.deepEqual(result, {});

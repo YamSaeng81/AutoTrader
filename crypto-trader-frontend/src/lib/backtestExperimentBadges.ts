@@ -1,5 +1,13 @@
 import type { BacktestResult } from './types';
 
+export type BacktestExperimentFilter = 'ALL' | 'ENTRY_FILTER' | 'VOL_TARGET' | 'OTHER_OVERRIDE' | 'DEFAULT_V6';
+
+type ExperimentConfig = Pick<BacktestResult, 'configJson' | 'config'>;
+type ExperimentBadge = {
+  category: Exclude<BacktestExperimentFilter, 'ALL' | 'DEFAULT_V6'>;
+  label: string;
+};
+
 function asRecord(value: unknown): Record<string, unknown> | undefined {
   if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
     return value as Record<string, unknown>;
@@ -26,11 +34,11 @@ function readNumber(value: unknown): number | undefined {
   }
 }
 
-export function getBacktestExperimentBadges({ configJson, config }: Pick<BacktestResult, 'configJson' | 'config'>): string[] {
+function readExperimentBadges({ configJson, config }: ExperimentConfig): ExperimentBadge[] {
   const overrides = readOverrides(configJson) ?? readOverrides(config);
   if (!overrides) return [];
 
-  const badges: string[] = [];
+  const badges: ExperimentBadge[] = [];
   const entryFilter = asRecord(overrides.entryFilter);
   const filters: string[] = [];
   if (entryFilter?.blockBtcBearMacro === true) filters.push('F1');
@@ -42,11 +50,11 @@ export function getBacktestExperimentBadges({ configJson, config }: Pick<Backtes
   if (minVolume !== undefined && minVolume >= 1 && minVolume <= 10) {
     filters.push(`F3 ≥${minVolume}×`);
   }
-  if (filters.length) badges.push(filters.join('+'));
+  if (filters.length) badges.push({ category: 'ENTRY_FILTER', label: filters.join('+') });
 
   const target = readNumber(asRecord(overrides.volTarget)?.targetDailyVolPct);
   if (target !== undefined && target >= 0.5 && target <= 10) {
-    badges.push(`VT ${target}%`);
+    badges.push({ category: 'VOL_TARGET', label: `VT ${target}%` });
   }
 
   const trailing = asRecord(overrides.profitTrailing);
@@ -57,16 +65,31 @@ export function getBacktestExperimentBadges({ configJson, config }: Pick<Backtes
     && distance !== undefined && distance >= 1 && distance <= 5
     && buffer !== undefined && buffer >= 0.3 && buffer <= 5
     && activation - (distance + buffer) >= -Number.EPSILON * activation) {
-    badges.push(`트레일링 ${activation}% / ${distance}% / ${buffer}%`);
+    badges.push({ category: 'OTHER_OVERRIDE', label: `트레일링 ${activation}% / ${distance}% / ${buffer}%` });
   }
 
   const hours = readNumber(overrides.maxHoldHours);
   if (hours !== undefined && Number.isSafeInteger(hours) && hours >= 0) {
-    badges.push(hours === 0 ? '무제한(0h)' : `최대 ${hours}h`);
+    badges.push({ category: 'OTHER_OVERRIDE', label: hours === 0 ? '무제한(0h)' : `최대 ${hours}h` });
   }
 
   const stopLoss = readNumber(overrides.stopLossPct);
-  if (stopLoss !== undefined && stopLoss > 0) badges.push(`손절 ${stopLoss}%`);
+  if (stopLoss !== undefined && stopLoss > 0) {
+    badges.push({ category: 'OTHER_OVERRIDE', label: `손절 ${stopLoss}%` });
+  }
 
   return badges;
+}
+
+export function getBacktestExperimentBadges(result: ExperimentConfig): string[] {
+  return readExperimentBadges(result).map(badge => badge.label);
+}
+
+export function matchesBacktestExperimentFilter(result: ExperimentConfig, filter: BacktestExperimentFilter): boolean {
+  if (filter === 'ALL') return true;
+
+  const badges = readExperimentBadges(result);
+  return filter === 'DEFAULT_V6'
+    ? badges.length === 0
+    : badges.some(badge => badge.category === filter);
 }

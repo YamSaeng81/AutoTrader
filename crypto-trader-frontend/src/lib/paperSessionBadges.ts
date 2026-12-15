@@ -31,18 +31,17 @@ function parseEntryFilterLabels(params: Record<string, unknown>, view: 'card' | 
     (coinRet24hPct !== undefined && (coinRet24hPct < 0 || coinRet24hPct > 20))
     || (volumeRatio20 !== undefined && (volumeRatio20 < 1 || volumeRatio20 > 10))
   )) {
-    return labels;
+    return { labels, hasF1F2: false };
   }
 
-  if (btcBearMacro === true || (typeof btcBearMacro === 'string' && btcBearMacro.trim().toLowerCase() === 'true')) {
-    labels.push('F1');
-  }
+  const hasF1 = btcBearMacro === true || (typeof btcBearMacro === 'string' && btcBearMacro.trim().toLowerCase() === 'true');
+  if (hasF1) labels.push('F1');
   if (coinRet24hPct !== undefined && (coinRet24hPct > 0 || view === 'session')) {
     labels.push(`F2 ≥${coinRet24hPct}%`);
   }
   if (volumeRatio20 !== undefined && volumeRatio20 >= 1) labels.push(`F3 ≥${volumeRatio20}×`);
 
-  return labels;
+  return { labels, hasF1F2: hasF1 && coinRet24hPct !== undefined && coinRet24hPct > 0 && coinRet24hPct <= 20 };
 }
 
 function parseVolTarget(params: Record<string, unknown>) {
@@ -54,21 +53,32 @@ function parseVolTarget(params: Record<string, unknown>) {
   return { label: `VT ${target}%`, minScale };
 }
 
+export function parseSessionStrategyBadges(strategyParams: unknown) {
+  const params = asRecord(strategyParams) ?? {};
+  return {
+    entryFilterLabels: parseEntryFilterLabels(params, 'session').labels,
+    volTarget: parseVolTarget(params),
+  };
+}
+
 function readMode(value: unknown) {
   return typeof value === 'string' && value.trim() !== '' ? value.trim() : undefined;
 }
 
-/** 세션 카드의 배지와 A/B 분류를 계산한다. */
+/** 세션 카드의 배지와 실험 조건을 분류한다. */
 export function parsePaperSessionBadges(strategyParams: unknown) {
   const params = asRecord(strategyParams) ?? {};
-  const labels = parseEntryFilterLabels(params, 'card');
+  const { labels, hasF1F2 } = parseEntryFilterLabels(params, 'card');
+  const volTarget = parseVolTarget(params);
+  const isF1F2VolTargetSession = hasF1F2 && volTarget !== null;
   const abGroup = typeof params.abGroup === 'string' ? params.abGroup.trim() : '';
   return {
     entryFilterLabel: labels.join('+'),
-    volTargetLabel: parseVolTarget(params)?.label ?? '',
+    volTargetLabel: volTarget?.label ?? '',
     abGroup,
     isLiveAligned: params.executionMode === 'LIVE_ALIGNED' || params.paperExecutionMode === 'LIVE_ALIGNED',
-    isF1F2AbSession: labels.length > 0 || abGroup !== '',
+    isF1F2AbSession: !isF1F2VolTargetSession && (labels.length > 0 || abGroup !== ''),
+    isF1F2VolTargetSession,
   };
 }
 
@@ -110,8 +120,7 @@ export function getSessionConfigSummary(
 
   // 응답에서 누락된 필드(undefined)는 명시적인 null과 구분한다.
   return {
-    entryFilterLabels: parseEntryFilterLabels(params, 'session'),
-    volTarget: parseVolTarget(params),
+    ...parseSessionStrategyBadges(strategyParams),
     inactiveFilterLabel: kind === 'DYNAMIC' && strategyParams === undefined ? '미확인' : '미적용',
     maxHoldLabel: maxHoldHours === null ? (kind === 'DYNAMIC' ? '무제한(미설정)' : '기본(24h)')
       : holdHours === 0 ? '무제한(0h)'

@@ -5,7 +5,7 @@ import type {
     MultiStrategyPaperRequest, MultiStrategyBacktestRequest, BatchBacktestRequest,
     WalkForwardRequest, WalkForwardBatchRequest, WalkForwardResult, EntryFilterRequest, VolTargetRequest,
     TradingStatus, Position, LiveOrder, ExchangeHealth, RiskConfig,
-    LiveTradingSession, LiveTradingStartRequest, PerformanceSummary, WsStatusResponse,
+    DynamicSession, LiveTradingSession, LiveTradingStartRequest, PerformanceSummary, WsStatusResponse,
     SignalStatsResponse, NightlySchedulerConfig, BacktestJob,
 } from './types';
 
@@ -400,9 +400,9 @@ export interface DbStats {
 
 export const dynamicSessionApi = {
     list: () =>
-        api.get<ApiResponse<Record<string, unknown>[]>>('/api/v1/dynamic-sessions').then(r => r.data),
+        api.get<ApiResponse<DynamicSession[]>>('/api/v1/dynamic-sessions').then(r => r.data),
     get: (id: number) =>
-        api.get<ApiResponse<Record<string, unknown>>>(`/api/v1/dynamic-sessions/${id}`).then(r => r.data),
+        api.get<ApiResponse<DynamicSession>>(`/api/v1/dynamic-sessions/${id}`).then(r => r.data),
     /** 보유 코인 이력 (매수/매도 사유·손익 포함, 최신순) */
     positions: (id: number) =>
         api.get<ApiResponse<Record<string, unknown>[]>>(`/api/v1/dynamic-sessions/${id}/positions`).then(r => r.data),
@@ -412,6 +412,7 @@ export const dynamicSessionApi = {
     create: (req: {
         strategyType: string; timeframe: string; initialCapital: number;
         stopLossPct?: number; investRatio?: number;
+        maxHoldHours?: number; strategyParams?: Record<string, unknown>;
         maxCandidateSize?: number; targetWatchSize?: number;
         minAtrPct?: number; maxSpreadPct?: number; watchlistRefreshMin?: number;
         tradingMode?: 'REAL' | 'PAPER';
