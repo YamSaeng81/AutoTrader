@@ -1974,9 +1974,10 @@ public class DynamicTradingService {
                 .multiply(sizeMultiplier != null ? sizeMultiplier : BigDecimal.ONE);
         com.cryptoautotrader.core.risk.VolTargetProfile vtProfile =
                 com.cryptoautotrader.core.risk.VolTargetProfile.fromMap(session.getStrategyParams());
+        BigDecimal vtScale = null;
         if (vtProfile != null) {
-            effectiveRatio = effectiveRatio.multiply(
-                    com.cryptoautotrader.core.risk.VolTargetSizing.scale(vtProfile, evalCandles));
+            vtScale = com.cryptoautotrader.core.risk.VolTargetSizing.scale(vtProfile, evalCandles);
+            effectiveRatio = effectiveRatio.multiply(vtScale);
         }
         // 🔴 요청액은 예약 전에 둘째 자리 버림 — 이 금액으로 최소 주문·한도를 보고 예약한다 (리뷰 2026-10-31, {@link BalanceAmounts}).
         //    REAL·PAPER 모드가 같은 금액을 쓴다(엔진 동등).
@@ -2056,7 +2057,22 @@ public class DynamicTradingService {
                 .build();
 
         if (session.isPaper()) {
-            return executePaperBuy(session, posTemplate, investAmount, coinPair, signal, kind);
+            String paperResult = executePaperBuy(session, posTemplate, investAmount, coinPair, signal, kind);
+            if (paperResult == null && vtScale != null) {
+                final BigDecimal fVtScale = vtScale;
+                final BigDecimal fVtTarget = vtProfile.targetDailyVolPct();
+                final BigDecimal fVtMinScale = vtProfile.effectiveMinScale();
+                final Double fVtRealized = com.cryptoautotrader.core.risk.VolTargetSizing.realizedDailyVolPct(evalCandles);
+                final boolean fVtWarmupShort = evalCandles == null
+                        || evalCandles.size() < com.cryptoautotrader.core.risk.VolTargetSizing.REQUIRED_CLOSED_CANDLES;
+                final BigDecimal fInvestAmount = investAmount;
+                final String fStrategy = session.getStrategyType();
+                runAfterCommit(() -> log.info(
+                        "[Dynamic][VolTarget 적용] DYN_PAPER#{} {} ({}): target={}%, minScale={}, scale={}, realizedDailyVol={}%, warmupShort={}, investKrw={}",
+                        sid, coinPair, fStrategy, fVtTarget, fVtMinScale, fVtScale,
+                        fVtRealized != null ? String.format("%.2f", fVtRealized) : "산출불가", fVtWarmupShort, fInvestAmount));
+            }
+            return paperResult;
         }
         // 진입 배정액 — 포지션별 CAPITAL_LOSS 의 분모, 바뀌지 않는다 (V90). 공유 풀(실자금)만 — 독립 자본 페이퍼는 대상이 아니다.
         posTemplate.setEntryAllocationKrw(investAmount);
@@ -2122,6 +2138,15 @@ public class DynamicTradingService {
 
         log.info("[Dynamic] 매수: id={} {} amount={} SL={} TP={}",
                 sid, coinPair, investAmount, stopLossPrice, takeProfitPrice);
+        if (vtScale != null) {
+            Double realizedVol = com.cryptoautotrader.core.risk.VolTargetSizing.realizedDailyVolPct(evalCandles);
+            boolean warmupShort = evalCandles == null
+                    || evalCandles.size() < com.cryptoautotrader.core.risk.VolTargetSizing.REQUIRED_CLOSED_CANDLES;
+            log.info("[Dynamic][VolTarget 적용] DYNAMIC#{} {} ({}): target={}%, minScale={}, scale={}, realizedDailyVol={}%, warmupShort={}, investKrw={}",
+                    sid, coinPair, session.getStrategyType(),
+                    vtProfile.targetDailyVolPct(), vtProfile.effectiveMinScale(), vtScale,
+                    realizedVol != null ? String.format("%.2f", realizedVol) : "산출불가", warmupShort, investAmount);
+        }
 
         // 실시간(WS) 손절/익절 감시 대상에 즉시 반영 — 폴링(60초) 대기 없이 다음 tick 전에도 방어
         refreshWsSubscription();

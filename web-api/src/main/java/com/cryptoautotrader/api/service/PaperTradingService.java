@@ -820,6 +820,12 @@ public class PaperTradingService {
             return;
         }
 
+        long t0 = System.nanoTime();
+        int aligned = 0;
+        int skipped = 0;
+        int errors = 0;
+        int settleErr = 0;
+
         // 이번 틱 동안만 유효한 캔들 캐시 — 격자 실험(코인 N × 전략 M)에서 같은 (코인,타임프레임)을
         // 세션마다 다시 조회하는 낭비를 없앤다. 100세션이 10코인을 쓰면 500행 쿼리가 200회 → 11회
         // (코인 10 + BTC 가드 1)로 줄어든다. 틱마다 새로 만들므로 stale 데이터 위험은 없다.
@@ -831,27 +837,38 @@ public class PaperTradingService {
             for (VirtualBalanceEntity session : runningSessions) {
                 try {
                     if (isAligned(session)) {
+                        aligned++;
                         // LIVE_ALIGNED — 실시간 처리기·회차 승인과 같은 세션 잠금 안에서, 잠금 뒤 다시 읽은 행으로 평가한다.
                         synchronized (alignedLock(session.getId())) {
                             VirtualBalanceEntity fresh = balanceRepo.findById(session.getId()).orElse(null);
-                            if (fresh != null && "RUNNING".equals(fresh.getStatus())) runSessionStrategy(fresh);
+                            if (fresh != null && "RUNNING".equals(fresh.getStatus())) {
+                                runSessionStrategy(fresh);
+                            } else {
+                                skipped++;
+                            }
                         }
                     } else {
                         runSessionStrategy(session);
                     }
                 } catch (Exception e) {
+                    errors++;
                     log.error("모의투자 전략 실행 오류 (sessionId={}): {}", session.getId(), e.getMessage(), e);
                 }
             }
         } finally {
             TickCandleCache.end();
         }
+        long loopMs = (System.nanoTime() - t0) / 1_000_000L;
         refreshAlignedCoins(runningSessions);
         try {
             settleClosingFromMarkBook();
         } catch (Exception e) {
+            settleErr = 1;
             log.error("모의투자[LIVE_ALIGNED] 청산 대기 주기 정산 오류: {}", e.getMessage(), e);
         }
+        long totalMs = (System.nanoTime() - t0) / 1_000_000L;
+        log.info("[모의 루프] 세션 {}건(LIVE_ALIGNED {}건·건너뜀 {}건) 평가 {}ms·전체 {}ms·예외 {}건·정산오류 {}",
+                runningSessions.size(), aligned, skipped, loopMs, totalMs, errors, settleErr);
     }
 
     /** 틱 캐시를 경유한 캔들 조회 — 같은 (코인, 타임프레임)은 틱당 1회만 DB를 친다. */
@@ -1952,8 +1969,10 @@ public class PaperTradingService {
                 ? session.getInvestRatio() : exitChecker().getConfig().getInvestRatio();
         com.cryptoautotrader.core.risk.VolTargetProfile vtProfile =
                 com.cryptoautotrader.core.risk.VolTargetProfile.fromMap(session.getStrategyParams());
+        BigDecimal vtScale = null;
         if (vtProfile != null) {
-            ratio = ratio.multiply(com.cryptoautotrader.core.risk.VolTargetSizing.scale(vtProfile, evalCandles));
+            vtScale = com.cryptoautotrader.core.risk.VolTargetSizing.scale(vtProfile, evalCandles);
+            ratio = ratio.multiply(vtScale);
         }
         // 1회 매수 상한 (2026-11-10, PaperMaxInvestment) — LIVE executeSessionBuy 와 같은 min(가용 × 비율, 상한) 뒤 둘째 자리 버림.
         //   키가 없는 세션은 종전과 같은 식이다.
@@ -2060,11 +2079,25 @@ public class PaperTradingService {
         balanceRepo.save(session);
 
         final BigDecimal fPrice = price, fQty = quantity, fFee = fee, fSl = stopLossPrice, fTp = takeProfitPrice;
+        final BigDecimal fInvestAmount = investAmount;
+        final BigDecimal fVtScale = vtScale;
+        final BigDecimal fVtTarget = vtProfile != null ? vtProfile.targetDailyVolPct() : null;
+        final BigDecimal fVtMinScale = vtProfile != null ? vtProfile.effectiveMinScale() : null;
+        final Double fVtRealized = vtScale != null
+                ? com.cryptoautotrader.core.risk.VolTargetSizing.realizedDailyVolPct(evalCandles) : null;
+        final boolean fVtWarmupShort = vtScale != null
+                && (evalCandles == null || evalCandles.size() < com.cryptoautotrader.core.risk.VolTargetSizing.REQUIRED_CLOSED_CANDLES);
+        final String fStrategyName = session.getStrategyName();
         final boolean tg = Boolean.TRUE.equals(session.getTelegramEnabled());
         final String sigReason = signal.getReason();
         Runnable report = () -> {
             log.info("모의 매수 체결 (sessionId={}): {} {}개 @ {} SL={} TP={} (수수료: {})",
                     sessionId, coinPair, fQty, fPrice, fSl, fTp, fFee);
+            if (fVtScale != null) {
+                log.info("[VolTarget 적용] PAPER#{} {} ({}): target={}%, minScale={}, scale={}, realizedDailyVol={}%, warmupShort={}, investKrw={}",
+                        sessionId, coinPair, fStrategyName, fVtTarget, fVtMinScale, fVtScale,
+                        fVtRealized != null ? String.format("%.2f", fVtRealized) : "산출불가", fVtWarmupShort, fInvestAmount);
+            }
             if (tg) {
                 telegramService.bufferTradeEvent(
                         TelegramNotificationService.sessionLabel("PAPER", sessionId), coinPair, "BUY",

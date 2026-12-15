@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { parsePaperSessionBadges } from '../src/lib/paperSessionBadges.ts';
+import { getSessionConfigSummary, parsePaperSessionBadges } from '../src/lib/paperSessionBadges.ts';
 
 const general = {
   entryFilterLabel: '',
@@ -114,4 +114,79 @@ test('malformed parameters and thresholds are ignored', () => {
   }), general);
   assert.deepEqual(parsePaperSessionBadges([]), general);
   assert.deepEqual(parsePaperSessionBadges('not a record'), general);
+});
+
+test('the summary shows inactive filters and the legacy execution defaults', () => {
+  assert.deepEqual(getSessionConfigSummary({ strategyParams: null, maxHoldHours: null, stopLossPct: null }, 'PAPER'), {
+    entryFilterLabels: [],
+    volTarget: null,
+    maxHoldLabel: '기본(24h)',
+    stopLossLabel: '전역 기본',
+    executionMode: 'PAPER (기본)',
+  });
+  assert.deepEqual(getSessionConfigSummary({}, 'LIVE'), {
+    entryFilterLabels: [],
+    volTarget: null,
+    maxHoldLabel: '미확인',
+    stopLossLabel: '미확인',
+    executionMode: 'LIVE (기본)',
+  });
+});
+
+test('the summary displays active options with their stored values', () => {
+  const session = {
+    strategyParams: {
+      'entryFilter.blockBtcBearMacro': ' TRUE ',
+      'entryFilter.minCoinRet24hPct': '0.0',
+      'entryFilter.minVolumeRatio20': '1.0',
+      'volTarget.targetDailyVolPct': '2.50',
+      'volTarget.minScale': '0.10',
+      paperExecutionMode: 'LIVE_ALIGNED',
+      executionMode: 'LIVE',
+    },
+    maxHoldHours: '0',
+    stopLossPct: '3.50',
+  };
+  assert.deepEqual(getSessionConfigSummary(session, 'PAPER'), {
+    entryFilterLabels: ['F1', 'F2 ≥0%', 'F3 ≥1×'],
+    volTarget: { label: 'VT 2.5%', minScale: 0.1 },
+    maxHoldLabel: '무제한(0h)',
+    stopLossLabel: '3.5%',
+    executionMode: 'LIVE_ALIGNED',
+  });
+  assert.equal(getSessionConfigSummary(session, 'LIVE').executionMode, 'LIVE');
+  assert.equal(getSessionConfigSummary({ strategyParams: { executionMode: 'LIVE_ALIGNED' } }, 'PAPER').executionMode, 'LIVE_ALIGNED');
+  assert.equal(getSessionConfigSummary({ maxHoldHours: 36 }, 'LIVE').maxHoldLabel, '36h');
+  assert.equal(getSessionConfigSummary({ maxHoldHours: 0 }, 'LIVE').maxHoldLabel, '무제한(0h)');
+  assert.equal(getSessionConfigSummary({ stopLossPct: 0 }, 'LIVE').stopLossLabel, '0%');
+});
+
+test('invalid or nested-only entry filters are inactive in the engine summary', () => {
+  for (const strategyParams of [
+    { entryFilter: { blockBtcBearMacro: true, minCoinRet24hPct: 3 } },
+    { 'entryFilter.blockBtcBearMacro': true, 'entryFilter.minCoinRet24hPct': 20.01 },
+    { 'entryFilter.blockBtcBearMacro': true, 'entryFilter.minVolumeRatio20': 0.99 },
+  ]) {
+    assert.deepEqual(getSessionConfigSummary({ strategyParams }, 'LIVE').entryFilterLabels, []);
+  }
+});
+
+test('VolTarget summary honors bounds and the default minimum scale', () => {
+  const volTarget = (target, minScale) => getSessionConfigSummary({
+    strategyParams: { 'volTarget.targetDailyVolPct': target, 'volTarget.minScale': minScale },
+  }, 'LIVE').volTarget;
+  assert.deepEqual(volTarget(0.5), { label: 'VT 0.5%', minScale: 0.25 });
+  assert.deepEqual(volTarget(10, 1), { label: 'VT 10%', minScale: 1 });
+  for (const [target, minScale] of [[0.49, 0.25], [10.01, 0.25], [null, 0.25], [2.5, 0.09], [2.5, 1.01]]) {
+    assert.equal(volTarget(target, minScale), null);
+  }
+});
+
+test('malformed risk fields do not look like session defaults', () => {
+  for (const value of ['', false, NaN, Infinity, '24h', -1]) {
+    const summary = getSessionConfigSummary({ maxHoldHours: value, stopLossPct: value }, 'LIVE');
+    assert.equal(summary.maxHoldLabel, '미확인');
+    assert.equal(summary.stopLossLabel, '미확인');
+  }
+  assert.equal(getSessionConfigSummary({ maxHoldHours: 1.5 }, 'LIVE').maxHoldLabel, '미확인');
 });

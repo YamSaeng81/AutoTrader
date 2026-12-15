@@ -271,6 +271,11 @@ export interface WalkForwardResult {
 }
 
 export interface PaperTradingBalance {
+  id: number;
+  timeframe: string;
+  strategyParams?: Record<string, unknown> | null;
+  maxHoldHours?: number | null;
+  stopLossPct?: number | null;
   // v1.150 §3-4: 청산 대기(평가 불가)면 서버가 null 을 준다 — 0 으로 표시하지 않는다.
   totalAssetKrw: number | null;
   availableKrw: number;

@@ -1682,8 +1682,10 @@ public class LiveTradingService {
         BigDecimal ratio = session.getInvestRatio() != null ? session.getInvestRatio() : exitConfig().getInvestRatio();
         com.cryptoautotrader.core.risk.VolTargetProfile vtProfile =
                 com.cryptoautotrader.core.risk.VolTargetProfile.fromMap(session.getStrategyParams());
+        BigDecimal vtScale = null;
         if (vtProfile != null) {
-            ratio = ratio.multiply(com.cryptoautotrader.core.risk.VolTargetSizing.scale(vtProfile, evalCandles));
+            vtScale = com.cryptoautotrader.core.risk.VolTargetSizing.scale(vtProfile, evalCandles);
+            ratio = ratio.multiply(vtScale);
         }
         BigDecimal baseAmount = session.getAvailableKrw().multiply(ratio);
         // 🔴 요청액은 예약 전에 둘째 자리 버림 — 이 금액으로 최소 주문·한도를 보고 예약한다 (리뷰 2026-10-31, {@link BalanceAmounts}).
@@ -1812,6 +1814,15 @@ public class LiveTradingService {
 
         log.info("실전 매수 주문 (sessionId={}): {} {}개 @ {} 사유: {}",
                 session.getId(), coinPair, quantity, price, reason);
+        if (vtScale != null) {
+            Double realizedVol = com.cryptoautotrader.core.risk.VolTargetSizing.realizedDailyVolPct(evalCandles);
+            boolean warmupShort = evalCandles == null
+                    || evalCandles.size() < com.cryptoautotrader.core.risk.VolTargetSizing.REQUIRED_CLOSED_CANDLES;
+            log.info("[VolTarget 적용] LIVE#{} {} ({}): target={}%, minScale={}, scale={}, realizedDailyVol={}%, warmupShort={}, investKrw={}",
+                    session.getId(), coinPair, session.getStrategyType(),
+                    vtProfile.targetDailyVolPct(), vtProfile.effectiveMinScale(), vtScale,
+                    realizedVol != null ? String.format("%.2f", realizedVol) : "산출불가", warmupShort, investAmount);
+        }
         return null;
     }
 

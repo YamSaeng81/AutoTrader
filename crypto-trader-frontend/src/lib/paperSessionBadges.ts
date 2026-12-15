@@ -14,14 +14,9 @@ function readNumber(value: unknown): number | undefined {
   }
 }
 
-/**
- * 세션 전략 파라미터에서 카드 배지와 A/B 분류를 계산한다.
- * 모의투자 API가 저장하는 `entryFilter.*` 키를 우선하고 중첩 객체도 읽는다.
- * 실행 모드만 지정된 세션은 일반 세션으로 분류한다.
- */
-export function parsePaperSessionBadges(strategyParams: unknown) {
-  const params = asRecord(strategyParams) ?? {};
-  const entryFilter = asRecord(params.entryFilter);
+function parseEntryFilterLabels(params: Record<string, unknown>, view: 'card' | 'session') {
+  // 목록의 기존 배지 규칙은 유지하고, 상세는 엔진이 읽는 평면 키를 사용한다.
+  const entryFilter = view === 'card' ? asRecord(params.entryFilter) : undefined;
   const readFilter = (key: string) => {
     const flatKey = `entryFilter.${key}`;
     return flatKey in params ? params[flatKey] : entryFilter?.[key];
@@ -30,20 +25,82 @@ export function parsePaperSessionBadges(strategyParams: unknown) {
   const btcBearMacro = readFilter('blockBtcBearMacro');
   const coinRet24hPct = readNumber(readFilter('minCoinRet24hPct'));
   const volumeRatio20 = readNumber(readFilter('minVolumeRatio20'));
-  const targetDailyVolPct = readNumber(params['volTarget.targetDailyVolPct']);
   const labels: string[] = [];
 
-  if (btcBearMacro === true || btcBearMacro === 'true') labels.push('F1');
-  if (coinRet24hPct !== undefined && coinRet24hPct > 0) labels.push(`F2 ≥${coinRet24hPct}%`);
+  if (view === 'session' && (
+    (coinRet24hPct !== undefined && (coinRet24hPct < 0 || coinRet24hPct > 20))
+    || (volumeRatio20 !== undefined && (volumeRatio20 < 1 || volumeRatio20 > 10))
+  )) {
+    return labels;
+  }
+
+  if (btcBearMacro === true || (typeof btcBearMacro === 'string' && btcBearMacro.trim().toLowerCase() === 'true')) {
+    labels.push('F1');
+  }
+  if (coinRet24hPct !== undefined && (coinRet24hPct > 0 || view === 'session')) {
+    labels.push(`F2 ≥${coinRet24hPct}%`);
+  }
   if (volumeRatio20 !== undefined && volumeRatio20 >= 1) labels.push(`F3 ≥${volumeRatio20}×`);
 
-  const abGroup = typeof params.abGroup === 'string' ? params.abGroup.trim() : '';
+  return labels;
+}
 
+function parseVolTarget(params: Record<string, unknown>) {
+  const target = readNumber(params['volTarget.targetDailyVolPct']);
+  const minScale = readNumber(params['volTarget.minScale']) ?? 0.25;
+  if (target === undefined || target < 0.5 || target > 10 || minScale < 0.1 || minScale > 1) {
+    return null;
+  }
+  return { label: `VT ${target}%`, minScale };
+}
+
+function readMode(value: unknown) {
+  return typeof value === 'string' && value.trim() !== '' ? value.trim() : undefined;
+}
+
+/** 세션 카드의 배지와 A/B 분류를 계산한다. */
+export function parsePaperSessionBadges(strategyParams: unknown) {
+  const params = asRecord(strategyParams) ?? {};
+  const labels = parseEntryFilterLabels(params, 'card');
+  const abGroup = typeof params.abGroup === 'string' ? params.abGroup.trim() : '';
   return {
     entryFilterLabel: labels.join('+'),
-    volTargetLabel: targetDailyVolPct !== undefined && targetDailyVolPct > 0 ? `VT ${targetDailyVolPct}%` : '',
+    volTargetLabel: parseVolTarget(params)?.label ?? '',
     abGroup,
     isLiveAligned: params.executionMode === 'LIVE_ALIGNED' || params.paperExecutionMode === 'LIVE_ALIGNED',
     isF1F2AbSession: labels.length > 0 || abGroup !== '',
+  };
+}
+
+export interface SessionConfigInput {
+  strategyParams?: unknown;
+  maxHoldHours?: unknown;
+  stopLossPct?: unknown;
+}
+
+export function getSessionConfigSummary(
+  { strategyParams, maxHoldHours, stopLossPct }: SessionConfigInput,
+  kind: 'PAPER' | 'LIVE',
+) {
+  const params = asRecord(strategyParams) ?? {};
+  const holdHours = readNumber(maxHoldHours);
+  const stopLoss = readNumber(stopLossPct);
+  const paperMode = readMode(params.paperExecutionMode);
+  const executionMode = readMode(params.executionMode);
+
+  // 응답에서 누락된 필드(undefined)는 명시적인 null과 구분한다.
+  return {
+    entryFilterLabels: parseEntryFilterLabels(params, 'session'),
+    volTarget: parseVolTarget(params),
+    maxHoldLabel: maxHoldHours === null ? '기본(24h)'
+      : holdHours === 0 ? '무제한(0h)'
+      : holdHours !== undefined && Number.isSafeInteger(holdHours) && holdHours > 0 ? `${holdHours}h`
+      : '미확인',
+    stopLossLabel: stopLossPct === null ? '전역 기본'
+      : stopLoss !== undefined && stopLoss >= 0 ? `${stopLoss}%`
+      : '미확인',
+    executionMode: kind === 'PAPER'
+      ? paperMode ?? executionMode ?? 'PAPER (기본)'
+      : executionMode ?? 'LIVE (기본)',
   };
 }

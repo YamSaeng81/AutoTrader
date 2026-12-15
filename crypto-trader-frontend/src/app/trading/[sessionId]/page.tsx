@@ -24,6 +24,7 @@ import {
   DataTable, HeaderFacts, RefreshState, ControlButton, RawJson, type Col,
 } from '@/components/session-detail/ui';
 import { SessionPriceChart } from '@/components/session-detail/SessionPriceChart';
+import { SessionConfigSummary } from '@/components/session-detail/SessionConfigSummary';
 import { DecisionTable, latestDecisionLine } from '@/components/session-detail/DecisionLog';
 import { OrderTable, OrderPager } from '@/components/session-detail/SessionOrders';
 import { TrialCostCapPanel } from '@/components/session-detail/TrialCostCapPanel';
@@ -163,6 +164,8 @@ export default function LiveSessionDetailPage({ params }: { params: Promise<{ se
       </header>
       {(stopM.isError || emergencyM.isError) && <Notice tone="danger">정지 요청이 실패했습니다. 세션 상태를 다시 확인하세요.</Notice>}
 
+      <SessionConfigSummary session={s} kind="LIVE" />
+
       {/* ── 핵심 요약 ── */}
       <SupervisionLeaseStatus d={lease} now={now} who={{ kind: 'LIVE', id: sid, mode: mode.mode, status: s.status }} />
 
@@ -242,8 +245,6 @@ export default function LiveSessionDetailPage({ params }: { params: Promise<{ se
               { k: '초기 자본', v: <Val raw={s.initialCapital} /> },
               { k: '투자 비율', v: (() => { const r = ratioToPct(s.investRatio); return r.ok ? `${r.v.toFixed(1)}%` : <Unknown n={r} />; })(), hint: '원값 그대로 — 0~1 은 비율로 환산' },
               { k: '1회 최대 투자', v: s.maxInvestment == null ? '설정 없음' : <Val raw={s.maxInvestment} /> },
-              { k: '손절률', v: s.stopLossPct == null ? '설정 없음' : <Val raw={s.stopLossPct} kind="pct" unit="" /> },
-              { k: '최대 보유 시간', v: s.maxHoldHours == null ? '설정 없음' : `${String(s.maxHoldHours)}시간` },
               { k: '서킷브레이커', v: str(s.circuitBreakerReason) ?? '기록 없음', hint: s.circuitBreakerTriggeredAt ? <>발동 <Time raw={s.circuitBreakerTriggeredAt} /></> : undefined },
               { k: '서킷브레이커 누적', v: s.circuitBreakerTripCount == null ? '—' : `${String(s.circuitBreakerTripCount)}회` },
             ]} />

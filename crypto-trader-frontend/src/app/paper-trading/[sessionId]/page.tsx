@@ -1,12 +1,13 @@
 'use client';
 
 import { ExitReason, isTrailingExit } from '@/components/ExitReason';
+import { SessionConfigSummary } from '@/components/session-detail/SessionConfigSummary';
 
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { paperTradingApi, logApi } from '@/lib/api';
 import {
-    PaperOrder, PaperPosition, PaperTradingBalance, PageResponse,
+    PaperOrder, PaperPosition, PageResponse,
     StrategyLogEntry, SessionChartOrder, SessionChartPoint, SessionChartResponse,
     ChartTooltipProps, ChartDotProps,
 } from '@/lib/types';
@@ -215,7 +216,7 @@ export default function SessionDetailPage() {
         },
     });
 
-    const balance = balanceRes?.data as unknown as PaperTradingBalance & { id: number; timeframe?: string };
+    const balance = balanceRes?.data;
     const allPositions = (positionsRes?.data as unknown as (PaperPosition & { status?: string; realizedPnl?: number; closedAt?: string; entryPrice?: number })[]) || [];
     // v1.150 §3-4: 청산 대기(CLOSING)는 아직 소유한 미정산 보유다 — 보유 표에 남기고 상태를 표시한다(종전에는 OPEN 만 걸러 사라졌다).
     const positions = allPositions.filter(p => !p.status || p.status === 'OPEN' || p.status === 'CLOSING');
@@ -342,6 +343,8 @@ export default function SessionDetailPage() {
                     </button>
                 )}
             </div>
+
+            <SessionConfigSummary session={balance} kind="PAPER" />
 
             {/* Balance cards */}
             <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden">

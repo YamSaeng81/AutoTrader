@@ -238,6 +238,9 @@ public class PaperTradingController {
         // A/B arm 식별자 — 이게 없으면 어느 세션이 실험군인지 API 로 구분할 수 없다.
         // (2026-08-24 손절폭 A/B: 대조군만 골라 복제하려면 필수)
         map.put("strategyParams", s.getStrategyParams());
+        map.put("maxHoldHours", s.getMaxHoldHours());
+        map.put("stopLossPct", s.getStopLossPct());
+        map.put("investRatio", s.getInvestRatio());
         return map;
     }
 
@@ -283,6 +286,9 @@ public class PaperTradingController {
         map.put("startedAt", b.getStartedAt() != null ? b.getStartedAt().toString() : null);
         map.put("stoppedAt", b.getStoppedAt() != null ? b.getStoppedAt().toString() : null);
         map.put("strategyParams", b.getStrategyParams());
+        map.put("maxHoldHours", b.getMaxHoldHours());
+        map.put("stopLossPct", b.getStopLossPct());
+        map.put("investRatio", b.getInvestRatio());
         return map;
     }
 
