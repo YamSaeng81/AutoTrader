@@ -218,6 +218,9 @@ if ($confirm -ne "YES") {
     exit 0
 }
 
+Write-Host "SSH 연속 접속 제한 회피를 위해 20초 대기..." -ForegroundColor DarkGray
+Start-Sleep -Seconds 20
+
 Write-Host ""
 Write-Host "=== [3/4] 운영 서버 코드 전환 + Stage-C compose 보존 + backend/frontend 재빌드·재기동 (SSH #2/2) ===" -ForegroundColor Cyan
 Write-Host "※ 빌드(backend Gradle + frontend Next.js)에 약 3~5분 걸릴 수 있습니다." -ForegroundColor Yellow

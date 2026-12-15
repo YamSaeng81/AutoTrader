@@ -1,16 +1,17 @@
 # 현재 인계
 
-**12-15 14:05 운영 증분 배포 완료 (`f3e03cb8 → e12f0879`, Flyway V99) & 차기 FD03 1차 / FE05 3차 / Next Alpha #2 준비:**
-- **운영 배포 완료 (`e12f0879`, 2-SSH 무중단):**
-  - **FD04 3·4차 마감:** `LIVE_EMERGENCY`("실거래비상") 재시도 승격 + LIVE SL 워치독 15분 쿨다운(`TradingConstants.SL_ALERT_COOLDOWN_MINUTES`) + 보호 매도 보류/추적 불가 잔고/`HeldMarkRefresher`/`PositionLimitMonitor` 4경로 승격 + 텔레그램 이력 로즈 배지 + `Dockerfile` `exec java` & `deploy_incremental_to_prod.ps1` 2-SSH 인라인 업로드·`-t 90`·`BACKEND_PID1=java` 검증(Claude 113/113 GO).
-  - **FD01 풀스택 완료:** `V99__entry_pause_state.sql`·`EntryPauseService`·LIVE/DYNAMIC 매수 관문 차단(청산/손절/추적 유지) + 선택적 달력월(KST) 손실 한도(기본 `0` 비활성) + `/trading`·`/trading/dynamic` 제어 배너 및 대시보드·세션상세·리스크·계좌 읽기 전용 `EntryPauseNotice`(Claude 96/96 GO).
-  - **FD15 1·2차 + FE05 1·2차 UI 완료:** 전략 코드분류/DB활성/허용주기 명확화, `/paper-trading` 전향 실험 요약 스트립(`#522..587` 제외), 판단 기록 차단·사이징 배지, 대시보드·`/trading/risk`(`PoolLossGuard` 사전 등록 기준 `3.0% / 15.0%` 및 `RISK_CONFIG_MISMATCH` 배너)·`/account` 라이트/다크 WCAG AA 및 0원/오류 분리(Codex 97/97 PASS).
-- **Next Alpha #1 드롭 확정:** 무기한선물 음수 펀딩+베이시스 반등 24h 현물 매수는 개발 구간 Net PF `1.01`·Daily Sharpe `0.06`·AVAX/LINK 72% 편중·BTC/ETH 0건으로 홀드아웃 미개방 드롭([funding-basis-dev-20261215.json](evidence/funding-basis-dev-20261215.json)).
-- **차기 진행 상태 (로컬 검증 완료·미배포 + 진행 중):**
-  - ✅ **FD03 풀스택 완료(로컬 커밋, 미배포):** 백엔드 `V100__session_equity_snapshot.sql`·`SessionEquitySnapshotService`(기본 `enabled=false`, `#522..587` 수집 제외·API 403, Claude **110/110 GO**) + UI `SessionEquityCurveCard` & FE05 3·4차(`/performance`·`/paper-trading/history` 보호 66세션 차단, `/trading/history`·`/logs`·`/logs/signal-quality`, Codex **114/114 + 브라우저 14/14 PASS**, `ae53a63c`).
-  - ✅ **FD02 풀스택 GO(BE 86/86 · FE 120/120, 커밋·배포 대기):** `V101__capital_ledger_event.sql` 실자금 Append-only 원장(`available_before_krw`·`id DESC` 인덱스·17곳 전수 연결) + 단건 조회 API(`GET /api/v1/trading/capital-ledger/{kind}/{sessionId}`) + LIVE/DYNAMIC `REAL` 전용 `SessionCapitalLedgerCard` 지연 로드 탭.
-  - 🔒 **Next Alpha #2 구현·합성 검증 GO(8/8):** [사전등록서](KRW_BTC_DISCOUNT_PREREG_20261215.md) + `scripts/krw_btc_discount_study/` 수집·평가·합성 8테스트(Claude **8/8 GO**, `--window dev` 1회 평가 대기).
-  - 🔄 **차기 우선 A 후보:** **FD06**(읽기 전용 공유 계좌 ↔ 세션 자본 대조 API + `LiveTradingService.detectUntrackedBalances` 결함 2건 별도 검토).
+**12-15 15:13 운영 증분 배포 완료 (`e12f0879 → 451c5ccf`, Flyway V100·V101) & Next Alpha #2 드롭 확정 · 차기 FD06 준비:**
+- **운영 배포 완료 (`451c5ccf`, 2-SSH 무중단):**
+  - **FE05 3·4차 UI:** `/performance`·`/paper-trading/history` 보호 `#522..587` 완전 차단(모의 성과 호출 0건·일괄 CSV 제거), `/trading/history`·`/logs`·`/logs/signal-quality` 오류/빈값/삭제 가드 및 라이트·다크 WCAG AA.
+  - **FD03 풀스택 (`V100`):** `V100__session_equity_snapshot.sql`·`SessionEquitySnapshotService`(기본 `app.equity-snapshot.enabled=false` 유지, `#522..587` 수집 제외·API 403, Claude **110/110 GO**) + `SessionEquityCurveCard` 3개 세션 상세 연결.
+  - **FD02 풀스택 (`V101`):** `V101__capital_ledger_event.sql` 실자금 Append-only 변동 원장(17개 쓰기 지점 전수 연결, 배포 즉시 자동 기록 개시, Claude **86/86 GO**) + 단건 조회 API + LIVE/DYNAMIC `REAL` 전용 `SessionCapitalLedgerCard` 지연 로드 탭(Claude **120/120 GO**).
+- **이전 운영 배포 (`e12f0879`, 14:05 KST):** FD04 3·4차(`LIVE_EMERGENCY`·15분 쿨다운·`BACKEND_PID1=java`), FD01 풀스택(`V99__entry_pause_state.sql`·신규 진입 일시중지/달력월 한도 기본 0), FD15 1·2차·FE05 1·2차 반영.
+- **알파 사전 연구 드롭 기록 (홀드아웃 미개방·사후 튜닝 0건):**
+  - **Next Alpha #1 드롭:** 무기한선물 음수 펀딩+베이시스 반등 24h 현물 매수 — 개발 구간 Net PF `1.01`·Sharpe `0.06`·BTC/ETH 0건 ([funding-basis-dev-20261215.json](evidence/funding-basis-dev-20261215.json)).
+  - **Next Alpha #2 드롭:** 업비트 `KRW-BTC` 국지적 할인 회복([사전등록서](KRW_BTC_DISCOUNT_PREREG_20261215.md)) — 개발 구간 커버리지 `99.64%`·2건 승률 `100%`·평균 순수익 `+1.093%`·할인 축소 중앙값 `+1.150%p`였으나 완료 거래 **2건/30건** 미달(`DROP_DEV_FAILED`, [krw-btc-discount-dev-20261215.json](evidence/krw-btc-discount-dev-20261215.json)).
+- **차기 진행 상태:**
+  - 🔄 **우선 A 차기 과제 — FD06:** 읽기 전용 공유 계좌 ↔ 세션 자본 대조 API(`GET /api/v1/trading/account-reconciliation`) + `LiveTradingService.detectUntrackedBalances` 결함 2건 별도 검토(Claude 사전 계약 감사 진행 중).
+  - ⏸️ **FD03 스냅숏 스케줄러 활성화 여부:** 현재 `SESSION_EQUITY_SNAPSHOT_ENABLED=false` 기본 유지(운영 `.env` 반영 시점 별도 확인).
 - **H1 `F1+F2 (3.0%)` 전향 모의투자 A/B 9쌍 (`T0 = 2026-12-15 08:29:00 KST`):** 실험군 ON(`#607..615`) vs 대조군 OFF(`#616..624`), `KRW-BTC/ETH/SOL` × 3전략, `H1 LIVE_ALIGNED` 24h/SL5%. 주간 점검: `.\scripts\ops\report_h1_f1f2_ab_prod.ps1`. 파라미터·코인 중도 변경 금지. [사전 등록서](F1F2_FORWARD_AB_PREREG_20261215.md)
 - **H1 `F1+F2 + VolTarget (2.5%)` 전향 모의투자 Arm C 9세션 (`T0_VT = 2026-12-15 12:58:00 KST`):** `#625..633`, `KRW-BTC/ETH/SOL` × 3전략. 주간 점검: `.\scripts\ops\report_h1_f1f2_vt_armc_prod.ps1`. [부속 사전등록서](F1F2_VT_FORWARD_ARM_C_PREREG_20261215.md)
 
@@ -19,12 +20,12 @@
 - **`DYNAMIC REAL` `EXCHANGE_DOWN` 패치 운영 배포 (`12-10 14:51`):** `LiveTradingService(@Order(10))` · `DynamicTradingService(@Order(20), 비트랜잭션 코디네이터 + closeOpenPositionsInTx + 정리 대기 안전망)` 패치 적용. [설계·리뷰 기록](EXCHANGE_DOWN_DYNAMIC_FIX_DESIGN_20261210.md)
 - **인프라 정비 완료 (`12-10 14:17`):** Stage-C `docker-compose.prod.yml` 적용(5개 이미지 digest 고정 + `db`/`backend`/`grafana`/`prometheus` `127.0.0.1` 격리). [단계 C 완료 기록](INFRA_HARDENING_PLAN_20261208.md)
 
-## 현재 접점 (2026-12-15 14:05 KST 운영 배포 `e12f0879` 기준)
+## 현재 접점 (2026-12-15 15:13 KST 운영 배포 `451c5ccf` 기준)
 
 | 접점 | 확인된 상태 · 기준 |
 |---|---|
-| 서버 소스·이미지 | `e12f0879` · Flyway V99 · `ExitRuleFormula.BACKTEST_RULESET_VERSION = 6` · 서버 compose `SHA-256: f4c40a97…826e` (5개 이미지 digest 고정) |
-| 최신 실제 확인 | 2026-12-15 14:05 KST `/actuator/health` `UP` · `BACKEND_PID1=java` · `LIVE #216` + `DYNAMIC #95` `RUNNING` · 모의투자 `103/120` RUNNING |
+| 서버 소스·이미지 | `451c5ccf` · Flyway V101 · `ExitRuleFormula.BACKTEST_RULESET_VERSION = 6` · 서버 compose `SHA-256: f4c40a97…826e` (5개 이미지 digest 고정) |
+| 최신 실제 확인 | 2026-12-15 15:13 KST `/actuator/health` `UP` · `BACKEND_PID1=java` · `LIVE #216` + `DYNAMIC #95` `RUNNING` · 모의투자 `103/120` RUNNING |
 | 실거래 세션 | **LIVE #216** (`DAILY_SMA20`/KRW-BTC/20,200원) **`RUNNING`** · **DYNAMIC #95** (`CMI_V2`/H1/10,000원) **`RUNNING`** · (#203 `EMERGENCY_STOPPED` 기록 보존) |
 | 전향 모의 A/B/C | **A/B 9쌍 (`#607..615` ON vs `#616..624` OFF)** `T0 = 2026-12-15 08:29:00 KST` ([A/B 사전등록](F1F2_FORWARD_AB_PREREG_20261215.md)) · **Arm C (`#625..633`, `F1+F2 + VT 2.5%` 9세션)** `T0_VT = 2026-12-15 12:58:00 KST`, `RUNNING` ([Arm C 사전등록](F1F2_VT_FORWARD_ARM_C_PREREG_20261215.md)) |
 | 안전 한도·감시 | `TRIAL_COST_CAP_MEMBERS=LIVE:203,LIVE:215,DYNAMIC:94,DYNAMIC:95,LIVE:216` (누적 50,000원 유지) · `SUPERVISION_LEASE` 비활성화(`.env.bak-20261210` 백업) · `EXCHANGE_DOWN` 시 LIVE+DYNAMIC 모두 자동 비상 정지 |

@@ -1,0 +1,50 @@
+﻿{
+  "prereg_doc": "docs/KRW_BTC_DISCOUNT_PREREG_20261215.md",
+  "window": "dev",
+  "start_open_utc": "2024-12-01T00:00:00Z",
+  "end_open_utc": "2025-12-09T23:59:00Z",
+  "data_quality": {
+    "expected_minutes": 538560,
+    "valid_three_market_minutes": 536625,
+    "three_market_coverage_ratio": 0.996407,
+    "min_required_coverage": 0.99,
+    "data_eligible": true
+  },
+  "execution_counts": {
+    "raw_signal_count": 2,
+    "completed_trades": 2,
+    "blocked_boundary_entries": 0,
+    "cancelled_missing_entry_bar": 0,
+    "delayed_exits": 0,
+    "max_exit_delay_minutes": 0,
+    "boundary_overflow": false,
+    "boundary_overflow_detail": null,
+    "observed_exit_discount_trades": 2
+  },
+  "metrics": {
+    "win_rate_pct": 100.0,
+    "avg_net_return_pct": 1.093103,
+    "net_pf_base_030": null,
+    "net_pf_infinite": true,
+    "cumulative_net_pnl_base_030": 0.002187,
+    "cumulative_net_return_pct_base_030": 0.2187,
+    "cumulative_net_pnl_stress_045": 0.001884,
+    "cumulative_net_return_pct_stress_045": 0.1884,
+    "median_discount_narrowing_pctp": 1.149587,
+    "best_utc_day": "2025-02-03",
+    "best_utc_day_net_pnl": 0.001224,
+    "ex_best_utc_day_net_pnl": 0.000963,
+    "max_drawdown_pct_base_030": 0.0
+  },
+  "gates": {
+    "data_eligible_ge_99pct": true,
+    "no_boundary_overflow": true,
+    "completed_trades_ge_30": false,
+    "net_pf_ge_1_20": true,
+    "avg_net_return_ge_0_10pct": true,
+    "median_discount_narrowing_gt_0": true,
+    "ex_best_utc_day_pnl_gt_0": true,
+    "stress_045_pnl_gt_0": true
+  },
+  "verdict": "DROP_DEV_FAILED"
+}
