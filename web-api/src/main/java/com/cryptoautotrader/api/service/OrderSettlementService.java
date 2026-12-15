@@ -319,13 +319,23 @@ public class OrderSettlementService {
         if (restoreDelta.signum() == 0) return;
 
         // 🔴 같은 규칙, 다른 테이블 — 미사용액 공식과 트랜잭션 경계는 LIVE·DYNAMIC 이 같다.
-        if ("DYNAMIC".equals(order.getSessionKind())) {
-            dynamicBalanceUpdater.applyWithin(order.getSessionId(),
-                    s -> s.setAvailableKrw(s.getAvailableKrw().add(restoreDelta)));
-        } else {
-            liveBalanceUpdater.applyWithin(order.getSessionId(),
-                    s -> s.setAvailableKrw(s.getAvailableKrw().add(restoreDelta)));
-        }
+        CapitalLedgerService.runWithContext(
+                CapitalLedgerService.LedgerContext.withOrderAndPosition(
+                        CapitalLedgerService.EVENT_BUY_REFUND,
+                        order.getId(),
+                        order.getPositionId(),
+                        "OrderSettlementService.applyFundsDeltaToSession"
+                ),
+                () -> {
+                    if ("DYNAMIC".equals(order.getSessionKind())) {
+                        dynamicBalanceUpdater.applyWithin(order.getSessionId(),
+                                s -> s.setAvailableKrw(s.getAvailableKrw().add(restoreDelta)));
+                    } else {
+                        liveBalanceUpdater.applyWithin(order.getSessionId(),
+                                s -> s.setAvailableKrw(s.getAvailableKrw().add(restoreDelta)));
+                    }
+                }
+        );
         log.info("정산 잔액 조정 (orderId={}): 미사용 복원 Δ{} (요청={} 체결={} 수수료={})",
                 order.getId(), restoreDelta, requested, targetFunds, targetFee);
     }
@@ -674,17 +684,27 @@ public class OrderSettlementService {
         BigDecimal deltaBalance = BalanceAmounts.sellCredit(targetFunds, targetFee)
                 .subtract(BalanceAmounts.sellCredit(appliedFunds, appliedFee));
         if (order.getSessionId() != null && deltaBalance.signum() != 0 && isSharedPoolKind(order.getSessionKind())) {
-            if ("DYNAMIC".equals(order.getSessionKind())) {
-                dynamicBalanceUpdater.applyWithin(order.getSessionId(), s -> {
-                    s.setAvailableKrw(s.getAvailableKrw().add(deltaBalance));
-                    s.setTotalAssetKrw(s.getTotalAssetKrw().add(deltaBalance));
-                });
-            } else {
-                liveBalanceUpdater.applyWithin(order.getSessionId(), s -> {
-                    s.setAvailableKrw(s.getAvailableKrw().add(deltaBalance));
-                    s.setTotalAssetKrw(s.getTotalAssetKrw().add(deltaBalance));
-                });
-            }
+            CapitalLedgerService.runWithContext(
+                    CapitalLedgerService.LedgerContext.withOrderAndPosition(
+                            CapitalLedgerService.EVENT_SELL_CREDIT,
+                            order.getId(),
+                            order.getPositionId(),
+                            "OrderSettlementService.applySellDelta"
+                    ),
+                    () -> {
+                        if ("DYNAMIC".equals(order.getSessionKind())) {
+                            dynamicBalanceUpdater.applyWithin(order.getSessionId(), s -> {
+                                s.setAvailableKrw(s.getAvailableKrw().add(deltaBalance));
+                                s.setTotalAssetKrw(s.getTotalAssetKrw().add(deltaBalance));
+                            });
+                        } else {
+                            liveBalanceUpdater.applyWithin(order.getSessionId(), s -> {
+                                s.setAvailableKrw(s.getAvailableKrw().add(deltaBalance));
+                                s.setTotalAssetKrw(s.getTotalAssetKrw().add(deltaBalance));
+                            });
+                        }
+                    }
+            );
         }
         if (order.getPositionId() != null) {
             positionRepository.findById(order.getPositionId()).ifPresent(p -> {

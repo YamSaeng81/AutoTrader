@@ -146,6 +146,10 @@ public class CapitalReservationService {
     @Autowired(required = false)
     private SupervisionLease supervisionLease;
 
+    /** FD02 1차 — 실자금 예약/해제 불변 원장 (선택 필드 주입으로 기존 생성자 호환 유지). */
+    @Autowired(required = false)
+    private CapitalLedgerService capitalLedgerService;
+
     @PersistenceContext
     private EntityManager em;
 
@@ -287,6 +291,7 @@ public class CapitalReservationService {
         // ④ 세션 자금 — 세션 가용 KRW 는 **예약이 이미 차감된 값**이다. 여기서 차감한다.
         BigDecimal before;
         BigDecimal after;
+        boolean recordReserveLedger = false;
         if ("LIVE".equals(kind)) {
             LiveTradingSessionEntity session = sessionRepository.findById(sessionId).orElse(null);
             if (session == null) {
@@ -312,6 +317,7 @@ public class CapitalReservationService {
             after = before.subtract(amount);
             session.setAvailableKrw(after);
             sessionRepository.save(session);
+            recordReserveLedger = "REAL".equalsIgnoreCase(session.getSessionType());
         } else {
             DynamicSessionEntity session = dynamicSessionRepository == null ? null
                     : dynamicSessionRepository.findById(sessionId).orElse(null);
@@ -352,8 +358,25 @@ public class CapitalReservationService {
             //    트랜잭션이 커밋 전 롤백될 때 차감만 살아남는다 — 종전 구조가 그것을 보상으로 메웠다.
             session.setAvailableKrw(after);
             dynamicSessionRepository.save(session);
+            recordReserveLedger = true;
         }
         em.flush();   // 🔴 잠금 안에서 반영을 확정한다 — 다음 예약이 읽을 합계에 들어가야 한다.
+        if (recordReserveLedger && capitalLedgerService != null) {
+            capitalLedgerService.recordIfChanged(
+                    kind,
+                    sessionId,
+                    before,
+                    after,
+                    null,
+                    null,
+                    CapitalLedgerService.TX_MODE_WITHIN,
+                    CapitalLedgerService.LedgerContext.withPosition(
+                            CapitalLedgerService.EVENT_RESERVE,
+                            selfPositionId,
+                            "CapitalReservationService.reserveForBuy"
+                    )
+            );
+        }
 
         String msg = String.format("예약(%s): 세션 %s → %s, %s | %s | %s", kind, before.toPlainString(),
                 after.toPlainString(), pool.message(), account.message(), loss.message());
@@ -373,19 +396,52 @@ public class CapitalReservationService {
      * 예약하므로 롤백하면 그 틱의 신호 기록까지 사라진다. 그래서 차감만 정확히 되돌린다.</p>
      */
     public void releaseWithinTransaction(String kind, Long sessionId, BigDecimal amount) {
+        releaseWithinTransaction(kind, sessionId, amount, null);
+    }
+
+    /** 포지션 ID가 확보된 호출부용 예약 해제 오버로드 (FD02 원장 참조 키 기록). */
+    public void releaseWithinTransaction(String kind, Long sessionId, BigDecimal amount, Long positionId) {
         requireTransaction("예약 해제 (" + kind + ", sessionId=" + sessionId + ")");
+        BigDecimal[] change = new BigDecimal[2];
+        boolean[] recordLedger = new boolean[1];
         if ("LIVE".equals(kind)) {
             sessionRepository.findById(sessionId).ifPresent(s -> {
-                s.setAvailableKrw(nz(s.getAvailableKrw()).add(amount));
+                BigDecimal before = nz(s.getAvailableKrw());
+                BigDecimal after = before.add(amount);
+                s.setAvailableKrw(after);
                 sessionRepository.save(s);
+                change[0] = before;
+                change[1] = after;
+                recordLedger[0] = "REAL".equalsIgnoreCase(s.getSessionType());
             });
         } else if ("DYNAMIC".equals(kind) && dynamicSessionRepository != null) {
             dynamicSessionRepository.findById(sessionId).ifPresent(s -> {
-                s.setAvailableKrw(nz(s.getAvailableKrw()).add(amount));
+                BigDecimal before = nz(s.getAvailableKrw());
+                BigDecimal after = before.add(amount);
+                s.setAvailableKrw(after);
                 dynamicSessionRepository.save(s);
+                change[0] = before;
+                change[1] = after;
+                recordLedger[0] = !s.isPaper();
             });
         }
         em.flush();
+        if (recordLedger[0] && capitalLedgerService != null) {
+            capitalLedgerService.recordIfChanged(
+                    kind,
+                    sessionId,
+                    change[0],
+                    change[1],
+                    null,
+                    null,
+                    CapitalLedgerService.TX_MODE_WITHIN,
+                    CapitalLedgerService.LedgerContext.withPosition(
+                            CapitalLedgerService.EVENT_RESERVE_RELEASE,
+                            positionId,
+                            "CapitalReservationService.releaseWithinTransaction"
+                    )
+            );
+        }
     }
 
     /**

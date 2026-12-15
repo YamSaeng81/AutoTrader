@@ -187,6 +187,10 @@ public class OrderExecutionEngine {
     @Autowired(required = false)
     private DynamicSessionBalanceUpdater dynamicBalanceUpdater;
 
+    /** FD02 1차 — 실자금 세션 미사용 KRW 반환 원장 (선택 필드 주입으로 기존 생성자 호환 유지) */
+    @Autowired(required = false)
+    private CapitalLedgerService capitalLedgerService;
+
     @Autowired(required = false)
     private org.springframework.jdbc.core.JdbcTemplate jdbcTemplate;
 
@@ -2273,15 +2277,42 @@ public class OrderExecutionEngine {
                 BigDecimal unusedKrw = order.getQuantity().subtract(order.getExecutedFunds());
                 if ("DYNAMIC".equals(order.getSessionKind())) {
                     if (dynamicBalanceUpdater != null) {
-                        dynamicBalanceUpdater.apply(order.getSessionId(),
-                                s -> s.setAvailableKrw(s.getAvailableKrw().add(unusedKrw)));
+                        CapitalLedgerService.runWithContext(
+                                CapitalLedgerService.LedgerContext.withOrderAndPosition(
+                                        CapitalLedgerService.EVENT_BUY_REFUND,
+                                        order.getId(),
+                                        pos.getId(),
+                                        "OrderExecutionEngine.handleBuyFill"
+                                ),
+                                () -> dynamicBalanceUpdater.apply(order.getSessionId(),
+                                        s -> s.setAvailableKrw(s.getAvailableKrw().add(unusedKrw)))
+                        );
                         log.info("부분 체결 후 미사용 KRW 복원 (동적, orderId={}, sessionId={}, 복원={})",
                                 order.getId(), order.getSessionId(), unusedKrw);
                     }
                 } else if (sessionRepository != null) {
                     sessionRepository.findById(order.getSessionId()).ifPresent(session -> {
-                        session.setAvailableKrw(session.getAvailableKrw().add(unusedKrw));
+                        BigDecimal beforeAvailable = session.getAvailableKrw();
+                        BigDecimal afterAvailable = beforeAvailable.add(unusedKrw);
+                        session.setAvailableKrw(afterAvailable);
                         sessionRepository.save(session);
+                        if (capitalLedgerService != null && "REAL".equalsIgnoreCase(session.getSessionType())) {
+                            capitalLedgerService.recordIfChanged(
+                                    "LIVE",
+                                    order.getSessionId(),
+                                    beforeAvailable,
+                                    afterAvailable,
+                                    null,
+                                    null,
+                                    CapitalLedgerService.TX_MODE_WITHIN,
+                                    CapitalLedgerService.LedgerContext.withOrderAndPosition(
+                                            CapitalLedgerService.EVENT_BUY_REFUND,
+                                            order.getId(),
+                                            pos.getId(),
+                                            "OrderExecutionEngine.handleBuyFill"
+                                    )
+                            );
+                        }
                         log.info("부분 체결 후 미사용 KRW 복원 (orderId={}, sessionId={}, 복원={})",
                                 order.getId(), order.getSessionId(), unusedKrw);
                     });

@@ -2327,12 +2327,18 @@ public class DynamicTradingService {
             public void afterCompletion(int status) {
                 if (status != STATUS_ROLLED_BACK) return;
                 try {
-                    balanceUpdater.apply(sessionId, s -> {
-                        s.setAvailableKrw(s.getAvailableKrw().add(deductAmount));
-                        s.setScanState("SCANNING");
-                        s.setCurrentCoinPair(null);
-                        s.setCurrentPositionId(null);
-                    });
+                    CapitalLedgerService.runWithContext(
+                            CapitalLedgerService.LedgerContext.of(
+                                    CapitalLedgerService.EVENT_OTHER,
+                                    "DynamicTradingService.buyRollbackCompensation"
+                            ),
+                            () -> balanceUpdater.apply(sessionId, s -> {
+                                s.setAvailableKrw(s.getAvailableKrw().add(deductAmount));
+                                s.setScanState("SCANNING");
+                                s.setCurrentCoinPair(null);
+                                s.setCurrentPositionId(null);
+                            })
+                    );
                     log.error("[Dynamic] 매수 tx 롤백 — KRW 차감 보상 완료 (id={}, 복원금액={})",
                             sessionId, deductAmount);
                 } catch (Exception e) {
@@ -3013,7 +3019,7 @@ public class DynamicTradingService {
                 .filter(OrderExecutionEngine::isConfirmedUnfilledBuy).findFirst().orElse(null);
         BigDecimal restore = unfilled == null ? null : restorableKrw(unfilled);
         if (restore != null) {
-            boolean restored = restoreUnfilledBuyAtomically(pos.getId(), sessionId, restore);
+            boolean restored = restoreUnfilledBuyAtomically(pos.getId(), sessionId, unfilled.getId(), restore);
             log.info("[Dynamic] size=0 포지션 — 체결 없는 매수 예약 {} (posId={}, 복원={})",
                     restored ? "복원·종료" : "이미 정리됨", pos.getId(), restore);
             return restored ? EmptyPositionOutcome.RESTORED : EmptyPositionOutcome.ALREADY_CLOSED;
@@ -3202,13 +3208,25 @@ public class DynamicTradingService {
      * (§8 중첩 잠금 규칙). 바깥이 그 행을 먼저 쓰도록 바뀌면 자기 대기가 된다.</p>
      */
     private boolean restoreUnfilledBuyAtomically(Long positionId, Long sessionId, BigDecimal restore) {
+        return restoreUnfilledBuyAtomically(positionId, sessionId, null, restore);
+    }
+
+    private boolean restoreUnfilledBuyAtomically(Long positionId, Long sessionId, Long orderId, BigDecimal restore) {
         return Boolean.TRUE.equals(optimisticRetry.inNewTransaction(
                 "동적 미체결 매수 예약 복원 pos#" + positionId, st -> {
                     if (positionStateTransition.closeIfOpen(positionId, Instant.now()) == 0) {
                         return Boolean.FALSE;
                     }
-                    balanceUpdater.applyWithin(sessionId,
-                            s -> s.setAvailableKrw(s.getAvailableKrw().add(restore)));
+                    CapitalLedgerService.runWithContext(
+                            CapitalLedgerService.LedgerContext.withOrderAndPosition(
+                                    CapitalLedgerService.EVENT_RESERVE_RELEASE,
+                                    orderId,
+                                    positionId,
+                                    "DynamicTradingService.restoreUnfilledBuyAtomically"
+                            ),
+                            () -> balanceUpdater.applyWithin(sessionId,
+                                    s -> s.setAvailableKrw(s.getAvailableKrw().add(restore)))
+                    );
                     return Boolean.TRUE;
                 }));
     }
@@ -3561,15 +3579,22 @@ public class DynamicTradingService {
 
             // 🔴 잔액에는 순입금을 두 자리로 반올림해 넣는다 (리뷰 2026-10-31, {@link BalanceAmounts}) — 정산 표식·실현손익은 8자리 그대로.
             final BigDecimal balanceCredit = amounts.balanceCredit();
-            boolean credited = balanceUpdater.applySettlementOnce(settlement, s -> {
-                BigDecimal newAvailableKrw = s.getAvailableKrw().add(balanceCredit);
-                s.setAvailableKrw(newAvailableKrw);
-                if (!hasRemainingExposure) {
-                    s.setTotalAssetKrw(newAvailableKrw);
-                } else {
-                    s.setTotalAssetKrw(s.getTotalAssetKrw().subtract(fee));
-                }
-            });
+            boolean credited = CapitalLedgerService.callWithContext(
+                    CapitalLedgerService.LedgerContext.withOrder(
+                            CapitalLedgerService.EVENT_SELL_CREDIT,
+                            filledOrder != null ? filledOrder.getId() : null,
+                            "DynamicTradingService.finalizeDynamicSell"
+                    ),
+                    () -> balanceUpdater.applySettlementOnce(settlement, s -> {
+                        BigDecimal newAvailableKrw = s.getAvailableKrw().add(balanceCredit);
+                        s.setAvailableKrw(newAvailableKrw);
+                        if (!hasRemainingExposure) {
+                            s.setTotalAssetKrw(newAvailableKrw);
+                        } else {
+                            s.setTotalAssetKrw(s.getTotalAssetKrw().subtract(fee));
+                        }
+                    })
+            );
             if (!credited) {
                 // 대금은 이전 시도에서 이미 반영됐다. 포지션 CLOSED 확정은 그 시도에서 롤백됐을
                 // 수 있으므로 위의 저장은 그대로 진행한다 — 돈은 한 번, 청산은 성공할 때까지.
@@ -3643,7 +3668,17 @@ public class DynamicTradingService {
                     BigDecimal toRestore = unfilledBuy != null ? restorableKrw(unfilledBuy) : pos.getInvestedKrw();
                     if (toRestore != null) {
                         final BigDecimal restoreAmount = toRestore;
-                        balanceUpdater.apply(sessionId, s -> s.setAvailableKrw(s.getAvailableKrw().add(restoreAmount)));
+                        CapitalLedgerService.runWithContext(
+                                CapitalLedgerService.LedgerContext.withOrderAndPosition(
+                                        unfilledBuy != null
+                                                ? CapitalLedgerService.EVENT_RESERVE_RELEASE
+                                                : CapitalLedgerService.EVENT_ORPHAN_RESTORE,
+                                        unfilledBuy != null ? unfilledBuy.getId() : null,
+                                        pos.getId(),
+                                        "DynamicTradingService.reconcileDynamicOrphanBuyPositions"
+                                ),
+                                () -> balanceUpdater.apply(sessionId, s -> s.setAvailableKrw(s.getAvailableKrw().add(restoreAmount)))
+                        );
                         log.info("[Dynamic] 고아 포지션 정리: KRW 복원 (posId={}, sessionId={}, 복원금액={})",
                                 pos.getId(), sessionId, restoreAmount);
                     }
@@ -3663,7 +3698,14 @@ public class DynamicTradingService {
                     Long sessionId = pos.getSessionId();
                     if (pos.getInvestedKrw() != null) {
                         final BigDecimal investedKrw = pos.getInvestedKrw();
-                        balanceUpdater.apply(sessionId, s -> s.setAvailableKrw(s.getAvailableKrw().add(investedKrw)));
+                        CapitalLedgerService.runWithContext(
+                                CapitalLedgerService.LedgerContext.withPosition(
+                                        CapitalLedgerService.EVENT_ORPHAN_RESTORE,
+                                        pos.getId(),
+                                        "DynamicTradingService.reconcileDynamicOrphanBuyNoOrder"
+                                ),
+                                () -> balanceUpdater.apply(sessionId, s -> s.setAvailableKrw(s.getAvailableKrw().add(investedKrw)))
+                        );
                         log.warn("[Dynamic] 고아 포지션 정리(주문 없음): KRW 복원 (posId={}, sessionId={}, 복원금액={})",
                                 pos.getId(), sessionId, investedKrw);
                     } else {
@@ -3761,14 +3803,20 @@ public class DynamicTradingService {
             }
 
             final BigDecimal restoreAmount = total.subtract(available);
-            balanceUpdater.apply(sid, s -> {
-                // 재확인 — 스케줄러 중복 실행/동시 매수와의 race에서 이중 복원 방지
-                if (s.getAvailableKrw().compareTo(s.getTotalAssetKrw()) >= 0) return;
-                if (s.getCurrentPositionId() != null) return;
-                s.setAvailableKrw(s.getTotalAssetKrw());
-                s.setScanState("SCANNING");
-                s.setCurrentCoinPair(null);
-            });
+            CapitalLedgerService.runWithContext(
+                    CapitalLedgerService.LedgerContext.of(
+                            CapitalLedgerService.EVENT_RECONCILE,
+                            "DynamicTradingService.reconcileDynamicSessionBalance"
+                    ),
+                    () -> balanceUpdater.apply(sid, s -> {
+                        // 재확인 — 스케줄러 중복 실행/동시 매수와의 race에서 이중 복원 방지
+                        if (s.getAvailableKrw().compareTo(s.getTotalAssetKrw()) >= 0) return;
+                        if (s.getCurrentPositionId() != null) return;
+                        s.setAvailableKrw(s.getTotalAssetKrw());
+                        s.setScanState("SCANNING");
+                        s.setCurrentCoinPair(null);
+                    })
+            );
             log.error("[Dynamic] 🔴 고아 잔고 복원: 포지션·활성주문 없이 KRW가 묶여 있었음 "
                             + "(id={}, {}원 복원 → available={}). 매수 tx 롤백 의심 — 서버 로그 확인 필요.",
                     sid, restoreAmount, total);

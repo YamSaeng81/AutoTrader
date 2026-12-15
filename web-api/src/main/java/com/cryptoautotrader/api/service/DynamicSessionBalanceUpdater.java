@@ -17,6 +17,7 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import java.math.BigDecimal;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Consumer;
 
@@ -44,6 +45,10 @@ public class DynamicSessionBalanceUpdater {
     @Autowired(required = false)
     private MeterRegistry meterRegistry;
 
+    /** FD02 1차 — 실자금 동적 세션 자금 변동 원장 (선택 필드 주입으로 기존 생성자 호환 유지) */
+    @Autowired(required = false)
+    private CapitalLedgerService capitalLedgerService;
+
     @PostConstruct
     void initTxTemplate() {
         this.requiresNewTx = new TransactionTemplate(txManager);
@@ -61,8 +66,13 @@ public class DynamicSessionBalanceUpdater {
     public DynamicSessionEntity applyWithin(Long sessionId, Consumer<DynamicSessionEntity> mutator) {
         DynamicSessionEntity fresh = dynamicSessionRepository.findById(sessionId)
                 .orElseThrow(() -> new IllegalStateException("동적 세션을 찾을 수 없음 id=" + sessionId));
+        BigDecimal beforeAvailable = fresh.getAvailableKrw();
+        BigDecimal beforeTotal = fresh.getTotalAssetKrw();
         mutator.accept(fresh);
-        return dynamicSessionRepository.save(fresh);
+        DynamicSessionEntity saved = dynamicSessionRepository.save(fresh);
+        recordLedgerIfReal(saved, beforeAvailable, beforeTotal,
+                CapitalLedgerService.TX_MODE_WITHIN, null, "DynamicSessionBalanceUpdater.applyWithin");
+        return saved;
     }
 
     public DynamicSessionEntity apply(Long sessionId, Consumer<DynamicSessionEntity> mutator) {
@@ -98,8 +108,13 @@ public class DynamicSessionBalanceUpdater {
         return requiresNewTx.execute(status -> {
             DynamicSessionEntity session = dynamicSessionRepository.findById(sessionId)
                     .orElseThrow(() -> new IllegalStateException("동적 세션을 찾을 수 없음 id=" + sessionId));
+            BigDecimal beforeAvailable = session.getAvailableKrw();
+            BigDecimal beforeTotal = session.getTotalAssetKrw();
             mutator.accept(session);
-            return dynamicSessionRepository.saveAndFlush(session);
+            DynamicSessionEntity saved = dynamicSessionRepository.saveAndFlush(session);
+            recordLedgerIfReal(saved, beforeAvailable, beforeTotal,
+                    CapitalLedgerService.TX_MODE_REQUIRES_NEW, null, "DynamicSessionBalanceUpdater.apply");
+            return saved;
         });
     }
 
@@ -165,10 +180,55 @@ public class DynamicSessionBalanceUpdater {
             DynamicSessionEntity session = dynamicSessionRepository.findById(settlement.getSessionId())
                     .orElseThrow(() -> new IllegalStateException(
                             "동적 세션을 찾을 수 없음 id=" + settlement.getSessionId()));
+            BigDecimal beforeAvailable = session.getAvailableKrw();
+            BigDecimal beforeTotal = session.getTotalAssetKrw();
             mutator.accept(session);
-            dynamicSessionRepository.saveAndFlush(session);
+            DynamicSessionEntity saved = dynamicSessionRepository.saveAndFlush(session);
+            CapitalLedgerService.LedgerContext ambient = CapitalLedgerService.currentContext();
+            Long orderId = ambient != null ? ambient.orderId() : null;
+            String source = ambient != null && ambient.source() != null && !ambient.source().isBlank()
+                    ? ambient.source() : "DynamicSessionBalanceUpdater.applySettlementOnce";
+            CapitalLedgerService.LedgerContext settlementCtx = CapitalLedgerService.LedgerContext.withSettlement(
+                    CapitalLedgerService.EVENT_SELL_CREDIT,
+                    orderId,
+                    settlement.getPositionId(),
+                    settlement.getOrderRef(),
+                    source
+            );
+            recordLedgerIfReal(saved, beforeAvailable, beforeTotal,
+                    CapitalLedgerService.TX_MODE_REQUIRES_NEW, settlementCtx,
+                    "DynamicSessionBalanceUpdater.applySettlementOnce");
             return true;
         }));
+    }
+
+    private void recordLedgerIfReal(
+            DynamicSessionEntity saved,
+            BigDecimal beforeAvailable,
+            BigDecimal beforeTotal,
+            String txMode,
+            CapitalLedgerService.LedgerContext explicitContext,
+            String defaultSource
+    ) {
+        if (capitalLedgerService == null || saved == null || saved.isPaper()) {
+            return;
+        }
+        CapitalLedgerService.LedgerContext ctx = explicitContext != null
+                ? explicitContext
+                : CapitalLedgerService.currentContext();
+        if (ctx == null) {
+            ctx = CapitalLedgerService.LedgerContext.of(CapitalLedgerService.EVENT_OTHER, defaultSource);
+        }
+        capitalLedgerService.recordIfChanged(
+                "DYNAMIC",
+                saved.getId(),
+                beforeAvailable,
+                saved.getAvailableKrw(),
+                beforeTotal,
+                saved.getTotalAssetKrw(),
+                txMode,
+                ctx
+        );
     }
 
     private void backoff(Long sessionId, int attempt) {

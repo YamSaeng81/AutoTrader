@@ -101,11 +101,21 @@ public class UnknownOrderAdjustmentService {
             throw new IllegalStateException("이미 수동 조정한 주문이다: " + orderId);
         }
         if (releaseKrw.signum() > 0) {
-            if ("DYNAMIC".equals(order.getSessionKind())) {
-                dynamicBalanceUpdater.applyWithin(order.getSessionId(), s -> s.setAvailableKrw(s.getAvailableKrw().add(releaseKrw)));
-            } else {
-                liveBalanceUpdater.applyWithin(order.getSessionId(), s -> s.setAvailableKrw(s.getAvailableKrw().add(releaseKrw)));
-            }
+            CapitalLedgerService.runWithContext(
+                    CapitalLedgerService.LedgerContext.withOrderAndPosition(
+                            CapitalLedgerService.EVENT_MANUAL_RELEASE,
+                            order.getId(),
+                            order.getPositionId(),
+                            "UnknownOrderAdjustmentService.adjust"
+                    ),
+                    () -> {
+                        if ("DYNAMIC".equals(order.getSessionKind())) {
+                            dynamicBalanceUpdater.applyWithin(order.getSessionId(), s -> s.setAvailableKrw(s.getAvailableKrw().add(releaseKrw)));
+                        } else {
+                            liveBalanceUpdater.applyWithin(order.getSessionId(), s -> s.setAvailableKrw(s.getAvailableKrw().add(releaseKrw)));
+                        }
+                    }
+            );
         }
         log.warn("🔴 장기 UNKNOWN 수동 조정 — 주문 #{} 는 UNKNOWN 그대로, 세션 {}#{} 에 {} 반환. 책임자 {}, 근거: {}, 미해결 위험: {}",
                 order.getId(), order.getSessionKind(), order.getSessionId(), releaseKrw.toPlainString(), adjustedBy, reason, unresolvedRisk);

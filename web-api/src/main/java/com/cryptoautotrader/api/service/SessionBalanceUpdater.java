@@ -14,6 +14,7 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import java.math.BigDecimal;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Consumer;
 
@@ -59,6 +60,10 @@ public class SessionBalanceUpdater {
     @Autowired(required = false)
     private MeterRegistry meterRegistry;
 
+    /** FD02 1차 — 실자금 세션 자금 변동 원장 (선택 필드 주입으로 기존 생성자 호환 유지) */
+    @Autowired(required = false)
+    private CapitalLedgerService capitalLedgerService;
+
     @PostConstruct
     void initTxTemplate() {
         this.requiresNewTx = new TransactionTemplate(txManager);
@@ -90,8 +95,13 @@ public class SessionBalanceUpdater {
                                                  Consumer<LiveTradingSessionEntity> mutator) {
         LiveTradingSessionEntity fresh = sessionRepository.findById(sessionId)
                 .orElseThrow(() -> new IllegalStateException("세션을 찾을 수 없습니다: id=" + sessionId));
+        BigDecimal beforeAvailable = fresh.getAvailableKrw();
+        BigDecimal beforeTotal = fresh.getTotalAssetKrw();
         mutator.accept(fresh);
-        return sessionRepository.save(fresh);
+        LiveTradingSessionEntity saved = sessionRepository.save(fresh);
+        recordLedgerIfReal(saved, beforeAvailable, beforeTotal,
+                CapitalLedgerService.TX_MODE_WITHIN, "SessionBalanceUpdater.applyWithin");
+        return saved;
     }
 
     public LiveTradingSessionEntity apply(Long sessionId, Consumer<LiveTradingSessionEntity> mutator) {
@@ -130,8 +140,39 @@ public class SessionBalanceUpdater {
         return requiresNewTx.execute(status -> {
             LiveTradingSessionEntity session = sessionRepository.findById(sessionId)
                     .orElseThrow(() -> new IllegalStateException("세션을 찾을 수 없음 id=" + sessionId));
+            BigDecimal beforeAvailable = session.getAvailableKrw();
+            BigDecimal beforeTotal = session.getTotalAssetKrw();
             mutator.accept(session);
-            return sessionRepository.saveAndFlush(session);
+            LiveTradingSessionEntity saved = sessionRepository.saveAndFlush(session);
+            recordLedgerIfReal(saved, beforeAvailable, beforeTotal,
+                    CapitalLedgerService.TX_MODE_REQUIRES_NEW, "SessionBalanceUpdater.apply");
+            return saved;
         });
+    }
+
+    private void recordLedgerIfReal(
+            LiveTradingSessionEntity saved,
+            BigDecimal beforeAvailable,
+            BigDecimal beforeTotal,
+            String txMode,
+            String defaultSource
+    ) {
+        if (capitalLedgerService == null || saved == null || !"REAL".equalsIgnoreCase(saved.getSessionType())) {
+            return;
+        }
+        CapitalLedgerService.LedgerContext ctx = CapitalLedgerService.currentContext();
+        if (ctx == null) {
+            ctx = CapitalLedgerService.LedgerContext.of(CapitalLedgerService.EVENT_OTHER, defaultSource);
+        }
+        capitalLedgerService.recordIfChanged(
+                "LIVE",
+                saved.getId(),
+                beforeAvailable,
+                saved.getAvailableKrw(),
+                beforeTotal,
+                saved.getTotalAssetKrw(),
+                txMode,
+                ctx
+        );
     }
 }

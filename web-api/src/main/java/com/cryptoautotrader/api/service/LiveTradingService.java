@@ -1889,8 +1889,16 @@ public class LiveTradingService {
                     log.warn("매수 취소/실패 확인 — KRW 복원 (posId={}, sessionId={}, 복원금액={})",
                             pos.getId(), session.getId(), toRestore);
                     final BigDecimal restoreAmount = toRestore;
-                    balanceUpdater.apply(session.getId(),
-                            s -> s.setAvailableKrw(s.getAvailableKrw().add(restoreAmount)));
+                    CapitalLedgerService.runWithContext(
+                            CapitalLedgerService.LedgerContext.withOrderAndPosition(
+                                    CapitalLedgerService.EVENT_RESERVE_RELEASE,
+                                    buyOrder.getId(),
+                                    pos.getId(),
+                                    "LiveTradingService.executeSessionSell"
+                            ),
+                            () -> balanceUpdater.apply(session.getId(),
+                                    s -> s.setAvailableKrw(s.getAvailableKrw().add(restoreAmount)))
+                    );
                 }
                 return false;
             }
@@ -2040,6 +2048,10 @@ public class LiveTradingService {
      * @return 이 호출이 전환에 성공해 복원을 수행했으면 {@code true}
      */
     private boolean restorePositionKrwAtomically(Long positionId, Long sessionId, BigDecimal restore) {
+        return restorePositionKrwAtomically(positionId, sessionId, null, restore);
+    }
+
+    private boolean restorePositionKrwAtomically(Long positionId, Long sessionId, Long orderId, BigDecimal restore) {
         return optimisticRetry.inNewTransaction(
                 "미체결 매수 KRW 복원 pos#" + positionId, st -> {
                     if (positionStateTransition.closeIfOpen(positionId, Instant.now()) == 0) {
@@ -2047,8 +2059,27 @@ public class LiveTradingService {
                     }
                     LiveTradingSessionEntity fresh = sessionRepository.findById(sessionId).orElseThrow(
                             () -> new IllegalStateException("세션을 찾을 수 없습니다: id=" + sessionId));
-                    fresh.setAvailableKrw(fresh.getAvailableKrw().add(restore));
+                    BigDecimal beforeAvailable = fresh.getAvailableKrw();
+                    BigDecimal afterAvailable = beforeAvailable.add(restore);
+                    fresh.setAvailableKrw(afterAvailable);
                     sessionRepository.save(fresh);
+                    if (capitalLedgerService != null && "REAL".equalsIgnoreCase(fresh.getSessionType())) {
+                        capitalLedgerService.recordIfChanged(
+                                "LIVE",
+                                sessionId,
+                                beforeAvailable,
+                                afterAvailable,
+                                null,
+                                null,
+                                CapitalLedgerService.TX_MODE_REQUIRES_NEW,
+                                CapitalLedgerService.LedgerContext.withOrderAndPosition(
+                                        CapitalLedgerService.EVENT_RESERVE_RELEASE,
+                                        orderId,
+                                        positionId,
+                                        "LiveTradingService.restorePositionKrwAtomically"
+                                )
+                        );
+                    }
                     return Boolean.TRUE;
                 });
     }
@@ -2166,7 +2197,7 @@ public class LiveTradingService {
                 .filter(OrderExecutionEngine::isConfirmedUnfilledBuy).findFirst().orElse(null);
         BigDecimal restore = unfilled == null ? null : restorableKrw(unfilled, pos);
         if (restore != null) {
-            boolean restored = restorePositionKrwAtomically(pos.getId(), sessionId, restore);
+            boolean restored = restorePositionKrwAtomically(pos.getId(), sessionId, unfilled.getId(), restore);
             log.warn("size=0 포지션 — 체결 없는 매수 예약 {} (posId={}, sessionId={}, 복원={})",
                     restored ? "복원·종료" : "이미 정리됨", pos.getId(), sessionId, restore);
             return restored ? EmptyPositionOutcome.RESTORED : EmptyPositionOutcome.ALREADY_CLOSED;
@@ -2699,9 +2730,27 @@ public class LiveTradingService {
                                 .ifPresent(buyOrder -> {
                                     BigDecimal restore = restorableKrw(buyOrder, pos);
                                     if (restore != null) {
-                                        session.setAvailableKrw(
-                                                session.getAvailableKrw().add(restore));
+                                        BigDecimal beforeAvailable = session.getAvailableKrw();
+                                        BigDecimal afterAvailable = beforeAvailable.add(restore);
+                                        session.setAvailableKrw(afterAvailable);
                                         sessionRepository.save(session);
+                                        if (capitalLedgerService != null && "REAL".equalsIgnoreCase(session.getSessionType())) {
+                                            capitalLedgerService.recordIfChanged(
+                                                    "LIVE",
+                                                    session.getId(),
+                                                    beforeAvailable,
+                                                    afterAvailable,
+                                                    null,
+                                                    null,
+                                                    CapitalLedgerService.TX_MODE_WITHIN,
+                                                    CapitalLedgerService.LedgerContext.withOrderAndPosition(
+                                                            CapitalLedgerService.EVENT_RESERVE_RELEASE,
+                                                            buyOrder.getId(),
+                                                            pos.getId(),
+                                                            "LiveTradingService.reconcileInternal"
+                                                    )
+                                            );
+                                        }
                                     }
                                 });
                         log.warn("재시작 복구: 고아 포지션 종료 + KRW 복원 (posId={}, sessionId={})",
@@ -3359,15 +3408,22 @@ public class LiveTradingService {
         final BigDecimal balanceCredit = BalanceAmounts.toBalance(netProceeds);
         // 🔴 같은 트랜잭션 안에서 갱신한다 (총괄 v1.157 §125-7) — 종전 apply(REQUIRES_NEW)는 입금만 독립 커밋돼, 이 확정이 롤백되면
         //    포지션은 OPEN 으로 남고 다음 주기 재확정에서 같은 추정 순입금이 두 번 들어갔다(실제 PG ③). 정산과 같은 applyWithin 규칙.
-        balanceUpdater.applyWithin(sessionId, s -> {
-            BigDecimal newAvailableKrw = s.getAvailableKrw().add(balanceCredit);
-            s.setAvailableKrw(newAvailableKrw);
-            if (!hasOpenPosition) {
-                s.setTotalAssetKrw(newAvailableKrw);
-            } else {
-                s.setTotalAssetKrw(s.getTotalAssetKrw().subtract(fee));
-            }
-        });
+        CapitalLedgerService.runWithContext(
+                CapitalLedgerService.LedgerContext.withPosition(
+                        CapitalLedgerService.EVENT_PHANTOM_SELL_CREDIT,
+                        pos.getId(),
+                        "LiveTradingService.reconcilePhantomPosition"
+                ),
+                () -> balanceUpdater.applyWithin(sessionId, s -> {
+                    BigDecimal newAvailableKrw = s.getAvailableKrw().add(balanceCredit);
+                    s.setAvailableKrw(newAvailableKrw);
+                    if (!hasOpenPosition) {
+                        s.setTotalAssetKrw(newAvailableKrw);
+                    } else {
+                        s.setTotalAssetKrw(s.getTotalAssetKrw().subtract(fee));
+                    }
+                })
+        );
 
         log.warn("[§15] 팬텀 포지션 청산 확정 (추정가 기반): posId={} {} {}개 추정체결가={} 추정손익={} 수수료={} (거래소보유={}, 앞선 확정 실현손익={}). "
                         + "실제 체결가는 알 수 없어 추정값으로 기록 — 수동 확인 권장.",
@@ -3469,8 +3525,16 @@ public class LiveTradingService {
                     BigDecimal toRestore = restorableKrw(closedBuy, pos);
                     if (toRestore != null) {
                         final BigDecimal restoreAmount = toRestore;
-                        balanceUpdater.apply(pos.getSessionId(),
-                                s -> s.setAvailableKrw(s.getAvailableKrw().add(restoreAmount)));
+                        CapitalLedgerService.runWithContext(
+                                CapitalLedgerService.LedgerContext.withOrderAndPosition(
+                                        CapitalLedgerService.EVENT_RESERVE_RELEASE,
+                                        closedBuy != null ? closedBuy.getId() : null,
+                                        pos.getId(),
+                                        "LiveTradingService.reconcileOrphanBuyPositions"
+                                ),
+                                () -> balanceUpdater.apply(pos.getSessionId(),
+                                        s -> s.setAvailableKrw(s.getAvailableKrw().add(restoreAmount)))
+                        );
                         log.info("고아 포지션 정리: KRW 복원 (posId={}, sessionId={}, 복원금액={})",
                                 pos.getId(), pos.getSessionId(), restoreAmount);
                     }
@@ -3488,8 +3552,15 @@ public class LiveTradingService {
                     positionRepository.save(pos);
                     if (pos.getInvestedKrw() != null) {
                         final BigDecimal investedKrw = pos.getInvestedKrw();
-                        balanceUpdater.apply(pos.getSessionId(),
-                                s -> s.setAvailableKrw(s.getAvailableKrw().add(investedKrw)));
+                        CapitalLedgerService.runWithContext(
+                                CapitalLedgerService.LedgerContext.withPosition(
+                                        CapitalLedgerService.EVENT_ORPHAN_RESTORE,
+                                        pos.getId(),
+                                        "LiveTradingService.reconcileOrphanBuyNoOrder"
+                                ),
+                                () -> balanceUpdater.apply(pos.getSessionId(),
+                                        s -> s.setAvailableKrw(s.getAvailableKrw().add(investedKrw)))
+                        );
                         log.warn("고아 포지션 정리 (주문 없음): KRW 복원 (posId={}, sessionId={}, 복원금액={})",
                                 pos.getId(), pos.getSessionId(), investedKrw);
                     } else {
@@ -3511,6 +3582,10 @@ public class LiveTradingService {
     /** 판별 불가 매도(V87 이전, 반영 표시 없음)를 가리는 정책 — 없으면(단위 시험) 종전대로 반영 표시만 본다. */
     @Autowired(required = false)
     private LegacySellPolicy legacySellPolicy;
+
+    /** FD02 1차 — 실자금 세션 직접 잔고 복원 경로 원장 (선택 필드 주입으로 기존 생성자 호환 유지). */
+    @Autowired(required = false)
+    private CapitalLedgerService capitalLedgerService;
 
     /**
      * 자동 반영 후보인 미반영 매도인가 (2026-10-19). 🔴 V87 이전의 반영 표시 없는 매도는 반영됐는지 판별할 수 없다 — 자동 반영하면 이미 반영된
@@ -3600,15 +3675,23 @@ public class LiveTradingService {
             //    않으므로 같은 트랜잭션 갱신이 안전하다(§8).
             //    🔴 잔액에는 순입금을 두 자리로 반올림해 넣는다 (리뷰 2026-10-31, {@link BalanceAmounts}) — 실현손익은 8자리 그대로.
             final BigDecimal balanceCredit = amounts.balanceCredit();
-            balanceUpdater.applyWithin(sessionId, s -> {
-                BigDecimal newAvailableKrw = s.getAvailableKrw().add(balanceCredit);
-                s.setAvailableKrw(newAvailableKrw);
-                if (!hasOpenPosition) {
-                    s.setTotalAssetKrw(newAvailableKrw);
-                } else {
-                    s.setTotalAssetKrw(s.getTotalAssetKrw().subtract(fee));
-                }
-            });
+            CapitalLedgerService.runWithContext(
+                    CapitalLedgerService.LedgerContext.withOrderAndPosition(
+                            CapitalLedgerService.EVENT_SELL_CREDIT,
+                            filledOrder.getId(),
+                            pos.getId(),
+                            "LiveTradingService.finalizeSellPosition"
+                    ),
+                    () -> balanceUpdater.applyWithin(sessionId, s -> {
+                        BigDecimal newAvailableKrw = s.getAvailableKrw().add(balanceCredit);
+                        s.setAvailableKrw(newAvailableKrw);
+                        if (!hasOpenPosition) {
+                            s.setTotalAssetKrw(newAvailableKrw);
+                        } else {
+                            s.setTotalAssetKrw(s.getTotalAssetKrw().subtract(fee));
+                        }
+                    })
+            );
             log.info("매도 체결 확정 (sessionId={}, posId={}, partial={}): {} {}개 @ {} 손익={} 수수료={}",
                     sessionId, pos.getId(), isPartial, pos.getCoinPair(),
                     soldQty, fillPrice, realizedPnl, fee);
