@@ -52,4 +52,8 @@ public class WalkForwardRequest {
     /** 옵트인 진입 품질 필터 프로파일(F1·F2·F3) — null이면 비활성 */
     @Valid
     private EntryFilterRequest entryFilter;
+
+    /** 옵트인 역변동성 포지션 사이징 프로파일(H1 전용) — null이면 비활성 */
+    @Valid
+    private VolTargetRequest volTarget;
 }

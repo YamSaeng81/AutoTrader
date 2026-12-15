@@ -530,6 +530,8 @@ public class DynamicTradingService {
         StrategyRegistry.get(req.getStrategyType()); // 유효성 검증
         EntryFilterValidation.validateStrategyParams(
                 req.getStrategyParams(), req.getTimeframe(), req.getStrategyType());
+        VolTargetValidation.validateStrategyParams(
+                req.getStrategyParams(), req.getTimeframe(), req.getStrategyType());
 
         // 금액/BTC 후보 (총괄 v1.187 §3-4): maxOrderKrw·excludeCoins 는 새 세션에서만, 둘 다 명시해야 하고 저장 전에 검사한다.
         //   상한 기준 — 실자금은 공유 풀 포지션당 상한, 모의는 초기 자본. 두 키가 없으면 strategy_params 를 그대로 둔다(기존 계약·지문 불변).
@@ -1970,6 +1972,12 @@ public class DynamicTradingService {
         // EMA200 게이트 사이즈 배수 적용 — 정상 1.0, 근접 하회 감액 0.5. null은 방어적으로 1.0 취급.
         BigDecimal effectiveRatio = session.getInvestRatio()
                 .multiply(sizeMultiplier != null ? sizeMultiplier : BigDecimal.ONE);
+        com.cryptoautotrader.core.risk.VolTargetProfile vtProfile =
+                com.cryptoautotrader.core.risk.VolTargetProfile.fromMap(session.getStrategyParams());
+        if (vtProfile != null) {
+            effectiveRatio = effectiveRatio.multiply(
+                    com.cryptoautotrader.core.risk.VolTargetSizing.scale(vtProfile, evalCandles));
+        }
         // 🔴 요청액은 예약 전에 둘째 자리 버림 — 이 금액으로 최소 주문·한도를 보고 예약한다 (리뷰 2026-10-31, {@link BalanceAmounts}).
         //    REAL·PAPER 모드가 같은 금액을 쓴다(엔진 동등).
         BigDecimal investAmount = BalanceAmounts.buyRequest(session.getAvailableKrw().multiply(effectiveRatio));

@@ -135,7 +135,7 @@ export const tradingApi = {
     // 세션 관리
     createSession: (req: LiveTradingStartRequest) =>
         api.post<ApiResponse<LiveTradingSession>>('/api/v1/trading/sessions', req).then(r => r.data),
-    createMulti: (req: import('./types').MultiStrategyLiveRequest) =>
+    createMulti: (req: import('./types').MultiStrategyLiveTradingRequest) =>
         api.post<ApiResponse<LiveTradingSession[]>>('/api/v1/trading/sessions/multi', req).then(r => r.data),
     listSessions: () =>
         api.get<ApiResponse<LiveTradingSession[]>>('/api/v1/trading/sessions').then(r => r.data),

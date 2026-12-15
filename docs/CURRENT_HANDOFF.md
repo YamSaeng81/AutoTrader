@@ -1,29 +1,25 @@
 # 현재 인계
 
+**12-15 09:29 운영 증분 배포 완료 (`7d781b7ad → 79eef282`) & H1 `F1+F2` 전향 A/B 9쌍 가동 중:**
+- **운영 배포 (`79eef282`):** `/paper-trading` F1+F2 A/B 배지·필터 UI, `StrategyCatalog` 정리(`LEGACY_HIDDEN 6종`), 다중 실전 세션 `strategyParams`/`maxHoldHours` 방어적 복사 전달, 모의투자 단건 조회 `strategyParams` 반환, `EntryFilterGate` F1 BTC 최신성 검사(`CandleFreshnessGuard` ① 동일 공식 + 2분 여유) 반영 완료. `LIVE #216` + `DYNAMIC #95` `RUNNING`, 모의투자 `94/120` 슬롯 유지.
+- **H1 `F1+F2 (3.0%)` 전향 모의투자 A/B 9쌍 (`T0 = 2026-12-15 08:29:00 KST`):** 실험군 ON(`#607..615`) vs 대조군 OFF(`#616..624`), `KRW-BTC/ETH/SOL` × 3전략(`COMPOSITE_MTF_BTC`, `COMPOSITE_MTF_MOMENTUM`, `COMPOSITE_MOMENTUM_ICHIMOKU_V2`), `H1 LIVE_ALIGNED` 24h/SL5%. 주간 점검: `.\scripts\ops\report_h1_f1f2_ab_prod.ps1`. 파라미터·코인 중도 변경 금지. [사전 등록서](F1F2_FORWARD_AB_PREREG_20261215.md)
+- **오프라인·사전 실증 기각/보류 이력 (12-14~12-15):** M15 타임프레임, H1 청산 레버(48h/72h/무제한/SL3%/이익 트레일링), `H4_SQUEEZE_BREAKOUT`(`DEPRECATED`/`LEGACY_HIDDEN`), D1 크로스섹셔널 모멘텀, H1 단기 과매도 평균회귀, `D1_DUAL_MOM_VT`(4군 절제 실증에서 `ret20>0` + `1.5% VT`의 MDD 방어력은 확인됐으나 사전 등록 4개 지표 미달로 승격 보류). 상세는 [PROGRESS.md](PROGRESS.md) 및 `docs/evidence/` 참조.
+
 **12-10 15:02 실거래 2세션 재개 완료 (`LIVE #216` + `DYNAMIC #95` `RUNNING`):**
 - **신규 `LIVE #216` + `DYNAMIC #95` 가동:** `#203`(`EMERGENCY_STOPPED`, 기록 보존)과 동일 파라미터로 `LIVE #216`(`DAILY_SMA20`/KRW-BTC/H1/20,200원/investRatio 0.995/maxInvestment 20,000/SL 5%) 생성 → 서버 `.env` 백업(`.env.bak-20261210`) 후 `TRIAL_COST_CAP_MEMBERS`에 `LIVE:216` 추가(누적 한도 50,000원 유지) + `SUPERVISION_LEASE_*` 4개 비활성화 → `backend` 1회 재기동(**`2026-12-10 15:02:39 KST`**, `/actuator/health` `UP`) → `LIVE #216` 및 `DYNAMIC #95`(`CMI_V2`/H1/10,000원) 모두 **`RUNNING`** 확인.
-- **`DYNAMIC REAL` `EXCHANGE_DOWN` 패치 운영 배포 (`12-10 14:51`):** `LiveTradingService(@Order(10))` · `DynamicTradingService(@Order(20), 비트랜잭션 코디네이터 + closeOpenPositionsInTx + 정리 대기 안전망)` 패치를 서버 `581994e6`에 적용·빌드·재기동(`14:51:31 KST`), Prometheus 타겟 `"health":"up"`, `docker-compose.prod.yml` SHA `55f50594…20cb0` 불변 확인. [설계·리뷰 기록](EXCHANGE_DOWN_DYNAMIC_FIX_DESIGN_20261210.md)
-- **인프라 정비 완료 (`12-10 14:17`):** `apply_infra_stage_c.ps1`로 서버 `docker-compose.prod.yml` 최소 수정(`SHA-256: 55f50594…20cb0`, 백업 `.bak-20261208`), 5개 이미지 `RepoDigests` 고정 + `db(5432)`/`backend(8080)`/`grafana(3001)` `127.0.0.1` 격리 완료. [단계 C 완료 기록](INFRA_HARDENING_PLAN_20261208.md)
+- **`DYNAMIC REAL` `EXCHANGE_DOWN` 패치 운영 배포 (`12-10 14:51`):** `LiveTradingService(@Order(10))` · `DynamicTradingService(@Order(20), 비트랜잭션 코디네이터 + closeOpenPositionsInTx + 정리 대기 안전망)` 패치 적용. [설계·리뷰 기록](EXCHANGE_DOWN_DYNAMIC_FIX_DESIGN_20261210.md)
+- **인프라 정비 완료 (`12-10 14:17`):** Stage-C `docker-compose.prod.yml` 적용(5개 이미지 digest 고정 + `db`/`backend`/`grafana`/`prometheus` `127.0.0.1` 격리). [단계 C 완료 기록](INFRA_HARDENING_PLAN_20261208.md)
 
-**12-08 15:25~15:32 운영 읽기 전용 실조회 및 오프라인 연구 완료:**
-- **실조회·코드감사:** Flyway V97·보유/미결/정리/정산 0·66세션(`522~587`) RUNNING 63 / STOPPED 3(`576~578` BLAST, 중간 성과 비열람 준수). **주의:** `LIVE #203`이 `12-08 02:10:12 KST` `EXCHANGE_DOWN`(02:12:42 복구)으로 `EMERGENCY_STOPPED`(`20,200 KRW`, 손실 0)이며, 배포본 `581994e6`의 56일 제한시험 보호(`LIMITED_TEST_STRATEGIES`)로 **재기동 불가(409, 의도된 동작)**. [실조회·감사 근거](evidence/live-readonly-check-20261208/README.md)
-- **오프라인 전략 연구 (전원 Claude 교차 검증 완료):** `CMI_V2` 청산 연구 기각([EXIT_EXPERIMENT_REPORT_20261208.md](EXIT_EXPERIMENT_REPORT_20261208.md)) · `DAILY_SMA20` 일반 알트 확장 기각([DAILY_SMA20_EXPANSION_REPORT_20261208.md](DAILY_SMA20_EXPANSION_REPORT_20261208.md)) · `DAILY_SMA20 + A1_D` 미관측 대형주 12종 검증 기각 `REJECT_OR_HOLD_KEEP_CURRENT_203`([DAILY_SMA20_LARGECAP_REPORT_20261208.md](DAILY_SMA20_LARGECAP_REPORT_20261208.md)). 운영 반영/코드 수정 0건.
-
-**12-07 16:20 첫 H1 실제 확인:** 16:15 유한관측 63표본/읽기오류0 정상종료. 상시 #95 주/보조 생존·임대유효(갱신79/실패0), #203/#95 RUNNING·새주문/보유/미결0. 16:01 XRP/NEAR/DOGE/XPL/ONDO 5실제평가·원장5행/전부 점수미달 HOLD. STABLE(74<100) 이력부족·WLFI(4칸)/BSV(10칸) 결측 3종은 평가제외로 정상 HOLD와 분리. 12칸 41줄 직접검증·입력경보/N03🔴 유지·추가운영변경0. [관측/원인/원문](evidence/postdeploy95-result-20261207/README.md)
-
-**12-07 15:40 운영 반영 인계:** `581994e6`/BE `60c5da7d`·V97·평가원장 활성으로 실제 배포/재기동 완료. #94 STOPPED(기존 주문 12341/12344 보존), 새 #95 REAL 1만원/H1 15:37 RUNNING·#203 RUNNING. 한도 50,000/옛 #94 회원·사용액 유지. C1 승계는 이번 배포 차단 해제·미실행. [실제 결과·다음 회수](evidence/evaluation-deploy-20261207/DEPLOYED.md)
-
-**12-07 월요일 재개(미완료 참고):** C1 과거 소비 원문 핀 일치 회수·C4 zip 직접 검증(1644/실패0/skip140) 완료, 전체 C1 승계 러너 연결은 미완료·미배포. [근거와 미완료](evidence/monday-resume-20261207/README.md) · [Claude 별도 후속/미전달](evidence/monday-resume-20261207/CLAUDE_NEXT.md)
-
-## 현재 접점 (12-10 15:02:39 KST 실거래 2세션 재개 완료 기준)
+## 현재 접점 (2026-12-15 09:29 KST 운영 배포 `79eef282` 기준)
 
 | 접점 | 확인된 상태 · 기준 |
 |---|---|
-| 서버 소스·이미지 | `581994e6` + `DYNAMIC REAL EXCHANGE_DOWN` 패치 (`backend` 최종 재기동 `12-10 15:02:39 KST`) · Flyway V97 · 서버 compose `SHA-256: 55f50594…20cb0` (5개 이미지 digest 고정) |
-| 최신 실제 확인 | 2026-12-10 15:02:39 KST `LIVE #216` + `DYNAMIC #95` `RUNNING` · `/actuator/health` `UP` |
+| 서버 소스·이미지 | `79eef282` · Flyway V98 · `ExitRuleFormula.BACKTEST_RULESET_VERSION = 6` · 서버 compose `SHA-256: f4c40a97…826e` (5개 이미지 digest 고정) |
+| 최신 실제 확인 | 2026-12-15 09:29 KST `/actuator/health` `UP` · `LIVE #216` + `DYNAMIC #95` `RUNNING` · 모의투자 `94/120` RUNNING |
 | 실거래 세션 | **LIVE #216** (`DAILY_SMA20`/KRW-BTC/20,200원) **`RUNNING`** · **DYNAMIC #95** (`CMI_V2`/H1/10,000원) **`RUNNING`** · (#203 `EMERGENCY_STOPPED` 기록 보존) |
+| 전향 모의 A/B | **H1 `F1+F2` 9쌍 (`#607..615` ON vs `#616..624` OFF)** `RUNNING`, `T0 = 2026-12-15 08:29:00 KST` ([사전 등록서](F1F2_FORWARD_AB_PREREG_20261215.md)) |
 | 안전 한도·감시 | `TRIAL_COST_CAP_MEMBERS=LIVE:203,LIVE:215,DYNAMIC:94,DYNAMIC:95,LIVE:216` (누적 50,000원 유지) · `SUPERVISION_LEASE` 비활성화(`.env.bak-20261210` 백업) · `EXCHANGE_DOWN` 시 LIVE+DYNAMIC 모두 자동 비상 정지 |
-| 66세션 (`522~587`) | `backend` 재기동(`14:17:39`, `14:51:31`, `15:02:39 KST`) 후 자동 재개. 재기동 시각 전후 구분 기록. 중간 성과 비열람 유지 |
+| 기존 66세션 (`522~587`) | 63 RUNNING / 3 STOPPED(`576~578` BLAST). **중간 성과 비열람 유지** |
 | 인프라·노출 | `db(5432)`/`backend(8080)`/`grafana(3001)`/`prometheus(9091)` 전부 `127.0.0.1` 축소 완료 (`frontend :3000`만 외부 개방). SSH 터널로 접속 |
 | 종합 검토 기록 | [PROJECT_REVIEW_20261208.md](PROJECT_REVIEW_20261208.md) (검토 기록이며 운영 승인·작업 규칙 변경 아님) |
 

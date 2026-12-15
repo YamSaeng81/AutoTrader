@@ -71,4 +71,10 @@ public class WalkForwardBatchRequest {
      */
     @Valid
     private EntryFilterRequest entryFilter;
+
+    /**
+     * 옵트인 역변동성 포지션 사이징 프로파일(H1 전용). null이면 비활성(기존 v6 동일).
+     */
+    @Valid
+    private VolTargetRequest volTarget;
 }

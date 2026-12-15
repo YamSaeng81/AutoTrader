@@ -301,14 +301,23 @@ public class BacktestJobService {
             job.setStatus("RUNNING");
             jobRepository.save(job);
 
-            List<Map<String, Object>> results = backtestService.runBatchBacktest(
-                    req.getCoinPairs(), req.getStrategyTypes(), req.getTimeframe(),
-                    req.getStartDate(), req.getEndDate(),
-                    req.getInitialCapital(), req.getSlippagePct(), req.getFeePct(),
-                    req.getMaxHoldHours(), req.getStopLossPct(), req.getSignalExitEnabled(),
-                    ProfitTrailingRequest.toProfileOrNull(req.getProfitTrailing()),
-                    com.cryptoautotrader.api.dto.EntryFilterRequest.toProfileOrNull(req.getEntryFilter())
-            );
+            var volTargetProfile = com.cryptoautotrader.api.dto.VolTargetRequest.toProfileOrNull(req.getVolTarget());
+            List<Map<String, Object>> results = volTargetProfile == null
+                    ? backtestService.runBatchBacktest(
+                            req.getCoinPairs(), req.getStrategyTypes(), req.getTimeframe(),
+                            req.getStartDate(), req.getEndDate(),
+                            req.getInitialCapital(), req.getSlippagePct(), req.getFeePct(),
+                            req.getMaxHoldHours(), req.getStopLossPct(), req.getSignalExitEnabled(),
+                            ProfitTrailingRequest.toProfileOrNull(req.getProfitTrailing()),
+                            com.cryptoautotrader.api.dto.EntryFilterRequest.toProfileOrNull(req.getEntryFilter()))
+                    : backtestService.runBatchBacktest(
+                            req.getCoinPairs(), req.getStrategyTypes(), req.getTimeframe(),
+                            req.getStartDate(), req.getEndDate(),
+                            req.getInitialCapital(), req.getSlippagePct(), req.getFeePct(),
+                            req.getMaxHoldHours(), req.getStopLossPct(), req.getSignalExitEnabled(),
+                            ProfitTrailingRequest.toProfileOrNull(req.getProfitTrailing()),
+                            com.cryptoautotrader.api.dto.EntryFilterRequest.toProfileOrNull(req.getEntryFilter()),
+                            volTargetProfile);
 
             if (cancelRequested.remove(jobId) != null) {
                 job.setStatus("CANCELLED");
@@ -499,16 +508,29 @@ public class BacktestJobService {
                         break outer;
                     }
                     try {
-                        Map<String, Object> result = backtestService.runWalkForward(
-                                strategy, coin, req.getTimeframe(),
-                                req.getStartDate(), req.getEndDate(),
-                                req.getInSampleRatio(), req.getWindowCount(),
-                                req.getInitialCapital(), req.getSlippagePct(), req.getFeePct(),
-                                null,
-                                req.getMaxHoldHours(), req.getStopLossPct(), req.getSignalExitEnabled(),
-                                null,
-                                ProfitTrailingRequest.toProfileOrNull(req.getProfitTrailing()),
-                                com.cryptoautotrader.api.dto.EntryFilterRequest.toProfileOrNull(req.getEntryFilter()));
+                        var volTargetProfile = com.cryptoautotrader.api.dto.VolTargetRequest.toProfileOrNull(req.getVolTarget());
+                        Map<String, Object> result = volTargetProfile == null
+                                ? backtestService.runWalkForward(
+                                        strategy, coin, req.getTimeframe(),
+                                        req.getStartDate(), req.getEndDate(),
+                                        req.getInSampleRatio(), req.getWindowCount(),
+                                        req.getInitialCapital(), req.getSlippagePct(), req.getFeePct(),
+                                        null,
+                                        req.getMaxHoldHours(), req.getStopLossPct(), req.getSignalExitEnabled(),
+                                        null,
+                                        ProfitTrailingRequest.toProfileOrNull(req.getProfitTrailing()),
+                                        com.cryptoautotrader.api.dto.EntryFilterRequest.toProfileOrNull(req.getEntryFilter()))
+                                : backtestService.runWalkForward(
+                                        strategy, coin, req.getTimeframe(),
+                                        req.getStartDate(), req.getEndDate(),
+                                        req.getInSampleRatio(), req.getWindowCount(),
+                                        req.getInitialCapital(), req.getSlippagePct(), req.getFeePct(),
+                                        null,
+                                        req.getMaxHoldHours(), req.getStopLossPct(), req.getSignalExitEnabled(),
+                                        null,
+                                        ProfitTrailingRequest.toProfileOrNull(req.getProfitTrailing()),
+                                        com.cryptoautotrader.api.dto.EntryFilterRequest.toProfileOrNull(req.getEntryFilter()),
+                                        volTargetProfile);
                         result.put("coin", coin);
                         result.put("strategy", strategy);
                         results.add(result);

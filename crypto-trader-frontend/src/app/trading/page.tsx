@@ -9,6 +9,9 @@ import {
 } from '@/hooks';
 import { strategyApi, tradingApi } from '@/lib/api';
 import type { LiveTradingStartRequest, StrategyInfo } from '@/lib/types';
+import { parseEntryFilter, parseMaxHoldHours, sessionCreationOptions, type EntryFilterInput } from '@/lib/tradingFormOptions';
+import { EntryFilterFields } from '@/components/backtest/EntryFilterFields';
+import { MaxHoldHoursField } from '@/components/session-create/MaxHoldHoursField';
 import { num, str } from '@/lib/sessionDetail/format';
 import { strict, isArr, isObj, useDetailQuery, useNow, dataOf } from '@/lib/sessionDetail/query';
 import { Metric, MetricRow, Unknown, Val } from '@/components/session-detail/ui';
@@ -46,8 +49,6 @@ const TEST_TIMED_FORM: LiveTradingStartRequest = {
   stopLossPct: 100,
 };
 
-const isTestTimed = (form: LiveTradingStartRequest) => form.strategyType === 'TEST_TIMED';
-
 export default function TradingPage() {
   // 목록·요약은 엄격 조회(실패=조회 실패, 빈 목록과 구분). 쓰기는 기존 hook 그대로.
   const now = useNow();
@@ -67,6 +68,8 @@ export default function TradingPage() {
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [showEmergencyConfirm, setShowEmergencyConfirm] = useState(false);
   const [form, setForm] = useState<LiveTradingStartRequest>({ ...defaultForm });
+  const [entryFilter, setEntryFilter] = useState<EntryFilterInput | null>(null);
+  const [maxHoldHours, setMaxHoldHours] = useState('');
   const [selectedStrategies, setSelectedStrategies] = useState<string[]>([]);
   const [createError, setCreateError] = useState<string | null>(null);
   const [activeStrategies, setActiveStrategies] = useState<StrategyInfo[]>([]);
@@ -81,10 +84,16 @@ export default function TradingPage() {
     }).catch(() => {});
   }, []);
 
-  const isDailySmaIncluded = !isTestTimed(form) && selectedStrategies.includes('DAILY_SMA20');
+  const isTestTimed = form.strategyType === 'TEST_TIMED';
+  const isDailySmaIncluded = !isTestTimed && selectedStrategies.includes('DAILY_SMA20');
   const isDailySmaOnly = isDailySmaIncluded && selectedStrategies.length === 1;
-  const hasExperimentalSelected = !isTestTimed(form) && selectedStrategies.some(
+  const hasExperimentalSelected = !isTestTimed && selectedStrategies.some(
     name => strategyInfoMap[name]?.liveReadiness === 'EXPERIMENTAL'
+  );
+  const entryFilterResult = parseEntryFilter(entryFilter, form.timeframe, isDailySmaIncluded);
+  const holdHoursResult = parseMaxHoldHours(maxHoldHours);
+  const cannotCreate = !isTestTimed && (
+    selectedStrategies.length === 0 || Boolean(entryFilterResult.error || holdHoursResult.error)
   );
 
   // DAILY_SMA20 단독 선택으로 전환되면(복수 선택 해제 포함) 항상 H1로 보정한다.
@@ -97,7 +106,17 @@ export default function TradingPage() {
   // 전체 비상 정지 버튼 활성 판단 — 목록 조회가 실패·미확인이면 막지 않는다(서버가 판단).
   const runningKnown = dataOf(sessions)?.filter(s => s.status === 'RUNNING').length;
 
+  const openCreateForm = (initialForm: LiveTradingStartRequest, strategies: string[]) => {
+    setForm({ ...initialForm });
+    setSelectedStrategies(strategies);
+    setEntryFilter(null);
+    setMaxHoldHours('');
+    setCreateError(null);
+    setShowCreateForm(true);
+  };
+
   const handleCreate = () => {
+    if (cannotCreate) return;
     setCreateError(null);
     const onError = (err: unknown) => {
       const msg = (err as { response?: { data?: { message?: string } }; message?: string })
@@ -106,7 +125,13 @@ export default function TradingPage() {
     };
     const onSuccess = () => { setShowCreateForm(false); setForm({ ...defaultForm }); setSelectedStrategies([]); };
 
-    if (!isTestTimed(form) && selectedStrategies.length >= 2) {
+    if (isTestTimed) {
+      createSession.mutate(form, { onSuccess, onError });
+      return;
+    }
+
+    const options = sessionCreationOptions(entryFilterResult.value, holdHoursResult.value, form.strategyParams);
+    if (selectedStrategies.length >= 2) {
       createMulti.mutate({
         strategyTypes: selectedStrategies,
         coinPair: form.coinPair,
@@ -115,10 +140,10 @@ export default function TradingPage() {
         stopLossPct: form.stopLossPct,
         investRatio: form.investRatio,
         allowExperimentalLive: form.allowExperimentalLive,
+        ...options,
       }, { onSuccess, onError });
     } else {
-      const req = isTestTimed(form) ? form : { ...form, strategyType: selectedStrategies[0] ?? form.strategyType };
-      createSession.mutate(req, { onSuccess, onError });
+      createSession.mutate({ ...form, strategyType: selectedStrategies[0], ...options }, { onSuccess, onError });
     }
   };
 
@@ -136,13 +161,13 @@ export default function TradingPage() {
         </div>
         <div className="flex gap-2 sm:gap-3 flex-wrap">
           <button
-            onClick={() => { setForm({ ...TEST_TIMED_FORM }); setSelectedStrategies(['TEST_TIMED']); setShowCreateForm(true); }}
+            onClick={() => openCreateForm(TEST_TIMED_FORM, ['TEST_TIMED'])}
             className="px-5 py-2.5 bg-amber-600 hover:bg-amber-700 text-white font-medium rounded-lg transition-colors"
           >
             🧪 테스트 세션
           </button>
           <button
-            onClick={() => { setForm({ ...defaultForm }); setSelectedStrategies([]); setShowCreateForm(true); }}
+            onClick={() => openCreateForm(defaultForm, [])}
             className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors"
           >
             + 새 세션
@@ -190,13 +215,13 @@ export default function TradingPage() {
       {/* 새 세션 생성 모달 */}
       {showCreateForm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
-          <div className="bg-slate-800 border border-slate-600/50 rounded-xl p-8 max-w-lg w-full mx-4 shadow-2xl">
+          <div className="dark bg-slate-800 border border-slate-600/50 rounded-xl p-4 sm:p-8 max-w-lg w-full mx-4 max-h-[90dvh] overflow-y-auto shadow-2xl">
             <h2 className="text-xl font-bold text-white mb-6">
-              {isTestTimed(form) ? '🧪 테스트 세션 생성' : '새 매매 세션 생성'}
+              {isTestTimed ? '🧪 테스트 세션 생성' : '새 매매 세션 생성'}
             </h2>
 
             {/* TEST_TIMED 안내 배너 */}
-            {isTestTimed(form) && (
+            {isTestTimed && (
               <div className="mb-4 px-4 py-3 bg-amber-500/10 border border-amber-500/40 rounded-lg text-sm text-amber-300 space-y-1">
                 <p className="font-semibold">실전매매 동작 검증용 테스트 전략</p>
                 <ul className="text-xs text-amber-400 list-disc list-inside space-y-0.5">
@@ -209,7 +234,7 @@ export default function TradingPage() {
 
             <div className="space-y-4">
               {/* 전략 선택 (체크박스 멀티) */}
-              {!isTestTimed(form) && (
+              {!isTestTimed && (
                 <div>
                   <div className="flex items-center justify-between mb-1">
                     <label className="text-sm text-slate-400">
@@ -286,7 +311,7 @@ export default function TradingPage() {
               {/* 코인 선택 */}
               <div>
                 <label className="block text-sm text-slate-400 mb-1">코인</label>
-                {isTestTimed(form) ? (
+                {isTestTimed ? (
                   <div className="w-full bg-slate-700/50 border border-slate-600/50 text-slate-400 rounded-lg px-3 py-2 cursor-not-allowed">
                     KRW-ETH <span className="text-xs text-slate-500 ml-1">(고정)</span>
                   </div>
@@ -306,7 +331,7 @@ export default function TradingPage() {
               {/* 타임프레임 */}
               <div>
                 <label className="block text-sm text-slate-400 mb-1">타임프레임</label>
-                {isTestTimed(form) ? (
+                {isTestTimed ? (
                   <div className="w-full bg-slate-700/50 border border-slate-600/50 text-slate-400 rounded-lg px-3 py-2 cursor-not-allowed">
                     1분 (M1) <span className="text-xs text-slate-500 ml-1">(고정)</span>
                   </div>
@@ -339,7 +364,7 @@ export default function TradingPage() {
               {/* 투자금 */}
               <div>
                 <label className="block text-sm text-slate-400 mb-1">투자 원금 (KRW)</label>
-                {isTestTimed(form) ? (
+                {isTestTimed ? (
                   <div className="w-full bg-slate-700/50 border border-slate-600/50 text-slate-400 rounded-lg px-3 py-2 cursor-not-allowed">
                     10,000 KRW <span className="text-xs text-slate-500 ml-1">(고정)</span>
                   </div>
@@ -359,7 +384,7 @@ export default function TradingPage() {
               </div>
 
               {/* 손절률 / 투자비율 (테스트 전략은 숨김) */}
-              {!isTestTimed(form) && (
+              {!isTestTimed && (
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className="block text-sm text-slate-400 mb-1">손절률 (%)</label>
@@ -387,6 +412,19 @@ export default function TradingPage() {
                     <p className="text-xs text-slate-500 mt-1">가용금액의 {form.investRatio ?? 80}% 매수</p>
                   </div>
                 </div>
+              )}
+
+              {!isTestTimed && (
+                <>
+                  <MaxHoldHoursField value={maxHoldHours} onChange={setMaxHoldHours} error={holdHoursResult.error} />
+                  <EntryFilterFields
+                    values={entryFilter}
+                    onChange={setEntryFilter}
+                    timeframe={form.timeframe}
+                    includesDailySma={isDailySmaIncluded}
+                    error={entryFilterResult.error}
+                  />
+                </>
               )}
 
               {hasExperimentalSelected && (
@@ -419,16 +457,16 @@ export default function TradingPage() {
               </button>
               <button
                 onClick={handleCreate}
-                disabled={createSession.isPending || createMulti.isPending || (!isTestTimed(form) && selectedStrategies.length === 0)}
+                disabled={createSession.isPending || createMulti.isPending || cannotCreate}
                 className={`flex-1 px-4 py-2 text-white font-bold rounded-lg transition-colors disabled:opacity-50 ${
-                  isTestTimed(form)
+                  isTestTimed
                     ? 'bg-amber-600 hover:bg-amber-700'
                     : 'bg-blue-600 hover:bg-blue-700'
                 }`}
               >
                 {(createSession.isPending || createMulti.isPending)
                   ? '생성 중...'
-                  : !isTestTimed(form) && selectedStrategies.length >= 2
+                  : !isTestTimed && selectedStrategies.length >= 2
                     ? `${selectedStrategies.length}개 세션 생성`
                     : '세션 생성'}
               </button>

@@ -17,6 +17,8 @@ import com.cryptoautotrader.core.risk.ExitRuleChecker.StopLevels;
 import com.cryptoautotrader.core.risk.ExitRuleFormula;
 import com.cryptoautotrader.core.risk.ExitRuleOverrideParams;
 import com.cryptoautotrader.core.risk.SignalExitGate;
+import com.cryptoautotrader.core.risk.VolTargetProfile;
+import com.cryptoautotrader.core.risk.VolTargetSizing;
 import com.cryptoautotrader.core.selector.CompositePresets;
 import com.cryptoautotrader.strategy.Candle;
 import com.cryptoautotrader.strategy.Strategy;
@@ -166,6 +168,11 @@ public class BacktestEngine {
                 ? config.getEntryFilterBtcH1Candles()
                 : null;
         int btcMacroPtr = -1;
+
+        // 옵트인 역변동성 포지션 사이징(VT, H1 전용) — null이면 비활성(기존 v6 0% 영향).
+        VolTargetProfile volTarget = config.getVolTargetProfile() != null
+                ? VolTargetProfile.normalize(config.getVolTargetProfile())
+                : VolTargetProfile.fromMap(config.getStrategyParams());
 
         for (int i = Math.max(minCandles, tradeStart); i < candles.size() - 1; i++) {
             evaluatedBars++;
@@ -538,9 +545,12 @@ public class BacktestEngine {
                     config.resolveStopLossFloorPct(), window, estimatedEntry,
                     exitOverrides.slAtrMultiplierOr(ExitRuleFormula.defaultSlAtrMultiplier()));
 
-            // 포지션 사이징 (+ 동적 프로파일 감액 배수 반영)
+            // 포지션 사이징 (+ 동적 프로파일 감액 배수 + 옵트인 역변동성 사이징 반영)
             BigDecimal investAmount = exitChecker.calculateInvestAmount(capital, capital, slDistancePct);
             BigDecimal sizeMult = ema200SizeMult.multiply(blackSwanSizeMult);
+            if (volTarget != null) {
+                sizeMult = sizeMult.multiply(VolTargetSizing.scale(volTarget, window));
+            }
             if (sizeMult.compareTo(BigDecimal.ONE) < 0 && investAmount.compareTo(BigDecimal.ZERO) > 0) {
                 investAmount = investAmount.multiply(sizeMult).setScale(0, RoundingMode.DOWN);
                 BigDecimal minOrder = config.getExitRuleConfig().getMinInvestAmount();

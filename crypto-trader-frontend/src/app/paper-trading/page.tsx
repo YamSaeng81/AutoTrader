@@ -9,6 +9,9 @@ import Link from 'next/link';
 import { Loader2, Play, Square, Plus, TrendingUp, TrendingDown, Activity, Settings, History, Bell } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { parsePaperSessionBadges } from '@/lib/paperSessionBadges';
+import { parseEntryFilter, parseMaxHoldHours, sessionCreationOptions, type EntryFilterInput } from '@/lib/tradingFormOptions';
+import { EntryFilterFields } from '@/components/backtest/EntryFilterFields';
+import { MaxHoldHoursField } from '@/components/session-create/MaxHoldHoursField';
 import { isPendingValuation, krwOrDash, pctOrNull, positionStatusLabel, PENDING_VALUATION_LABEL, stopResultText, PaperStopResult } from '@/lib/paperValuation';
 import { format } from 'date-fns';
 
@@ -47,6 +50,8 @@ const STRATEGY_LABELS: Record<string, string> = {
 
 export default function PaperTradingPage() {
     const [showNewForm, setShowNewForm] = useState(false);
+    const [entryFilter, setEntryFilter] = useState<EntryFilterInput | null>(null);
+    const [maxHoldHours, setMaxHoldHours] = useState('');
     const [sessionFilter, setSessionFilter] = useState<SessionFilter>('all');
     // v1.153 G: 정지 응답의 청산 대기 수를 그대로 보인다(대기가 있으면 정산 완료가 아니다).
     const [stopNotice, setStopNotice] = useState<{ text: string; pending: boolean } | null>(null);
@@ -108,6 +113,10 @@ export default function PaperTradingPage() {
 
     const isDailySmaIncluded = selectedStrategies.includes('DAILY_SMA20');
     const isDailySmaOnly = isDailySmaIncluded && selectedStrategies.length === 1;
+    const isMulti = selectedStrategies.length >= 2;
+    const entryFilterResult = parseEntryFilter(entryFilter, config.timeframe, isDailySmaIncluded);
+    const holdHoursResult = parseMaxHoldHours(maxHoldHours, isMulti);
+    const hasOptionError = Boolean(entryFilterResult.error || holdHoursResult.error);
 
     // DAILY_SMA20 단독 선택으로 전환되면(복수 선택 해제 포함) 항상 H1로 보정한다.
     useEffect(() => {
@@ -132,21 +141,27 @@ export default function PaperTradingPage() {
     const isPending = startMutation.isPending || startMultiMutation.isPending;
     const isError = startMutation.isError || startMultiMutation.isError;
 
+    const closeNewForm = () => {
+        setShowNewForm(false);
+        setEntryFilter(null);
+        setMaxHoldHours('');
+    };
+
     const handleStart = () => {
-        if (selectedStrategies.length === 0) return;
-        const onSuccess = () => setShowNewForm(false);
+        if (selectedStrategies.length === 0 || hasOptionError) return;
         // 신규 모의투자 세션은 백테스트·실전과 동일한 Phase 0 정합성(LIVE_ALIGNED)으로 기본 생성한다.
         // 기존 운영 중인 66개 검증 세션(522~587)은 키가 없는 상태로 유지되어 종전 경로를 보존한다.
         const alignedParams = { ...(config.strategyParams ?? {}), paperExecutionMode: 'LIVE_ALIGNED' };
-        if (selectedStrategies.length === 1) {
-            startMutation.mutate(
-                { ...config, strategyType: selectedStrategies[0], strategyParams: alignedParams },
-                { onSuccess }
+        const options = sessionCreationOptions(entryFilterResult.value, holdHoursResult.value, alignedParams);
+        if (isMulti) {
+            startMultiMutation.mutate(
+                { ...config, strategyTypes: selectedStrategies, strategyParams: options.strategyParams },
+                { onSuccess: closeNewForm }
             );
         } else {
-            startMultiMutation.mutate(
-                { ...config, strategyTypes: selectedStrategies, strategyParams: alignedParams },
-                { onSuccess }
+            startMutation.mutate(
+                { ...config, strategyType: selectedStrategies[0], ...options },
+                { onSuccess: closeNewForm }
             );
         }
     };
@@ -212,7 +227,7 @@ export default function PaperTradingPage() {
                     )}
                     {canAddMore && (
                         <button
-                            onClick={() => setShowNewForm(v => !v)}
+                            onClick={() => showNewForm ? closeNewForm() : setShowNewForm(true)}
                             className="flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-xl shadow-sm transition-colors"
                         >
                             <Plus className="w-4 h-4" />
@@ -360,7 +375,21 @@ export default function PaperTradingPage() {
                                 <span className="absolute inset-y-0 right-4 flex items-center text-xs font-medium text-slate-400">KRW</span>
                             </div>
                         </div>
+                        <MaxHoldHoursField
+                            value={maxHoldHours}
+                            onChange={setMaxHoldHours}
+                            error={holdHoursResult.error}
+                            hint={isMulti ? '모의투자 일괄 생성에서는 최대 보유시간을 비워 두세요.' : undefined}
+                        />
                     </div>
+
+                    <EntryFilterFields
+                        values={entryFilter}
+                        onChange={setEntryFilter}
+                        timeframe={config.timeframe}
+                        includesDailySma={isDailySmaIncluded}
+                        error={entryFilterResult.error}
+                    />
 
                     {/* Telegram notification toggle */}
                     <label className="flex items-center gap-3 cursor-pointer select-none w-fit">
@@ -391,14 +420,14 @@ export default function PaperTradingPage() {
                     <div className="flex items-center gap-3 pt-2">
                         <button
                             onClick={handleStart}
-                            disabled={isPending || selectedStrategies.length === 0}
+                            disabled={isPending || selectedStrategies.length === 0 || hasOptionError}
                             className="flex items-center gap-2 px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-xl shadow-sm transition-colors disabled:opacity-50"
                         >
                             {isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Play className="w-4 h-4" fill="currentColor" />}
                             {selectedStrategies.length >= 2 ? `${selectedStrategies.length}개 세션 시작` : '시작'}
                         </button>
                         <button
-                            onClick={() => setShowNewForm(false)}
+                            onClick={closeNewForm}
                             className="px-4 py-2.5 text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-800 dark:hover:text-slate-100 transition-colors"
                         >
                             취소

@@ -3,6 +3,7 @@ package com.cryptoautotrader.core.backtest;
 import com.cryptoautotrader.core.risk.EntryFilterProfile;
 import com.cryptoautotrader.core.risk.ExitRuleConfig;
 import com.cryptoautotrader.core.risk.ProfitTrailingProfile;
+import com.cryptoautotrader.core.risk.VolTargetProfile;
 import com.cryptoautotrader.strategy.Candle;
 import lombok.Builder;
 import lombok.Getter;
@@ -122,6 +123,9 @@ public class BacktestConfig {
      * {@code entryFilterProfile}이 null이거나 F1이 꺼져 있으면 사용하지 않는다.
      */
     private final List<Candle> entryFilterBtcH1Candles;
+
+    /** 옵트인 역변동성 포지션 사이징 프로파일(H1 전용) — null이면 비활성(기존 v6와 동일). */
+    private final VolTargetProfile volTargetProfile;
 
     public ExitRuleConfig getExitRuleConfig() {
         return exitRuleConfig != null ? exitRuleConfig : ExitRuleConfig.defaults();

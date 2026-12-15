@@ -38,6 +38,7 @@ import java.util.stream.Collectors;
 import com.cryptoautotrader.core.risk.EntryFilterProfile;
 import com.cryptoautotrader.core.risk.ExitRuleFormula;
 import com.cryptoautotrader.core.risk.ProfitTrailingProfile;
+import com.cryptoautotrader.core.risk.VolTargetProfile;
 import com.cryptoautotrader.core.risk.SignalExitGate;
 import com.cryptoautotrader.api.entity.DynamicSessionEntity;
 
@@ -156,9 +157,30 @@ public class BacktestService {
                                             Boolean signalExitEnabled, Boolean dynamicEntryProfile,
                                             ProfitTrailingProfile profitTrailingProfile,
                                             EntryFilterProfile entryFilterProfile) {
+        return runBacktest(strategyType, coinPair, timeframe, startDate, endDate,
+                initialCapital, slippagePct, feePct, strategyParams,
+                fillSimEnabled, impactFactor, fillRatio,
+                maxHoldHours, stopLossPct, signalExitEnabled, dynamicEntryProfile,
+                profitTrailingProfile, entryFilterProfile, null);
+    }
+
+    /**
+     * 단건 백테스트 실행 (옵트인 역변동성 포지션 사이징 포함).
+     */
+    public Map<String, Object> runBacktest(String strategyType, String coinPair, String timeframe,
+                                            LocalDate startDate, LocalDate endDate,
+                                            BigDecimal initialCapital, BigDecimal slippagePct,
+                                            BigDecimal feePct, Map<String, Object> strategyParams,
+                                            boolean fillSimEnabled, BigDecimal impactFactor, BigDecimal fillRatio,
+                                            Integer maxHoldHours, BigDecimal stopLossPct,
+                                            Boolean signalExitEnabled, Boolean dynamicEntryProfile,
+                                            ProfitTrailingProfile profitTrailingProfile,
+                                            EntryFilterProfile entryFilterProfile,
+                                            VolTargetProfile volTargetProfile) {
 
         StrategyEnablementGate.assertAllowedTimeframe(strategyType, timeframe);
         EntryFilterProfile effectiveEntryFilter = resolveEffectiveEntryFilter(entryFilterProfile, strategyParams);
+        VolTargetProfile effectiveVolTarget = resolveEffectiveVolTarget(volTargetProfile, strategyParams);
 
         Instant start = startDate.atStartOfDay(ZoneId.of("Asia/Seoul")).toInstant();
         Instant end = endDate.atStartOfDay(ZoneId.of("Asia/Seoul")).toInstant();
@@ -197,6 +219,7 @@ public class BacktestService {
                 .profitTrailingProfile(profitTrailingProfile)
                 .entryFilterProfile(effectiveEntryFilter)
                 .entryFilterBtcH1Candles(btcH1MacroCandles)
+                .volTargetProfile(effectiveVolTarget)
                 .btcCandles(btcCandles)
                 .build();
 
@@ -272,9 +295,29 @@ public class BacktestService {
                                                Boolean signalExitEnabled, Boolean dynamicEntryProfile,
                                                ProfitTrailingProfile profitTrailingProfile,
                                                EntryFilterProfile entryFilterProfile) {
+        return runWalkForward(strategyType, coinPair, timeframe, startDate, endDate,
+                inSampleRatio, windowCount, initialCapital, slippagePct, feePct, strategyParams,
+                maxHoldHours, stopLossPct, signalExitEnabled, dynamicEntryProfile,
+                profitTrailingProfile, entryFilterProfile, null);
+    }
+
+    /**
+     * Walk-Forward 검증 실행 (옵트인 역변동성 포지션 사이징 포함).
+     */
+    public Map<String, Object> runWalkForward(String strategyType, String coinPair, String timeframe,
+                                               LocalDate startDate, LocalDate endDate,
+                                               double inSampleRatio, int windowCount,
+                                               BigDecimal initialCapital, BigDecimal slippagePct,
+                                               BigDecimal feePct, Map<String, Object> strategyParams,
+                                               Integer maxHoldHours, BigDecimal stopLossPct,
+                                               Boolean signalExitEnabled, Boolean dynamicEntryProfile,
+                                               ProfitTrailingProfile profitTrailingProfile,
+                                               EntryFilterProfile entryFilterProfile,
+                                               VolTargetProfile volTargetProfile) {
 
         StrategyEnablementGate.assertAllowedTimeframe(strategyType, timeframe);
         EntryFilterProfile effectiveEntryFilter = resolveEffectiveEntryFilter(entryFilterProfile, strategyParams);
+        VolTargetProfile effectiveVolTarget = resolveEffectiveVolTarget(volTargetProfile, strategyParams);
 
         Instant start = startDate.atStartOfDay(ZoneId.of("Asia/Seoul")).toInstant();
         Instant end = endDate.atStartOfDay(ZoneId.of("Asia/Seoul")).toInstant();
@@ -309,6 +352,7 @@ public class BacktestService {
                 .profitTrailingProfile(profitTrailingProfile)
                 .entryFilterProfile(effectiveEntryFilter)
                 .entryFilterBtcH1Candles(btcH1MacroCandles)
+                .volTargetProfile(effectiveVolTarget)
                 .btcCandles(btcCandles)
                 .build();
 
@@ -707,6 +751,22 @@ public class BacktestService {
             Integer maxHoldHours, BigDecimal stopLossPct, Boolean signalExitEnabled,
             ProfitTrailingProfile profitTrailingProfile,
             EntryFilterProfile entryFilterProfile) {
+        return runBatchBacktest(coinPairs, strategyTypes, timeframe, startDate, endDate,
+                initialCapital, slippagePct, feePct, maxHoldHours, stopLossPct, signalExitEnabled,
+                profitTrailingProfile, entryFilterProfile, null);
+    }
+
+    /**
+     * 다수 코인 × 다수 전략 배치 백테스트 실행 (옵트인 역변동성 포지션 사이징 포함).
+     */
+    public List<Map<String, Object>> runBatchBacktest(
+            List<String> coinPairs, List<String> strategyTypes, String timeframe,
+            LocalDate startDate, LocalDate endDate,
+            BigDecimal initialCapital, BigDecimal slippagePct, BigDecimal feePct,
+            Integer maxHoldHours, BigDecimal stopLossPct, Boolean signalExitEnabled,
+            ProfitTrailingProfile profitTrailingProfile,
+            EntryFilterProfile entryFilterProfile,
+            VolTargetProfile volTargetProfile) {
 
         Instant start = startDate.atStartOfDay(ZoneId.of("Asia/Seoul")).toInstant();
         Instant end   = endDate.atStartOfDay(ZoneId.of("Asia/Seoul")).toInstant();
@@ -716,6 +776,7 @@ public class BacktestService {
         BigDecimal fee      = feePct         != null ? feePct         : DEFAULT_FEE;
         int effectiveMaxHoldHours = maxHoldHours != null ? maxHoldHours : BACKTEST_MAX_HOLD_HOURS;
         EntryFilterProfile effectiveEntryFilter = EntryFilterProfile.normalize(entryFilterProfile);
+        VolTargetProfile effectiveVolTarget = VolTargetProfile.normalize(volTargetProfile);
         List<Candle> btcH1MacroCandles = (effectiveEntryFilter != null && effectiveEntryFilter.blockBtcBearMacro())
                 ? fetchBtcH1MacroCandles(start, end)
                 : null;
@@ -752,6 +813,7 @@ public class BacktestService {
                             .profitTrailingProfile(profitTrailingProfile)
                             .entryFilterProfile(effectiveEntryFilter)
                             .entryFilterBtcH1Candles(btcH1MacroCandles)
+                            .volTargetProfile(effectiveVolTarget)
                             .btcCandles(btcCandles)
                             .build();
 
@@ -1038,6 +1100,11 @@ public class BacktestService {
         if (effectiveEntryFilter != null) {
             overrides.put("entryFilter", effectiveEntryFilter.toMap());
         }
+        VolTargetProfile effectiveVolTarget = resolveEffectiveVolTarget(
+                config.getVolTargetProfile(), config.getStrategyParams());
+        if (effectiveVolTarget != null) {
+            overrides.put("volTarget", effectiveVolTarget.toMap());
+        }
         if (config.isDynamicEntryProfile()) {
             overrides.put("dynamicEntryProfile", true);
         }
@@ -1219,6 +1286,12 @@ public class BacktestService {
             EntryFilterProfile explicit, Map<String, Object> strategyParams) {
         EntryFilterProfile normalized = EntryFilterProfile.normalize(explicit);
         return normalized != null ? normalized : EntryFilterProfile.fromMap(strategyParams);
+    }
+
+    private static VolTargetProfile resolveEffectiveVolTarget(
+            VolTargetProfile explicit, Map<String, Object> strategyParams) {
+        VolTargetProfile normalized = VolTargetProfile.normalize(explicit);
+        return normalized != null ? normalized : VolTargetProfile.fromMap(strategyParams);
     }
 
     private List<Candle> toCandles(List<CandleDataEntity> entities) {

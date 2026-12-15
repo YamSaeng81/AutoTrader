@@ -325,6 +325,7 @@ export interface PaperTradingStartRequest {
   coinPair: string;
   timeframe: string;
   initialCapital: number;
+  maxHoldHours?: number;
   strategyParams?: Record<string, unknown>;
   enableTelegram?: boolean;
 }
@@ -438,14 +439,16 @@ export interface LiveTradingSession {
   circuitBreakerTriggeredAt: string | null;
 }
 
-export interface MultiStrategyLiveRequest {
+export interface MultiStrategyLiveTradingRequest {
   strategyTypes: string[];
   coinPair: string;
   timeframe: string;
   initialCapital: number;
   stopLossPct?: number;
   investRatio?: number;
+  maxHoldHours?: number;
   allowExperimentalLive?: boolean;
+  strategyParams?: Record<string, unknown>;
 }
 
 export interface LiveTradingStartRequest {
@@ -455,6 +458,7 @@ export interface LiveTradingStartRequest {
   initialCapital: number;
   stopLossPct?: number;
   investRatio?: number;
+  maxHoldHours?: number;
   allowExperimentalLive?: boolean;
   strategyParams?: Record<string, unknown>;
 }

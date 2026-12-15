@@ -2,7 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { tradingApi } from '@/lib/api';
 import type {
   TradingStatus, Position, LiveOrder, ExchangeHealth, RiskConfig,
-  PageResponse, LiveTradingSession, LiveTradingStartRequest, MultiStrategyLiveRequest,
+  PageResponse, LiveTradingSession, LiveTradingStartRequest, MultiStrategyLiveTradingRequest,
 } from '@/lib/types';
 
 // ─── Query Keys ──────────────────────────────────────────────────────────────
@@ -65,7 +65,7 @@ export function useCreateTradingSession() {
 export function useCreateMultipleTradingSessions() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: MultiStrategyLiveRequest) => tradingApi.createMulti(req),
+    mutationFn: (req: MultiStrategyLiveTradingRequest) => tradingApi.createMulti(req),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: tradingKeys.sessions() });
       qc.invalidateQueries({ queryKey: tradingKeys.status() });

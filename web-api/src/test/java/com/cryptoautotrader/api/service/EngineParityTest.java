@@ -439,6 +439,31 @@ class EngineParityTest {
         }
     }
 
+    @Test
+    @DisplayName("옵트인 역변동성 사이징(VolTargetSizing)과 단일 파서를 네 경로가 공유한다")
+    void volTargetSizingIsShared() {
+        String bt = stripComments(backtestSource());
+        assertThat(bt)
+                .as("BACKTEST 가 공용 역변동성 계산기(VolTargetSizing.scale)를 쓰지 않는다")
+                .contains("VolTargetSizing.scale");
+        assertThat(bt)
+                .as("BACKTEST 가 공용 역변동성 파서(VolTargetProfile.fromMap)를 쓰지 않는다")
+                .contains("VolTargetProfile.fromMap");
+
+        for (String engine : new String[] {"Live", "Dynamic", "Paper"}) {
+            String src = stripComments(source(engine));
+            assertThat(src)
+                    .as("%s 가 공용 역변동성 계산기(VolTargetSizing.scale)를 쓰지 않는다", engine)
+                    .contains("VolTargetSizing.scale");
+            assertThat(src)
+                    .as("%s 가 공용 역변동성 파서(VolTargetProfile.fromMap)를 쓰지 않는다", engine)
+                    .contains("VolTargetProfile.fromMap");
+            assertThat(src)
+                    .as("%s 가 세션 생성 시 volTarget 검증(VolTargetValidation.validateStrategyParams)을 빠뜨렸다", engine)
+                    .contains("VolTargetValidation.validateStrategyParams");
+        }
+    }
+
     /**
      * 판정 <b>구현</b>이 한 곳뿐이다 — 호출만 공유하고 조건식을 남겨 두면 의미가 없다.
      *

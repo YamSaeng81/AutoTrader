@@ -1,11 +1,12 @@
 import { useId } from 'react';
-import type { EntryFilterRequest, Timeframe } from '@/lib/types';
+import {
+    entryFilterDailySmaMessage,
+    entryFilterH1Message,
+    entryFilterNumberFields,
+    type EntryFilterInput,
+} from '@/lib/tradingFormOptions';
 
-export interface EntryFilterInput {
-    blockBtcBearMacro: boolean;
-    minCoinRet24hPct: string;
-    minVolumeRatio20: string;
-}
+export { parseEntryFilter, type EntryFilterInput } from '@/lib/tradingFormOptions';
 
 const emptyFilter: EntryFilterInput = {
     blockBtcBearMacro: false,
@@ -19,41 +20,10 @@ const recommendedFilter: EntryFilterInput = {
     minCoinRet24hPct: '3.0',
 };
 
-const numberFields = [
-    { key: 'minCoinRet24hPct', label: 'F2 · 코인 24시간 수익률 하한 (%)', min: 0, max: 20 },
-    { key: 'minVolumeRatio20', label: 'F3 · 직전 20봉 평균 대비 거래량 하한 (배)', min: 1, max: 10 },
-] as const;
-
-const dailySmaMessage = 'DAILY_SMA20에는 진입 품질 필터를 적용할 수 없습니다.';
-const h1Message = 'F1(BTC 약세 차단)과 추천 프리셋은 H1에서만 사용할 수 있습니다.';
-
-export function parseEntryFilter(values: EntryFilterInput | null, timeframe: Timeframe, includesDailySma: boolean): {
-    value?: EntryFilterRequest;
-    error?: string;
-} {
-    if (!values) return {};
-    if (includesDailySma) return { error: dailySmaMessage };
-    if (values.blockBtcBearMacro && timeframe !== 'H1') return { error: h1Message };
-
-    const value: EntryFilterRequest = {};
-    if (values.blockBtcBearMacro) value.blockBtcBearMacro = true;
-
-    for (const { key, label, min, max } of numberFields) {
-        if (!values[key].trim()) continue;
-        const number = Number(values[key]);
-        if (!Number.isFinite(number) || number < min || number > max) {
-            return { error: `${label} 범위는 ${min.toFixed(1)}~${max.toFixed(1)}입니다.` };
-        }
-        value[key] = number;
-    }
-
-    return Object.keys(value).length ? { value } : {};
-}
-
 interface EntryFilterFieldsProps {
     values: EntryFilterInput | null;
     onChange: (values: EntryFilterInput | null) => void;
-    timeframe: Timeframe;
+    timeframe: string;
     includesDailySma: boolean;
     error?: string;
 }
@@ -63,7 +33,7 @@ const checkboxClass = 'h-4 w-4 accent-indigo-600 dark:accent-indigo-400 disabled
 export function EntryFilterFields({ values, onChange, timeframe, includesDailySma, error }: EntryFilterFieldsProps) {
     const messageId = useId();
     const isH1 = timeframe === 'H1';
-    const message = error ?? (includesDailySma ? dailySmaMessage : values && !isH1 ? h1Message : undefined);
+    const message = error ?? (includesDailySma ? entryFilterDailySmaMessage : values && !isH1 ? entryFilterH1Message : undefined);
 
     return (
         <fieldset className="space-y-3 rounded-xl border border-slate-200 p-4 dark:border-slate-700">
@@ -77,7 +47,7 @@ export function EntryFilterFields({ values, onChange, timeframe, includesDailySm
                     aria-describedby={message ? messageId : undefined}
                     onChange={e => onChange(e.target.checked ? emptyFilter : null)}
                 />
-                진입 품질 필터 (옵트인)
+                진입 품질 필터 (선택)
             </label>
             {values && !includesDailySma && (
                 <>
@@ -102,7 +72,7 @@ export function EntryFilterFields({ values, onChange, timeframe, includesDailySm
                         F1 · BTC 약세 차단 (H1 전용)
                     </label>
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                        {numberFields.map(({ key, label, min, max }) => (
+                        {entryFilterNumberFields.map(({ key, label, min, max }) => (
                             <label key={key} className="space-y-2 text-sm text-slate-700 dark:text-slate-200">
                                 <span className="block">{label}</span>
                                 <input

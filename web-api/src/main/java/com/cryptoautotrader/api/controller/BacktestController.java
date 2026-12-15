@@ -43,6 +43,11 @@ public class BacktestController {
         var entryFilterProfile = EntryFilterRequest.toProfileOrNull(req.getEntryFilter());
         EntryFilterValidation.validateForRequest(entryFilterProfile, req.getTimeframe(), List.of(req.getStrategyType()));
         EntryFilterValidation.validateStrategyParams(req.getConfig(), req.getTimeframe(), req.getStrategyType());
+        var volTargetProfile = com.cryptoautotrader.api.dto.VolTargetRequest.toProfileOrNull(req.getVolTarget());
+        com.cryptoautotrader.api.service.VolTargetValidation.validateForRequest(
+                volTargetProfile, req.getTimeframe(), List.of(req.getStrategyType()));
+        com.cryptoautotrader.api.service.VolTargetValidation.validateStrategyParams(
+                req.getConfig(), req.getTimeframe(), req.getStrategyType());
         boolean fillSimEnabled = req.getFillSimulation() != null && req.getFillSimulation().isEnabled();
         Map<String, Object> result = backtestService.runBacktest(
                 req.getStrategyType(), req.getCoinPair(), req.getTimeframe(),
@@ -55,7 +60,8 @@ public class BacktestController {
                 req.getMaxHoldHours(), req.getStopLossPct(),
                 req.getStrategySignalExitEnabled(), req.getDynamicEntryProfile(),
                 ProfitTrailingRequest.toProfileOrNull(req.getProfitTrailing()),
-                entryFilterProfile
+                entryFilterProfile,
+                volTargetProfile
         );
         return ApiResponse.ok(result);
     }
@@ -65,6 +71,11 @@ public class BacktestController {
         var entryFilterProfile = EntryFilterRequest.toProfileOrNull(req.getEntryFilter());
         EntryFilterValidation.validateForRequest(entryFilterProfile, req.getTimeframe(), List.of(req.getStrategyType()));
         EntryFilterValidation.validateStrategyParams(req.getConfig(), req.getTimeframe(), req.getStrategyType());
+        var volTargetProfile = com.cryptoautotrader.api.dto.VolTargetRequest.toProfileOrNull(req.getVolTarget());
+        com.cryptoautotrader.api.service.VolTargetValidation.validateForRequest(
+                volTargetProfile, req.getTimeframe(), List.of(req.getStrategyType()));
+        com.cryptoautotrader.api.service.VolTargetValidation.validateStrategyParams(
+                req.getConfig(), req.getTimeframe(), req.getStrategyType());
         Map<String, Object> result = backtestService.runWalkForward(
                 req.getStrategyType(), req.getCoinPair(), req.getTimeframe(),
                 req.getStartDate(), req.getEndDate(),
@@ -74,7 +85,8 @@ public class BacktestController {
                 req.getMaxHoldHours(), req.getStopLossPct(),
                 req.getStrategySignalExitEnabled(), req.getDynamicEntryProfile(),
                 ProfitTrailingRequest.toProfileOrNull(req.getProfitTrailing()),
-                entryFilterProfile
+                entryFilterProfile,
+                volTargetProfile
         );
         return ApiResponse.ok(result);
     }
@@ -255,6 +267,9 @@ public class BacktestController {
     public ApiResponse<Map<String, Object>> runBatchAsync(@Valid @RequestBody BatchBacktestRequest req) {
         EntryFilterValidation.validateForRequest(
                 EntryFilterRequest.toProfileOrNull(req.getEntryFilter()), req.getTimeframe(), req.getStrategyTypes());
+        com.cryptoautotrader.api.service.VolTargetValidation.validateForRequest(
+                com.cryptoautotrader.api.dto.VolTargetRequest.toProfileOrNull(req.getVolTarget()),
+                req.getTimeframe(), req.getStrategyTypes());
         Long jobId = backtestJobService.submitBatchJob(req);
         int total = req.getCoinPairs().size() * req.getStrategyTypes().size();
         return ApiResponse.ok(Map.of(
@@ -339,6 +354,9 @@ public class BacktestController {
             @Valid @RequestBody WalkForwardBatchRequest req) {
         EntryFilterValidation.validateForRequest(
                 EntryFilterRequest.toProfileOrNull(req.getEntryFilter()), req.getTimeframe(), req.getStrategyTypes());
+        com.cryptoautotrader.api.service.VolTargetValidation.validateForRequest(
+                com.cryptoautotrader.api.dto.VolTargetRequest.toProfileOrNull(req.getVolTarget()),
+                req.getTimeframe(), req.getStrategyTypes());
         Long jobId = backtestJobService.submitWalkForwardBatchJob(req);
         int total = req.getCoinPairs().size() * req.getStrategyTypes().size();
         return ApiResponse.ok(Map.of(

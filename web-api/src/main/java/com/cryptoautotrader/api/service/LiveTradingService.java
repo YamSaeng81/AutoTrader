@@ -388,6 +388,8 @@ public class LiveTradingService {
         LiveEntryLimit.validateForCreate(req.getStrategyParams());
         EntryFilterValidation.validateStrategyParams(
                 req.getStrategyParams(), req.getTimeframe(), req.getStrategyType());
+        VolTargetValidation.validateStrategyParams(
+                req.getStrategyParams(), req.getTimeframe(), req.getStrategyType());
         // 비활성 전략 차단 — DYNAMIC에만 있던 검사를 2026-08-18에 이 경로에도 건다.
         // kill criteria가 폐기 시 전략을 비활성화하는 목적(같은 전략으로 새 세션을 만들어
         // 재개하는 것을 막는 것)이 세 진입점 중 하나만 막혀 있으면 달성되지 않는다.
@@ -1678,6 +1680,11 @@ public class LiveTradingService {
         }
 
         BigDecimal ratio = session.getInvestRatio() != null ? session.getInvestRatio() : exitConfig().getInvestRatio();
+        com.cryptoautotrader.core.risk.VolTargetProfile vtProfile =
+                com.cryptoautotrader.core.risk.VolTargetProfile.fromMap(session.getStrategyParams());
+        if (vtProfile != null) {
+            ratio = ratio.multiply(com.cryptoautotrader.core.risk.VolTargetSizing.scale(vtProfile, evalCandles));
+        }
         BigDecimal baseAmount = session.getAvailableKrw().multiply(ratio);
         // 🔴 요청액은 예약 전에 둘째 자리 버림 — 이 금액으로 최소 주문·한도를 보고 예약한다 (리뷰 2026-10-31, {@link BalanceAmounts}).
         BigDecimal investAmount = BalanceAmounts.buyRequest(session.getMaxInvestment() != null

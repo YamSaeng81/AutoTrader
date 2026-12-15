@@ -219,6 +219,8 @@ public class PaperTradingService {
         strategyEnablementGate.assertEnabled(req.getStrategyType(), req.getTimeframe());
         EntryFilterValidation.validateStrategyParams(
                 req.getStrategyParams(), req.getTimeframe(), req.getStrategyType());
+        VolTargetValidation.validateStrategyParams(
+                req.getStrategyParams(), req.getTimeframe(), req.getStrategyType());
         // 1회 매수 상한·최소 원금 (2026-11-10, PaperMaxInvestment) — DTO 검증을 거치지 않는 호출도 같은 조건으로 막는다.
         String capitalViolation = PaperMaxInvestment.capitalViolation(req.getInitialCapital(), req.getStrategyParams());
         if (capitalViolation != null) {
@@ -1948,6 +1950,11 @@ public class PaperTradingService {
         // 투자금: LIVE와 동일하게 availableKrw × investRatio (세션값 우선, 없으면 risk_config 기본값)
         BigDecimal ratio = session.getInvestRatio() != null
                 ? session.getInvestRatio() : exitChecker().getConfig().getInvestRatio();
+        com.cryptoautotrader.core.risk.VolTargetProfile vtProfile =
+                com.cryptoautotrader.core.risk.VolTargetProfile.fromMap(session.getStrategyParams());
+        if (vtProfile != null) {
+            ratio = ratio.multiply(com.cryptoautotrader.core.risk.VolTargetSizing.scale(vtProfile, evalCandles));
+        }
         // 1회 매수 상한 (2026-11-10, PaperMaxInvestment) — LIVE executeSessionBuy 와 같은 min(가용 × 비율, 상한) 뒤 둘째 자리 버림.
         //   키가 없는 세션은 종전과 같은 식이다.
         BigDecimal baseAmount = session.getAvailableKrw().multiply(ratio);
