@@ -1,17 +1,17 @@
 ﻿<#
 .SYNOPSIS
-    운영 서버(yhpapa.iptime.org) 증분 안전 배포 스크립트 (f67fbc20a -> 현재 커밋 HEAD)
+    운영 서버(yhpapa.iptime.org) 증분 안전 배포 스크립트 (98e21b8d -> 현재 커밋 HEAD)
 
 .DESCRIPTION
-    1) 로컬 nerite 작업 트리가 깨끗하고 BaseCommit(기본 f67fbc20a)의 후손인지 검증 후
+    1) 로컬 nerite 작업 트리가 깨끗하고 BaseCommit(기본 98e21b8d)의 후손인지 검증 후
        git bundle(BaseCommit..HEAD) 생성
     2) 운영 서버 1차 SSH 연결 — 번들 인라인 업로드(base64) + 읽기 전용 사전 점검:
        - 서버 HEAD가 BaseCommit과 일치하는지 확인
        - 추적 수정 파일이 docker-compose.prod.yml 1개뿐인지 확인
-       - docker-compose.prod.yml Stage-C SHA-256(f4c40a97...) 확인
+       - docker-compose.prod.yml Stage-C SHA-256(56283f2b... — FD03·FD06 활성화 반영) 확인
        - 실자금 열린 포지션(OPEN/CLOSING) = 0 및 미결 주문(PENDING/INTENT_READY/SUBMITTING/UNKNOWN/SUBMITTED/PARTIAL_FILLED) = 0 강제
        - 미추적/무시 파일(.gitignore 포함)과 신규 커밋 경로 충돌 0건 검증
-       - Flyway 최신 버전(V98) 확인
+       - Flyway 최신 버전(V101) 확인
     3) 사용자 최종 승인('YES') 후 2차 SSH 연결(총 SSH 2회로 포트 1822 연속 접속 제한 회피):
        - docker-compose.prod.yml을 docker-compose.prod.yml.bak-inc로 백업
        - bundle 체크아웃 후 Stage-C docker-compose.prod.yml 그대로 복원 (SHA-256 불변 검증)
@@ -26,8 +26,8 @@ param(
     [string]$SshHost = "yhpapa.iptime.org",
     [int]$SshPort = 1822,
     [string]$SshUser = "manicstr",
-    [string]$BaseCommit = "f67fbc20a",
-    [string]$ExpectedComposeSha = "f4c40a978b05f12fa63a5e082421e22fd2a84d74dda53256f83686249064826e",
+    [string]$BaseCommit = "98e21b8d",
+    [string]$ExpectedComposeSha = "56283f2b32fb13401ebd9b620057802888870d0fac66c3cbe2e4effc7ab9896a",
     [switch]$SkipUpload
 )
 

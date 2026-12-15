@@ -1,36 +1,34 @@
 # 현재 인계
 
-**12-15 15:13 운영 증분 배포 완료 (`e12f0879 → 451c5ccf`, Flyway V100·V101) & Next Alpha #2 드롭 확정 · 차기 FD06 준비:**
-- **운영 배포 완료 (`451c5ccf`, 2-SSH 무중단):**
-  - **FE05 3·4차 UI:** `/performance`·`/paper-trading/history` 보호 `#522..587` 완전 차단(모의 성과 호출 0건·일괄 CSV 제거), `/trading/history`·`/logs`·`/logs/signal-quality` 오류/빈값/삭제 가드 및 라이트·다크 WCAG AA.
-  - **FD03 풀스택 (`V100`):** `V100__session_equity_snapshot.sql`·`SessionEquitySnapshotService`(기본 `app.equity-snapshot.enabled=false` 유지, `#522..587` 수집 제외·API 403, Claude **110/110 GO**) + `SessionEquityCurveCard` 3개 세션 상세 연결.
-  - **FD02 풀스택 (`V101`):** `V101__capital_ledger_event.sql` 실자금 Append-only 변동 원장(17개 쓰기 지점 전수 연결, 배포 즉시 자동 기록 개시, Claude **86/86 GO**) + 단건 조회 API + LIVE/DYNAMIC `REAL` 전용 `SessionCapitalLedgerCard` 지연 로드 탭(Claude **120/120 GO**).
-- **이전 운영 배포 (`e12f0879`, 14:05 KST):** FD04 3·4차(`LIVE_EMERGENCY`·15분 쿨다운·`BACKEND_PID1=java`), FD01 풀스택(`V99__entry_pause_state.sql`·신규 진입 일시중지/달력월 한도 기본 0), FD15 1·2차·FE05 1·2차 반영.
-- **알파 사전 연구 드롭 기록 (홀드아웃 미개방·사후 튜닝 0건):**
-  - **Next Alpha #1 드롭:** 무기한선물 음수 펀딩+베이시스 반등 24h 현물 매수 — 개발 구간 Net PF `1.01`·Sharpe `0.06`·BTC/ETH 0건 ([funding-basis-dev-20261215.json](evidence/funding-basis-dev-20261215.json)).
-  - **Next Alpha #2 드롭:** 업비트 `KRW-BTC` 국지적 할인 회복([사전등록서](KRW_BTC_DISCOUNT_PREREG_20261215.md)) — 개발 구간 커버리지 `99.64%`·2건 승률 `100%`·평균 순수익 `+1.093%`·할인 축소 중앙값 `+1.150%p`였으나 완료 거래 **2건/30건** 미달(`DROP_DEV_FAILED`, [krw-btc-discount-dev-20261215.json](evidence/krw-btc-discount-dev-20261215.json)).
-- **차기 진행 상태 (내일 12-16 착수 순):**
-  - ✅ **FD06 1·2차 풀스택 (읽기 전용 계좌 ↔ 세션 자본 대조):** `AccountReconciliationService`·`AccountReconciliationController`(`GET /api/v1/trading/account-reconciliation`) + `/account` 독립 카드(`AccountReconciliationCard`) 구현 및 Claude 운영 코드 0결함 감사 완료(테스트 7번 `doThrow`/`doReturn` 및 UI null/프로토타입 키 보완 반영). 로컬 검증·커밋 후 운영 배포하여 실제 계좌 대조 첫 관측 예정.
-  - 🔄 **우선 A 차기 패치 — `LiveTradingService.detectUntrackedBalances` 결함 3건 (`:3232`·`:3307`·`:3363`):** FD06 운영 관측 후 LIVE 포지션 0건 조기 반환 제거 + `DYN_PAPER` 포지션·실패 매수 배제 일괄 수정 및 통합 테스트 예정. (함께 검토: FD06 비차단 2건 — 시장가 `SUBMITTED` 보류 판정, `UNJUDGED` 시 불일치 경고 병기)
-  - ⏸️ **FD03 스냅숏 스케줄러 활성화 여부:** `application.yml`은 `${SESSION_EQUITY_SNAPSHOT_ENABLED:false}` 바인딩 완료이나 운영 `docker-compose.prod.yml`(Stage-C 고정 SHA)에 환경변수 전달 줄이 아직 없음 — 내일 compose 바인딩·활성화 후 모니터링 예정.
+**12-16 08:40 운영 증분 배포 완료 (`f149e10a → 98e21b8d`) & FD03·FD06 Stage-C 활성화 완료 (`SHA-256: 56283f2b…896a`):**
+- **운영 배포 완료 (`98e21b8d`, 2-SSH 무중단, Flyway V101 유지):**
+  - **우선 A 안전 패치 (`1a44e62a`):** `LiveTradingService.detectUntrackedBalances` 결함 3건 해소(LIVE 오픈 0건 조기 반환 제거 + `DYN_PAPER` 포지션·실패 매수 배제, 통합 테스트 7건, Claude **100/100 GO**).
+  - **FD06 풀스택 완성 (`f149e10a` + `6bedb1b7`·`4ae61c36`):** 읽기 전용 공유 계좌 ↔ 실자금 세션 자본 대조 API·`/account` 독립 카드 + DB 추적 0건 외부·에어드랍 `EXCLUDED_EXTERNAL` 투명 제외·시장가 `SUBMITTED` 미판정 보강·`UNJUDGED` 시 불일치 경고 병기·`매수평균가 미확인` 안내(BE 10/10 · FE 127/127 GO).
+  - **FE05 5차 UI (`8c4e51aa`):** `/admin/health-check`·`/settings/upbit-status` 라이트/다크 WCAG AA·오류/0원/미연결 분리·`EntryPauseNotice`·`PAPER #522..587` 마스킹(FE **131/131 + tsc/build GO**).
+  - **운영 스크립트 보강 (`98e21b8d`):** `deploy_incremental_to_prod.ps1` 미결 주문 6종 통일 및 `activate_fd03_fd06_stagec_prod.ps1` 추가.
+- **FD03·FD06 Stage-C 운영 활성화 (`activate_fd03_fd06_stagec_prod.ps1` 완료):**
+  - 기존 Stage-C compose 영구 백업(`docker-compose.prod.yml.stagec-f4c40a97`, `f4c40a97…826e`) 보존 후 `SESSION_EQUITY_SNAPSHOT_ENABLED="true"`·`ACCOUNT_RECONCILIATION_IGNORED_CURRENCIES="APENFT"` 2줄 삽입(`+2/-0`), `backend` 단독 재기동(`-t 90`), `/actuator/health` `UP`, **`PAPER #522..587` 스냅숏 행 `0` 검증 완료**.
+  - 새 Stage-C compose SHA `56283f2b32fb13401ebd9b620057802888870d0fac66c3cbe2e4effc7ab9896a`를 `deploy_incremental_to_prod.ps1` 기본값에 동기화 완료.
+  - 브라우저 `/account`에서 `APENFT` `외부·에어드랍 제외` 및 종합 `정상 일치(MATCH)` 육안 확인 대기.
+- **직전 운영 배포 요약 (`12-15`, `e12f0879`·`451c5ccf`·`f149e10a`):** FD01(`V99`)·FD02(`V101`)·FD03(`V100`)·FD04(`LIVE/DYN_EMERGENCY`·15분 쿨다운·`BACKEND_PID1=java`)·FD06 1·2차·FD15·FE05 1~4차 무중단 반영 완료. 알파 연구 Next Alpha #1(펀딩·베이시스, Net PF `1.01`)·#2(KRW-BTC 할인 회복, 2건/30건 미달) 모두 홀드아웃 미개방·튜닝 없이 드롭 확정([#1](evidence/funding-basis-dev-20261215.json) · [#2](evidence/krw-btc-discount-dev-20261215.json)).
 - **H1 `F1+F2 (3.0%)` 전향 모의투자 A/B 9쌍 (`T0 = 2026-12-15 08:29:00 KST`):** 실험군 ON(`#607..615`) vs 대조군 OFF(`#616..624`), `KRW-BTC/ETH/SOL` × 3전략, `H1 LIVE_ALIGNED` 24h/SL5%. 주간 점검: `.\scripts\ops\report_h1_f1f2_ab_prod.ps1`. 파라미터·코인 중도 변경 금지. [사전 등록서](F1F2_FORWARD_AB_PREREG_20261215.md)
-- **H1 `F1+F2 + VolTarget (2.5%)` 전향 모의투자 Arm C 9세션 (`T0_VT = 2026-12-15 12:58:00 KST`):** `#625..633`, `KRW-BTC/ETH/SOL` × 3전략. 주간 점검: `.\scripts\ops\report_h1_f1f2_vt_armc_prod.ps1`. [부속 사전등록서](F1F2_VT_FORWARD_ARM_C_PREREG_20261215.md)
+- **H1 `F1+F2 + VolTarget (2.5%)` 전향 모의투자 Arm C 9세션 (`T0_VT = 2026-12-15 12:58:00 KST`):** `#625..633`, `KRW-BTC/ETH/SOL` × 3전략. 12-16 08:06 KST 점검 결과 9/9 `RUNNING`, G8 지연·만료 0건, 초기 진입 0건. 주간 점검: `.\scripts\ops\report_h1_f1f2_vt_armc_prod.ps1`. [부속 사전등록서](F1F2_VT_FORWARD_ARM_C_PREREG_20261215.md)
 
 **12-10 15:02 실거래 2세션 재개 완료 (`LIVE #216` + `DYNAMIC #95` `RUNNING`):**
 - **신규 `LIVE #216` + `DYNAMIC #95` 가동:** `#203`(`EMERGENCY_STOPPED`, 기록 보존)과 동일 파라미터로 `LIVE #216`(`DAILY_SMA20`/KRW-BTC/H1/20,200원/investRatio 0.995/maxInvestment 20,000/SL 5%) 생성 → 서버 `.env` 백업(`.env.bak-20261210`) 후 `TRIAL_COST_CAP_MEMBERS`에 `LIVE:216` 추가(누적 한도 50,000원 유지) + `SUPERVISION_LEASE_*` 4개 비활성화 → `backend` 1회 재기동(**`2026-12-10 15:02:39 KST`**, `/actuator/health` `UP`) → `LIVE #216` 및 `DYNAMIC #95`(`CMI_V2`/H1/10,000원) 모두 **`RUNNING`** 확인.
 - **`DYNAMIC REAL` `EXCHANGE_DOWN` 패치 운영 배포 (`12-10 14:51`):** `LiveTradingService(@Order(10))` · `DynamicTradingService(@Order(20), 비트랜잭션 코디네이터 + closeOpenPositionsInTx + 정리 대기 안전망)` 패치 적용. [설계·리뷰 기록](EXCHANGE_DOWN_DYNAMIC_FIX_DESIGN_20261210.md)
 - **인프라 정비 완료 (`12-10 14:17`):** Stage-C `docker-compose.prod.yml` 적용(5개 이미지 digest 고정 + `db`/`backend`/`grafana`/`prometheus` `127.0.0.1` 격리). [단계 C 완료 기록](INFRA_HARDENING_PLAN_20261208.md)
 
-## 현재 접점 (2026-12-15 15:13 KST 운영 배포 `451c5ccf` 기준)
+## 현재 접점 (2026-12-16 08:40 KST 운영 배포 `98e21b8d` + FD03·FD06 활성화 기준)
 
 | 접점 | 확인된 상태 · 기준 |
 |---|---|
-| 서버 소스·이미지 | `451c5ccf` · Flyway V101 · `ExitRuleFormula.BACKTEST_RULESET_VERSION = 6` · 서버 compose `SHA-256: f4c40a97…826e` (5개 이미지 digest 고정) |
-| 최신 실제 확인 | 2026-12-15 15:13 KST `/actuator/health` `UP` · `BACKEND_PID1=java` · `LIVE #216` + `DYNAMIC #95` `RUNNING` · 모의투자 `103/120` RUNNING |
+| 서버 소스·이미지 | `98e21b8d` · Flyway V101 · `ExitRuleFormula.BACKTEST_RULESET_VERSION = 6` · 서버 compose `SHA-256: 56283f2b…896a` (5개 이미지 digest 고정 + FD03·FD06 환경변수 2건 활성, 이전 백업 `.stagec-f4c40a97`) |
+| 최신 실제 확인 | 2026-12-16 08:40 KST `/actuator/health` `UP` · `BACKEND_PID1=java` · `LIVE #216` + `DYNAMIC #95` `RUNNING` · 모의투자 `103/120` RUNNING · FD03 스냅숏 수집 활성(`#522..587` 0건 검증) · FD06 `APENFT` 투명 제외 활성 |
 | 실거래 세션 | **LIVE #216** (`DAILY_SMA20`/KRW-BTC/20,200원) **`RUNNING`** · **DYNAMIC #95** (`CMI_V2`/H1/10,000원) **`RUNNING`** · (#203 `EMERGENCY_STOPPED` 기록 보존) |
 | 전향 모의 A/B/C | **A/B 9쌍 (`#607..615` ON vs `#616..624` OFF)** `T0 = 2026-12-15 08:29:00 KST` ([A/B 사전등록](F1F2_FORWARD_AB_PREREG_20261215.md)) · **Arm C (`#625..633`, `F1+F2 + VT 2.5%` 9세션)** `T0_VT = 2026-12-15 12:58:00 KST`, `RUNNING` ([Arm C 사전등록](F1F2_VT_FORWARD_ARM_C_PREREG_20261215.md)) |
-| 안전 한도·감시 | `TRIAL_COST_CAP_MEMBERS=LIVE:203,LIVE:215,DYNAMIC:94,DYNAMIC:95,LIVE:216` (누적 50,000원 유지) · `SUPERVISION_LEASE` 비활성화(`.env.bak-20261210` 백업) · `EXCHANGE_DOWN` 시 LIVE+DYNAMIC 모두 자동 비상 정지 |
-| 기존 66세션 (`522~587`) | 63 RUNNING / 3 STOPPED(`576~578` BLAST). **중간 성과 비열람 유지** |
+| 안전 한도·감시 | `TRIAL_COST_CAP_MEMBERS=LIVE:203,LIVE:215,DYNAMIC:94,DYNAMIC:95,LIVE:216` (누적 50,000원 유지) · `SUPERVISION_LEASE` 비활성화(`.env.bak-20261210` 백업) · `EXCHANGE_DOWN` 시 LIVE+DYNAMIC 모두 자동 비상 정지 · FD01 신규 진입 일시중지/월 한도(기본 0 비활성) 가드 탑재 |
+| 기존 66세션 (`522~587`) | 63 RUNNING / 3 STOPPED(`576~578` BLAST). **중간 성과 비열람 유지** (FD03 수집 제외·API 403·FE 마스킹 적용) |
 | 인프라·노출 | `db(5432)`/`backend(8080)`/`grafana(3001)`/`prometheus(9091)` 전부 `127.0.0.1` 축소 완료 (`frontend :3000`만 외부 개방). SSH 터널로 접속 |
 | 종합 검토 기록 | [PROJECT_REVIEW_20261208.md](PROJECT_REVIEW_20261208.md) (검토 기록이며 운영 승인·작업 규칙 변경 아님) |
 
