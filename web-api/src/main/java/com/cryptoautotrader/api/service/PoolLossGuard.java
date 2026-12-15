@@ -392,7 +392,7 @@ public class PoolLossGuard {
                         + "AND p.status IN ('OPEN', 'CLOSING') AND p.size > 0")
                 .setParameter(1, from).getResultList();
         BigDecimal cashFlow = BigDecimal.ZERO;
-        List<Object[]> open = new java.util.ArrayList<>();
+        List<OpenLot> open = new java.util.ArrayList<>();
         for (Object[] r : rows) {
             String kind = String.valueOf(r[0]).trim();
             if ("U".equals(kind) && toDecimal(r[2]).signum() > 0) {
@@ -401,29 +401,74 @@ public class PoolLossGuard {
             } else if ("C".equals(kind)) {
                 cashFlow = toDecimal(r[2]);
             } else if ("P".equals(kind)) {
-                open.add(new Object[]{r[1], r[2], r[3], r[4]});
+                open.add(new OpenLot(
+                        (String) r[1],
+                        toDecimal(r[2]),
+                        toDecimal(r[3]),
+                        r[4] == null ? null : toDecimal(r[4])
+                ));
             }
         }
+        HoldingsValuation hv = valueHoldings(open, now);
+        return new Valuation(cashFlow, hv.holdings(), hv.openPositions(), hv.marks(), hv.unobserved());
+    }
+
+    /** 보유 평가 입력(열린 포지션 1건). */
+    public record OpenLot(String coinPair, BigDecimal size, BigDecimal avgPrice, BigDecimal unrealizedPnl) {}
+
+    /** 보유 평가 결과 — 공유 풀({@link #valuate})과 세션별 스냅숏({@link SessionEquitySnapshotService})이 같은 식을 공유한다. */
+    public record HoldingsValuation(
+            BigDecimal holdings,
+            int openPositions,
+            String marks,
+            List<String> unobserved,
+            Instant oldestMarkAt
+    ) {
+        /** 모든 열린 포지션이 신선한 실시간 시세로 평가됐으면 {@code true}. */
+        public boolean observed() {
+            return unobserved.isEmpty();
+        }
+    }
+
+    /**
+     * 열린 포지션 목록의 청산 예상 가치(매도 수수료 {@link #FEE_RATE} 차감)를 계산한다.
+     *
+     * <p>{@link #valuate(Instant, Instant)} 의 보유 평가 반복문을 단일 출처로 분리한 메서드다.
+     * 코인별 합산 보유량과 계좌 전체 보유량 중 큰 쪽으로 호가 깊이를 판정하고, 입력 순서를 그대로 유지해
+     * {@code marks} 요약 문자열과 대체 시세 목록({@code unobserved})을 산출한다.</p>
+     *
+     * @param lots 평가할 열린 포지션 목록(null 이면 빈 목록으로 취급)
+     * @param now  실시간 시세 최신성 판정 기준 시각
+     * @return 매도 수수료 차감 보유 평가액·관측 요약·대체 시세 목록·가장 이른 실시간 마크 시각
+     */
+    public HoldingsValuation valueHoldings(List<OpenLot> lots, Instant now) {
+        List<OpenLot> safeLots = lots == null ? List.of() : lots;
         BigDecimal holdings = BigDecimal.ZERO;
         StringBuilder marks = new StringBuilder();
         List<String> unobserved = new java.util.ArrayList<>();
+        Instant oldestMarkAt = null;
         // 호가 관측은 코인별 합산 보유량으로 가격을 계산한다 — 이 문장에서 읽은 보유량과 지금 계좌 보유량 중 큰 쪽(평가 도중 늘어난 보유도 덮는다).
         java.util.Map<String, BigDecimal> heldByCoin = new java.util.HashMap<>();
-        for (Object[] r : open) heldByCoin.merge((String) r[0], toDecimal(r[1]), BigDecimal::add);
+        for (OpenLot lot : safeLots) {
+            heldByCoin.merge(lot.coinPair(), lot.size(), BigDecimal::add);
+        }
         heldByCoin.replaceAll((c, q) -> {
             MarkPriceBook.Mark m = markPriceBook.get(c);
             if (m == null || !m.isBook()) return q;
             BigDecimal now2 = markPriceBook.heldQuantity(c);
             return now2 == null ? q : q.max(now2);
         });
-        for (Object[] r : open) {
-            String coin = (String) r[0];
-            BigDecimal size = toDecimal(r[1]);
-            BigDecimal avg = toDecimal(r[2]);
-            BigDecimal unrealized = r[3] == null ? null : toDecimal(r[3]);
+        for (OpenLot lot : safeLots) {
+            String coin = lot.coinPair();
+            BigDecimal size = lot.size();
+            BigDecimal avg = lot.avgPrice();
+            BigDecimal unrealized = lot.unrealizedPnl();
             BigDecimal heldQty = heldByCoin.get(coin);
             PriceMark pm = markFor(coin, size, avg, unrealized, heldQty);
             holdings = holdings.add(size.multiply(pm.price()).multiply(BigDecimal.ONE.subtract(FEE_RATE)));
+            if (pm.at() != null && (oldestMarkAt == null || pm.at().isBefore(oldestMarkAt))) {
+                oldestMarkAt = pm.at();
+            }
             String label = coin + '=' + pm.price().stripTrailingZeros().toPlainString() + '(' + pm.source() + ')';
             // 포지션별 한도와 같은 기준 — 실시간 시세이고 받은 지 기준 이내여야 관측 가격이다.
             if (!pm.realtime() || markPriceBook.freshPriceFor(coin, now, heldQty) == null) {
@@ -433,7 +478,13 @@ public class PoolLossGuard {
             if (marks.length() > 0) marks.append(", ");
             marks.append(label);
         }
-        return new Valuation(cashFlow, holdings.setScale(8, RoundingMode.HALF_UP), open.size(), marks.toString(), List.copyOf(unobserved));
+        return new HoldingsValuation(
+                holdings.setScale(8, RoundingMode.HALF_UP),
+                safeLots.size(),
+                marks.toString(),
+                List.copyOf(unobserved),
+                oldestMarkAt
+        );
     }
 
     /** 보유 평가에 쓴 시세와 그 출처. */
