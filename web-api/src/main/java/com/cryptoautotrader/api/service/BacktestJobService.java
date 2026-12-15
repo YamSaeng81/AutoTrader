@@ -127,6 +127,7 @@ public class BacktestJobService {
             log.info("백테스트 시작: jobId={}, 캔들 {}건, {}청크 단위", jobId, totalCandles, totalChunks);
 
             boolean fillSimEnabled = req.getFillSimulation() != null && req.getFillSimulation().isEnabled();
+            var volTargetProfile = com.cryptoautotrader.api.dto.VolTargetRequest.toProfileOrNull(req.getVolTarget());
             Map<String, Object> result = backtestService.runBacktest(
                     req.getStrategyType(), req.getCoinPair(), req.getTimeframe(),
                     req.getStartDate(), req.getEndDate(),
@@ -138,7 +139,8 @@ public class BacktestJobService {
                     req.getMaxHoldHours(), req.getStopLossPct(),
                     req.getStrategySignalExitEnabled(), req.getDynamicEntryProfile(),
                     ProfitTrailingRequest.toProfileOrNull(req.getProfitTrailing()),
-                    com.cryptoautotrader.api.dto.EntryFilterRequest.toProfileOrNull(req.getEntryFilter())
+                    com.cryptoautotrader.api.dto.EntryFilterRequest.toProfileOrNull(req.getEntryFilter()),
+                    volTargetProfile
             );
 
             job.setStatus("COMPLETED");

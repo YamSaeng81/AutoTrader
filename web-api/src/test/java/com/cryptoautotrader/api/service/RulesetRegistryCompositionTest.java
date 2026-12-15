@@ -196,6 +196,29 @@ class RulesetRegistryCompositionTest extends IntegrationTestBase {
                 .isEqualTo(registry.hashFor(y));
     }
 
+    @Test
+    @DisplayName("옵트인 VolTarget: OFF(키 없음)는 기존 지문을 그대로 유지하고 ON은 지문을 분리한다")
+    void volTargetOffPreservesFingerprintAndOnSplitsIt() {
+        String baseNull = registry.hashFor(liveSession(null));
+        String baseEmpty = registry.hashFor(liveSession(Map.of()));
+        assertThat(baseNull)
+                .as("volTarget 키가 없으면 null/빈 맵 모두 동일한 기존 지문이어야 한다")
+                .isEqualTo(baseEmpty);
+        assertThat(paramsOf(baseNull))
+                .as("volTarget OFF 세션 지문에는 volTarget 키가 섞이지 않아야 한다")
+                .doesNotContain("volTarget");
+
+        String vtOn = registry.hashFor(liveSession(Map.of(
+                "volTarget.targetDailyVolPct", 2.5,
+                "volTarget.minScale", 0.25)));
+        assertThat(vtOn)
+                .as("volTarget ON 세션은 기본 세션과 지문이 분리되어야 한다")
+                .isNotEqualTo(baseNull);
+        assertThat(paramsOf(vtOn))
+                .contains("volTarget.targetDailyVolPct")
+                .contains("volTarget.minScale");
+    }
+
     // ── helpers ───────────────────────────────────────────────────────────────
 
     /** 지문이 남긴 원문. 없으면 등록이 실패한 것이므로 그 자체가 결함이다. */

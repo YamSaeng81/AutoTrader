@@ -1,14 +1,18 @@
 package com.cryptoautotrader.api.service;
 
+import com.cryptoautotrader.api.dto.BacktestRequest;
 import com.cryptoautotrader.api.dto.BatchBacktestRequest;
+import com.cryptoautotrader.api.dto.VolTargetRequest;
 import com.cryptoautotrader.api.dto.WalkForwardBatchRequest;
 import com.cryptoautotrader.api.entity.BacktestJobEntity;
 import com.cryptoautotrader.api.repository.BacktestJobRepository;
 import com.cryptoautotrader.api.repository.CandleDataRepository;
+import com.cryptoautotrader.core.risk.VolTargetProfile;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
+import org.springframework.data.domain.Page;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -18,6 +22,7 @@ import java.util.Map;
 import java.util.Optional;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.verify;
@@ -160,6 +165,51 @@ class BatchExitOverridePropagationTest {
                 isNull(),
                 isNull(),
                 isNull()
+        );
+    }
+
+    @Test
+    @DisplayName("단건 비동기 BacktestRequest 에 volTarget 지정 시 BacktestService.runBacktest 로 손실 없이 전달된다")
+    void singleAsyncPropagatesVolTargetProfile() {
+        BacktestJobRepository jobRepo = Mockito.mock(BacktestJobRepository.class);
+        BacktestService backtestService = Mockito.mock(BacktestService.class);
+        TelegramNotificationService telegram = Mockito.mock(TelegramNotificationService.class);
+        CandleDataRepository candleRepo = Mockito.mock(CandleDataRepository.class);
+        BacktestJobService jobService = new BacktestJobService(
+                jobRepo, backtestService, telegram, candleRepo, new ObjectMapper());
+
+        BacktestJobEntity job = BacktestJobEntity.builder().id(104L).status("PENDING").totalChunks(1).build();
+        when(jobRepo.findById(104L)).thenReturn(Optional.of(job));
+        when(candleRepo.findCandlesPage(any(), any(), any(), any(), any())).thenReturn(Page.empty());
+        when(backtestService.runBacktest(
+                any(), any(), any(), any(), any(), any(), any(), any(), any(),
+                anyBoolean(), any(), any(), any(), any(), any(), any(), any(), any(), any()))
+                .thenReturn(Map.of("id", 999L));
+
+        BacktestRequest req = new BacktestRequest();
+        req.setStrategyType("COMPOSITE_MTF_BTC");
+        req.setCoinPair("KRW-BTC");
+        req.setTimeframe("H1");
+        req.setStartDate(LocalDate.of(2025, 1, 1));
+        req.setEndDate(LocalDate.of(2025, 6, 1));
+        VolTargetRequest vt = new VolTargetRequest();
+        vt.setTargetDailyVolPct(new BigDecimal("2.5"));
+        vt.setMinScale(new BigDecimal("0.25"));
+        req.setVolTarget(vt);
+
+        jobService.executeSingleAsync(104L, req);
+
+        verify(backtestService).runBacktest(
+                eq("COMPOSITE_MTF_BTC"),
+                eq("KRW-BTC"),
+                eq("H1"),
+                eq(LocalDate.of(2025, 1, 1)),
+                eq(LocalDate.of(2025, 6, 1)),
+                isNull(), isNull(), isNull(), isNull(),
+                eq(false), isNull(), isNull(),
+                isNull(), isNull(), isNull(), isNull(),
+                isNull(), isNull(),
+                eq(new VolTargetProfile(new BigDecimal("2.5"), new BigDecimal("0.25")))
         );
     }
 }

@@ -227,6 +227,14 @@ public class BacktestController {
      */
     @PostMapping("/run-async")
     public ApiResponse<Map<String, Object>> runBacktestAsync(@Valid @RequestBody BacktestRequest req) {
+        EntryFilterValidation.validateForRequest(
+                EntryFilterRequest.toProfileOrNull(req.getEntryFilter()), req.getTimeframe(), List.of(req.getStrategyType()));
+        EntryFilterValidation.validateStrategyParams(req.getConfig(), req.getTimeframe(), req.getStrategyType());
+        com.cryptoautotrader.api.service.VolTargetValidation.validateForRequest(
+                com.cryptoautotrader.api.dto.VolTargetRequest.toProfileOrNull(req.getVolTarget()),
+                req.getTimeframe(), List.of(req.getStrategyType()));
+        com.cryptoautotrader.api.service.VolTargetValidation.validateStrategyParams(
+                req.getConfig(), req.getTimeframe(), req.getStrategyType());
         Long jobId = backtestJobService.submitSingleJob(req);
         return ApiResponse.ok(Map.of("jobId", jobId,
                 "message", "백테스트가 백그라운드에서 시작되었습니다. 완료 시 텔레그램으로 알림이 전송됩니다."));

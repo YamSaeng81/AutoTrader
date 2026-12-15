@@ -1,21 +1,22 @@
 # 현재 인계
 
-**12-15 09:29 운영 증분 배포 완료 (`7d781b7ad → 79eef282`) & H1 `F1+F2` 전향 A/B 9쌍 가동 중:**
-- **운영 배포 (`79eef282`):** `/paper-trading` F1+F2 A/B 배지·필터 UI, `StrategyCatalog` 정리(`LEGACY_HIDDEN 6종`), 다중 실전 세션 `strategyParams`/`maxHoldHours` 방어적 복사 전달, 모의투자 단건 조회 `strategyParams` 반환, `EntryFilterGate` F1 BTC 최신성 검사(`CandleFreshnessGuard` ① 동일 공식 + 2분 여유) 반영 완료. `LIVE #216` + `DYNAMIC #95` `RUNNING`, 모의투자 `94/120` 슬롯 유지.
+**12-15 10:01 운영 증분 배포 완료 (`0ecee24cf → ccb63ab3`) & H1 `F1+F2 × VolTarget` 24/7 정식 검증 가동 중:**
+- **운영 배포 (`ccb63ab3`):** 4엔진 옵트인 역변동성 포지션 사이징(`VolTarget`, 기본 OFF, H1 전용, `minScale=0.25`, `_exitOverrides.volTarget` WF 게이트 자동 격리) + 프런트엔드 4화면(백테스트·WF·모의·실거래) `entryFilter`/`maxHoldHours`/`volTarget` 옵트인 UI 및 `VT` 배지 반영 완료. `LIVE #216` + `DYNAMIC #95` `RUNNING`, 모의투자 `94/120` 슬롯 유지.
+- **24/7 정식 검증 진행 중 (`start_h1_f1f2_vt_validation_prod.ps1`):** `H1 F1+F2(3.0%) × VT(2.5% / 3.0%, minScale=0.25)` IN 8코인 + OOU 8코인 (8 Job / 256조합). 완료 후 `report_h1_f1f2_vt_validation_prod.ps1`로 대조군(`VT OFF`) 대비 OOS 기대값·합산 순 PF·평균 MDD·Calmar 검증 예정.
 - **H1 `F1+F2 (3.0%)` 전향 모의투자 A/B 9쌍 (`T0 = 2026-12-15 08:29:00 KST`):** 실험군 ON(`#607..615`) vs 대조군 OFF(`#616..624`), `KRW-BTC/ETH/SOL` × 3전략(`COMPOSITE_MTF_BTC`, `COMPOSITE_MTF_MOMENTUM`, `COMPOSITE_MOMENTUM_ICHIMOKU_V2`), `H1 LIVE_ALIGNED` 24h/SL5%. 주간 점검: `.\scripts\ops\report_h1_f1f2_ab_prod.ps1`. 파라미터·코인 중도 변경 금지. [사전 등록서](F1F2_FORWARD_AB_PREREG_20261215.md)
-- **오프라인·사전 실증 기각/보류 이력 (12-14~12-15):** M15 타임프레임, H1 청산 레버(48h/72h/무제한/SL3%/이익 트레일링), `H4_SQUEEZE_BREAKOUT`(`DEPRECATED`/`LEGACY_HIDDEN`), D1 크로스섹셔널 모멘텀, H1 단기 과매도 평균회귀, `D1_DUAL_MOM_VT`(4군 절제 실증에서 `ret20>0` + `1.5% VT`의 MDD 방어력은 확인됐으나 사전 등록 4개 지표 미달로 승격 보류). 상세는 [PROGRESS.md](PROGRESS.md) 및 `docs/evidence/` 참조.
+- **오프라인·사전 실증 이력 (12-14~12-15):** 기각/보류 — M15 타임프레임, H1 청산 레버(48h/72h/무제한/SL3%/이익 트레일링), `H4_SQUEEZE_BREAKOUT`(`DEPRECATED`/`LEGACY_HIDDEN`), D1 크로스섹셔널 모멘텀, H1 단기 과매도 평균회귀, `D1_DUAL_MOM_VT`. 통과(정식 검증 착수) — `H1 F1+F2(3.0%) × VT` 사전 실증([증거](evidence/h1-f1f2-vt-prestudy-20261215.txt)). 상세는 [PROGRESS.md](PROGRESS.md) 참조.
 
 **12-10 15:02 실거래 2세션 재개 완료 (`LIVE #216` + `DYNAMIC #95` `RUNNING`):**
 - **신규 `LIVE #216` + `DYNAMIC #95` 가동:** `#203`(`EMERGENCY_STOPPED`, 기록 보존)과 동일 파라미터로 `LIVE #216`(`DAILY_SMA20`/KRW-BTC/H1/20,200원/investRatio 0.995/maxInvestment 20,000/SL 5%) 생성 → 서버 `.env` 백업(`.env.bak-20261210`) 후 `TRIAL_COST_CAP_MEMBERS`에 `LIVE:216` 추가(누적 한도 50,000원 유지) + `SUPERVISION_LEASE_*` 4개 비활성화 → `backend` 1회 재기동(**`2026-12-10 15:02:39 KST`**, `/actuator/health` `UP`) → `LIVE #216` 및 `DYNAMIC #95`(`CMI_V2`/H1/10,000원) 모두 **`RUNNING`** 확인.
 - **`DYNAMIC REAL` `EXCHANGE_DOWN` 패치 운영 배포 (`12-10 14:51`):** `LiveTradingService(@Order(10))` · `DynamicTradingService(@Order(20), 비트랜잭션 코디네이터 + closeOpenPositionsInTx + 정리 대기 안전망)` 패치 적용. [설계·리뷰 기록](EXCHANGE_DOWN_DYNAMIC_FIX_DESIGN_20261210.md)
 - **인프라 정비 완료 (`12-10 14:17`):** Stage-C `docker-compose.prod.yml` 적용(5개 이미지 digest 고정 + `db`/`backend`/`grafana`/`prometheus` `127.0.0.1` 격리). [단계 C 완료 기록](INFRA_HARDENING_PLAN_20261208.md)
 
-## 현재 접점 (2026-12-15 09:29 KST 운영 배포 `79eef282` 기준)
+## 현재 접점 (2026-12-15 10:01 KST 운영 배포 `ccb63ab3` 기준)
 
 | 접점 | 확인된 상태 · 기준 |
 |---|---|
-| 서버 소스·이미지 | `79eef282` · Flyway V98 · `ExitRuleFormula.BACKTEST_RULESET_VERSION = 6` · 서버 compose `SHA-256: f4c40a97…826e` (5개 이미지 digest 고정) |
-| 최신 실제 확인 | 2026-12-15 09:29 KST `/actuator/health` `UP` · `LIVE #216` + `DYNAMIC #95` `RUNNING` · 모의투자 `94/120` RUNNING |
+| 서버 소스·이미지 | `ccb63ab3` · Flyway V98 · `ExitRuleFormula.BACKTEST_RULESET_VERSION = 6` · 서버 compose `SHA-256: f4c40a97…826e` (5개 이미지 digest 고정) |
+| 최신 실제 확인 | 2026-12-15 10:01 KST `/actuator/health` `UP` · `LIVE #216` + `DYNAMIC #95` `RUNNING` · 모의투자 `94/120` RUNNING |
 | 실거래 세션 | **LIVE #216** (`DAILY_SMA20`/KRW-BTC/20,200원) **`RUNNING`** · **DYNAMIC #95** (`CMI_V2`/H1/10,000원) **`RUNNING`** · (#203 `EMERGENCY_STOPPED` 기록 보존) |
 | 전향 모의 A/B | **H1 `F1+F2` 9쌍 (`#607..615` ON vs `#616..624` OFF)** `RUNNING`, `T0 = 2026-12-15 08:29:00 KST` ([사전 등록서](F1F2_FORWARD_AB_PREREG_20261215.md)) |
 | 안전 한도·감시 | `TRIAL_COST_CAP_MEMBERS=LIVE:203,LIVE:215,DYNAMIC:94,DYNAMIC:95,LIVE:216` (누적 50,000원 유지) · `SUPERVISION_LEASE` 비활성화(`.env.bak-20261210` 백업) · `EXCHANGE_DOWN` 시 LIVE+DYNAMIC 모두 자동 비상 정지 |

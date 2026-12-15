@@ -440,27 +440,34 @@ class EngineParityTest {
     }
 
     @Test
-    @DisplayName("옵트인 역변동성 사이징(VolTargetSizing)과 단일 파서를 네 경로가 공유한다")
+    @DisplayName("옵트인 역변동성 사이징(VolTargetSizing)과 단일 파서를 네 경로가 공유하며 닫힌 봉만 전달한다")
     void volTargetSizingIsShared() {
         String bt = stripComments(backtestSource());
         assertThat(bt)
-                .as("BACKTEST 가 공용 역변동성 계산기(VolTargetSizing.scale)를 쓰지 않는다")
-                .contains("VolTargetSizing.scale");
+                .as("BACKTEST 가 공용 역변동성 계산기(VolTargetSizing.scale)에 마감 창(window)을 전달하지 않는다")
+                .contains("VolTargetSizing.scale(volTarget, window)");
         assertThat(bt)
                 .as("BACKTEST 가 공용 역변동성 파서(VolTargetProfile.fromMap)를 쓰지 않는다")
                 .contains("VolTargetProfile.fromMap");
+        assertThat(bt)
+                .as("BACKTEST 안에 인라인 일변동성 계산(Math.sqrt(24))이 중복 구현되면 안 된다")
+                .doesNotContain("Math.sqrt(24");
 
         for (String engine : new String[] {"Live", "Dynamic", "Paper"}) {
             String src = stripComments(source(engine));
             assertThat(src)
-                    .as("%s 가 공용 역변동성 계산기(VolTargetSizing.scale)를 쓰지 않는다", engine)
-                    .contains("VolTargetSizing.scale");
+                    .as("%s 가 공용 역변동성 계산기(VolTargetSizing.scale)에 닫힌 봉 슬라이스(evalCandles)를 전달하지 않는다", engine)
+                    .contains("VolTargetSizing.scale(vtProfile, evalCandles)");
             assertThat(src)
                     .as("%s 가 공용 역변동성 파서(VolTargetProfile.fromMap)를 쓰지 않는다", engine)
                     .contains("VolTargetProfile.fromMap");
             assertThat(src)
                     .as("%s 가 세션 생성 시 volTarget 검증(VolTargetValidation.validateStrategyParams)을 빠뜨렸다", engine)
                     .contains("VolTargetValidation.validateStrategyParams");
+            assertThat(src)
+                    .as("%s 안에 인라인 일변동성 계산(Math.sqrt(24))이나 volTarget 키 하드코딩이 중복되면 안 된다", engine)
+                    .doesNotContain("Math.sqrt(24")
+                    .doesNotContain("volTarget.targetDailyVolPct");
         }
     }
 
