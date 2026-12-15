@@ -3996,7 +3996,7 @@ public class DynamicTradingService {
      * 50슬롯 텔레그램 큐가 포화되는 것을 막는다.
      * 단, 가격 이상(INVALID_PRICE)은 기존 N17 수용 계약(매 주기 경보)을 유지하기 위해 쿨다운에서 제외한다.
      */
-    static final long SL_ALERT_COOLDOWN_MINUTES = 15;
+    static final long SL_ALERT_COOLDOWN_MINUTES = TradingConstants.SL_ALERT_COOLDOWN_MINUTES;
 
     /** 세션별 마지막 SL 워치독 경보 기록 (원인 키 + 발송 시각). 테스트 시간 제어용 package-private. */
     record SlAlertRecord(String causeKey, Instant sentAt) {}

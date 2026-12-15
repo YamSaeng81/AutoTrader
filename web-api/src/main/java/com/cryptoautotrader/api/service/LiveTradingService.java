@@ -2787,6 +2787,14 @@ public class LiveTradingService {
     /** SL 미점검 경고 임계값 */
     private static final long SL_STALE_WARN_MINUTES = TradingConstants.SL_STALE_WARN_MINUTES;
 
+    /** FD04 3차 (2026-12-15) — LIVE SL 워치독 동일 원인 재발송 쿨다운(분). DYNAMIC과 공통 상수 공유. */
+    static final long SL_ALERT_COOLDOWN_MINUTES = TradingConstants.SL_ALERT_COOLDOWN_MINUTES;
+
+    /** 세션별 마지막 SL 워치독 경보 기록 (원인 키 + 발송 시각). */
+    record SlAlertRecord(String causeKey, Instant sentAt) {}
+
+    final Map<Long, SlAlertRecord> slAlertCooldown = new ConcurrentHashMap<>();
+
     /**
      * §9 — WS 끊김 >30초 지속 시 REST ticker 로 실시간 가격 대체 폴링.
      * WS 가 복구되면 자동으로 비활성화된다.
@@ -2903,13 +2911,20 @@ public class LiveTradingService {
     @Scheduled(fixedDelay = 60_000)
     public void warnStaleSlCheck() {
         List<LiveTradingSessionEntity> sessions = sessionRepository.findByStatus("RUNNING");
+        if (sessions.isEmpty()) {
+            slAlertCooldown.clear();
+            return;
+        }
         Instant threshold = Instant.now().minus(SL_STALE_WARN_MINUTES, ChronoUnit.MINUTES);
         for (LiveTradingSessionEntity s : sessions) {
             // OPEN 포지션이 없으면 SL 체크 대상 아님
             boolean hasOpen = positionRepository
                     .findBySessionKindAndSessionIdAndCoinPairAndStatus("LIVE", s.getId(), s.getCoinPair(), "OPEN")
                     .isPresent();
-            if (!hasOpen) continue;
+            if (!hasOpen) {
+                slAlertCooldown.remove(s.getId());
+                continue;
+            }
 
             Instant last = lastSlCheckAt.get(s.getId());
             if (last == null || last.isBefore(threshold)) {
@@ -2922,6 +2937,22 @@ public class LiveTradingService {
                 //    (cad3939 문구: "REST로 해당 코인 시세를 즉시 강제 갱신해 SL 감시를 재개했습니다." — 낡은 시세에도 나갔다)
                 ForceRefreshResult refresh = forceRefreshPrice(s.getCoinPair());
                 Instant now = Instant.now();
+                boolean invalidPrice = refresh.outcome() == ForceRefreshResult.Outcome.INVALID_PRICE;
+                String causeKey = refresh.outcome().name();
+
+                // FD04 3차: 동일 원인 반복 경보는 15분 쿨다운으로 억제한다.
+                // 가격 이상(INVALID_PRICE)은 기존 N17 수용 계약(매 주기 경보) 유지를 위해 쿨다운에서 제외한다.
+                SlAlertRecord prevAlert = slAlertCooldown.get(s.getId());
+                boolean cooldownActive = !invalidPrice
+                        && prevAlert != null
+                        && causeKey.equals(prevAlert.causeKey())
+                        && now.isBefore(prevAlert.sentAt().plus(SL_ALERT_COOLDOWN_MINUTES, ChronoUnit.MINUTES));
+                if (cooldownActive) {
+                    log.warn("[§9] LIVE SL 워치독 경보 쿨다운 억제: sessionId={} coin={} cause={} lastSent={}",
+                            s.getId(), s.getCoinPair(), causeKey, prevAlert.sentAt());
+                    continue;
+                }
+
                 String detail = switch (refresh.outcome()) {
                     case PUBLISHED -> String.format("REST로 해당 코인 시세를 강제 갱신해(%s) SL 점검 이벤트를 발행했습니다 — "
                             + "실제 점검 기록은 다음 주기에 확인하며, 그때도 없으면 다시 알립니다.", refresh.describeAge(now));
@@ -2933,9 +2964,13 @@ public class LiveTradingService {
                             + "SL 점검에 쓰지 않았습니다 — 점검·매도 없음. 거래소 시세 응답을 확인하세요.",
                             refresh.describePrice(), refresh.describeAge(now));
                 };
-                telegramService.sendCustomNotification(String.format(
+                telegramService.notifyLiveEmergency(String.format(
                         "⚠️ SL 미점검 %d분 초과: 세션 %d (%s). %s",
                         SL_STALE_WARN_MINUTES, s.getId(), s.getCoinPair(), detail));
+                slAlertCooldown.put(s.getId(), new SlAlertRecord(causeKey, now));
+            } else {
+                // 정상 점검 복구 시 쿨다운 초기화 — 다음 이상은 즉시 경보한다.
+                slAlertCooldown.remove(s.getId());
             }
         }
     }

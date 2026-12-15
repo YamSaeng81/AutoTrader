@@ -688,6 +688,20 @@ public class TelegramNotificationService {
     /** 동적 실거래 비상 정지 알림 유형 — 이력 {@code type} 열(30자) 안. */
     static final String DYN_EMERGENCY = "DYN_EMERGENCY";
 
+    /**
+     * 일반 실거래(LIVE) 비상·SL 감시 이상 알림 — FD04 3차 (2026-12-15).
+     *
+     * <p>{@link #DYN_EMERGENCY}와 동일하게 {@link #RETRY_TYPES}에 편입해 최대 3회 재시도와
+     * 큐 포화 시 {@code success=false} 이력 보존을 보장하면서, 이력의 세션 라벨을 {@code "실거래비상"}으로
+     * 구분한다.</p>
+     */
+    public void notifyLiveEmergency(String message) {
+        sendMarkdownAndLog(message, LIVE_EMERGENCY, "실거래비상");
+    }
+
+    /** 일반 실거래 비상·SL 감시 이상 알림 유형 — 이력 {@code type} 열(30자) 안. */
+    static final String LIVE_EMERGENCY = "LIVE_EMERGENCY";
+
     // ── 데이터 수집 완료 알림 ─────────────────────────────────────────────────
 
     /**
@@ -795,7 +809,7 @@ public class TelegramNotificationService {
      */
     static final Set<String> RETRY_TYPES = Set.of(
             "STOP_LOSS", "SESSION_STOP", "RISK_LIMIT", "CLEANUP_NEEDS_HUMAN", "CLEANUP_INCOMPLETE", "EXCHANGE_DOWN",
-            "CANDLE_REFRESH_REPORT", DYN_EMERGENCY);
+            "CANDLE_REFRESH_REPORT", DYN_EMERGENCY, LIVE_EMERGENCY);
 
     /** 재시도 총 횟수(최초 시도 포함) */
     private static final int RETRY_MAX_ATTEMPTS = 3;

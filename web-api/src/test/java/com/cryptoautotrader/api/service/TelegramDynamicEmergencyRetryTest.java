@@ -48,6 +48,31 @@ class TelegramDynamicEmergencyRetryTest {
     }
 
     @Test
+    @DisplayName("LIVE_EMERGENCY는 RETRY_TYPES에 포함되며 큐 포화 시 success=false 이력을 남긴다")
+    void liveEmergencyIsRetryTypeAndLogsOnQueueSaturation() {
+        assertThat(TelegramNotificationService.RETRY_TYPES)
+                .contains(TelegramNotificationService.LIVE_EMERGENCY);
+        assertThat(TelegramNotificationService.LIVE_EMERGENCY.length()).isLessThanOrEqualTo(30);
+
+        TelegramNotificationLogRepository logRepo = mock(TelegramNotificationLogRepository.class);
+        TelegramNotificationService service = new TelegramNotificationService(logRepo);
+        Executor rejectingExecutor = cmd -> {
+            throw new RejectedExecutionException("queue full");
+        };
+        ReflectionTestUtils.setField(service, "telegramExecutor", rejectingExecutor);
+
+        service.notifyLiveEmergency("⚠️ SL 미점검 3분 초과: 세션 216 (KRW-BTC). 자동 복구도 실패");
+
+        ArgumentCaptor<TelegramNotificationLogEntity> captor = ArgumentCaptor.forClass(TelegramNotificationLogEntity.class);
+        verify(logRepo).save(captor.capture());
+        TelegramNotificationLogEntity saved = captor.getValue();
+        assertThat(saved.getType()).isEqualTo(TelegramNotificationService.LIVE_EMERGENCY);
+        assertThat(saved.isSuccess()).isFalse();
+        assertThat(saved.getMessageText()).startsWith(TelegramNotificationService.QUEUE_REJECTED_MARK);
+        assertThat(saved.getMessageText()).contains("세션 216");
+    }
+
+    @Test
     @DisplayName("AsyncConfig.telegramExecutor는 재기동 시 큐 잔여 알림 유실 방지를 위해 graceful shutdown을 활성화한다")
     void telegramExecutorEnablesGracefulShutdown() {
         AsyncConfig config = new AsyncConfig();

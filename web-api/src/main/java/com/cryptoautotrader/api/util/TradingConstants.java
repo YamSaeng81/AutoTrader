@@ -139,4 +139,11 @@ public final class TradingConstants {
 
     /** SL 점검이 이 시간(분) 이상 끊기면 경보 — 감시 경로가 죽은 것을 조용히 넘기지 않는다. */
     public static final long SL_STALE_WARN_MINUTES = 3;
+
+    /**
+     * FD04 (2026-12-15) — LIVE·DYNAMIC SL 워치독 동일 원인 재발송 쿨다운(분).
+     * 거래소 장애·텔레그램 장애(429)가 겹칠 때 재시도 알림이 50슬롯 큐를 포화시키는 것을 막는다.
+     * 가격 이상(INVALID_PRICE)은 기존 N17 수용 계약(매 주기 경보) 유지를 위해 쿨다운에서 제외한다.
+     */
+    public static final long SL_ALERT_COOLDOWN_MINUTES = 15;
 }

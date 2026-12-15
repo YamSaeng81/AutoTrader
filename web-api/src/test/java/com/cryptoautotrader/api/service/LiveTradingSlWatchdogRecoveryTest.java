@@ -24,6 +24,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -60,6 +63,8 @@ class LiveTradingSlWatchdogRecoveryTest extends IntegrationTestBase {
     void cleanup() {
         positionRepository.deleteAll();
         sessionRepository.deleteAll();
+        slAlertCooldown().clear();
+        lastSlCheckAt().clear();
     }
 
     private LiveTradingSessionEntity newRunningSession() {
@@ -78,8 +83,8 @@ class LiveTradingSlWatchdogRecoveryTest extends IntegrationTestBase {
         return sessionRepository.saveAndFlush(s);
     }
 
-    private void openPosition(Long sessionId) {
-        positionRepository.saveAndFlush(PositionEntity.builder()
+    private PositionEntity openPosition(Long sessionId) {
+        return positionRepository.saveAndFlush(PositionEntity.builder()
                 .coinPair("KRW-BTC").side("BUY")
                 .entryPrice(new BigDecimal("90000000")).avgPrice(new BigDecimal("90000000"))
                 .size(new BigDecimal("0.00008889")).investedKrw(new BigDecimal("8000"))
@@ -90,6 +95,11 @@ class LiveTradingSlWatchdogRecoveryTest extends IntegrationTestBase {
     @SuppressWarnings("unchecked")
     private Map<Long, Instant> lastSlCheckAt() {
         return (Map<Long, Instant>) ReflectionTestUtils.getField(liveTradingService, "lastSlCheckAt");
+    }
+
+    @SuppressWarnings("unchecked")
+    private Map<Long, LiveTradingService.SlAlertRecord> slAlertCooldown() {
+        return (Map<Long, LiveTradingService.SlAlertRecord>) ReflectionTestUtils.getField(liveTradingService, "slAlertCooldown");
     }
 
     // ── forceRefreshPrice 단위 동작 ──────────────────────────────────
@@ -141,9 +151,10 @@ class LiveTradingSlWatchdogRecoveryTest extends IntegrationTestBase {
         liveTradingService.warnStaleSlCheck();
 
         // N02 보완(2026-11-01): 발행은 점검 재개가 아니다 — "재개했습니다"라고 말하지 않는다. 실제 점검 확인은 SlWatchdogFreshnessTest.
-        verify(telegramService).sendCustomNotification(
+        verify(telegramService).notifyLiveEmergency(
                 argThat(msg -> msg.contains("강제 갱신") && msg.contains("발행") && !msg.contains("재개했습니다")
                         && msg.contains("세션 " + session.getId())));
+        verify(telegramService, never()).sendCustomNotification(any());
     }
 
     @Test
@@ -157,8 +168,9 @@ class LiveTradingSlWatchdogRecoveryTest extends IntegrationTestBase {
 
         liveTradingService.warnStaleSlCheck();
 
-        verify(telegramService).sendCustomNotification(
+        verify(telegramService).notifyLiveEmergency(
                 argThat(msg -> msg.contains("자동 복구도 실패")));
+        verify(telegramService, never()).sendCustomNotification(any());
     }
 
     @Test
@@ -170,6 +182,138 @@ class LiveTradingSlWatchdogRecoveryTest extends IntegrationTestBase {
 
         liveTradingService.warnStaleSlCheck();
 
-        verify(telegramService, org.mockito.Mockito.never()).sendCustomNotification(any());
+        verify(telegramService, never()).notifyLiveEmergency(any());
+        verify(telegramService, never()).sendCustomNotification(any());
+    }
+
+    // ── FD04 3차 (2026-12-15): LIVE SL 워치독 15분 쿨다운 · 복구/포지션 종료 리셋 · 원인 변경 · N17 예외 ──
+
+    @Test
+    @DisplayName("FD04: 10주기 연속 조회 실패에도 15분 쿨다운 안에서는 LIVE_EMERGENCY 1건만 발송한다")
+    void warnStaleSlCheck_repeatedFailures_throttledToOnceWithinCooldown() throws Exception {
+        LiveTradingSessionEntity session = newRunningSession();
+        openPosition(session.getId());
+        lastSlCheckAt().put(session.getId(), Instant.now().minus(10, ChronoUnit.MINUTES));
+        when(upbitRestClient.getTicker(anyString())).thenThrow(new RuntimeException("Upbit 500"));
+
+        for (int i = 0; i < 10; i++) liveTradingService.warnStaleSlCheck();
+
+        verify(telegramService, times(1)).notifyLiveEmergency(anyString());
+        verify(telegramService, never()).sendCustomNotification(any());
+    }
+
+    @Test
+    @DisplayName("FD04: 쿨다운 15분이 경과하면 동일 원인도 다시 발송한다")
+    void warnStaleSlCheck_afterCooldownElapsed_notifiesAgain() throws Exception {
+        LiveTradingSessionEntity session = newRunningSession();
+        openPosition(session.getId());
+        lastSlCheckAt().put(session.getId(), Instant.now().minus(10, ChronoUnit.MINUTES));
+        when(upbitRestClient.getTicker(anyString())).thenThrow(new RuntimeException("Upbit 500"));
+
+        liveTradingService.warnStaleSlCheck();
+        verify(telegramService, times(1)).notifyLiveEmergency(anyString());
+
+        LiveTradingService.SlAlertRecord prev = slAlertCooldown().get(session.getId());
+        assertThat(prev).isNotNull();
+        slAlertCooldown().put(session.getId(),
+                new LiveTradingService.SlAlertRecord(prev.causeKey(), Instant.now().minus(16, ChronoUnit.MINUTES)));
+
+        liveTradingService.warnStaleSlCheck();
+
+        verify(telegramService, times(2)).notifyLiveEmergency(anyString());
+        verify(telegramService, never()).sendCustomNotification(any());
+    }
+
+    @Test
+    @DisplayName("FD04: 정상 점검이 기록되면 쿨다운이 지워져 다음 장애 때 즉시 발송한다")
+    void warnStaleSlCheck_recoveryClearsCooldown_nextFailureNotifiesImmediately() throws Exception {
+        LiveTradingSessionEntity session = newRunningSession();
+        openPosition(session.getId());
+        lastSlCheckAt().put(session.getId(), Instant.now().minus(10, ChronoUnit.MINUTES));
+        when(upbitRestClient.getTicker(anyString())).thenThrow(new RuntimeException("Upbit 500"));
+
+        liveTradingService.warnStaleSlCheck();
+        verify(telegramService, times(1)).notifyLiveEmergency(anyString());
+
+        // 정상 점검 복구 -> 쿨다운 제거
+        lastSlCheckAt().put(session.getId(), Instant.now());
+        liveTradingService.warnStaleSlCheck();
+        assertThat(slAlertCooldown()).doesNotContainKey(session.getId());
+
+        // 다시 미점검 + 장애 -> 15분 안이라도 즉시 재발송
+        lastSlCheckAt().put(session.getId(), Instant.now().minus(10, ChronoUnit.MINUTES));
+        liveTradingService.warnStaleSlCheck();
+
+        verify(telegramService, times(2)).notifyLiveEmergency(anyString());
+        verify(telegramService, never()).sendCustomNotification(any());
+    }
+
+    @Test
+    @DisplayName("FD04: 쿨다운 중이라도 장애 원인이 바뀌면(FAILED -> STALE) 즉시 발송한다")
+    void warnStaleSlCheck_causeChangeBypassesCooldown_notifiesImmediately() throws Exception {
+        LiveTradingSessionEntity session = newRunningSession();
+        openPosition(session.getId());
+        lastSlCheckAt().put(session.getId(), Instant.now().minus(10, ChronoUnit.MINUTES));
+        when(upbitRestClient.getTicker(anyString())).thenThrow(new RuntimeException("Upbit 500"));
+
+        liveTradingService.warnStaleSlCheck();
+        verify(telegramService, times(1)).notifyLiveEmergency(anyString());
+
+        // FAILED -> STALE 전환 (doAnswer().when()으로 기존 thenThrow 스텁 교체)
+        doAnswer(inv -> List.of(Map.of(
+                "market", "KRW-BTC",
+                "trade_price", "91000000",
+                "trade_timestamp", Instant.now().minusSeconds(121).toEpochMilli())))
+                .when(upbitRestClient).getTicker(anyString());
+
+        liveTradingService.warnStaleSlCheck();
+
+        verify(telegramService, times(2)).notifyLiveEmergency(anyString());
+        verify(telegramService, never()).sendCustomNotification(any());
+    }
+
+    @Test
+    @DisplayName("FD04: 포지션이 닫히면 쿨다운이 지워져 새 포지션 장애 시 즉시 발송한다")
+    void warnStaleSlCheck_positionClosedClearsCooldown_nextFailureNotifiesImmediately() throws Exception {
+        LiveTradingSessionEntity session = newRunningSession();
+        PositionEntity pos = openPosition(session.getId());
+        lastSlCheckAt().put(session.getId(), Instant.now().minus(10, ChronoUnit.MINUTES));
+        when(upbitRestClient.getTicker(anyString())).thenThrow(new RuntimeException("Upbit 500"));
+
+        liveTradingService.warnStaleSlCheck();
+        verify(telegramService, times(1)).notifyLiveEmergency(anyString());
+
+        // 포지션 종료 -> 워치독이 쿨다운 제거
+        pos.setStatus("CLOSED");
+        positionRepository.saveAndFlush(pos);
+        liveTradingService.warnStaleSlCheck();
+        assertThat(slAlertCooldown()).doesNotContainKey(session.getId());
+
+        // 새 포지션 오픈 + 장애 -> 즉시 2차 발송
+        openPosition(session.getId());
+        liveTradingService.warnStaleSlCheck();
+
+        verify(telegramService, times(2)).notifyLiveEmergency(anyString());
+        verify(telegramService, never()).sendCustomNotification(any());
+    }
+
+    @Test
+    @DisplayName("FD04/N17: 가격 이상(INVALID_PRICE)은 기존 N17 계약 유지를 위해 쿨다운 없이 매 주기 발송한다")
+    void warnStaleSlCheck_invalidPriceBypassesCooldown_notifiesEveryCycle() throws Exception {
+        LiveTradingSessionEntity session = newRunningSession();
+        openPosition(session.getId());
+        lastSlCheckAt().put(session.getId(), Instant.now().minus(10, ChronoUnit.MINUTES));
+
+        when(upbitRestClient.getTicker(anyString())).thenReturn(List.of(Map.of(
+                "market", "KRW-BTC", "trade_price", "0", "trade_timestamp", System.currentTimeMillis())));
+        liveTradingService.warnStaleSlCheck();
+
+        doAnswer(inv -> List.of(Map.of(
+                "market", "KRW-BTC", "trade_price", "-5", "trade_timestamp", System.currentTimeMillis())))
+                .when(upbitRestClient).getTicker(anyString());
+        liveTradingService.warnStaleSlCheck();
+
+        verify(telegramService, times(2)).notifyLiveEmergency(argThat(msg -> msg.contains("가격으로 볼 수 없는 값")));
+        verify(telegramService, never()).sendCustomNotification(any());
     }
 }
