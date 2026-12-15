@@ -7,7 +7,33 @@
 import type { StrategyLogEntry } from '@/lib/types';
 import { coinLabel, fmtKstShort, str } from '@/lib/sessionDetail/format';
 import { decisionView, signalTone } from '@/lib/sessionDetail/model';
+import { getDecisionTags } from '@/lib/sessionDetail/decisionTag';
 import { Badge, DataTable, Time, Val, type Col } from './ui';
+
+const tagColors = {
+  danger: 'bg-[#ffe4e6] text-[#881337] dark:bg-[#4c0519] dark:text-[#ffe4e6]',
+  warn: 'bg-[#fef3c7] text-[#78350f] dark:bg-[#451a03] dark:text-[#fef3c7]',
+  info: 'bg-[#e0f2fe] text-[#0c4a6e] dark:bg-[#082f49] dark:text-[#e0f2fe]',
+};
+
+function DecisionReason({ log }: { log: StrategyLogEntry }) {
+  const tags = getDecisionTags(log);
+
+  return (
+    <>
+      {tags.length > 0 && (
+        <div className="mb-1 flex flex-wrap gap-1">
+          {tags.map(({ code, label, tone }) => (
+            <span key={code} className={`rounded px-1.5 py-px text-xs font-semibold ${tagColors[tone]}`}>
+              {label}
+            </span>
+          ))}
+        </div>
+      )}
+      <span className="text-slate-600 dark:text-slate-300">{log.reason ?? '사유 기록 없음'}</span>
+    </>
+  );
+}
 
 export function latestDecisionLine(logs: StrategyLogEntry[], running: boolean): { text: string; tone: 'neutral' | 'warn' | 'ok' } {
   if (logs.length === 0) {
@@ -28,7 +54,7 @@ export function DecisionTable({ logs, showCoin }: { logs: StrategyLogEntry[]; sh
     { key: 's', head: '신호', cell: l => <Badge tone={signalTone(l.signal)}>{str(l.signal) ?? '불명'}</Badge> },
     { key: 'x', head: '주문 진행', cell: l => { const d = decisionView(l); return <span className={d.tone === 'warn' ? 'text-amber-800 dark:text-amber-300' : ''}>{d.label}</span>; } },
     { key: 'p', head: '신호가', align: 'right', mobileHide: true, cell: l => (l.signalPrice == null ? '—' : <Val raw={l.signalPrice} />) },
-    { key: 'r', head: '판단 이유', className: 'max-w-md', cell: l => <span className="text-slate-600 dark:text-slate-300">{l.reason ?? '사유 기록 없음'}</span> },
+    { key: 'r', head: '판단 이유', className: 'max-w-md', cell: l => <DecisionReason log={l} /> },
     { key: 'm', head: '시장 상태', mobileHide: true, cell: l => l.marketRegime ?? '—' },
     { key: 'n', head: '전략', mobileHide: true, cell: l => l.strategyName ?? '—' },
   ];

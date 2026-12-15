@@ -7,6 +7,8 @@ import { ExitOverrideFields, defaultExitOverrideInput, toExitOverrides } from '@
 import { VolTargetFields } from '@/components/session-create/VolTargetFields';
 import { parseVolTarget, type VolTargetInput } from '@/lib/tradingFormOptions';
 import { StrategyInfo, Timeframe, WalkForwardResult } from '@/lib/types';
+import { isResearchStrategy, isSessionStrategy } from '@/lib/strategyAvailability';
+import { ResearchStrategyBadges } from '@/components/backtest/ResearchStrategyBadges';
 import { Play, Loader2, AlertTriangle, CheckCircle, History, Trash2, ChevronUp, ChevronDown, ChevronsUpDown, Download, HelpCircle, XCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
@@ -164,10 +166,9 @@ export default function WalkForwardPage() {
     useEffect(() => {
         Promise.all([strategyApi.list(), systemApi.coins()]).then(([stRes, cRes]) => {
             if (stRes.success && stRes.data) {
-                const available = stRes.data.filter(s => (s.status === 'AVAILABLE' || s.status === 'LIMITED_TEST') && s.isActive && (s.tradable ?? true));
-                setStrategies(available);
-                if (available.length > 0) {
-                    const first = available[0].name;
+                const first = stRes.data.find(s => isSessionStrategy(s) && s.isActive)?.name;
+                setStrategies(stRes.data);
+                if (first) {
                     setForm(f => ({
                         ...f,
                         strategyType: first,
@@ -460,8 +461,12 @@ export default function WalkForwardPage() {
                                 }));
                             }}
                         >
-                            {strategies.map(s => <option key={s.name} value={s.name}>{s.name}</option>)}
+                            {!strategies.some(s => s.name === form.strategyType && isResearchStrategy(s)) && (
+                                <option value={form.strategyType}>{form.strategyType}</option>
+                            )}
+                            {strategies.filter(isResearchStrategy).map(s => <option key={s.name} value={s.name}>{s.name}</option>)}
                         </select>
+                        <ResearchStrategyBadges strategy={strategies.find(s => s.name === form.strategyType)} />
                     </div>
 
                     <div className="space-y-2">

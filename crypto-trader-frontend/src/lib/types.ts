@@ -1,3 +1,20 @@
+export interface EntryPauseStatus {
+    paused: boolean;
+    reason: string | null;
+    source: 'MANUAL' | 'CALENDAR_MONTH_LOSS' | null;
+    updatedBy: string | null;
+    updatedAt: string | null;
+}
+
+export interface EntryResumeRequest {
+    reason?: string;
+    updatedBy?: string;
+}
+
+export interface EntryPauseRequest extends EntryResumeRequest {
+    reason: string;
+}
+
 export interface ApiResponse<T> {
   success: boolean;
   data: T | null;

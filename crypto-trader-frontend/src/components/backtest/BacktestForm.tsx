@@ -11,6 +11,8 @@ import { EntryFilterFields, parseEntryFilter, type EntryFilterInput } from './En
 import { VolTargetFields } from '@/components/session-create/VolTargetFields';
 import { parseVolTarget, type VolTargetInput } from '@/lib/tradingFormOptions';
 import { useRunBacktest } from '@/hooks/useBacktest';
+import { isResearchStrategy, isSessionStrategy } from '@/lib/strategyAvailability';
+import { ResearchStrategyBadges } from './ResearchStrategyBadges';
 
 const today = new Date().toISOString().slice(0, 10);
 const yearStart = '2025-01-01';
@@ -75,7 +77,7 @@ export function BacktestForm() {
     useEffect(() => {
         strategyApi.list().then(res => {
             if (res.success && res.data) {
-                setStrategies(res.data.filter(s => (s.status === 'AVAILABLE' || s.status === 'LIMITED_TEST') && s.isActive && (s.tradable ?? true)));
+                setStrategies(res.data);
             }
         });
     }, []);
@@ -95,9 +97,11 @@ export function BacktestForm() {
         }).finally(() => setCoinsLoading(false));
     }, [form.timeframe]);
 
-    const strategyList = strategies.length > 0
-        ? strategies.map(s => ({ name: s.name, label: STRATEGY_LABELS[s.name] ?? s.name }))
-        : ALL_STRATEGIES.map(s => ({ name: s, label: STRATEGY_LABELS[s] ?? s }));
+    const researchNames = strategies.filter(isResearchStrategy).map(s => s.name);
+    const hasExistingChoices = strategies.some(s => isSessionStrategy(s) && s.isActive);
+    const strategyList = hasExistingChoices
+        ? researchNames
+        : [...new Set([...ALL_STRATEGIES, ...researchNames])];
 
     const filteredCoins = coins.filter(c => c.toLowerCase().includes(coinFilter.toLowerCase()));
     const filteredSingleCoins = coins.filter(c => c.toLowerCase().includes(singleCoinSearch.toLowerCase()));
@@ -232,34 +236,37 @@ export function BacktestForm() {
                             )}
                         </label>
                         <div className="flex gap-2 text-xs">
-                            <button type="button" onClick={() => setSelectedStrategies(strategyList.map(s => s.name))} className="text-indigo-500 hover:text-indigo-700 font-semibold">전체 선택</button>
+                            <button type="button" onClick={() => setSelectedStrategies(strategyList)} className="text-indigo-500 hover:text-indigo-700 font-semibold">전체 선택</button>
                             <span className="text-slate-300">|</span>
                             <button type="button" onClick={() => setSelectedStrategies([])} className="text-slate-400 hover:text-slate-600 font-semibold">전체 해제</button>
                         </div>
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        {strategyList.map(s => {
-                            const checked = selectedStrategies.includes(s.name);
+                        {strategyList.map(name => {
+                            const checked = selectedStrategies.includes(name);
                             return (
-                                <button
-                                    key={s.name}
-                                    type="button"
-                                    onClick={() => toggleStrategy(s.name)}
-                                    className={cn(
-                                        'flex items-center gap-2 px-3 py-2 rounded-xl border text-xs font-semibold transition-all text-left',
-                                        checked
-                                            ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
-                                            : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-indigo-300'
-                                    )}
-                                >
-                                    <span className={cn(
-                                        'w-3.5 h-3.5 rounded border-2 flex-shrink-0 flex items-center justify-center',
-                                        checked ? 'bg-white border-white' : 'border-slate-400'
-                                    )}>
-                                        {checked && <span className="w-1.5 h-1.5 rounded-sm bg-indigo-600" />}
-                                    </span>
-                                    <span className="truncate">{s.label}</span>
-                                </button>
+                                <div key={name} className="space-y-1">
+                                    <button
+                                        type="button"
+                                        aria-pressed={checked}
+                                        onClick={() => toggleStrategy(name)}
+                                        className={cn(
+                                            'flex w-full items-center gap-2 px-3 py-2 rounded-xl border text-xs font-semibold transition-all text-left',
+                                            checked
+                                                ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+                                                : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-indigo-300'
+                                        )}
+                                    >
+                                        <span className={cn(
+                                            'w-3.5 h-3.5 rounded border-2 flex-shrink-0 flex items-center justify-center',
+                                            checked ? 'bg-white border-white' : 'border-slate-400'
+                                        )}>
+                                            {checked && <span className="w-1.5 h-1.5 rounded-sm bg-indigo-600" />}
+                                        </span>
+                                        <span className="truncate">{STRATEGY_LABELS[name] ?? name}</span>
+                                    </button>
+                                    {checked && <ResearchStrategyBadges strategy={strategies.find(s => s.name === name)} />}
+                                </div>
                             );
                         })}
                     </div>

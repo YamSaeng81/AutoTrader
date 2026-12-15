@@ -1,12 +1,13 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import { useBacktests, useDeleteBacktest, useBulkDeleteBacktests } from '@/hooks';
+import { useBacktests, useDeleteBacktest, useBulkDeleteBacktests, useStrategies } from '@/hooks';
 import Link from 'next/link';
 import { Plus, Trash2, ChevronUp, ChevronDown, ChevronsUpDown, Download } from 'lucide-react';
 import { format } from 'date-fns';
 import { BacktestExperimentBadges } from '@/components/backtest/BacktestExperimentBadges';
 import { BacktestExperimentFilterSelect } from '@/components/backtest/BacktestExperimentFilterSelect';
+import { ResearchStrategyBadges } from '@/components/backtest/ResearchStrategyBadges';
 import { csvExportApi } from '@/lib/api';
 import { matchesBacktestExperimentFilter, type BacktestExperimentFilter } from '@/lib/backtestExperimentBadges';
 
@@ -22,6 +23,7 @@ function SortIcon({ col, sortKey, sortDir }: { col: SortKey; sortKey: SortKey; s
 
 export default function BacktestListPage() {
     const { data: backtests = [], isLoading } = useBacktests();
+    const { data: strategyCatalog = [] } = useStrategies();
     const deleteBacktest = useDeleteBacktest();
     const bulkDeleteBacktests = useBulkDeleteBacktests();
 
@@ -175,6 +177,7 @@ export default function BacktestListPage() {
                         <option value="">전체 전략</option>
                         {strategies.map(s => <option key={s} value={s}>{s}</option>)}
                     </select>
+                    {filterStrategy && <ResearchStrategyBadges strategy={strategyCatalog.find(s => s.name === filterStrategy)} />}
                     <select
                         value={filterCoin}
                         onChange={e => setFilterCoin(e.target.value)}

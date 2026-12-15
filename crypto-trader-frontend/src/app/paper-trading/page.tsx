@@ -9,6 +9,8 @@ import Link from 'next/link';
 import { Loader2, Play, Square, Plus, TrendingUp, TrendingDown, Activity, Settings, History, Bell } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { parsePaperSessionBadges } from '@/lib/paperSessionBadges';
+import { isPaperExperimentSummaryCandidate, summarizePaperExperiment, type PaperExperimentMetrics } from '@/lib/paperExperimentSummary';
+import { getPaperStrategyAvailability, isSessionStrategy } from '@/lib/strategyAvailability';
 import { parseEntryFilter, parseMaxHoldHours, parseVolTarget, sessionCreationOptions, type EntryFilterInput, type VolTargetInput } from '@/lib/tradingFormOptions';
 import { EntryFilterFields } from '@/components/backtest/EntryFilterFields';
 import { MaxHoldHoursField } from '@/components/session-create/MaxHoldHoursField';
@@ -25,6 +27,7 @@ const TIMEFRAMES = [
 ];
 
 const MAX_SESSIONS = 120;
+const DEFAULT_TIMEFRAME = 'M15';
 const SESSION_FILTERS = [
     { value: 'all', label: '전체' },
     { value: 'ab', label: 'F1+F2 A/B' },
@@ -60,13 +63,12 @@ export default function PaperTradingPage() {
     const [stopNotice, setStopNotice] = useState<{ text: string; pending: boolean } | null>(null);
     const showStop = (r: PaperStopResult | undefined, kind: 'single' | 'all') =>
         setStopNotice({ text: stopResultText(r, kind), pending: r?.pendingCloseCount !== 0 });
-    const [availableStrategies, setAvailableStrategies] = useState<StrategyInfo[]>([]);
-    const [strategyInfoMap, setStrategyInfoMap] = useState<Record<string, StrategyInfo>>({});
+    const [strategyCatalog, setStrategyCatalog] = useState<StrategyInfo[]>([]);
     const [coins, setCoins] = useState<string[]>([]);
-    const [selectedStrategies, setSelectedStrategies] = useState<string[]>(['COMPOSITE_MOMENTUM_ICHIMOKU_V2']);
+    const [selectedStrategies, setSelectedStrategies] = useState<string[]>([]);
     const [config, setConfig] = useState<Omit<PaperTradingStartRequest, 'strategyType'>>({
         coinPair: 'KRW-BTC',
-        timeframe: 'M15',
+        timeframe: DEFAULT_TIMEFRAME,
         initialCapital: 10000000,
         enableTelegram: false,
     });
@@ -74,11 +76,10 @@ export default function PaperTradingPage() {
     useEffect(() => {
         Promise.all([strategyApi.list(), systemApi.coins()]).then(([stRes, cRes]) => {
             if (stRes.success && stRes.data) {
-                const all = stRes.data;
-                const available = all.filter(s => (s.status === 'AVAILABLE' || s.status === 'LIMITED_TEST') && s.isActive && (s.tradable ?? true));
-                setAvailableStrategies(available);
-                setStrategyInfoMap(Object.fromEntries(all.map(s => [s.name, s])));
-                if (available.length > 0) setSelectedStrategies([available[0].name]);
+                const catalog = stRes.data.filter(isSessionStrategy);
+                setStrategyCatalog(catalog);
+                const first = catalog.find(s => getPaperStrategyAvailability(s, DEFAULT_TIMEFRAME).selectable);
+                if (first) setSelectedStrategies([first.name]);
             }
             if (cRes.success && cRes.data) {
                 const coins = cRes.data;
@@ -102,17 +103,30 @@ export default function PaperTradingPage() {
     const runningSessions = sessions.filter(s => s.status === 'RUNNING');
     const runningCards = runningSessions.map(session => {
         const badges = parsePaperSessionBadges(session.strategyParams);
-        const group = badges.isF1F2VolTargetSession ? 'f1f2-vt' : badges.isF1F2AbSession ? 'ab' : 'general';
+        const group: Exclude<SessionFilter, 'all'> = badges.isF1F2VolTargetSession ? 'f1f2-vt' : badges.isF1F2AbSession ? 'ab' : 'general';
         return { session, badges, group };
     });
     const visibleCards = runningCards.filter(({ group }) =>
         sessionFilter === 'all' || group === sessionFilter
     );
+    const experimentSummary = sessionFilter === 'ab' || sessionFilter === 'f1f2-vt'
+        ? summarizePaperExperiment(sessionFilter, visibleCards.filter(card =>
+            isPaperExperimentSummaryCandidate(sessionFilter, card)
+        ))
+        : null;
     const canAddMore = runningSessions.length < MAX_SESSIONS;
 
-    const strategyList = availableStrategies.length > 0
-        ? availableStrategies.map(s => ({ name: s.name, label: s.name }))
-        : ALL_STRATEGIES.map(s => ({ name: s, label: STRATEGY_LABELS[s] ?? s }));
+    const strategyChoices = (strategyCatalog.length > 0
+        ? strategyCatalog
+        : ALL_STRATEGIES.map(name => ({ name, recommendedCoins: [] }))
+    ).map(strategy => ({
+        ...strategy,
+        ...getPaperStrategyAvailability(strategy, config.timeframe),
+        label: STRATEGY_LABELS[strategy.name] ?? strategy.name,
+    }));
+    const strategyList = strategyChoices.filter(s => s.selectable);
+    const blockedStrategies = strategyChoices.filter(s => !s.selectable);
+    const hasBlockedSelection = selectedStrategies.some(name => !strategyList.some(s => s.name === name));
 
     const isDailySmaIncluded = selectedStrategies.includes('DAILY_SMA20');
     const isDailySmaOnly = isDailySmaIncluded && selectedStrategies.length === 1;
@@ -129,17 +143,11 @@ export default function PaperTradingPage() {
         }
     }, [isDailySmaOnly, config.timeframe]);
 
-    const toggleStrategy = (name: string) => {
-        setSelectedStrategies(prev => {
-            const next = prev.includes(name) ? prev.filter(s => s !== name) : [...prev, name];
-            if (name === 'DAILY_SMA20' && next.includes('DAILY_SMA20')) {
-                setConfig(c => (c.timeframe === 'H1' ? c : { ...c, timeframe: 'H1' }));
-            }
-            return next;
-        });
-    };
+    const toggleStrategy = (name: string) => setSelectedStrategies(prev =>
+        prev.includes(name) ? prev.filter(s => s !== name) : [...prev, name],
+    );
 
-    const selectAll = () => setSelectedStrategies(strategyList.map(s => s.name));
+    const selectAll = () => setSelectedStrategies(prev => [...new Set([...prev, ...strategyList.map(s => s.name)])]);
     const clearAll = () => setSelectedStrategies([]);
 
     const isPending = startMutation.isPending || startMultiMutation.isPending;
@@ -153,7 +161,7 @@ export default function PaperTradingPage() {
     };
 
     const handleStart = () => {
-        if (selectedStrategies.length === 0 || hasOptionError) return;
+        if (selectedStrategies.length === 0 || hasBlockedSelection || hasOptionError) return;
         // 신규 모의투자 세션은 백테스트·실전과 동일한 Phase 0 정합성(LIVE_ALIGNED)으로 기본 생성한다.
         // 기존 운영 중인 66개 검증 세션(522~587)은 키가 없는 상태로 유지되어 종전 경로를 보존한다.
         const alignedParams = { ...(config.strategyParams ?? {}), paperExecutionMode: 'LIVE_ALIGNED' };
@@ -277,11 +285,12 @@ export default function PaperTradingPage() {
                             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
                                 {strategyList.map(s => {
                                     const checked = selectedStrategies.includes(s.name);
-                                    const recCoins = strategyInfoMap[s.name]?.recommendedCoins ?? [];
+                                    const recCoins = s.recommendedCoins ?? [];
                                     return (
                                         <button
                                             key={s.name}
                                             type="button"
+                                            aria-pressed={checked}
                                             onClick={() => toggleStrategy(s.name)}
                                             className={cn(
                                                 'flex flex-col gap-1 px-3 py-2 rounded-xl border text-xs font-semibold transition-all text-left',
@@ -298,6 +307,9 @@ export default function PaperTradingPage() {
                                                     {checked && <span className="w-1.5 h-1.5 rounded-sm bg-indigo-600" />}
                                                 </span>
                                                 <span className="truncate">{s.label}</span>
+                                            </span>
+                                            <span className={checked ? 'text-white' : 'text-slate-700 dark:text-slate-200'}>
+                                                {s.codeReadiness ?? '코드 분류 미확인'} · DB 활성
                                             </span>
                                             {recCoins.length > 0 && (
                                                 <span className="flex flex-wrap gap-1 pl-5">
@@ -320,6 +332,30 @@ export default function PaperTradingPage() {
                                     );
                                 })}
                             </div>
+                            {strategyList.length === 0 && (
+                                <p className="text-sm text-slate-700 dark:text-slate-200">현재 주기에 선택 가능한 전략이 없습니다.</p>
+                            )}
+                            {blockedStrategies.length > 0 && (
+                                <details className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-amber-950 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100">
+                                    <summary className="cursor-pointer text-sm font-semibold">
+                                        선택 불가 전략 {blockedStrategies.length}개
+                                        {hasBlockedSelection && ' · 차단된 선택을 확인하세요'}
+                                    </summary>
+                                    <ul className="mt-2 space-y-2 text-xs">
+                                        {blockedStrategies.map(s => (
+                                            <li key={s.name}>
+                                                <span className="font-semibold break-words">{s.label}</span>
+                                                <p>{s.blockReasons.join(' · ')}</p>
+                                                {selectedStrategies.includes(s.name) && (
+                                                    <button type="button" onClick={() => toggleStrategy(s.name)} className="font-semibold underline">
+                                                        {s.name} 선택 해제
+                                                    </button>
+                                                )}
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </details>
+                            )}
                         </div>
 
                         <div className="space-y-1.5">
@@ -426,7 +462,7 @@ export default function PaperTradingPage() {
                     <div className="flex items-center gap-3 pt-2">
                         <button
                             onClick={handleStart}
-                            disabled={isPending || selectedStrategies.length === 0 || hasOptionError}
+                            disabled={isPending || selectedStrategies.length === 0 || hasBlockedSelection || hasOptionError}
                             className="flex items-center gap-2 px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-xl shadow-sm transition-colors disabled:opacity-50"
                         >
                             {isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Play className="w-4 h-4" fill="currentColor" />}
@@ -478,6 +514,23 @@ export default function PaperTradingPage() {
                     );
                 })}
             </div>
+            {experimentSummary && (
+                <section aria-label="전향 실험 요약" className="rounded-xl border border-slate-300 bg-slate-50 p-4 dark:border-slate-600 dark:bg-slate-900">
+                    <div className={cn('grid gap-3', sessionFilter === 'ab' && 'md:grid-cols-2')}>
+                        {sessionFilter === 'ab' ? (
+                            <>
+                                <ExperimentSummaryCard title="실험군 (F1+F2 ON)" metrics={experimentSummary.on} />
+                                <ExperimentSummaryCard title="대조군 (A/B OFF)" metrics={experimentSummary.off} />
+                            </>
+                        ) : (
+                            <ExperimentSummaryCard title="Arm C (F1+F2+VT)" metrics={experimentSummary.armC} />
+                        )}
+                    </div>
+                    <p className="mt-3 text-xs text-slate-700 dark:text-slate-300">
+                        화면 참고용 실시간 스냅샷 — 공식 판정은 공통 T0 이후 체결 원장 리포트 기준
+                    </p>
+                </section>
+            )}
             {runningSessions.length === 0 && !showNewForm ? (
                 <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 p-16 text-center">
                     <Activity className="w-12 h-12 text-slate-300 dark:text-slate-600 mx-auto mb-4" />
@@ -505,6 +558,29 @@ export default function PaperTradingPage() {
                     ))}
                 </div>
             )}
+        </div>
+    );
+}
+
+function ExperimentSummaryCard({ title, metrics }: { title: string; metrics: PaperExperimentMetrics }) {
+    const { runCount, confirmedCount, pendingCount, pnlKrw, averageReturnPct } = metrics;
+    return (
+        <div className="rounded-lg border border-slate-300 bg-white px-4 py-3 text-slate-900 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100">
+            <h2 className="text-sm font-bold">{title}</h2>
+            <dl className="mt-2 flex flex-wrap gap-x-4 gap-y-2 text-sm tabular-nums">
+                {[
+                    ['실행', `${runCount}건`],
+                    ['확정', `${confirmedCount}건`],
+                    ['평가 미확정', `${pendingCount}건`],
+                    ['합산 평가손익', pnlKrw === null ? '—' : `${krwOrDash(pnlKrw)} KRW`],
+                    ['평균 수익률', averageReturnPct === null ? '—' : `${averageReturnPct.toFixed(2)}%`],
+                ].map(([label, value]) => (
+                    <div key={label} className="flex items-baseline gap-1.5">
+                        <dt className="text-slate-700 dark:text-slate-300">{label}</dt>
+                        <dd className="font-semibold">{value}</dd>
+                    </div>
+                ))}
+            </dl>
         </div>
     );
 }

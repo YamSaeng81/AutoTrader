@@ -1,6 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
+import { EntryPauseNotice } from '@/components/trading/EntryPauseNotice';
 import {
     useTradingStatus, useTradingSessions, useExchangeHealth,
     usePositions, useOrders, useStrategies, usePaperSessions,
@@ -281,6 +282,7 @@ export default function DashboardPage() {
     // ── 렌더 ─────────────────────────────────────────────────────────────────
     return (
         <div className="space-y-8 animate-in fade-in duration-500 max-w-[1600px]">
+            <EntryPauseNotice />
 
             {/* ━━━ 페이지 헤더 ━━━ */}
             <div className="flex items-center justify-between flex-wrap gap-3">

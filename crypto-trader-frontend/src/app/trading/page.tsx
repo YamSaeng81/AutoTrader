@@ -8,6 +8,8 @@ import {
   useDeleteTradingSession, useEmergencyStopAll,
 } from '@/hooks';
 import { strategyApi, tradingApi } from '@/lib/api';
+import { getStrategyAvailability, isSessionStrategy } from '@/lib/strategyAvailability';
+import { BlockedStrategyList } from '@/components/trading/BlockedStrategyList';
 import type { LiveTradingStartRequest, StrategyInfo } from '@/lib/types';
 import { parseEntryFilter, parseMaxHoldHours, parseVolTarget, sessionCreationOptions, type EntryFilterInput, type VolTargetInput } from '@/lib/tradingFormOptions';
 import { EntryFilterFields } from '@/components/backtest/EntryFilterFields';
@@ -17,6 +19,7 @@ import { num, str } from '@/lib/sessionDetail/format';
 import { strict, isArr, isObj, useDetailQuery, useNow, dataOf } from '@/lib/sessionDetail/query';
 import { Metric, MetricRow, Unknown, Val } from '@/components/session-detail/ui';
 import { SessionListView, type Row } from '@/components/session-list/SessionListView';
+import { EntryPauseBanner } from '@/components/trading/EntryPauseBanner';
 
 const COIN_OPTIONS = [
   'KRW-BTC', 'KRW-ETH', 'KRW-XRP', 'KRW-SOL', 'KRW-DOGE',
@@ -74,14 +77,12 @@ export default function TradingPage() {
   const [maxHoldHours, setMaxHoldHours] = useState('');
   const [selectedStrategies, setSelectedStrategies] = useState<string[]>([]);
   const [createError, setCreateError] = useState<string | null>(null);
-  const [activeStrategies, setActiveStrategies] = useState<StrategyInfo[]>([]);
-  const [strategyInfoMap, setStrategyInfoMap] = useState<Record<string, StrategyInfo>>({});
+  const [strategies, setStrategies] = useState<StrategyInfo[]>([]);
 
   useEffect(() => {
     strategyApi.list().then(res => {
       if (res.success && res.data) {
-        setActiveStrategies(res.data.filter(s => (s.status === 'AVAILABLE' || s.status === 'LIMITED_TEST') && s.isActive && (s.tradable ?? true)));
-        setStrategyInfoMap(Object.fromEntries(res.data.map(s => [s.name, s])));
+        setStrategies(res.data.filter(isSessionStrategy));
       }
     }).catch(() => {});
   }, []);
@@ -89,14 +90,23 @@ export default function TradingPage() {
   const isTestTimed = form.strategyType === 'TEST_TIMED';
   const isDailySmaIncluded = !isTestTimed && selectedStrategies.includes('DAILY_SMA20');
   const isDailySmaOnly = isDailySmaIncluded && selectedStrategies.length === 1;
-  const hasExperimentalSelected = !isTestTimed && selectedStrategies.some(
-    name => strategyInfoMap[name]?.liveReadiness === 'EXPERIMENTAL'
+  const choices = strategies.map(strategy => ({
+    ...strategy, ...getStrategyAvailability(strategy, form.timeframe),
+  }));
+  const selectable = choices.filter(s => s.selectable);
+  const blocked = choices.filter(s => !s.selectable);
+  const selectedBlocked = blocked.filter(s => selectedStrategies.includes(s.name));
+  const hasExperimentalSelected = !isTestTimed && choices.some(
+    s => s.codeReadiness === 'EXPERIMENTAL' && selectedStrategies.includes(s.name)
   );
   const entryFilterResult = parseEntryFilter(entryFilter, form.timeframe, isDailySmaIncluded);
   const volTargetResult = parseVolTarget(volTarget, form.timeframe, isDailySmaIncluded);
   const holdHoursResult = parseMaxHoldHours(maxHoldHours);
   const cannotCreate = !isTestTimed && (
-    selectedStrategies.length === 0 || Boolean(entryFilterResult.error || holdHoursResult.error || volTargetResult.error)
+    selectedStrategies.length === 0
+    || selectedStrategies.some(name => !selectable.some(s => s.name === name))
+    || (hasExperimentalSelected && !form.allowExperimentalLive)
+    || Boolean(entryFilterResult.error || holdHoursResult.error || volTargetResult.error)
   );
 
   // DAILY_SMA20 단독 선택으로 전환되면(복수 선택 해제 포함) 항상 H1로 보정한다.
@@ -186,6 +196,8 @@ export default function TradingPage() {
         </div>
       </div>
 
+      <EntryPauseBanner />
+
       {/* 전체 비상 정지 확인 모달 */}
       {showEmergencyConfirm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
@@ -250,7 +262,7 @@ export default function TradingPage() {
                     <div className="flex gap-2 text-xs">
                       <button
                         type="button"
-                        onClick={() => setSelectedStrategies(activeStrategies.map(s => s.name))}
+                        onClick={() => setSelectedStrategies(selectable.map(s => s.name))}
                         className="text-slate-400 hover:text-blue-400 transition-colors"
                       >전체 선택</button>
                       <span className="text-slate-600">|</span>
@@ -262,8 +274,8 @@ export default function TradingPage() {
                     </div>
                   </div>
                   <div className="bg-slate-700/50 border border-slate-600 rounded-lg p-2 space-y-1 max-h-48 overflow-y-auto">
-                    {activeStrategies.map(s => {
-                      const recCoins = strategyInfoMap[s.name]?.recommendedCoins ?? [];
+                    {[...selectable, ...selectedBlocked].map(s => {
+                      const recCoins = s.recommendedCoins ?? [];
                       return (
                         <label key={s.name} className="flex items-center gap-2 px-2 py-1.5 hover:bg-slate-700 rounded cursor-pointer">
                           <input
@@ -272,19 +284,19 @@ export default function TradingPage() {
                             onChange={e => {
                               if (e.target.checked) {
                                 setSelectedStrategies(prev => [...prev, s.name]);
-                                if (s.name === 'DAILY_SMA20') {
-                                  setForm(prev => ({ ...prev, timeframe: 'H1' }));
-                                }
                               } else {
                                 setSelectedStrategies(prev => prev.filter(x => x !== s.name));
                               }
                             }}
                             className="accent-blue-500 flex-shrink-0"
                           />
-                          <span className="text-sm text-white flex-1">{s.name}</span>
+                          <span className="text-sm text-white flex-1 break-all">
+                            {s.name}
+                            {!s.selectable && <span className="block text-xs text-amber-200">{s.blockReasons.join(' · ')}</span>}
+                          </span>
                           {s.status === 'LIMITED_TEST' && (
                             <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30 flex-shrink-0">
-                              제한시험 · H1전용
+                              제한 시험
                             </span>
                           )}
                           {recCoins.length > 0 && (
@@ -299,10 +311,11 @@ export default function TradingPage() {
                         </label>
                       );
                     })}
-                    {activeStrategies.length === 0 && (
-                      <p className="text-xs text-slate-500 px-2 py-1">전략 관리 페이지에서 전략을 활성화하세요.</p>
+                    {selectable.length === 0 && (
+                      <p className="text-xs text-slate-200 px-2 py-1">현재 주기에 선택할 수 있는 전략이 없습니다.</p>
                     )}
                   </div>
+                  <BlockedStrategyList strategies={blocked.filter(s => !selectedStrategies.includes(s.name))} />
                   {selectedStrategies.length === 0 && (
                     <p className="text-xs text-red-400 mt-1">전략을 최소 1개 선택하세요.</p>
                   )}

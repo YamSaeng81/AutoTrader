@@ -7,6 +7,7 @@ import type {
     TradingStatus, Position, LiveOrder, ExchangeHealth, RiskConfig,
     DynamicSession, LiveTradingSession, LiveTradingStartRequest, PerformanceSummary, WsStatusResponse,
     SignalStatsResponse, NightlySchedulerConfig, BacktestJob,
+    EntryPauseStatus, EntryPauseRequest, EntryResumeRequest,
 } from './types';
 
 // 클라이언트 컴포넌트에서 사용: /api/proxy 경유 → 서버사이드에서 API_TOKEN 주입
@@ -133,6 +134,17 @@ export const logApi = {
                 sessionType: sessionType === 'ALL' ? undefined : sessionType,
             }
         }).then(r => r.data),
+};
+
+const entryPausePath = '/api/v1/trading/entry-pause';
+
+export const entryPauseApi = {
+    get: (signal?: AbortSignal) =>
+        api.get<ApiResponse<EntryPauseStatus>>(entryPausePath, { signal }).then(r => r.data),
+    pause: (request: EntryPauseRequest) =>
+        api.post<ApiResponse<EntryPauseStatus>>(entryPausePath, request).then(r => r.data),
+    resume: (request: EntryResumeRequest = {}) =>
+        api.post<ApiResponse<EntryPauseStatus>>(`${entryPausePath}/resume`, request).then(r => r.data),
 };
 
 export const tradingApi = {

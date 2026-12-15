@@ -30,6 +30,7 @@ import { OrderTable, OrderPager } from '@/components/session-detail/SessionOrder
 import { TrialCostCapPanel } from '@/components/session-detail/TrialCostCapPanel';
 import { SupervisionLeaseStatus } from '@/components/session-detail/SupervisionLeaseStatus';
 import { SessionConfigSummary } from '@/components/session-detail/SessionConfigSummary';
+import { EntryPauseNotice } from '@/components/trading/EntryPauseNotice';
 import { isLeaseView } from '@/lib/sessionDetail/lease';
 
 type Row = Record<string, unknown>;
@@ -188,6 +189,7 @@ export default function DynamicSessionDetailPage({ params }: { params: Promise<{
           </div>
         )}
       </header>
+      {mode.mode === 'REAL' && <EntryPauseNotice />}
       <SessionConfigSummary session={s} kind="DYNAMIC" />
       {(startM.isError || stopM.isError || emergencyM.isError) && <Notice tone="danger">운영 요청이 실패했습니다. 세션 상태를 다시 확인하세요.</Notice>}
 

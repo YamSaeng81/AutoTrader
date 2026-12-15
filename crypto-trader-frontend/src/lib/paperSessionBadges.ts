@@ -82,6 +82,16 @@ export function parsePaperSessionBadges(strategyParams: unknown) {
   };
 }
 
+/** 비교 요약에 포함할 실험군을 실제 필터 설정과 대조군 표식으로 식별한다. */
+export function getPaperExperimentArm(strategyParams: unknown): 'on' | 'off' | 'armC' | null {
+  const params = asRecord(strategyParams) ?? {};
+  const { labels, hasF1F2 } = parseEntryFilterLabels(params, 'card');
+  const volTarget = parseVolTarget(params);
+  if (hasF1F2) return volTarget ? 'armC' : 'on';
+  if (labels.length === 0 && !volTarget && readMode(params.abGroup) === 'F1F2_CTRL_20261215') return 'off';
+  return null;
+}
+
 export interface SessionConfigInput {
   strategyParams?: unknown;
   maxHoldHours?: unknown;

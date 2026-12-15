@@ -10,6 +10,8 @@ import {
   useDeleteDynamicSession,
 } from '@/hooks';
 import { strategyApi, dynamicSessionApi } from '@/lib/api';
+import { getStrategyAvailability, isSessionStrategy } from '@/lib/strategyAvailability';
+import { BlockedStrategyList } from '@/components/trading/BlockedStrategyList';
 import type { StrategyInfo } from '@/lib/types';
 import {
   parseEntryFilter, parseMaxHoldHours, parseVolTarget, sessionCreationOptions,
@@ -21,6 +23,7 @@ import { VolTargetFields } from '@/components/session-create/VolTargetFields';
 import { strict, isArr, useDetailQuery, useNow, dataOf } from '@/lib/sessionDetail/query';
 import { Metric, MetricRow, Unknown } from '@/components/session-detail/ui';
 import { SessionListView, type Row } from '@/components/session-list/SessionListView';
+import { EntryPauseBanner } from '@/components/trading/EntryPauseBanner';
 
 const TIMEFRAME_OPTIONS = [
   { value: 'M5',  label: '5분' },
@@ -54,7 +57,7 @@ const WATCHLIST_REFRESH_DEFAULTS: Record<string, number> = {
 };
 
 const defaultForm: CreateForm = {
-  strategyType: 'COMPOSITE_REGIME_ROUTER',
+  strategyType: '',
   timeframe: 'M15',
   initialCapital: 10000,
   stopLossPct: 5,
@@ -84,29 +87,38 @@ export default function DynamicTradingPage() {
   const [showForm, setShowForm]       = useState(false);
   const [form, setForm]               = useState<CreateForm>({ ...defaultForm });
   const [createError, setCreateError] = useState<string | null>(null);
-  const [activeStrategies, setActiveStrategies] = useState<StrategyInfo[]>([]);
+  const [strategies, setStrategies] = useState<StrategyInfo[]>([]);
   const [maxHoldHours, setMaxHoldHours] = useState('');
   const [entryFilter, setEntryFilter] = useState<EntryFilterInput | null>(null);
   const [volTarget, setVolTarget] = useState<VolTargetInput | null>(null);
+
+  const choices = strategies.map(strategy => ({
+    ...strategy, ...getStrategyAvailability(strategy, form.timeframe, form.tradingMode),
+  }));
+  const selectable = choices.filter(s => s.selectable);
+  const blocked = choices.filter(s => !s.selectable);
+  const selectedStrategy = choices.find(s => s.name === form.strategyType);
+  const requiresExperimentalConsent = form.tradingMode === 'REAL'
+    && selectedStrategy?.codeReadiness === 'EXPERIMENTAL';
 
   const isDailySma = form.strategyType === 'DAILY_SMA20';
   const holdHoursResult = parseMaxHoldHours(maxHoldHours);
   const entryFilterResult = parseEntryFilter(entryFilter, form.timeframe, isDailySma);
   const volTargetResult = parseVolTarget(volTarget, form.timeframe, isDailySma);
-  const cannotCreate = createSession.isPending || Boolean(
+  const cannotCreate = createSession.isPending || !selectedStrategy?.selectable
+    || (requiresExperimentalConsent && !form.allowExperimentalLive) || Boolean(
     holdHoursResult.error || entryFilterResult.error || volTargetResult.error
   );
 
   useEffect(() => {
     strategyApi.list().then(res => {
       if (res.success && res.data) {
-        const actives = res.data.filter(s => (s.status === 'AVAILABLE' || s.status === 'LIMITED_TEST') && s.isActive && (s.tradable ?? true));
-        setActiveStrategies(actives);
-        // 폼의 전략이 활성 목록에 없으면 첫 항목으로 보정 — select가 첫 옵션을 "표시만" 하고
-        // 상태는 목록에 없는 옛 기본값을 유지해 엉뚱한 전략으로 생성되는 문제 방지
-        setForm(prev => actives.some(s => s.name === prev.strategyType)
-          ? prev
-          : { ...prev, strategyType: actives[0]?.name ?? prev.strategyType });
+        const catalog = res.data.filter(isSessionStrategy);
+        setStrategies(catalog);
+        setForm(prev => prev.strategyType ? prev : {
+          ...prev,
+          strategyType: catalog.find(s => getStrategyAvailability(s, prev.timeframe, prev.tradingMode).selectable)?.name ?? '',
+        });
       }
     }).catch(() => {});
   }, []);
@@ -142,8 +154,8 @@ export default function DynamicTradingPage() {
   };
 
   const openCreate = () => {
-    // 활성 전략 첫 항목을 기본 선택 — defaultForm의 전략이 비활성이면 select 표시/상태 불일치 발생
-    setForm({ ...defaultForm, strategyType: activeStrategies[0]?.name ?? defaultForm.strategyType });
+    const firstChoice = strategies.find(s => getStrategyAvailability(s, defaultForm.timeframe, defaultForm.tradingMode).selectable);
+    setForm({ ...defaultForm, strategyType: firstChoice?.name ?? '' });
     setMaxHoldHours('');
     setEntryFilter(null);
     setVolTarget(null);
@@ -168,6 +180,8 @@ export default function DynamicTradingPage() {
           + 새 세션
         </button>
       </div>
+
+      <EntryPauseBanner />
 
       {/* 요약 — 목록 응답의 세션 수만 센다(금액 합계는 만들지 않음). 보유 여부는 세션 단계 필드이지 보유 확정이 아니다. */}
       <MetricRow>
@@ -246,14 +260,20 @@ export default function DynamicTradingPage() {
                   }}
                   className="w-full bg-slate-700 border border-slate-600 text-white rounded-lg px-3 py-2 focus:outline-none focus:border-blue-500"
                 >
-                  {activeStrategies.length > 0
-                    ? activeStrategies.map(s => (
-                        <option key={s.name} value={s.name}>{s.name}</option>
-                      ))
-                    : <option value="COMPOSITE_REGIME_ROUTER">COMPOSITE_REGIME_ROUTER</option>
-                  }
+                  <option value="" disabled>
+                    {selectable.length === 0 ? '선택 가능한 전략 없음' : '전략을 선택하세요'}
+                  </option>
+                  {selectable.map(s => (
+                    <option key={s.name} value={s.name}>{s.name}</option>
+                  ))}
+                  {selectedStrategy && !selectedStrategy.selectable && (
+                    <option value={selectedStrategy.name} disabled>{selectedStrategy.name} (선택 불가)</option>
+                  )}
                 </select>
-                <p className="text-xs text-slate-500 mt-1">전략 관리에서 활성화된 전략만 표시됩니다.</p>
+                {selectedStrategy && !selectedStrategy.selectable && (
+                  <p className="mt-1 text-xs text-amber-200">{selectedStrategy.blockReasons.join(' · ')}</p>
+                )}
+                <BlockedStrategyList strategies={blocked.filter(s => s.name !== form.strategyType)} />
               </div>
 
               {/* 타임프레임 */}
@@ -397,8 +417,7 @@ export default function DynamicTradingPage() {
                 <VolTargetFields values={volTarget} onChange={setVolTarget} error={volTargetResult.error} />
               </div>
 
-              {form.tradingMode === 'REAL'
-                && activeStrategies.find(st => st.name === form.strategyType)?.liveReadiness === 'EXPERIMENTAL' && (
+              {requiresExperimentalConsent && (
                 <label className="flex items-start gap-2.5 p-3 rounded-lg bg-amber-500/10 border border-amber-500/30 cursor-pointer">
                   <input
                     type="checkbox"
