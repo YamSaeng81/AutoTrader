@@ -1,5 +1,11 @@
 package com.cryptoautotrader.api.service;
 
+import com.cryptoautotrader.api.entity.LiveTradingSessionEntity;
+import com.cryptoautotrader.api.entity.paper.VirtualBalanceEntity;
+import com.cryptoautotrader.api.repository.OrderRepository;
+import com.cryptoautotrader.core.backtest.BacktestConfig;
+import com.cryptoautotrader.core.backtest.BacktestEngine;
+import com.cryptoautotrader.core.backtest.BacktestResult;
 import com.cryptoautotrader.core.risk.EntryFilterGate;
 import com.cryptoautotrader.core.risk.EntryFilterProfile;
 import com.cryptoautotrader.core.risk.ExitRuleChecker;
@@ -8,8 +14,11 @@ import com.cryptoautotrader.core.risk.SignalExitGate;
 import com.cryptoautotrader.core.risk.VolTargetProfile;
 import com.cryptoautotrader.core.risk.VolTargetSizing;
 import com.cryptoautotrader.strategy.Candle;
+import com.cryptoautotrader.strategy.Strategy;
+import com.cryptoautotrader.strategy.StrategySignal;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -20,6 +29,14 @@ import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.CALLS_REAL_METHODS;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.withSettings;
 
 /**
  * FD12 — 4엔진(Backtest · Paper · Live · Dynamic) 공통 핵심 의사결정·사이징·청산 규칙의
@@ -150,5 +167,173 @@ class EngineBehaviorParityTest {
                 .isFalse();
         assertThat(checker.checkPriceExit(new BigDecimal("110001"), levels.getStopLossPrice(), levels.getTakeProfitPrice()).getType())
                 .isEqualTo(ExitRuleChecker.ExitType.TAKE_PROFIT);
+    }
+
+    @Test
+    @DisplayName("실제 BacktestEngine 실행: F1 BTC 약세장 차단(거래 0건) vs 상승장 허용 및 VolTarget ON 시 매수 수량 축소 일치")
+    void backtestEngineAppliesEntryFilterAndVolTargetEndToEnd() {
+        Instant lastBar = Instant.parse("2026-12-16T10:00:00Z");
+        // 500봉: BTC 상승장 vs BTC 지속 하락장
+        List<Candle> coinCandles = buildHourlyCandles(lastBar, 500, 1_000_000.0, 0.002);
+        List<Candle> bullBtc = buildHourlyCandles(lastBar, 500, 100_000_000.0, 0.001);
+        List<Candle> bearBtc = buildHourlyCandles(lastBar, 500, 100_000_000.0, -0.001);
+
+        // 485번째 봉에서만 BUY 1회 발생시키는 결정론적 테스트 전략
+        Strategy onceBuyStrategy = new Strategy() {
+            @Override
+            public String getName() {
+                return "PARITY_ONCE_BUY";
+            }
+
+            @Override
+            public int getMinimumCandleCount() {
+                return 200;
+            }
+
+            @Override
+            public StrategySignal evaluate(List<Candle> candles, Map<String, Object> params) {
+                if (candles.size() == 486) {
+                    return StrategySignal.buy(new BigDecimal("0.9"), "테스트 매수");
+                }
+                return StrategySignal.hold("대기");
+            }
+        };
+
+        EntryFilterProfile f1Only = new EntryFilterProfile(true, null, null);
+        BacktestEngine engine = new BacktestEngine();
+
+        // 1) F1 BTC 약세장 vs 동일 코인 캔들 BTC 상승장 대조군 → 약세장 0건 차단이 F1 귀속임을 증명
+        BacktestConfig bearCfg = BacktestConfig.builder()
+                .coinPair("KRW-ETH").timeframe("H1").strategyName("PARITY_ONCE_BUY")
+                .initialCapital(new BigDecimal("1000000"))
+                .slippagePct(BigDecimal.ZERO).feePct(BigDecimal.ZERO)
+                .entryFilterProfile(f1Only)
+                .entryFilterBtcH1Candles(bearBtc)
+                .build();
+        BacktestConfig bullControlCfg = BacktestConfig.builder()
+                .coinPair("KRW-ETH").timeframe("H1").strategyName("PARITY_ONCE_BUY")
+                .initialCapital(new BigDecimal("1000000"))
+                .slippagePct(BigDecimal.ZERO).feePct(BigDecimal.ZERO)
+                .entryFilterProfile(f1Only)
+                .entryFilterBtcH1Candles(bullBtc)
+                .build();
+        BacktestResult bearResult = engine.run(bearCfg, coinCandles, onceBuyStrategy);
+        BacktestResult bullControlResult = engine.run(bullControlCfg, coinCandles, onceBuyStrategy);
+        assertThat(bearResult.getTrades()).as("F1 약세장 실제 백테스트 차단").isEmpty();
+        assertThat(bullControlResult.getTrades()).as("동일 코인 캔들·BTC 상승장 대조군은 F1 통과 후 진입 체결").isNotEmpty();
+
+        // 2) F1 BTC 상승장 → 실제 BacktestEngine 매수 1건 체결 (VT OFF vs VT ON 수량 비교)
+        List<Candle> highVolCoin = new ArrayList<>(500);
+        double p = 1_000_000.0;
+        for (int i = 0; i < 500; i++) {
+            double next = p * (i % 2 == 0 ? 1.03 : 0.972);
+            BigDecimal o = BigDecimal.valueOf(p).setScale(2, RoundingMode.HALF_UP);
+            BigDecimal c = BigDecimal.valueOf(next).setScale(2, RoundingMode.HALF_UP);
+            highVolCoin.add(Candle.builder()
+                    .time(lastBar.minus(499 - i, ChronoUnit.HOURS))
+                    .open(o).high(o.max(c)).low(o.min(c)).close(c).volume(new BigDecimal("100")).build());
+            p = next;
+        }
+
+        BacktestConfig vtOffCfg = BacktestConfig.builder()
+                .coinPair("KRW-ETH").timeframe("H1").strategyName("PARITY_ONCE_BUY")
+                .initialCapital(new BigDecimal("1000000"))
+                .slippagePct(BigDecimal.ZERO).feePct(BigDecimal.ZERO)
+                .entryFilterProfile(f1Only)
+                .entryFilterBtcH1Candles(bullBtc)
+                .build();
+        BacktestConfig vtOnCfg = BacktestConfig.builder()
+                .coinPair("KRW-ETH").timeframe("H1").strategyName("PARITY_ONCE_BUY")
+                .initialCapital(new BigDecimal("1000000"))
+                .slippagePct(BigDecimal.ZERO).feePct(BigDecimal.ZERO)
+                .entryFilterProfile(f1Only)
+                .entryFilterBtcH1Candles(bullBtc)
+                .volTargetProfile(new VolTargetProfile(new BigDecimal("2.0"), new BigDecimal("0.30")))
+                .build();
+
+        BacktestResult offRes = engine.run(vtOffCfg, highVolCoin, onceBuyStrategy);
+        BacktestResult onRes = engine.run(vtOnCfg, highVolCoin, onceBuyStrategy);
+        assertThat(offRes.getTrades()).isNotEmpty();
+        assertThat(onRes.getTrades()).isNotEmpty();
+
+        BigDecimal offQty = offRes.getTrades().get(0).getQuantity();
+        BigDecimal onQty = onRes.getTrades().get(0).getQuantity();
+        assertThat(onQty).as("고변동성 VT ON 매수 수량은 VT OFF 대비 확실히 축소되어야 한다").isLessThan(offQty);
+    }
+
+    @Test
+    @DisplayName("실제 LiveTradingService.executeSessionBuy ↔ PaperTradingService.executeBuy: 동일 고변동성 VolTarget 축소로 5,000원 미달 시 양쪽 모두 매수 차단한다")
+    void liveAndPaperServicesBothRejectVolTargetBelowMinimumOrder() {
+        Instant lastBar = Instant.parse("2026-12-16T10:00:00Z");
+        List<Candle> highVol = new ArrayList<>(170);
+        double price = 10_000_000.0;
+        for (int i = 0; i < 170; i++) {
+            double next = price * (i % 2 == 0 ? 1.02 : 0.98);
+            BigDecimal o = BigDecimal.valueOf(price).setScale(2, RoundingMode.HALF_UP);
+            BigDecimal c = BigDecimal.valueOf(next).setScale(2, RoundingMode.HALF_UP);
+            highVol.add(Candle.builder()
+                    .time(lastBar.minus(169 - i, ChronoUnit.HOURS))
+                    .open(o).high(o.max(c)).low(o.min(c)).close(c).volume(BigDecimal.TEN).build());
+            price = next;
+        }
+        Map<String, Object> vtParams = Map.of(
+                VolTargetProfile.KEY_TARGET_DAILY_VOL_PCT, 2.5,
+                VolTargetProfile.KEY_MIN_SCALE, 0.30
+        );
+        StrategySignal buySignal = StrategySignal.buy(new BigDecimal("0.8"), "VT 최소주문 패리티 검증");
+        BigDecimal entryPrice = new BigDecimal("10000000");
+
+        // LIVE 실제 executeSessionBuy 호출 (가용 10,000 × 0.80 × VT 0.30 = 2,400 < 5,000 → 차단)
+        OrderRepository orderRepo = mock(OrderRepository.class);
+        when(orderRepo.existsBySessionIdAndCoinPairAndSideAndStateIn(anyLong(), anyString(), anyString(), anyList()))
+                .thenReturn(false);
+        RiskManagementService riskSvc = mock(RiskManagementService.class);
+        when(riskSvc.costBasisEntryBlock(any(LiveTradingSessionEntity.class))).thenReturn(null);
+        when(riskSvc.getExitRuleChecker()).thenReturn(new ExitRuleChecker(ExitRuleConfig.defaults()));
+        EntryPauseService pauseSvc = mock(EntryPauseService.class);
+        when(pauseSvc.preCheckBlockReason()).thenReturn(null);
+
+        LiveTradingService liveService = mock(LiveTradingService.class, withSettings().defaultAnswer(CALLS_REAL_METHODS));
+        ReflectionTestUtils.setField(liveService, "orderRepository", orderRepo);
+        ReflectionTestUtils.setField(liveService, "riskManagementService", riskSvc);
+        ReflectionTestUtils.setField(liveService, "entryPauseService", pauseSvc);
+
+        LiveTradingSessionEntity liveSession = LiveTradingSessionEntity.builder()
+                .id(9001L)
+                .coinPair("KRW-BTC")
+                .timeframe("H1")
+                .availableKrw(new BigDecimal("10000"))
+                .investRatio(new BigDecimal("0.80"))
+                .strategyParams(vtParams)
+                .build();
+
+        String liveBlockReason = ReflectionTestUtils.invokeMethod(
+                liveService, "executeSessionBuy",
+                liveSession, "KRW-BTC", entryPrice, "test", buySignal, "TREND", highVol, null
+        );
+        assertThat(liveBlockReason)
+                .as("LIVE는 VolTarget 축소 후 2,400원 < 5,000원이므로 최소주문 미달로 차단해야 한다")
+                .contains("최소 주문 5,000 미달");
+
+        // PAPER 실제 executeBuy 호출 (동일 가용 10,000 × 0.80 × VT 0.30 = 2,400 < 5,000 → false 차단)
+        PaperTradingService paperService = mock(PaperTradingService.class, withSettings().defaultAnswer(CALLS_REAL_METHODS));
+        ReflectionTestUtils.setField(paperService, "riskManagementService", riskSvc);
+
+        VirtualBalanceEntity paperSession = VirtualBalanceEntity.builder()
+                .id(9002L)
+                .coinPair("KRW-BTC")
+                .timeframe("H1")
+                .availableKrw(new BigDecimal("10000"))
+                .investRatio(new BigDecimal("0.80"))
+                .strategyParams(vtParams)
+                .build();
+
+        Boolean paperExecuted = ReflectionTestUtils.invokeMethod(
+                paperService, "executeBuy",
+                9002L, "KRW-BTC", entryPrice, paperSession, buySignal, highVol, "TREND", null
+        );
+        assertThat(paperExecuted)
+                .as("PAPER도 동일 VolTarget 축소 2,400원 < 5,000원에서 LIVE와 동일하게 매수 거절(false)해야 한다")
+                .isFalse();
     }
 }

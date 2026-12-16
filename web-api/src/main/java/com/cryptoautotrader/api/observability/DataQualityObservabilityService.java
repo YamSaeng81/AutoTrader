@@ -3,7 +3,9 @@ package com.cryptoautotrader.api.observability;
 import com.cryptoautotrader.api.entity.NewsSourceConfigEntity;
 import com.cryptoautotrader.api.news.NewsAggregatorService;
 import com.cryptoautotrader.api.repository.CandleDataRepository;
+import com.cryptoautotrader.api.repository.NewsItemCacheRepository;
 import com.cryptoautotrader.api.repository.NewsSourceConfigRepository;
+import com.cryptoautotrader.api.repository.StrategyLogRepository;
 import com.cryptoautotrader.api.service.CandleFreshnessGuard;
 import com.cryptoautotrader.api.service.SignalQualityService;
 import org.springframework.beans.factory.ObjectProvider;
@@ -13,8 +15,10 @@ import org.springframework.stereotype.Service;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -78,7 +82,8 @@ public class DataQualityObservabilityService {
             Instant lastAttemptAt,
             Instant lastSuccessAt,
             int lastFetchedCount,
-            int lastSavedCount
+            int lastSavedCount,
+            Long last24hCount
     ) {
     }
 
@@ -87,7 +92,15 @@ public class DataQualityObservabilityService {
     private final Supplier<NewsAggregatorService> newsAggregatorSupplier;
     private final Supplier<NewsSourceConfigRepository> newsSourceRepoSupplier;
     private final Supplier<CandleDataRepository> candleDataRepoSupplier;
+    private final Supplier<NewsItemCacheRepository> newsItemCacheRepoSupplier;
+    private final Supplier<StrategyLogRepository> strategyLogRepoSupplier;
     private final Clock clock;
+
+    private volatile Instant news24hCachedAt;
+    private volatile Map<String, Long> news24hCached;
+    private volatile Instant delistedBacklogCachedAt;
+    private volatile List<String> delistedBacklogCachedMarkets = List.of();
+    private volatile Long delistedBacklogCachedCount;
 
     @Autowired
     public DataQualityObservabilityService(
@@ -95,7 +108,9 @@ public class DataQualityObservabilityService {
             ObjectProvider<SignalQualityService> signalQualityProvider,
             ObjectProvider<NewsAggregatorService> newsAggregatorProvider,
             ObjectProvider<NewsSourceConfigRepository> newsSourceRepoProvider,
-            ObjectProvider<CandleDataRepository> candleDataRepoProvider
+            ObjectProvider<CandleDataRepository> candleDataRepoProvider,
+            ObjectProvider<NewsItemCacheRepository> newsItemCacheRepoProvider,
+            ObjectProvider<StrategyLogRepository> strategyLogRepoProvider
     ) {
         this(
                 freshnessGuardProvider::getIfAvailable,
@@ -103,11 +118,13 @@ public class DataQualityObservabilityService {
                 newsAggregatorProvider::getIfAvailable,
                 newsSourceRepoProvider::getIfAvailable,
                 candleDataRepoProvider::getIfAvailable,
+                newsItemCacheRepoProvider::getIfAvailable,
+                strategyLogRepoProvider::getIfAvailable,
                 Clock.systemUTC()
         );
     }
 
-    /** 단위 테스트용 결정론적 시계 생성자. */
+    /** 기존 6-인자 단위 테스트 호환 생성자. */
     DataQualityObservabilityService(
             Supplier<CandleFreshnessGuard> freshnessGuardSupplier,
             Supplier<SignalQualityService> signalQualitySupplier,
@@ -116,11 +133,36 @@ public class DataQualityObservabilityService {
             Supplier<CandleDataRepository> candleDataRepoSupplier,
             Clock clock
     ) {
+        this(
+                freshnessGuardSupplier,
+                signalQualitySupplier,
+                newsAggregatorSupplier,
+                newsSourceRepoSupplier,
+                candleDataRepoSupplier,
+                () -> null,
+                () -> null,
+                clock
+        );
+    }
+
+    /** FD11 2차 단위 테스트용 전체 주입 생성자. */
+    DataQualityObservabilityService(
+            Supplier<CandleFreshnessGuard> freshnessGuardSupplier,
+            Supplier<SignalQualityService> signalQualitySupplier,
+            Supplier<NewsAggregatorService> newsAggregatorSupplier,
+            Supplier<NewsSourceConfigRepository> newsSourceRepoSupplier,
+            Supplier<CandleDataRepository> candleDataRepoSupplier,
+            Supplier<NewsItemCacheRepository> newsItemCacheRepoSupplier,
+            Supplier<StrategyLogRepository> strategyLogRepoSupplier,
+            Clock clock
+    ) {
         this.freshnessGuardSupplier = freshnessGuardSupplier;
         this.signalQualitySupplier = signalQualitySupplier;
         this.newsAggregatorSupplier = newsAggregatorSupplier;
         this.newsSourceRepoSupplier = newsSourceRepoSupplier;
         this.candleDataRepoSupplier = candleDataRepoSupplier;
+        this.newsItemCacheRepoSupplier = newsItemCacheRepoSupplier;
+        this.strategyLogRepoSupplier = strategyLogRepoSupplier;
         this.clock = clock;
     }
 
@@ -132,8 +174,9 @@ public class DataQualityObservabilityService {
 
         List<CandleIssueSnapshot> candleIssues = collectCandleIssues();
         List<String> delistedMarkets = collectDelistedMarkets();
+        Long delistedBacklogCount = collectDelistedBacklogCount(delistedMarkets, now);
         List<BacktestCandleGapSnapshot> backtestGaps = collectBacktestH1Gaps(now);
-        List<AuxiliarySourceSnapshot> newsSources = collectAuxiliaryNewsSources();
+        List<AuxiliarySourceSnapshot> newsSources = collectAuxiliaryNewsSources(now);
 
         long missingBarsCount = candleIssues.stream().filter(i -> "MISSING_BARS".equals(i.category())).count();
         long staleBarCount = candleIssues.stream().filter(i -> "STALE_BAR".equals(i.category())).count();
@@ -153,6 +196,7 @@ public class DataQualityObservabilityService {
         summary.put("staleBarCount", staleBarCount);
         summary.put("btcGateUnknownCount", btcGateUnknownCount);
         summary.put("delistedMarketCount", delistedMarkets.size());
+        summary.put("delistedUnassessedBacklogCount", delistedBacklogCount);
         summary.put("backtestStaleH1Count", backtestGaps.size());
         summary.put("enabledNewsSourceCount", enabledNewsCount);
         summary.put("unhealthyNewsSourceCount", unhealthyNewsCount);
@@ -266,7 +310,62 @@ public class DataQualityObservabilityService {
         return sorted;
     }
 
-    private List<AuxiliarySourceSnapshot> collectAuxiliaryNewsSources() {
+    private Long collectDelistedBacklogCount(List<String> delistedMarkets, Instant now) {
+        if (delistedMarkets == null || delistedMarkets.isEmpty()) {
+            return 0L;
+        }
+        StrategyLogRepository repo = strategyLogRepoSupplier.get();
+        if (repo == null) {
+            return null;
+        }
+        Instant cachedAt = this.delistedBacklogCachedAt;
+        if (cachedAt != null
+                && !now.isBefore(cachedAt)
+                && Duration.between(cachedAt, now).getSeconds() < BACKTEST_GAP_CACHE_TTL_SECONDS
+                && delistedMarkets.equals(this.delistedBacklogCachedMarkets)) {
+            return this.delistedBacklogCachedCount;
+        }
+        try {
+            Long count = repo.countUnassessedSignalsByCoinPairs(delistedMarkets);
+            this.delistedBacklogCachedMarkets = List.copyOf(delistedMarkets);
+            this.delistedBacklogCachedCount = count;
+            this.delistedBacklogCachedAt = now;
+            return count;
+        } catch (Exception ex) {
+            return null;
+        }
+    }
+
+    private Map<String, Long> collectNews24hCounts(Instant now) {
+        NewsItemCacheRepository repo = newsItemCacheRepoSupplier.get();
+        if (repo == null) {
+            return null;
+        }
+        Instant cachedAt = this.news24hCachedAt;
+        if (cachedAt != null
+                && !now.isBefore(cachedAt)
+                && Duration.between(cachedAt, now).getSeconds() < BACKTEST_GAP_CACHE_TTL_SECONDS) {
+            return this.news24hCached;
+        }
+        try {
+            List<Object[]> rows = repo.countBySourceIdSince(now.minus(24, ChronoUnit.HOURS));
+            Map<String, Long> map = new HashMap<>();
+            if (rows != null) {
+                for (Object[] row : rows) {
+                    if (row == null || row.length < 2 || row[0] == null) continue;
+                    long cnt = row[1] instanceof Number n ? n.longValue() : 0L;
+                    map.put(String.valueOf(row[0]), cnt);
+                }
+            }
+            this.news24hCached = map;
+            this.news24hCachedAt = now;
+            return map;
+        } catch (Exception ex) {
+            return null;
+        }
+    }
+
+    private List<AuxiliarySourceSnapshot> collectAuxiliaryNewsSources(Instant now) {
         NewsSourceConfigRepository repo = newsSourceRepoSupplier.get();
         if (repo == null) {
             return List.of();
@@ -280,6 +379,7 @@ public class DataQualityObservabilityService {
         NewsAggregatorService agg = newsAggregatorSupplier.get();
         Map<String, NewsAggregatorService.SourceFetchStatus> runtimeMap =
                 agg != null ? agg.snapshotFetchStatuses() : Map.of();
+        Map<String, Long> counts24h = collectNews24hCounts(now);
 
         return configs.stream()
                 .sorted(Comparator.comparing(NewsSourceConfigEntity::getSourceId, Comparator.nullsLast(String::compareTo)))
@@ -303,6 +403,9 @@ public class DataQualityObservabilityService {
                     } else {
                         status = cfg.isEnabled() ? "NOT_ATTEMPTED_SINCE_BOOT" : "DISABLED";
                     }
+                    Long last24hCount = counts24h != null
+                            ? counts24h.getOrDefault(cfg.getSourceId(), 0L)
+                            : null;
                     return new AuxiliarySourceSnapshot(
                             cfg.getSourceId(),
                             cfg.getDisplayName(),
@@ -316,7 +419,8 @@ public class DataQualityObservabilityService {
                             lastAttemptAt,
                             lastSuccessAt,
                             fetched,
-                            saved
+                            saved,
+                            last24hCount
                     );
                 })
                 .toList();

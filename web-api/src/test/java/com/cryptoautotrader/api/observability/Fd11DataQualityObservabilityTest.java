@@ -11,6 +11,7 @@ import com.cryptoautotrader.api.news.NewsSourceRegistry;
 import com.cryptoautotrader.api.repository.CandleDataRepository;
 import com.cryptoautotrader.api.repository.NewsItemCacheRepository;
 import com.cryptoautotrader.api.repository.NewsSourceConfigRepository;
+import com.cryptoautotrader.api.repository.StrategyLogRepository;
 import com.cryptoautotrader.api.service.CandleFreshnessGuard;
 import com.cryptoautotrader.api.service.SignalQualityService;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -31,6 +32,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
@@ -200,5 +203,69 @@ class Fd11DataQualityObservabilityTest {
         ApiResponse<Map<String, Object>> resp = controller.dataQuality();
         assertThat(resp.isSuccess()).isTrue();
         assertThat(resp.getData()).containsKeys("collectedAt", "summary", "tradingInput", "auxiliarySources");
+    }
+
+    @Test
+    @DisplayName("FD11 2차: 404 격리 마켓 미평가 백로그·뉴스 24h 수집 건수를 집계하고 60초 TTL 캐시로 반복 조회를 절감한다")
+    @SuppressWarnings("unchecked")
+    void aggregatesDelistedBacklogAndNews24hCountsWithTtlCache() {
+        Instant fixedNow = Instant.parse("2026-12-16T06:00:00Z");
+        Clock fixedClock = Clock.fixed(fixedNow, ZoneOffset.UTC);
+
+        SignalQualityService signalQuality = mock(SignalQualityService.class);
+        when(signalQuality.getDelistedMarkets()).thenReturn(Set.of("KRW-BLAST", "KRW-STORJ"));
+
+        StrategyLogRepository logRepo = mock(StrategyLogRepository.class);
+        when(logRepo.countUnassessedSignalsByCoinPairs(List.of("KRW-BLAST", "KRW-STORJ"))).thenReturn(674L);
+
+        NewsSourceConfigEntity cp = NewsSourceConfigEntity.builder()
+                .sourceId("cryptopanic").displayName("CryptoPanic").sourceType("API")
+                .category("CRYPTO").url("https://example.invalid").enabled(true).fetchIntervalMin(15).build();
+        NewsSourceConfigEntity rss = NewsSourceConfigEntity.builder()
+                .sourceId("coindesk_rss").displayName("CoinDesk").sourceType("RSS")
+                .category("CRYPTO").url("https://example.invalid/rss").enabled(true).fetchIntervalMin(30).build();
+        NewsSourceConfigRepository newsRepo = mock(NewsSourceConfigRepository.class);
+        when(newsRepo.findAll()).thenReturn(List.of(cp, rss));
+
+        NewsItemCacheRepository cacheRepo = mock(NewsItemCacheRepository.class);
+        List<Object[]> countRows = new java.util.ArrayList<>();
+        countRows.add(new Object[]{"coindesk_rss", 42L});
+        when(cacheRepo.countBySourceIdSince(any())).thenReturn(countRows);
+
+        CandleDataRepository candleRepo = mock(CandleDataRepository.class);
+        List<Object[]> summaryRows = new java.util.ArrayList<>();
+        summaryRows.add(new Object[]{"KRW-NEAR", "H1", fixedNow.minus(10, ChronoUnit.DAYS), fixedNow.minus(4, ChronoUnit.DAYS), 200L});
+        when(candleRepo.findDataSummary()).thenReturn(summaryRows);
+
+        DataQualityObservabilityService service = new DataQualityObservabilityService(
+                CandleFreshnessGuard::new,
+                () -> signalQuality,
+                () -> null,
+                () -> newsRepo,
+                () -> candleRepo,
+                () -> cacheRepo,
+                () -> logRepo,
+                fixedClock
+        );
+
+        // 2회 연속 조회 — 60초 TTL 이내이므로 findDataSummary 및 countBySourceIdSince 각 1회만 호출되어야 함
+        Map<String, Object> first = service.snapshot();
+        Map<String, Object> second = service.snapshot();
+
+        Map<String, Object> summary = (Map<String, Object>) first.get("summary");
+        assertThat(summary.get("delistedUnassessedBacklogCount")).isEqualTo(674L);
+
+        Map<String, Object> aux = (Map<String, Object>) second.get("auxiliarySources");
+        List<DataQualityObservabilityService.AuxiliarySourceSnapshot> sources =
+                (List<DataQualityObservabilityService.AuxiliarySourceSnapshot>) aux.get("newsSources");
+        assertThat(sources).hasSize(2);
+        assertThat(sources).filteredOn(s -> s.sourceId().equals("coindesk_rss"))
+                .singleElement().satisfies(s -> assertThat(s.last24hCount()).isEqualTo(42L));
+        assertThat(sources).filteredOn(s -> s.sourceId().equals("cryptopanic"))
+                .singleElement().satisfies(s -> assertThat(s.last24hCount()).isEqualTo(0L));
+
+        verify(candleRepo, times(1)).findDataSummary();
+        verify(cacheRepo, times(1)).countBySourceIdSince(any());
+        verify(logRepo, times(1)).countUnassessedSignalsByCoinPairs(any());
     }
 }

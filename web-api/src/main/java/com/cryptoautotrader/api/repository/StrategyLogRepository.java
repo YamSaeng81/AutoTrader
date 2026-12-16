@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 
 public interface StrategyLogRepository extends JpaRepository<StrategyLogEntity, Long> {
@@ -181,4 +182,12 @@ public interface StrategyLogRepository extends JpaRepository<StrategyLogEntity, 
            "AND l.sessionId = :sessionId " +
            "AND l.return4hPct IS NOT NULL")
     List<StrategyLogEntity> findEvaluatedSignalsBySessionId(@Param("sessionId") Long sessionId);
+
+    /** FD11 2차 — 404 거래지원 종료 격리 마켓의 미평가(4h/24h) BUY/SELL 백로그 건수 조회 (읽기 전용) */
+    @Query("SELECT COUNT(l) FROM StrategyLogEntity l " +
+           "WHERE l.coinPair IN :coinPairs " +
+           "AND l.signal IN ('BUY', 'SELL') " +
+           "AND l.signalPrice IS NOT NULL " +
+           "AND (l.priceAfter4h IS NULL OR l.priceAfter24h IS NULL)")
+    long countUnassessedSignalsByCoinPairs(@Param("coinPairs") Collection<String> coinPairs);
 }

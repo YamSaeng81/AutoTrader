@@ -14,7 +14,7 @@
 #>
 [CmdletBinding()]
 param(
-    [string]$RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path,
+    [string]$RepoRoot = "",
     [string]$BaseRef = "HEAD~1",
     [switch]$SkipGradle,
     [switch]$SkipFrontend,
@@ -23,6 +23,11 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
+
+if ([string]::IsNullOrWhiteSpace($RepoRoot)) {
+    $scriptDir = if (-not [string]::IsNullOrWhiteSpace($PSScriptRoot)) { $PSScriptRoot } else { Split-Path -Parent $MyInvocation.MyCommand.Path }
+    $RepoRoot = (Resolve-Path (Join-Path $scriptDir "..\..")).Path
+}
 
 $gates = New-Object System.Collections.Generic.List[object]
 
@@ -115,6 +120,27 @@ try {
         -Detail $(if ($secretHits.Count -eq 0) { "민감 패턴 0건" } else { "패턴 감지: $($secretHits -join ', ')" }) `
         -DurationSec $sw.Elapsed.TotalSeconds
 
+    # G2B: 변경·신규 소스/문서의 한글 인코딩 손상(U+FFFD 또는 연속 '?' 문장 깨짐) 정적 점검
+    $sw = [System.Diagnostics.Stopwatch]::StartNew()
+    $corruptHits = @()
+    $checkPaths = @(
+        @(git diff --name-only HEAD) + @(git ls-files --others --exclude-standard)
+    ) | Sort-Object -Unique | Where-Object {
+        $_ -match '\.(ts|tsx|mjs|js|java|py|ps1|md)$' -and $_ -ne 'scripts/ops/verify_release_gate.ps1'
+    }
+    foreach ($cp in $checkPaths) {
+        if (-not (Test-Path $cp -PathType Leaf)) { continue }
+        $txt = Get-Content $cp -Raw -Encoding UTF8 -ErrorAction SilentlyContinue
+        if ($null -ne $txt -and ($txt.Contains([char]0xFFFD) -or $txt -match '(\?{2,}\s+\?{2,}|[가-힣]\?{2,}|\?{2,}[가-힣]|\?{4,})')) {
+            $corruptHits += $cp
+        }
+    }
+    $sw.Stop()
+    Add-GateResult -Id "G2B" -Name "소스·문서 한글 인코딩 손상(깨짐) 차단" `
+        -Passed ($corruptHits.Count -eq 0) `
+        -Detail $(if ($corruptHits.Count -eq 0) { "인코딩 손상 0건 (점검 $($checkPaths.Count)파일)" } else { "손상 의심 파일: $($corruptHits -join ', ')" }) `
+        -DurationSec $sw.Elapsed.TotalSeconds
+
     # G3: Git 인덱스 기준 쉘 스크립트 순수 LF 및 PowerShell AST 구문 검증
     $sw = [System.Diagnostics.Stopwatch]::StartNew()
     $crlfShells = @()
@@ -150,7 +176,7 @@ try {
     $wdSha = if ($wdContent -match 'ExpectedComposeSha\s*=\s*"([0-9a-f]{64})"') { $Matches[1] } else { "" }
     $n03ShHash = if (Test-Path "scripts\ops\daily_check.sh") { (Get-FileHash "scripts\ops\daily_check.sh" -Algorithm SHA256).Hash.Substring(0, 12).ToLower() } else { "missing" }
     $n03SqlHash = if (Test-Path "scripts\ops\daily_checks.sql") { (Get-FileHash "scripts\ops\daily_checks.sql" -Algorithm SHA256).Hash.Substring(0, 12).ToLower() } else { "missing" }
-    $g4Ok = ($deploySha.Length -eq 64) -and (($wdSha -eq "") -or ($deploySha -eq $wdSha))
+    $g4Ok = ($deploySha.Length -eq 64) -and ($wdSha.Length -eq 64) -and ($deploySha -eq $wdSha)
     $sw.Stop()
     Add-GateResult -Id "G4" -Name "Stage-C Compose SHA 일관성 및 N03 해시" `
         -Passed $g4Ok `
@@ -202,7 +228,7 @@ print(f'files={len(files)}, panels={total_panels}, overlaps=0')
     # G6: Python 오프라인 연구 테스트
     if (-not $SkipPython) {
         $sw = [System.Diagnostics.Stopwatch]::StartNew()
-        $pyDirs = @("scripts/d1_trend_study", "scripts/alpha4_tsmom_study", "scripts/alpha5_panic_reversal") | Where-Object { Test-Path $_ }
+        $pyDirs = @("scripts/d1_trend_study", "scripts/alpha4_tsmom_study", "scripts/alpha5_panic_reversal", "scripts/alpha6_h4_trend", "scripts/alpha7_h4_rs") | Where-Object { Test-Path $_ }
         if ($pyDirs.Count -gt 0) {
             $pyOut = & python -B -m pytest -p no:cacheprovider $pyDirs -q 2>&1
             $g6Ok = ($LASTEXITCODE -eq 0)

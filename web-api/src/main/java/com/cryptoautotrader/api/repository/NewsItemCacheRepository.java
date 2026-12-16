@@ -30,4 +30,8 @@ public interface NewsItemCacheRepository extends JpaRepository<NewsItemCacheEnti
 
     /** 특정 시각 이전에 수집된 뉴스 일괄 삭제 (캐시 정리용) */
     void deleteByFetchedAtBefore(Instant cutoff);
+
+    /** FD11 2차 — 최근 지정 시각 이후 소스별 수집 기사 건수 집계 (읽기 전용) */
+    @Query("SELECT n.sourceId, COUNT(n) FROM NewsItemCacheEntity n WHERE n.fetchedAt >= :since GROUP BY n.sourceId")
+    List<Object[]> countBySourceIdSince(@Param("since") Instant since);
 }
