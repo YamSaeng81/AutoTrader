@@ -33,6 +33,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.RejectedExecutionException;
 import com.cryptoautotrader.core.backtest.WalkForwardTestRunner;
 
 /**
@@ -55,6 +56,9 @@ public class BacktestJobService {
 
     /** 청크당 캔들 수 — DB 쿼리 페이지 크기 및 JPA Entity GC 단위 */
     static final int CHUNK_SIZE = 100_000;
+
+    /** 배치 백테스트 1회 요청의 최대 조합 수 — 결과 누적 메모리(OOM) 방어. */
+    public static final int MAX_BATCH_COMBINATIONS = 200;
 
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("yyyy.MM.dd");
 
@@ -106,13 +110,18 @@ public class BacktestJobService {
                 req.getTimeframe(), req, null);
         Long jobId = job.getId();
         log.info("백테스트 Job 제출: jobId={}, strategy={}, coin={}", jobId, req.getStrategyType(), req.getCoinPair());
-        self.executeSingleAsync(jobId, req);
+        dispatchOrMarkFailed(job, () -> self.executeSingleAsync(jobId, req));
         return jobId;
     }
 
     @Async("backtestExecutor")
     public void executeSingleAsync(Long jobId, BacktestRequest req) {
         BacktestJobEntity job = jobRepository.findById(jobId).orElseThrow();
+        if (cancelRequested.remove(jobId) != null || "CANCELLED".equals(job.getStatus())) {
+            job.setStatus("CANCELLED");
+            jobRepository.save(job);
+            return;
+        }
         try {
             // 캔들 수 집계 (청크 단위 로딩 정보 기록)
             Instant start = req.getStartDate().atStartOfDay(ZoneId.of("Asia/Seoul")).toInstant();
@@ -143,6 +152,11 @@ public class BacktestJobService {
                     volTargetProfile
             );
 
+            if (cancelRequested.remove(jobId) != null || isCancelledInDb(jobId)) {
+                job.setStatus("CANCELLED");
+                jobRepository.save(job);
+                return;
+            }
             job.setStatus("COMPLETED");
             job.setCompletedChunks(totalChunks);
             job.setBacktestRunId((Long) result.get("id"));
@@ -160,7 +174,9 @@ public class BacktestJobService {
             jobRepository.save(job);
             telegramService.notifyBacktestFailed(jobId, req.getCoinPair(), req.getStrategyType(),
                     fmt(req.getStartDate()), fmt(req.getEndDate()), req.getTimeframe(),
-                    e instanceof Exception ex ? ex : new RuntimeException(e.getMessage(), e));
+                    asException(e));
+        } finally {
+            cancelRequested.remove(jobId);
         }
     }
 
@@ -176,13 +192,18 @@ public class BacktestJobService {
                 req.getTimeframe(), req, null);
         Long jobId = job.getId();
         log.info("다중전략 백테스트 Job 제출: jobId={}, 전략 {}개, coin={}", jobId, req.getStrategyTypes().size(), req.getCoinPair());
-        self.executeMultiStrategyAsync(jobId, req);
+        dispatchOrMarkFailed(job, () -> self.executeMultiStrategyAsync(jobId, req));
         return jobId;
     }
 
     @Async("backtestExecutor")
     public void executeMultiStrategyAsync(Long jobId, MultiStrategyBacktestRequest req) {
         BacktestJobEntity job = jobRepository.findById(jobId).orElseThrow();
+        if (cancelRequested.remove(jobId) != null || "CANCELLED".equals(job.getStatus())) {
+            job.setStatus("CANCELLED");
+            jobRepository.save(job);
+            return;
+        }
         try {
             job.setStatus("RUNNING");
             job.setTotalChunks(req.getStrategyTypes().size());
@@ -194,6 +215,11 @@ public class BacktestJobService {
                     req.getInitialCapital(), req.getSlippagePct(), req.getFeePct()
             );
 
+            if (cancelRequested.remove(jobId) != null || isCancelledInDb(jobId)) {
+                job.setStatus("CANCELLED");
+                jobRepository.save(job);
+                return;
+            }
             long failCount = results.stream().filter(r -> r.containsKey("error")).count();
             job.setStatus(failCount == results.size() ? "FAILED" : "COMPLETED");
             job.setCompletedChunks(req.getStrategyTypes().size());
@@ -209,14 +235,16 @@ public class BacktestJobService {
                     req.getStrategyTypes().size() + "개 전략 비교",
                     fmt(req.getStartDate()), fmt(req.getEndDate()), req.getTimeframe(), summary);
 
-        } catch (Exception e) {
+        } catch (Throwable e) {
             log.error("다중전략 백테스트 실패: jobId={}, error={}", jobId, e.getMessage(), e);
             job.setStatus("FAILED");
             job.setErrorMessage(truncate(e.getMessage(), 1000));
             jobRepository.save(job);
             telegramService.notifyBacktestFailed(jobId, req.getCoinPair(),
                     req.getStrategyTypes().size() + "개 전략 비교",
-                    fmt(req.getStartDate()), fmt(req.getEndDate()), req.getTimeframe(), e);
+                    fmt(req.getStartDate()), fmt(req.getEndDate()), req.getTimeframe(), asException(e));
+        } finally {
+            cancelRequested.remove(jobId);
         }
     }
 
@@ -226,17 +254,24 @@ public class BacktestJobService {
      * 전략 10종 × N개 코인 벌크 백테스트 작업을 제출한다.
      */
     public Long submitBulkJob(BulkBacktestRequest req) {
-        BacktestJobEntity job = createJob("BULK", req.getCoins().size() + "개 코인", "전략 10종",
+        int coinCount = req.getCoins() == null ? 0 : req.getCoins().size();
+        validateBatchCombinationLimit((long) coinCount * 10L, "벌크 백테스트");
+        BacktestJobEntity job = createJob("BULK", coinCount + "개 코인", "전략 10종",
                 req.getTimeframe(), req, null);
         Long jobId = job.getId();
-        log.info("벌크 백테스트 Job 제출: jobId={}, 코인 {}개", jobId, req.getCoins().size());
-        self.executeBulkAsync(jobId, req);
+        log.info("벌크 백테스트 Job 제출: jobId={}, 코인 {}개", jobId, coinCount);
+        dispatchOrMarkFailed(job, () -> self.executeBulkAsync(jobId, req));
         return jobId;
     }
 
     @Async("backtestExecutor")
     public void executeBulkAsync(Long jobId, BulkBacktestRequest req) {
         BacktestJobEntity job = jobRepository.findById(jobId).orElseThrow();
+        if (cancelRequested.remove(jobId) != null || "CANCELLED".equals(job.getStatus())) {
+            job.setStatus("CANCELLED");
+            jobRepository.save(job);
+            return;
+        }
         try {
             job.setStatus("RUNNING");
             jobRepository.save(job);
@@ -247,6 +282,11 @@ public class BacktestJobService {
                     req.getInitialCapital(), req.getSlippagePct(), req.getFeePct()
             );
 
+            if (cancelRequested.remove(jobId) != null || isCancelledInDb(jobId)) {
+                job.setStatus("CANCELLED");
+                jobRepository.save(job);
+                return;
+            }
             long failCount = results.stream().filter(r -> r.containsKey("error")).count();
             job.setStatus(failCount == results.size() ? "FAILED" : "COMPLETED");
             if (failCount > 0 && failCount < results.size()) {
@@ -261,14 +301,16 @@ public class BacktestJobService {
                     "전략 10종 × " + coinLabel,
                     fmt(req.getStartDate()), fmt(req.getEndDate()), req.getTimeframe(), summary);
 
-        } catch (Exception e) {
+        } catch (Throwable e) {
             log.error("벌크 백테스트 실패: jobId={}, error={}", jobId, e.getMessage(), e);
             job.setStatus("FAILED");
             job.setErrorMessage(truncate(e.getMessage(), 1000));
             jobRepository.save(job);
             telegramService.notifyBacktestFailed(jobId, req.getCoins().size() + "개 코인",
                     "전략 10종 벌크",
-                    fmt(req.getStartDate()), fmt(req.getEndDate()), req.getTimeframe(), e);
+                    fmt(req.getStartDate()), fmt(req.getEndDate()), req.getTimeframe(), asException(e));
+        } finally {
+            cancelRequested.remove(jobId);
         }
     }
 
@@ -278,7 +320,10 @@ public class BacktestJobService {
      * 선택 코인 × 선택 전략 배치 백테스트 작업을 제출한다.
      */
     public Long submitBatchJob(BatchBacktestRequest req) {
-        int total = req.getCoinPairs().size() * req.getStrategyTypes().size();
+        int coinCount = req.getCoinPairs() == null ? 0 : req.getCoinPairs().size();
+        int strategyCount = req.getStrategyTypes() == null ? 0 : req.getStrategyTypes().size();
+        int total = validateBatchCombinationLimit(
+                (long) coinCount * strategyCount, "배치 백테스트");
         BacktestJobEntity job = createJob("BATCH",
                 req.getCoinPairs().size() + "개 코인",
                 req.getStrategyTypes().size() + "개 전략",
@@ -286,7 +331,7 @@ public class BacktestJobService {
         Long jobId = job.getId();
         log.info("배치 백테스트 Job 제출: jobId={}, 코인 {}개 × 전략 {}개 = {}개 조합",
                 jobId, req.getCoinPairs().size(), req.getStrategyTypes().size(), total);
-        self.executeBatchAsync(jobId, req);
+        dispatchOrMarkFailed(job, () -> self.executeBatchAsync(jobId, req));
         return jobId;
     }
 
@@ -321,10 +366,9 @@ public class BacktestJobService {
                             com.cryptoautotrader.api.dto.EntryFilterRequest.toProfileOrNull(req.getEntryFilter()),
                             volTargetProfile);
 
-            if (cancelRequested.remove(jobId) != null) {
+            if (cancelRequested.remove(jobId) != null || isCancelledInDb(jobId)) {
                 job.setStatus("CANCELLED");
                 jobRepository.save(job);
-                cancelRequested.remove(jobId);
                 return;
             }
             long failCount = results.stream().filter(r -> r.containsKey("error")).count();
@@ -342,7 +386,7 @@ public class BacktestJobService {
                     req.getStrategyTypes().size() + "개 전략 × " + coinLabel,
                     fmt(req.getStartDate()), fmt(req.getEndDate()), req.getTimeframe(), summary);
 
-        } catch (Exception e) {
+        } catch (Throwable e) {
             log.error("배치 백테스트 실패: jobId={}, error={}", jobId, e.getMessage(), e);
             job.setStatus("FAILED");
             job.setErrorMessage(truncate(e.getMessage(), 1000));
@@ -350,7 +394,9 @@ public class BacktestJobService {
             telegramService.notifyBacktestFailed(jobId,
                     req.getCoinPairs().size() + "개 코인",
                     req.getStrategyTypes().size() + "개 전략 배치",
-                    fmt(req.getStartDate()), fmt(req.getEndDate()), req.getTimeframe(), e);
+                    fmt(req.getStartDate()), fmt(req.getEndDate()), req.getTimeframe(), asException(e));
+        } finally {
+            cancelRequested.remove(jobId);
         }
     }
 
@@ -361,7 +407,12 @@ public class BacktestJobService {
      * 총 조합 수: strategyTypes.size() × coinPairs.size() × timeframes.size()
      */
     public Long submitMultiTimeframeBatchJob(MultiTimeframeBatchRequest req) {
-        int total = req.getStrategyTypes().size() * req.getCoinPairs().size() * req.getTimeframes().size();
+        int strategyCount = req.getStrategyTypes() == null ? 0 : req.getStrategyTypes().size();
+        int coinCount = req.getCoinPairs() == null ? 0 : req.getCoinPairs().size();
+        int tfCount = req.getTimeframes() == null ? 0 : req.getTimeframes().size();
+        int total = validateBatchCombinationLimit(
+                (long) strategyCount * coinCount * tfCount,
+                "멀티타임프레임 배치");
         String timeframeLabel = String.join("+", req.getTimeframes());
         BacktestJobEntity job = createJob("MULTI_TIMEFRAME_BATCH",
                 req.getCoinPairs().size() + "개 코인",
@@ -371,7 +422,7 @@ public class BacktestJobService {
         log.info("멀티타임프레임 배치 Job 제출: jobId={}, 전략 {}개 × 코인 {}개 × 타임프레임 {}개 = {}개 조합",
                 jobId, req.getStrategyTypes().size(), req.getCoinPairs().size(),
                 req.getTimeframes().size(), total);
-        self.executeMultiTimeframeBatchAsync(jobId, req);
+        dispatchOrMarkFailed(job, () -> self.executeMultiTimeframeBatchAsync(jobId, req));
         return jobId;
     }
 
@@ -389,6 +440,7 @@ public class BacktestJobService {
 
             List<Map<String, Object>> results = new ArrayList<>();
             int completed = 0;
+            boolean cancelled = false;
 
             outer:
             for (String timeframe : req.getTimeframes()) {
@@ -397,6 +449,7 @@ public class BacktestJobService {
                         if (cancelRequested.containsKey(jobId)) {
                             log.info("멀티타임프레임 배치 취소 감지: jobId={}, 완료 {}개", jobId, completed);
                             cancelRequested.remove(jobId);
+                            cancelled = true;
                             break outer;
                         }
                         try {
@@ -430,7 +483,8 @@ public class BacktestJobService {
                 }
             }
 
-            if ("CANCELLED".equals(job.getStatus())) {
+            if (cancelled || cancelRequested.remove(jobId) != null || isCancelledInDb(jobId)) {
+                job.setStatus("CANCELLED");
                 job.setCompletedChunks(completed);
                 jobRepository.save(job);
                 return;
@@ -453,7 +507,7 @@ public class BacktestJobService {
                     req.getStrategyTypes().size() + "개 전략 × " + coinLabel + " × " + tfLabel,
                     fmt(req.getStartDate()), fmt(req.getEndDate()), tfLabel, summary);
 
-        } catch (Exception e) {
+        } catch (Throwable e) {
             log.error("멀티타임프레임 배치 실패: jobId={}, error={}", jobId, e.getMessage(), e);
             job.setStatus("FAILED");
             job.setErrorMessage(truncate(e.getMessage(), 1000));
@@ -462,7 +516,9 @@ public class BacktestJobService {
                     req.getCoinPairs().size() + "개 코인",
                     req.getStrategyTypes().size() + "개 전략 멀티타임프레임 배치",
                     fmt(req.getStartDate()), fmt(req.getEndDate()),
-                    String.join("+", req.getTimeframes()), e);
+                    String.join("+", req.getTimeframes()), asException(e));
+        } finally {
+            cancelRequested.remove(jobId);
         }
     }
 
@@ -473,7 +529,10 @@ public class BacktestJobService {
      * 모든 (coinPair × strategyType) 조합을 순차 실행하고 결과를 텔레그램으로 알린다.
      */
     public Long submitWalkForwardBatchJob(WalkForwardBatchRequest req) {
-        int total = req.getCoinPairs().size() * req.getStrategyTypes().size();
+        int coinCount = req.getCoinPairs() == null ? 0 : req.getCoinPairs().size();
+        int strategyCount = req.getStrategyTypes() == null ? 0 : req.getStrategyTypes().size();
+        int total = validateBatchCombinationLimit(
+                (long) coinCount * strategyCount, "Walk-Forward 배치");
         BacktestJobEntity job = createJob("WALK_FORWARD_BATCH",
                 req.getCoinPairs().size() + "개 코인",
                 req.getStrategyTypes().size() + "개 전략",
@@ -481,7 +540,7 @@ public class BacktestJobService {
         Long jobId = job.getId();
         log.info("Walk-Forward 배치 Job 제출: jobId={}, 코인 {}개 × 전략 {}개 = {}개 조합",
                 jobId, req.getCoinPairs().size(), req.getStrategyTypes().size(), total);
-        self.executeWalkForwardBatchAsync(jobId, req);
+        dispatchOrMarkFailed(job, () -> self.executeWalkForwardBatchAsync(jobId, req));
         return jobId;
     }
 
@@ -500,6 +559,7 @@ public class BacktestJobService {
 
             List<Map<String, Object>> results = new ArrayList<>();
             int completed = 0;
+            boolean cancelled = false;
             outer:
             for (String coin : req.getCoinPairs()) {
                 for (String strategy : req.getStrategyTypes()) {
@@ -507,6 +567,7 @@ public class BacktestJobService {
                     if (cancelRequested.containsKey(jobId)) {
                         log.info("Walk-Forward 배치 취소 감지: jobId={}, 완료 {}개", jobId, completed);
                         cancelRequested.remove(jobId);
+                        cancelled = true;
                         break outer;
                     }
                     try {
@@ -553,7 +614,8 @@ public class BacktestJobService {
             }
 
             // CANCELLED 상태면 부분 완료로 종료
-            if ("CANCELLED".equals(job.getStatus())) {
+            if (cancelled || cancelRequested.remove(jobId) != null || isCancelledInDb(jobId)) {
+                job.setStatus("CANCELLED");
                 job.setCompletedChunks(completed);
                 jobRepository.save(job);
                 return;
@@ -568,7 +630,7 @@ public class BacktestJobService {
             String period = fmt(req.getStartDate()) + " ~ " + fmt(req.getEndDate()) + " / " + req.getTimeframe();
             telegramService.notifyWalkForwardBatchCompleted(jobId, results, period);
 
-        } catch (Exception e) {
+        } catch (Throwable e) {
             log.error("Walk-Forward 배치 실패: jobId={}, error={}", jobId, e.getMessage(), e);
             job.setStatus("FAILED");
             job.setErrorMessage(truncate(e.getMessage(), 1000));
@@ -576,7 +638,9 @@ public class BacktestJobService {
             telegramService.notifyBacktestFailed(jobId,
                     req.getCoinPairs().size() + "개 코인",
                     "Walk-Forward 배치",
-                    fmt(req.getStartDate()), fmt(req.getEndDate()), req.getTimeframe(), e);
+                    fmt(req.getStartDate()), fmt(req.getEndDate()), req.getTimeframe(), asException(e));
+        } finally {
+            cancelRequested.remove(jobId);
         }
     }
 
@@ -668,7 +732,55 @@ public class BacktestJobService {
 
     // ── 내부 헬퍼 ────────────────────────────────────────────────────────────────
 
+    /**
+     * 비동기 백테스트 작업을 스레드풀에 제출하고, 큐 포화 등으로 거부되면
+     * Job 레코드가 PENDING 상태로 영구 고착되지 않도록 즉시 FAILED 처리 후 예외를 전파한다.
+     */
+    private void dispatchOrMarkFailed(BacktestJobEntity job, Runnable dispatchAction) {
+        try {
+            dispatchAction.run();
+        } catch (RejectedExecutionException e) {
+            log.error("백테스트 큐 포화로 작업 거부: jobId={}, error={}", job.getId(), e.getMessage());
+            job.setStatus("FAILED");
+            job.setErrorMessage("백테스트 대기열 포화로 실행이 거부되었습니다. 잠시 후 다시 시도해 주세요.");
+            jobRepository.save(job);
+            throw e;
+        }
+    }
+
+    /** DB 최신 기준으로 해당 Job이 CANCELLED 상태인지 확인한다 (메모리 사본 덮어쓰기 방지). */
+    private boolean isCancelledInDb(Long jobId) {
+        return jobRepository.findById(jobId)
+                .map(latest -> "CANCELLED".equals(latest.getStatus()))
+                .orElse(false);
+    }
+
+    private static Exception asException(Throwable e) {
+        return e instanceof Exception ex ? ex : new RuntimeException(e.getMessage(), e);
+    }
+
     /** Job 엔티티를 PENDING 상태로 생성·저장한다. totalChunks가 null이면 미설정. */
+    /**
+     * 배치 조합 수 상한 검증 — createJob 전에 호출해 초과 시 PENDING 레코드 없이 400 으로 거부한다.
+     *
+     * @throws IllegalArgumentException 조합이 0개 이하이거나 {@link #MAX_BATCH_COMBINATIONS} 초과
+     */
+    static int validateBatchCombinationLimit(int total, String jobLabel) {
+        return validateBatchCombinationLimit((long) total, jobLabel);
+    }
+
+    /** long 곱셈 결과로 검사하는 오버로드 — 정수 오버플로우로 상한을 우회하지 못하게 한다. */
+    static int validateBatchCombinationLimit(long total, String jobLabel) {
+        if (total <= 0) {
+            throw new IllegalArgumentException("실행할 백테스트 조합이 1개 이상이어야 합니다.");
+        }
+        if (total > MAX_BATCH_COMBINATIONS) {
+            throw new IllegalArgumentException(jobLabel + " 조합 수(" + total + "개)가 최대 허용치("
+                    + MAX_BATCH_COMBINATIONS + "개)를 초과했습니다. 범위를 나누어 요청해 주세요.");
+        }
+        return (int) total;
+    }
+
     private BacktestJobEntity createJob(String jobType, String coinPair, String strategyName,
                                         String timeframe, Object request, Integer totalChunks) {
         BacktestJobEntity job = BacktestJobEntity.builder()

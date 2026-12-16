@@ -33,6 +33,11 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class BacktestController {
 
+    /** 거래 내역 페이지 크기 상한 — size=9999999 등 대량 조회 OOM 방어. */
+    static final int MAX_TRADES_PAGE_SIZE = 10_000;
+    /** 비교·일괄 삭제 ID 개수 상한. */
+    static final int MAX_BULK_IDS = 100;
+
     private final BacktestService backtestService;
     private final BacktestJobService backtestJobService;
     private final BacktestTradeRepository backtestTradeRepository;
@@ -101,11 +106,16 @@ public class BacktestController {
             @PathVariable Long id,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10000") int size) {
-        return ApiResponse.ok(backtestTradeRepository.findByBacktestRunIdOrderByExecutedAtAsc(id, PageRequest.of(page, size)));
+        int safePage = Math.max(0, page);
+        int safeSize = Math.max(1, Math.min(size, MAX_TRADES_PAGE_SIZE));
+        return ApiResponse.ok(backtestTradeRepository.findByBacktestRunIdOrderByExecutedAtAsc(id, PageRequest.of(safePage, safeSize)));
     }
 
     @GetMapping("/compare")
     public ApiResponse<List<Map<String, Object>>> compare(@RequestParam List<Long> ids) {
+        if (ids == null || ids.isEmpty() || ids.size() > MAX_BULK_IDS) {
+            throw new IllegalArgumentException("비교 대상 ID는 1~100개 사이여야 합니다.");
+        }
         return ApiResponse.ok(backtestService.compareBacktests(ids));
     }
 
@@ -148,7 +158,7 @@ public class BacktestController {
      */
     @PostMapping("/bulk-run")
     public ApiResponse<List<Map<String, Object>>> runBulkBacktest(
-            @RequestBody BulkBacktestRequest req) {
+            @Valid @RequestBody BulkBacktestRequest req) {
         List<Map<String, Object>> results = backtestService.runBulkBacktest(
                 req.getCoins(), req.getTimeframe(),
                 req.getStartDate(), req.getEndDate(),
@@ -183,6 +193,10 @@ public class BacktestController {
     @DeleteMapping("/bulk")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void bulkDeleteBacktests(@RequestBody BulkDeleteRequest request) {
+        if (request == null || request.getIds() == null || request.getIds().isEmpty()
+                || request.getIds().size() > MAX_BULK_IDS) {
+            throw new IllegalArgumentException("일괄 삭제 대상 ID는 1~100개 사이여야 합니다.");
+        }
         backtestService.bulkDeleteBacktests(request.getIds());
     }
 
@@ -259,7 +273,7 @@ public class BacktestController {
      * 응답: { "jobId": 44 }
      */
     @PostMapping("/bulk-run-async")
-    public ApiResponse<Map<String, Object>> runBulkAsync(@RequestBody BulkBacktestRequest req) {
+    public ApiResponse<Map<String, Object>> runBulkAsync(@Valid @RequestBody BulkBacktestRequest req) {
         Long jobId = backtestJobService.submitBulkJob(req);
         return ApiResponse.ok(Map.of("jobId", jobId,
                 "message", "벌크 백테스트가 백그라운드에서 시작되었습니다. 완료 시 텔레그램으로 알림이 전송됩니다."));

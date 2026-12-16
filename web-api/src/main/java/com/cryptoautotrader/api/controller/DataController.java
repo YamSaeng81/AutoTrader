@@ -15,6 +15,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -27,9 +29,26 @@ public class DataController {
     private final DataCollectionService dataCollectionService;
     private final CandleDataRepository candleDataRepository;
 
+    /** 수동 수집 최대 기간(일) — 약 10년. */
+    static final long MAX_COLLECT_DAYS = 3660L;
+
+    /** 수집 기간 검증 — 누락·역전·과도한 기간을 400 으로 거부한다. */
+    private static void validateDateRange(LocalDate startDate, LocalDate endDate) {
+        if (startDate == null || endDate == null) {
+            throw new IllegalArgumentException("수집 시작일과 종료일이 모두 필요합니다.");
+        }
+        if (startDate.isAfter(endDate)) {
+            throw new IllegalArgumentException("수집 시작일은 종료일보다 늦을 수 없습니다.");
+        }
+        if (ChronoUnit.DAYS.between(startDate, endDate) > MAX_COLLECT_DAYS) {
+            throw new IllegalArgumentException("수집 기간은 최대 3660일을 초과할 수 없습니다.");
+        }
+    }
+
     @PostMapping("/collect")
     @ResponseStatus(HttpStatus.ACCEPTED)
     public ApiResponse<Map<String, Object>> collectData(@Valid @RequestBody DataCollectRequest req) {
+        validateDateRange(req.getStartDate(), req.getEndDate());
         dataCollectionService.collectCandles(req.getCoinPair(), req.getTimeframe(),
                 req.getStartDate(), req.getEndDate());
         return ApiResponse.ok(Map.of(
@@ -42,6 +61,7 @@ public class DataController {
     @PostMapping("/collect/batch")
     @ResponseStatus(HttpStatus.ACCEPTED)
     public ApiResponse<Map<String, Object>> collectBatch(@Valid @RequestBody DataBatchCollectRequest req) {
+        validateDateRange(req.getStartDate(), req.getEndDate());
         dataCollectionService.collectBatch(req.getCoinPairs(), req.getTimeframe(),
                 req.getStartDate(), req.getEndDate());
         return ApiResponse.ok(Map.of(

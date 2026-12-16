@@ -87,8 +87,8 @@ public class AsyncConfig {
         executor.setThreadNamePrefix("backtest-");
         executor.setWaitForTasksToCompleteOnShutdown(true);
         executor.setAwaitTerminationSeconds(600); // 최대 10분 대기
-        executor.setRejectedExecutionHandler((r, e) ->
-                log.warn("백테스트 실행 큐 포화 — 요청 드롭 (현재 큐 크기 초과)"));
+        // 큐 포화 시 조용히 드롭하면 DB에 PENDING 고착되므로 예외를 전파해 호출부(BacktestJobService)가 FAILED 처리한다.
+        executor.setRejectedExecutionHandler(new java.util.concurrent.ThreadPoolExecutor.AbortPolicy());
         executor.initialize();
         return executor;
     }

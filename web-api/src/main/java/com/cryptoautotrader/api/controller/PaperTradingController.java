@@ -148,6 +148,8 @@ public class PaperTradingController {
             body.put("pendingCloseCount", pendingCloses);
             body.put("settlement", pendingCloses == 0 ? "완료" : "청산 대기 — 첫 유효 시세에 정산");
             return ApiResponse.ok(body);
+        } catch (com.cryptoautotrader.api.service.SessionDeletionGuard.DeletionBlockedException e) {
+            throw e;   // 보호 세션 정지 거절 — GlobalExceptionHandler 가 409 CONFLICT 로 응답
         } catch (IllegalStateException e) {
             return ApiResponse.error("INVALID_REQUEST", e.getMessage());
         }

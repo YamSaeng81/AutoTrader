@@ -4,6 +4,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotEmpty;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -20,9 +21,11 @@ import java.util.List;
 public class WalkForwardBatchRequest {
 
     /** 테스트할 코인 목록 (예: ["KRW-BTC", "KRW-ETH"]) */
+    @NotEmpty(message = "coinPairs는 1개 이상이어야 합니다")
     private List<String> coinPairs;
 
     /** 테스트할 전략 목록 (예: ["COMPOSITE_BREAKOUT", "COMPOSITE_MOMENTUM"]) */
+    @NotEmpty(message = "strategyTypes는 1개 이상이어야 합니다")
     private List<String> strategyTypes;
 
     private String timeframe;

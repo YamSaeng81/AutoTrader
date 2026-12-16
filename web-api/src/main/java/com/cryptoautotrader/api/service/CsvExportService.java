@@ -7,6 +7,7 @@ import com.cryptoautotrader.api.repository.*;
 import com.cryptoautotrader.api.repository.paper.PaperPositionRepository;
 import com.cryptoautotrader.api.repository.paper.VirtualBalanceRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,6 +24,9 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class CsvExportService {
+
+    /** 무필터 전체 내보내기 최대 행 수 — 수십만~수백만 행 힙 적재 OOM 방어. */
+    public static final int MAX_UNFILTERED_EXPORT_ROWS = 50_000;
 
     private final BacktestRunRepository backtestRunRepository;
     private final BacktestMetricsRepository backtestMetricsRepository;
@@ -114,7 +118,9 @@ public class CsvExportService {
             trades = backtestTradeRepository.findByBacktestRunIdOrderByExecutedAtAsc(backtestRunId);
             backtestRunRepository.findById(backtestRunId).ifPresent(r -> runMap.put(r.getId(), r));
         } else {
-            trades = backtestTradeRepository.findAll(Sort.by("executedAt").ascending());
+            // 무필터 전체: 최근 MAX_UNFILTERED_EXPORT_ROWS 건만 (최신순)
+            trades = backtestTradeRepository.findAll(PageRequest.of(0, MAX_UNFILTERED_EXPORT_ROWS,
+                    Sort.by(Sort.Direction.DESC, "executedAt"))).getContent();
             backtestRunRepository.findAll().forEach(r -> runMap.put(r.getId(), r));
         }
 
@@ -441,7 +447,9 @@ public class CsvExportService {
         } else if (hasType) {
             logs = strategyLogRepository.findAllBySessionTypeOrderByCreatedAtDesc(t);
         } else {
-            logs = strategyLogRepository.findAll(Sort.by(Sort.Direction.DESC, "createdAt"));
+            // 완전 무필터: 최근 MAX_UNFILTERED_EXPORT_ROWS 건만
+            logs = strategyLogRepository.findAll(PageRequest.of(0, MAX_UNFILTERED_EXPORT_ROWS,
+                    Sort.by(Sort.Direction.DESC, "createdAt"))).getContent();
         }
 
         StringBuilder sb = new StringBuilder();
@@ -574,8 +582,18 @@ public class CsvExportService {
     }
 
     /** CSV 필드 이스케이프: 쉼표/줄바꿈/따옴표 포함 시 따옴표로 감싸고 내부 따옴표는 "" 처리 */
-    private String q(String value) {
+    /** 순수 부호 숫자 — 수식 무력화 대상에서 제외해 기존 수치 CSV 호환을 유지한다. */
+    private static final java.util.regex.Pattern SIGNED_NUMBER = java.util.regex.Pattern.compile("^[+-]?\\d+(\\.\\d+)?$");
+
+    /**
+     * CSV 필드 인용 — 수식 인젝션(=,+,-,@,탭,CR 시작) 방어 후 RFC 4180 이스케이프.
+     */
+    public static String q(String value) {
         if (value == null) return "";
+        if (!value.isEmpty() && "=+-@\t\r".indexOf(value.charAt(0)) >= 0
+                && !SIGNED_NUMBER.matcher(value).matches()) {
+            value = "'" + value;
+        }
         if (value.contains(",") || value.contains("\"") || value.contains("\n") || value.contains("\r")) {
             return "\"" + value.replace("\"", "\"\"") + "\"";
         }

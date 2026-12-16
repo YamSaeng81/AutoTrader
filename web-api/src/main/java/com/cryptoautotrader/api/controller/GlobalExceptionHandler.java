@@ -120,6 +120,17 @@ public class GlobalExceptionHandler {
         return ApiResponse.error("BAD_REQUEST", e.getName() + " 값의 형식이 올바르지 않습니다.");
     }
 
+    /**
+     * 비동기 작업 대기열 포화 — 503. Spring {@code TaskRejectedException} 은 {@link java.util.concurrent.RejectedExecutionException}
+     * 하위 클래스라 함께 처리된다. 스레드풀 정보·예외 원문은 서버 로그에만 남기고 응답은 고정 문구다.
+     */
+    @ExceptionHandler(java.util.concurrent.RejectedExecutionException.class)
+    @ResponseStatus(HttpStatus.SERVICE_UNAVAILABLE)
+    public ApiResponse<Void> handleQueueFull(java.util.concurrent.RejectedExecutionException e) {
+        log.warn("비동기 작업 대기열 포화: {}", e.getMessage());
+        return ApiResponse.error("QUEUE_FULL", "비동기 작업 대기열이 가득 찼습니다. 잠시 후 다시 시도해 주세요.");
+    }
+
     @ExceptionHandler(Exception.class)
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     public ApiResponse<Void> handleInternalError(Exception e) {

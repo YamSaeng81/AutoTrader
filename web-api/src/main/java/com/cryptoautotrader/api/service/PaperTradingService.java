@@ -331,6 +331,11 @@ public class PaperTradingService {
      * 않는다. 종전 PAPER 의 알림 호출은 그대로다.</p>
      */
     public SessionValuation stopWithOutcome(Long sessionId) {
+        // 🔴 보호 66세션(PAPER #522..587) — 조회·잠금 전에 정지를 거절한다(409).
+        if (SessionDeletionGuard.isProtectedPaper(sessionId)) {
+            throw new SessionDeletionGuard.DeletionBlockedException(
+                    "모의 세션 #" + sessionId + " 은 보존 대상(522~587)이라 정지할 수 없습니다.");
+        }
         SessionValuation outcome;
         if (balanceRepo.findById(sessionId).map(PaperTradingService::isAligned).orElse(false)) {
             // LIVE_ALIGNED — 평가·승인·실시간 처리기와 같은 세션 잠금 안에서 정지한다 (2026-11-11, §3-2). 승인이 매수를 쓰는 중이면
@@ -429,9 +434,16 @@ public class PaperTradingService {
      * 정지 성공으로 결과에 넣고(대기 수는 다시 센다), 다음 세션 처리를 계속한다. 정지를 다시 실행하지 않는다.</p>
      */
     public List<SessionValuation> stopAll() {
-        List<VirtualBalanceEntity> runningSessions = balanceRepo.findAllByOrderByIdDesc().stream()
+        List<VirtualBalanceEntity> allRunning = balanceRepo.findAllByOrderByIdDesc().stream()
                 .filter(s -> "RUNNING".equals(s.getStatus()))
                 .toList();
+        // 보호 66세션(522~587)은 일괄 정지 대상에서 제외한다.
+        List<VirtualBalanceEntity> runningSessions = allRunning.stream()
+                .filter(s -> !SessionDeletionGuard.isProtectedPaper(s.getId()))
+                .toList();
+        if (runningSessions.size() < allRunning.size()) {
+            log.info("세션 일괄 정지 — 보호 세션(522~587) {}건 제외", allRunning.size() - runningSessions.size());
+        }
         List<SessionValuation> stopped = new ArrayList<>();
         for (VirtualBalanceEntity session : runningSessions) {
             Instant attemptAt = Instant.now().truncatedTo(ChronoUnit.MILLIS);

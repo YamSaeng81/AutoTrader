@@ -16,6 +16,8 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 @Service
 @RequiredArgsConstructor
@@ -25,6 +27,16 @@ public class DataCollectionService {
     private final CandleDataRepository candleDataRepository;
     private final TelegramNotificationService telegramNotificationService;
 
+    /** 실행 중인 수집 키 (coinPair:timeframe) — 동일 마켓·타임프레임 동시 중복 수집 차단. */
+    private final Set<String> inFlightKeys = ConcurrentHashMap.newKeySet();
+
+    /** 동일 (coinPair, timeframe) 수집이 이미 진행 중일 때 던지는 내부 예외. */
+    static final class DuplicateCollectionException extends IllegalStateException {
+        DuplicateCollectionException(String message) {
+            super(message);
+        }
+    }
+
     /** 단일 코인 수집 (비동기) — 기존 API 유지 */
     @Async("taskExecutor")
     public void collectCandles(String coinPair, String timeframe, LocalDate startDate, LocalDate endDate) {
@@ -32,6 +44,8 @@ public class DataCollectionService {
         try {
             int count = collectSingle(coinPair, timeframe, startDate, endDate);
             log.info("캔들 수집 완료: {} {}건 저장", coinPair, count);
+        } catch (DuplicateCollectionException e) {
+            log.warn("캔들 수집 건너뜀 — {}", e.getMessage());
         } catch (Exception e) {
             log.error("캔들 수집 실패: {} — {}", coinPair, e.getMessage(), e);
         }
@@ -70,6 +84,11 @@ public class DataCollectionService {
                     }
                     candleCount = collectSingle(coinPair, timeframe, startDate, endDate);
                     success = true;
+                    break;
+                } catch (DuplicateCollectionException e) {
+                    // 이미 수집 중 — 재시도(3초 대기) 없이 즉시 스킵하고 다음 코인으로 진행
+                    errorMessage = e.getMessage();
+                    log.warn("[Batch] {} 스킵: {}", coinPair, e.getMessage());
                     break;
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
@@ -115,6 +134,24 @@ public class DataCollectionService {
     private static final int SAVE_CHUNK_SIZE = 500;
 
     private int collectSingle(String coinPair, String timeframe, LocalDate startDate, LocalDate endDate) {
+        String key = coinPair + ":" + timeframe;
+        if (!inFlightKeys.add(key)) {
+            throw new DuplicateCollectionException("이미 수집 진행 중: " + key);
+        }
+        try {
+            return fetchAndSave(coinPair, timeframe, startDate, endDate);
+        } finally {
+            inFlightKeys.remove(key);
+        }
+    }
+
+    /** 진단용 — 해당 (coinPair, timeframe) 수집이 진행 중인지. */
+    boolean isCollecting(String coinPair, String timeframe) {
+        return inFlightKeys.contains(coinPair + ":" + timeframe);
+    }
+
+    /** Upbit 캔들 조회 후 {@value SAVE_CHUNK_SIZE}건 청크 단위로 저장한다 — 저장된 캔들 수 반환. */
+    protected int fetchAndSave(String coinPair, String timeframe, LocalDate startDate, LocalDate endDate) {
         UpbitRestClient restClient = new UpbitRestClient();
         UpbitCandleCollector collector = new UpbitCandleCollector(restClient);
 
