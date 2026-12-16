@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { adminHealthCheckApi } from '@/lib/api';
 import { DataQualityObservation } from './DataQualityObservation';
+import { ObservationStrip } from './ObservationStrip';
 import { RuntimeObservation } from './RuntimeObservation';
 import { EntryPauseNotice } from '@/components/trading/EntryPauseNotice';
 import { getHealthHistoryState, healthCheckExecution, summarizeHealthSnapshot } from '@/lib/healthCheckView';
@@ -52,6 +53,7 @@ function DetailList({ rows }: { rows: DetailRow[] }) {
 }
 
 export default function HealthCheckPage() {
+    const [refreshTick, setRefreshTick] = useState(0);
     const [snapshots, setSnapshots] = useState<HealthSnapshot[] | null>(null);
     const [loading, setLoading] = useState(true);
     const [triggering, setTriggering] = useState(false);
@@ -141,7 +143,7 @@ export default function HealthCheckPage() {
                         {triggering ? '실행 중...' : '지금 점검 실행'}
                     </button>
                     <button
-                        onClick={fetchHistory}
+                        onClick={() => { void fetchHistory(); setRefreshTick(tick => tick + 1); }}
                         disabled={loading}
                         className="flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 text-sm transition-colors disabled:cursor-not-allowed"
                     >
@@ -151,9 +153,14 @@ export default function HealthCheckPage() {
                 </div>
             </div>
 
+            <ObservationStrip refreshTick={refreshTick} />
+            <nav aria-label="연관 관측 화면" className="flex flex-wrap gap-4 text-sm text-slate-800 dark:text-slate-200">
+                <a href="/settings/upbit-status" className="underline underline-offset-2">계좌 자본 대조 · FD06</a>
+                <a href="/logs/signal-quality" className="underline underline-offset-2">신호 품질 · 404 격리</a>
+            </nav>
             <EntryPauseNotice />
-            <RuntimeObservation />
-            <DataQualityObservation />
+            <RuntimeObservation refreshTick={refreshTick} />
+            <DataQualityObservation refreshTick={refreshTick} />
 
             {(historyError || triggerError) && (
                 <div role="alert" className="flex flex-wrap items-center gap-3 p-4 rounded-xl bg-red-50 dark:bg-red-950 border border-red-200 dark:border-red-800 my-4 text-sm text-red-800 dark:text-red-200">
@@ -163,13 +170,14 @@ export default function HealthCheckPage() {
                         {triggerError && <p>{triggerError}</p>}
                     </div>
                     {historyError && (
-                        <button type="button" onClick={fetchHistory} className="font-semibold underline underline-offset-2">
+                        <button type="button" onClick={() => { void fetchHistory(); setRefreshTick(tick => tick + 1); }} className="font-semibold underline underline-offset-2">
                             이력 조회 재시도
                         </button>
                     )}
                 </div>
             )}
 
+            <div id="health-history" />
             {historyState === 'error' ? null : historyState === 'loading' ? (
                 <div className="h-32 flex items-center justify-center">
                     <RefreshCw className="w-5 h-5 text-slate-700 dark:text-slate-300 animate-spin" />

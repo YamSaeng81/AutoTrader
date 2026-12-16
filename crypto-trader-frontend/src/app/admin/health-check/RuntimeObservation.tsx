@@ -2,12 +2,12 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { adminHealthCheckApi } from '@/lib/api';
-import { formatRuntimeNumber as number, normalizeRuntimeMetrics, runtimeErrorMessage } from '@/lib/healthCheckView';
+import { formatObservationKst, formatRuntimeNumber as number, normalizeRuntimeMetrics, runtimeErrorMessage } from '@/lib/healthCheckView';
 import type { RuntimeMetrics } from '@/lib/types';
 
 const card = 'rounded-lg border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-900';
 
-export function RuntimeObservation() {
+export function RuntimeObservation({ refreshTick = 0 }: { refreshTick?: number }) {
     const [data, setData] = useState<RuntimeMetrics | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
@@ -27,19 +27,19 @@ export function RuntimeObservation() {
             if (current === epoch.current) setLoading(false);
         }
     }, []);
-    useEffect(() => { void load(); return () => { epoch.current += 1; }; }, [load]);
+    useEffect(() => { void load(); return () => { epoch.current += 1; }; }, [load, refreshTick]);
     const view = normalizeRuntimeMetrics(data);
     const db = view?.dbPool;
     const exchange = view?.exchangeHealth;
     const ws = exchange?.webSocketConnected ?? exchange?.wsConnected;
 
-    return <section aria-labelledby="runtime-title" aria-busy={loading} className="space-y-3 text-sm text-slate-800 dark:text-slate-200">
+    return <section id="runtime-observation" aria-labelledby="runtime-title" aria-busy={loading} className="space-y-3 text-sm text-slate-800 dark:text-slate-200">
         <div className="flex items-center justify-between gap-3">
             <h2 id="runtime-title" className="text-lg font-semibold">런타임 관측</h2>
             <button type="button" onClick={() => void load()} disabled={loading} className="rounded bg-slate-100 px-3 py-2 font-medium dark:bg-slate-800 disabled:cursor-wait">관측 새로고침</button>
         </div>
         {loading ? <p role="status">런타임 관측을 불러오는 중입니다.</p> : error ? <p role="alert" className="rounded bg-red-50 p-3 text-red-800 dark:bg-red-950 dark:text-red-200">{error}</p> : !view || ![view.collectedAt, view.schedulerPool, view.schedulerPools && Object.keys(view.schedulerPools).length, view.schedulers?.length, view.dbPool, view.exchangeHealth, view.realtimeProtection && Object.keys(view.realtimeProtection).length].some(Boolean) ? <p>런타임 관측 데이터가 없습니다.</p> : <>
-            <p className="text-xs">수집 시각: {view.collectedAt || '관측 불가'} · 누락 항목은 관측 불가로 표시합니다.</p>
+            <p className="text-xs">수집 시각: {formatObservationKst(view.collectedAt)} · 누락 항목은 관측 불가로 표시합니다.</p>
             <div className="grid gap-3 sm:grid-cols-2">
                 {view.pools.map(({ name, metrics }) => <div key={name} className={card}>
                     <h3 className="font-semibold break-all">{name} ({name === 'taskScheduler' ? '기본 풀' : '5초 핵심 풀'})</h3>

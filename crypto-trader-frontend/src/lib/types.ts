@@ -1252,7 +1252,7 @@ export interface RuntimeMetrics {
 
 export interface DataQuality {
  collectedAt: string;
- summary: { tradingInputHealthy: boolean; auxiliarySourcesHealthy: boolean; candleIssueCount: number; missingBarsCount: number; staleBarCount: number; btcGateUnknownCount: number; delistedMarketCount: number; backtestStaleH1Count: number; enabledNewsSourceCount: number; unhealthyNewsSourceCount: number };
+ summary: { delistedUnassessedBacklogCount?: number | null; tradingInputHealthy: boolean; auxiliarySourcesHealthy: boolean; candleIssueCount: number; missingBarsCount: number; staleBarCount: number; btcGateUnknownCount: number; delistedMarketCount: number; backtestStaleH1Count: number; enabledNewsSourceCount: number; unhealthyNewsSourceCount: number };
  tradingInput: { impact: "DIRECT_TRADING_EVALUATION"; candleIssues: { key: string; category: string; detail: string }[]; delistedMarkets404: string[]; backtestStaleH1Gaps: { coinPair: string; timeframe: string; latestCandleAt: string | null; gapDays: number; barCount: number }[] };
- auxiliarySources: { impact: "AUXILIARY_REPORTING_ONLY"; newsSources: { sourceId: number; displayName: string; sourceType: string; category: string; enabled: boolean; fetchIntervalMin: number; status: string; failureKind: string | null; consecutiveFailures: number; lastAttemptAt: string | null; lastSuccessAt: string | null; lastFetchedCount: number; lastSavedCount: number }[] };
+ auxiliarySources: { impact: "AUXILIARY_REPORTING_ONLY"; newsSources: { sourceId: number; displayName: string; sourceType: string; category: string; enabled: boolean; fetchIntervalMin: number; status: string; failureKind: string | null; consecutiveFailures: number; lastAttemptAt: string | null; lastSuccessAt: string | null; last24hCount?: number | null; lastFetchedCount: number; lastSavedCount: number }[] };
 }

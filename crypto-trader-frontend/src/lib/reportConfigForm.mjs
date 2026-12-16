@@ -8,8 +8,8 @@ export function readReportConfig(payload) {
             throw new Error('Notion 설정 항목을 확인할 수 없습니다.');
         }
         if (row.configKey === 'notion_token') {
-            tokenConfigured = row.configured === true;
-        } else {
+            tokenConfigured = row.configured === true || isMasked(row.configValue);
+        } else if (!isSensitiveConfigKey(row.configKey) || !isMasked(row.configValue)) {
             values[row.configKey] = row.configValue ?? '';
         }
     }
@@ -22,7 +22,20 @@ export function readReportConfig(payload) {
  */
 export function reportConfigUpdates(config, loadFailed, edits) {
     if (!config || loadFailed) return {};
-    return Object.fromEntries(Object.entries(edits).filter(([key, value]) =>
-        key === 'notion_token' ? value.trim() !== '' : config.values[key] !== value,
-    ));
+    return Object.fromEntries(Object.entries(edits).filter(([key, value]) => {
+        if (isSensitiveConfigKey(key) && (isMasked(value) || value.trim() === '')) return false;
+        return key === 'notion_token' || config.values[key] !== value;
+    }));
 }
+/** 민감 설정 키를 백엔드와 같은 대소문자 무시 규칙으로 식별한다.
+ * @param {string} key
+ */
+export function isSensitiveConfigKey(key) {
+    return /token|secret|key|password/i.test(key);
+}
+
+/** @param {string | null | undefined} value */
+function isMasked(value) {
+    return typeof value === 'string' && value.trim().startsWith('***');
+}
+

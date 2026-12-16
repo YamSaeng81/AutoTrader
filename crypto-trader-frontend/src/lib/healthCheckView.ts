@@ -106,3 +106,61 @@ export function runtimeErrorMessage(error: unknown): string {
     }
     return error instanceof Error ? error.message : '런타임 관측 조회에 실패했습니다.';
 }
+
+/** 선택 집계 필드가 null/undefined이면 미집계로 표시한다. */
+export function optionalQualityCount(value: number | null | undefined): string {
+    return value == null ? '미집계' : formatRuntimeNumber(value);
+}
+
+/** 데이터 품질 요약과 오류 여부에 따라 상태 배지 문구를 반환한다. */
+export function qualityAxisState(
+    summary: { tradingInputHealthy: boolean; auxiliarySourcesHealthy: boolean } | null,
+    error = '',
+): string {
+    if (error) return 'API 오류';
+    if (!summary) return '미집계';
+    if (!summary.tradingInputHealthy) return '거래 입력 이상';
+    if (!summary.auxiliarySourcesHealthy) return '참고 소스 이상';
+    return '정상';
+}
+/** 관측 시각을 KST로 표시하고 누락·잘못된 날짜는 안전하게 대체한다. */
+export function formatObservationKst(value: string | null | undefined): string {
+    if (!value?.trim()) return '없음';
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? '관측 불가' : `${date.toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' })} KST`;
+}
+export interface ObservationAxisBadge {
+    label: string;
+    tone: 'ok' | 'warn' | 'danger' | 'neutral';
+}
+
+/** 최신 점검 결과를 실패·이상·미확인·정상 상태로 분류한다. */
+export function historyAxisState(snapshots: readonly HealthSnapshot[] | null, error = ''): ObservationAxisBadge {
+    if (error) return { label: 'API 오류', tone: 'danger' };
+    const latest = snapshots?.[0];
+    if (!latest) return { label: '이력 없음', tone: 'neutral' };
+    const result = summarizeHealthSnapshot(latest);
+    if (result.failed) return { label: '점검 실패', tone: 'danger' };
+    if (result.anomalyCount > 0) return { label: `이상 ${result.anomalyCount}건`, tone: 'danger' };
+    return latest.sequenceGapChecked ? { label: '최근 점검 정상', tone: 'ok' } : { label: '일부 미확인', tone: 'warn' };
+}
+
+/** 필수 관측의 누락과 런타임 경고를 정상 상태와 구분한다. */
+export function runtimeAxisState(data: RuntimeMetrics | null, error = ''): ObservationAxisBadge {
+    if (error) return { label: 'API 오류', tone: 'danger' };
+    if (!data) return { label: '데이터 없음', tone: 'neutral' };
+    const pools = Object.values(data.schedulerPools ?? {}).filter(pool => pool != null);
+    if (!pools.length && data.schedulerPool) pools.push(data.schedulerPool);
+    if (!data.dbPool || !data.exchangeHealth || !pools.length) return { label: '일부 미집계', tone: 'warn' };
+    const warning = data.exchangeHealth.status !== 'UP'
+        || (data.dbPool.threadsAwaitingConnection ?? 0) > 0
+        || pools.some(pool => pool.activeCount != null && pool.corePoolSize != null && pool.activeCount >= pool.corePoolSize)
+        || (data.schedulers ?? []).some(task => CRITICAL_SCHEDULER_TASKS.some(name => name === task.taskName) && (task.errorCount ?? 0) > 0);
+    return { label: warning ? '런타임 주의' : '정상', tone: warning ? 'warn' : 'ok' };
+}
+
+/** 기존 품질 상태 문구를 유지하면서 표시 색상 분류를 제공한다. */
+export function qualityAxisBadge(summary: Parameters<typeof qualityAxisState>[0], error = ''): ObservationAxisBadge {
+    const label = qualityAxisState(summary, error);
+    return { label, tone: error || summary?.tradingInputHealthy === false ? 'danger' : !summary ? 'neutral' : !summary.auxiliarySourcesHealthy ? 'warn' : 'ok' };
+}

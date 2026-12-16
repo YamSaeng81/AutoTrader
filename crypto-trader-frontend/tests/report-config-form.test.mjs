@@ -1,6 +1,25 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readReportConfig, reportConfigUpdates } from '../src/lib/reportConfigForm.mjs';
+import { isSensitiveConfigKey, readReportConfig, reportConfigUpdates } from '../src/lib/reportConfigForm.mjs';
+
+test('short masked tokens remain configured without entering form values', () => {
+    const config = readReportConfig([{ configKey: 'notion_token', configValue: '****' }]);
+    assert.equal(config.tokenConfigured, true);
+    assert.equal(config.values.notion_token, undefined);
+    assert.deepEqual(reportConfigUpdates(config, false, { notion_token: '****' }), {});
+});
+
+for (const key of ['webhook_secret', 'api_key', 'smtp_password', 'ACCESS_TOKEN', 'Api_Key']) {
+    test(`${key} never round trips masked values but accepts a replacement`, () => {
+        assert.equal(isSensitiveConfigKey(key), true);
+        for (const mask of ['***abcd', '****', '  ****  ']) {
+            const config = readReportConfig([{ configKey: key, configValue: mask }]);
+            assert.equal(config.values[key], undefined);
+            assert.deepEqual(reportConfigUpdates(config, false, { [key]: mask }), {});
+            assert.deepEqual(reportConfigUpdates(config, false, { [key]: 'replacement' }), { [key]: 'replacement' });
+        }
+    });
+}
 
 const rows = [
     { configKey: 'notion_token', configValue: '***abcd', configured: true },
