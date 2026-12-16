@@ -57,3 +57,5 @@ restart-test-work/
 scripts/d1_trend_study/cache/
 scripts/alpha4_tsmom_study/cache/
 scripts/alpha5_panic_reversal/cache/
+scripts/alpha6_h4_trend/cache/
+scripts/alpha7_h4_rs/cache/
