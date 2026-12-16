@@ -27,6 +27,7 @@ const TIMEFRAMES = [
     { value: 'M5', label: '5분' },
     { value: 'M15', label: '15분' },
     { value: 'H1', label: '1시간' },
+    { value: 'H4', label: '4시간' },
     { value: 'D1', label: '일봉' },
 ];
 

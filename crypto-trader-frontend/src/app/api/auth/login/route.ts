@@ -1,12 +1,20 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
+import {
+    createSignedSessionToken,
+    resolveSessionSigningSecret,
+    SESSION_COOKIE_NAME,
+    SESSION_TTL_SECONDS,
+} from '@/lib/sessionToken';
 
-const MAX_FAILURES_PER_WINDOW = 10;
+const MAX_FAILURES_PER_IP_WINDOW = 10;
+const MAX_GLOBAL_FAILURES_PER_WINDOW = 30;
 const FAILURE_WINDOW_MS = 60_000;
 const MAX_TRACKED_KEYS = 1000;
 
 const failureBuckets = new Map<string, { count: number; windowStart: number }>();
+let globalFailureBucket = { count: 0, windowStart: 0 };
 
 function safeHashEqual(input: string, expected: string): boolean {
     const a = createHash('sha256').update(input, 'utf8').digest();
@@ -23,16 +31,26 @@ function clientKey(request: Request): string {
 }
 
 function isRateLimited(key: string, now: number): boolean {
+    if (now - globalFailureBucket.windowStart < FAILURE_WINDOW_MS
+        && globalFailureBucket.count >= MAX_GLOBAL_FAILURES_PER_WINDOW) {
+        return true;
+    }
     const bucket = failureBuckets.get(key);
     if (!bucket) return false;
     if (now - bucket.windowStart >= FAILURE_WINDOW_MS) {
         failureBuckets.delete(key);
         return false;
     }
-    return bucket.count >= MAX_FAILURES_PER_WINDOW;
+    return bucket.count >= MAX_FAILURES_PER_IP_WINDOW;
 }
 
 function recordFailure(key: string, now: number): void {
+    if (now - globalFailureBucket.windowStart >= FAILURE_WINDOW_MS) {
+        globalFailureBucket = { count: 1, windowStart: now };
+    } else {
+        globalFailureBucket.count += 1;
+    }
+
     if (failureBuckets.size >= MAX_TRACKED_KEYS && !failureBuckets.has(key)) {
         for (const [k, v] of failureBuckets.entries()) {
             if (now - v.windowStart >= FAILURE_WINDOW_MS) {
@@ -54,8 +72,8 @@ function recordFailure(key: string, now: number): void {
 
 export async function POST(request: Request) {
     const expectedPassword = process.env.AUTH_PASSWORD;
-    const authSecret = process.env.AUTH_SECRET;
-    if (!expectedPassword || !authSecret) {
+    const signingSecret = resolveSessionSigningSecret();
+    if (!expectedPassword || !signingSecret) {
         return NextResponse.json({ error: '서버 인증 설정이 완료되지 않았습니다.' }, { status: 503 });
     }
 
@@ -85,12 +103,13 @@ export async function POST(request: Request) {
     }
 
     failureBuckets.delete(key);
+    const signedToken = await createSignedSessionToken(signingSecret, now, SESSION_TTL_SECONDS);
     const cookieStore = await cookies();
-    cookieStore.set('auth_session', authSecret, {
+    cookieStore.set(SESSION_COOKIE_NAME, signedToken, {
         httpOnly: true,
         secure: process.env.SECURE_COOKIE === 'true',
         sameSite: 'strict',
-        maxAge: 60 * 60 * 24 * 7, // 7일
+        maxAge: SESSION_TTL_SECONDS,
         path: '/',
     });
 

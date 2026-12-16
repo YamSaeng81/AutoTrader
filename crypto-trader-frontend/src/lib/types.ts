@@ -103,6 +103,7 @@ export interface UpbitStatusResponse {
 
 export type StrategyType =
     | 'DAILY_SMA20'
+    | 'H4_TREND_EXPANSION'
     | 'COMPOSITE_MOMENTUM_ICHIMOKU_V2'
     | 'COMPOSITE_BREAKOUT'
     | 'COMPOSITE_REGIME_ROUTER'
