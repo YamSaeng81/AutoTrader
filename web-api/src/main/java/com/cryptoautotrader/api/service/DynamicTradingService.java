@@ -340,6 +340,10 @@ public class DynamicTradingService {
     @Autowired(required = false)
     private PortfolioSyncService portfolioSyncService;
 
+    /** FD13 — 동적 매도 확정 커밋 후 체결 drift 기록(선택적 필드 주입, 독립 트랜잭션 호출). */
+    @Autowired(required = false)
+    private ExecutionDriftTracker executionDriftTracker;
+
     /** 코인별 마지막 실시간(WS) SL/TP 점검 시각 — 5초 throttle */
     private final Map<String, Long> rtCheckLastMs = new ConcurrentHashMap<>();
     private static final long RT_CHECK_INTERVAL_MS = 5_000;
@@ -1844,10 +1848,11 @@ public class DynamicTradingService {
                 updateSignalQuality(signalLog, false, sellGate.reason());
                 return;
             }
-            executeSell(session, pos, currentPrice,
+            boolean sellSubmitted = executeSell(session, pos, currentPrice,
                     String.format("전략 SELL — %s (pnl=%s%%)", signal.getReason(), pnlPct),
                     ExitReason.STRATEGY_SIGNAL);
-            updateSignalQuality(signalLog, true, null);
+            updateSignalQuality(signalLog, sellSubmitted,
+                    sellSubmitted ? null : "매도 주문 미제출 (수량 미감지 또는 청산 진행 중)");
         } else if (signal.getAction() == StrategySignal.Action.BUY) {
             // 보유 중 BUY는 실행 대상이 아니다(추가 매수 미지원) — 그런데 여기서 기록을 남기지
             // 않으면 `was_executed=false, blocked_reason=null` 로 저장돼, "차단된 신호"인지
@@ -2952,6 +2957,8 @@ public class DynamicTradingService {
             order.setOrderType("MARKET");
             order.setQuantity(pos.getSize());
             order.setReason(reason);
+            order.setSignalPrice(markPriceBook != null
+                    ? markPriceBook.freshPrice(pos.getCoinPair(), Instant.now()) : null);
             order.setSessionId(session.getId());
             order.setSessionKind(sessionKind(session));
             order.setPositionId(pos.getId());
@@ -3143,6 +3150,8 @@ public class DynamicTradingService {
         order.setOrderType("MARKET");
         order.setQuantity(pos.getSize());
         order.setReason("정지 후 정리 — 포지션 청산");
+        order.setSignalPrice(markPriceBook != null
+                ? markPriceBook.freshPrice(pos.getCoinPair(), Instant.now()) : null);
         order.setSessionId(c.getSessionId());
         order.setSessionKind(SESSION_KIND);
         order.setPositionId(posId);
@@ -3614,6 +3623,42 @@ public class DynamicTradingService {
                         TelegramNotificationService.sessionLabel(pos.getSessionKind(), sessionId), pos.getCoinPair(), "SELL",
                         fillPrice, soldQty, fee, realizedPnl, "동적 세션 매도");
             }
+            recordDynamicSellDriftAfterCommit(
+                    sessionId, pos.getSessionKind(), pos.getCoinPair(),
+                    filledOrder.getSignalPrice(), fillPrice, filledOrder.getId());
+        }
+    }
+
+    /**
+     * 동적 매도 확정 커밋 뒤 독립 트랜잭션({@code REQUIRES_NEW})으로 체결 drift 를 기록한다 (FD13).
+     *
+     * <p>커밋 이후 콜백에서 호출하므로 바깥 정산 트랜잭션이 롤백되면 기록되지 않으며,
+     * 기록 실패가 매도 확정·알림을 깨뜨리지 않도록 격리한다.</p>
+     */
+    private void recordDynamicSellDriftAfterCommit(Long sessionId, String sessionKind, String coinPair,
+                                                   BigDecimal signalPrice, BigDecimal fillPrice, Long orderId) {
+        if (executionDriftTracker == null || sessionId == null || signalPrice == null || fillPrice == null) {
+            return;
+        }
+        String strategyType = dynamicSessionRepo.findById(sessionId)
+                .map(DynamicSessionEntity::getStrategyType)
+                .orElse("UNKNOWN");
+        Runnable recordTask = () -> {
+            try {
+                executionDriftTracker.recordInNewTransaction(
+                        sessionId, sessionKind, coinPair, strategyType,
+                        "SELL", signalPrice, fillPrice, Instant.now(), orderId);
+            } catch (RuntimeException e) {
+                log.warn("[Dynamic] 매도 체결 drift 기록 실패 — 정산에는 영향 없음 (orderId={}, {}#{} {}): {}",
+                        orderId, sessionKind, sessionId, coinPair, e.getMessage());
+            }
+        };
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override public void afterCommit() { recordTask.run(); }
+            });
+        } else {
+            recordTask.run();
         }
     }
 

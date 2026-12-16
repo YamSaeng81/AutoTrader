@@ -310,7 +310,11 @@ public class PaperTradingController {
         map.put("unrealizedPnl", p.getUnrealizedPnl());
         map.put("unrealizedPnlPct", unrealizedPnlPct);
         map.put("realizedPnl", p.getRealizedPnl() != null ? p.getRealizedPnl() : BigDecimal.ZERO);
+        map.put("positionFee", p.getPositionFee() != null ? p.getPositionFee() : BigDecimal.ZERO);
         map.put("status", p.getStatus());
+        map.put("exitReason", p.getExitReason() != null ? p.getExitReason().name() : null);
+        map.put("marketRegime", p.getMarketRegime());
+        map.put("rulesetHash", p.getRulesetHash());
         map.put("openedAt", p.getOpenedAt().toString());
         map.put("closedAt", p.getClosedAt() != null ? p.getClosedAt().toString() : null);
         return map;

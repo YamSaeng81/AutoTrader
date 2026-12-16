@@ -113,9 +113,17 @@ public class OrderSettlementService {
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     private org.springframework.context.ApplicationEventPublisher eventPublisher;
 
-    /** 한 번의 회계 반영이 커밋한 매수 증가분 — 요약 적재 입력. 수량 증가 0 이면 반영은 했지만 적재하지 않는다(수수료·대금만 정정). */
-    private record BuyIncrement(String kind, Long sessionId, String coinPair, BigDecimal deltaVolume,
-                                BigDecimal deltaFunds, BigDecimal deltaFee, String reason) {}
+    /**
+     * FD13 — 원자적 매수 정산 커밋 완료 후 실전/백테스트 체결 drift 기록.
+     * 선택적 필드 주입으로 생성자 시그니처를 보존하며, 커밋 이후 독립 트랜잭션(REQUIRES_NEW)으로만 호출한다.
+     */
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private ExecutionDriftTracker executionDriftTracker;
+
+    /** 한 번의 회계 반영이 커밋한 매수 증가분 — 요약 적재 및 drift 기록 입력. 수량 증가 0 이면 반영은 했지만 적재/기록하지 않는다(수수료·대금만 정정). */
+    private record BuyIncrement(Long orderId, String kind, Long sessionId, String coinPair,
+                                BigDecimal deltaVolume, BigDecimal deltaFunds, BigDecimal deltaFee,
+                                BigDecimal cumulativeAvgPrice, BigDecimal signalPrice, String reason) {}
 
     @PostConstruct
     void initTx() {
@@ -379,7 +387,42 @@ public class OrderSettlementService {
             eventPublisher.publishEvent(new PositionExposureChangedEvent(applied.kind(), applied.coinPair()));
         }
         bufferCommittedBuy(applied);
+        recordCommittedBuyDrift(applied);
         return true;
+    }
+
+    /**
+     * 커밋된 원자적 매수 정산의 체결 drift 를 기록한다 (FD13).
+     *
+     * <p>회계 트랜잭션이 이미 커밋된 뒤 호출되며, {@link ExecutionDriftTracker#recordInNewTransaction}
+     * 로 독립 트랜잭션에 저장한다. 체결가는 증가분 단가가 아니라 누적 평균가({@code funds / volume})를
+     * 사용하고, {@code orderId} 유니크 제약으로 부분 체결·수수료 정정 재호출 및 지정가 경로와의 중복을 막는다.</p>
+     */
+    private void recordCommittedBuyDrift(BuyIncrement a) {
+        if (executionDriftTracker == null || a.sessionId() == null || a.deltaVolume().signum() <= 0
+                || a.signalPrice() == null || a.cumulativeAvgPrice() == null) {
+            return;
+        }
+        try {
+            String strategyType;
+            if ("DYNAMIC".equals(a.kind())) {
+                strategyType = dynamicSessionRepository.findById(a.sessionId())
+                        .map(s -> s.getStrategyType())
+                        .orElse("UNKNOWN");
+            } else if ("LIVE".equals(a.kind())) {
+                strategyType = liveSessionRepository.findById(a.sessionId())
+                        .map(s -> s.getStrategyType())
+                        .orElse("UNKNOWN");
+            } else {
+                return;
+            }
+            executionDriftTracker.recordInNewTransaction(
+                    a.sessionId(), a.kind(), a.coinPair(), strategyType,
+                    "BUY", a.signalPrice(), a.cumulativeAvgPrice(), Instant.now(), a.orderId());
+        } catch (RuntimeException e) {
+            log.warn("매수 체결 drift 기록 실패 — 정산은 커밋됨 (orderId={}, {}#{} {}): {}",
+                    a.orderId(), a.kind(), a.sessionId(), a.coinPair(), e.getMessage());
+        }
     }
 
     /**
@@ -483,8 +526,8 @@ public class OrderSettlementService {
         }
         log.info("체결 회계 반영 (orderId={}): 수량 Δ{} 체결금액 Δ{} 수수료 Δ{} 평균단가={} (출처={})",
                 order.getId(), deltaVolume, deltaFunds, deltaFee, avgPrice, nextSource);
-        return new BuyIncrement(order.getSessionKind(), order.getSessionId(), order.getCoinPair(),
-                deltaVolume, deltaFunds, deltaFee, order.getSignalReason());
+        return new BuyIncrement(order.getId(), order.getSessionKind(), order.getSessionId(), order.getCoinPair(),
+                deltaVolume, deltaFunds, deltaFee, avgPrice, order.getSignalPrice(), order.getSignalReason());
     }
 
     /**

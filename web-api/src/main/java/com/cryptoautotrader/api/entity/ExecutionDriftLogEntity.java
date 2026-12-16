@@ -46,13 +46,20 @@ public class ExecutionDriftLogEntity {
     @Column(name = "side", nullable = false, length = 10)
     private String side;
 
-    /** 신호 생성 시 가정 체결가 (예: 캔들 종가) */
-    @Column(name = "signal_price", nullable = false, precision = 20, scale = 2)
+    /** 신호 생성 시 가정 체결가 (예: 캔들 종가) — V102에서 소수점 8자리로 확장 */
+    @Column(name = "signal_price", nullable = false, precision = 20, scale = 8)
     private BigDecimal signalPrice;
 
-    /** 실제 체결가 */
-    @Column(name = "fill_price", nullable = false, precision = 20, scale = 2)
+    /** 실제 체결가 — V102에서 소수점 8자리로 확장 */
+    @Column(name = "fill_price", nullable = false, precision = 20, scale = 8)
     private BigDecimal fillPrice;
+
+    /**
+     * 원본 주문 ID (V102, FK 없음, 부분 유니크 인덱스).
+     * 부분 체결/정정 재시도 및 경로 간 중복 드리프트 기록을 차단한다. 레거시 행은 NULL.
+     */
+    @Column(name = "order_id")
+    private Long orderId;
 
     /** slippage(%) = (fillPrice - signalPrice) / signalPrice × 100 */
     @Column(name = "slippage_pct", nullable = false, precision = 10, scale = 6)

@@ -612,11 +612,12 @@ CREATE TABLE IF NOT EXISTS execution_drift_log (
     coin_pair        VARCHAR(20)   NOT NULL,
     strategy_type    VARCHAR(80)   NOT NULL,
     side             VARCHAR(10)   NOT NULL,
-    signal_price     DECIMAL(20,2) NOT NULL,
-    fill_price       DECIMAL(20,2) NOT NULL,
+    signal_price     DECIMAL(20,8) NOT NULL,
+    fill_price       DECIMAL(20,8) NOT NULL,
     slippage_pct     DECIMAL(10,6) NOT NULL,
     executed_at      TIMESTAMP     NOT NULL,
-    created_at       TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP
+    created_at       TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    order_id         BIGINT
 );
 
 -- 일일 운영 건전성 점검 스냅샷 (V65)
@@ -859,3 +860,8 @@ CREATE INDEX IF NOT EXISTS idx_capital_ledger_session_id
     ON capital_ledger_event (session_kind, session_id, id DESC);
 CREATE INDEX IF NOT EXISTS idx_capital_ledger_order
     ON capital_ledger_event (order_id);
+
+-- V102 — FD13 1차 execution_drift_log 정밀도(20,8) 및 주문 멱등 키(order_id, FK 없음)
+ALTER TABLE execution_drift_log ADD COLUMN IF NOT EXISTS order_id BIGINT;
+CREATE UNIQUE INDEX IF NOT EXISTS uk_execution_drift_order_id
+    ON execution_drift_log (order_id);

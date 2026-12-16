@@ -1074,8 +1074,9 @@ public class PaperTradingService {
                         .reason(signal.getReason())
                         .marketRegime(preEvalRegime != null ? preEvalRegime.name() : null)
                         // 2026-08-19: PAPER 로그 7,238건이 전부 indicators_json NULL 이었다.
+                        // FD13 (2026-12-16): 이미 계산한 ema200Pass 를 누락 없이 기록한다.
                         .indicatorsJson(com.cryptoautotrader.api.util.IndicatorSnapshot.of(
-                                evalCandles, lastCandleClosed, closedCandleTime, null))
+                                evalCandles, lastCandleClosed, closedCandleTime, ema200Pass))
                         .sessionType("PAPER")
                         .sessionId(sessionId)
                         // signalPrice 누락 시 SignalQualityService 사후 평가(4h/24h)에서 영구 제외된다

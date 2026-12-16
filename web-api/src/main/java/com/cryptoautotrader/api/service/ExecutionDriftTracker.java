@@ -4,9 +4,14 @@ import com.cryptoautotrader.api.entity.ExecutionDriftLogEntity;
 import com.cryptoautotrader.api.repository.ExecutionDriftLogRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -44,6 +49,13 @@ public class ExecutionDriftTracker {
     private final ExecutionDriftLogRepository driftRepo;
     private final TelegramNotificationService telegramService;
 
+    /**
+     * 독립 트랜잭션(REQUIRES_NEW) 실행용 매니저 (FD13).
+     * 생성자 시그니처 호환을 위해 선택적 필드 주입을 사용한다.
+     */
+    @Autowired(required = false)
+    private PlatformTransactionManager txManager;
+
     /** 전략별 마지막 알림 상태 — 재시작 시 초기화되어 1회 재발송될 수 있음(허용) */
     private final Map<String, AlertState> lastAlerts = new ConcurrentHashMap<>();
 
@@ -65,10 +77,74 @@ public class ExecutionDriftTracker {
     public void record(Long sessionId, String sessionKind, String coinPair, String strategyType,
                        String side, BigDecimal signalPrice, BigDecimal fillPrice,
                        Instant executedAt) {
-        if (signalPrice == null || signalPrice.compareTo(BigDecimal.ZERO) == 0
-                || fillPrice == null) {
-            return; // 가정가 없으면 기록 생략
+        saveDrift(sessionId, sessionKind, coinPair, strategyType, side, signalPrice, fillPrice, executedAt, null);
+    }
+
+    /**
+     * 독립 트랜잭션({@code REQUIRES_NEW})으로 체결 drift 를 기록한다 (FD13).
+     *
+     * <p>정산·청산 커밋 이후({@code afterCommit}) 또는 외부 트랜잭션 경계 밖에서 호출되며,
+     * 저장 실패가 정산·청산 트랜잭션을 롤백하거나 호출자에게 전파되지 않도록 격리한다.
+     * {@code orderId} 가 주어지면 주문당 최대 1회만 기록한다(중복 시 조용히 생략).</p>
+     *
+     * @param sessionId    세션 ID
+     * @param sessionKind  세션 출처 (LIVE | DYNAMIC | DYN_PAPER | PAPER)
+     * @param coinPair     코인 페어 (예: KRW-BTC)
+     * @param strategyType 전략명 (null/공백이면 {@code "UNKNOWN"} 으로 대체)
+     * @param side         BUY | SELL
+     * @param signalPrice  신호/트리거 시점 가정 체결가
+     * @param fillPrice    실제 누적 평균 체결가
+     * @param executedAt   체결 시각 (null 이면 현재 시각)
+     * @param orderId      주문 ID (멱등 키, null 가능)
+     */
+    public void recordInNewTransaction(Long sessionId, String sessionKind, String coinPair, String strategyType,
+                                       String side, BigDecimal signalPrice, BigDecimal fillPrice,
+                                       Instant executedAt, Long orderId) {
+        if (!isValidInput(sessionId, coinPair, side, signalPrice, fillPrice)) {
+            return;
         }
+        try {
+            if (txManager != null) {
+                TransactionTemplate tx = new TransactionTemplate(txManager);
+                tx.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+                tx.executeWithoutResult(status -> saveDrift(
+                        sessionId, sessionKind, coinPair, strategyType, side,
+                        signalPrice, fillPrice, executedAt, orderId));
+            } else {
+                saveDrift(sessionId, sessionKind, coinPair, strategyType, side,
+                        signalPrice, fillPrice, executedAt, orderId);
+            }
+        } catch (DataIntegrityViolationException dup) {
+            log.debug("[DriftTracker] 동일 orderId 중복 기록 생략 (orderId={}, {} {})",
+                    orderId, coinPair, side);
+        } catch (RuntimeException ex) {
+            log.warn("[DriftTracker] 독립 트랜잭션 기록 실패 — 정산/매매에는 영향 없음 (orderId={}, {}#{} {} {}): {}",
+                    orderId, sessionKind, sessionId, coinPair, side, ex.getMessage());
+        }
+    }
+
+    private boolean isValidInput(Long sessionId, String coinPair, String side,
+                                 BigDecimal signalPrice, BigDecimal fillPrice) {
+        return sessionId != null
+                && coinPair != null && !coinPair.isBlank()
+                && side != null && !side.isBlank()
+                && signalPrice != null && signalPrice.signum() > 0
+                && fillPrice != null && fillPrice.signum() > 0;
+    }
+
+    private void saveDrift(Long sessionId, String sessionKind, String coinPair, String strategyType,
+                           String side, BigDecimal signalPrice, BigDecimal fillPrice,
+                           Instant executedAt, Long orderId) {
+        if (!isValidInput(sessionId, coinPair, side, signalPrice, fillPrice)) {
+            return; // 가정가/체결가/필수키 없으면 기록 생략
+        }
+        if (orderId != null && driftRepo.existsByOrderId(orderId)) {
+            log.debug("[DriftTracker] 이미 기록된 주문 생략 (orderId={})", orderId);
+            return;
+        }
+        String resolvedStrategy = (strategyType == null || strategyType.isBlank()) ? "UNKNOWN" : strategyType;
+        Instant resolvedExecutedAt = executedAt != null ? executedAt : Instant.now();
+
         BigDecimal slippagePct = fillPrice.subtract(signalPrice)
                 .divide(signalPrice, 6, RoundingMode.HALF_UP)
                 .multiply(BigDecimal.valueOf(100));
@@ -77,17 +153,18 @@ public class ExecutionDriftTracker {
                 .sessionId(sessionId)
                 .sessionKind(sessionKind)
                 .coinPair(coinPair)
-                .strategyType(strategyType)
+                .strategyType(resolvedStrategy)
                 .side(side)
                 .signalPrice(signalPrice)
                 .fillPrice(fillPrice)
                 .slippagePct(slippagePct)
-                .executedAt(executedAt)
+                .executedAt(resolvedExecutedAt)
+                .orderId(orderId)
                 .build();
         driftRepo.save(record);
 
-        log.info("[DriftTracker] {} {} 체결 — 신호가:{} 체결가:{} slippage:{}%",
-                strategyType, side, signalPrice, fillPrice, slippagePct);
+        log.info("[DriftTracker] {} {} 체결 — 신호가:{} 체결가:{} slippage:{}% (orderId={})",
+                resolvedStrategy, side, signalPrice, fillPrice, slippagePct, orderId);
     }
 
     /**
@@ -102,11 +179,8 @@ public class ExecutionDriftTracker {
     public void checkDriftAlert() {
         Instant since = Instant.now().minus(7, ChronoUnit.DAYS);
 
-        // 최근 50건에서 전략 목록 추출
-        List<String> strategies = driftRepo.findAll().stream()
-                .map(ExecutionDriftLogEntity::getStrategyType)
-                .distinct()
-                .toList();
+        // 실거래(LIVE·DYNAMIC·레거시 NULL) 최근 7일 전략 목록만 추출 — 모의(DYN_PAPER·PAPER) 제외
+        List<String> strategies = driftRepo.findDistinctLiveStrategyTypesSince(since);
 
         for (String strategy : strategies) {
             BigDecimal avgSlippage = driftRepo.avgSlippagePctSince(strategy, since);

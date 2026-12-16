@@ -58,6 +58,9 @@ public class LogController {
             m.put("reason", log.getReason());
             m.put("indicatorsJson", log.getIndicatorsJson());
             m.put("marketRegime", log.getMarketRegime());
+            m.put("timeframe", log.getTimeframe());
+            m.put("confidenceScore", log.getConfidenceScore());
+            m.put("rulesetHash", log.getRulesetHash());
             m.put("sessionType", log.getSessionType());
             m.put("sessionId", log.getSessionId());
             m.put("createdAt", log.getCreatedAt() != null ? log.getCreatedAt().toString() : null);

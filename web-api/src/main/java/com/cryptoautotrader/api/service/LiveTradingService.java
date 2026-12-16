@@ -38,6 +38,8 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import com.cryptoautotrader.core.metrics.MetricsCalculator;
 import com.cryptoautotrader.core.metrics.PerformanceReport;
@@ -1517,8 +1519,8 @@ public class LiveTradingService {
                         saveSignalQuality(signalLogRef, false, "리스크 한도: " + riskResult.getReason());
                         return;
                     }
-                    executeSessionBuy(session, coinPair, currentPrice, buyReason, finalSignal, regimeName, evalCandles, null);
-                    saveSignalQuality(signalLogRef, true, null);
+                    String buyBlock = executeSessionBuy(session, coinPair, currentPrice, buyReason, finalSignal, regimeName, evalCandles, null);
+                    saveSignalQuality(signalLogRef, buyBlock == null, buyBlock);
                 } else {
                     String reason;
                     if (openPos.isPresent()) {
@@ -1579,11 +1581,12 @@ public class LiveTradingService {
                         log.info("SELL 신호 차단 (sessionId={}): {} {}", sessionId, coinPair, sellGate.reason());
                         saveSignalQuality(signalLogRef, false, sellGate.reason());
                     } else {
-                        executeSessionSell(session, pos, currentPrice,
+                        boolean sellSubmitted = executeSessionSell(session, pos, currentPrice,
                                 String.format("전략 신호: %s -- %s (pnl=%s%%)",
                                         strategyType, finalSignal.getReason(), heldPnlPctSell.toPlainString()),
                                 ExitReason.STRATEGY_SIGNAL);
-                        saveSignalQuality(signalLogRef, true, null);
+                        saveSignalQuality(signalLogRef, sellSubmitted,
+                                sellSubmitted ? null : "매도 주문 미제출 (수량 미감지 또는 청산 진행 중)");
                     }
                 } else {
                     saveSignalQuality(signalLogRef, false, "청산할 포지션 없음");
@@ -1992,6 +1995,8 @@ public class LiveTradingService {
                 sellOrder.setOrderType("MARKET");
                 sellOrder.setQuantity(pos.getSize());
                 sellOrder.setReason(reason);
+                sellOrder.setSignalPrice(markPriceBook != null
+                        ? markPriceBook.freshPrice(pos.getCoinPair(), Instant.now()) : null);
                 sellOrder.setSessionId(session.getId());
                 sellOrder.setSessionKind("LIVE");
                 sellOrder.setPositionId(pos.getId());
@@ -2331,6 +2336,8 @@ public class LiveTradingService {
         sellOrder.setOrderType("MARKET");
         sellOrder.setQuantity(pos.getSize());
         sellOrder.setReason("정지 후 정리 — 포지션 청산");
+        sellOrder.setSignalPrice(markPriceBook != null
+                ? markPriceBook.freshPrice(pos.getCoinPair(), Instant.now()) : null);
         sellOrder.setSessionId(c.getSessionId());
         sellOrder.setSessionKind("LIVE");
         sellOrder.setPositionId(posId);
@@ -3740,14 +3747,29 @@ public class LiveTradingService {
                     TelegramNotificationService.sessionLabel("LIVE", sessionId), pos.getCoinPair(), "SELL",
                     fillPrice, soldQty, fee, realizedPnl, isPartial ? "전략 매도(부분체결)" : "전략 매도");
 
-            // §14 drift 기록 — 청산 트리거 시점 가격(order.signalPrice) vs 실제 체결가.
-            // 과거엔 매수 평균단가를 기준가로 써서 slippage가 포지션 손익률 전체로 기록되는
-            // 버그가 있었다(2026-07-08, DriftAlert 오탐 — 손실 0.5%↑ 매도 1건이 7일간 매시간 알림).
-            // signalPrice 미보존 주문(V54 이전 생성분)은 record()가 생략 처리한다.
-            sessionRepository.findById(sessionId).ifPresent(s ->
-                executionDriftTracker.record(
-                        sessionId, pos.getSessionKind(), pos.getCoinPair(), s.getStrategyType(),
-                        "SELL", filledOrder.getSignalPrice(), fillPrice, Instant.now()));
+            // §14 / FD13 drift 기록 — 청산 트리거 시점 가격(order.signalPrice) vs 실제 체결가.
+            // 커밋 후 독립 트랜잭션(REQUIRES_NEW)으로 저장해 정산 트랜잭션 롤백 오염을 막고 orderId로 중복을 차단한다.
+            // signalPrice 미보존 주문(V54 이전 생성분·유효 시세 없는 강제청산 등)은 생략 처리한다.
+            if (executionDriftTracker != null && filledOrder.getSignalPrice() != null) {
+                final Long driftOrderId = filledOrder.getId();
+                final String driftSessionKind = pos.getSessionKind();
+                final String driftCoinPair = pos.getCoinPair();
+                final BigDecimal driftSignalPrice = filledOrder.getSignalPrice();
+                final BigDecimal driftFillPrice = fillPrice;
+                final String driftStrategy = sessionRepository.findById(sessionId)
+                        .map(LiveTradingSessionEntity::getStrategyType)
+                        .orElse("UNKNOWN");
+                Runnable recordDrift = () -> executionDriftTracker.recordInNewTransaction(
+                        sessionId, driftSessionKind, driftCoinPair, driftStrategy,
+                        "SELL", driftSignalPrice, driftFillPrice, Instant.now(), driftOrderId);
+                if (TransactionSynchronizationManager.isSynchronizationActive()) {
+                    TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                        @Override public void afterCommit() { recordDrift.run(); }
+                    });
+                } else {
+                    recordDrift.run();
+                }
+            }
         }
     }
 

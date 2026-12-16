@@ -2325,15 +2325,30 @@ public class OrderExecutionEngine {
                         avgFillPrice, filledQty, buyFee, null, order.getSignalReason());
             }
 
-            // §14 drift 기록 — 신호 시점 가격(order.signalPrice) vs 실제 평균 체결가.
-            // signalPrice 미보존 주문(V54 이전 생성분 등)은 record()가 생략 처리한다.
+            // §14 / FD13 drift 기록 — 커밋 후 독립 트랜잭션(REQUIRES_NEW)으로 저장해 정산 트랜잭션 롤백 오염을 막고,
+            // orderId 멱등 키로 원자적 매수 경로와의 중복을 방지한다. signalPrice 미보존 주문은 생략된다.
             if (order.getSessionId() != null && executionDriftTracker != null
-                    && !"DYNAMIC".equals(order.getSessionKind()) && sessionRepository != null) {
-                sessionRepository.findById(order.getSessionId()).ifPresent(s ->
-                        executionDriftTracker.record(
-                                order.getSessionId(), order.getSessionKind(), order.getCoinPair(),
-                                s.getStrategyType(),
-                                "BUY", order.getSignalPrice(), avgFillPrice, Instant.now()));
+                    && !"DYNAMIC".equals(order.getSessionKind()) && sessionRepository != null
+                    && order.getSignalPrice() != null) {
+                final Long driftOrderId = order.getId();
+                final Long driftSessionId = order.getSessionId();
+                final String driftSessionKind = order.getSessionKind();
+                final String driftCoinPair = order.getCoinPair();
+                final BigDecimal driftSignalPrice = order.getSignalPrice();
+                final BigDecimal driftFillPrice = avgFillPrice;
+                final String driftStrategy = sessionRepository.findById(driftSessionId)
+                        .map(s -> s.getStrategyType())
+                        .orElse("UNKNOWN");
+                Runnable recordDrift = () -> executionDriftTracker.recordInNewTransaction(
+                        driftSessionId, driftSessionKind, driftCoinPair, driftStrategy,
+                        "BUY", driftSignalPrice, driftFillPrice, Instant.now(), driftOrderId);
+                if (TransactionSynchronizationManager.isSynchronizationActive()) {
+                    TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                        @Override public void afterCommit() { recordDrift.run(); }
+                    });
+                } else {
+                    recordDrift.run();
+                }
             }
         } else {
             // positionId 없는 비세션 주문만 새 포지션 생성.
