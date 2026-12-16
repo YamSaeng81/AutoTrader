@@ -54,3 +54,4 @@ restart-test-work/
 **/%SystemDrive%/
 /.graphify_detect.json
 /.playwright-cli/
+scripts/d1_trend_study/cache/
