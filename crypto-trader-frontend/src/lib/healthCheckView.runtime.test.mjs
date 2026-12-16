@@ -119,3 +119,33 @@ it('health page exposes the two related observation links with intact Korean', a
     assert.ok(!/[가-힣]\?\?/.test(page));
     assert.ok(!page.includes('sessionApi'));
 });
+it('observation tables use Korean labels and account status links back to health', async () => {
+    const { readFile } = await import('node:fs/promises');
+    const quality = await readFile(new URL('../app/admin/health-check/DataQualityObservation.tsx', import.meta.url), 'utf8');
+    for (const label of ['H1 백테스트 캔들 지연 목록', '보조 뉴스 소스 상태', '최종 봉 KST', '최근 성공 KST', '오류 없음']) assert.ok(quality.includes(label));
+    const strip = await readFile(new URL('../app/admin/health-check/ObservationStrip.tsx', import.meta.url), 'utf8');
+    assert.ok(strip.includes("label: '조회 중'"));
+    const account = await readFile(new URL('../app/settings/upbit-status/page.tsx', import.meta.url), 'utf8');
+    assert.ok(account.includes('href="/admin/health-check"'));
+    assert.ok(account.includes('운영 건전성·데이터 품질'));
+});
+it('signal quality links to data diagnostics without session API access or damaged text', async () => {
+    const { readFile } = await import('node:fs/promises');
+    const source = await readFile(new URL('../app/logs/signal-quality/page.tsx', import.meta.url), 'utf8');
+    assert.equal(source.split('href="/admin/health-check#data-quality-observation"').length - 1, 1);
+    assert.ok(source.includes('데이터 품질·404 격리'));
+    assert.ok(!source.includes('sessionApi'));
+    assert.ok(!source.includes('\uFFFD'));
+    assert.ok(!source.includes('\u003f\u003f\u003f'));
+    assert.ok(!/[가-힣]\?\?/.test(source));
+});
+it('news source management links to collection diagnostics without session access or text damage', async () => {
+    const { readFile } = await import('node:fs/promises');
+    const source = await readFile(new URL('../app/admin/news-sources/page.tsx', import.meta.url), 'utf8');
+    assert.equal(source.split('href="/admin/health-check#data-quality-observation"').length - 1, 1);
+    assert.ok(source.includes('데이터 품질·수집 상태'));
+    assert.ok(!source.includes('sessionApi'));
+    assert.ok(!source.includes('\uFFFD'));
+    assert.ok(!source.includes('\u003f\u003f\u003f'));
+    assert.ok(!/[가-힣]\?\?/.test(source));
+});

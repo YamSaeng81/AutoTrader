@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
+import { constantTimeEqual } from '@/lib/proxyGuard'
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
@@ -11,7 +12,7 @@ export function proxy(request: NextRequest) {
   const authCookie = request.cookies.get('auth_session')
   const secret = process.env.AUTH_SECRET
 
-  if (!secret || !authCookie || authCookie.value !== secret) {
+  if (!secret || !authCookie || !constantTimeEqual(authCookie.value, secret)) {
     return NextResponse.redirect(new URL('/login', request.url))
   }
 

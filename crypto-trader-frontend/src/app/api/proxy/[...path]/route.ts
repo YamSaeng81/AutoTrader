@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { Agent } from 'undici';
+import { validateProxyPath } from '@/lib/proxyGuard';
 
 /**
  * 백엔드 API 프록시 — API_TOKEN을 서버사이드에서만 주입
@@ -23,15 +24,23 @@ const longTimeoutAgent = new Agent({
 const LONG_TIMEOUT_PATHS = ['/api/v1/backtest'];
 
 async function proxyRequest(request: NextRequest, pathSegments: string[]): Promise<NextResponse> {
-    const backendPath = '/' + pathSegments.join('/');
+    const backendPath = validateProxyPath(pathSegments);
+    if (!backendPath) {
+        return NextResponse.json(
+            { success: false, errorCode: 'FORBIDDEN_PROXY_PATH', message: '허용되지 않은 API 경로입니다.' },
+            { status: 403 }
+        );
+    }
     const search = request.nextUrl.search;
     const targetUrl = `${BACKEND_URL}${backendPath}${search}`;
 
     const headers = new Headers(request.headers);
     headers.delete('host');
-    // 브라우저 Origin 헤더 제거: 프록시는 서버→서버 호출이므로 CORS 불필요
-    // 이 헤더를 그대로 전달하면 백엔드 CORS 필터가 브라우저 Origin을 검사해 403 반환
+    // 브라우저 Origin/Cookie/클라이언트 Authorization 제거:
+    // 프록시는 서버→서버 호출이며 브라우저 세션 쿠키(auth_session)와 임의 토큰이 백엔드로 넘어가지 않게 격리한다.
     headers.delete('origin');
+    headers.delete('cookie');
+    headers.delete('authorization');
 
     if (API_TOKEN) {
         headers.set('Authorization', `Bearer ${API_TOKEN}`);
@@ -51,6 +60,7 @@ async function proxyRequest(request: NextRequest, pathSegments: string[]): Promi
             method,
             headers,
             body,
+            redirect: 'manual',
             // @ts-expect-error — Node.js fetch duplex/dispatcher 옵션
             duplex: 'half',
             dispatcher: isLongTimeout ? longTimeoutAgent : undefined,
@@ -66,9 +76,11 @@ async function proxyRequest(request: NextRequest, pathSegments: string[]): Promi
     }
 
     const responseHeaders = new Headers(backendResponse.headers);
-    // 압축 인코딩은 Next.js가 자동 처리하므로 제거
+    // 압축 인코딩은 Next.js가 자동 처리하므로 제거, 백엔드 Set-Cookie 및 내부 Location 리다이렉트 헤더 차단
     responseHeaders.delete('content-encoding');
     responseHeaders.delete('transfer-encoding');
+    responseHeaders.delete('set-cookie');
+    responseHeaders.delete('location');
 
     return new NextResponse(backendResponse.body, {
         status: backendResponse.status,

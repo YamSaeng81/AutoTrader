@@ -182,6 +182,7 @@ export default function NewsSourcesPage() {
                     <h1 className="text-2xl font-bold">뉴스 소스 관리</h1>
                 </div>
                 <div className="flex flex-wrap gap-2">
+                    <a href="/admin/health-check#data-quality-observation" className="rounded-lg bg-slate-100 px-3 py-2 text-sm text-slate-800 underline underline-offset-2 dark:bg-slate-800 dark:text-slate-200">데이터 품질·수집 상태</a>
                     <button
                         onClick={() => setShowCache(!showCache)}
                         className="flex flex-wrap items-center gap-2 px-3 py-2 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 rounded-lg text-sm transition-colors"

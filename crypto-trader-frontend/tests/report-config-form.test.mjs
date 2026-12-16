@@ -62,3 +62,14 @@ test('includes an explicitly entered replacement token and an intentionally clea
         notion_token: 'replacement-token',
     }), { database_id: '', notion_token: 'replacement-token' });
 });
+test('report page exposes health navigation and masking protection guidance without damaged text', async () => {
+    const { readFile } = await import('node:fs/promises');
+    const source = await readFile(new URL('../src/app/admin/reports/page.tsx', import.meta.url), 'utf8');
+    assert.equal(source.split('href="/admin/health-check"').length - 1, 1);
+    assert.ok(source.includes('운영 건전성·데이터 품질'));
+    assert.ok(source.includes('민감 설정은 마스킹(***) 보호되며, 비워 두거나 마스킹 값이 전송되어도 기존 값이 유지됩니다.'));
+    assert.ok(!source.includes('sessionApi'));
+    assert.ok(!source.includes('\uFFFD'));
+    assert.ok(!source.includes('\u003f\u003f\u003f'));
+    assert.ok(!/[가-힣]\?\?/.test(source));
+});

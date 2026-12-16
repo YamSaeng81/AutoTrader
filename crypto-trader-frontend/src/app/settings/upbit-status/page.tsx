@@ -207,6 +207,7 @@ export default function UpbitStatusPage() {
             <div className="flex items-center justify-between flex-wrap gap-3">
                 <div>
                     <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">Upbit 연동 상태</h1>
+                    <a href="/admin/health-check" className="text-sm text-slate-800 underline underline-offset-2 dark:text-slate-200">운영 건전성·데이터 품질</a>
                     <p className="text-sm text-slate-700 dark:text-slate-300 mt-1">API 키, 잔고, WebSocket, 캔들 캐시 상태를 확인합니다.</p>
                 </div>
                 <button onClick={refresh} disabled={statusQuery.isLoading}

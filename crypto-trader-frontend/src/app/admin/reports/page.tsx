@@ -99,6 +99,7 @@ export default function ReportsPage() {
             <div className="flex flex-wrap items-center gap-3">
                 <BookOpen className="w-6 h-6 text-indigo-800 dark:text-indigo-300" />
                 <h1 className="text-2xl font-bold">Notion 보고서</h1>
+                <a href="/admin/health-check" className="text-sm text-slate-800 underline underline-offset-2 dark:text-slate-200">운영 건전성·데이터 품질</a>
             </div>
 
             {/* Notion 설정 */}
@@ -135,6 +136,7 @@ export default function ReportsPage() {
                                 onChange={e => handleConfigChange('notion_token', e.target.value)}
                             />
                             <p className="text-xs text-slate-600 dark:text-slate-300 mt-1">Notion Integrations 페이지에서 발급한 토큰</p>
+                            <p className="mt-1 text-xs text-slate-700 dark:text-slate-300">민감 설정은 마스킹(***) 보호되며, 비워 두거나 마스킹 값이 전송되어도 기존 값이 유지됩니다.</p>
                         </div>
 
                         <div>

@@ -8,7 +8,7 @@ const AXIS_LABELS = ['건전성 점검', '런타임 풀', '데이터 품질'] as
 
 /** 건전성·런타임·데이터 품질 3축 요약 스트립을 읽기 전용으로 표시한다. */
 export function ObservationStrip({ refreshTick = 0 }: { refreshTick?: number }) {
-    const [states, setStates] = useState<import('@/lib/healthCheckView').ObservationAxisBadge[]>(Array.from({ length: 3 }, () => ({ label: 'Loading', tone: 'neutral' })));
+    const [states, setStates] = useState<import('@/lib/healthCheckView').ObservationAxisBadge[]>(Array.from({ length: 3 }, () => ({ label: '조회 중', tone: 'neutral' })));
 
     useEffect(() => {
         let active = true;

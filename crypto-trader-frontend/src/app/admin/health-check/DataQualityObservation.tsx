@@ -90,7 +90,7 @@ export function DataQualityObservation({ refreshTick = 0 }: { refreshTick?: numb
                             404 상폐·미지원 마켓: {data.tradingInput.delistedMarkets404.join(', ') || '없음'}
                         </p>
                         {data.tradingInput.backtestStaleH1Gaps.length > 0 && (
-                            <div className="overflow-x-auto"><table className="w-full text-left text-xs"><caption>H1 gaps</caption><thead><tr>{['Market', 'Timeframe', 'Last candle KST', 'Gap days', 'Bars'].map(v=><th scope="col" key={v} className="p-2">{v}</th>)}</tr></thead><tbody>{data.tradingInput.backtestStaleH1Gaps.map((row,i)=><tr key={i}><td className="p-2">{row.coinPair}</td><td>{row.timeframe}</td><td>{formatObservationKst(row.latestCandleAt)}</td><td>{row.gapDays}</td><td>{row.barCount}</td></tr>)}</tbody></table></div>
+                            <div className="overflow-x-auto"><table className="w-full text-left text-xs"><caption>H1 백테스트 캔들 지연 목록</caption><thead><tr>{['마켓', '타임프레임', '최종 봉 KST', '공백(일)', '봉 수'].map(v=><th scope="col" key={v} className="p-2">{v}</th>)}</tr></thead><tbody>{data.tradingInput.backtestStaleH1Gaps.map((row,i)=><tr key={i}><td className="p-2">{row.coinPair}</td><td>{row.timeframe}</td><td>{formatObservationKst(row.latestCandleAt)}</td><td>{row.gapDays}</td><td>{row.barCount}</td></tr>)}</tbody></table></div>
                         )}
                     </article>
 
@@ -100,7 +100,7 @@ export function DataQualityObservation({ refreshTick = 0 }: { refreshTick?: numb
                             상태: {data.summary.auxiliarySourcesHealthy ? '정상' : '참고 소스 이상'} · 활성 소스 {data.summary.enabledNewsSourceCount}개 / 이상 소스 {data.summary.unhealthyNewsSourceCount}개
                         </p>
                         {data.auxiliarySources.newsSources.length > 0 ? (
-                            <div className="overflow-x-auto"><table className="w-full text-left text-xs"><caption>News source health</caption><thead><tr>{['Source', 'Status', 'Failures', '24h count', 'Fetched / saved', 'Last success KST'].map(v=><th scope="col" key={v} className="p-2 whitespace-nowrap">{v}</th>)}</tr></thead><tbody>{data.auxiliarySources.newsSources.map(row=><tr key={row.sourceId} className="border-t border-slate-200 dark:border-slate-700"><th scope="row" className="p-2">{row.displayName}</th><td>{row.status} / {row.failureKind}</td><td>{row.consecutiveFailures}</td><td>{optionalQualityCount(row.last24hCount)}</td><td>{row.lastFetchedCount} / {row.lastSavedCount}</td><td>{formatObservationKst(row.lastSuccessAt)}</td></tr>)}</tbody></table></div>
+                            <div className="overflow-x-auto"><table className="w-full text-left text-xs"><caption>보조 뉴스 소스 상태</caption><thead><tr>{['소스명', '상태 / 오류', '연속 실패', '24시간 수집', '조회 / 저장', '최근 성공 KST'].map(v=><th scope="col" key={v} className="p-2 whitespace-nowrap">{v}</th>)}</tr></thead><tbody>{data.auxiliarySources.newsSources.map(row=><tr key={row.sourceId} className="border-t border-slate-200 dark:border-slate-700"><th scope="row" className="p-2">{row.displayName}</th><td>{row.status} / {row.failureKind ?? '오류 없음'}</td><td>{row.consecutiveFailures}</td><td>{optionalQualityCount(row.last24hCount)}</td><td>{row.lastFetchedCount} / {row.lastSavedCount}</td><td>{formatObservationKst(row.lastSuccessAt)}</td></tr>)}</tbody></table></div>
                         ) : (
                             <p className="text-xs text-slate-600 dark:text-slate-400">등록된 뉴스 소스가 없습니다.</p>
                         )}
