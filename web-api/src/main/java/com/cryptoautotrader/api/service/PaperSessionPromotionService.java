@@ -71,6 +71,12 @@ public class PaperSessionPromotionService {
         try {
             List<LiveTradingSessionEntity> paperSessions =
                     sessionRepo.findBySessionTypeAndStatus("PAPER", "RUNNING");
+            // 종료·삭제된 세션 ID가 프로세스 메모리에 영구 누적되지 않도록 현재 RUNNING 집합만 유지
+            Set<Long> runningIds = paperSessions.stream()
+                    .map(LiveTradingSessionEntity::getId)
+                    .filter(java.util.Objects::nonNull)
+                    .collect(java.util.stream.Collectors.toSet());
+            notifiedSessions.retainAll(runningIds);
             log.info("[PaperPromotion] PAPER RUNNING 세션 {}개 점검", paperSessions.size());
 
             int promoted = 0;
