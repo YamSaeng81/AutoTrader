@@ -1,8 +1,8 @@
 # 현재 인계
 
-**12-16 17:52 2차 증분 배포 후보 로컬 검증 완료 (`321ec068 → HEAD`, 미배포 — `.\scripts\ops\deploy_incremental_to_prod.ps1` 준비 완료):**
-- **운영 서버 현재 LIVE 기준은 `321ec068`**(변경 없음, Flyway V103 · compose `56283f2b…896a` · N03 · `activate_fd05` · 실거래 `#216/#95` · 전향 A/B/C `#607..633` · 보호 `#522..587` 0변경).
-- **로컬 검증·교차 감사 완료(배포 대기):** Alpha #6 (`H4_TREND_EXPANSION`) 2단계 `PAPER` 전용 격리 이식(`readiness=BLOCKED` 실자금 차단, 12/12 + 자본 모델 기준선 + `report_alpha6_h4_forward_prod.ps1`), FD16 2차 FE HMAC-SHA256 서명 세션(**배포 후 브라우저 1회 재로그인 필요**) 및 외부 링크 스킴 가드(`safeUrl.ts`), 보호 66세션 백엔드 `stop`/`stopAll` 409 차단, `UpbitWebSocketClient` 중복 재연결/half-open abort · `UpbitRestClient` 공개 GET 429/5xx 재시도, `BacktestJobService`·`AsyncConfig`·`GlobalExceptionHandler` `503 QUEUE_FULL`·`DataCollectionService`·`CsvExportService` 안정성 하드닝, 통합 1-SSH 점검(`verify_prod_health_readonly.ps1`), `verify_release_gate.ps1` `G1~G7B` 전원 PASS([최종 증적](evidence/release-gate-final-20261216.json) · [감사 백로그](STABILITY_AUDIT_BACKLOG_20261216.md)).
+**12-16 22:15 2차 운영 증분 배포 완료 (`321ec068 → 99e88db3`, Flyway V103 · compose `56283f2b…896a` 유지) & 통합 읽기 전용 점검 PASS:**
+- **운영 서버 현재 LIVE 기준은 `99e88db3`**(Flyway V103 · compose `56283f2b…896a` · N03 · `activate_fd05` · 실거래 `#216/#95` · 전향 A/B/C `#607..633` · 보호 `#522..587` 무변경 유지; 통합 1-SSH 점검 `verify_prod_health_readonly.ps1` `ROLLBACK` 정상, 백업 9개 `166M` · 디스크 `49%`/`447G` 여유 확인).
+- **운영 반영 내역 (`321ec068 → 99e88db3`):** Alpha #6 (`H4_TREND_EXPANSION`) 2단계 `PAPER` 전용 격리 이식(`readiness=BLOCKED` 실자금 차단, 12/12 + 자본 모델 기준선 + `report_alpha6_h4_forward_prod.ps1`), FD16 2차 FE HMAC-SHA256 서명 세션(**배포 후 브라우저 1회 재로그인 필요**) 및 외부 링크 스킴 가드(`safeUrl.ts`), 보호 66세션 백엔드 `stop`/`stopAll` 409 차단, `UpbitWebSocketClient` 중복 재연결/half-open abort · `UpbitRestClient` 공개 GET 429/5xx 재시도, `BacktestJobService`·`AsyncConfig`·`GlobalExceptionHandler` `503 QUEUE_FULL`·`DataCollectionService`·`CsvExportService` 안정성 하드닝, 통합 1-SSH 점검(`verify_prod_health_readonly.ps1`), `verify_release_gate.ps1` `G1~G7B` 전원 PASS([최종 증적](evidence/release-gate-final-20261216.json) · [감사 백로그](STABILITY_AUDIT_BACKLOG_20261216.md)).
 
 **12-16 14:52 운영 증분 배포(`f2e1e71d → 321ec068`, Flyway V103 · compose `56283f2b…896a` 유지) & FD16 백업 무결성 실측 PASS & Next Alpha #6 `PASS_HOLDOUT` 확정:**
 - **FD16 운영 PostgreSQL 백업 무결성 실측 PASS (`verify_backup_integrity.ps1`):** `yhdeabba` 최신 백업 `backup_20261216_051130.sql.gz` (`173.5 MB`, SHA-256 `b9757ecf…dd87d0`, 39분 전 갱신, 보존 9개, `gzip -t` OK, `PostgreSQL database dump complete` 종료 마커 OK, 디스크 사용률 `49%` / `451G` 여유).
@@ -42,12 +42,12 @@
 - **`DYNAMIC REAL` `EXCHANGE_DOWN` 패치 운영 배포 (`12-10 14:51`):** `LiveTradingService(@Order(10))` · `DynamicTradingService(@Order(20), 비트랜잭션 코디네이터 + closeOpenPositionsInTx + 정리 대기 안전망)` 패치 적용. [설계·리뷰 기록](EXCHANGE_DOWN_DYNAMIC_FIX_DESIGN_20261210.md)
 - **인프라 정비 완료 (`12-10 14:17`):** Stage-C `docker-compose.prod.yml` 적용(5개 이미지 digest 고정 + `db`/`backend`/`grafana`/`prometheus` `127.0.0.1` 격리). [단계 C 완료 기록](INFRA_HARDENING_PLAN_20261208.md)
 
-## 현재 접점 (2026-12-16 14:52 KST 운영 배포 `321ec068` 기준)
+## 현재 접점 (2026-12-16 22:15 KST 운영 배포 `99e88db3` 기준)
 
 | 접점 | 확인된 상태 · 기준 |
 |---|---|
-| 서버 소스·이미지 | `321ec068` · Flyway V103 · `ExitRuleFormula.BACKTEST_RULESET_VERSION = 6` · 서버 compose `SHA-256: 56283f2b…896a` (5개 이미지 digest 고정 + FD03·FD06 활성, FD05 워치독 기본 OFF, 이전 백업 `.stagec-f4c40a97`) |
-| 최신 실제 확인 | 2026-12-16 14:52 KST 운영 HEAD `321ec068` 확인 · FD16 백업 무결성 실측 PASS (`backup_20261216_051130.sql.gz`, `173.5 MB`, 보존 9개, 디스크 `49%`, `gzip -t`·덤프 마커 OK) · FD11 풀스택·Grafana 30패널·FE 공개 진입점 보안 하드닝·안정성 P2 반영 완료 |
+| 서버 소스·이미지 | `99e88db3` · Flyway V103 · `ExitRuleFormula.BACKTEST_RULESET_VERSION = 6` · 서버 compose `SHA-256: 56283f2b…896a` (5개 이미지 digest 고정 + FD03·FD06 활성, FD05 워치독 기본 OFF, 이전 백업 `.stagec-f4c40a97`) |
+| 최신 실제 확인 | 2026-12-16 22:15 KST 운영 배포 `99e88db3` 및 `verify_prod_health_readonly.ps1` PASS · 백업 9개(`backup_20261216_051130.sql.gz`, `166M`, 디스크 `49%`/`447G` 여유) · Alpha #6 2단계 PAPER 격리·FD16 2차 HMAC 세션·보호 66세션 정지 방어·어댑터/백테스트/CSV 안정성 하드닝 반영 완료 |
 | 실거래 세션 | **LIVE #216** (`DAILY_SMA20`/KRW-BTC/20,200원) **`RUNNING`** · **DYNAMIC #95** (`CMI_V2`/H1/10,000원) **`RUNNING`** · (#203 `EMERGENCY_STOPPED` 기록 보존) |
 | 전향 모의 A/B/C | **A/B 9쌍 (`#607..615` ON vs `#616..624` OFF)** `T0 = 2026-12-15 08:29:00 KST` ([A/B 사전등록](F1F2_FORWARD_AB_PREREG_20261215.md)) · **Arm C (`#625..633`, `F1+F2 + VT 2.5%` 9세션)** `T0_VT = 2026-12-15 12:58:00 KST`, `RUNNING` ([Arm C 사전등록](F1F2_VT_FORWARD_ARM_C_PREREG_20261215.md)) |
 | 안전 한도·감시 | `TRIAL_COST_CAP_MEMBERS=LIVE:203,LIVE:215,DYNAMIC:94,DYNAMIC:95,LIVE:216` (누적 50,000원 유지) · `SUPERVISION_LEASE` 비활성화(`.env.bak-20261210` 백업) · `EXCHANGE_DOWN` 시 LIVE+DYNAMIC 모두 자동 비상 정지 · FD01 신규 진입 일시중지/월 한도(기본 0 비활성) 가드 탑재 |
