@@ -7,6 +7,7 @@ import com.cryptoautotrader.api.entity.DynamicSessionEntity;
 import com.cryptoautotrader.api.entity.ExecutionDriftLogEntity;
 import com.cryptoautotrader.api.entity.ExitReason;
 import com.cryptoautotrader.api.entity.LiveTradingSessionEntity;
+import com.cryptoautotrader.api.entity.MarketDataCacheEntity;
 import com.cryptoautotrader.api.entity.OrderEntity;
 import com.cryptoautotrader.api.entity.PositionEntity;
 import com.cryptoautotrader.api.entity.StrategyLogEntity;
@@ -15,6 +16,7 @@ import com.cryptoautotrader.api.entity.paper.VirtualBalanceEntity;
 import com.cryptoautotrader.api.repository.DynamicSessionRepository;
 import com.cryptoautotrader.api.repository.ExecutionDriftLogRepository;
 import com.cryptoautotrader.api.repository.LiveTradingSessionRepository;
+import com.cryptoautotrader.api.repository.MarketDataCacheRepository;
 import com.cryptoautotrader.api.repository.OrderRepository;
 import com.cryptoautotrader.api.repository.PositionRepository;
 import com.cryptoautotrader.api.repository.StrategyLogRepository;
@@ -22,13 +24,17 @@ import com.cryptoautotrader.api.repository.paper.PaperPositionRepository;
 import com.cryptoautotrader.api.repository.paper.VirtualBalanceRepository;
 import com.cryptoautotrader.api.support.IntegrationTestBase;
 import com.cryptoautotrader.api.util.IndicatorSnapshot;
+import com.cryptoautotrader.exchange.upbit.UpbitRestClient;
 import com.cryptoautotrader.exchange.upbit.dto.OrderResponse;
 import com.cryptoautotrader.strategy.Candle;
+import com.cryptoautotrader.strategy.StrategyRegistry;
+import com.cryptoautotrader.strategy.dailysma.DailySmaTrendStrategy;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.util.AopTestUtils;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -65,8 +71,12 @@ class Fd13ExecutionDriftAndApiTest extends IntegrationTestBase {
     @Autowired private StrategyLogRepository strategyLogRepo;
     @Autowired private VirtualBalanceRepository virtualBalanceRepo;
     @Autowired private PaperPositionRepository paperPositionRepo;
+    @Autowired private MarketDataCacheRepository marketDataCacheRepo;
+    @Autowired private SharedUniverseService sharedUniverseService;
     @Autowired private PlatformTransactionManager txManager;
     @Autowired private JdbcTemplate jdbc;
+
+    @MockBean private UpbitRestClient upbitRestClient;
 
     private final List<Long> liveIds = new ArrayList<>();
     private final List<Long> dynIds = new ArrayList<>();
@@ -91,8 +101,11 @@ class Fd13ExecutionDriftAndApiTest extends IntegrationTestBase {
         for (Long id : dynIds) {
             jdbc.update("DELETE FROM dynamic_sell_settlement WHERE session_id = ?", id);
             jdbc.update("DELETE FROM capital_ledger_event WHERE session_kind = 'DYNAMIC' AND session_id = ?", id);
+            jdbc.update("DELETE FROM strategy_log WHERE session_id = ? AND session_type IN ('DYNAMIC', 'DYN_PAPER')", id);
             orderRepo.findBySessionKindAndSessionIdOrderByCreatedAtDesc("DYNAMIC", id).forEach(orderRepo::delete);
+            orderRepo.findBySessionKindAndSessionIdOrderByCreatedAtDesc("DYN_PAPER", id).forEach(orderRepo::delete);
             positionRepo.findBySessionKindAndSessionId("DYNAMIC", id).forEach(positionRepo::delete);
+            positionRepo.findBySessionKindAndSessionId("DYN_PAPER", id).forEach(positionRepo::delete);
             dynamicRepo.findById(id).ifPresent(dynamicRepo::delete);
         }
         for (Long id : liveIds) {
@@ -495,5 +508,103 @@ class Fd13ExecutionDriftAndApiTest extends IntegrationTestBase {
         String jsonFalse = IndicatorSnapshot.of(candles, true, base.plus(59, ChronoUnit.HOURS), false);
         assertThat(jsonTrue).isNotNull().contains("\"ema200Pass\":true");
         assertThat(jsonFalse).isNotNull().contains("\"ema200Pass\":false");
+    }
+
+    @Test
+    @DisplayName("FD13 2차: DYNAMIC SCANNING 최고 강도 1종만 wasExecuted=true·차순위 사유 기록 및 보유 중 BUY POSITION_MONITORING 사유 고정")
+    void dynamicScanningAndMonitoringWasExecutedAndBlockedReasonContract() {
+        Instant monitorOpen = Instant.now().minus(61, ChronoUnit.MINUTES).truncatedTo(ChronoUnit.SECONDS);
+        Instant scanOpen = monitorOpen.minus(1, ChronoUnit.MINUTES);
+        jdbc.update("DELETE FROM market_data_cache WHERE coin_pair IN ('KRW-BTC', 'KRW-ETH') AND timeframe = 'H1'");
+        boolean originalSharedEnabled = sharedUniverseService.isEnabled();
+        ReflectionTestUtils.setField(sharedUniverseService, "enabled", false);
+        StrategyRegistry.register(new DailySmaTrendStrategy(scanOpen.atZone(java.time.ZoneOffset.UTC).getHour()));
+        try {
+            // 1) SCANNING (scanOpen 마감): KRW-BTC 강한 상승(+10,000/h), KRW-ETH 완만한 상승(+1,000/h)
+            saveUptrendCandles("KRW-BTC", scanOpen, 10_000_000L, 10_000L);
+            saveUptrendCandles("KRW-ETH", scanOpen, 10_000_000L, 1_000L);
+
+            DynamicSessionEntity session = dynamicRepo.save(DynamicSessionEntity.builder()
+                    .strategyType(DailySmaTrendStrategy.NAME)
+                    .timeframe("H1")
+                    .initialCapital(new BigDecimal("100000.00"))
+                    .availableKrw(new BigDecimal("100000.00"))
+                    .totalAssetKrw(new BigDecimal("100000.00"))
+                    .stopLossPct(new BigDecimal("5.0"))
+                    .investRatio(new BigDecimal("0.8"))
+                    .maxHoldHours(0)
+                    .maxCandidateSize(30)
+                    .targetWatchSize(10)
+                    .minAtrPct(new BigDecimal("0.30"))
+                    .maxSpreadPct(new BigDecimal("0.50"))
+                    .watchlistRefreshMin(60)
+                    .watchlistJson("[\"KRW-BTC\",\"KRW-ETH\"]")
+                    .watchlistRefreshedAt(Instant.now())
+                    .tradingMode("PAPER")
+                    .scanState("SCANNING")
+                    .status("RUNNING")
+                    .startedAt(Instant.now())
+                    .build());
+            dynIds.add(session.getId());
+
+            dynamicTradingService.processScanningTick(session);
+
+            List<StrategyLogEntity> scanLogs = strategyLogRepo
+                    .findAllBySessionTypeAndSessionIdOrderByCreatedAtDesc("DYN_PAPER", session.getId());
+            assertThat(scanLogs).hasSize(2);
+            assertThat(scanLogs).filteredOn(StrategyLogEntity::isWasExecuted)
+                    .singleElement()
+                    .satisfies(l -> {
+                        assertThat(l.getSignal()).isEqualTo("BUY");
+                        assertThat(l.getBlockedReason()).isNull();
+                    });
+            assertThat(scanLogs).filteredOn(l -> !l.isWasExecuted())
+                    .singleElement()
+                    .satisfies(l -> {
+                        assertThat(l.getSignal()).isEqualTo("BUY");
+                        assertThat(l.getBlockedReason()).contains("다른 코인 신호가 더 강함");
+                    });
+
+            // 2) POSITION_MONITORING (다음 닫힌 봉 monitorOpen으로 1시간 전진): 보유 중 BUY 재발생 시 POSITION_MONITORING 사유
+            DynamicSessionEntity reloaded = dynamicRepo.findById(session.getId()).orElseThrow();
+            assertThat(reloaded.getScanState()).isEqualTo("POSITION_MONITORING");
+            String heldCoin = reloaded.getCurrentCoinPair();
+            jdbc.update("DELETE FROM market_data_cache WHERE coin_pair = ? AND timeframe = 'H1'", heldCoin);
+            StrategyRegistry.register(new DailySmaTrendStrategy(monitorOpen.atZone(java.time.ZoneOffset.UTC).getHour()));
+            saveUptrendCandles(heldCoin, monitorOpen, 10_000_000L, 10_000L);
+
+            dynamicTradingService.processMonitoringTick(reloaded);
+
+            List<StrategyLogEntity> afterMonitor = strategyLogRepo
+                    .findAllBySessionTypeAndSessionIdOrderByCreatedAtDesc("DYN_PAPER", session.getId());
+            assertThat(afterMonitor).hasSize(3);
+            StrategyLogEntity monitorLog = afterMonitor.get(0);
+            assertThat(monitorLog.getSignal()).isEqualTo("BUY");
+            assertThat(monitorLog.isWasExecuted()).isFalse();
+            assertThat(monitorLog.getBlockedReason()).isEqualTo("POSITION_MONITORING — 이미 보유 중(신규 진입 대상 아님)");
+        } finally {
+            ReflectionTestUtils.setField(sharedUniverseService, "enabled", originalSharedEnabled);
+            StrategyRegistry.register(new DailySmaTrendStrategy());
+            jdbc.update("DELETE FROM market_data_cache WHERE coin_pair IN ('KRW-BTC', 'KRW-ETH') AND timeframe = 'H1'");
+        }
+    }
+
+    private void saveUptrendCandles(String coinPair, Instant lastOpen, long basePrice, long stepPerHour) {
+        List<MarketDataCacheEntity> rows = new ArrayList<>(500);
+        for (int i = 0; i < 500; i++) {
+            BigDecimal close = BigDecimal.valueOf(basePrice + stepPerHour * i);
+            BigDecimal open = BigDecimal.valueOf(basePrice + stepPerHour * Math.max(0, i - 1));
+            rows.add(MarketDataCacheEntity.builder()
+                    .time(lastOpen.minus(499 - i, ChronoUnit.HOURS))
+                    .coinPair(coinPair)
+                    .timeframe("H1")
+                    .open(open)
+                    .high(close.max(open).add(BigDecimal.valueOf(500)))
+                    .low(close.min(open).subtract(BigDecimal.valueOf(500)))
+                    .close(close)
+                    .volume(new BigDecimal("100"))
+                    .build());
+        }
+        marketDataCacheRepo.saveAll(rows);
     }
 }

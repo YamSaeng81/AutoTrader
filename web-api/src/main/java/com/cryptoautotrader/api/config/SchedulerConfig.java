@@ -89,4 +89,30 @@ public class SchedulerConfig {
         );
         return scheduler;
     }
+
+    /**
+     * FD10 2차 — 5초 주기 핵심 안전망 4종 전용 스케줄러 스레드 풀.
+     *
+     * <p>60초 워치리스트·시장 동기화 등 장기 네트워크 I/O 작업과 스레드 풀을 격리하여
+     * CLOSING 포지션 정산·미결 주문 폴링·WS 장애 REST 폴백의 지연을 방지한다.</p>
+     *
+     * <p>주의: {@code @Primary}를 부여하지 않는다. {@code taskScheduler}에 {@code @Primary}를
+     * 붙이면 실행기를 지정하지 않은 {@code @Async} 작업({@code SignalQualityService.catchupOnStartup} 등)이
+     * {@code taskExecutor} 대신 스케줄러 풀로 라우팅된다. Spring 6.1 {@code TaskSchedulerRouter}는
+     * 다중 {@link ThreadPoolTaskScheduler} 빈이 있을 때 기본 스케줄러로 빈 이름 {@code "taskScheduler"}를
+     * 자동 선택하고, {@code @Scheduled(scheduler = "criticalTaskScheduler")}만 이 풀로 분기한다.</p>
+     */
+    @Bean(name = "criticalTaskScheduler")
+    public ThreadPoolTaskScheduler criticalTaskScheduler(SchedulerObservabilityRegistry observabilityRegistry) {
+        ThreadPoolTaskScheduler scheduler = new ObservingThreadPoolTaskScheduler(observabilityRegistry);
+        scheduler.setPoolSize(4);
+        scheduler.setThreadNamePrefix("critical-scheduler-");
+        scheduler.setWaitForTasksToCompleteOnShutdown(true);
+        scheduler.setAwaitTerminationSeconds(20);
+        scheduler.setErrorHandler(throwable ->
+                org.slf4j.LoggerFactory.getLogger(SchedulerConfig.class)
+                        .error("핵심 스케줄러 작업 오류: {}", throwable.getMessage(), throwable)
+        );
+        return scheduler;
+    }
 }

@@ -3252,7 +3252,7 @@ public class DynamicTradingService {
      * (2026-07-01 동적 멀티코인 로직 분석 — session_kind 컬럼 부재로 라이브 reconcile이
      * 동적 세션 KRW를 복원하지 못하던 근본 원인).</p>
      */
-    @Scheduled(fixedDelay = 5_000)
+    @Scheduled(fixedDelay = 5_000, scheduler = "criticalTaskScheduler")
     @Transactional
     public void reconcileDynamicClosingPositions() {
         List<PositionEntity> closingPositions =

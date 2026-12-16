@@ -372,7 +372,10 @@ class DailySma20LiveOrderPathTest extends IntegrationTestBase {
         System.out.println("[SMA20 진입] " + lastLog(s).getSignal() + " / " + lastLog(s).getReason());
         OrderEntity buy = assertSubmittedOnce(s, "BUY");
         assertThat(buy.getQuantity()).isEqualByComparingTo("20000");
-        assertThat(lastLog(s).getSignal()).isEqualTo("BUY");
+        StrategyLogEntity buyLog = lastLog(s);
+        assertThat(buyLog.getSignal()).isEqualTo("BUY");
+        assertThat(buyLog.isWasExecuted()).as("FD13 2차: 정상 매수 시 wasExecuted=true").isTrue();
+        assertThat(buyLog.getBlockedReason()).as("FD13 2차: 정상 매수 시 blockedReason=null").isNull();
     }
 
     @Test
@@ -400,7 +403,11 @@ class DailySma20LiveOrderPathTest extends IntegrationTestBase {
         evaluate(s);
         System.out.println("[SMA20 EMA200 관문] " + lastLog(s).getReason());
         assertThat(orders(s, "BUY")).isEmpty();
-        assertThat(lastLog(s).getReason()).contains("EMA200");
+        StrategyLogEntity blockedLog = lastLog(s);
+        assertThat(blockedLog.getSignal()).as("FD13 2차: LIVE 관문 차단 HOLD 계약 고정").isEqualTo("HOLD");
+        assertThat(blockedLog.isWasExecuted()).isFalse();
+        assertThat(blockedLog.getBlockedReason()).isNull();
+        assertThat(blockedLog.getReason()).contains("EMA200");
     }
 
     @Test
@@ -444,6 +451,30 @@ class DailySma20LiveOrderPathTest extends IntegrationTestBase {
         assertThat(after.getStatus()).isEqualTo("CLOSING");
         assertThat(after.getExitReason()).isEqualTo(ExitReason.STRATEGY_SIGNAL);
         assertSubmittedOnce(s, "SELL");
+        StrategyLogEntity sellLog = lastLog(s);
+        assertThat(sellLog.getSignal()).isEqualTo("SELL");
+        assertThat(sellLog.isWasExecuted()).as("FD13 2차: 정상 매도 시 wasExecuted=true").isTrue();
+        assertThat(sellLog.getBlockedReason()).isNull();
+    }
+
+    @Test
+    @DisplayName("FD13 2차: 전략 SELL 허용이나 보유 수량이 0이어서 매도 미제출 시 wasExecuted=false·차단 사유 기록")
+    void strategySellNotSubmittedRecordsWasExecutedFalse() {
+        List<Candle> cs = downtrend();
+        insertCache(cs);
+        LiveTradingSessionEntity s = testSession();
+        BigDecimal avg = lastClose(cs).divide(new BigDecimal("0.98"), 0, java.math.RoundingMode.HALF_UP);
+        PositionEntity p = openPosition(s, avg, Instant.now().minus(20, ChronoUnit.HOURS));
+        p.setSize(BigDecimal.ZERO);
+        positionRepository.save(p);
+
+        evaluate(s);
+
+        assertThat(orders(s, "SELL")).isEmpty();
+        StrategyLogEntity sellLog = lastLog(s);
+        assertThat(sellLog.getSignal()).isEqualTo("SELL");
+        assertThat(sellLog.isWasExecuted()).isFalse();
+        assertThat(sellLog.getBlockedReason()).contains("매도 주문 미제출");
     }
 
     @Test
@@ -458,6 +489,7 @@ class DailySma20LiveOrderPathTest extends IntegrationTestBase {
         assertThat(orders(s, "SELL")).isEmpty();
         StrategyLogEntity log = lastLog(s);
         assertThat(log.getSignal()).isEqualTo("SELL");
+        assertThat(log.isWasExecuted()).as("FD13 2차: 본전 차단 시 wasExecuted=false").isFalse();
         assertThat(log.getBlockedReason()).contains("본전 청산 차단");
     }
 
@@ -512,9 +544,14 @@ class DailySma20LiveOrderPathTest extends IntegrationTestBase {
         assertThat(out).hasSize(2);
 
         assertThat(assertSubmittedOnce(capped, "BUY").getQuantity()).isEqualByComparingTo("20000");
+        StrategyLogEntity cappedLog = lastLog(capped);
+        assertThat(cappedLog.isWasExecuted()).isTrue();
+        assertThat(cappedLog.getBlockedReason()).isNull();
 
         assertThat(orders(uncapped, "BUY")).as("24,875 > 포지션당 20,000 → 예약 거절").isEmpty();
-        assertThat(lastLog(uncapped).getBlockedReason()).contains("PER_POSITION_CAP");
+        StrategyLogEntity uncappedLog = lastLog(uncapped);
+        assertThat(uncappedLog.isWasExecuted()).isFalse();
+        assertThat(uncappedLog.getBlockedReason()).contains("PER_POSITION_CAP");
     }
 
     // ── 운영자 결정 (나), 2026-10-30: 이 세션만 maxHoldHours=0 (문서 §5-7) ──────────────────

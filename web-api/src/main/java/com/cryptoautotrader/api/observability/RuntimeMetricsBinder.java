@@ -65,29 +65,29 @@ public class RuntimeMetricsBinder implements MeterBinder {
 
     private final Supplier<ExchangeHealthMonitor> exchangeHealthMonitorSupplier;
     private final Supplier<RealtimeProtectionDispatcher> realtimeProtectionDispatcherSupplier;
-    private final Supplier<ThreadPoolTaskScheduler> taskSchedulerSupplier;
+    private final Supplier<Map<String, ThreadPoolTaskScheduler>> taskSchedulersSupplier;
     private final Supplier<Map<String, ThreadPoolTaskExecutor>> asyncExecutorsSupplier;
     private final Supplier<DataSource> dataSourceSupplier;
 
-    /** Spring DI용 생성자 — 모든 협력 빈을 지연 조회해 순환 참조를 원천 차단한다. */
+    /** Spring DI용 생성자 — 모든 협력 빈을 지연 조회해 순환 참조와 다중 스케줄러 모호성을 원천 차단한다. */
     @org.springframework.beans.factory.annotation.Autowired
     public RuntimeMetricsBinder(
             ObjectProvider<ExchangeHealthMonitor> exchangeHealthMonitorProvider,
             ObjectProvider<RealtimeProtectionDispatcher> realtimeProtectionDispatcherProvider,
-            ObjectProvider<ThreadPoolTaskScheduler> taskSchedulerProvider,
             org.springframework.beans.factory.ListableBeanFactory beanFactory,
             ObjectProvider<DataSource> dataSourceProvider
     ) {
         this(
                 exchangeHealthMonitorProvider::getIfAvailable,
                 realtimeProtectionDispatcherProvider::getIfAvailable,
-                taskSchedulerProvider::getIfAvailable,
+                () -> findTaskSchedulers(beanFactory),
                 () -> findAsyncTaskExecutors(beanFactory),
-                dataSourceProvider::getIfAvailable
+                dataSourceProvider::getIfAvailable,
+                true
         );
     }
 
-    /** 단위 테스트용 생성자. */
+    /** 단일 스케줄러 단위 테스트용 하위 호환 생성자. */
     RuntimeMetricsBinder(
             Supplier<ExchangeHealthMonitor> exchangeHealthMonitorSupplier,
             Supplier<RealtimeProtectionDispatcher> realtimeProtectionDispatcherSupplier,
@@ -95,11 +95,50 @@ public class RuntimeMetricsBinder implements MeterBinder {
             Supplier<Map<String, ThreadPoolTaskExecutor>> asyncExecutorsSupplier,
             Supplier<DataSource> dataSourceSupplier
     ) {
+        this(
+                exchangeHealthMonitorSupplier,
+                realtimeProtectionDispatcherSupplier,
+                () -> {
+                    ThreadPoolTaskScheduler single = taskSchedulerSupplier != null ? taskSchedulerSupplier.get() : null;
+                    if (single == null) {
+                        return Map.of();
+                    }
+                    Map<String, ThreadPoolTaskScheduler> map = new LinkedHashMap<>();
+                    map.put("taskScheduler", single);
+                    return map;
+                },
+                asyncExecutorsSupplier,
+                dataSourceSupplier,
+                true
+        );
+    }
+
+    /** 다중 스케줄러 단위 테스트용 생성자. */
+    RuntimeMetricsBinder(
+            Supplier<ExchangeHealthMonitor> exchangeHealthMonitorSupplier,
+            Supplier<RealtimeProtectionDispatcher> realtimeProtectionDispatcherSupplier,
+            Supplier<Map<String, ThreadPoolTaskScheduler>> taskSchedulersSupplier,
+            Supplier<Map<String, ThreadPoolTaskExecutor>> asyncExecutorsSupplier,
+            Supplier<DataSource> dataSourceSupplier,
+            boolean multiScheduler
+    ) {
         this.exchangeHealthMonitorSupplier = exchangeHealthMonitorSupplier;
         this.realtimeProtectionDispatcherSupplier = realtimeProtectionDispatcherSupplier;
-        this.taskSchedulerSupplier = taskSchedulerSupplier;
+        this.taskSchedulersSupplier = taskSchedulersSupplier;
         this.asyncExecutorsSupplier = asyncExecutorsSupplier;
         this.dataSourceSupplier = dataSourceSupplier;
+    }
+
+    private static Map<String, ThreadPoolTaskScheduler> findTaskSchedulers(
+            org.springframework.beans.factory.ListableBeanFactory beanFactory) {
+        Map<String, ThreadPoolTaskScheduler> result = new LinkedHashMap<>();
+        if (beanFactory == null) {
+            return result;
+        }
+        beanFactory.getBeansOfType(ThreadPoolTaskScheduler.class, false, true).entrySet().stream()
+                .sorted(Map.Entry.comparingByKey())
+                .forEach(e -> result.put(e.getKey(), e.getValue()));
+        return result;
     }
 
     private static Map<String, ThreadPoolTaskExecutor> findAsyncTaskExecutors(
@@ -243,12 +282,37 @@ public class RuntimeMetricsBinder implements MeterBinder {
                 .toList();
     }
 
-    /** 공용 {@code taskScheduler} 스레드 풀의 현재 상태를 반환한다. */
+    /** 기본 {@code taskScheduler} 스레드 풀의 현재 상태를 반환한다(기존 API 하위 호환용). */
     public SchedulerPoolSnapshot snapshotSchedulerPool() {
-        ThreadPoolTaskScheduler scheduler = taskSchedulerSupplier.get();
-        if (scheduler == null) {
+        Map<String, ThreadPoolTaskScheduler> schedulers = taskSchedulersSupplier.get();
+        if (schedulers == null || schedulers.isEmpty()) {
             return null;
         }
+        ThreadPoolTaskScheduler primary = schedulers.get("taskScheduler");
+        if (primary == null) {
+            primary = schedulers.values().iterator().next();
+        }
+        return toSchedulerPoolSnapshot(primary);
+    }
+
+    /** 등록된 모든 {@link ThreadPoolTaskScheduler} 빈({@code taskScheduler}, {@code criticalTaskScheduler} 등)의 상태를 반환한다. */
+    public Map<String, SchedulerPoolSnapshot> snapshotSchedulerPools() {
+        Map<String, ThreadPoolTaskScheduler> schedulers = taskSchedulersSupplier.get();
+        if (schedulers == null || schedulers.isEmpty()) {
+            return Map.of();
+        }
+        Map<String, SchedulerPoolSnapshot> result = new LinkedHashMap<>();
+        schedulers.entrySet().stream()
+                .sorted(Map.Entry.comparingByKey())
+                .forEach(e -> {
+                    if (e.getValue() != null) {
+                        result.put(e.getKey(), toSchedulerPoolSnapshot(e.getValue()));
+                    }
+                });
+        return result;
+    }
+
+    private static SchedulerPoolSnapshot toSchedulerPoolSnapshot(ThreadPoolTaskScheduler scheduler) {
         try {
             ScheduledThreadPoolExecutor stpe = scheduler.getScheduledThreadPoolExecutor();
             return new SchedulerPoolSnapshot(

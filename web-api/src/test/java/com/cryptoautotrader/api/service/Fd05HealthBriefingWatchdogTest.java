@@ -488,4 +488,35 @@ class Fd05HealthBriefingWatchdogTest extends IntegrationTestBase {
                 .count();
         assertThat(totalBriefingWatchdogLogs).as("3회 상한 도달로 4번째 경보 억제").isEqualTo(3);
     }
+
+    @Test
+    @DisplayName("FD05 2차: 수동(MANUAL) OK 스냅샷만 있고 08:30 예약(SCHEDULED) 이력이 없으면 워치독이 무응답 누락을 감지한다")
+    void watchdogDoesNotTreatManualOkAsScheduledCompletion() {
+        ScheduledJobWatchdogService target = AopTestUtils.getUltimateTargetObject(watchdogService);
+        target.setEnabledForTest(true);
+        target.setStartupGraceMinutesForTest(10L);
+        target.setReadyAtForTest(kst(2026, 12, 20, 4, 0));
+
+        // 당일 브리핑은 정상 완료, 건전성 점검은 01:00 KST 수동(MANUAL) OK만 존재
+        TelegramNotificationLogEntity okBriefing = telegramLogRepository.saveAndFlush(
+                new TelegramNotificationLogEntity(TelegramNotificationService.BRIEFING_DAILY, "아침브리핑-시황", "시황", true));
+        jdbcTemplate.update("UPDATE telegram_notification_log SET sent_at = ? WHERE id = ?",
+                java.sql.Timestamp.from(kst(2026, 12, 20, 5, 1)), okBriefing.getId());
+
+        snapshotRepository.saveAndFlush(DailyHealthSnapshotEntity.builder()
+                .checkedAt(kst(2026, 12, 20, 1, 0))
+                .status(OperationalHealthCheckService.STATUS_OK)
+                .triggerSource(OperationalHealthCheckService.TRIGGER_MANUAL)
+                .build());
+
+        target.checkScheduledJobsAt(kst(2026, 12, 20, 9, 5));
+
+        List<TelegramNotificationLogEntity> wdAlerts = telegramLogRepository.findAll().stream()
+                .filter(l -> TelegramNotificationService.WATCHDOG_ALERT.equals(l.getType()))
+                .toList();
+        assertThat(wdAlerts).hasSize(1);
+        assertThat(wdAlerts.get(0).getMessageText())
+                .contains("WD:HEALTH:2026-12-20")
+                .contains("무응답 누락");
+    }
 }

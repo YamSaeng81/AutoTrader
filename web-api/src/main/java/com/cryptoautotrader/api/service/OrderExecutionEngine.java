@@ -1886,7 +1886,7 @@ public class OrderExecutionEngine {
 
     // ── 스케줄: 활성 주문 상태 폴링 (5초 간격) ────────────────────
 
-    @Scheduled(fixedDelay = 5000)
+    @Scheduled(fixedDelay = 5000, scheduler = "criticalTaskScheduler")
     @Transactional
     public void pollActiveOrders() {
         // 🔴 활성 주문이 없어도 돈다 — 확인되지 않은 CANCELLED 는 활성 주문이 아니다.

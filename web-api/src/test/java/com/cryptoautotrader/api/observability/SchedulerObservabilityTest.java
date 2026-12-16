@@ -1,9 +1,13 @@
 package com.cryptoautotrader.api.observability;
 
+import com.cryptoautotrader.api.config.SchedulerConfig;
 import com.cryptoautotrader.api.controller.RuntimeObservabilityController;
 import com.cryptoautotrader.api.observability.SchedulerObservabilityRegistry.ScheduleKind;
 import com.cryptoautotrader.api.observability.SchedulerObservabilityRegistry.TaskSnapshot;
+import com.cryptoautotrader.api.service.DynamicTradingService;
 import com.cryptoautotrader.api.service.ExchangeHealthMonitor;
+import com.cryptoautotrader.api.service.LiveTradingService;
+import com.cryptoautotrader.api.service.OrderExecutionEngine;
 import com.cryptoautotrader.api.service.RealtimeProtectionDispatcher;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.Gauge;
@@ -11,7 +15,14 @@ import io.micrometer.core.instrument.Timer;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.scheduling.annotation.Async;
+import org.springframework.scheduling.annotation.EnableAsync;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 import org.springframework.scheduling.support.ScheduledMethodRunnable;
 
 import java.lang.reflect.Method;
@@ -22,6 +33,10 @@ import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executor;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -322,7 +337,7 @@ class SchedulerObservabilityTest {
 
             assertThat(response.isSuccess()).isTrue();
             assertThat(response.getData()).containsKeys(
-                    "collectedAt", "schedulerPool", "schedulers", "asyncPools",
+                    "collectedAt", "schedulerPool", "schedulerPools", "schedulers", "asyncPools",
                     "exchangeHealth", "realtimeProtection", "dbPool"
             );
             assertThat(binder.snapshotAsyncPools()).hasSize(1);
@@ -331,6 +346,140 @@ class SchedulerObservabilityTest {
             assertThat(binder.snapshotDbPool()).isNull();
         } finally {
             exec.shutdown();
+        }
+    }
+
+    /** FD10 2차 소형 컨텍스트 검증용 설정 — 두 스케줄러 풀과 기본 {@code taskExecutor} 공존 검증. */
+    @Configuration
+    @EnableAsync
+    static class DualSchedulerProbeConfig {
+
+        @Bean(name = "taskExecutor")
+        Executor taskExecutor() {
+            ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
+            executor.setCorePoolSize(1);
+            executor.setMaxPoolSize(2);
+            executor.setQueueCapacity(10);
+            executor.setThreadNamePrefix("probe-async-");
+            executor.initialize();
+            return executor;
+        }
+
+        @Bean
+        DualSchedulerProbe probe() {
+            return new DualSchedulerProbe();
+        }
+    }
+
+    /** 기본 스케줄러, 핵심 5초 스케줄러, 미지정 {@code @Async}의 실제 실행 스레드를 기록하는 프로브. */
+    static class DualSchedulerProbe {
+        private final CountDownLatch defaultLatch = new CountDownLatch(1);
+        private final CountDownLatch criticalLatch = new CountDownLatch(1);
+        private final AtomicReference<String> defaultThread = new AtomicReference<>();
+        private final AtomicReference<String> criticalThread = new AtomicReference<>();
+
+        public CountDownLatch getDefaultLatch() {
+            return defaultLatch;
+        }
+
+        public CountDownLatch getCriticalLatch() {
+            return criticalLatch;
+        }
+
+        public String getDefaultThread() {
+            return defaultThread.get();
+        }
+
+        public String getCriticalThread() {
+            return criticalThread.get();
+        }
+
+        @Scheduled(fixedDelay = 60_000, initialDelay = 10)
+        public void defaultTask() {
+            defaultThread.compareAndSet(null, Thread.currentThread().getName());
+            defaultLatch.countDown();
+        }
+
+        @Scheduled(fixedDelay = 60_000, initialDelay = 10, scheduler = "criticalTaskScheduler")
+        public void criticalTask() {
+            criticalThread.compareAndSet(null, Thread.currentThread().getName());
+            criticalLatch.countDown();
+        }
+
+        @Async
+        public CompletableFuture<String> asyncWithoutQualifier() {
+            return CompletableFuture.completedFuture(Thread.currentThread().getName());
+        }
+    }
+
+    @Test
+    void fd10_2차_두스케줄러풀_분리라우팅_이중래핑방지_Async격리_및_RuntimeMetricsBinder다중빈지원() throws Exception {
+        try (AnnotationConfigApplicationContext ctx = new AnnotationConfigApplicationContext()) {
+            ctx.register(SchedulerConfig.class, DualSchedulerProbeConfig.class, RuntimeMetricsBinder.class);
+            ctx.refresh();
+
+            DualSchedulerProbe probe = ctx.getBean(DualSchedulerProbe.class);
+            assertThat(probe.getDefaultLatch().await(5, TimeUnit.SECONDS)).isTrue();
+            assertThat(probe.getCriticalLatch().await(5, TimeUnit.SECONDS)).isTrue();
+
+            assertThat(probe.getDefaultThread()).startsWith("scheduler-");
+            assertThat(probe.getCriticalThread()).startsWith("critical-scheduler-");
+
+            // @Primary 미부여 검증: 실행기 미지정 @Async는 taskExecutor(probe-async-)로 가야 한다
+            String asyncThread = probe.asyncWithoutQualifier().get(5, TimeUnit.SECONDS);
+            assertThat(asyncThread).startsWith("probe-async-");
+
+            // 두 풀 모두 동일 레지스트리로 이중 래핑 없이 1회씩 관측
+            SchedulerObservabilityRegistry registry = ctx.getBean(SchedulerObservabilityRegistry.class);
+            List<TaskSnapshot> snapshots = registry.snapshotTasks();
+            assertThat(snapshots).extracting(TaskSnapshot::taskName)
+                    .contains("DualSchedulerProbe.defaultTask", "DualSchedulerProbe.criticalTask");
+            assertThat(snapshots).filteredOn(s -> s.taskName().equals("DualSchedulerProbe.defaultTask"))
+                    .singleElement().satisfies(s -> assertThat(s.runCount()).isEqualTo(1));
+            assertThat(snapshots).filteredOn(s -> s.taskName().equals("DualSchedulerProbe.criticalTask"))
+                    .singleElement().satisfies(s -> assertThat(s.runCount()).isEqualTo(1));
+
+            // 다중 ThreadPoolTaskScheduler 빈이 공존해도 RuntimeMetricsBinder가 예외 없이 두 풀을 모두 노출해야 한다
+            RuntimeMetricsBinder binder = ctx.getBean(RuntimeMetricsBinder.class);
+            RuntimeMetricsBinder.SchedulerPoolSnapshot defaultSnap = binder.snapshotSchedulerPool();
+            assertThat(defaultSnap).isNotNull();
+            assertThat(defaultSnap.corePoolSize()).isEqualTo(8);
+
+            Map<String, RuntimeMetricsBinder.SchedulerPoolSnapshot> allPools = binder.snapshotSchedulerPools();
+            assertThat(allPools).containsOnlyKeys("criticalTaskScheduler", "taskScheduler");
+            assertThat(allPools.get("taskScheduler").corePoolSize()).isEqualTo(8);
+            assertThat(allPools.get("criticalTaskScheduler").corePoolSize()).isEqualTo(4);
+
+            // 두 빈 모두 ObservingThreadPoolTaskScheduler 인스턴스여야 함
+            assertThat(ctx.getBean("taskScheduler", ThreadPoolTaskScheduler.class))
+                    .isInstanceOf(ObservingThreadPoolTaskScheduler.class);
+            assertThat(ctx.getBean("criticalTaskScheduler", ThreadPoolTaskScheduler.class))
+                    .isInstanceOf(ObservingThreadPoolTaskScheduler.class);
+        }
+    }
+
+    @Test
+    void fd10_2차_핵심5초스케줄러4종_criticalTaskScheduler_어노테이션고정검증() throws Exception {
+        Map<Class<?>, List<String>> expectedCriticalMethods = Map.of(
+                LiveTradingService.class, List.of("reconcileClosingPositions", "pollRestTickerFallback"),
+                DynamicTradingService.class, List.of("reconcileDynamicClosingPositions"),
+                OrderExecutionEngine.class, List.of("pollActiveOrders")
+        );
+
+        for (Map.Entry<Class<?>, List<String>> entry : expectedCriticalMethods.entrySet()) {
+            for (String methodName : entry.getValue()) {
+                Method method = entry.getKey().getDeclaredMethod(methodName);
+                Scheduled scheduled = method.getAnnotation(Scheduled.class);
+                assertThat(scheduled)
+                        .as(entry.getKey().getSimpleName() + "." + methodName + " @Scheduled 존재")
+                        .isNotNull();
+                assertThat(scheduled.scheduler())
+                        .as(entry.getKey().getSimpleName() + "." + methodName + " 전용 풀 지정")
+                        .isEqualTo("criticalTaskScheduler");
+                assertThat(scheduled.fixedDelay())
+                        .as(entry.getKey().getSimpleName() + "." + methodName + " 5초 주기 유지")
+                        .isEqualTo(5_000L);
+            }
         }
     }
 }

@@ -111,6 +111,14 @@ class Sma20LivePaperSameInputTest extends AbstractSma20SameInputFixture {
                 pctAbove(pp.get(0).getEntryPrice(), pp.get(0).getTakeProfitPrice()), true);
         expect(row("S01 정상 진입", "7 거래소 주문", liveOrders(l, "BUY").size() + "건 SUBMITTED", "0건(내부 FILLED)", false), "주문");
         row("S01 정상 진입", "8 신호 로그", lastLog("LIVE", l.getId()), lastLog("PAPER", p.getId()), false);
+        StrategyLogEntity liveBuyLog = strategyLogRepository.findAllBySessionTypeAndSessionIdOrderByCreatedAtDesc("LIVE", l.getId()).get(0);
+        StrategyLogEntity paperBuyLog = strategyLogRepository.findAllBySessionTypeAndSessionIdOrderByCreatedAtDesc("PAPER", p.getId()).get(0);
+        assertThat(liveBuyLog.getSignal()).isEqualTo("BUY");
+        assertThat(paperBuyLog.getSignal()).isEqualTo("BUY");
+        assertThat(liveBuyLog.isWasExecuted()).as("FD13 2차: LIVE BUY wasExecuted 일치").isTrue();
+        assertThat(paperBuyLog.isWasExecuted()).as("FD13 2차: PAPER BUY wasExecuted 일치").isTrue();
+        assertThat(liveBuyLog.getBlockedReason()).isNull();
+        assertThat(paperBuyLog.getBlockedReason()).isNull();
     }
 
     @Test

@@ -140,8 +140,10 @@ public class ScheduledJobWatchdogService {
             return;
         }
 
-        boolean completedOk = snapshotRepository.existsByStatusAndCheckedAtGreaterThanEqual(
-                OperationalHealthCheckService.STATUS_OK, dayStartUtc);
+        boolean completedOk = snapshotRepository.existsByStatusAndTriggerSourceAndCheckedAtGreaterThanEqual(
+                OperationalHealthCheckService.STATUS_OK,
+                OperationalHealthCheckService.TRIGGER_SCHEDULED,
+                dayStartUtc);
         if (completedOk) {
             return;
         }
@@ -151,7 +153,8 @@ public class ScheduledJobWatchdogService {
             return;
         }
 
-        boolean hasFailedSnapshot = snapshotRepository.existsByCheckedAtGreaterThanEqual(dayStartUtc);
+        boolean hasFailedSnapshot = snapshotRepository.existsByTriggerSourceAndCheckedAtGreaterThanEqual(
+                OperationalHealthCheckService.TRIGGER_SCHEDULED, dayStartUtc);
         MissCause cause = classifyCause(hasFailedSnapshot, scheduledAt);
         String msg = buildAlertMessage(
                 "08:30 일일 운영 건전성 점검",

@@ -2889,7 +2889,7 @@ public class LiveTradingService {
      * 계속 틱을 주는 동안 특정 코인의 구독만 조용히 끊기면 폴백이 발동하지 않는다.
      * 코인별 틱 신선도 추적은 별도 과제.</p>
      */
-    @Scheduled(fixedDelay = 5_000)
+    @Scheduled(fixedDelay = 5_000, scheduler = "criticalTaskScheduler")
     public void pollRestTickerFallback() {
         // 명시적 다운뿐 아니라 "연결됨이지만 틱이 멎은" 조용한 정지도 폴백 발동 대상
         if (!exchangeHealthMonitor.isWsUnhealthy(WS_FALLBACK_THRESHOLD_SEC)) {
@@ -3132,7 +3132,7 @@ public class LiveTradingService {
      * - FAILED / CANCELLED → OPEN 롤백 (다음 틱에서 재시도)
      * - 5분 초과 미체결 → OPEN 롤백 (좀비 포지션 방지 — BUY 신호 영구 차단 방어)
      */
-    @Scheduled(fixedDelay = 5000)
+    @Scheduled(fixedDelay = 5000, scheduler = "criticalTaskScheduler")
     @Transactional
     public void reconcileClosingPositions() {
         // LIVE 세션 소속만 처리 — DYNAMIC 은 DynamicTradingService.reconcileDynamicClosingPositions() 가 처리

@@ -42,6 +42,7 @@ public class RuntimeObservabilityController {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("collectedAt", Instant.now());
         body.put("schedulerPool", runtimeMetricsBinder.snapshotSchedulerPool());
+        body.put("schedulerPools", runtimeMetricsBinder.snapshotSchedulerPools());
         body.put("schedulers", schedulerObservabilityRegistry.snapshotTasks());
         body.put("asyncPools", runtimeMetricsBinder.snapshotAsyncPools());
         body.put("exchangeHealth", runtimeMetricsBinder.snapshotExchangeHealth());

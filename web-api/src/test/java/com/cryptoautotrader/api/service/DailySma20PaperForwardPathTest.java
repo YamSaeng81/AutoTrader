@@ -175,6 +175,7 @@ class DailySma20PaperForwardPathTest extends IntegrationTestBase {
         assertThat(logs).anySatisfy(l -> {
             assertThat(l.getSignal()).isEqualTo("BUY");
             assertThat(l.isWasExecuted()).isTrue();
+            assertThat(l.getBlockedReason()).isNull();
         });
         // 규칙 지문 — 상한 키가 strategy.params 로 실려 키 없는 세션과 다른 표본이 된다.
         assertThat(p.getRulesetHash()).isNotBlank();
@@ -289,5 +290,55 @@ class DailySma20PaperForwardPathTest extends IntegrationTestBase {
                 .andReturn().getResponse().getStatus();
         assertThat(status).isEqualTo(400);
         assertThat(balanceRepo.count()).isEqualTo(before);
+    }
+
+    @Test
+    @DisplayName("FD13 2차: PAPER 전략 SELL 실행 시 포지션이 청산되고 SELL 로그에 wasExecuted=true·blockedReason=null이 기록된다")
+    void paperStrategySellRecordsWasExecutedTrue() {
+        // 1) 직전 닫힌 봉(lastOpen - 1h)에서 상승 추세 매수 진입
+        Instant buyBarOpen = lastOpen.minus(1, ChronoUnit.HOURS);
+        jdbc.update("DELETE FROM market_data_cache WHERE coin_pair = ? AND timeframe = 'H1'", COIN);
+        StrategyRegistry.register(new DailySmaTrendStrategy(buyBarOpen.atZone(ZoneOffset.UTC).getHour()));
+        List<Candle> up = new ArrayList<>();
+        for (int i = 0; i < 500; i++) {
+            BigDecimal c = BigDecimal.valueOf(10_000_000L + 5_000L * i);
+            BigDecimal o = BigDecimal.valueOf(10_000_000L + 5_000L * Math.max(0, i - 1));
+            up.add(Candle.builder().time(buyBarOpen.minus(499 - i, ChronoUnit.HOURS))
+                    .open(o).high(c.max(o).add(BigDecimal.valueOf(1000))).low(c.min(o).subtract(BigDecimal.valueOf(1000)))
+                    .close(c).volume(new BigDecimal("100")).build());
+        }
+        insertCache(up);
+
+        VirtualBalanceEntity s = startAndEvaluate(request("20200", 20000));
+        PaperPositionEntity opened = onlyOpenPosition(s.getId());
+        opened.setOpenedAt(Instant.now().minus(20, ChronoUnit.HOURS));
+        positionRepo.save(opened);
+
+        // 2) 다음 닫힌 봉(lastOpen)으로 시각 전진 + 하락 추세(마감 종가 <= SMA20, 진입가 대비 손실)로 재평가
+        jdbc.update("DELETE FROM market_data_cache WHERE coin_pair = ? AND timeframe = 'H1'", COIN);
+        StrategyRegistry.register(new DailySmaTrendStrategy(lastOpen.atZone(ZoneOffset.UTC).getHour()));
+        List<Candle> down = new ArrayList<>();
+        for (int i = 0; i < 500; i++) {
+            BigDecimal c = BigDecimal.valueOf(15_000_000L - 5_000L * i);
+            BigDecimal o = BigDecimal.valueOf(15_000_000L - 5_000L * Math.max(0, i - 1));
+            down.add(Candle.builder().time(lastOpen.minus(499 - i, ChronoUnit.HOURS))
+                    .open(o).high(c.max(o).add(BigDecimal.valueOf(1000))).low(c.min(o).subtract(BigDecimal.valueOf(1000)))
+                    .close(c).volume(new BigDecimal("100")).build());
+        }
+        insertCache(down);
+        // 손실 탈출(-2%)이 되도록 평균 진입가를 마지막 종가보다 2% 높게 설정
+        BigDecimal lastClose = down.get(down.size() - 1).getClose();
+        opened.setEntryPrice(lastClose.divide(new BigDecimal("0.98"), 0, java.math.RoundingMode.HALF_UP));
+        opened.setAvgPrice(opened.getEntryPrice());
+        positionRepo.save(opened);
+
+        paperTradingService.runStrategy();
+
+        PaperPositionEntity reloaded = positionRepo.findById(opened.getId()).orElseThrow();
+        assertThat(reloaded.getStatus()).isEqualTo("CLOSED");
+        List<StrategyLogEntity> logs = strategyLogRepository.findAllBySessionTypeAndSessionIdOrderByCreatedAtDesc("PAPER", s.getId());
+        assertThat(logs.get(0).getSignal()).isEqualTo("SELL");
+        assertThat(logs.get(0).isWasExecuted()).isTrue();
+        assertThat(logs.get(0).getBlockedReason()).isNull();
     }
 }
