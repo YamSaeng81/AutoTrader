@@ -129,10 +129,10 @@ BACKEND_LOG="$(docker compose -f docker-compose.prod.yml logs --no-color --since
 PROTECTED_RE='#(52[2-9]|5[3-7][0-9]|58[0-7])([^0-9]|$)|[Ss]ession[^0-9]{0,12}(52[2-9]|5[3-7][0-9]|58[0-7])([^0-9]|$)|세션[^0-9]{0,6}(52[2-9]|5[3-7][0-9]|58[0-7])([^0-9]|$)'
 echo "(구간 전체 로그 줄 수: $(printf '%s\n' "$BACKEND_LOG" | wc -l))"
 echo ""
-echo "--- [5a] 비상정지·거래소 장애 핵심 줄 (전체, 보호 세션 언급 줄 제외) ---"
+echo "--- [5a] 비상정지·거래소 장애 핵심 줄 (마지막 400줄, 보호 세션 언급 줄 제외) ---"
 printf '%s\n' "$BACKEND_LOG" \
-  | grep -E 'EXCHANGE_DOWN|EXCHANGE_|EMERGENCY|비상|장애|서킷|CircuitBreaker|emergencyStop|HealthMonitor' \
-  | grep -Ev "$PROTECTED_RE" || true
+  | grep -E 'EXCHANGE_|EMERGENCY|SESSION_STOP|비상|장애|서킷|CircuitBreaker|emergencyStop|HealthMonitor|거래소|Exchange(Down|Recovered)Event|연속 실패|자동 재시작|DYN_|Hikari|SQLException|UnknownHost|ConnectException|TimedOut|OutOfMemory|TaskRejected|큐 진입 실패|이력 저장 실패' \
+  | grep -Ev "$PROTECTED_RE" | tail -n 400 || true
 echo ""
 echo "--- [5b] WebSocket·Upbit·ERROR·WARN 일반 줄 (마지막 300줄, 보호 세션 언급 줄 제외) ---"
 printf '%s\n' "$BACKEND_LOG" \

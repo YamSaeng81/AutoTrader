@@ -15,4 +15,4 @@ W2 수정본의 문제 3건을 고쳤다. 위 W2 SHA `16D20406…3D16`은 폐기
 5. 로그는 한 번 받아 [5a] 비상·거래소 핵심 줄 전체, [5b] WebSocket/Upbit/ERROR/WARN 마지막 300줄로 나눴다(W2의 무제한 출력은 30분 WARN 폭주 시 붙여넣기 불가 위험).
 
 검증: PowerShell `Parser.ParseFile` 오류 0, 원격 본문 LF 추출 `bash -n` OK, 보호 필터 로컬 grep 시험 위 결과. 운영·SSH·DB 실행 0회.
-최종 SHA-256: `5f45f459fe1329ae6add686a6934b7953f572a63d5333de8a468fc1924ceb287`
+최종 SHA-256: `251c140587bb7d50257b4babed0f5ec466a59f8ccfaed7681f59ade69a8bd22f` (W1 제안 grep 보강: INFO `거래소 상태 변경`·`ExchangeDown/RecoveredEvent`·`연속 실패`·`자동 재시작`·DB/네트워크 예외; [5a] 마지막 400줄)

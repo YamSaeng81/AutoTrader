@@ -1,5 +1,8 @@
 # 최근 작업 이력
 
+**12-17 오전 05:50 비상정지 원인 진단 준비 (Claude+Codex 3작업자, 운영 접속 0회, 제출 — 원인 판정은 진단 출력 대기):**
+- 진단 스크립트 사전 검증·보정(SQL 실패 시 로그 계속, 보호 세션 필터 정밀화, Alpha #6 900봉 PASS/FAIL), 비상정지 코드 경로·로그 판정표, FD05 활성화 사전 검토(compose 변경·재기동 포함 → 보류 권고). 근거: [진단 사전 검증](evidence/emergency-stop-20261217/DIAGNOSE_SCRIPT_PREFLIGHT.md) · [판정표](evidence/emergency-stop-20261217/CODE_PATH_ANALYSIS.md) · [FD05](evidence/fd05-activation-preflight-20261217/README.md)
+
 **12-16 22:15 2차 운영 증분 배포 완료 (`321ec068 → 99e88db3`, Flyway V103 · compose `56283f2b…896a` 유지, 릴리즈 게이트 G1~G7B 전원 PASS):**
 - **Next Alpha #6 (`H4_TREND_EXPANSION`) 2단계 `PAPER` 전용 격리 이식 (`1be6174b`, Claude Wave 20/21/24 GO):** `StrategyCatalog` `readiness=BLOCKED`(실자금 100% 차단), `MarketDataSyncService` H4 900봉·`KRW-BTC` 자동 포함, `PaperTradingService` `isH4Trend` 단일 술어 격리(3게이트·고정 SL/TP·SignalExitGate 우회, Flyway 0건), 격리 7 + E2E 5 = 12/12 PASS. 전향 모의 사전등록서·자본 모델 비교 진단(`compare_capital_models.py`, Holdout 64/64 거래 일치·Sharpe `1.037` vs `1.035`·PF `1.86` vs `1.94`)·읽기 전용 점검 스크립트([사전등록서](ALPHA6_H4_FORWARD_PAPER_PREREG_20261216.md) · `report_alpha6_h4_forward_prod.ps1`) 완료.
 - **FD16 2차 FE HMAC-SHA256 세션 & 외부 링크 가드 (`53eadba6`, FE 187/187 PASS, Claude Wave 19 · Wave 36 GO):** `sessionToken.ts`(`v1.<exp>.<nonce>.<sig>`, 7일 만료, 옛 원문 쿠키 거부 — 배포 후 1회 재로그인 필요), `login/route.ts` 전역 30/분 + IP 10/분 제한, `safeUrl.ts` `http/https` 스킴 가드(`news-sources`·`reports`), 미사용 `api.ts` `stopAll` 제거.
