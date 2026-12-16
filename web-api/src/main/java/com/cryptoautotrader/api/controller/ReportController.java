@@ -40,16 +40,29 @@ public class ReportController {
                 .map(c -> {
                     Map<String, Object> m = new HashMap<>();
                     m.put("configKey", c.getConfigKey());
-                    // 토큰은 마스킹
-                    boolean isSensitive = "notion_token".equals(c.getConfigKey());
+                    // FD16: token/secret/key/password 계열 민감 설정은 전부 마스킹 (4자 이하는 원문 노출 차단)
+                    boolean isSensitive = isSensitiveConfigKey(c.getConfigKey());
                     m.put("configValue", isSensitive && c.getConfigValue() != null
-                            ? "***" + c.getConfigValue().substring(Math.max(0, c.getConfigValue().length() - 4))
+                            ? maskSensitiveValue(c.getConfigValue())
                             : c.getConfigValue());
                     m.put("description", c.getDescription());
                     m.put("configured", c.getConfigValue() != null && !c.getConfigValue().isBlank());
                     return m;
                 }).toList();
         return ApiResponse.ok(list);
+    }
+
+    private static boolean isSensitiveConfigKey(String key) {
+        if (key == null) return false;
+        String lower = key.toLowerCase(java.util.Locale.ROOT);
+        return lower.contains("token") || lower.contains("secret")
+                || lower.contains("key") || lower.contains("password");
+    }
+
+    private static String maskSensitiveValue(String value) {
+        if (value.isBlank()) return "";
+        if (value.length() <= 4) return "****";
+        return "***" + value.substring(value.length() - 4);
     }
 
     @PutMapping("/config")

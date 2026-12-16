@@ -154,4 +154,30 @@ class StrategyStrictDeprecatedAndListStatusTest extends IntegrationTestBase {
             }
         });
     }
+
+    @Test
+    @DisplayName("FD17 — 기각 전략 H4_SQUEEZE_BREAKOUT은 LIVE·DYNAMIC REAL 신규 생성 거절, 레지스트리 과거 키 복원은 유지")
+    void h4SqueezeDeprecatedBlockedOnRealEnginesButReadableInRegistry() {
+        String h4 = "H4_SQUEEZE_BREAKOUT";
+        assertThat(registry.isBlocked(h4)).isTrue();
+
+        LiveTradingStartRequest liveReq = new LiveTradingStartRequest();
+        liveReq.setStrategyType(h4);
+        liveReq.setCoinPair("KRW-BTC");
+        liveReq.setTimeframe("H1");
+        liveReq.setInitialCapital(new BigDecimal("10000"));
+        assertThatThrownBy(() -> liveTradingService.createSession(liveReq))
+                .isInstanceOf(SessionStateException.class)
+                .hasMessageContaining(h4);
+
+        var dynReq = dyn("REAL");
+        dynReq.setStrategyType(h4);
+        dynReq.setTimeframe("H1");
+        assertThatThrownBy(() -> dynamicTradingService.createSession(dynReq))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining(h4);
+
+        // 과거 DB 세션 키 호환성: 레지스트리 조회는 계속 가능해야 한다
+        assertThat(com.cryptoautotrader.strategy.StrategyRegistry.get(h4)).isNotNull();
+    }
 }
