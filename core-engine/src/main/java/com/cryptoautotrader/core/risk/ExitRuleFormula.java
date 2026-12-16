@@ -224,6 +224,9 @@ public final class ExitRuleFormula {
     public static BigDecimal resolveTakeProfitPrice(BigDecimal currentPrice, BigDecimal stopLossPrice,
                                                      BigDecimal suggestedTakeProfit,
                                                      BigDecimal tpRrMultiplier) {
+        if (currentPrice == null || currentPrice.compareTo(BigDecimal.ZERO) <= 0) {
+            return null; // 현재가가 없거나 0 이하 — 익절가를 정의할 수 없으므로 null 반환
+        }
         BigDecimal effectiveSlPct = BigDecimal.ONE
                 .subtract(stopLossPrice.divide(currentPrice, 8, RoundingMode.HALF_UP))
                 .multiply(BigDecimal.valueOf(100));

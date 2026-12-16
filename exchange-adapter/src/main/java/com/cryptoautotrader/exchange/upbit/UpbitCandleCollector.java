@@ -75,7 +75,8 @@ public class UpbitCandleCollector implements ExchangeAdapter {
             }
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            log.warn("캔들 수집 중단됨");
+            log.warn("캔들 수집 중단됨: {} {} (수집 중 {}건 폐기)", coinPair, timeframe, allCandles.size());
+            throw new IllegalStateException("캔들 데이터 수집 중단됨", e);
         } catch (Exception e) {
             log.error("캔들 수집 실패: {}", e.getMessage(), e);
             throw new RuntimeException("캔들 데이터 수집 실패", e);

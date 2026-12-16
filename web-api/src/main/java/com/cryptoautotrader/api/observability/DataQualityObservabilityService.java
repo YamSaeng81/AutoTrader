@@ -96,11 +96,12 @@ public class DataQualityObservabilityService {
     private final Supplier<StrategyLogRepository> strategyLogRepoSupplier;
     private final Clock clock;
 
+    private record DelistedBacklogCache(Instant cachedAt, List<String> markets, Long count) {
+    }
+
     private volatile Instant news24hCachedAt;
     private volatile Map<String, Long> news24hCached;
-    private volatile Instant delistedBacklogCachedAt;
-    private volatile List<String> delistedBacklogCachedMarkets = List.of();
-    private volatile Long delistedBacklogCachedCount;
+    private volatile DelistedBacklogCache delistedBacklogCache;
 
     @Autowired
     public DataQualityObservabilityService(
@@ -318,18 +319,16 @@ public class DataQualityObservabilityService {
         if (repo == null) {
             return null;
         }
-        Instant cachedAt = this.delistedBacklogCachedAt;
-        if (cachedAt != null
-                && !now.isBefore(cachedAt)
-                && Duration.between(cachedAt, now).getSeconds() < BACKTEST_GAP_CACHE_TTL_SECONDS
-                && delistedMarkets.equals(this.delistedBacklogCachedMarkets)) {
-            return this.delistedBacklogCachedCount;
+        DelistedBacklogCache cached = this.delistedBacklogCache;
+        if (cached != null
+                && !now.isBefore(cached.cachedAt())
+                && Duration.between(cached.cachedAt(), now).getSeconds() < BACKTEST_GAP_CACHE_TTL_SECONDS
+                && delistedMarkets.equals(cached.markets())) {
+            return cached.count();
         }
         try {
             Long count = repo.countUnassessedSignalsByCoinPairs(delistedMarkets);
-            this.delistedBacklogCachedMarkets = List.copyOf(delistedMarkets);
-            this.delistedBacklogCachedCount = count;
-            this.delistedBacklogCachedAt = now;
+            this.delistedBacklogCache = new DelistedBacklogCache(now, List.copyOf(delistedMarkets), count);
             return count;
         } catch (Exception ex) {
             return null;

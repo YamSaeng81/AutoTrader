@@ -25,6 +25,7 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -169,6 +170,17 @@ class SecurityAccessMatrixTest extends IntegrationTestBase {
                     .andReturn().getResponse().getContentAsString();
             assertThat(notionBody).doesNotContain("ab12", "VERY_SECRET_VALUE_");
             assertThat(notionBody).contains("****", "***9876");
+
+            // FD16 서버 측 방어: 마스킹 문자열('****', '***9876')로 PUT 요청 시 기존 시크릿이 덮어씌워지지 않는다
+            secMvc.perform(put("/api/v1/admin/reports/config")
+                            .header("Authorization", "Bearer " + TEST_TOKEN)
+                            .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                            .content("{\"sec_test_short_token\":\"****\",\"sec_test_api_secret\":\"***9876\"}"))
+                    .andExpect(status().isOk());
+            assertThat(notionConfigRepo.findByConfigKey("sec_test_short_token").orElseThrow().getConfigValue())
+                    .isEqualTo("ab12");
+            assertThat(notionConfigRepo.findByConfigKey("sec_test_api_secret").orElseThrow().getConfigValue())
+                    .isEqualTo("VERY_SECRET_VALUE_9876");
 
             // FD11 데이터 품질 API도 인증 시 200 및 민감키 미노출
             String dqBody = secMvc.perform(get("/api/v1/admin/health-check/data-quality")

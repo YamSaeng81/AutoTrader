@@ -30,7 +30,7 @@ import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
-import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.stream.Collectors;
 
 /**
@@ -89,8 +89,8 @@ public class TelegramNotificationService {
 
     private final ObjectMapper objectMapper = new ObjectMapper();
 
-    /** 매수/매도 이벤트 버퍼 (스레드 세이프) */
-    private final List<TradeEvent> tradeBuffer = new CopyOnWriteArrayList<>();
+    /** 매수/매도 이벤트 버퍼 (스레드 세이프, O(1) 무복사 적재·드레인) */
+    private final Queue<TradeEvent> tradeBuffer = new ConcurrentLinkedQueue<>();
 
     /**
      * 이 서비스(= 앱 프로세스)가 뜬 시각 — 최소 알림(총괄 v1.190 §4-2, 2026-11-19).
@@ -562,8 +562,10 @@ public class TelegramNotificationService {
     List<String[]> buildDailySummaries(String periodLabel, Instant now) {
         List<String[]> out = new ArrayList<>();
         if (!enabled) {
-            int left = tradeBuffer.size();
-            tradeBuffer.clear();
+            int left = 0;
+            while (tradeBuffer.poll() != null) {
+                left++;
+            }
             long dropped = droppedWhileDisabled.getAndSet(0) + left;
             if (dropped > 0) {
                 log.info("[Telegram] 알림 꺼짐 — {} 요약 생략, 적재하지 않은 거래 이벤트 {}건(원본은 DB 주문/정산)", periodLabel, dropped);
@@ -571,8 +573,10 @@ public class TelegramNotificationService {
             return out;
         }
 
-        List<TradeEvent> events = new ArrayList<>(tradeBuffer);
-        tradeBuffer.removeAll(events);
+        List<TradeEvent> events = new ArrayList<>();
+        for (TradeEvent ev = tradeBuffer.poll(); ev != null; ev = tradeBuffer.poll()) {
+            events.add(ev);
+        }
         String restart = restartNote(now);
 
         if (events.isEmpty()) {

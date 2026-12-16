@@ -65,9 +65,20 @@ public class ReportController {
         return "***" + value.substring(value.length() - 4);
     }
 
+    private static boolean isMaskedValue(String value) {
+        return value != null && value.trim().startsWith("***");
+    }
+
     @PutMapping("/config")
     public ApiResponse<String> updateConfig(@RequestBody Map<String, String> updates) {
-        updates.forEach((key, value) -> {
+        int updated = 0;
+        for (Map.Entry<String, String> entry : updates.entrySet()) {
+            String key = entry.getKey();
+            String value = entry.getValue();
+            // FD16 서버 측 방어: 마스킹 문자열('***...' / '****')이 민감 키를 덮어쓰지 못하도록 무시
+            if (isSensitiveConfigKey(key) && isMaskedValue(value)) {
+                continue;
+            }
             NotionReportConfigEntity entity = configRepo.findByConfigKey(key)
                     .orElseGet(() -> {
                         NotionReportConfigEntity e = new NotionReportConfigEntity();
@@ -76,8 +87,9 @@ public class ReportController {
                     });
             entity.setConfigValue(value);
             configRepo.save(entity);
-        });
-        return ApiResponse.ok("설정 업데이트 완료 (" + updates.size() + "건)");
+            updated++;
+        }
+        return ApiResponse.ok("설정 업데이트 완료 (" + updated + "건)");
     }
 
     // ── 수동 트리거 ────────────────────────────────────────────────────────────

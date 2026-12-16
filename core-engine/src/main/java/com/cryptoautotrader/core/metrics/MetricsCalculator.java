@@ -42,7 +42,8 @@ public final class MetricsCalculator {
                 .toList();
 
         int totalTrades = sellTrades.size();
-        if (totalTrades == 0) {
+        // 초기 자본이 없거나 0 이하면 수익률·MDD 분모가 0 — 예외 대신 0 지표 리포트 반환
+        if (totalTrades == 0 || initialCapital == null || initialCapital.compareTo(BigDecimal.ZERO) <= 0) {
             return emptyReport(segment);
         }
 

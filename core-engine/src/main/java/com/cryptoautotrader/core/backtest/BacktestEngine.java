@@ -564,6 +564,9 @@ public class BacktestEngine {
                 continue; // 최소 투자 금액 미달
             }
 
+            if (nextCandle.getOpen() == null || nextCandle.getOpen().compareTo(BigDecimal.ZERO) <= 0) {
+                continue; // 다음 봉 시가가 없거나 0 이하 — 0 나눗셈 대신 진입을 건너뛴다
+            }
             BigDecimal orderQuantity = investAmount.divide(nextCandle.getOpen(), SCALE, RoundingMode.HALF_UP);
 
             BigDecimal additionalSlippage = BigDecimal.ZERO;

@@ -1347,7 +1347,7 @@
     },
     {
       "type": "timeseries",
-      "title": "taskScheduler ?? / ?? ???",
+      "title": "taskScheduler 활성 / 코어 스레드",
       "datasource": {
         "type": "prometheus",
         "uid": "${DS_PROM}"
@@ -1410,7 +1410,7 @@
     },
     {
       "type": "timeseries",
-      "title": "criticalTaskScheduler ?? / ?? ???",
+      "title": "criticalTaskScheduler 활성 / 코어 스레드",
       "datasource": {
         "type": "prometheus",
         "uid": "${DS_PROM}"
@@ -1473,7 +1473,7 @@
     },
     {
       "type": "timeseries",
-      "title": "5? ?? ??? 4? ?? ??",
+      "title": "5초 핵심 스케줄러 4종 주기 지연",
       "datasource": {
         "type": "prometheus",
         "uid": "${DS_PROM}"
@@ -1527,7 +1527,7 @@
     },
     {
       "type": "timeseries",
-      "title": "5? ?? ??? 4? ?? ??",
+      "title": "5초 핵심 스케줄러 4종 실행 시간",
       "datasource": {
         "type": "prometheus",
         "uid": "${DS_PROM}"
@@ -1578,6 +1578,149 @@
       ],
       "description": "FD10 critical scheduler runtime observation; missing series remain No data.",
       "id": 31
+    },
+    {
+      "id": 55,
+      "type": "timeseries",
+      "title": "FD11 거래 입력 · 캔들·BTC 관문 이슈",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROM}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 77,
+        "w": 8,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROM}"
+          },
+          "expr": "crypto_data_quality_candle_issues",
+          "legendFormat": "캔들 이슈 전체"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROM}"
+          },
+          "expr": "crypto_data_quality_candle_btc_gate_unknown",
+          "legendFormat": "BTC 관문 미확정"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 56,
+      "type": "stat",
+      "title": "FD11 404 상폐 격리 마켓 수",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROM}"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 77,
+        "w": 8,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROM}"
+          },
+          "expr": "crypto_data_quality_delisted_markets",
+          "legendFormat": "404 격리 마켓"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto",
+        "colorMode": "value",
+        "graphMode": "area"
+      }
+    },
+    {
+      "id": 57,
+      "type": "timeseries",
+      "title": "FD11 보조 뉴스 이상 소스 수 (참고용)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROM}"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 77,
+        "w": 8,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROM}"
+          },
+          "expr": "crypto_data_quality_news_unhealthy_sources",
+          "legendFormat": "FAILED/PARTIAL 뉴스 소스"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
     }
   ]
 }

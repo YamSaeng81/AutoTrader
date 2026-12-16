@@ -486,8 +486,11 @@ public class ExitRuleChecker {
             BigDecimal riskAmount = equity.multiply(config.getRiskPerTradePct())
                     .divide(BigDecimal.valueOf(100), 8, RoundingMode.HALF_UP);
             BigDecimal stopFraction = stopLossDistancePct.divide(BigDecimal.valueOf(100), 8, RoundingMode.HALF_UP);
-            BigDecimal riskBasedAmount = riskAmount.divide(stopFraction, 0, RoundingMode.HALF_UP);
-            amount = riskBasedAmount.min(ratioAmount);
+            if (stopFraction.compareTo(BigDecimal.ZERO) > 0) {
+                BigDecimal riskBasedAmount = riskAmount.divide(stopFraction, 0, RoundingMode.HALF_UP);
+                amount = riskBasedAmount.min(ratioAmount);
+            }
+            // scale 8 반올림 후 0 이 된 초미세 손절폭 — 무한대 리스크 금액이므로 정률 상한(ratioAmount)으로 폴백
         }
 
         if (amount.compareTo(config.getMinInvestAmount()) < 0) {
