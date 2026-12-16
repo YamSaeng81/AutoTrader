@@ -1,5 +1,9 @@
 # 현재 인계
 
+**12-16 17:52 2차 증분 배포 후보 로컬 검증 완료 (`321ec068 → HEAD`, 미배포 — `.\scripts\ops\deploy_incremental_to_prod.ps1` 준비 완료):**
+- **운영 서버 현재 LIVE 기준은 `321ec068`**(변경 없음, Flyway V103 · compose `56283f2b…896a` · N03 · `activate_fd05` · 실거래 `#216/#95` · 전향 A/B/C `#607..633` · 보호 `#522..587` 0변경).
+- **로컬 검증·교차 감사 완료(배포 대기):** Alpha #6 (`H4_TREND_EXPANSION`) 2단계 `PAPER` 전용 격리 이식(`readiness=BLOCKED` 실자금 차단, 12/12 + 자본 모델 기준선 + `report_alpha6_h4_forward_prod.ps1`), FD16 2차 FE HMAC-SHA256 서명 세션(**배포 후 브라우저 1회 재로그인 필요**) 및 외부 링크 스킴 가드(`safeUrl.ts`), 보호 66세션 백엔드 `stop`/`stopAll` 409 차단, `UpbitWebSocketClient` 중복 재연결/half-open abort · `UpbitRestClient` 공개 GET 429/5xx 재시도, `BacktestJobService`·`AsyncConfig`·`GlobalExceptionHandler` `503 QUEUE_FULL`·`DataCollectionService`·`CsvExportService` 안정성 하드닝, 통합 1-SSH 점검(`verify_prod_health_readonly.ps1`), `verify_release_gate.ps1` `G1~G7B` 전원 PASS([최종 증적](evidence/release-gate-final-20261216.json) · [감사 백로그](STABILITY_AUDIT_BACKLOG_20261216.md)).
+
 **12-16 14:52 운영 증분 배포(`f2e1e71d → 321ec068`, Flyway V103 · compose `56283f2b…896a` 유지) & FD16 백업 무결성 실측 PASS & Next Alpha #6 `PASS_HOLDOUT` 확정:**
 - **FD16 운영 PostgreSQL 백업 무결성 실측 PASS (`verify_backup_integrity.ps1`):** `yhdeabba` 최신 백업 `backup_20261216_051130.sql.gz` (`173.5 MB`, SHA-256 `b9757ecf…dd87d0`, 39분 전 갱신, 보존 9개, `gzip -t` OK, `PostgreSQL database dump complete` 종료 마커 OK, 디스크 사용률 `49%` / `451G` 여유).
 - **FD11 1~3차 풀스택 · Grafana 30패널 · FE 5대 관측 화면 완결 (`321ec068`):** `DataQualityObservabilityService`(60초 TTL 불변 캐시, 거래 입력 vs 참고용 뉴스 분리, 404 백로그·뉴스 24h) + 초경량 인메모리 Prometheus Gauge 4종(`DataQualityMetricsBinder`, DB 조회 0건) + Grafana 30패널(FD10 깨진 4제목 UTF-8 복구, 겹침 0) + `/admin/health-check` 3축 스트립·5대 관측 화면 상호 연결.

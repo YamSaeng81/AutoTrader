@@ -255,8 +255,12 @@ print(f'files={len(files)}, panels={total_panels}, overlaps=0')
             "--tests", "com.cryptoautotrader.core.risk.CoreEngineNumericalSafetyTest",
             ":exchange-adapter:test",
             "--tests", "com.cryptoautotrader.exchange.upbit.UpbitCandleCollectorInterruptTest",
+            "--tests", "com.cryptoautotrader.exchange.upbit.UpbitWebSocketClientReconnectTest",
+            "--tests", "com.cryptoautotrader.exchange.upbit.UpbitRestClientRetryTest",
             ":web-api:test",
             "--tests", "com.cryptoautotrader.api.config.SecurityAccessMatrixTest",
+            "--tests", "com.cryptoautotrader.api.controller.GlobalExceptionHandlerQueueTest",
+            "--tests", "com.cryptoautotrader.api.controller.BacktestAndCsvInputGuardTest",
             "--tests", "com.cryptoautotrader.api.observability.*",
             "--tests", "com.cryptoautotrader.api.service.Fd05HealthBriefingWatchdogTest",
             "--tests", "com.cryptoautotrader.api.service.Fd13ExecutionDriftAndApiTest",
@@ -264,7 +268,11 @@ print(f'files={len(files)}, panels={total_panels}, overlaps=0')
             "--tests", "com.cryptoautotrader.api.service.EngineBehaviorParityTest",
             "--tests", "com.cryptoautotrader.api.service.StrategyStrictDeprecatedAndListStatusTest",
             "--tests", "com.cryptoautotrader.api.service.H4TrendExpansionPaperIsolationTest",
-            "--tests", "com.cryptoautotrader.api.service.PaperSessionPromotionServiceTest"
+            "--tests", "com.cryptoautotrader.api.service.H4TrendExpansionEndToEndFlowTest",
+            "--tests", "com.cryptoautotrader.api.service.PaperSessionPromotionServiceTest",
+            "--tests", "com.cryptoautotrader.api.service.PaperProtectedSessionStopGuardTest",
+            "--tests", "com.cryptoautotrader.api.service.BacktestJobStabilityTest",
+            "--tests", "com.cryptoautotrader.api.service.DataCollectionServiceConcurrencyTest"
         )
         & .\gradlew.bat @gradleCmd | Out-Host
         $g7aOk = ($LASTEXITCODE -eq 0)

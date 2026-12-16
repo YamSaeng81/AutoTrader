@@ -1,0 +1,105 @@
+{
+  "window": "holdout",
+  "start_utc": "2025-01-01T00:00:00+00:00",
+  "end_utc": "2026-12-15T20:00:00+00:00",
+  "cost_one_way": 0.0015,
+  "shared_portfolio": {
+    "net_return": 0.3376001884776878,
+    "sharpe": 1.0371230048032802,
+    "mdd": 0.14470618718291617,
+    "completed_trades": 64,
+    "net_pnl": 0.3376001884776872,
+    "net_pf": 1.8592926393631117,
+    "win_rate": 0.390625,
+    "yearly": {
+      "2025": {
+        "net_return": 0.22017533485360308,
+        "sharpe": 1.3883497730607905,
+        "mdd": 0.09337430339223174,
+        "completed_trades": 32,
+        "net_pnl": 0.22017533485360274,
+        "net_pf": 2.1690378012016365
+      },
+      "2026": {
+        "net_return": 0.09623604925448959,
+        "sharpe": 0.684405519644516,
+        "mdd": 0.13123067934212462,
+        "completed_trades": 32,
+        "net_pnl": 0.11742485362408445,
+        "net_pf": 1.5740851489098822
+      }
+    },
+    "open_positions_at_end": 0,
+    "small_entries_skipped": 0
+  },
+  "independent_4sessions_combined": {
+    "net_return": 0.08386213632005979,
+    "sharpe": 1.03501251132895,
+    "mdd": 0.040270999438438815,
+    "completed_trades": 64,
+    "net_pnl": 0.08386213632005975,
+    "net_pf": 1.941811830955037,
+    "win_rate": 0.390625,
+    "yearly": {
+      "2025": {
+        "net_return": 0.05606223567266788,
+        "sharpe": 1.393374768725945,
+        "mdd": 0.02575534497912446,
+        "completed_trades": 32,
+        "net_pnl": 0.056062235672667875,
+        "net_pf": 2.2685519841991963
+      },
+      "2026": {
+        "net_return": 0.026324112072509065,
+        "sharpe": 0.6755881622987205,
+        "mdd": 0.03536306128069888,
+        "completed_trades": 32,
+        "net_pnl": 0.02779990064739187,
+        "net_pf": 1.619848231111004
+      }
+    },
+    "open_positions_at_end": 0,
+    "small_entries_skipped": 0
+  },
+  "independent_per_session": {
+    "KRW-BTC": {
+      "net_return": 0.041884828750390124,
+      "sharpe": 0.6316925353811516,
+      "mdd": 0.02936853455105848,
+      "completed_trades": 18,
+      "net_pf": 1.6926945836193061,
+      "win_rate": 0.3888888888888889
+    },
+    "KRW-ETH": {
+      "net_return": 0.08510022000351114,
+      "sharpe": 0.7772874657908417,
+      "mdd": 0.06853394347101083,
+      "completed_trades": 17,
+      "net_pf": 1.6933041829943833,
+      "win_rate": 0.29411764705882354
+    },
+    "KRW-SOL": {
+      "net_return": 0.07584499618557672,
+      "sharpe": 0.6907382523680321,
+      "mdd": 0.05445608839606286,
+      "completed_trades": 15,
+      "net_pf": 1.8860197162555306,
+      "win_rate": 0.4666666666666667
+    },
+    "KRW-XRP": {
+      "net_return": 0.1326185003407614,
+      "sharpe": 0.9167324119501651,
+      "mdd": 0.049695660604541225,
+      "completed_trades": 14,
+      "net_pf": 2.5180805691725228,
+      "win_rate": 0.42857142857142855
+    }
+  },
+  "comparison": {
+    "trade_count_diff": 0,
+    "sharpe_diff": -0.002110493474330344,
+    "return_ratio_indep_over_shared": 0.24840666321370342,
+    "mdd_ratio_indep_over_shared": 0.2782949383327623,
+    "note": "PAPER 4세션(각 100만원, 합산 400만원)은 종목별 available*target_weight(<=25%)를 적용하므로 합산 자본 대비 실질 노출이 공유 자본 원형의 약 1/4 수준이며 거래 횟수·PF·Sharpe 구조는 보존된다."
+  }
+}
