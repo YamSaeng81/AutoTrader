@@ -55,3 +55,5 @@ restart-test-work/
 /.graphify_detect.json
 /.playwright-cli/
 scripts/d1_trend_study/cache/
+scripts/alpha4_tsmom_study/cache/
+scripts/alpha5_panic_reversal/cache/
