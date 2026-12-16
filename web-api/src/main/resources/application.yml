@@ -122,6 +122,11 @@ app:
   # 숨기지 않고 EXCLUDED_EXTERNAL 로 투명 표시하되 DB 실자금 추적 포지션이 0건일 때만 종합 불일치에서 제외한다.
   reconciliation:
     ignored-currencies: ${ACCOUNT_RECONCILIATION_IGNORED_CURRENCIES:}
+  # FD05 1차 — 일일 핵심 스케줄 작업(05:00 아침 브리핑, 08:30 운영 건전성 점검) 무응답/누락 워치독
+  # 기본 비활성(false): 배포 후 1일 이상 정상 이력(BRIEFING_DAILY, daily_health_snapshot.status='OK') 확인 뒤 환경변수로 활성화.
+  watchdog:
+    enabled: ${SCHEDULED_JOB_WATCHDOG_ENABLED:false}
+    startup-grace-minutes: ${SCHEDULED_JOB_WATCHDOG_STARTUP_GRACE_MIN:10}
 
 cors:
   allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000}

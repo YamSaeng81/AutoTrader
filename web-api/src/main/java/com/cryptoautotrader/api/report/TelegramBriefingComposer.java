@@ -50,6 +50,8 @@ public class TelegramBriefingComposer {
     /** 거래량 급증 강조 임계(%) */
     private static final BigDecimal VOL_SURGE_HIGHLIGHT = BigDecimal.valueOf(50);
     private static final String FNG_URL = "https://api.alternative.me/fng/";
+    /** 테스트 환경에서 외부 네트워크 격리를 지키기 위해 URL을 필드로 관리(빈 값이면 조회 스킵). */
+    private String fngUrl = FNG_URL;
 
     private final LogAnalyzerService logAnalyzer;
     private final MarketTrendScanner trendScanner;
@@ -61,8 +63,21 @@ public class TelegramBriefingComposer {
     private final HttpClient httpClient = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(8)).build();
 
-    /** 아침 브리핑 전체 전송 */
+    /** 아침 브리핑 전체 전송 (기존 void 호출부 호환) */
     public void sendMorningBriefing() {
+        sendMorningBriefingWithResult();
+    }
+
+    /**
+     * 아침 브리핑 3개 섹션(시황·시스템·뉴스)을 순서대로 전송하고 {@code telegram_notification_log}에
+     * {@code BRIEFING_DAILY} 유형으로 이력을 남긴다(FD05 1차).
+     *
+     * <p>각 섹션은 {@link TelegramNotificationService#sendMorningBriefingSectionSync(String, String)}를
+     * 통해 최대 3회 재시도 후 최종 결과를 DB에 기록하며, 앞 섹션 전송이 실패해도 나머지 섹션은 계속 시도한다.</p>
+     *
+     * @return 3개 섹션 모두 전송에 성공했으면 {@code true}
+     */
+    public boolean sendMorningBriefingWithResult() {
         Instant now  = Instant.now();
         Instant from = now.minus(WINDOW_HOURS, ChronoUnit.HOURS);
         String today = DATE_KST.format(now);
@@ -72,10 +87,16 @@ public class TelegramBriefingComposer {
         NoTradeFunnel funnel = logAnalyzer.buildNoTradeFunnel(from, now);
         String fearGreed = fetchFearGreed();
 
-        telegram.sendMarkdown(buildMarketSection(today, report, trends, fearGreed));
-        telegram.sendMarkdown(buildSystemSection(report, funnel));
-        telegram.sendMarkdown(buildNewsSection());
-        log.info("[TelegramBriefing] 아침 브리핑 전송 완료 — 추세 {}개, F&G={}", trends.size(), fearGreed);
+        boolean marketOk = telegram.sendMorningBriefingSectionSync(
+                "아침브리핑-시황", buildMarketSection(today, report, trends, fearGreed));
+        boolean systemOk = telegram.sendMorningBriefingSectionSync(
+                "아침브리핑-시스템", buildSystemSection(report, funnel));
+        boolean newsOk = telegram.sendMorningBriefingSectionSync(
+                "아침브리핑-뉴스", buildNewsSection());
+        boolean allOk = marketOk && systemOk && newsOk;
+        log.info("[TelegramBriefing] 아침 브리핑 전송 완료 — allOk={} (시황={}, 시스템={}, 뉴스={}), 추세 {}개, F&G={}",
+                allOk, marketOk, systemOk, newsOk, trends.size(), fearGreed);
+        return allOk;
     }
 
     // ── 1) AI 시황 + 공포탐욕 + 추세 스캔 ─────────────────────────────────────
@@ -253,11 +274,14 @@ public class TelegramBriefingComposer {
 
     // ── 전문가 지표: 공포·탐욕 지수 ───────────────────────────────────────────
 
-    /** alternative.me 공포·탐욕 지수. 실패 시 null(브리핑엔 생략). */
+    /** alternative.me 공포·탐욕 지수. 실패 또는 URL 미설정 시 null(브리핑엔 생략). */
     private String fetchFearGreed() {
+        if (fngUrl == null || fngUrl.isBlank()) {
+            return null;
+        }
         try {
             HttpRequest req = HttpRequest.newBuilder()
-                    .uri(URI.create(FNG_URL)).timeout(Duration.ofSeconds(8))
+                    .uri(URI.create(fngUrl)).timeout(Duration.ofSeconds(8))
                     .header("Accept", "application/json").GET().build();
             HttpResponse<String> resp = httpClient.send(req, HttpResponse.BodyHandlers.ofString());
             if (resp.statusCode() != 200) return null;

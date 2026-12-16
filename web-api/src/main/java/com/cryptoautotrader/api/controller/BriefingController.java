@@ -27,7 +27,7 @@ public class BriefingController {
     @PostMapping("/telegram/trigger")
     public ApiResponse<Map<String, Object>> triggerTelegramBriefing() {
         log.info("[BriefingController] 텔레그램 아침 브리핑 수동 트리거");
-        telegramBriefingComposer.sendMorningBriefing();
-        return ApiResponse.ok(Map.of("sent", true, "channel", "telegram"));
+        boolean sent = telegramBriefingComposer.sendMorningBriefingWithResult();
+        return ApiResponse.ok(Map.of("sent", sent, "channel", "telegram"));
     }
 }

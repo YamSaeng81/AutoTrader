@@ -702,6 +702,51 @@ public class TelegramNotificationService {
     /** 일반 실거래 비상·SL 감시 이상 알림 유형 — 이력 {@code type} 열(30자) 안. */
     static final String LIVE_EMERGENCY = "LIVE_EMERGENCY";
 
+    /**
+     * 일일 운영 건전성 점검(08:30 KST 또는 수동) 이상 감지·실행 실패 알림 — FD05 1차 (2026-12-16).
+     *
+     * <p>종전에는 Discord 웹훅으로만 통지하고 점검 자체 예외는 로그에만 남겼다.
+     * {@link #RETRY_TYPES}에 편입해 최대 3회 재시도와 큐 포화 이력({@code success=false}) 보존을 보장한다.</p>
+     */
+    public void notifyHealthCheckAlert(String message) {
+        sendMarkdownAndLog(message, HEALTH_CHECK_ALERT, "건전성점검");
+    }
+
+    /** 운영 건전성 점검 알림 유형 — 이력 {@code type} 열(30자) 안, 구분자('|') 미포함. */
+    public static final String HEALTH_CHECK_ALERT = "HEALTH_CHECK_ALERT";
+
+    /**
+     * 매일 05:00 KST 텔레그램 아침 시황 브리핑 섹션 동기 전송 — FD05 1차 (2026-12-16).
+     *
+     * <p>종전 {@link #sendMarkdown(String)} 직접 호출은 이력 기록과 재시도가 모두 빠져 있었다.
+     * 3개 섹션(시황·시스템·뉴스)의 순서 보존과 {@code BriefingController} 동기 계약 유지를 위해
+     * 호출 스레드({@code taskExecutor} 또는 수동 HTTP 요청 스레드)에서 {@link #doSendMarkdownAndLog}를 실행해
+     * {@link #RETRY_TYPES} 재시도와 {@code telegram_notification_log} 기록을 보장한다.</p>
+     *
+     * @param sectionLabel 이력 세션 라벨(예: {@code "아침브리핑-시황"})
+     * @param markdown     전송할 본문
+     * @return 전송 성공 여부({@code telegram.enabled=false}인 시험 환경에서는 {@code true})
+     */
+    public boolean sendMorningBriefingSectionSync(String sectionLabel, String markdown) {
+        return doSendMarkdownAndLog(markdown, BRIEFING_DAILY, sectionLabel);
+    }
+
+    /** 일일 아침 브리핑 알림 유형 — 이력 {@code type} 열(30자) 안, 구분자('|') 미포함. */
+    public static final String BRIEFING_DAILY = "BRIEFING_DAILY";
+
+    /**
+     * 일일 핵심 스케줄 작업(브리핑·건전성 점검) 무응답/누락 워치독 경보 — FD05 1차 (2026-12-16).
+     *
+     * <p>{@link #RETRY_TYPES}에 편입해 재시도 및 큐 포화 이력 보존을 보장하며, 본문에 포함된
+     * 날짜별 중복 방지 키로 재기동 간에도 동일 일자 중복 경보를 억제한다.</p>
+     */
+    public void notifyWatchdogAlert(String message) {
+        sendMarkdownAndLog(message, WATCHDOG_ALERT, "스케줄감시");
+    }
+
+    /** 스케줄 무응답/누락 워치독 경보 유형 — 이력 {@code type} 열(30자) 안, 구분자('|') 미포함. */
+    public static final String WATCHDOG_ALERT = "WATCHDOG_ALERT";
+
     // ── 데이터 수집 완료 알림 ─────────────────────────────────────────────────
 
     /**
@@ -809,7 +854,8 @@ public class TelegramNotificationService {
      */
     static final Set<String> RETRY_TYPES = Set.of(
             "STOP_LOSS", "SESSION_STOP", "RISK_LIMIT", "CLEANUP_NEEDS_HUMAN", "CLEANUP_INCOMPLETE", "EXCHANGE_DOWN",
-            "CANDLE_REFRESH_REPORT", DYN_EMERGENCY, LIVE_EMERGENCY);
+            "CANDLE_REFRESH_REPORT", DYN_EMERGENCY, LIVE_EMERGENCY,
+            HEALTH_CHECK_ALERT, BRIEFING_DAILY, WATCHDOG_ALERT);
 
     /** 재시도 총 횟수(최초 시도 포함) */
     private static final int RETRY_MAX_ATTEMPTS = 3;
@@ -870,6 +916,23 @@ public class TelegramNotificationService {
 
     private void recordQueueRejected(String type, String sessionLabel, String text) {
         TelegramNotificationLogEntity row = new TelegramNotificationLogEntity(type, sessionLabel, QUEUE_REJECTED_MARK + text, false);
+        saveLogIsolated(row, "큐 진입 실패 이력 저장 실패");
+    }
+
+    /**
+     * 동기 전송 및 최종 이력 저장 — {@code sendTestMessage()}, {@code sendMorningBriefingSectionSync()} 및
+     * 비동기 실행기 내부에서 공용으로 사용한다. 이력은 재시도가 끝난 뒤 최종 결과로 한 줄만 남기며,
+     * 호출 스레드에 열려 있는 바깥 트랜잭션의 롤백이나 제약 위반이 서로 영향을 주지 않도록
+     * {@code REQUIRES_NEW}로 격리 저장한다.
+     */
+    // 테스트에서 이력 기록(최종 성공·최종 실패)을 직접 검증할 수 있게 package-private
+    boolean doSendMarkdownAndLog(String text, String type, String sessionLabel) {
+        boolean success = sendWithRetry(text, type);
+        saveLogIsolated(new TelegramNotificationLogEntity(type, sessionLabel, text, success), "이력 저장 실패");
+        return success;
+    }
+
+    private void saveLogIsolated(TelegramNotificationLogEntity row, String failurePrefix) {
         try {
             if (transactionManager == null) {
                 logRepository.save(row);
@@ -879,20 +942,8 @@ public class TelegramNotificationService {
             tx.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
             tx.executeWithoutResult(s -> logRepository.save(row));
         } catch (Exception e) {
-            log.warn("[Telegram] 큐 진입 실패 이력 저장 실패: {}", e.getMessage());
+            log.warn("[Telegram] {}: {}", failurePrefix, e.getMessage());
         }
-    }
-
-    /** 동기 전송 — sendTestMessage()에서만 사용. 이력은 재시도가 끝난 뒤 최종 결과로 한 줄만 남긴다. */
-    // 테스트에서 이력 기록(최종 성공·최종 실패)을 직접 검증할 수 있게 package-private
-    boolean doSendMarkdownAndLog(String text, String type, String sessionLabel) {
-        boolean success = sendWithRetry(text, type);
-        try {
-            logRepository.save(new TelegramNotificationLogEntity(type, sessionLabel, text, success));
-        } catch (Exception e) {
-            log.warn("[Telegram] 이력 저장 실패: {}", e.getMessage());
-        }
-        return success;
     }
 
     /**

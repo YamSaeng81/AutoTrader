@@ -865,3 +865,10 @@ CREATE INDEX IF NOT EXISTS idx_capital_ledger_order
 ALTER TABLE execution_drift_log ADD COLUMN IF NOT EXISTS order_id BIGINT;
 CREATE UNIQUE INDEX IF NOT EXISTS uk_execution_drift_order_id
     ON execution_drift_log (order_id);
+
+-- V103 — FD05 1차 daily_health_snapshot 실행 상태·오류 유형·실행 출처 (2026-12-16)
+ALTER TABLE daily_health_snapshot ADD COLUMN IF NOT EXISTS status         VARCHAR(16)  NOT NULL DEFAULT 'OK';
+ALTER TABLE daily_health_snapshot ADD COLUMN IF NOT EXISTS error_type     VARCHAR(200);
+ALTER TABLE daily_health_snapshot ADD COLUMN IF NOT EXISTS trigger_source VARCHAR(16)  NOT NULL DEFAULT 'SCHEDULED';
+CREATE INDEX IF NOT EXISTS idx_daily_health_snapshot_checked_status
+    ON daily_health_snapshot (checked_at DESC, status);

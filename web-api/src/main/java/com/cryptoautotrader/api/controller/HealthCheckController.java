@@ -34,8 +34,18 @@ public class HealthCheckController {
 
     @PostMapping("/trigger")
     public ApiResponse<Map<String, Object>> trigger() {
-        healthCheckService.runDailyCheck();
-        return ApiResponse.ok(Map.of("triggered", true));
+        DailyHealthSnapshotEntity snapshot = healthCheckService.runManualCheck();
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("triggered", true);
+        if (snapshot != null) {
+            body.put("id", snapshot.getId());
+            body.put("status", snapshot.getStatus());
+            body.put("triggerSource", snapshot.getTriggerSource());
+            if (snapshot.getErrorType() != null) {
+                body.put("errorType", snapshot.getErrorType());
+            }
+        }
+        return ApiResponse.ok(body);
     }
 
     @GetMapping("/history")
@@ -53,6 +63,9 @@ public class HealthCheckController {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("id", s.getId());
         m.put("checkedAt", s.getCheckedAt());
+        m.put("status", s.getStatus());
+        m.put("errorType", s.getErrorType());
+        m.put("triggerSource", s.getTriggerSource());
         m.put("balanceMismatchCount", s.getBalanceMismatchCount());
         m.put("balanceMismatchDetail", s.getBalanceMismatchDetail());
         m.put("orderSequenceGap", s.getOrderSequenceGap());

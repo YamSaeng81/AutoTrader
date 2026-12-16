@@ -14,13 +14,19 @@ import com.cryptoautotrader.api.repository.PositionRepository;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -58,6 +64,13 @@ public class OperationalHealthCheckService {
 
     private static final String CHANNEL_TYPE = "TRADING_REPORT";
     private static final String MESSAGE_TYPE = "HEALTH_CHECK";
+    public static final String STATUS_OK = "OK";
+    public static final String STATUS_FAILED = "FAILED";
+    public static final String TRIGGER_SCHEDULED = "SCHEDULED";
+    public static final String TRIGGER_MANUAL = "MANUAL";
+    private static final int MAX_ERROR_TYPE_LENGTH = 200;
+    private static final DateTimeFormatter KST_FMT =
+            DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss").withZone(ZoneId.of("Asia/Seoul"));
 
     /** 매수/매도 진행 중일 수 있는 구간 — 이 시간 이내 갱신된 세션은 잔고 정합성 검사에서 제외 */
     private static final long BALANCE_CHECK_GRACE_MIN = 5;
@@ -78,23 +91,56 @@ public class OperationalHealthCheckService {
     private final DailyHealthSnapshotRepository snapshotRepository;
     private final DiscordWebhookClient discordClient;
 
+    /** FD05 1차 — 기존 6-인자 생성자 호환성을 유지하면서 텔레그램 경보 및 REQUIRES_NEW 실패 스냅샷을 지원한다. */
+    @Autowired(required = false)
+    private TelegramNotificationService telegramNotificationService;
+
+    @Autowired(required = false)
+    private PlatformTransactionManager transactionManager;
+
     // ── 스케줄 ────────────────────────────────────────────────────────────────
 
-    /** 매일 08:30 KST 실행 */
+    /** 매일 08:30 KST 자동 실행 */
     @Scheduled(cron = "0 30 8 * * *", zone = "Asia/Seoul")
     public void runDailyCheck() {
-        log.info("[HealthCheck] 일일 운영 건전성 점검 시작");
+        executeCheck(TRIGGER_SCHEDULED);
+    }
+
+    /**
+     * 수동 운영 건전성 점검 실행({@code POST /api/v1/admin/health-check/trigger}).
+     *
+     * <p>자동 점검과 동일한 4대 점검을 수행하되 {@code trigger_source = 'MANUAL'}로 기록한다.
+     * 점검 중 예외가 발생하면 {@code status = 'FAILED'} 스냅샷을 별도 트랜잭션에 남기고 텔레그램 경보를 발송한다.</p>
+     *
+     * @return 저장된 스냅샷(DB 장애로 실패 스냅샷 저장마저 실패하면 {@code null})
+     */
+    public DailyHealthSnapshotEntity runManualCheck() {
+        return executeCheck(TRIGGER_MANUAL);
+    }
+
+    /**
+     * 4대 건전성 점검을 실행하고 결과(또는 실패) 스냅샷 저장 및 Discord·Telegram 경보까지 수행한다.
+     *
+     * @param triggerSource {@link #TRIGGER_SCHEDULED} 또는 {@link #TRIGGER_MANUAL}
+     * @return 저장된 스냅샷 엔티티(실패 스냅샷 저장 자체가 실패하면 {@code null})
+     */
+    DailyHealthSnapshotEntity executeCheck(String triggerSource) {
+        log.info("[HealthCheck] 일일 운영 건전성 점검 시작 (trigger={})", triggerSource);
         try {
             Result result = check();
-            persist(result);
+            DailyHealthSnapshotEntity saved = persist(result, triggerSource);
             if (result.hasAnomaly()) {
-                sendAlert(result);
+                sendAnomalyAlerts(result, triggerSource);
             } else {
-                log.info("[HealthCheck] 이상 없음 (세션 {}, 유령 포지션 검사 완료, 고착 포지션 검사 완료)",
-                        result.balanceMismatches.size());
+                log.info("[HealthCheck] 이상 없음 (trigger={}, 잔고불일치={}, 유령={}, 고착={})",
+                        triggerSource, result.balanceMismatches.size(), result.ghosts.size(), result.stuck.size());
             }
+            return saved;
         } catch (Exception e) {
-            log.error("[HealthCheck] 점검 중 오류", e);
+            log.error("[HealthCheck] 점검 중 오류 (trigger={})", triggerSource, e);
+            DailyHealthSnapshotEntity failed = persistFailureInNewTx(triggerSource, e);
+            sendFailureTelegramAlert(triggerSource, e);
+            return failed;
         }
     }
 
@@ -229,7 +275,7 @@ public class OperationalHealthCheckService {
 
     // ── 저장 ──────────────────────────────────────────────────────────────────
 
-    private void persist(Result r) {
+    private DailyHealthSnapshotEntity persist(Result r, String triggerSource) {
         DailyHealthSnapshotEntity entity = DailyHealthSnapshotEntity.builder()
                 .balanceMismatchCount(r.balanceMismatches.size())
                 .balanceMismatchDetail(r.balanceMismatches.stream().map(BalanceMismatch::toMap).toList())
@@ -239,11 +285,127 @@ public class OperationalHealthCheckService {
                 .ghostPositionDetail(r.ghosts.stream().map(GhostPosition::toMap).toList())
                 .stuckPositionCount(r.stuck.size())
                 .stuckPositionDetail(r.stuck.stream().map(StuckPosition::toMap).toList())
+                .status(STATUS_OK)
+                .triggerSource(triggerSource)
                 .build();
-        snapshotRepository.save(entity);
+        return snapshotRepository.save(entity);
+    }
+
+    /**
+     * 점검 중 예외가 발생했을 때 {@code status = 'FAILED'} 스냅샷을 별도 트랜잭션({@code REQUIRES_NEW})으로 저장한다.
+     *
+     * <p>점검 도중 DB 예외로 현재 트랜잭션이 오염됐더라도 실패 흔적이 반드시 남도록 격리하며,
+     * DB 자체가 불가한 경우에도 예외를 삼켜 후속 텔레그램 실패 경보가 누락되지 않게 한다.</p>
+     */
+    private DailyHealthSnapshotEntity persistFailureInNewTx(String triggerSource, Exception cause) {
+        String errorSummary = formatErrorType(cause);
+        DailyHealthSnapshotEntity entity = DailyHealthSnapshotEntity.builder()
+                .balanceMismatchCount(0)
+                .balanceMismatchDetail(List.of())
+                .orderSequenceGap(0)
+                .sequenceGapChecked(false)
+                .ghostPositionCount(0)
+                .ghostPositionDetail(List.of())
+                .stuckPositionCount(0)
+                .stuckPositionDetail(List.of())
+                .status(STATUS_FAILED)
+                .errorType(errorSummary)
+                .triggerSource(triggerSource)
+                .build();
+        try {
+            if (transactionManager == null) {
+                return snapshotRepository.save(entity);
+            }
+            TransactionTemplate tx = new TransactionTemplate(transactionManager);
+            tx.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+            return tx.execute(s -> snapshotRepository.save(entity));
+        } catch (Exception saveEx) {
+            log.error("[HealthCheck] 실패 스냅샷 저장 실패 (trigger={}): {}", triggerSource, saveEx.getMessage());
+            return null;
+        }
+    }
+
+    static String formatErrorType(Throwable cause) {
+        if (cause == null) return "UnknownError";
+        String cls = cause.getClass().getSimpleName();
+        String msg = cause.getMessage();
+        String combined = (msg == null || msg.isBlank()) ? cls : cls + ": " + msg.replace('\n', ' ').replace('\r', ' ').trim();
+        return combined.length() > MAX_ERROR_TYPE_LENGTH
+                ? combined.substring(0, MAX_ERROR_TYPE_LENGTH)
+                : combined;
     }
 
     // ── 알림 ──────────────────────────────────────────────────────────────────
+
+    /** 이상 감지 시 Discord와 Telegram(재시도 유형)을 독립적으로 통지한다. */
+    private void sendAnomalyAlerts(Result r, String triggerSource) {
+        try {
+            sendAlert(r);
+        } catch (Exception e) {
+            log.warn("[HealthCheck] Discord 이상 알림 전송 중 예외 — Telegram 경보는 계속 시도한다: {}", e.getMessage());
+        }
+        sendAnomalyTelegramAlert(r, triggerSource);
+    }
+
+    private void sendAnomalyTelegramAlert(Result r, String triggerSource) {
+        if (telegramNotificationService == null) return;
+        try {
+            StringBuilder sb = new StringBuilder();
+            boolean hasCritical = !r.balanceMismatches.isEmpty() || !r.ghosts.isEmpty()
+                    || (r.sequenceGap.checked && r.sequenceGap.gap > 0);
+            sb.append(hasCritical ? "🔴" : "🟡")
+              .append(" *운영 건전성 점검 — 이상 ").append(r.totalAnomalyCount()).append("건*\n\n");
+            sb.append("• 실행 출처: `").append(triggerSource).append("`\n");
+            if (!r.balanceMismatches.isEmpty()) {
+                sb.append("• 잔고 정합성 이상: `").append(r.balanceMismatches.size()).append("건`\n");
+                r.balanceMismatches.stream().limit(5).forEach(m ->
+                        sb.append("  - ").append(m.kind).append("#").append(m.sessionId)
+                          .append(" avail=").append(m.available).append(" total=").append(m.total).append("\n"));
+            }
+            if (r.sequenceGap.checked && r.sequenceGap.gap > 0) {
+                sb.append("• 주문 시퀀스 갭: `").append(r.sequenceGap.gap).append("건`\n");
+            }
+            if (!r.ghosts.isEmpty()) {
+                sb.append("• 유령 포지션: `").append(r.ghosts.size()).append("건`\n");
+                r.ghosts.stream().limit(5).forEach(g ->
+                        sb.append("  - ").append(g.kind).append("#").append(g.sessionId)
+                          .append(" pos=").append(g.positionId).append(" ").append(g.coinPair).append("\n"));
+            }
+            if (!r.stuck.isEmpty()) {
+                sb.append("• 무출구 고착 포지션: `").append(r.stuck.size()).append("건`\n");
+                r.stuck.stream().limit(5).forEach(s ->
+                        sb.append("  - ").append(s.kind).append("#").append(s.sessionId)
+                          .append(" pos=").append(s.positionId).append(" ").append(s.coinPair)
+                          .append(" ").append(s.heldHours).append("h\n"));
+            }
+            sb.append("• 시각: `").append(KST_FMT.format(Instant.now())).append("`");
+            telegramNotificationService.notifyHealthCheckAlert(sb.toString());
+        } catch (Exception e) {
+            log.warn("[HealthCheck] Telegram 이상 알림 전송 실패: {}", e.getMessage());
+        }
+    }
+
+    private void sendFailureTelegramAlert(String triggerSource, Exception cause) {
+        if (telegramNotificationService == null) return;
+        try {
+            String safeError = sanitizeForTelegram(formatErrorType(cause));
+            String msg = String.format(
+                    "🔴 *운영 건전성 점검 실행 실패*\n\n" +
+                    "• 실행 출처: `%s`\n" +
+                    "• 오류: `%s`\n" +
+                    "• 조치: DB 및 서버 로그 확인 후 수동 점검을 재실행하세요\n" +
+                    "• 시각: `%s`",
+                    triggerSource, safeError, KST_FMT.format(Instant.now()));
+            telegramNotificationService.notifyHealthCheckAlert(msg);
+        } catch (Exception e) {
+            log.warn("[HealthCheck] Telegram 실행 실패 알림 전송 실패: {}", e.getMessage());
+        }
+    }
+
+    private static String sanitizeForTelegram(String text) {
+        if (text == null) return "";
+        return text.replace("*", "").replace("`", "'").replace("|", "/");
+    }
 
     private void sendAlert(Result r) {
         StringBuilder desc = new StringBuilder();
