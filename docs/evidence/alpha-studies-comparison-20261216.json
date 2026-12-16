@@ -1,0 +1,327 @@
+﻿{
+  "studies": {
+    "alpha3_d1_donchian": {
+      "dev": {
+        "decision": "DROP_DEV",
+        "base": {
+          "net_return": 7.473241455307239,
+          "sharpe": 1.745706967592682,
+          "mdd": 0.24497376334417076,
+          "completed_trades": 230,
+          "net_pf": 3.559532760604023
+        },
+        "stress": {
+          "net_return": 7.075371089057231,
+          "net_pf": 3.431714272545629
+        },
+        "mdd_2022": 0.2079050899085414,
+        "failed_gates": [
+          "mdd_2022"
+        ]
+      }
+    },
+    "alpha4_d1_tsmom": {
+      "dev": {
+        "decision": "PASS_OPEN_HOLDOUT",
+        "base": {
+          "net_return": 1.6327336165445296,
+          "sharpe": 1.5162293543299377,
+          "mdd": 0.17215759232738914,
+          "completed_trades": null,
+          "net_pf": null
+        },
+        "stress": {
+          "net_return": 1.5423645287396708,
+          "net_pf": null
+        },
+        "mdd_2022": 0.019070991590692588,
+        "failed_gates": []
+      },
+      "holdout": {
+        "decision": "DROP_HOLDOUT",
+        "base": {
+          "net_return": -0.02372425755230201,
+          "sharpe": -0.02605746556139465,
+          "mdd": 0.20314054446763197,
+          "completed_trades": null,
+          "net_pf": null
+        },
+        "stress": {
+          "net_return": -0.03915036265196137,
+          "net_pf": null
+        },
+        "mdd_2022": null,
+        "failed_gates": [
+          "base_pf_and_return",
+          "base_sharpe",
+          "stress_sharpe_and_return",
+          "without_top_market"
+        ]
+      }
+    },
+    "alpha5_d1_panic": {
+      "dev": {
+        "decision": "DROP_DEV",
+        "base": {
+          "net_return": -0.14671178084546188,
+          "sharpe": -0.24073462695730727,
+          "mdd": 0.2699769585508154,
+          "completed_trades": 86,
+          "net_pf": 0.6890256527833062
+        },
+        "stress": {
+          "net_return": -0.17535642288287545,
+          "net_pf": 0.6348066225073108
+        },
+        "mdd_2022": 0.17518697381969295,
+        "failed_gates": [
+          "base_mdd",
+          "base_net_pf",
+          "base_sharpe",
+          "stress_net_pf_and_return",
+          "without_top_market"
+        ]
+      }
+    },
+    "alpha6_h4_trend": {
+      "dev": {
+        "decision": "PASS_OPEN_HOLDOUT",
+        "base": {
+          "net_return": 4.7276689578675555,
+          "sharpe": 2.220503334776663,
+          "mdd": 0.11123785070134318,
+          "completed_trades": 149,
+          "net_pf": 5.799431412333079
+        },
+        "stress": {
+          "net_return": 4.407530146889095,
+          "net_pf": 5.363777489764978
+        },
+        "mdd_2022": 0.11010376845838821,
+        "failed_gates": []
+      },
+      "holdout": {
+        "decision": "PASS_HOLDOUT",
+        "base": {
+          "net_return": 0.3376001884776878,
+          "sharpe": 1.0371230048032802,
+          "mdd": 0.14470618718291617,
+          "completed_trades": 64,
+          "net_pf": 1.8592926393631117
+        },
+        "stress": {
+          "net_return": 0.3015306825440698,
+          "net_pf": 1.7435000546011497
+        },
+        "mdd_2022": null,
+        "failed_gates": []
+      }
+    },
+    "alpha7_h4_rs": {
+      "dev": {
+        "decision": "DROP_DEV",
+        "base": {
+          "net_return": 5.22890475392307,
+          "sharpe": 2.1292976425605676,
+          "mdd": 0.19514559290650935,
+          "completed_trades": 374,
+          "net_pf": 1.997402416449338
+        },
+        "stress": {
+          "net_return": 4.09750573326203,
+          "net_pf": 1.8148852262682746
+        },
+        "mdd_2022": 0.16406608738806183,
+        "failed_gates": [
+          "mdd_2022"
+        ]
+      }
+    },
+    "alpha8_h4_pullback": {
+      "dev": {
+        "decision": "DROP_DEV",
+        "base": {
+          "net_return": -0.08565407689734961,
+          "sharpe": -0.2601489926984754,
+          "mdd": 0.14516435509757475,
+          "completed_trades": 210,
+          "net_pf": 0.8796806629765542
+        },
+        "stress": {
+          "net_return": -0.15064675390497573,
+          "net_pf": 0.785837708729743
+        },
+        "mdd_2022": 0.03626177438236333,
+        "failed_gates": [
+          "base_net_pf",
+          "base_sharpe",
+          "stress_net_pf_and_return",
+          "without_top_market"
+        ]
+      }
+    },
+    "alpha9_h4_breadth": {
+      "dev": {
+        "decision": "DROP_DEV",
+        "base": {
+          "net_return": 6.223440343708646,
+          "sharpe": 2.1747837986659153,
+          "mdd": 0.17261792506978113,
+          "completed_trades": 162,
+          "net_pf": 4.222609680930654
+        },
+        "stress": {
+          "net_return": 5.841886577053901,
+          "net_pf": 3.998250868843994
+        },
+        "mdd_2022": 0.15849587862179237,
+        "failed_gates": [
+          "mdd_2022"
+        ]
+      }
+    },
+    "alpha10_h4_breadth_trail": {
+      "dev": {
+        "decision": "PASS_OPEN_HOLDOUT",
+        "base": {
+          "net_return": 11.435747420059885,
+          "sharpe": 2.5947940905342795,
+          "mdd": 0.1292404160314462,
+          "completed_trades": 595,
+          "net_pf": 3.6140274834833486
+        },
+        "stress": {
+          "net_return": 9.85083955450127,
+          "net_pf": 3.2820896900902223
+        },
+        "mdd_2022": 0.06582348569612162,
+        "failed_gates": []
+      },
+      "holdout": {
+        "decision": "DROP_HOLDOUT",
+        "base": {
+          "net_return": -0.015942344514971785,
+          "sharpe": 0.04161694197036676,
+          "mdd": 0.26980503211815565,
+          "completed_trades": 358,
+          "net_pf": 0.9777854128395472
+        },
+        "stress": {
+          "net_return": -0.10246541781184748,
+          "net_pf": 0.8634846345136102
+        },
+        "mdd_2022": null,
+        "failed_gates": [
+          "base_mdd",
+          "base_net_pf",
+          "base_sharpe",
+          "stress_net_pf_and_return",
+          "without_top_market"
+        ]
+      }
+    }
+  },
+  "missing_files": [],
+  "correlation": {
+    "dev": {
+      "alpha10_h4_breadth_trail": {
+        "alpha10_h4_breadth_trail": 1.0,
+        "alpha3_d1_donchian": 0.725723804264557,
+        "alpha4_d1_tsmom": 0.5706770970160142,
+        "alpha5_d1_panic": 0.004110350081985444,
+        "alpha6_h4_trend": 0.7131960192268968,
+        "alpha7_h4_rs": 0.7768312101334921,
+        "alpha8_h4_pullback": 0.27098796781033097,
+        "alpha9_h4_breadth": 0.8097844245334598
+      },
+      "alpha3_d1_donchian": {
+        "alpha10_h4_breadth_trail": 0.725723804264557,
+        "alpha3_d1_donchian": 1.0,
+        "alpha4_d1_tsmom": 0.5791460084019174,
+        "alpha5_d1_panic": 0.07279827037987759,
+        "alpha6_h4_trend": 0.6332751189360545,
+        "alpha7_h4_rs": 0.6518095679921962,
+        "alpha8_h4_pullback": 0.3257388711599622,
+        "alpha9_h4_breadth": 0.7727277454843607
+      },
+      "alpha4_d1_tsmom": {
+        "alpha10_h4_breadth_trail": 0.5706770970160142,
+        "alpha3_d1_donchian": 0.5791460084019174,
+        "alpha4_d1_tsmom": 1.0,
+        "alpha5_d1_panic": 0.13537733865964194,
+        "alpha6_h4_trend": 0.5808625545802946,
+        "alpha7_h4_rs": 0.5362273808082204,
+        "alpha8_h4_pullback": 0.5484031059470141,
+        "alpha9_h4_breadth": 0.5353531914418985
+      },
+      "alpha5_d1_panic": {
+        "alpha10_h4_breadth_trail": 0.004110350081985444,
+        "alpha3_d1_donchian": 0.07279827037987759,
+        "alpha4_d1_tsmom": 0.13537733865964194,
+        "alpha5_d1_panic": 1.0,
+        "alpha6_h4_trend": 0.0037218269518969043,
+        "alpha7_h4_rs": 0.0047737050208282485,
+        "alpha8_h4_pullback": 0.03175575933789419,
+        "alpha9_h4_breadth": 0.1036544875338745
+      },
+      "alpha6_h4_trend": {
+        "alpha10_h4_breadth_trail": 0.7131960192268968,
+        "alpha3_d1_donchian": 0.6332751189360545,
+        "alpha4_d1_tsmom": 0.5808625545802946,
+        "alpha5_d1_panic": 0.0037218269518969043,
+        "alpha6_h4_trend": 1.0,
+        "alpha7_h4_rs": 0.6207710044195428,
+        "alpha8_h4_pullback": 0.20064654266520768,
+        "alpha9_h4_breadth": 0.5688695498110019
+      },
+      "alpha7_h4_rs": {
+        "alpha10_h4_breadth_trail": 0.7768312101334921,
+        "alpha3_d1_donchian": 0.6518095679921962,
+        "alpha4_d1_tsmom": 0.5362273808082204,
+        "alpha5_d1_panic": 0.0047737050208282485,
+        "alpha6_h4_trend": 0.6207710044195428,
+        "alpha7_h4_rs": 1.0,
+        "alpha8_h4_pullback": 0.17319764487237888,
+        "alpha9_h4_breadth": 0.728857929017175
+      },
+      "alpha8_h4_pullback": {
+        "alpha10_h4_breadth_trail": 0.27098796781033097,
+        "alpha3_d1_donchian": 0.3257388711599622,
+        "alpha4_d1_tsmom": 0.5484031059470141,
+        "alpha5_d1_panic": 0.03175575933789419,
+        "alpha6_h4_trend": 0.20064654266520768,
+        "alpha7_h4_rs": 0.17319764487237888,
+        "alpha8_h4_pullback": 1.0,
+        "alpha9_h4_breadth": 0.2576572521049424
+      },
+      "alpha9_h4_breadth": {
+        "alpha10_h4_breadth_trail": 0.8097844245334598,
+        "alpha3_d1_donchian": 0.7727277454843607,
+        "alpha4_d1_tsmom": 0.5353531914418985,
+        "alpha5_d1_panic": 0.1036544875338745,
+        "alpha6_h4_trend": 0.5688695498110019,
+        "alpha7_h4_rs": 0.728857929017175,
+        "alpha8_h4_pullback": 0.2576572521049424,
+        "alpha9_h4_breadth": 1.0
+      }
+    },
+    "holdout": {
+      "alpha10_h4_breadth_trail": {
+        "alpha10_h4_breadth_trail": 1.0,
+        "alpha4_d1_tsmom": 0.496746706335889,
+        "alpha6_h4_trend": 0.7451505542920437
+      },
+      "alpha4_d1_tsmom": {
+        "alpha10_h4_breadth_trail": 0.496746706335889,
+        "alpha4_d1_tsmom": 1.0,
+        "alpha6_h4_trend": 0.4244077556113107
+      },
+      "alpha6_h4_trend": {
+        "alpha10_h4_breadth_trail": 0.7451505542920437,
+        "alpha4_d1_tsmom": 0.4244077556113107,
+        "alpha6_h4_trend": 1.0
+      }
+    }
+  },
+  "correlation_definition": "separate dev/holdout; daily simple returns; first observation uses initial equity 1; gaps excluded; >=30 shared return dates"
+}

@@ -48,8 +48,8 @@
    - H4(240분봉) 수집·저장·닫힌 봉 판정·최신성 검사는 `timeframe` 일반화로 이미 동작한다.
    - `MarketDataSyncService` 기본 동기화 520봉은 Alpha #6 워밍업 요구치(185봉)를 충분히 충족한다.
 2. **이식 시 반드시 해결해야 할 3가지 갭:**
-   - **갭 A (교차 BTC H4 입력):** `MarketDataSyncService`는 현재 활성 세션의 코인만 동기화하므로, `KRW-ETH`/`KRW-SOL`/`KRW-XRP` 세션에서도 `KRW-BTC` H4 캔들이 항상 동기화·전달되도록 보장해야 한다.
-   - **갭 B (포지션 최고 종가 상태):** `PaperPositionEntity`에는 진입 후 최고 종가 컬럼이 없다. Flyway 스키마 변경 없이 **`opened_at` 이후 닫힌 H4 봉의 종가 최댓값**을 캔들 시퀀스에서 결정론적으로 재계산하면 서버 재기동 시에도 상태 유실이 0건이다.
+   - **갭 A (교차 BTC H4 입력 및 EMA180 워밍업 창):** `MarketDataSyncService`는 현재 활성 세션의 코인만 520봉 동기화한다. 520봉 창에서는 EMA180 시드 잔존 가중치가 약 `2.3%` 남아 장기 누적 EMA와 미세 괴리가 생기므로, 2단계 이식 시 **`KRW-BTC` 포함 4종목 H4 캔들을 최소 900봉(`H4TrendExpansionStrategy.RECOMMENDED_EMA_WARMUP_BARS`, 시드 잔존 가중치 `< 0.05%`) 이상** 조회·전달하도록 고정한다.
+   - **갭 B (포지션 최고 종가 상태):** `PaperPositionEntity`에는 진입 후 최고 종가 컬럼이 없다. Flyway 스키마 변경 없이 **`entryBarTime`(신호 봉이 아닌 진입 체결 봉 시작 시각) 이후 닫힌 H4 봉의 종가 최댓값**을 `reconstructHighestClose()`로 결정론적 재계산하면 서버 재기동 시에도 상태 유실이 0건이다.
    - **갭 C (엔진 공통 청산 게이트 충돌 — 최대 리스크):** 기존 `PaperTradingService` / `LiveTradingService`의 고정 SL/TP, `SignalExitGate` 본전 청산 차단(`±0.30%`), `RangeRegimeGate`, 시간 초과 강제 청산이 개입하면 Alpha #6의 고유 청산 규칙(`LL24` + `Chandelier 3.5*ATR24`, 진입 당봉 청산 금지)과 괴리가 발생한다.
 
 ---
@@ -66,10 +66,14 @@
   - Python `evaluate_alpha6_h4.py`와 동일 합성/실제 경계 입력에서 지표·비중·진입/청산 신호가 오차 `1e-9` 이내로 100% 일치함을 JUnit으로 고정.
 
 ### 2단계 — `PAPER` 전용 전향 모의 경로 연결 (별도 PR / 승인 후)
-- `StrategyCatalog`에 `H4_TREND_EXPANSION` 등록 시 `readiness = BLOCKED` (실자금 LIVE/DYNAMIC `allowExperimentalLive=true`로도 100% 차단), `allowedTimeframes = ["H4"]`.
-- `PaperTradingService`에 `H4_TREND_EXPANSION` 전용 평가 분기 추가:
-  - `KRW-BTC` H4 동기화 보장 + `opened_at` 기반 `highest_close` 재계산 + `SignalExitGate`/고정 SL·TP 우회(전략 자체 `LL24`/`Chandelier` 청산 전담) + `target_weight` 사이징.
-- `crypto-trader-frontend` `StrategyType` 및 `/paper-trading` 타임프레임 옵션(`H4`) 추가.
+- `StrategyCatalog`에 `H4_TREND_EXPANSION` 등록 시 `readiness = BLOCKED` (실자금 LIVE/DYNAMIC `allowExperimentalLive=true`로도 100% 차단), `allowedTimeframes = ["H4"]`. Flyway 스키마 변경 0건.
+- 단일 술어 `isH4Trend(session)`로 기존 세션(`H1`/`M15`/`DAILY_SMA20`/`#522..587`/`#607..633`) 경로에 0영향 격리 분기:
+  - `MarketDataSyncService.collectionTargets` (`:101-109`): `H4_TREND_EXPANSION` 활성 시 `KRW-BTC` H4 동기화 자동 포함 및 `SYNC_CANDLE_COUNT` (`:51`) H4 한정 900봉.
+  - `PaperTradingService.fetchRecentCandles` (`:2338`): H4 한정 900봉 조회, 평가 `params` (`:1004-1017`)에 `btcCandles`/`inPosition`/`entryBarTime` 주입.
+  - 진입 게이트 우회: `RangeRegimeGate` (`:1030`), `EntryFilter` (`:1055`).
+  - 캔들·실시간 청산 우회: 트레일링·고정 SL/TP (`:1105-1120`), 시간초과 (`:1145`), `SignalExitGate` (`:1227-1240`), `alignedPriceExits` (`:1359,:1371`), `alignedExitsWithoutCandles` (`:1573,:1584`) → 전략 자체 `LL24`/`Chandelier` 청산 전담.
+  - 사이징(`executeBuy`, `:1965-2030`): `computeTargetWeight(close, atr24)` 연계 및 4종목 공유 자본 vs 세션별 독립 자본 근사 차이를 전향 계획서에 명시.
+- `crypto-trader-frontend` `StrategyType` 및 `/paper-trading` 타임프레임 옵션(`H4`) 추가 + 8개 회귀 테스트(기존 26종·보호 66세션 무영향, LIVE/DYNAMIC 차단, H4 진입/당봉금지/재기동 복원) 작성.
 - 4종목(`BTC/ETH/SOL/XRP`) 전향 모의 세션 사전 등록 및 최소 90~180일 실시간 축적.
 
 ### 3단계 — 제한 실거래 승격 검토 (전향 모의 종료 후 별도 사용자 승인)
