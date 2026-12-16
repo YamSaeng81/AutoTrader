@@ -37,13 +37,13 @@ function ChartTooltip({ active, payload, label }: ChartTooltipProps) {
             <div className="text-slate-600 dark:text-slate-300 mb-1">{label ? format(new Date(label), 'yyyy-MM-dd HH:mm') : ''}</div>
             <div className="font-semibold text-slate-700 dark:text-slate-200">종가: {Number(d?.close).toLocaleString()} KRW</div>
             {order && (
-                <div className={cn('mt-2 pt-2 border-t border-slate-100 space-y-1', isBuy ? 'text-emerald-700' : 'text-rose-600')}>
+                <div className={cn('mt-2 pt-2 border-t border-slate-300 dark:border-slate-700 space-y-1', isBuy ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300')}>
                     <div className="font-bold">{isBuy ? '▲ 매수 체결' : '▼ 매도 체결'}</div>
                     <div>가격: <span className="font-semibold">{Number(order.price).toLocaleString()} KRW</span></div>
                     <div>수량: <span className="font-semibold">{Number(order.quantity).toFixed(6)}</span></div>
                     <div>금액: <span className="font-semibold">{(Number(order.price) * Number(order.quantity)).toLocaleString()} KRW</span></div>
                     {order.signalReason && (
-                        <div className="text-slate-600 dark:text-slate-300 pt-1 border-t border-slate-100 leading-relaxed"><ExitReason reason={order.signalReason} /></div>
+                        <div className="text-slate-600 dark:text-slate-300 pt-1 border-t border-slate-300 dark:border-slate-700 leading-relaxed"><ExitReason reason={order.signalReason} /></div>
                     )}
                 </div>
             )}
@@ -82,7 +82,8 @@ function StrategyLogAccordion({ logs }: { logs: StrategyLogEntry[] | undefined }
     const toggle = (key: string) => {
         setOpenGroups(prev => {
             const next = new Set(prev);
-            next.has(key) ? next.delete(key) : next.add(key);
+            if (next.has(key)) next.delete(key);
+            else next.add(key);
             return next;
         });
     };

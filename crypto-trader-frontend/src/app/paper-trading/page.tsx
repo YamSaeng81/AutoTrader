@@ -15,7 +15,7 @@ import { parseEntryFilter, parseMaxHoldHours, parseVolTarget, sessionCreationOpt
 import { EntryFilterFields } from '@/components/backtest/EntryFilterFields';
 import { MaxHoldHoursField } from '@/components/session-create/MaxHoldHoursField';
 import { VolTargetFields } from '@/components/session-create/VolTargetFields';
-import { isPendingValuation, krwOrDash, pctOrNull, positionStatusLabel, PENDING_VALUATION_LABEL, stopResultText, PaperStopResult } from '@/lib/paperValuation';
+import { isPendingValuation, krwOrDash, pctOrNull, PENDING_VALUATION_LABEL, stopResultText, PaperStopResult } from '@/lib/paperValuation';
 import { ConfirmStopDialog } from '@/components/AccessibleDialog';
 import { apiErrorMessage, requireApiSuccess } from '@/lib/apiFeedback';
 import { runningUnprotectedPaperSessions } from '@/lib/paperSessionProtection.mjs';
@@ -163,7 +163,8 @@ export default function PaperTradingPage() {
             isPaperExperimentSummaryCandidate(sessionFilter, card)
         ))
         : null;
-    const canAddMore = !sessionsError && sessions.filter(session => session.status === 'RUNNING').length < MAX_SESSIONS;
+    const occupiedSlots = sessions.filter(session => session.status === 'RUNNING').length;
+    const canAddMore = !sessionsError && occupiedSlots < MAX_SESSIONS;
 
     const strategyChoices = (strategyCatalog.length > 0
         ? strategyCatalog
@@ -186,11 +187,9 @@ export default function PaperTradingPage() {
     const hasOptionError = Boolean(entryFilterResult.error || holdHoursResult.error || volTargetResult.error);
 
     // DAILY_SMA20 단독 선택으로 전환되면(복수 선택 해제 포함) 항상 H1로 보정한다.
-    useEffect(() => {
-        if (isDailySmaOnly && config.timeframe !== 'H1') {
-            setConfig(c => ({ ...c, timeframe: 'H1' }));
-        }
-    }, [isDailySmaOnly, config.timeframe]);
+    if (isDailySmaOnly && config.timeframe !== 'H1') {
+        setConfig({ ...config, timeframe: 'H1' });
+    }
 
     const toggleStrategy = (name: string) => setSelectedStrategies(prev =>
         prev.includes(name) ? prev.filter(s => s !== name) : [...prev, name],
@@ -266,11 +265,11 @@ export default function PaperTradingPage() {
             {/* Header */}
             <div className="flex items-center justify-between flex-wrap gap-3">
                 <div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                         <Activity className="w-6 h-6 text-indigo-500" />
                         <h1 className="text-2xl font-bold text-slate-800 dark:text-slate-100 tracking-tight">모의투자</h1>
                         {!sessionsError && <span className="ml-1 px-2.5 py-0.5 text-xs font-bold rounded-full bg-indigo-50 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-200 border border-indigo-100">
-                            실행 중 {runningSessions.length}/{MAX_SESSIONS}
+                            전체 슬롯 {occupiedSlots}/{MAX_SESSIONS} (보호 세션 포함)
                         </span>}
                     </div>
                     <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">최대 {MAX_SESSIONS}개 세션을 동시에 운영할 수 있습니다.</p>

@@ -24,7 +24,11 @@ export function useBacktests(page = 0) {
 export function useBacktestDetail(id: string) {
   return useQuery({
     queryKey: backtestKeys.detail(id),
-    queryFn: () => backtestApi.get(id),
+    queryFn: async () => {
+      const response = await backtestApi.get(id);
+      if (!response.success) throw new Error('백테스트 결과 조회에 실패했습니다.');
+      return response;
+    },
     enabled: !!id,
     select: (res) => res?.data ?? null,
   });
@@ -34,7 +38,13 @@ export function useBacktestDetail(id: string) {
 export function useBacktestTrades(id: string, page = 0) {
   return useQuery({
     queryKey: backtestKeys.trades(id, page),
-    queryFn: () => backtestApi.trades(id, page),
+    queryFn: async () => {
+      const response = await backtestApi.trades(id, page);
+      if (!response.success || !Array.isArray(response.data?.content)) {
+        throw new Error('거래 내역 조회에 실패했습니다.');
+      }
+      return response;
+    },
     enabled: !!id,
     select: (res) => (res?.data as unknown as PageResponse<TradeRecord>) ?? null,
   });
