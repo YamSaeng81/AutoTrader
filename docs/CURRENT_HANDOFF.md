@@ -1,5 +1,11 @@
 # 현재 인계
 
+**12-16 14:52 운영 증분 배포(`f2e1e71d → 321ec068`, Flyway V103 · compose `56283f2b…896a` 유지) & FD16 백업 무결성 실측 PASS & Next Alpha #6 `PASS_HOLDOUT` 확정:**
+- **FD16 운영 PostgreSQL 백업 무결성 실측 PASS (`verify_backup_integrity.ps1`):** `yhdeabba` 최신 백업 `backup_20261216_051130.sql.gz` (`173.5 MB`, SHA-256 `b9757ecf…dd87d0`, 39분 전 갱신, 보존 9개, `gzip -t` OK, `PostgreSQL database dump complete` 종료 마커 OK, 디스크 사용률 `49%` / `451G` 여유).
+- **FD11 1~3차 풀스택 · Grafana 30패널 · FE 5대 관측 화면 완결 (`321ec068`):** `DataQualityObservabilityService`(60초 TTL 불변 캐시, 거래 입력 vs 참고용 뉴스 분리, 404 백로그·뉴스 24h) + 초경량 인메모리 Prometheus Gauge 4종(`DataQualityMetricsBinder`, DB 조회 0건) + Grafana 30패널(FD10 깨진 4제목 UTF-8 복구, 겹침 0) + `/admin/health-check` 3축 스트립·5대 관측 화면 상호 연결.
+- **FD16 보안 · 24/7 안정성 · FD12 패리티 · FD09 릴리즈 게이트 (`321ec068`):** 백엔드 `ApiTokenAuthFilter` 상수시간 비교·`ReportController` 조회/PUT 마스킹 이중 방어, FE 공개 진입점(`:3000`) `/api/v1/*` 화이트리스트·`?`/`#` 재인코딩·쿠키/Location 제거·로그인 `timingSafeEqual`/속도제한·보안 헤더 3종, `core-engine` 수치 경계 P2 4건·`UpbitCandleCollector` 인터럽트 전파·`TelegramNotificationService` `ConcurrentLinkedQueue` 무복사 드레인, `EngineBehaviorParityTest`(Backtest/LIVE/PAPER 행위 패리티), `verify_release_gate.ps1` `G1~G7B` 전원 PASS(Python 176, FE 182, Java 4모듈).
+- **Next Alpha #1~#10 완결 & Alpha #6 (`H4_TREND_EXPANSION`) 사상 최초 `PASS_HOLDOUT`:** Dev 7/7(`+472.8%`, 샤프 `2.22`, MDD `11.12%`, 2022 MDD `11.01%`, PF `5.80`) + 봉인 Holdout 6/6(`+33.76%`, 샤프 `1.04`, MDD `14.47%`, 64거래, PF `1.86`, 4종목·2년 전원 양수) 통과. 1단계 `strategy-lib/H4TrendExpansionStrategy.java`(전역 미등록, Python 1:1 교차 검증 완료) 및 승격 설계서([설계서](ALPHA6_H4_PROMOTION_DESIGN_20261216.md) · [10개 연구 비교](ALPHA_STUDIES_SUMMARY_20261216.md)) 완료.
+
 **12-16 13:35 운영 증분 배포 완료 (`fdce61c5 → f2e1e71d`, Flyway V103 유지, compose `56283f2b…896a` 유지) & Next Alpha #3 드롭 확정 (`53da0470`):**
 - **FD10 2차 핵심 5초 스케줄러 전용 풀 분리 (`f2e1e71d`):** 5초 안전망 4종(`reconcileClosingPositions`, `pollRestTickerFallback`, `reconcileDynamicClosingPositions`, `pollActiveOrders`)을 전용 `criticalTaskScheduler`(`poolSize=4`, `@Primary` 미사용으로 `@Async` 격리 유지)로 분리하고, `RuntimeMetricsBinder` 다중 빈 이름 조회 + `/api/v1/admin/health-check/runtime-metrics`의 `schedulerPools` 노출 반영.
 - **FD05 2차 워치독 출처 보완 & 활성화 스크립트 준비:** `ScheduledJobWatchdogService`가 `trigger_source='SCHEDULED'`를 구분해 수동(`MANUAL`) OK가 08:30 예약 누락을 가리지 않도록 보완하고, 내일(12-17) 05:00/08:30 1일 축적 확인 후 `09:10` 이후 실행할 `scripts/ops/activate_fd05_watchdog_stagec_prod.ps1` 준비 완료. 워치독은 계속 기본 `OFF`, N03(`daily_check.sh`/`daily_checks.sql`) 0변경.
@@ -32,12 +38,12 @@
 - **`DYNAMIC REAL` `EXCHANGE_DOWN` 패치 운영 배포 (`12-10 14:51`):** `LiveTradingService(@Order(10))` · `DynamicTradingService(@Order(20), 비트랜잭션 코디네이터 + closeOpenPositionsInTx + 정리 대기 안전망)` 패치 적용. [설계·리뷰 기록](EXCHANGE_DOWN_DYNAMIC_FIX_DESIGN_20261210.md)
 - **인프라 정비 완료 (`12-10 14:17`):** Stage-C `docker-compose.prod.yml` 적용(5개 이미지 digest 고정 + `db`/`backend`/`grafana`/`prometheus` `127.0.0.1` 격리). [단계 C 완료 기록](INFRA_HARDENING_PLAN_20261208.md)
 
-## 현재 접점 (2026-12-16 13:35 KST 운영 배포 `f2e1e71d` 기준)
+## 현재 접점 (2026-12-16 14:52 KST 운영 배포 `321ec068` 기준)
 
 | 접점 | 확인된 상태 · 기준 |
 |---|---|
-| 서버 소스·이미지 | `f2e1e71d` · Flyway V103 · `ExitRuleFormula.BACKTEST_RULESET_VERSION = 6` · 서버 compose `SHA-256: 56283f2b…896a` (5개 이미지 digest 고정 + FD03·FD06 활성, FD05 워치독 기본 OFF, 이전 백업 `.stagec-f4c40a97`) |
-| 최신 실제 확인 | 2026-12-16 13:35 KST `/actuator/health` `UP` · `BACKEND_PID1=java` · `LIVE #216` + `DYNAMIC #95` `RUNNING` · 모의투자 `103/120` RUNNING · FD10 2차(`criticalTaskScheduler` 분리)·FD05 2차(워치독 `SCHEDULED` 보완)·FD13 2차 회귀 고정 운영 반영 완료 |
+| 서버 소스·이미지 | `321ec068` · Flyway V103 · `ExitRuleFormula.BACKTEST_RULESET_VERSION = 6` · 서버 compose `SHA-256: 56283f2b…896a` (5개 이미지 digest 고정 + FD03·FD06 활성, FD05 워치독 기본 OFF, 이전 백업 `.stagec-f4c40a97`) |
+| 최신 실제 확인 | 2026-12-16 14:52 KST 운영 HEAD `321ec068` 확인 · FD16 백업 무결성 실측 PASS (`backup_20261216_051130.sql.gz`, `173.5 MB`, 보존 9개, 디스크 `49%`, `gzip -t`·덤프 마커 OK) · FD11 풀스택·Grafana 30패널·FE 공개 진입점 보안 하드닝·안정성 P2 반영 완료 |
 | 실거래 세션 | **LIVE #216** (`DAILY_SMA20`/KRW-BTC/20,200원) **`RUNNING`** · **DYNAMIC #95** (`CMI_V2`/H1/10,000원) **`RUNNING`** · (#203 `EMERGENCY_STOPPED` 기록 보존) |
 | 전향 모의 A/B/C | **A/B 9쌍 (`#607..615` ON vs `#616..624` OFF)** `T0 = 2026-12-15 08:29:00 KST` ([A/B 사전등록](F1F2_FORWARD_AB_PREREG_20261215.md)) · **Arm C (`#625..633`, `F1+F2 + VT 2.5%` 9세션)** `T0_VT = 2026-12-15 12:58:00 KST`, `RUNNING` ([Arm C 사전등록](F1F2_VT_FORWARD_ARM_C_PREREG_20261215.md)) |
 | 안전 한도·감시 | `TRIAL_COST_CAP_MEMBERS=LIVE:203,LIVE:215,DYNAMIC:94,DYNAMIC:95,LIVE:216` (누적 50,000원 유지) · `SUPERVISION_LEASE` 비활성화(`.env.bak-20261210` 백업) · `EXCHANGE_DOWN` 시 LIVE+DYNAMIC 모두 자동 비상 정지 · FD01 신규 진입 일시중지/월 한도(기본 0 비활성) 가드 탑재 |
