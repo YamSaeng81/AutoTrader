@@ -1,5 +1,7 @@
 package com.cryptoautotrader.api.config;
 
+import com.cryptoautotrader.api.observability.ObservingThreadPoolTaskScheduler;
+import com.cryptoautotrader.api.observability.SchedulerObservabilityRegistry;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -66,9 +68,17 @@ public class SchedulerConfig {
      * - 작업이 완료되지 않아도 JVM 종료를 기다리도록 setWaitForTasksToCompleteOnShutdown(true)
      * - 최대 대기 시간: 30초 (진행 중인 스케줄 작업이 마무리될 시간)
      */
+    /**
+     * FD10 — {@code @Scheduled} 실행 시간·주기 드리프트·오류 관측 레지스트리(MeterBinder).
+     */
     @Bean
-    public ThreadPoolTaskScheduler taskScheduler() {
-        ThreadPoolTaskScheduler scheduler = new ThreadPoolTaskScheduler();
+    public SchedulerObservabilityRegistry schedulerObservabilityRegistry() {
+        return new SchedulerObservabilityRegistry();
+    }
+
+    @Bean
+    public ThreadPoolTaskScheduler taskScheduler(SchedulerObservabilityRegistry observabilityRegistry) {
+        ThreadPoolTaskScheduler scheduler = new ObservingThreadPoolTaskScheduler(observabilityRegistry);
         scheduler.setPoolSize(8);
         scheduler.setThreadNamePrefix("scheduler-");
         scheduler.setWaitForTasksToCompleteOnShutdown(true);

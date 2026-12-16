@@ -2,7 +2,6 @@ package com.cryptoautotrader.api.service;
 
 import com.cryptoautotrader.api.dto.ExchangeHealthResponse;
 import io.micrometer.core.instrument.Counter;
-import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.MeterRegistry;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -157,6 +156,27 @@ public class ExchangeHealthMonitor {
      */
     public String getStatus() {
         return status;
+    }
+
+    /**
+     * FD10 — 최근 헬스체크 응답 지연(ms) 읽기 전용 반환.
+     */
+    public long getLatestLatencyMs() {
+        return latencyMs;
+    }
+
+    /**
+     * FD10 — 연속 헬스체크 실패 횟수 읽기 전용 반환.
+     */
+    public int getConsecutiveFailCount() {
+        return consecutiveFailCount;
+    }
+
+    /**
+     * FD10 — 업비트 WebSocket 연결 상태 읽기 전용 반환.
+     */
+    public boolean isWebSocketConnected() {
+        return webSocketConnected;
     }
 
     /**

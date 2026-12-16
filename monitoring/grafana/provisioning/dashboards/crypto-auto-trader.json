@@ -1054,6 +1054,273 @@
           "refId": "A"
         }
       ]
+    },
+    {
+      "type": "row",
+      "title": "FD10 — 실제 주기 드리프트 · 지연 · 비동기 풀 용량",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 44
+      },
+      "panels": []
+    },
+    {
+      "type": "timeseries",
+      "title": "스케줄러 작업 최근 소요시간 (상위 10, ms)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROM}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 45
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": true
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROM}"
+          },
+          "expr": "topk(10, scheduler_task_last_duration_ms)",
+          "legendFormat": "{{task}}",
+          "refId": "A"
+        }
+      ],
+      "description": "ObservingThreadPoolTaskScheduler 가 비침투 계측한 각 @Scheduled 작업의 최근 1회 소요시간(ms)."
+    },
+    {
+      "type": "timeseries",
+      "title": "스케줄러 실제 주기 드리프트 (Interval Lag, 상위 10, ms)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROM}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 45
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": true
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROM}"
+          },
+          "expr": "topk(10, scheduler_task_interval_lag_ms)",
+          "legendFormat": "{{task}}",
+          "refId": "A"
+        }
+      ],
+      "description": "fixedDelay/fixedRate 작업의 설정 주기 대비 실제 시작 지연(ms). 5초 손절/정산 작업의 lag 상승은 스케줄러 포화 직접 신호다."
+    },
+    {
+      "type": "timeseries",
+      "title": "거래소 REST 지연(ms) · 실시간 손절 보호 대기/거절",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROM}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 53
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": true
+          },
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROM}"
+          },
+          "expr": "exchange_health_latency_ms",
+          "legendFormat": "거래소 응답 지연(ms)",
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROM}"
+          },
+          "expr": "realtime_protection_pending_events",
+          "legendFormat": "보호 대기 시세({{engine}})",
+          "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROM}"
+          },
+          "expr": "increase(realtime_protection_rejected_total[10m])",
+          "legendFormat": "보호 접수 거절 10m({{engine}})",
+          "refId": "C"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROM}"
+          },
+          "expr": "increase(realtime_protection_overflow_total[10m])",
+          "legendFormat": "보호 큐 초과 드롭 10m({{engine}})",
+          "refId": "D"
+        }
+      ],
+      "description": "ExchangeHealthMonitor 응답 지연(ms)과 RealtimeProtectionDispatcher LIVE/DYNAMIC 대기·거절·초과 추이."
+    },
+    {
+      "type": "timeseries",
+      "title": "@Async 비동기 풀 큐 · 활성 스레드 & Hikari 대기",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROM}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 53
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": true
+          },
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROM}"
+          },
+          "expr": "async_executor_queue_size",
+          "legendFormat": "큐 대기({{name}})",
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROM}"
+          },
+          "expr": "async_executor_active_threads",
+          "legendFormat": "활성 스레드({{name}})",
+          "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROM}"
+          },
+          "expr": "hikaricp_connections_pending",
+          "legendFormat": "Hikari 커넥션 대기",
+          "refId": "C"
+        }
+      ],
+      "description": "AsyncConfig 5개 스레드 풀(marketData/order/telegram/task/backtest)의 큐 적체·활성 스레드 및 HikariCP 커넥션 대기 수."
     }
   ]
 }
