@@ -1,13 +1,14 @@
 "use client";
 
-import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { useEffect, useId, useRef, type ReactNode, type RefObject } from 'react';
 
-export function AccessibleDialog({ title, children, onClose, busy, wide }: {
+export function AccessibleDialog({ title, children, onClose, busy, wide, focusFallback }: {
     title: string;
     children: ReactNode;
     onClose: () => void;
     busy?: boolean;
     wide?: boolean;
+    focusFallback?: RefObject<HTMLElement | null>;
 }) {
     const ref = useRef<HTMLDialogElement>(null);
     const titleId = useId();
@@ -15,6 +16,7 @@ export function AccessibleDialog({ title, children, onClose, busy, wide }: {
     useEffect(() => {
         const dialog = ref.current;
         const opener = document.activeElement;
+        const fallback = focusFallback?.current;
         const previousOverflow = document.body.style.overflow;
         dialog?.showModal();
         document.body.style.overflow = 'hidden';
@@ -22,8 +24,9 @@ export function AccessibleDialog({ title, children, onClose, busy, wide }: {
             dialog?.close();
             document.body.style.overflow = previousOverflow;
             if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
+            if (document.activeElement !== opener) fallback?.focus();
         };
-    }, []);
+    }, [focusFallback]);
 
     return (
         <dialog ref={ref} role="dialog" aria-labelledby={titleId}

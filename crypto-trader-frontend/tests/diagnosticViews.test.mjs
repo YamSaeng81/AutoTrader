@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { getHealthHistoryState, summarizeHealthSnapshot, visibleHealthDetails } from '../src/lib/healthCheckView.ts';
+import { getHealthHistoryState, healthCheckExecution, summarizeHealthSnapshot, visibleHealthDetails } from '../src/lib/healthCheckView.ts';
 import { classifyUpbitQuery } from '../src/lib/upbitStatusView.ts';
 
 const emptySnapshot = {
@@ -58,4 +58,27 @@ test('업비트 조회는 로딩, 조회 실패, 성공 응답의 빈 값과 실
     assert.equal(classifyUpbitQuery({ success: false, data: null, error: null }, idle).state, 'error');
     assert.equal(classifyUpbitQuery(ok(null), idle).state, 'empty');
     assert.deepEqual(classifyUpbitQuery(actual, idle), { state: 'ready', data: actual.data });
+});
+
+test('failed health checks take precedence over empty metrics and preserve the source', () => {
+    const failed = summarizeHealthSnapshot({
+        ...emptySnapshot, status: 'FAILED', errorType: 'DATABASE_TIMEOUT', triggerSource: 'SCHEDULED',
+    });
+    assert.equal(failed.anomalyCount, 0);
+    assert.equal(failed.status, 'failed');
+    assert.equal(failed.errorSummary, 'DATABASE_TIMEOUT');
+    assert.equal(failed.sourceLabel, '자동(08:30)');
+    const trigger = healthCheckExecution({ triggered: false, status: 'FAILED', errorType: null, triggerSource: 'MANUAL' });
+    assert.equal(trigger.failed, true);
+    assert.equal(trigger.sourceLabel, '수동');
+    assert.ok(trigger.errorSummary);
+});
+
+test('legacy health response retains the existing status and has no source or error summary', () => {
+    const legacy = summarizeHealthSnapshot(emptySnapshot);
+    assert.equal(legacy.status, 'clear');
+    assert.deepEqual(healthCheckExecution({ triggered: true }), {
+        failed: false, errorSummary: null, sourceLabel: null,
+    });
+    assert.equal(healthCheckExecution({ status: 'OK', errorType: 'OLD_ERROR' }).errorSummary, null);
 });

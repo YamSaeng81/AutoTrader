@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { adminHealthCheckApi } from '@/lib/api';
 import { EntryPauseNotice } from '@/components/trading/EntryPauseNotice';
-import { getHealthHistoryState, summarizeHealthSnapshot } from '@/lib/healthCheckView';
+import { getHealthHistoryState, healthCheckExecution, summarizeHealthSnapshot } from '@/lib/healthCheckView';
 import type { DetailRow, HealthSnapshot } from '@/lib/healthCheckView';
 import { fmtKst } from '@/lib/utils';
 import {
@@ -67,7 +67,7 @@ export default function HealthCheckPage() {
             const res = await adminHealthCheckApi.history(20);
             if (epoch !== queryEpochRef.current) return;
             if (res.success && res.data) {
-                setSnapshots(res.data as unknown as HealthSnapshot[]);
+                setSnapshots(res.data);
             } else {
                 setHistoryError('점검 이력을 조회하지 못했습니다.');
             }
@@ -88,6 +88,12 @@ export default function HealthCheckPage() {
         setTriggerError('');
         try {
             const res = await adminHealthCheckApi.trigger();
+            const execution = healthCheckExecution(res.data);
+            if (execution.failed) {
+                setTriggerError(`수동 점검 실패 · ${execution.errorSummary}`);
+                await fetchHistory();
+                return;
+            }
             if (!res.success || !res.data?.triggered) {
                 setTriggerError('수동 점검을 실행하지 못했습니다.');
                 return;
@@ -171,50 +177,63 @@ export default function HealthCheckPage() {
             ) : (
                 <div className="space-y-3">
                     {snapshots?.map(s => {
-                        const { anomalyCount, status, details } = summarizeHealthSnapshot(s);
+                        const { anomalyCount, status, details, errorSummary, sourceLabel } = summarizeHealthSnapshot(s);
                         const isOpen = expanded.has(s.id);
                         const hasDetail = details.some(rows => rows.length > 0);
 
                         return (
                             <div key={s.id} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl p-4">
-                                <div className="flex items-center justify-between mb-3">
+                                <div className="flex items-center justify-between flex-wrap gap-2 mb-3">
                                     <span className="text-xs text-slate-700 dark:text-slate-300 font-mono">{fmtKst(s.checkedAt)}</span>
-                                    {status === 'clear' ? (
-                                        <span className="flex items-center gap-1 text-xs text-emerald-800 dark:text-emerald-200">
-                                            <CheckCircle2 className="w-3.5 h-3.5" /> 이상 없음
-                                        </span>
-                                    ) : status === 'partial' ? (
-                                        <span className="flex items-center gap-1 text-xs text-amber-900 dark:text-amber-200">
-                                            <AlertTriangle className="w-3.5 h-3.5" /> 일부 항목 미확인
-                                        </span>
-                                    ) : (
-                                        <span className="flex items-center gap-1 text-xs text-red-800 dark:text-red-200 font-semibold">
-                                            <AlertTriangle className="w-3.5 h-3.5" /> 이상 {anomalyCount}건
-                                        </span>
-                                    )}
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        {sourceLabel && <span className="rounded-full bg-slate-100 px-2 py-1 text-xs font-medium text-slate-800 dark:bg-slate-800 dark:text-slate-100">{sourceLabel}</span>}
+                                        {status === 'failed' ? (
+                                            <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2 py-1 text-xs font-semibold text-rose-900 dark:bg-rose-950 dark:text-rose-200">
+                                                <AlertTriangle className="w-3.5 h-3.5" /> 점검 실패
+                                            </span>
+                                        ) : status === 'clear' ? (
+                                            <span className="flex items-center gap-1 text-xs text-emerald-800 dark:text-emerald-200">
+                                                <CheckCircle2 className="w-3.5 h-3.5" /> 이상 없음
+                                            </span>
+                                        ) : status === 'partial' ? (
+                                            <span className="flex items-center gap-1 text-xs text-amber-900 dark:text-amber-200">
+                                                <AlertTriangle className="w-3.5 h-3.5" /> 일부 항목 미확인
+                                            </span>
+                                        ) : (
+                                            <span className="flex items-center gap-1 text-xs text-red-800 dark:text-red-200 font-semibold">
+                                                <AlertTriangle className="w-3.5 h-3.5" /> 이상 {anomalyCount}건
+                                            </span>
+                                        )}
+                                    </div>
                                 </div>
 
-                                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                                    <Metric icon={Wallet} label="잔고 정합성" count={s.balanceMismatchCount} ok={s.balanceMismatchCount === 0} />
-                                    <Metric icon={Hash} label="시퀀스 갭" count={s.orderSequenceGap} ok={s.orderSequenceGap === 0} unchecked={!s.sequenceGapChecked} />
-                                    <Metric icon={Ghost} label="유령 포지션" count={s.ghostPositionCount} ok={s.ghostPositionCount === 0} />
-                                    <Metric icon={Clock} label="무출구 고착" count={s.stuckPositionCount} ok={s.stuckPositionCount === 0} />
-                                </div>
-
-                                {hasDetail && (
-                                    <button
-                                        onClick={() => toggle(s.id)}
-                                        aria-expanded={isOpen}
-                                        className="flex items-center gap-1 mt-3 text-xs text-slate-700 dark:text-slate-300 hover:underline"
-                                    >
-                                        {isOpen ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-                                        상세 {isOpen ? '접기' : '보기'}
-                                    </button>
-                                )}
-
-                                {isOpen && (
+                                {status === 'failed' ? (
+                                    <p className="break-words text-sm text-rose-900 dark:text-rose-200">오류 유형 · {errorSummary}</p>
+                                ) : (
                                     <>
-                                        {details.map((rows, index) => rows.length > 0 && <DetailList key={index} rows={rows} />)}
+                                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                                            <Metric icon={Wallet} label="잔고 정합성" count={s.balanceMismatchCount} ok={s.balanceMismatchCount === 0} />
+                                            <Metric icon={Hash} label="시퀀스 갭" count={s.orderSequenceGap} ok={s.orderSequenceGap === 0} unchecked={!s.sequenceGapChecked} />
+                                            <Metric icon={Ghost} label="유령 포지션" count={s.ghostPositionCount} ok={s.ghostPositionCount === 0} />
+                                            <Metric icon={Clock} label="무출구 고착" count={s.stuckPositionCount} ok={s.stuckPositionCount === 0} />
+                                        </div>
+
+                                        {hasDetail && (
+                                            <button
+                                                onClick={() => toggle(s.id)}
+                                                aria-expanded={isOpen}
+                                                className="flex items-center gap-1 mt-3 text-xs text-slate-700 dark:text-slate-300 hover:underline"
+                                            >
+                                                {isOpen ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                                                상세 {isOpen ? '접기' : '보기'}
+                                            </button>
+                                        )}
+
+                                        {isOpen && (
+                                            <>
+                                                {details.map((rows, index) => rows.length > 0 && <DetailList key={index} rows={rows} />)}
+                                            </>
+                                        )}
                                     </>
                                 )}
                             </div>

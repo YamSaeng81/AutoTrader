@@ -9,7 +9,24 @@ export interface DetailRow {
     [key: string]: unknown;
 }
 
-export interface HealthSnapshot {
+export interface HealthCheckExecution {
+    status?: 'OK' | 'FAILED';
+    errorType?: string | null;
+    triggerSource?: 'SCHEDULED' | 'MANUAL';
+}
+
+export function healthCheckExecution(execution?: HealthCheckExecution | null) {
+    const failed = execution?.status === 'FAILED';
+    const errorType = execution?.errorType?.trim();
+    return {
+        failed,
+        errorSummary: failed ? (errorType || '오류 유형을 확인할 수 없습니다.') : null,
+        sourceLabel: execution?.triggerSource === 'SCHEDULED' ? '자동(08:30)'
+            : execution?.triggerSource === 'MANUAL' ? '수동' : null,
+    };
+}
+
+export interface HealthSnapshot extends HealthCheckExecution {
     id: number;
     checkedAt: string;
     balanceMismatchCount: number;
@@ -28,12 +45,14 @@ export function visibleHealthDetails(rows: readonly DetailRow[] | null): DetailR
 }
 
 export function summarizeHealthSnapshot(snapshot: HealthSnapshot) {
+    const execution = healthCheckExecution(snapshot);
     const anomalyCount = snapshot.balanceMismatchCount + snapshot.ghostPositionCount + snapshot.stuckPositionCount
         + (snapshot.sequenceGapChecked && snapshot.orderSequenceGap > 0 ? 1 : 0);
 
     return {
+        ...execution,
         anomalyCount,
-        status: anomalyCount > 0 ? 'anomaly' : snapshot.sequenceGapChecked ? 'clear' : 'partial',
+        status: execution.failed ? 'failed' : anomalyCount > 0 ? 'anomaly' : snapshot.sequenceGapChecked ? 'clear' : 'partial',
         details: [
             visibleHealthDetails(snapshot.balanceMismatchDetail),
             visibleHealthDetails(snapshot.ghostPositionDetail),

@@ -1,6 +1,8 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { requireObservationData } from '@/lib/observationState';
+import { requireApiSuccess } from '@/lib/apiFeedback';
 import { backtestApi } from '@/lib/api';
-import type { BacktestResult, TradeRecord, PageResponse } from '@/lib/types';
+import type { TradeRecord, PageResponse } from '@/lib/types';
 
 // ─── Query Keys ──────────────────────────────────────────────────────────────
 export const backtestKeys = {
@@ -12,11 +14,10 @@ export const backtestKeys = {
 };
 
 // ─── 백테스트 목록 조회 ────────────────────────────────────────────────────────
-export function useBacktests(page = 0) {
+export function useBacktests() {
   return useQuery({
     queryKey: backtestKeys.lists(),
-    queryFn: () => backtestApi.list(page),
-    select: (res) => (res?.data as unknown as BacktestResult[]) ?? [],
+    queryFn: async () => requireObservationData(await backtestApi.list()),
   });
 }
 
@@ -68,10 +69,8 @@ export function useRunBacktest() {
 export function useDeleteBacktest() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (id: string | number) => backtestApi.delete(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: backtestKeys.lists() });
-    },
+    mutationFn: async (id: string | number) => requireApiSuccess(await backtestApi.delete(id), '삭제에 실패했습니다.'),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: backtestKeys.lists() }),
   });
 }
 
@@ -79,10 +78,8 @@ export function useDeleteBacktest() {
 export function useBulkDeleteBacktests() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (ids: (string | number)[]) => backtestApi.bulkDelete(ids),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: backtestKeys.lists() });
-    },
+    mutationFn: async (ids: (string | number)[]) => requireApiSuccess(await backtestApi.bulkDelete(ids), '일괄 삭제에 실패했습니다.'),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: backtestKeys.lists() }),
   });
 }
 
@@ -92,6 +89,5 @@ export function useCompareBacktests(ids: string[]) {
     queryKey: backtestKeys.compare(ids),
     queryFn: () => backtestApi.compare(ids),
     enabled: ids.length >= 2,
-    select: (res) => (res?.data as unknown as BacktestResult[]) ?? [],
   });
 }

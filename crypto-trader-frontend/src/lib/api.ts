@@ -1,4 +1,5 @@
 import axios from 'axios';
+import type { HealthCheckExecution, HealthSnapshot } from './healthCheckView';
 import type {
     ApiResponse, BacktestRequest, BacktestResult, TradeRecord, PageResponse, StrategyType,
     StrategyInfo, PaperTradingBalance, PaperPosition, PaperTradingStartRequest,
@@ -40,7 +41,7 @@ export const backtestApi = {
         api.post<ApiResponse<{ jobId: number; total: number; message: string }>>('/api/v1/backtest/batch-async', backtestPayload(req)).then(r => r.data),
     get: (id: string) =>
         api.get<ApiResponse<BacktestResult>>(`/api/v1/backtest/${id}`).then(r => r.data),
-    list: (_page = 0) =>
+    list: () =>
         api.get<ApiResponse<BacktestResult[]>>('/api/v1/backtest/list').then(r => r.data),
     compare: (ids: string[]) =>
         api.get<ApiResponse<BacktestResult[]>>('/api/v1/backtest/compare', { params: { ids: ids.join(',') } }).then(r => r.data),
@@ -398,9 +399,9 @@ export const adminDiscordApi = {
 
 export const adminHealthCheckApi = {
     history: (limit = 20) =>
-        api.get<ApiResponse<Record<string, unknown>[]>>('/api/v1/admin/health-check/history', { params: { limit } }).then(r => r.data),
+        api.get<ApiResponse<HealthSnapshot[]>>('/api/v1/admin/health-check/history', { params: { limit } }).then(r => r.data),
     trigger: () =>
-        api.post<ApiResponse<{ triggered: boolean }>>('/api/v1/admin/health-check/trigger').then(r => r.data),
+        api.post<ApiResponse<{ triggered: boolean } & HealthCheckExecution>>('/api/v1/admin/health-check/trigger').then(r => r.data),
 };
 
 export const settingsApi = {

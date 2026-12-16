@@ -76,7 +76,7 @@ export function EntryFilterFields({ values, onChange, timeframe, includesDailySm
                             <label key={key} className="space-y-2 text-sm text-slate-700 dark:text-slate-200">
                                 <span className="block">{label}</span>
                                 <input
-                                    className="w-full rounded-xl border border-slate-200 bg-white p-3 font-medium text-slate-800 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400"
+                                    className="w-full rounded-xl border border-slate-500 bg-white p-3 font-medium text-slate-800 placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-300"
                                     type="number"
                                     min={min}
                                     max={max}

@@ -79,7 +79,7 @@ interface ExitOverrideFieldsProps {
     includesDailySma: boolean;
 }
 
-const inputClass = 'w-full p-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 rounded-xl text-sm font-medium text-slate-800 dark:text-slate-100 placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/50';
+const inputClass = 'w-full p-3 bg-white dark:bg-slate-800 border border-slate-500 rounded-xl text-sm font-medium text-slate-800 dark:text-slate-100 placeholder:text-slate-600 dark:placeholder:text-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/50';
 
 export function ExitOverrideFields({ values, onChange, includesDailySma }: ExitOverrideFieldsProps) {
     const errorId = useId();
@@ -161,7 +161,7 @@ export function ExitOverrideFields({ values, onChange, includesDailySma }: ExitO
                 )}
             </div>
             {includesDailySma && (
-                <p className="text-xs text-amber-700 dark:text-amber-400">
+                <p className="text-xs text-amber-700 dark:text-amber-200">
                     DAILY_SMA20 실전과 맞추려면 최대 보유시간 0(무제한) 권장
                 </p>
             )}

@@ -12,7 +12,7 @@ interface VolTargetFieldsProps {
     error?: string;
 }
 
-const inputClass = 'w-full rounded-xl border border-slate-200 bg-white p-3 text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100';
+const inputClass = 'w-full rounded-xl border border-slate-500 bg-white p-3 text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 dark:bg-slate-800 dark:text-slate-100';
 const labelClass = 'space-y-2 text-sm text-slate-700 dark:text-slate-200';
 
 export function VolTargetFields({ values, onChange, error }: VolTargetFieldsProps) {
