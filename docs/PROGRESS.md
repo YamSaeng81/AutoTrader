@@ -1,6 +1,7 @@
 # 최근 작업 이력
 
-**12-16 09:59 운영 증분 배포 완료 (`98e21b8d → 58a63d47`, Flyway V102·V103) — FD10·FD13·FD05 1차 + FE05 6~10차(전체 완결):**
+**12-16 09:59~13:00 운영 증분 배포 완료 (`98e21b8d → 58a63d47 → fdce61c5`, Flyway V102·V103) — FD10·FD13·FD05 1차 + FE05 6~10차(전체 완결) + 시퀀스 갭 거짓 양성 해소:**
+- **시퀀스 갭 거짓 양성 해소 (`fdce61c5`, 22/22 PASS):** V8 `paper_trading."order"`(`LIKE public."order" INCLUDING ALL`)가 `public.order_id_seq`를 공유해 모의투자 거래 시 매일 발생하던 거짓 양성(`11→15→16→17`, 실제 롤백 0건)을 `OrderRepository.findOrderSequenceGap()`의 `GREATEST(MAX(public."order".id), MAX(paper_trading."order".id))` 보정으로 해소.
 - **FD10 1차 관측성 (Claude 60/60 + 추가 회귀 6종 PASS):** `ObservingThreadPoolTaskScheduler`·`SchedulerObservabilityRegistry`·`RuntimeMetricsBinder`·`RuntimeObservabilityController` + Grafana 대시보드 23패널 확장(겹침 0건). 매매 엔진 본문 0변경.
 - **FD13 1차 체결 드리프트·원천 기록 (`6743804c`, 88/88 PASS):** `V102__execution_drift_precision_and_order_id.sql` 정밀도 `(20,8)`·`order_id` 멱등 키, `afterCommit` + `REQUIRES_NEW` 격리, `DYN_PAPER` 경보 배제, 강제 정지 최신 시세 보강, `wasExecuted`/`ema200Pass` 수정 및 `LogController`·`PaperTradingController` 기존 DB 열 노출.
 - **FD05 1차 건전성·브리핑·무응답 워치독 (89/89 PASS):** `V103__health_snapshot_status.sql` (`status`·`error_type`·`trigger_source`), 건전성 점검 예외 시 `REQUIRES_NEW` `FAILED` 스냅샷 보존 + `HEALTH_CHECK_ALERT` 텔레그램 경보, 아침 브리핑 `BRIEFING_DAILY` 이력·재시도·05:00 `taskExecutor` 오프로드·`saveLogIsolated(REQUIRES_NEW)`, DB 근거 `ScheduledJobWatchdogService` (기본 `enabled=false` — 이력 누적 후 단계 활성화). N03 스크립트 0변경.

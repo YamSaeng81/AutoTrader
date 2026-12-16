@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-    운영 서버(yhpapa.iptime.org) 증분 안전 배포 스크립트 (58a63d47 -> 현재 커밋 HEAD)
+    운영 서버(yhpapa.iptime.org) 증분 안전 배포 스크립트 (fdce61c5 -> 현재 커밋 HEAD)
 
 .DESCRIPTION
     1) 로컬 nerite 작업 트리가 깨끗하고 BaseCommit(기본 98e21b8d)의 후손인지 검증 후
@@ -26,7 +26,7 @@ param(
     [string]$SshHost = "yhpapa.iptime.org",
     [int]$SshPort = 1822,
     [string]$SshUser = "manicstr",
-    [string]$BaseCommit = "58a63d47",
+    [string]$BaseCommit = "fdce61c5",
     [string]$ExpectedComposeSha = "56283f2b32fb13401ebd9b620057802888870d0fac66c3cbe2e4effc7ab9896a",
     [switch]$SkipUpload
 )
