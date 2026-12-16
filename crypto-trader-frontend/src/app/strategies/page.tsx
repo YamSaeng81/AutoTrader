@@ -3,12 +3,15 @@
 import { useStrategies, useToggleStrategyActive } from '@/hooks';
 import { getStrategyAvailability } from '@/lib/strategyAvailability';
 import { strategyApi } from '@/lib/api';
-import { LiveReadiness, StrategyInfo, WalkForwardGateStrategyStatus } from '@/lib/types';
+import { LiveReadiness } from '@/lib/types';
 import {
     Loader2, Settings, AlertCircle, Power, Layers, Cpu, Archive,
     ShieldCheck, FlaskConical, Ban, Clock, CheckCircle2, XCircle,
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { apiErrorMessage, requireApiSuccess } from '@/lib/apiFeedback';
+import { collectionViewState, walkForwardGateState } from '@/lib/operationsViewState.mjs';
 import StrategyConfigForm from '@/components/features/strategy/StrategyConfigForm';
 
 type Tab = 'tradable' | 'component' | 'legacy';
@@ -36,24 +39,34 @@ const READINESS_META: Record<LiveReadiness | 'UNKNOWN', string> = {
  *   Walk Forward 게이트 통과 현황을 한 화면에 표시
  */
 export default function StrategiesPage() {
-    const [selectedStrategy, setSelectedStrategy] = useState<StrategyInfo | null>(null);
+    const [selectedStrategyName, setSelectedStrategyName] = useState<string | null>(null);
     const [activeTab, setActiveTab] = useState<Tab>('tradable');
-    const [wfGateEnabled, setWfGateEnabled] = useState<boolean>(false);
-    const [wfMap, setWfMap] = useState<Record<string, WalkForwardGateStrategyStatus>>({});
 
-    const { data: strategies = [], isLoading } = useStrategies();
+    const strategiesQuery = useStrategies();
+    const strategies = strategiesQuery.data ?? [];
+    const selectedStrategy = strategies.find(strategy => strategy.name === selectedStrategyName);
     const toggleActive = useToggleStrategyActive();
 
-    useEffect(() => {
-        strategyApi.walkForwardGateStatus()
-            .then(res => {
-                if (res.success && res.data) {
-                    setWfGateEnabled(res.data.gateEnabled);
-                    setWfMap(Object.fromEntries(res.data.strategies.map(s => [s.name, s])));
-                }
-            })
-            .catch(() => {});
-    }, []);
+    const wfQuery = useQuery({
+        queryKey: ['walk-forward-gate-status'],
+        queryFn: async () => {
+            const res = requireApiSuccess(await strategyApi.walkForwardGateStatus(), 'WF 게이트를 조회하지 못했습니다.');
+            if (typeof res.data?.gateEnabled !== 'boolean' || !Array.isArray(res.data.strategies)) {
+                throw new Error('WF 게이트 응답을 확인할 수 없습니다.');
+            }
+            return res.data;
+        },
+    });
+    const wfState = walkForwardGateState(wfQuery);
+    const wfLabel = {
+        on: 'ON (통과 필수)',
+        off: 'OFF (모니터링)',
+        loading: '조회 중',
+        error: '미확인(조회 실패)',
+    }[wfState];
+    const wfMap = Object.fromEntries(
+        (wfQuery.isError ? [] : wfQuery.data?.strategies ?? []).map(status => [status.name, status]),
+    );
 
     const tradableStrategies = strategies.filter(s => (s.visibility ?? (s.tradable ? 'TRADABLE' : 'LEGACY_HIDDEN')) === 'TRADABLE');
     const componentStrategies = strategies.filter(s => s.visibility === 'COMPONENT_ONLY');
@@ -65,6 +78,9 @@ export default function StrategiesPage() {
             ? componentStrategies
             : legacyStrategies;
 
+    const listState = collectionViewState(strategiesQuery, visibleStrategies);
+    const listAvailable = listState === 'empty' || listState === 'ready';
+
     const handleToggleActive = (e: React.MouseEvent, strategyName: string) => {
         e.stopPropagation();
         toggleActive.mutate(strategyName);
@@ -72,7 +88,7 @@ export default function StrategiesPage() {
 
     const handleTabChange = (tab: Tab) => {
         setActiveTab(tab);
-        setSelectedStrategy(null);
+        setSelectedStrategyName(null);
     };
 
     return (
@@ -94,11 +110,11 @@ export default function StrategiesPage() {
                     </span>
                 </div>
                 <span className={`px-2 py-0.5 rounded-full font-semibold border ${
-                    wfGateEnabled
+                    wfState === 'on'
                         ? 'bg-emerald-100 text-emerald-800 border-emerald-300 dark:bg-emerald-950 dark:text-emerald-300 dark:border-emerald-700'
                         : 'bg-white/70 text-slate-600 border-slate-300 dark:bg-slate-900 dark:text-slate-300 dark:border-slate-700'
                 }`}>
-                    WF 강제 게이트: {wfGateEnabled ? 'ON (통과 필수)' : 'OFF (모니터링)'}
+                    WF 강제 게이트: {wfLabel}
                 </span>
             </div>
 
@@ -113,7 +129,7 @@ export default function StrategiesPage() {
                         >
                             <Layers className="w-4 h-4" />
                             핵심 전략
-                            {!isLoading && (
+                            {listAvailable && (
                                 <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">
                                     {tradableStrategies.length}
                                 </span>
@@ -125,7 +141,7 @@ export default function StrategiesPage() {
                         >
                             <Cpu className="w-4 h-4" />
                             내부 부품
-                            {!isLoading && (
+                            {listAvailable && (
                                 <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-500">
                                     {componentStrategies.length}
                                 </span>
@@ -137,7 +153,7 @@ export default function StrategiesPage() {
                         >
                             <Archive className="w-4 h-4" />
                             보존·숨김
-                            {!isLoading && (
+                            {listAvailable && (
                                 <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-500">
                                     {legacyStrategies.length}
                                 </span>
@@ -145,23 +161,34 @@ export default function StrategiesPage() {
                         </button>
                     </div>
 
-                    {activeTab === 'component' && !isLoading && (
+                    {activeTab === 'component' && listAvailable && (
                         <div className="px-4 py-3 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-600 dark:text-slate-300">
                             복합 전략 내부 조합에 사용되는 단일 지표 컴포넌트입니다. 단독 매매 선택 화면에서는 숨겨집니다.
                         </div>
                     )}
-                    {activeTab === 'legacy' && !isLoading && (
+                    {activeTab === 'legacy' && listAvailable && (
                         <div className="px-4 py-3 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-xl text-xs text-amber-800 dark:text-amber-300">
                             기존 실행 중인 모의세션·과거 DB 이력·스케줄러 호환을 위해 등록만 유지한 전략입니다. 신규 실전·동적 세션 생성이 차단되며 매매 UI에서 숨겨집니다.
                         </div>
                     )}
 
-                    {isLoading ? (
+                    {toggleActive.isError && (
+                        <p role="alert" className="rounded-lg bg-rose-50 p-3 text-sm text-rose-800 dark:bg-rose-950 dark:text-rose-300">
+                            {apiErrorMessage(toggleActive.error, '전략 활성 상태를 변경하지 못했습니다.')}
+                        </p>
+                    )}
+
+                    {listState === 'error' ? (
+                        <div role="alert" className="flex flex-wrap items-center gap-3 rounded-lg bg-rose-50 p-4 text-sm text-rose-800 dark:bg-rose-950 dark:text-rose-300">
+                            전략 목록을 불러오지 못했습니다.
+                            <button type="button" onClick={() => strategiesQuery.refetch()} disabled={strategiesQuery.isFetching} className="underline">재시도</button>
+                        </div>
+                    ) : listState === 'loading' ? (
                         <div className="p-12 text-center text-slate-500 dark:text-slate-400 flex flex-col items-center gap-3 bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700">
                             <Loader2 className="w-6 h-6 animate-spin text-indigo-500" />
                             <span>전략 목록을 불러오는 중...</span>
                         </div>
-                    ) : visibleStrategies.length === 0 ? (
+                    ) : listState === 'empty' ? (
                         <div className="p-12 text-center text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700">
                             표시할 전략이 없습니다.
                         </div>
@@ -186,7 +213,7 @@ export default function StrategiesPage() {
                                     return (
                                         <div
                                             key={s.name}
-                                            onClick={() => setSelectedStrategy(s)}
+                                            onClick={() => setSelectedStrategyName(s.name)}
                                             className={`group bg-white dark:bg-slate-900 rounded-xl shadow-sm border transition-all cursor-pointer p-5 flex flex-col justify-between ${
                                                 selectedStrategy?.name === s.name
                                                     ? 'border-indigo-500 ring-1 ring-indigo-500 shadow-md'
@@ -294,7 +321,7 @@ export default function StrategiesPage() {
                         </h2>
                     </div>
                     <div className="p-6 space-y-4">
-                        {!selectedStrategy ? (
+                        {!selectedStrategy || strategiesQuery.isError ? (
                             <div className="text-center py-10 text-slate-400 flex flex-col items-center">
                                 <AlertCircle className="w-10 h-10 mb-3 opacity-20" />
                                 <p className="text-sm font-medium">좌측에서 전략을 선택해주세요.</p>
@@ -325,21 +352,7 @@ export default function StrategiesPage() {
                                     )}
                                 </div>
 
-                                {selectedStrategy.status === 'SKELETON' ? (
-                                    <div className="text-center py-8 text-slate-500 bg-slate-50 dark:bg-slate-800/40 rounded-xl border border-dashed border-slate-200 dark:border-slate-700">
-                                        <p className="font-medium text-slate-600 dark:text-slate-300 mb-1">{selectedStrategy.name}</p>
-                                        <p className="text-xs">테스트·보존 전용 전략입니다.</p>
-                                    </div>
-                                ) : (
-                                    <div>
-                                        {selectedStrategy.isActive === false && (
-                                            <div className="mb-4 px-3 py-2 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 rounded-lg text-xs text-amber-700 dark:text-amber-300 font-medium">
-                                                DB 비활성으로 신규 세션 생성이 차단됨
-                                            </div>
-                                        )}
-                                        <StrategyConfigForm strategyName={selectedStrategy.name} />
-                                    </div>
-                                )}
+                                <StrategyConfigForm strategy={selectedStrategy} />
                             </>
                         )}
                     </div>
