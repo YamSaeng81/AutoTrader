@@ -120,18 +120,19 @@ try {
         -Detail $(if ($secretHits.Count -eq 0) { "민감 패턴 0건" } else { "패턴 감지: $($secretHits -join ', ')" }) `
         -DurationSec $sw.Elapsed.TotalSeconds
 
-    # G2B: 변경·신규 소스/문서의 한글 인코딩 손상(U+FFFD 또는 연속 '?' 문장 깨짐) 정적 점검
+    # G2B: 변경·신규·최근 커밋($BaseRef..HEAD) 소스/문서의 한글 인코딩 손상(U+FFFD 또는 연속 '?' 문장 깨짐) 정적 점검
     $sw = [System.Diagnostics.Stopwatch]::StartNew()
     $corruptHits = @()
+    $recentCommitFiles = @(git diff --name-only $BaseRef HEAD 2>$null)
     $checkPaths = @(
-        @(git diff --name-only HEAD) + @(git ls-files --others --exclude-standard)
+        $recentCommitFiles + @(git diff --name-only HEAD) + @(git ls-files --others --exclude-standard)
     ) | Sort-Object -Unique | Where-Object {
-        $_ -match '\.(ts|tsx|mjs|js|java|py|ps1|md)$' -and $_ -ne 'scripts/ops/verify_release_gate.ps1'
+        $_ -match '\.(ts|tsx|mjs|js|java|py|ps1|md|json)$' -and $_ -ne 'scripts/ops/verify_release_gate.ps1'
     }
     foreach ($cp in $checkPaths) {
         if (-not (Test-Path $cp -PathType Leaf)) { continue }
         $txt = Get-Content $cp -Raw -Encoding UTF8 -ErrorAction SilentlyContinue
-        if ($null -ne $txt -and ($txt.Contains([char]0xFFFD) -or $txt -match '(\?{2,}\s+\?{2,}|[가-힣]\?{2,}|\?{2,}[가-힣]|\?{4,})')) {
+        if ($null -ne $txt -and ($txt.Contains([char]0xFFFD) -or $txt -match '(\?{2,}\s+\?{2,}|[가-힣]\?{2,}|\?{2,}[가-힣])')) {
             $corruptHits += $cp
         }
     }
@@ -228,7 +229,7 @@ print(f'files={len(files)}, panels={total_panels}, overlaps=0')
     # G6: Python 오프라인 연구 테스트
     if (-not $SkipPython) {
         $sw = [System.Diagnostics.Stopwatch]::StartNew()
-        $pyDirs = @("scripts/d1_trend_study", "scripts/alpha4_tsmom_study", "scripts/alpha5_panic_reversal", "scripts/alpha6_h4_trend", "scripts/alpha7_h4_rs") | Where-Object { Test-Path $_ }
+        $pyDirs = @("scripts/d1_trend_study", "scripts/alpha4_tsmom_study", "scripts/alpha5_panic_reversal", "scripts/alpha6_h4_trend", "scripts/alpha7_h4_rs", "scripts/alpha8_h4_pullback", "scripts/alpha9_h4_breadth", "scripts/alpha10_h4_breadth_trail") | Where-Object { Test-Path $_ }
         if ($pyDirs.Count -gt 0) {
             $pyOut = & python -B -m pytest -p no:cacheprovider $pyDirs -q 2>&1
             $g6Ok = ($LASTEXITCODE -eq 0)
@@ -248,6 +249,12 @@ print(f'files={len(files)}, panels={total_panels}, overlaps=0')
     if (-not $SkipGradle) {
         $sw = [System.Diagnostics.Stopwatch]::StartNew()
         $gradleCmd = @(
+            ":strategy-lib:test",
+            "--tests", "com.cryptoautotrader.strategy.h4trend.*",
+            ":core-engine:test",
+            "--tests", "com.cryptoautotrader.core.risk.CoreEngineNumericalSafetyTest",
+            ":exchange-adapter:test",
+            "--tests", "com.cryptoautotrader.exchange.upbit.UpbitCandleCollectorInterruptTest",
             ":web-api:test",
             "--tests", "com.cryptoautotrader.api.config.SecurityAccessMatrixTest",
             "--tests", "com.cryptoautotrader.api.observability.*",

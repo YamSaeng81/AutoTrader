@@ -44,6 +44,9 @@ param(
     [int]$MinRetentionCount = 1,
 
     [Parameter(Mandatory = $false)]
+    [int]$MaxDiskUsagePct = 90,
+
+    [Parameter(Mandatory = $false)]
     [string]$ReportPath = ""
 )
 
@@ -65,8 +68,8 @@ if ($RemoteBackupSubdir -notmatch '^[a-zA-Z0-9_./-]+$' -or $RemoteBackupSubdir.C
     Write-Host "[ERROR] 유효하지 않은 RemoteBackupSubdir 경로입니다(영숫자/._/- 만 허용, .. 금지): $RemoteBackupSubdir" -ForegroundColor Red
     exit 2
 }
-if ($MaxAgeHours -le 0 -or $MinBytes -le 0 -or $MinRetentionCount -lt 1) {
-    Write-Host "[ERROR] MaxAgeHours, MinBytes, MinRetentionCount 는 모두 양수여야 합니다." -ForegroundColor Red
+if ($MaxAgeHours -le 0 -or $MinBytes -le 0 -or $MinRetentionCount -lt 1 -or $MaxDiskUsagePct -lt 10 -or $MaxDiskUsagePct -gt 99) {
+    Write-Host "[ERROR] MaxAgeHours/MinBytes/MinRetentionCount는 양수, MaxDiskUsagePct는 10~99 범위여야 합니다." -ForegroundColor Red
     exit 2
 }
 
@@ -90,6 +93,7 @@ esac
 MAX_AGE_HOURS=__MAX_AGE_HOURS__
 MIN_BYTES=__MIN_BYTES__
 MIN_COUNT=__MIN_COUNT__
+MAX_DISK_PCT=__MAX_DISK_PCT__
 
 echo "[INFO] host=$(hostname) utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 echo "[INFO] backup_dir=$BACKUP_DIR"
@@ -150,6 +154,12 @@ echo "[PASS] sql_dump_end_marker=OK"
 
 echo "[INFO] disk_usage:"
 df -h "$BACKUP_DIR"
+DISK_PCT=$(df -P "$BACKUP_DIR" | awk 'NR==2 {gsub(/%/, "", $5); print $5}')
+echo "[INFO] disk_used_pct=${DISK_PCT}% max_disk_pct=${MAX_DISK_PCT}%"
+if [ -n "$DISK_PCT" ] && [ "$DISK_PCT" -gt "$MAX_DISK_PCT" ]; then
+    echo "[FAIL] DISK_USAGE_HIGH used_pct=${DISK_PCT}% max=${MAX_DISK_PCT}%"
+    exit 18
+fi
 echo "[PASS] BACKUP_INTEGRITY_ALL_CHECKS_OK"
 '@
 
@@ -157,6 +167,7 @@ $remoteScript = $remoteScript.Replace("__REMOTE_SUBDIR__", $RemoteBackupSubdir)
 $remoteScript = $remoteScript.Replace("__MAX_AGE_HOURS__", "$MaxAgeHours")
 $remoteScript = $remoteScript.Replace("__MIN_BYTES__", "$MinBytes")
 $remoteScript = $remoteScript.Replace("__MIN_COUNT__", "$MinRetentionCount")
+$remoteScript = $remoteScript.Replace("__MAX_DISK_PCT__", "$MaxDiskUsagePct")
 $remoteScriptUnix = ($remoteScript -replace "`r`n", "`n")
 if (-not $remoteScriptUnix.EndsWith("`n")) { $remoteScriptUnix += "`n" }
 $b64 = [Convert]::ToBase64String([System.Text.UTF8Encoding]::new($false).GetBytes($remoteScriptUnix))
