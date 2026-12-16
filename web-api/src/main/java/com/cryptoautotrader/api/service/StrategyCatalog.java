@@ -15,7 +15,7 @@ import java.util.Optional;
  *
  * <h3>가시성 티어({@link Visibility})</h3>
  * <ul>
- *   <li>{@link Visibility#TRADABLE} — 백테스트·모의투자·실전/동적 UI 전면 노출 핵심 전략 (10종)</li>
+ *   <li>{@link Visibility#TRADABLE} — 백테스트·모의투자·실전/동적 UI 전면 노출 핵심 전략 (11종)</li>
  *   <li>{@link Visibility#COMPONENT_ONLY} — 복합 전략 조합 내부 부품 전용 (10종, 매매 UI 비노출)</li>
  *   <li>{@link Visibility#LEGACY_HIDDEN} — 운영 DB RUNNING/과거 이력/V41 호환 보존 (6종, UI 비노출·신규 실전 차단)</li>
  * </ul>
@@ -61,6 +61,7 @@ public final class StrategyCatalog {
 
     private static final List<String> ANY_TF = List.of();
     private static final List<String> H1_ONLY = List.of("H1");
+    private static final List<String> H4_ONLY = List.of("H4");
 
     private static final Map<String, Entry> CATALOG = Map.ofEntries(
 
@@ -144,6 +145,15 @@ public final class StrategyCatalog {
                     ANY_TF, List.of("SOL", "XRP"),
                     "하이키나시 캔들 + 200 EMA 추세 필터 + Stochastic RSI K/D 크로스 추세추종. "
                             + "진입 시 고정 손익비 1:2(기본 손절 -1.5%/익절 +3.0%) 제안. 현물 롱 진입에만 실효(SELL=청산)."),
+
+            e("H4_TREND_EXPANSION", Visibility.TRADABLE, false, true,
+                    LiveReadiness.BLOCKED,
+                    "Next Alpha #6 사전 등록 Dev 7/7·Holdout 6/6 통과(PASS_HOLDOUT). 2단계 PAPER 전향 모의 전용 — "
+                            + "실자금 LIVE/DYNAMIC 생성 차단(3단계 별도 승인 전까지).",
+                    H4_ONLY, List.of("BTC", "ETH", "SOL", "XRP"),
+                    "[H4 추세 확장 — H4 전용, PAPER 전용] BTC H4 EMA180 상승 레짐에서 종가 > EMA180, HH48 돌파, "
+                            + "ATR12/ATR72 > 1.15 변동성 확장 시 진입. 변동성 목표 비중(최대 25%), "
+                            + "LL24 이탈 또는 Chandelier(최고 종가 − 3.5×ATR24) 청산, 진입 당봉 청산 금지."),
 
             // ══════════════════════════════════════════════════════════════════════
             // ② COMPONENT_ONLY — 복합 전략 내부 부품 전용 (10종, 매매 UI 비노출)

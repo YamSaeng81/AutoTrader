@@ -899,7 +899,10 @@ public class PaperTradingService {
 
         final boolean aligned = PaperExecutionMode.isLiveAligned(session.getStrategyParams());
         // 선택 모드는 판단 시계로 조회 상한을 정한다(총괄 v1.155 §3). 키 없는 기존 PAPER(522~587 등)는 종전 경로·시각·캐시 그대로 보존.
-        List<Candle> candles = aligned ? alignedCandlesFor(coinPair, timeframe) : candlesFor(coinPair, timeframe);
+        final boolean h4Trend = isH4Trend(session);
+        List<Candle> candles = h4Trend
+                ? h4TrendCandlesFor(coinPair, timeframe, aligned)   // Next Alpha #6 전용 900봉 — 기존 세션 500봉 경로 불변
+                : (aligned ? alignedCandlesFor(coinPair, timeframe) : candlesFor(coinPair, timeframe));
         if (aligned) {
             // LIVE 틱 시작의 세션 서킷 브레이커와 같은 자리·같은 기준 — 발동이면 정지(강제 청산)하고 이 틱은 끝낸다. 입력은 이 모의 계좌다.
             CircuitBreakerResult cb = alignedCircuitBreaker(session);
@@ -1014,40 +1017,55 @@ public class PaperTradingService {
             if (session.getStrategyParams() != null) {
                 params.putAll(session.getStrategyParams());
             }
+            if (h4Trend) {
+                // Next Alpha #6 전용 입력 — BTC H4 레짐·보유 상태·진입 체결 봉 시각(최고 종가 재계산용)
+                Instant h4Now = entryClock != null ? entryClock.now() : Instant.now();
+                params.put("timeframe", "H4");
+                params.put(com.cryptoautotrader.strategy.h4trend.H4TrendExpansionStrategy.PARAM_BTC_CANDLES,
+                        closedCandleSliceAt(h4TrendCandlesFor("KRW-BTC", "H4", aligned), "H4", h4Now));
+                Optional<PaperPositionEntity> h4Open = positionRepo
+                        .findBySessionIdAndCoinPairAndStatus(sessionId, coinPair, "OPEN");
+                params.put(com.cryptoautotrader.strategy.h4trend.H4TrendExpansionStrategy.PARAM_IN_POSITION, h4Open.isPresent());
+                h4Open.map(PaperPositionEntity::getOpenedAt).map(PaperTradingService::floorToH4BarStart)
+                        .ifPresent(t -> params.put(com.cryptoautotrader.strategy.h4trend.H4TrendExpansionStrategy.PARAM_ENTRY_BAR_TIME, t));
+            }
             signal = strategyInstance.evaluate(evalCandles, params);
             log.info("모의투자 신호 (sessionId={}): {} {} → {} ({})",
                     sessionId, strategyName, coinPair, signal.getAction(), signal.getReason());
 
-            // ── 진입 게이트 4종 (LIVE와 동일 순서) ──────────────────────────
-            boolean ema200Pass = Ema200RegimeGate.isExempt(strategyName)
+            // ── 진입 게이트 4종 (LIVE와 동일 순서; H4_TREND_EXPANSION은 자체 BTC·개별 EMA180 레짐 사용으로 우회) ──
+            boolean ema200Pass = h4Trend
+                    || Ema200RegimeGate.isExempt(strategyName)
                     || Ema200RegimeGate.allowsBuy(evalCandles, coinPair);
             if (signal.getAction() == StrategySignal.Action.BUY && !ema200Pass) {
                 signal = StrategySignal.hold("EMA200 레짐 필터 — 현재가 EMA200 이하");
             }
 
-            if (preEvalRegime == MarketRegime.RANGE
+            if (!h4Trend && preEvalRegime == MarketRegime.RANGE
                     && signal.getAction() == StrategySignal.Action.BUY
                     && RangeRegimeGate.isBlocked(strategyName)) {
                 signal = StrategySignal.hold("RANGE 레짐 — 추세 추종 전략 횡보장 신규 진입 차단");
             }
 
-            if (signal.getAction() == StrategySignal.Action.BUY && blackSwanGuard.triggered()) {
+            if (!h4Trend && signal.getAction() == StrategySignal.Action.BUY && blackSwanGuard.triggered()) {
                 signal = StrategySignal.hold("BLACK_SWAN_GUARD 발동 — " + blackSwanGuard.reason());
             }
 
-            if (aligned) {
-                // LIVE 와 같다 — 판정 불가도 진입을 막는다(blocksEntry).
-                if (signal.getAction() == StrategySignal.Action.BUY && btcMarketGuard.blocksEntry()) {
-                    String what = btcMarketGuard.unknown() ? "판정 불가" : "발동";
-                    signal = StrategySignal.hold("BTC_MARKET_GUARD " + what + " — " + btcMarketGuard.reason());
+            if (!h4Trend) {
+                if (aligned) {
+                    // LIVE 와 같다 — 판정 불가도 진입을 막는다(blocksEntry).
+                    if (signal.getAction() == StrategySignal.Action.BUY && btcMarketGuard.blocksEntry()) {
+                        String what = btcMarketGuard.unknown() ? "판정 불가" : "발동";
+                        signal = StrategySignal.hold("BTC_MARKET_GUARD " + what + " — " + btcMarketGuard.reason());
+                    }
+                } else if (signal.getAction() == StrategySignal.Action.BUY && btcMarketGuard.triggered()) {
+                    signal = StrategySignal.hold("BTC_MARKET_GUARD 발동 — " + btcMarketGuard.reason());
                 }
-            } else if (signal.getAction() == StrategySignal.Action.BUY && btcMarketGuard.triggered()) {
-                signal = StrategySignal.hold("BTC_MARKET_GUARD 발동 — " + btcMarketGuard.reason());
             }
 
             // 옵트인 진입 품질 게이트(F1·F2·F3) — 기존 관문 전부 통과 뒤, 닫힌 봉(evalCandles)으로 BUY만 평가.
             var entryFilter = com.cryptoautotrader.core.risk.EntryFilterProfile.fromMap(session.getStrategyParams());
-            if (entryFilter != null && signal.getAction() == StrategySignal.Action.BUY) {
+            if (!h4Trend && entryFilter != null && signal.getAction() == StrategySignal.Action.BUY) {
                 Instant nowRef = aligned ? judgeNow() : Instant.now();
                 List<Candle> btcH1Macro = entryFilter.blockBtcBearMacro()
                         ? closedCandleSliceAt(fetchBtcH1MacroCandles(aligned, nowRef), "H1", nowRef)
@@ -1094,7 +1112,9 @@ public class PaperTradingService {
                 .findBySessionIdAndCoinPairAndStatus(sessionId, coinPair, "OPEN");
 
         // ── 손절/익절/타임스톱 (전략 신호보다 우선) ──────────────────────────
-        if (openPos.isPresent() && aligned) {
+        if (h4Trend) {
+            // Next Alpha #6: 고정 SL/TP·트레일링·시간 초과 청산 우회 — 전략 자체 LL24/Chandelier SELL 이 청산을 전담한다.
+        } else if (openPos.isPresent() && aligned) {
             // LIVE 평가 회차와 같은 순서·조건 — 익절 → 시간 초과 → 손절. 트레일링은 실시간 처리기에서만(LIVE 와 같다).
             if (alignedPriceExits(session, openPos.get(), currentPrice, "")) return;
         } else if (openPos.isPresent()) {
@@ -1211,6 +1231,18 @@ public class PaperTradingService {
 
                     // LIVE_ALIGNED(신규 기본)는 LIVE·DYNAMIC·BACKTEST와 동일하게 전략 SELL 스위치·오버라이드·타임프레임별 최소 보유시간을 적용한다.
                     // 키 없는 기존 PAPER(전향 검증 522~587)는 사전 등록 무결성을 위해 581994e6의 전략 SELL 경로를 코드 수준까지 보존한다.
+                    if (h4Trend) {
+                        // Next Alpha #6: SignalExitGate 본전 차단·최소 보유 우회 — 전략 LL24/Chandelier SELL 을 그대로 실행한다.
+                        String why = String.format("전략 신호: %s -- %s (pnl=%s%%)",
+                                strategyName, finalSignal.getReason(), heldPnlPct.toPlainString());
+                        if (aligned) {
+                            closeAligned(pos, currentPrice, session, why, ExitReason.STRATEGY_SIGNAL);
+                        } else {
+                            closePosition(pos, currentPrice, session, why, ExitReason.STRATEGY_SIGNAL);
+                        }
+                        saveSignalQuality(savedSignalLog, true, null);
+                        break;
+                    }
                     long effectiveMinHold;
                     BigDecimal minPnlForSell;
                     BigDecimal lossEscape;
@@ -1325,6 +1357,25 @@ public class PaperTradingService {
 
     private Object alignedLock(Long sessionId) {
         return alignedLocks.computeIfAbsent(sessionId, k -> new Object());
+    }
+
+    /** Next Alpha #6 {@code H4_TREND_EXPANSION} 세션 단일 술어 — 모든 신규 분기는 이 안에서만 동작한다. */
+    static boolean isH4Trend(VirtualBalanceEntity session) {
+        return session != null && com.cryptoautotrader.strategy.h4trend.H4TrendExpansionStrategy.NAME.equals(session.getStrategyName());
+    }
+
+    /** UTC 4시간 경계로 내림한 봉 시작 시각 (00/04/08/12/16/20시). */
+    static Instant floorToH4BarStart(Instant t) {
+        long period = 4L * 3600L;
+        return Instant.ofEpochSecond(Math.floorDiv(t.getEpochSecond(), period) * period);
+    }
+
+    /** H4 추세 전용 900봉 조회 — 전용 캐시 키로 기존 500봉 캐시와 분리한다. */
+    private List<Candle> h4TrendCandlesFor(String coinPair, String timeframe, boolean aligned) {
+        String key = timeframe + (aligned ? "@h4trend900@판단시계" : "@h4trend900");
+        Instant to = aligned ? judgeNow() : Instant.now();
+        return TickCandleCache.get(coinPair, key, () -> fetchRecentCandles(coinPair, timeframe, to,
+                com.cryptoautotrader.strategy.h4trend.H4TrendExpansionStrategy.RECOMMENDED_EMA_WARMUP_BARS));
     }
 
     private static boolean isAligned(VirtualBalanceEntity s) {
@@ -1577,6 +1628,7 @@ public class PaperTradingService {
             if (MarkPriceBook.isPrice(price)) settleClosing(closing.get(), price, "실시간 현재가(캔들 판정 불가 회차)");
             return;
         }
+        if (isH4Trend(session)) return;   // Next Alpha #6: 실시간 가격 청산 우회 — 전략 청산 전담
         Optional<PaperPositionEntity> open = positionRepo.findBySessionIdAndCoinPairAndStatus(session.getId(), coinPair, "OPEN");
         if (open.isEmpty()) return;
         if (price == null) {
@@ -1857,7 +1909,7 @@ public class PaperTradingService {
         alignedRtLastCheckMs.put(coin, now);
 
         for (VirtualBalanceEntity s : balanceRepo.findByStatusOrderByStartedAtAsc("RUNNING")) {
-            if (!coin.equals(s.getCoinPair()) || !isAligned(s)) continue;
+            if (!coin.equals(s.getCoinPair()) || !isAligned(s) || isH4Trend(s)) continue;   // H4 추세는 실시간 가격 청산 우회
             synchronized (alignedLock(s.getId())) {
                 VirtualBalanceEntity session = balanceRepo.findById(s.getId()).orElse(null);
                 if (session == null || !"RUNNING".equals(session.getStatus())) continue;
@@ -1971,6 +2023,18 @@ public class PaperTradingService {
         com.cryptoautotrader.core.risk.VolTargetProfile vtProfile =
                 com.cryptoautotrader.core.risk.VolTargetProfile.fromMap(session.getStrategyParams());
         BigDecimal vtScale = null;
+        final boolean h4Trend = isH4Trend(session);
+        if (h4Trend) {
+            // Next Alpha #6 변동성 목표 비중 — 닫힌 봉 지표 ATR24 기반. 지표 불가면 매수하지 않는다(fail-closed).
+            var h4Ind = com.cryptoautotrader.strategy.h4trend.H4TrendExpansionStrategy.calculateLatestIndicators(evalCandles);
+            if (h4Ind.isEmpty()) {
+                log.warn("모의투자[H4_TREND] 지표 계산 불가 — 매수 안 함 sessionId={}", sessionId);
+                return false;
+            }
+            ratio = BigDecimal.valueOf(com.cryptoautotrader.strategy.h4trend.H4TrendExpansionStrategy.computeTargetWeight(
+                    signalPrice.doubleValue(), h4Ind.get().atr24()));
+            vtProfile = null;
+        }
         if (vtProfile != null) {
             vtScale = com.cryptoautotrader.core.risk.VolTargetSizing.scale(vtProfile, evalCandles);
             ratio = ratio.multiply(vtScale);
@@ -2014,7 +2078,7 @@ public class PaperTradingService {
         ExitRuleOverrides exitOverrides = ExitRuleOverrides.from(session.getStrategyParams());
         BigDecimal slFloor = session.getStopLossPct() != null
                 ? session.getStopLossPct() : (alignedMode ? exitChecker().getConfig().getStopLossPct() : null);
-        BigDecimal slPct = ExitRuleCalculator.resolveStopLossPct(
+        BigDecimal slPct = h4Trend ? BigDecimal.ZERO : ExitRuleCalculator.resolveStopLossPct(
                 slFloor, evalCandles, price, exitOverrides);
         BigDecimal atrStopLossPrice = price.multiply(BigDecimal.ONE.subtract(
                         slPct.divide(BigDecimal.valueOf(100), 6, RoundingMode.HALF_UP)))
@@ -2027,9 +2091,10 @@ public class PaperTradingService {
                 ? signal.getSuggestedStopLoss().min(atrStopLossPrice)
                 : atrStopLossPrice;
 
-        BigDecimal takeProfitPrice = ExitRuleCalculator.resolveTakeProfitPrice(
+        BigDecimal takeProfitPrice = h4Trend ? null : ExitRuleCalculator.resolveTakeProfitPrice(
                 price, stopLossPrice, signal != null ? signal.getSuggestedTakeProfit() : null,
                 exitOverrides);
+        if (h4Trend) stopLossPrice = null;   // Next Alpha #6: 고정 SL/TP 간섭 차단
 
         String rulesetHash = rulesetRegistry.hashFor(session);
         if (expiresAt != null) {
@@ -2214,6 +2279,7 @@ public class PaperTradingService {
      * @return 청산 매도를 실행했으면 true
      */
     boolean exitsWithoutCandles(VirtualBalanceEntity session, String coinPair) {
+        if (isH4Trend(session)) return false;   // Next Alpha #6: 가격 청산 우회 — 전략 청산 전담
         Long sessionId = session.getId();
         Optional<PaperPositionEntity> openPos = positionRepo
                 .findBySessionIdAndCoinPairAndStatus(sessionId, coinPair, "OPEN");
@@ -2336,7 +2402,11 @@ public class PaperTradingService {
     }
 
     private List<Candle> fetchRecentCandles(String coinPair, String timeframe, Instant to) {
-        Instant from = to.minus(CANDLE_LOOKBACK * TimeframeUtils.toMinutes(timeframe), ChronoUnit.MINUTES);
+        return fetchRecentCandles(coinPair, timeframe, to, CANDLE_LOOKBACK);
+    }
+
+    private List<Candle> fetchRecentCandles(String coinPair, String timeframe, Instant to, int lookback) {
+        Instant from = to.minus((long) lookback * TimeframeUtils.toMinutes(timeframe), ChronoUnit.MINUTES);
 
         // MarketDataSyncService 가 미리 DB에 저장한 캔들만 사용
         return marketDataCacheRepo.findCandles(coinPair, timeframe, from, to).stream()

@@ -84,7 +84,9 @@ class StrategyBehaviourFingerprintTest {
      * 테스트 전용 더미(TEST_TIMED) 및 250봉 창보다 큰 최소 캔들이 필요한 신규 전략(H4_SQUEEZE_BREAKOUT, min=307) 제외.
      * H4_SQUEEZE_BREAKOUT의 동작·정합성은 500봉 전용 테스트({@code H4SqueezeBreakoutStrategyTest})로 검증한다.
      */
-    private static final List<String> EXCLUDED = List.of("TEST_TIMED", "H4_SQUEEZE_BREAKOUT");
+    // H4_TREND_EXPANSION(Next Alpha #6, H4 전용·BTC 교차 입력 필요)은 H1 합성 창 지문 대상이 아니다 —
+    // Python↔Java 1:1 parity 는 H4TrendExpansionStrategyTest 가 고정한다. 기존 25종 해시는 불변.
+    private static final List<String> EXCLUDED = List.of("TEST_TIMED", "H4_SQUEEZE_BREAKOUT", "H4_TREND_EXPANSION");
 
     /**
      * 전략별 거동 지문. <b>갱신 전에 위 javadoc 의 판단 절차를 먼저 밟을 것.</b>

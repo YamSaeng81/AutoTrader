@@ -50,6 +50,19 @@ public class MarketDataSyncService {
      */
     private static final int SYNC_CANDLE_COUNT = 520;
 
+    /**
+     * H4 한정 동기화 캔들 수 — Next Alpha #6 {@code H4_TREND_EXPANSION} EMA180 워밍업 창
+     * ({@link com.cryptoautotrader.strategy.h4trend.H4TrendExpansionStrategy#RECOMMENDED_EMA_WARMUP_BARS}).
+     * H1/M15 등 다른 타임프레임은 {@link #SYNC_CANDLE_COUNT} 그대로다.
+     */
+    static final int H4_SYNC_CANDLE_COUNT =
+            com.cryptoautotrader.strategy.h4trend.H4TrendExpansionStrategy.RECOMMENDED_EMA_WARMUP_BARS;
+
+    /** 타임프레임별 전체 동기화 캔들 수 — H4 만 900봉, 나머지는 기존 520봉. */
+    static int syncCandleCount(String timeframe) {
+        return "H4".equals(timeframe) ? Math.max(SYNC_CANDLE_COUNT, H4_SYNC_CANDLE_COUNT) : SYNC_CANDLE_COUNT;
+    }
+
     private final VirtualBalanceRepository balanceRepo;
     private final MarketDataUpsertService upsertService;
     private final MarketDataCacheRepository marketDataCacheRepo;
@@ -106,6 +119,10 @@ public class MarketDataSyncService {
         if (runningPaper.stream().anyMatch(MarketDataSyncService::needsBtcH1ForEntryFilter)) {
             rawPairs.add(new String[]{RiskGateDataRequirements.BTC, "H1"});
         }
+        // Next Alpha #6: H4_TREND_EXPANSION PAPER 세션은 BTC H4 레짐 판정에 KRW-BTC H4 캔들이 필요하다.
+        if (runningPaper.stream().anyMatch(MarketDataSyncService::isH4TrendSession)) {
+            rawPairs.add(new String[]{RiskGateDataRequirements.BTC, "H4"});
+        }
         runningPaper.forEach(s -> rawPairs.add(new String[]{s.getCoinPair(), s.getTimeframe()}));
         liveTradingSessionRepository.findByStatus("RUNNING")
                 .forEach(s -> rawPairs.add(new String[]{s.getCoinPair(), s.getTimeframe()}));
@@ -131,6 +148,11 @@ public class MarketDataSyncService {
                 && s.getStartedAt() == null;
     }
 
+    /** {@code H4_TREND_EXPANSION} PAPER 세션인지 판정한다 (BTC H4 자동 수집 대상). */
+    static boolean isH4TrendSession(com.cryptoautotrader.api.entity.paper.VirtualBalanceEntity s) {
+        return com.cryptoautotrader.strategy.h4trend.H4TrendExpansionStrategy.NAME.equals(s.getStrategyName());
+    }
+
     /** PAPER 세션이 옵트인 진입 품질 필터 F1(BTC 매크로 480H/168H SMA)을 켰는지 판정한다. */
     static boolean needsBtcH1ForEntryFilter(com.cryptoautotrader.api.entity.paper.VirtualBalanceEntity s) {
         var ef = com.cryptoautotrader.core.risk.EntryFilterProfile.fromMap(s.getStrategyParams());
@@ -150,7 +172,7 @@ public class MarketDataSyncService {
         }
 
         Instant to = Instant.now();
-        Instant fullFrom = to.minus(SYNC_CANDLE_COUNT * TimeframeUtils.toMinutes(timeframe), ChronoUnit.MINUTES);
+        Instant fullFrom = to.minus(syncCandleCount(timeframe) * TimeframeUtils.toMinutes(timeframe), ChronoUnit.MINUTES);
 
         // ── 2026-08-25: 매 실행마다 520개 전량 재수집하던 것을 "마지막 저장 이후 갭만" 으로 축소.
         // 이 서비스가 60초마다 도는데, H1은 1시간에 1개, M15는 15분에 1개만 늘어난다 — 그런데도

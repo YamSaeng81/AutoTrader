@@ -5,6 +5,7 @@ import com.cryptoautotrader.strategy.bollinger.BollingerStrategy;
 import com.cryptoautotrader.strategy.dailysma.DailySmaTrendStrategy;
 import com.cryptoautotrader.strategy.ema.EmaCrossStrategy;
 import com.cryptoautotrader.strategy.grid.GridStrategy;
+import com.cryptoautotrader.strategy.h4trend.H4TrendExpansionStrategy;
 import com.cryptoautotrader.strategy.heikinashi.HeikinAshiStochStrategy;
 import com.cryptoautotrader.strategy.macd.MacdStrategy;
 import com.cryptoautotrader.strategy.orderbook.OrderbookImbalanceStrategy;
@@ -43,6 +44,8 @@ public final class StrategyRegistry {
         register(new TestTimedStrategy());
         // 일봉 종가 > 20일 SMA 보유/현금 추세 전략 (H1 전용, docs/LIMITED_LIVE_TEST_PLAN.md)
         register(new DailySmaTrendStrategy());
+        // Next Alpha #6 H4 추세 확장 전략 (H4 전용, PAPER 전향 모의 한정 — 실자금 BLOCKED)
+        register(new H4TrendExpansionStrategy());
         // 폐기(2026-12-11 Phase 1): STOCHASTIC_RSI, FAIR_VALUE_GAP, MACD_STOCH_BB 등록 제거 (운영 DB 참조 0건)
     }
 

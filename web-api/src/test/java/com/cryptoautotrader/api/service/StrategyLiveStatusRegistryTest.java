@@ -87,13 +87,13 @@ class StrategyLiveStatusRegistryTest {
     }
 
     @Test
-    @DisplayName("getAll() — 카탈로그 전체 26종이 포함되며 BLOCKED/DEPRECATED 7종이 차단 대상")
+    @DisplayName("getAll() — 카탈로그 전체 27종(H4_TREND_EXPANSION 포함)이 포함되며 BLOCKED/DEPRECATED 8종이 차단 대상")
     void getAll_matchesCatalog() {
-        assertThat(registry.getAll()).hasSize(26);
+        assertThat(registry.getAll()).hasSize(27);
         long blockedOrDeprecated = registry.getAll().values().stream()
                 .filter(e -> e.readiness() == StrategyLiveStatusRegistry.LiveReadiness.BLOCKED
                         || e.readiness() == StrategyLiveStatusRegistry.LiveReadiness.DEPRECATED)
                 .count();
-        assertThat(blockedOrDeprecated).isEqualTo(7);
+        assertThat(blockedOrDeprecated).isEqualTo(8);
     }
 }

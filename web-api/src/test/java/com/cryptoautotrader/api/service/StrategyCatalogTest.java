@@ -44,11 +44,11 @@ class StrategyCatalogTest {
         assertThat(cataloged)
                 .as("StrategyRegistry(운영 전략)와 StrategyCatalog의 전략 집합이 일치해야 한다")
                 .containsExactlyInAnyOrderElementsOf(registered);
-        assertThat(registered).hasSize(26);
+        assertThat(registered).hasSize(27);
     }
 
     @Test
-    @DisplayName("핵심 TRADABLE 전략 10종·내부 부품 10종·보존 숨김 6종 티어 수량이 정확하다")
+    @DisplayName("핵심 TRADABLE 전략 11종(H4_TREND_EXPANSION 포함)·내부 부품 10종·보존 숨김 6종 티어 수량이 정확하다")
     void visibilityTierCounts() {
         long tradable = StrategyCatalog.all().values().stream()
                 .filter(e -> e.visibility() == StrategyCatalog.Visibility.TRADABLE).count();
@@ -57,7 +57,7 @@ class StrategyCatalogTest {
         long legacyHidden = StrategyCatalog.all().values().stream()
                 .filter(e -> e.visibility() == StrategyCatalog.Visibility.LEGACY_HIDDEN).count();
 
-        assertThat(tradable).isEqualTo(10);
+        assertThat(tradable).isEqualTo(11);
         assertThat(componentOnly).isEqualTo(10);
         assertThat(legacyHidden).isEqualTo(6);
     }
