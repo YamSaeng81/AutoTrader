@@ -129,14 +129,25 @@ public interface OrderRepository extends JpaRepository<OrderEntity, Long> {
     long countBySessionKindAndSessionIdIsNotNullAndStateIn(String sessionKind, List<String> states);
 
     /**
-     * 운영 건전성 점검용 — {@code order_id_seq.last_value}와 실제 {@code MAX(id)}의 차이.
-     * 정상은 0. 양수면 INSERT 후 트랜잭션 롤백으로 id만 소비되고 행이 사라진 경우
-     * (2026-07-29·2026-07-31 P0가 이 패턴이었다) — 매도/매수 후처리가 조용히 실패했다는 신호다.
+     * 운영 건전성 점검용 — {@code public.order_id_seq.last_value}와 이 시퀀스를 공유하는 두 테이블
+     * ({@code public."order"}·{@code paper_trading."order"})의 최대 {@code id} 차이.
+     *
+     * <p>V8({@code CREATE TABLE paper_trading."order" (LIKE public."order" INCLUDING ALL)})에서
+     * {@code INCLUDING ALL}로 {@code DEFAULT nextval('public.order_id_seq')}가 복사돼 두 테이블이
+     * 같은 시퀀스를 소비한다. 종전에는 {@code public."order"}의 {@code MAX(id)}만 차감해, 실거래
+     * 주문이 없는 기간에 모의투자 주문이 쌓이면 시퀀스 갭 거짓 양성(2026-12-16 실측: 11→15→16→17)이
+     * 매일 발생했다. 두 테이블의 {@code GREATEST(MAX(id))}와 비교하면 모의투자 정상 주문은 제외하고
+     * 어느 테이블에도 커밋되지 않은 INSERT 롤백만 정확히 감지한다. 단일 스칼라 {@code MAX(id)}만
+     * 조회하므로 개별 모의투자 세션의 성과·식별자는 열람하지 않는다.</p>
      *
      * <p>⚠️ Postgres 전용(named sequence 의존) — H2 테스트 환경에서는 예외가 발생하므로
      * 호출부({@code OperationalHealthCheckService})가 try-catch로 감싸 "확인 불가"로 처리한다.</p>
      */
-    @Query(value = "SELECT (SELECT last_value FROM order_id_seq) - COALESCE((SELECT MAX(id) FROM \"order\"), 0)",
+    @Query(value = "SELECT (SELECT last_value FROM public.order_id_seq) "
+            + "- GREATEST("
+            + "COALESCE((SELECT MAX(id) FROM public.\"order\"), 0), "
+            + "COALESCE((SELECT MAX(id) FROM paper_trading.\"order\"), 0)"
+            + ")",
             nativeQuery = true)
     Long findOrderSequenceGap();
     /**

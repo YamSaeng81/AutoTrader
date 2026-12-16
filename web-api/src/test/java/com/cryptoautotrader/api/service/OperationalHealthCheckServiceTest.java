@@ -175,7 +175,7 @@ class OperationalHealthCheckServiceTest extends IntegrationTestBase {
         assertThat(result).extracting(m -> m.sessionId()).doesNotContain(s.getId());
     }
 
-    // ── ② 주문 시퀀스 갭 (H2 = 확인 불가) ──────────────────────────────
+    // ── ② 주문 시퀀스 갭 (H2 = 확인 불가 + 공유 시퀀스 쿼리 계약) ──────
 
     @Test
     @DisplayName("② H2 테스트 환경에서는 시퀀스 갭 조회가 '확인 불가'로 안전하게 처리된다")
@@ -183,6 +183,22 @@ class OperationalHealthCheckServiceTest extends IntegrationTestBase {
         OperationalHealthCheckService.SequenceGapResult result = service.checkOrderSequenceGap();
 
         assertThat(result.checked()).isFalse();
+    }
+
+    @Test
+    @DisplayName("② 주문 시퀀스 갭 쿼리는 V8 공유 시퀀스(public·paper_trading) 두 테이블의 GREATEST(MAX(id))를 차감한다")
+    void sequenceGapQuery_accountsForSharedPaperOrderTable() throws Exception {
+        org.springframework.data.jpa.repository.Query queryAnn =
+                OrderRepository.class.getMethod("findOrderSequenceGap")
+                        .getAnnotation(org.springframework.data.jpa.repository.Query.class);
+
+        assertThat(queryAnn).isNotNull();
+        assertThat(queryAnn.nativeQuery()).isTrue();
+        assertThat(queryAnn.value())
+                .contains("public.order_id_seq")
+                .contains("GREATEST")
+                .contains("public.\"order\"")
+                .contains("paper_trading.\"order\"");
     }
 
     // ── ③ 유령 포지션 ──────────────────────────────────────────────
