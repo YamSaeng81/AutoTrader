@@ -228,7 +228,9 @@ export default function ReportsPage() {
                     <div role="status" className="text-center py-8 text-slate-600 dark:text-slate-300">로딩 중...</div>
                 ) : (
                     <div className="space-y-2">
-                        {logs.map(log => (
+                        {logs.map(log => {
+                            const safeUrl = safeExternalUrl(log.notionPageUrl);
+                            return (
                             <div key={log.id} className="bg-slate-100 dark:bg-slate-800 rounded-lg overflow-hidden">
                                 <div className="flex flex-wrap items-center gap-2 p-3">
                                     <button type="button" aria-expanded={expandedLog === log.id}
@@ -241,8 +243,8 @@ export default function ReportsPage() {
                                         </span>
                                         {expandedLog === log.id ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                                     </button>
-                                    {safeExternalUrl(log.notionPageUrl) && (
-                                        <a href={safeExternalUrl(log.notionPageUrl)} target="_blank" rel="noopener noreferrer"
+                                    {safeUrl && (
+                                        <a href={safeUrl} target="_blank" rel="noopener noreferrer"
                                             className="flex items-center gap-1 text-xs text-indigo-800 dark:text-indigo-300 hover:underline">
                                             <ExternalLink className="w-3 h-3" />
                                             Notion
@@ -278,7 +280,8 @@ export default function ReportsPage() {
                                     </div>
                                 )}
                             </div>
-                        ))}
+                            );
+                        })}
                         {logs.length === 0 && (
                             <div className="text-center py-8 text-slate-600 dark:text-slate-300">보고서 이력이 없습니다.</div>
                         )}

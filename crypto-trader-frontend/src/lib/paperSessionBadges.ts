@@ -1,3 +1,11 @@
+/** Alpha #6 H4 추세 확장 세션 카드에 표시할 배지 문구. */
+export const ALPHA6_H4_TREND_BADGE_LABEL = 'Alpha #6 · H4 추세 확장';
+
+/** 앞뒤 공백과 대소문자를 정규화하여 H4 추세 확장 전략 여부를 판별한다. */
+export function isAlpha6H4TrendSession(strategyName?: string | null): boolean {
+  return strategyName?.trim().toUpperCase() === 'H4_TREND_EXPANSION';
+}
+
 function asRecord(value: unknown): Record<string, unknown> | undefined {
   if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
     return value as Record<string, unknown>;

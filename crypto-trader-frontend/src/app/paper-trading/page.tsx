@@ -8,7 +8,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { Loader2, Play, Square, Plus, TrendingUp, TrendingDown, Activity, Settings, History, Bell } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { parsePaperSessionBadges } from '@/lib/paperSessionBadges';
+import { ALPHA6_H4_TREND_BADGE_LABEL, isAlpha6H4TrendSession, parsePaperSessionBadges } from '@/lib/paperSessionBadges';
 import { isPaperExperimentSummaryCandidate, summarizePaperExperiment, type PaperExperimentMetrics } from '@/lib/paperExperimentSummary';
 import { getPaperStrategyAvailability, isSessionStrategy } from '@/lib/strategyAvailability';
 import { parseEntryFilter, parseMaxHoldHours, parseVolTarget, sessionCreationOptions, type EntryFilterInput, type VolTargetInput } from '@/lib/tradingFormOptions';
@@ -677,8 +677,13 @@ function SessionCard({ session, badges, onStop, isStopping }: {
                         ● 실행 중
                     </span>
                 </div>
-                {(badges.entryFilterLabel || badges.abGroup || badges.isLiveAligned || badges.volTargetLabel) && (
+                {(isAlpha6H4TrendSession(session.strategyName) || badges.entryFilterLabel || badges.abGroup || badges.isLiveAligned || badges.volTargetLabel) && (
                     <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                        {isAlpha6H4TrendSession(session.strategyName) && (
+                            <span className="rounded-full border border-sky-200 bg-sky-50 px-2 py-0.5 text-xs font-semibold text-sky-900 dark:border-sky-800 dark:bg-sky-950/50 dark:text-sky-200">
+                                {ALPHA6_H4_TREND_BADGE_LABEL}
+                            </span>
+                        )}
                         {badges.entryFilterLabel ? (
                             <span className="rounded-full border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-800 dark:border-indigo-800 dark:bg-indigo-950 dark:text-indigo-200">
                                 {badges.entryFilterLabel}

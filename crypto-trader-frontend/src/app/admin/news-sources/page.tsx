@@ -484,13 +484,15 @@ export default function NewsSourcesPage() {
                         <div role="status" className="text-center py-8 text-slate-600 dark:text-slate-300">로딩 중...</div>
                     ) : (
                         <div className="space-y-2 max-h-96 overflow-y-auto">
-                            {cacheItems.map(item => (
+                            {cacheItems.map(item => {
+                                const safeUrl = safeExternalUrl(item.url);
+                                return (
                                 <div key={item.id} className="bg-slate-100 dark:bg-slate-800 rounded-lg p-3">
                                     <div className="flex flex-wrap items-start justify-between gap-2">
                                         <div className="flex-1 min-w-0">
-                                            {safeExternalUrl(item.url) ? (
+                                            {safeUrl ? (
                                                 <a
-                                                    href={safeExternalUrl(item.url)}
+                                                    href={safeUrl}
                                                     target="_blank"
                                                     rel="noopener noreferrer"
                                                     className="text-sm font-medium text-slate-700 dark:text-slate-200 hover:text-indigo-800 dark:hover:text-indigo-300 line-clamp-2"
@@ -516,7 +518,8 @@ export default function NewsSourcesPage() {
                                         )}
                                     </div>
                                 </div>
-                            ))}
+                                );
+                            })}
                             {cacheItems.length === 0 && (
                                 <div className="text-center py-8 text-slate-600 dark:text-slate-300">캐시된 뉴스가 없습니다.</div>
                             )}
