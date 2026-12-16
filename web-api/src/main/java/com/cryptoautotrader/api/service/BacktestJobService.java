@@ -160,7 +160,7 @@ public class BacktestJobService {
             job.setStatus("COMPLETED");
             job.setCompletedChunks(totalChunks);
             job.setBacktestRunId((Long) result.get("id"));
-            jobRepository.save(job);
+            if (!persistFinalUnlessCancelled(job)) return;
             log.info("백테스트 완료: jobId={}, runId={}", jobId, result.get("id"));
 
             String s = fmt(req.getStartDate()), e2 = fmt(req.getEndDate());
@@ -169,9 +169,7 @@ public class BacktestJobService {
 
         } catch (Throwable e) {
             log.error("백테스트 실패: jobId={}, error={}", jobId, e.getMessage(), e);
-            job.setStatus("FAILED");
-            job.setErrorMessage(truncate(e.getMessage(), 1000));
-            jobRepository.save(job);
+            if (!persistFailedUnlessCancelled(job, e)) return;
             telegramService.notifyBacktestFailed(jobId, req.getCoinPair(), req.getStrategyType(),
                     fmt(req.getStartDate()), fmt(req.getEndDate()), req.getTimeframe(),
                     asException(e));
@@ -226,7 +224,7 @@ public class BacktestJobService {
             if (failCount > 0 && failCount < results.size()) {
                 job.setErrorMessage(failCount + "개 전략 실패 (나머지 완료)");
             }
-            jobRepository.save(job);
+            if (!persistFinalUnlessCancelled(job)) return;
             log.info("다중전략 백테스트 완료: jobId={}, 총 {}개 중 실패 {}개", jobId, results.size(), failCount);
 
             // 대표 요약 결과로 텔레그램 알림
@@ -237,9 +235,7 @@ public class BacktestJobService {
 
         } catch (Throwable e) {
             log.error("다중전략 백테스트 실패: jobId={}, error={}", jobId, e.getMessage(), e);
-            job.setStatus("FAILED");
-            job.setErrorMessage(truncate(e.getMessage(), 1000));
-            jobRepository.save(job);
+            if (!persistFailedUnlessCancelled(job, e)) return;
             telegramService.notifyBacktestFailed(jobId, req.getCoinPair(),
                     req.getStrategyTypes().size() + "개 전략 비교",
                     fmt(req.getStartDate()), fmt(req.getEndDate()), req.getTimeframe(), asException(e));
@@ -292,7 +288,7 @@ public class BacktestJobService {
             if (failCount > 0 && failCount < results.size()) {
                 job.setErrorMessage(failCount + "개 조합 실패 (나머지 완료)");
             }
-            jobRepository.save(job);
+            if (!persistFinalUnlessCancelled(job)) return;
             log.info("벌크 백테스트 완료: jobId={}, 총 {}개 중 실패 {}개", jobId, results.size(), failCount);
 
             String coinLabel = req.getCoins().size() + "개 코인";
@@ -303,9 +299,7 @@ public class BacktestJobService {
 
         } catch (Throwable e) {
             log.error("벌크 백테스트 실패: jobId={}, error={}", jobId, e.getMessage(), e);
-            job.setStatus("FAILED");
-            job.setErrorMessage(truncate(e.getMessage(), 1000));
-            jobRepository.save(job);
+            if (!persistFailedUnlessCancelled(job, e)) return;
             telegramService.notifyBacktestFailed(jobId, req.getCoins().size() + "개 코인",
                     "전략 10종 벌크",
                     fmt(req.getStartDate()), fmt(req.getEndDate()), req.getTimeframe(), asException(e));
@@ -377,7 +371,7 @@ public class BacktestJobService {
             if (failCount > 0 && failCount < results.size()) {
                 job.setErrorMessage(failCount + "개 조합 실패 (나머지 완료)");
             }
-            jobRepository.save(job);
+            if (!persistFinalUnlessCancelled(job)) return;
             log.info("배치 백테스트 완료: jobId={}, 총 {}개 중 실패 {}개", jobId, results.size(), failCount);
 
             String coinLabel = req.getCoinPairs().size() + "개 코인";
@@ -388,9 +382,7 @@ public class BacktestJobService {
 
         } catch (Throwable e) {
             log.error("배치 백테스트 실패: jobId={}, error={}", jobId, e.getMessage(), e);
-            job.setStatus("FAILED");
-            job.setErrorMessage(truncate(e.getMessage(), 1000));
-            jobRepository.save(job);
+            if (!persistFailedUnlessCancelled(job, e)) return;
             telegramService.notifyBacktestFailed(jobId,
                     req.getCoinPairs().size() + "개 코인",
                     req.getStrategyTypes().size() + "개 전략 배치",
@@ -496,7 +488,7 @@ public class BacktestJobService {
             if (failCount > 0 && failCount < results.size()) {
                 job.setErrorMessage(failCount + "개 조합 실패 (나머지 완료)");
             }
-            jobRepository.save(job);
+            if (!persistFinalUnlessCancelled(job)) return;
             log.info("멀티타임프레임 배치 완료: jobId={}, 총 {}개 중 실패 {}개", jobId, results.size(), failCount);
 
             String coinLabel  = req.getCoinPairs().size() + "개 코인";
@@ -509,9 +501,7 @@ public class BacktestJobService {
 
         } catch (Throwable e) {
             log.error("멀티타임프레임 배치 실패: jobId={}, error={}", jobId, e.getMessage(), e);
-            job.setStatus("FAILED");
-            job.setErrorMessage(truncate(e.getMessage(), 1000));
-            jobRepository.save(job);
+            if (!persistFailedUnlessCancelled(job, e)) return;
             telegramService.notifyBacktestFailed(jobId,
                     req.getCoinPairs().size() + "개 코인",
                     req.getStrategyTypes().size() + "개 전략 멀티타임프레임 배치",
@@ -623,7 +613,7 @@ public class BacktestJobService {
             long failCount = results.stream().filter(r -> r.containsKey("error")).count();
             job.setStatus(failCount == results.size() ? "FAILED" : "COMPLETED");
             job.setCompletedChunks(completed);
-            jobRepository.save(job);
+            if (!persistFinalUnlessCancelled(job)) return;
             log.info("Walk-Forward 배치 완료: jobId={}, 총 {}개 중 실패 {}개", jobId, results.size(), failCount);
 
             // Walk-Forward 전용 텔레그램 알림
@@ -632,9 +622,7 @@ public class BacktestJobService {
 
         } catch (Throwable e) {
             log.error("Walk-Forward 배치 실패: jobId={}, error={}", jobId, e.getMessage(), e);
-            job.setStatus("FAILED");
-            job.setErrorMessage(truncate(e.getMessage(), 1000));
-            jobRepository.save(job);
+            if (!persistFailedUnlessCancelled(job, e)) return;
             telegramService.notifyBacktestFailed(jobId,
                     req.getCoinPairs().size() + "개 코인",
                     "Walk-Forward 배치",
@@ -746,6 +734,39 @@ public class BacktestJobService {
             jobRepository.save(job);
             throw e;
         }
+    }
+
+    /**
+     * 최종(COMPLETED/FAILED) 상태를 조건부 UPDATE 로 저장한다. DB 가 그 사이 CANCELLED 로
+     * 바뀌었으면 영향 행 0 → 메모리 엔티티를 CANCELLED 로 맞추고 false 를 반환한다(완료 알림 생략).
+     */
+    private boolean persistFinalUnlessCancelled(BacktestJobEntity job) {
+        int updated = jobRepository.updateStatusIfNotCancelled(job.getId(), job.getStatus(),
+                job.getCompletedChunks(), job.getBacktestRunId(), job.getErrorMessage());
+        if (updated == 0) {
+            log.info("최종 상태 갱신 생략(이미 CANCELLED): jobId={}", job.getId());
+            job.setStatus("CANCELLED");
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * 비동기 실행 실패를 FAILED 로 조건부 저장한다. DB 가 이미 CANCELLED 면 영향 행 0 →
+     * FAILED 로 덮어쓰지 않고 메모리 엔티티를 CANCELLED 로 맞춘 뒤 false 를 반환한다(실패 알림 생략).
+     */
+    private boolean persistFailedUnlessCancelled(BacktestJobEntity job, Throwable e) {
+        String message = truncate(e.getMessage(), 1000);
+        int updated = jobRepository.updateStatusIfNotCancelled(job.getId(), "FAILED",
+                job.getCompletedChunks(), job.getBacktestRunId(), message);
+        if (updated == 0) {
+            log.info("실패 상태 갱신 생략(이미 CANCELLED): jobId={}", job.getId());
+            job.setStatus("CANCELLED");
+            return false;
+        }
+        job.setStatus("FAILED");
+        job.setErrorMessage(message);
+        return true;
     }
 
     /** DB 최신 기준으로 해당 Job이 CANCELLED 상태인지 확인한다 (메모리 사본 덮어쓰기 방지). */

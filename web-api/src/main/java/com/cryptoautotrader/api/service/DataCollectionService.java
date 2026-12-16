@@ -132,6 +132,7 @@ public class DataCollectionService {
      * {@value SAVE_CHUNK_SIZE}건씩 나눠 각각 별도 트랜잭션으로 커밋하여 충돌을 방지한다.
      */
     private static final int SAVE_CHUNK_SIZE = 500;
+    static final int FETCH_WINDOW_DAYS = 30;
 
     private int collectSingle(String coinPair, String timeframe, LocalDate startDate, LocalDate endDate) {
         String key = coinPair + ":" + timeframe;
@@ -150,13 +151,35 @@ public class DataCollectionService {
         return inFlightKeys.contains(coinPair + ":" + timeframe);
     }
 
-    /** Upbit 캔들 조회 후 {@value SAVE_CHUNK_SIZE}건 청크 단위로 저장한다 — 저장된 캔들 수 반환. */
+    /** KST 기준 최대 {@value FETCH_WINDOW_DAYS}일씩 조회·저장하여 메모리 사용 범위를 제한한다. */
     protected int fetchAndSave(String coinPair, String timeframe, LocalDate startDate, LocalDate endDate) {
+        if (startDate.isAfter(endDate)) {
+            return 0;
+        }
+        ZoneId kst = ZoneId.of("Asia/Seoul");
+        if (startDate.equals(endDate)) {
+            Instant boundary = startDate.atStartOfDay(kst).toInstant();
+            return fetchRangeAndSave(coinPair, timeframe, boundary, boundary);
+        }
+
+        int total = 0;
+        LocalDate cursor = startDate;
+        while (cursor.isBefore(endDate)) {
+            LocalDate next = cursor.plusDays(FETCH_WINDOW_DAYS);
+            if (next.isAfter(endDate)) {
+                next = endDate;
+            }
+            total += fetchRangeAndSave(coinPair, timeframe,
+                    cursor.atStartOfDay(kst).toInstant(), next.atStartOfDay(kst).toInstant());
+            cursor = next;
+        }
+        return total;
+    }
+
+    /** 한 구간을 조회하고 {@value SAVE_CHUNK_SIZE}건씩 저장한 뒤 구간 데이터 참조를 해제한다. */
+    protected int fetchRangeAndSave(String coinPair, String timeframe, Instant from, Instant to) {
         UpbitRestClient restClient = new UpbitRestClient();
         UpbitCandleCollector collector = new UpbitCandleCollector(restClient);
-
-        Instant from = startDate.atStartOfDay(ZoneId.of("Asia/Seoul")).toInstant();
-        Instant to   = endDate.atStartOfDay(ZoneId.of("Asia/Seoul")).toInstant();
 
         List<Candle> candles = collector.fetchCandles(coinPair, timeframe, from, to);
 

@@ -343,7 +343,7 @@ public class CsvExportService {
                             Comparator.nullsLast(Comparator.reverseOrder())))
                     .toList();
         } else {
-            positions = positionRepository.findAll(Sort.by(Sort.Direction.DESC, "openedAt"));
+            positions = positionRepository.findAll(PageRequest.of(0, MAX_UNFILTERED_EXPORT_ROWS, Sort.by(Sort.Direction.DESC, "openedAt"))).getContent();
         }
 
         Map<Long, LiveTradingSessionEntity> sessionMap = new HashMap<>();
@@ -396,7 +396,7 @@ public class CsvExportService {
         } else if (hasDate) {
             orders = orderRepository.findByCreatedAtBetweenOrderByCreatedAtDesc(from, to);
         } else {
-            orders = orderRepository.findAll(Sort.by(Sort.Direction.DESC, "createdAt"));
+            orders = orderRepository.findAll(PageRequest.of(0, MAX_UNFILTERED_EXPORT_ROWS, Sort.by(Sort.Direction.DESC, "createdAt"))).getContent();
         }
 
         StringBuilder sb = new StringBuilder();
@@ -445,7 +445,8 @@ public class CsvExportService {
         } else if (sessionId != null) {
             logs = strategyLogRepository.findAllBySessionIdOrderByCreatedAtDesc(sessionId);
         } else if (hasType) {
-            logs = strategyLogRepository.findAllBySessionTypeOrderByCreatedAtDesc(t);
+            logs = strategyLogRepository.findAllBySessionTypeOrderByCreatedAtDesc(
+                    t, PageRequest.of(0, MAX_UNFILTERED_EXPORT_ROWS)).getContent();
         } else {
             // 완전 무필터: 최근 MAX_UNFILTERED_EXPORT_ROWS 건만
             logs = strategyLogRepository.findAll(PageRequest.of(0, MAX_UNFILTERED_EXPORT_ROWS,
@@ -506,7 +507,7 @@ public class CsvExportService {
 
     public byte[] exportPaperTradingPositions() {
         List<PaperPositionEntity> positions = paperPositionRepository.findAll(
-                Sort.by(Sort.Direction.DESC, "openedAt"));
+                PageRequest.of(0, MAX_UNFILTERED_EXPORT_ROWS, Sort.by(Sort.Direction.DESC, "openedAt"))).getContent();
 
         StringBuilder sb = new StringBuilder();
         sb.append("포지션ID,세션ID,코인페어,방향,진입가,평균가,수량,");

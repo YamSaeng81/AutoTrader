@@ -7,7 +7,9 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
+import java.time.Instant;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -27,7 +29,7 @@ import static org.mockito.Mockito.verify;
 
 /**
  * {@link DataCollectionService} 동일 마켓·타임프레임 동시 수동 수집 중복 실행 방지 테스트.
- * {@code fetchAndSave} 를 오버라이드해 외부 네트워크 호출은 0건이다.
+ * {@code fetchAndSave} 또는 {@code fetchRangeAndSave}를 오버라이드해 외부 네트워크 호출은 0건이다.
  */
 class DataCollectionServiceConcurrencyTest {
 
@@ -156,5 +158,64 @@ class DataCollectionServiceConcurrencyTest {
 
         svc.release.get("KRW-BTC:H1").countDown();
         btc.get(5, TimeUnit.SECONDS);
+    }
+
+    /** 실제 조회 대신 요청 구간을 기록하고 구간별로 서로 다른 저장 건수를 반환한다. */
+    static class RangeStubService extends DataCollectionService {
+        record Range(String coinPair, String timeframe, Instant from, Instant to) {}
+
+        final List<Range> ranges = new ArrayList<>();
+
+        RangeStubService(TelegramNotificationService telegram) {
+            super(mock(CandleDataRepository.class), telegram);
+        }
+
+        @Override
+        protected int fetchRangeAndSave(String coinPair, String timeframe, Instant from, Instant to) {
+            ranges.add(new Range(coinPair, timeframe, from, to));
+            return ranges.size() * 7;
+        }
+    }
+
+    @Test
+    @DisplayName("75일 요청은 KST 기준 30일·30일·15일의 연속 구간으로 수집하고 저장 건수를 합산한다")
+    void longRangeIsSplitIntoContinuousThirtyDayWindows() {
+        RangeStubService svc = new RangeStubService(telegram);
+
+        int total = svc.fetchAndSave("KRW-BTC", "H1", FROM, LocalDate.of(2025, 3, 17));
+
+        assertThat(svc.ranges).containsExactly(
+                new RangeStubService.Range("KRW-BTC", "H1",
+                        Instant.parse("2024-12-31T15:00:00Z"), Instant.parse("2025-01-30T15:00:00Z")),
+                new RangeStubService.Range("KRW-BTC", "H1",
+                        Instant.parse("2025-01-30T15:00:00Z"), Instant.parse("2025-03-01T15:00:00Z")),
+                new RangeStubService.Range("KRW-BTC", "H1",
+                        Instant.parse("2025-03-01T15:00:00Z"), Instant.parse("2025-03-16T15:00:00Z")));
+        assertThat(total).isEqualTo(7 + 14 + 21);
+    }
+
+    @Test
+    @DisplayName("20일 요청은 KST 기준 한 구간만 수집한다")
+    void shortRangeUsesSingleWindow() {
+        RangeStubService svc = new RangeStubService(telegram);
+
+        int total = svc.fetchAndSave("KRW-ETH", "M15", FROM, FROM.plusDays(20));
+
+        assertThat(svc.ranges).containsExactly(new RangeStubService.Range("KRW-ETH", "M15",
+                Instant.parse("2024-12-31T15:00:00Z"), Instant.parse("2025-01-20T15:00:00Z")));
+        assertThat(total).isEqualTo(7);
+    }
+
+    @Test
+    @DisplayName("동일 날짜 요청도 시작과 끝이 같은 KST 구간으로 한 번 수집한다")
+    void sameDateUsesSingleZeroLengthWindow() {
+        RangeStubService svc = new RangeStubService(telegram);
+
+        int total = svc.fetchAndSave("KRW-BTC", "H1", FROM, FROM);
+
+        Instant boundary = Instant.parse("2024-12-31T15:00:00Z");
+        assertThat(svc.ranges).containsExactly(
+                new RangeStubService.Range("KRW-BTC", "H1", boundary, boundary));
+        assertThat(total).isEqualTo(7);
     }
 }

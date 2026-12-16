@@ -3,6 +3,7 @@ package com.cryptoautotrader.api.service;
 import com.cryptoautotrader.api.config.AsyncConfig;
 import com.cryptoautotrader.api.dto.BacktestRequest;
 import com.cryptoautotrader.api.dto.BatchBacktestRequest;
+import com.cryptoautotrader.api.dto.MultiStrategyBacktestRequest;
 import com.cryptoautotrader.api.dto.MultiTimeframeBatchRequest;
 import com.cryptoautotrader.api.dto.WalkForwardBatchRequest;
 import com.cryptoautotrader.api.entity.BacktestJobEntity;
@@ -147,6 +148,7 @@ class BacktestJobStabilityTest {
                 any(), any(), any(), any(), any(),
                 any(), any(), any(), any(), any()
         )).thenThrow(new OutOfMemoryError("simulated heap exhaustion"));
+        when(jobRepository.updateStatusIfNotCancelled(any(), anyString(), any(), any(), any())).thenReturn(1);
 
         BatchBacktestRequest req = new BatchBacktestRequest();
         req.setCoinPairs(List.of("KRW-BTC"));
@@ -256,6 +258,76 @@ class BacktestJobStabilityTest {
 
         assertThat(job.getStatus()).isEqualTo("CANCELLED");
         verify(telegramService, never()).notifyWalkForwardBatchCompleted(any(), anyList(), anyString());
+    }
+
+    @Test
+    @DisplayName("최종 완료 갱신 시 DB가 이미 CANCELLED여서 updateStatusIfNotCancelled가 0을 반환하면 텔레그램 완료 알림을 보내지 않고 CANCELLED를 보존한다")
+    void finalUpdateRaceWithCancelPreservesCancelled() {
+        BacktestJobEntity job = BacktestJobEntity.builder()
+                .id(606L)
+                .jobType("MULTI_STRATEGY")
+                .status("PENDING")
+                .coinPair("KRW-BTC")
+                .strategyName("DAILY_SMA20")
+                .timeframe("H1")
+                .build();
+        // 사전 점검(isCancelledInDb) 통과 후 최종 UPDATE 직전에 다른 트랜잭션이 CANCELLED 로 바꾼 경합
+        when(jobRepository.findById(606L)).thenReturn(Optional.of(job));
+        when(backtestService.runMultiStrategyBacktest(anyList(), anyString(), anyString(),
+                any(), any(), any(), any(), any()))
+                .thenReturn(List.of(new HashMap<>(Map.of("totalReturn", BigDecimal.ONE))));
+        when(jobRepository.updateStatusIfNotCancelled(any(), anyString(), any(), any(), any())).thenReturn(0);
+
+        MultiStrategyBacktestRequest req = new MultiStrategyBacktestRequest();
+        req.setStrategyTypes(List.of("DAILY_SMA20"));
+        req.setCoinPair("KRW-BTC");
+        req.setTimeframe("H1");
+        req.setStartDate(LocalDate.of(2025, 1, 1));
+        req.setEndDate(LocalDate.of(2025, 2, 1));
+        req.setInitialCapital(BigDecimal.valueOf(1_000_000));
+
+        service.executeMultiStrategyAsync(606L, req);
+
+        verify(jobRepository).updateStatusIfNotCancelled(606L, "COMPLETED", 1, null, null);
+        assertThat(job.getStatus()).isEqualTo("CANCELLED");
+        verify(telegramService, never()).notifyBacktestCompleted(any(), anyString(), anyString(), anyString(), anyString(), anyString(), anyMap());
+    }
+
+    @Test
+    @DisplayName("비동기 실행 중 예외가 나도 DB가 이미 CANCELLED(updateStatusIfNotCancelled 0 반환)면 FAILED로 덮어쓰지 않고 실패 알림도 보내지 않는다")
+    void failureAfterCancelPreservesCancelled() {
+        BacktestJobEntity job = BacktestJobEntity.builder()
+                .id(707L)
+                .jobType("BATCH")
+                .status("PENDING")
+                .coinPair("1개 코인")
+                .strategyName("1개 전략")
+                .timeframe("H1")
+                .totalChunks(1)
+                .build();
+        when(jobRepository.findById(707L)).thenReturn(Optional.of(job));
+        when(backtestService.runBatchBacktest(
+                anyList(), anyList(), anyString(),
+                any(), any(), any(), any(), any(),
+                any(), any(), any(), any(), any()
+        )).thenThrow(new IllegalStateException("cancel race failure"));
+        when(jobRepository.updateStatusIfNotCancelled(any(), anyString(), any(), any(), any())).thenReturn(0);
+
+        BatchBacktestRequest req = new BatchBacktestRequest();
+        req.setCoinPairs(List.of("KRW-BTC"));
+        req.setStrategyTypes(List.of("DAILY_SMA20"));
+        req.setTimeframe("H1");
+        req.setStartDate(LocalDate.of(2025, 1, 1));
+        req.setEndDate(LocalDate.of(2025, 2, 1));
+        req.setInitialCapital(BigDecimal.valueOf(1_000_000));
+
+        service.executeBatchAsync(707L, req);
+
+        verify(jobRepository).updateStatusIfNotCancelled(any(), org.mockito.ArgumentMatchers.eq("FAILED"), any(), any(),
+                org.mockito.ArgumentMatchers.eq("cancel race failure"));
+        assertThat(job.getStatus()).isEqualTo("CANCELLED");
+        assertThat(job.getErrorMessage()).isNull();
+        verify(telegramService, never()).notifyBacktestFailed(any(), anyString(), anyString(), anyString(), anyString(), anyString(), any(Exception.class));
     }
 
     private static List<String> names(String prefix, int n) {

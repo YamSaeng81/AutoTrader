@@ -190,4 +190,93 @@ class BacktestAndCsvInputGuardTest {
                 org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.DESC, "createdAt")));
         verify(logs, never()).findAll(any(org.springframework.data.domain.Sort.class));
     }
+
+    @Test
+    @DisplayName("타입만 지정한 전략 로그 내보내기는 최근 50,000건 페이지만 조회하고 무제한 조회를 호출하지 않는다")
+    void typeOnlyStrategyLogExportCapped() {
+        var logs = mock(com.cryptoautotrader.api.repository.StrategyLogRepository.class);
+        PageRequest page = PageRequest.of(0, 50_000);
+        org.mockito.Mockito.when(logs.findAllBySessionTypeOrderByCreatedAtDesc("PAPER", page))
+                .thenReturn(org.springframework.data.domain.Page.empty());
+
+        csvService(mock(BacktestTradeRepository.class), logs).exportStrategyLogs("PAPER", null);
+
+        verify(logs).findAllBySessionTypeOrderByCreatedAtDesc("PAPER", page);
+        verify(logs, never()).findAllBySessionTypeOrderByCreatedAtDesc("PAPER");
+    }
+
+    private static CsvExportService csvServiceFull(BacktestTradeRepository trades,
+                                                   com.cryptoautotrader.api.repository.PositionRepository positions,
+                                                   com.cryptoautotrader.api.repository.OrderRepository orders,
+                                                   com.cryptoautotrader.api.repository.paper.PaperPositionRepository paperPositions,
+                                                   com.cryptoautotrader.api.repository.StrategyLogRepository logs) {
+        return new CsvExportService(mock(com.cryptoautotrader.api.repository.BacktestRunRepository.class),
+                mock(com.cryptoautotrader.api.repository.BacktestMetricsRepository.class), trades, positions, orders,
+                mock(com.cryptoautotrader.api.repository.paper.VirtualBalanceRepository.class),
+                paperPositions,
+                mock(com.cryptoautotrader.api.repository.LiveTradingSessionRepository.class), logs);
+    }
+
+    private static org.springframework.data.domain.Sort desc(String field) {
+        return org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.DESC, field);
+    }
+
+    @Test
+    @DisplayName("(9-a) exportLiveTradingPositions(null) 은 최근 50,000건(openedAt 내림차순) 페이지만 조회하고 무제한 findAll(Sort)은 호출하지 않는다")
+    void unfilteredLivePositionsExportCapped() {
+        var positions = mock(com.cryptoautotrader.api.repository.PositionRepository.class);
+        org.mockito.Mockito.when(positions.findAll(any(org.springframework.data.domain.Pageable.class)))
+                .thenReturn(org.springframework.data.domain.Page.empty());
+        csvServiceFull(mock(BacktestTradeRepository.class), positions,
+                mock(com.cryptoautotrader.api.repository.OrderRepository.class),
+                mock(com.cryptoautotrader.api.repository.paper.PaperPositionRepository.class),
+                mock(com.cryptoautotrader.api.repository.StrategyLogRepository.class)).exportLiveTradingPositions(null);
+        verify(positions).findAll(PageRequest.of(0, 50_000, desc("openedAt")));
+        verify(positions, never()).findAll(any(org.springframework.data.domain.Sort.class));
+    }
+
+    @Test
+    @DisplayName("(9-b) exportLiveTradingOrders(null, null, null) 은 최근 50,000건(createdAt 내림차순) 페이지만 조회하고 무제한 findAll(Sort)은 호출하지 않는다")
+    void unfilteredLiveOrdersExportCapped() {
+        var orders = mock(com.cryptoautotrader.api.repository.OrderRepository.class);
+        org.mockito.Mockito.when(orders.findAll(any(org.springframework.data.domain.Pageable.class)))
+                .thenReturn(org.springframework.data.domain.Page.empty());
+        csvServiceFull(mock(BacktestTradeRepository.class),
+                mock(com.cryptoautotrader.api.repository.PositionRepository.class), orders,
+                mock(com.cryptoautotrader.api.repository.paper.PaperPositionRepository.class),
+                mock(com.cryptoautotrader.api.repository.StrategyLogRepository.class)).exportLiveTradingOrders(null, null, null);
+        verify(orders).findAll(PageRequest.of(0, 50_000, desc("createdAt")));
+        verify(orders, never()).findAll(any(org.springframework.data.domain.Sort.class));
+    }
+
+    @Test
+    @DisplayName("(9-c) exportPaperTradingPositions() 는 최근 50,000건(openedAt 내림차순) 페이지만 조회하고 무제한 findAll(Sort)은 호출하지 않는다")
+    void unfilteredPaperPositionsExportCapped() {
+        var paper = mock(com.cryptoautotrader.api.repository.paper.PaperPositionRepository.class);
+        org.mockito.Mockito.when(paper.findAll(any(org.springframework.data.domain.Pageable.class)))
+                .thenReturn(org.springframework.data.domain.Page.empty());
+        csvServiceFull(mock(BacktestTradeRepository.class),
+                mock(com.cryptoautotrader.api.repository.PositionRepository.class),
+                mock(com.cryptoautotrader.api.repository.OrderRepository.class), paper,
+                mock(com.cryptoautotrader.api.repository.StrategyLogRepository.class)).exportPaperTradingPositions();
+        verify(paper).findAll(PageRequest.of(0, 50_000, desc("openedAt")));
+        verify(paper, never()).findAll(any(org.springframework.data.domain.Sort.class));
+    }
+
+    @Test
+    @DisplayName("(9-d) 필터 지정 export 는 기존 단건/필터 리포지토리 메서드를 그대로 호출하고 페이지 조회를 쓰지 않는다")
+    void filteredExportsUnchanged() {
+        var trades = mock(BacktestTradeRepository.class);
+        var logs = mock(com.cryptoautotrader.api.repository.StrategyLogRepository.class);
+        CsvExportService svc = csvServiceFull(trades,
+                mock(com.cryptoautotrader.api.repository.PositionRepository.class),
+                mock(com.cryptoautotrader.api.repository.OrderRepository.class),
+                mock(com.cryptoautotrader.api.repository.paper.PaperPositionRepository.class), logs);
+        svc.exportBacktestTrades(1L);
+        svc.exportStrategyLogs("PAPER", 10L);
+        verify(trades).findByBacktestRunIdOrderByExecutedAtAsc(1L);
+        verify(trades, never()).findAll(any(org.springframework.data.domain.Pageable.class));
+        verify(logs).findAllBySessionTypeAndSessionIdOrderByCreatedAtDesc("PAPER", 10L);
+        verify(logs, never()).findAll(any(org.springframework.data.domain.Pageable.class));
+    }
 }
