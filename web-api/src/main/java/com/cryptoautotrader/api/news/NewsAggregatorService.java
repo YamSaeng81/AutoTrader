@@ -14,7 +14,11 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * 뉴스 수집 서비스.
@@ -33,6 +37,30 @@ public class NewsAggregatorService {
     private final NewsSourceConfigRepository sourceConfigRepo;
     private final NewsItemCacheRepository newsCacheRepo;
     private final NewsSourceRegistry sourceRegistry;
+
+    /** FD11 — 보조 뉴스 출처별 최근 수집·회복 상태(프로세스 인메모리, 매매 입력과 분리 관측용). */
+    public record SourceFetchStatus(
+            String sourceId,
+            String lastStatus,
+            String lastFailureKind,
+            Instant lastAttemptAt,
+            Instant lastSuccessAt,
+            int consecutiveFailures,
+            int lastFetchedCount,
+            int lastSavedCount
+    ) {
+    }
+
+    private final Map<String, SourceFetchStatus> latestFetchStatuses = new ConcurrentHashMap<>();
+
+    /** FD11 — 소스별 최근 수집 상태 스냅숏을 읽기 전용으로 반환한다. */
+    public Map<String, SourceFetchStatus> snapshotFetchStatuses() {
+        Map<String, SourceFetchStatus> out = new LinkedHashMap<>();
+        latestFetchStatuses.entrySet().stream()
+                .sorted(Map.Entry.comparingByKey())
+                .forEach(e -> out.put(e.getKey(), e.getValue()));
+        return Collections.unmodifiableMap(out);
+    }
 
     /**
      * 15분마다 실행 — 각 소스의 주기를 개별 체크.
@@ -78,11 +106,21 @@ public class NewsAggregatorService {
         if (source == null) {
             log.warn("[NewsAggregator] 지원하지 않는 소스 타입: {} (sourceId={})",
                     config.getSourceType(), config.getSourceId());
-            return NewsFetchResult.failed(NewsFetchResult.UNSUPPORTED_TYPE);
+            NewsFetchResult unsupported = NewsFetchResult.failed(NewsFetchResult.UNSUPPORTED_TYPE);
+            recordFetchStatus(config.getSourceId(), unsupported, 0, 0, Instant.now());
+            return unsupported;
         }
 
         log.debug("[NewsAggregator] 수집 시작 — sourceId={}", config.getSourceId());
-        NewsFetchResult result = source.fetch(config);
+        NewsFetchResult result;
+        try {
+            result = source.fetch(config);
+        } catch (RuntimeException ex) {
+            recordFetchStatus(config.getSourceId(),
+                    NewsFetchResult.failed("EXCEPTION:" + ex.getClass().getSimpleName()),
+                    0, 0, Instant.now());
+            throw ex;
+        }
         if (result == null) result = NewsFetchResult.failed(NewsFetchResult.NULL_RESULT); // 계약 위반도 성공으로 보지 않는다
         List<NewsItem> items = result.items();
         int saved = 0;
@@ -105,8 +143,10 @@ public class NewsAggregatorService {
             saved++;
         }
 
-        config.setLastFetchedAt(Instant.now());
+        Instant attemptAt = Instant.now();
+        config.setLastFetchedAt(attemptAt);
         sourceConfigRepo.save(config);
+        recordFetchStatus(config.getSourceId(), result, items.size(), saved, attemptAt);
 
         if (result.isSuccess()) {
             log.info("[NewsAggregator] 수집 완료 — sourceId={} 전체={}건 신규={}건",
@@ -116,6 +156,36 @@ public class NewsAggregatorService {
                     config.getSourceId(), result.status(), result.failureKind(), result.decidedAt(), items.size(), saved);
         }
         return result;
+    }
+
+    private void recordFetchStatus(String sourceId, NewsFetchResult result, int fetchedCount, int savedCount, Instant attemptAt) {
+        if (sourceId == null) return;
+        latestFetchStatuses.compute(sourceId, (id, prev) -> {
+            if (result.isSuccess()) {
+                return new SourceFetchStatus(
+                        id,
+                        result.status().name(),
+                        null,
+                        attemptAt,
+                        attemptAt,
+                        0,
+                        fetchedCount,
+                        savedCount
+                );
+            }
+            int failures = prev == null ? 1 : prev.consecutiveFailures() + 1;
+            Instant prevSuccess = prev != null ? prev.lastSuccessAt() : null;
+            return new SourceFetchStatus(
+                    id,
+                    result.status().name(),
+                    result.failureKind(),
+                    attemptAt,
+                    prevSuccess,
+                    failures,
+                    fetchedCount,
+                    savedCount
+            );
+        });
     }
 
     /** fetch_interval_min 기준으로 수집 시점 도래 여부 확인 */

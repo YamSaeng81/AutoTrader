@@ -398,6 +398,9 @@ export const adminDiscordApi = {
 };
 
 export const adminHealthCheckApi = {
+    dataQuality: () => api.get<ApiResponse<import('./types').DataQuality>>('/api/v1/admin/health-check/data-quality').then(r => r.data),
+    runtimeMetrics: () =>
+        api.get<ApiResponse<import('./types').RuntimeMetrics>>('/api/v1/admin/health-check/runtime-metrics').then(r => r.data),
     history: (limit = 20) =>
         api.get<ApiResponse<HealthSnapshot[]>>('/api/v1/admin/health-check/history', { params: { limit } }).then(r => r.data),
     trigger: () =>

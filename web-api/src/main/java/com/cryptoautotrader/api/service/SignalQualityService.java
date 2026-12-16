@@ -188,6 +188,13 @@ public class SignalQualityService {
      */
     private final Set<String> delistedMarkets = ConcurrentHashMap.newKeySet();
 
+    /**
+     * FD11 — 현재 프로세스에서 업비트 404(거래지원 종료/미존재)로 격리된 마켓 목록을 읽기 전용으로 반환한다.
+     */
+    public Set<String> getDelistedMarkets() {
+        return java.util.Collections.unmodifiableSet(new java.util.TreeSet<>(delistedMarkets));
+    }
+
     private BigDecimal fetchClosePrice(String coinPair, Instant targetTime) {
         if (targetTime.isAfter(Instant.now())) return null;
         if (delistedMarkets.contains(coinPair)) return null;

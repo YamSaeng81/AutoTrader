@@ -1216,3 +1216,43 @@ export interface AccountReconciliationResponse {
   excludedExternalCount?: number;
   coins: AccountReconciliationCoin[];
 }
+export interface RuntimeSchedulerPool {
+    activeCount: number | null;
+    poolSize: number | null;
+    corePoolSize: number | null;
+    queuedTasks: number | null;
+}
+
+export interface RuntimeScheduler {
+    taskName: string;
+    scheduleKind: string | null;
+    expectedIntervalMs?: number | null;
+    configuredPeriodMs?: number | null;
+    runCount: number | null;
+    errorCount: number | null;
+    runningCount: number | null;
+    lastDurationMs: number | null;
+    maxDurationMs: number | null;
+    lastIntervalLagMs: number | null;
+    maxIntervalLagMs: number | null;
+    lastErrorType: string | null;
+    lastErrorAt: string | null;
+}
+
+export interface RuntimeMetrics {
+    collectedAt?: string | null;
+    schedulerPool?: RuntimeSchedulerPool | null;
+    schedulerPools?: Record<string, RuntimeSchedulerPool | null> | null;
+    schedulers?: RuntimeScheduler[] | null;
+    asyncPools?: { name: string; activeCount: number; poolSize: number; maxPoolSize: number; queueSize: number; queueRemainingCapacity: number }[] | null;
+    dbPool?: { activeConnections: number | null; idleConnections: number | null; totalConnections: number | null; threadsAwaitingConnection: number | null; maxPoolSize: number | null } | null;
+    exchangeHealth?: { status: string | null; latencyMs: number | null; webSocketConnected?: boolean | null; wsConnected?: boolean | null } | null;
+    realtimeProtection?: Record<string, { pendingEvents: number | null; rejected: number | null; overflow: number | null; failures: number | null } | null> | null;
+}
+
+export interface DataQuality {
+ collectedAt: string;
+ summary: { tradingInputHealthy: boolean; auxiliarySourcesHealthy: boolean; candleIssueCount: number; missingBarsCount: number; staleBarCount: number; btcGateUnknownCount: number; delistedMarketCount: number; backtestStaleH1Count: number; enabledNewsSourceCount: number; unhealthyNewsSourceCount: number };
+ tradingInput: { impact: "DIRECT_TRADING_EVALUATION"; candleIssues: { key: string; category: string; detail: string }[]; delistedMarkets404: string[]; backtestStaleH1Gaps: { coinPair: string; timeframe: string; latestCandleAt: string | null; gapDays: number; barCount: number }[] };
+ auxiliarySources: { impact: "AUXILIARY_REPORTING_ONLY"; newsSources: { sourceId: number; displayName: string; sourceType: string; category: string; enabled: boolean; fetchIntervalMin: number; status: string; failureKind: string | null; consecutiveFailures: number; lastAttemptAt: string | null; lastSuccessAt: string | null; lastFetchedCount: number; lastSavedCount: number }[] };
+}

@@ -2,6 +2,8 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { adminHealthCheckApi } from '@/lib/api';
+import { DataQualityObservation } from './DataQualityObservation';
+import { RuntimeObservation } from './RuntimeObservation';
 import { EntryPauseNotice } from '@/components/trading/EntryPauseNotice';
 import { getHealthHistoryState, healthCheckExecution, summarizeHealthSnapshot } from '@/lib/healthCheckView';
 import type { DetailRow, HealthSnapshot } from '@/lib/healthCheckView';
@@ -150,6 +152,8 @@ export default function HealthCheckPage() {
             </div>
 
             <EntryPauseNotice />
+            <RuntimeObservation />
+            <DataQualityObservation />
 
             {(historyError || triggerError) && (
                 <div role="alert" className="flex flex-wrap items-center gap-3 p-4 rounded-xl bg-red-50 dark:bg-red-950 border border-red-200 dark:border-red-800 my-4 text-sm text-red-800 dark:text-red-200">

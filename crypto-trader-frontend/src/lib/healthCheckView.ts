@@ -65,3 +65,44 @@ export function getHealthHistoryState(snapshots: readonly HealthSnapshot[] | nul
     if (snapshots === null) return error ? 'error' : 'loading';
     return snapshots.length === 0 ? 'empty' : 'ready';
 }
+import type { RuntimeMetrics, RuntimeScheduler } from './types';
+
+export const CRITICAL_SCHEDULER_TASKS = [
+    'LiveTradingService.reconcileClosingPositions',
+    'LiveTradingService.pollRestTickerFallback',
+    'DynamicTradingService.reconcileDynamicClosingPositions',
+    'OrderExecutionEngine.pollActiveOrders',
+] as const;
+
+/** 누락·비정상 수치를 0으로 바꾸지 않고 관측 불가로 표시한다. */
+export function formatRuntimeNumber(value: number | null | undefined, unit = ''): string {
+    return typeof value === 'number' && Number.isFinite(value) ? `${value.toLocaleString('ko-KR')}${unit}` : '관측 불가';
+}
+
+/** 다중 풀을 우선하고 구버전 단일 풀은 기본 풀에만 적용한다. */
+export function normalizeRuntimeMetrics(data: RuntimeMetrics | null) {
+    if (!data) return null;
+    const pools = ['taskScheduler', 'criticalTaskScheduler'].map(name => ({
+        name,
+        metrics: data.schedulerPools?.[name] ?? (name === 'taskScheduler' ? data.schedulerPool : null) ?? null,
+    }));
+    const tasks = data.schedulers ?? [];
+    const critical = CRITICAL_SCHEDULER_TASKS.map(taskName => ({ taskName, metrics: tasks.find(task => task.taskName === taskName) ?? null }));
+    const other = tasks.filter(task => !CRITICAL_SCHEDULER_TASKS.some(name => name === task.taskName) && schedulerHasIssue(task))
+        .map(metrics => ({ taskName: metrics.taskName, metrics }));
+    return { ...data, pools, tasks: [...critical, ...other] };
+}
+
+/** 누적 오류나 최근·최대 지연이 있는 작업을 운영 요약에 포함한다. */
+export function schedulerHasIssue(task: RuntimeScheduler): boolean {
+    return (task.errorCount ?? 0) > 0 || (task.lastIntervalLagMs ?? 0) > 0 || (task.maxIntervalLagMs ?? 0) > 0 || Boolean(task.lastErrorType || task.lastErrorAt);
+}
+
+/** API가 제공한 실제 오류 메시지를 보존한다. */
+export function runtimeErrorMessage(error: unknown): string {
+    if (typeof error === 'object' && error !== null && 'response' in error) {
+        const response = error.response as { data?: { error?: { message?: string } } } | undefined;
+        if (response?.data?.error?.message) return response.data.error.message;
+    }
+    return error instanceof Error ? error.message : '런타임 관측 조회에 실패했습니다.';
+}
