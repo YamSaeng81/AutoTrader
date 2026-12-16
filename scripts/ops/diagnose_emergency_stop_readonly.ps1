@@ -45,7 +45,7 @@ echo "  실거래 비상정지 원인 + Alpha #6 현황 통합 읽기 전용 진
 echo "  조회 시각(KST): $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M:%S KST')"
 echo "========================================================================"
 
-docker compose -f docker-compose.prod.yml exec -T db psql -U trader -d crypto_auto_trader -v ON_ERROR_STOP=1 <<'SQL'
+docker compose -f docker-compose.prod.yml exec -T db psql -U trader -d crypto_auto_trader -v ON_ERROR_STOP=1 <<'SQL' || echo "[WARN] SQL section failed rc=$?; continuing backend logs"
 BEGIN TRANSACTION READ ONLY;
 
 \echo ''
@@ -79,11 +79,16 @@ SELECT id,
        type,
        success,
        COALESCE(session_label, '-') AS label,
-       LEFT(REPLACE(message_text, E'\n', ' | '), 220) AS msg_preview
+       CASE
+         WHEN type = 'BRIEFING_DAILY' THEN '(브리핑 본문 생략: 보호 세션 성과 포함 가능)'
+         WHEN message_text ~ '#(52[2-9]|5[3-7][0-9]|58[0-7])([^0-9]|$)' THEN '(본문 생략: 보호 세션 #522..587 언급)'
+         ELSE REPLACE(message_text, E'\n', ' | ')
+       END AS msg_text
 FROM public.telegram_notification_log
 WHERE sent_at >= NOW() - INTERVAL '12 hours'
+  AND COALESCE(session_label, '') !~ '#(52[2-9]|5[3-7][0-9]|58[0-7])$'
 ORDER BY sent_at DESC
-LIMIT 20;
+LIMIT 30;
 
 \echo ''
 \echo '--- [3] 최근 24시간 실거래 주문/포지션 변동 ---'
@@ -108,23 +113,31 @@ WHERE strategy_name = 'H4_TREND_EXPANSION'
   AND id NOT BETWEEN 522 AND 587
 ORDER BY id;
 
-SELECT coin_pair, timeframe, COUNT(*) AS bar_count,
-       to_char(MIN(time) AT TIME ZONE 'Asia/Seoul', 'YYYY-MM-DD HH24:MI') AS oldest_kst,
-       to_char(MAX(time) AT TIME ZONE 'Asia/Seoul', 'YYYY-MM-DD HH24:MI') AS latest_kst
-FROM public.candle_data
-WHERE timeframe = 'H4'
-  AND coin_pair IN ('KRW-BTC', 'KRW-ETH', 'KRW-SOL', 'KRW-XRP')
-GROUP BY coin_pair, timeframe
-ORDER BY coin_pair;
-
+SELECT expected.coin_pair, 'H4' AS timeframe, COUNT(c.time) AS bar_count,
+       CASE WHEN COUNT(c.time) >= 900 THEN 'PASS' ELSE 'FAIL' END AS bars_900,
+       MIN(c.time) AS oldest_utc, MAX(c.time) AS latest_utc
+FROM (VALUES ('KRW-BTC'), ('KRW-ETH'), ('KRW-SOL'), ('KRW-XRP')) expected(coin_pair)
+LEFT JOIN public.candle_data c ON c.coin_pair = expected.coin_pair AND c.timeframe = 'H4'
+GROUP BY expected.coin_pair
+ORDER BY expected.coin_pair;
 ROLLBACK;
 SQL
 
 echo ""
 echo "--- [5] Backend 로그 발췌 (${LOG_SINCE} ~ ${LOG_UNTIL} UTC = 05:35~06:05 KST) ---"
-docker compose -f docker-compose.prod.yml logs --no-color --since "$LOG_SINCE" --until "$LOG_UNTIL" backend 2>&1 \
-  | grep -E 'EXCHANGE_DOWN|EMERGENCY|비상|장애|HealthMonitor|WebSocket|Pong|Ping|Upbit|ERROR|WARN' \
-  | tail -n 80 || true
+BACKEND_LOG="$(docker compose -f docker-compose.prod.yml logs --no-color --since "$LOG_SINCE" --until "$LOG_UNTIL" backend 2>&1 || true)"
+PROTECTED_RE='#(52[2-9]|5[3-7][0-9]|58[0-7])([^0-9]|$)|[Ss]ession[^0-9]{0,12}(52[2-9]|5[3-7][0-9]|58[0-7])([^0-9]|$)|세션[^0-9]{0,6}(52[2-9]|5[3-7][0-9]|58[0-7])([^0-9]|$)'
+echo "(구간 전체 로그 줄 수: $(printf '%s\n' "$BACKEND_LOG" | wc -l))"
+echo ""
+echo "--- [5a] 비상정지·거래소 장애 핵심 줄 (전체, 보호 세션 언급 줄 제외) ---"
+printf '%s\n' "$BACKEND_LOG" \
+  | grep -E 'EXCHANGE_DOWN|EXCHANGE_|EMERGENCY|비상|장애|서킷|CircuitBreaker|emergencyStop|HealthMonitor' \
+  | grep -Ev "$PROTECTED_RE" || true
+echo ""
+echo "--- [5b] WebSocket·Upbit·ERROR·WARN 일반 줄 (마지막 300줄, 보호 세션 언급 줄 제외) ---"
+printf '%s\n' "$BACKEND_LOG" \
+  | grep -E 'WebSocket|Pong|Ping|Upbit|거래소|DOWN|ERROR|WARN' \
+  | grep -Ev "$PROTECTED_RE" | tail -n 300 || true
 '@
 
 $lf = ($remoteScript -replace "`r`n", "`n")
