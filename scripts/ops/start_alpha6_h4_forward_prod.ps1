@@ -56,11 +56,11 @@ curl -fsS --max-time 5 http://127.0.0.1:8080/actuator/health | grep -q '"UP"' ||
 }
 
 EXISTING_H4=$(docker compose -f docker-compose.prod.yml exec -T db psql -U trader -d crypto_auto_trader -v ON_ERROR_STOP=1 -At -c \
-  "SELECT COUNT(*) FROM paper_trading.virtual_balance WHERE strategy_name = 'H4_TREND_EXPANSION' AND status = 'RUNNING' AND id NOT BETWEEN 522 AND 587;")
+  "SELECT COUNT(*) FROM paper_trading.virtual_balance WHERE strategy_name = 'H4_TREND_EXPANSION' AND status = 'RUNNING' AND id NOT BETWEEN 522 AND 587;" < /dev/null)
 DISABLED_GATE=$(docker compose -f docker-compose.prod.yml exec -T db psql -U trader -d crypto_auto_trader -v ON_ERROR_STOP=1 -At -c \
-  "SELECT (SELECT COUNT(*) FROM public.strategy_type_enabled WHERE strategy_name = 'H4_TREND_EXPANSION' AND is_active = FALSE) + (SELECT COUNT(*) FROM public.strategy_timeframe_enabled WHERE strategy_name = 'H4_TREND_EXPANSION' AND timeframe = 'H4' AND is_active = FALSE);")
+  "SELECT (SELECT COUNT(*) FROM public.strategy_type_enabled WHERE strategy_name = 'H4_TREND_EXPANSION' AND is_active = FALSE) + (SELECT COUNT(*) FROM public.strategy_timeframe_enabled WHERE strategy_name = 'H4_TREND_EXPANSION' AND timeframe = 'H4' AND is_active = FALSE);" < /dev/null)
 RUNNING_PAPER=$(docker compose -f docker-compose.prod.yml exec -T db psql -U trader -d crypto_auto_trader -v ON_ERROR_STOP=1 -At -c \
-  "SELECT COUNT(*) FROM paper_trading.virtual_balance WHERE status = 'RUNNING';")
+  "SELECT COUNT(*) FROM paper_trading.virtual_balance WHERE status = 'RUNNING';" < /dev/null)
 
 echo "EXISTING_H4_TREND_RUNNING=$EXISTING_H4"
 echo "DISABLED_GATE_ROWS=$DISABLED_GATE"
@@ -89,7 +89,7 @@ fi
 
 echo ""
 echo "--- [2/3] 4종목 PAPER 세션 생성 (각 1,000,000 KRW · H4 · LIVE_ALIGNED) ---"
-API_TOKEN=$(docker compose -f docker-compose.prod.yml exec -T backend printenv API_AUTH_TOKEN | tr -d '\r\n')
+API_TOKEN=$(docker compose -f docker-compose.prod.yml exec -T backend printenv API_AUTH_TOKEN < /dev/null | tr -d '\r\n')
 if [[ -z "$API_TOKEN" ]]; then
   echo "ABORT: backend 컨테이너에서 API_AUTH_TOKEN을 읽지 못했습니다." >&2
   exit 13
@@ -161,7 +161,8 @@ echo "      .\scripts\ops\report_alpha6_h4_forward_prod.ps1 로 900봉 충족 �
 $lf = ($remoteScript -replace "`r`n", "`n")
 if (-not $lf.EndsWith("`n")) { $lf += "`n" }
 $b64 = [Convert]::ToBase64String([System.Text.UTF8Encoding]::new($false).GetBytes($lf))
-$remoteCmd = "tr -d '\r\n' | base64 -d | bash -s"
+$remoteTempPath = "/tmp/start_alpha6_h4_forward.sh"
+$remoteCmd = "tr -d '\r\n' | base64 -d > $remoteTempPath && bash $remoteTempPath; rc=`$?; rm -f $remoteTempPath; exit `$rc"
 
 if (-not $DryRun) {
     Write-Host "Next Alpha #6 (H4_TREND_EXPANSION) 4종목 PAPER 세션(KRW-BTC/ETH/SOL/XRP, 각 100만원)을 생성합니다." -ForegroundColor Cyan

@@ -26,7 +26,7 @@ param(
     [string]$SshHost = "yhpapa.iptime.org",
     [int]$SshPort = 1822,
     [string]$SshUser = "manicstr",
-    [string]$BaseCommit = "99e88db3",
+    [string]$BaseCommit = "2c6ec2ce",
     [string]$ExpectedComposeSha = "56283f2b32fb13401ebd9b620057802888870d0fac66c3cbe2e4effc7ab9896a",
     [switch]$SkipUpload
 )

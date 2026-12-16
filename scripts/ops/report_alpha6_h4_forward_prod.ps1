@@ -134,7 +134,8 @@ SQL
 $lf = ($remoteScript -replace "`r`n", "`n")
 if (-not $lf.EndsWith("`n")) { $lf += "`n" }
 $b64 = [Convert]::ToBase64String([System.Text.UTF8Encoding]::new($false).GetBytes($lf))
-$remoteCmd = "tr -d '\r\n' | base64 -d | bash -s"
+$remoteTempPath = "/tmp/report_alpha6_h4_forward.sh"
+$remoteCmd = "tr -d '\r\n' | base64 -d > $remoteTempPath && bash $remoteTempPath; rc=`$?; rm -f $remoteTempPath; exit `$rc"
 
 Write-Host "※ OpenSSH가 비밀번호를 직접 요청할 수 있습니다 (비밀번호는 저장되지 않습니다)." -ForegroundColor Yellow
 
