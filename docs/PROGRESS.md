@@ -1,5 +1,11 @@
 # 최근 작업 이력
 
+**12-16 13:35 운영 증분 배포 완료 (`fdce61c5 → f2e1e71d`, Flyway V103 유지) & Next Alpha #3 드롭 확정 (`53da0470`):**
+- **FD10 2차 (`criticalTaskScheduler` 분리):** 5초 핵심 안전망 4종(`reconcileClosingPositions`, `pollRestTickerFallback`, `reconcileDynamicClosingPositions`, `pollActiveOrders`)을 전용 풀(`poolSize=4`, `@Primary` 미사용으로 `@Async` 격리 유지)로 분리하고, `RuntimeMetricsBinder` 이름 기반 다중 풀 조회 + `schedulerPools` API 노출 반영.
+- **FD05 2차 (워치독 출처 보완 & 활성화 스크립트 준비, N03 무변경):** `ScheduledJobWatchdogService`에 `trigger_source='SCHEDULED'` 판정을 적용해 수동(`MANUAL`) OK의 예약 누락 은폐를 방지하고, 내일(12-17) 1일 축적 확인 후 사용할 `scripts/ops/activate_fd05_watchdog_stagec_prod.ps1` 준비 완료(워치독 기본 `OFF` 유지).
+- **FD13 2차 (엔진 0변경 · 회귀 고정, 백엔드 9스위트 106/106 PASS):** 전향 A/B(`#607..633`)·N13 대조군·기존 66세션 보존을 위해 HOLD 덮어쓰기 변경을 보류하고 LIVE/PAPER/DYNAMIC/동등성 `wasExecuted`·`blockedReason` 회귀 테스트 추가.
+- **Next Alpha #3 (`D1 Donchian 20/10 + 변동성 타겟팅`, `pytest 11/11 PASS`):** 개발 구간(`2021-01-01 ~ 2024-12-31`, 10종목 100% 커버리지) 6/7 통과(거래 230건·Sharpe `1.75`·Net PF `3.56`·스트레스 PF `3.43`·전체 MDD `24.50%`·상위 1종목 제외 PF `2.88`)했으나 2022년 약세장 단독 MDD **`20.79%`**(`≤ 20.0%` 초과)로 홀드아웃 미개방·튜닝 없이 **`DROP_DEV`** 확정([사전등록서](D1_TREND_PREREG_20261216.md) · [근거](evidence/d1-trend-dev-20261216.json)).
+
 **12-16 09:59~13:00 운영 증분 배포 완료 (`98e21b8d → 58a63d47 → fdce61c5`, Flyway V102·V103) — FD10·FD13·FD05 1차 + FE05 6~10차(전체 완결) + 시퀀스 갭 거짓 양성 해소:**
 - **시퀀스 갭 거짓 양성 해소 (`fdce61c5`, 22/22 PASS):** V8 `paper_trading."order"`(`LIKE public."order" INCLUDING ALL`)가 `public.order_id_seq`를 공유해 모의투자 거래 시 매일 발생하던 거짓 양성(`11→15→16→17`, 실제 롤백 0건)을 `OrderRepository.findOrderSequenceGap()`의 `GREATEST(MAX(public."order".id), MAX(paper_trading."order".id))` 보정으로 해소.
 - **FD10 1차 관측성 (Claude 60/60 + 추가 회귀 6종 PASS):** `ObservingThreadPoolTaskScheduler`·`SchedulerObservabilityRegistry`·`RuntimeMetricsBinder`·`RuntimeObservabilityController` + Grafana 대시보드 23패널 확장(겹침 0건). 매매 엔진 본문 0변경.

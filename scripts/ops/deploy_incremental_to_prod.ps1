@@ -1,9 +1,9 @@
 ﻿<#
 .SYNOPSIS
-    운영 서버(yhpapa.iptime.org) 증분 안전 배포 스크립트 (fdce61c5 -> 현재 커밋 HEAD)
+    운영 서버(yhpapa.iptime.org) 증분 안전 배포 스크립트 (f2e1e71d -> 현재 커밋 HEAD)
 
 .DESCRIPTION
-    1) 로컬 nerite 작업 트리가 깨끗하고 BaseCommit(기본 98e21b8d)의 후손인지 검증 후
+    1) 로컬 nerite 작업 트리가 깨끗하고 BaseCommit(기본 f2e1e71d)의 후손인지 검증 후
        git bundle(BaseCommit..HEAD) 생성
     2) 운영 서버 1차 SSH 연결 — 번들 인라인 업로드(base64) + 읽기 전용 사전 점검:
        - 서버 HEAD가 BaseCommit과 일치하는지 확인
@@ -26,7 +26,7 @@ param(
     [string]$SshHost = "yhpapa.iptime.org",
     [int]$SshPort = 1822,
     [string]$SshUser = "manicstr",
-    [string]$BaseCommit = "fdce61c5",
+    [string]$BaseCommit = "f2e1e71d",
     [string]$ExpectedComposeSha = "56283f2b32fb13401ebd9b620057802888870d0fac66c3cbe2e4effc7ab9896a",
     [switch]$SkipUpload
 )
