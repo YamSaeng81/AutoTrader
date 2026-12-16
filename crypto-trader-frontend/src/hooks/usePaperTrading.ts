@@ -1,4 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { requireApiSuccess } from '@/lib/apiFeedback';
+import { canStopPaperSession, stopSelectedPaperSessions } from '@/lib/paperSessionProtection.mjs';
 import { paperTradingApi } from '@/lib/api';
 import type {
   PaperSession,
@@ -23,7 +25,11 @@ export const paperKeys = {
 export function usePaperSessions() {
   return useQuery({
     queryKey: paperKeys.sessions(),
-    queryFn: () => paperTradingApi.sessions(),
+    queryFn: async () => {
+      const res = requireApiSuccess(await paperTradingApi.sessions(), '세션 목록 조회에 실패했습니다.');
+      if (!Array.isArray(res.data)) throw new Error('세션 목록 응답이 올바르지 않습니다.');
+      return res;
+    },
     refetchInterval: 10000,
     select: (res) => (res?.data as unknown as PaperSession[]) ?? [],
   });
@@ -72,22 +78,34 @@ export function useStartPaperSession() {
   });
 }
 
-// ─── 전체 세션 일괄 정지 mutation ─────────────────────────────────────────────
+// ─── 선택된 비보호 세션 일괄 정지 mutation ─────────────────────────────────────────────
 export function useStopAllPaperSessions() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: () => paperTradingApi.stopAll(),
-    onSuccess: () => {
+    mutationFn: async (ids: number[]) => {
+      const results = await stopSelectedPaperSessions(ids, stopUnprotectedPaperSession);
+      const stopped = results.flatMap(result => result.status === 'fulfilled' ? [result.value] : []);
+      if (stopped.length !== results.length) {
+        throw new Error('중단 확인 ' + stopped.length + '개 · 중단 실패 ' + (results.length - stopped.length) + '개. 최신 세션 상태를 확인하세요.');
+      }
+      return stopped;
+    },
+    onSettled: () => {
       queryClient.invalidateQueries({ queryKey: paperKeys.all });
     },
   });
+}
+
+export async function stopUnprotectedPaperSession(id: number) {
+  if (!canStopPaperSession(id)) throw new Error('중단할 수 없는 세션입니다.');
+  return requireApiSuccess(await paperTradingApi.stop(id), '세션 중단에 실패했습니다.');
 }
 
 // ─── 세션 중단 mutation ────────────────────────────────────────────────────────
 export function useStopPaperSession() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (id: number) => paperTradingApi.stop(id),
+    mutationFn: stopUnprotectedPaperSession,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: paperKeys.all });
     },

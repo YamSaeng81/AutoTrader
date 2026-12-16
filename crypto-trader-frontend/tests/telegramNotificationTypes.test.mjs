@@ -22,7 +22,7 @@ test('registers the live emergency filter and keeps emergency badges distinct', 
   });
   assert.deepEqual(getTelegramNotificationTypeInfo('STOP_LOSS'), {
     label: '손절',
-    color: 'bg-red-500/15 text-red-400',
+    color: 'bg-red-100 text-red-900 dark:bg-red-950 dark:text-red-200',
   });
 });
 
@@ -30,7 +30,7 @@ test('falls back to the original value for unregistered notification types', () 
   for (const type of ['NEW_BACKEND_TYPE', 'constructor', 'ALL']) {
     assert.deepEqual(getTelegramNotificationTypeInfo(type), {
       label: type,
-      color: 'bg-slate-500/15 text-slate-400',
+      color: 'bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-200',
     });
   }
 });

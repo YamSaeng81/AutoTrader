@@ -1,3 +1,4 @@
+import { isProtectedPaper } from './paperSessionProtection.mjs';
 import type {
   EquitySnapshotGranularity, EquitySnapshotSessionKind, SessionEquitySnapshot,
 } from './types';
@@ -12,7 +13,7 @@ export interface SessionEquityQuery {
 
 /** 보호 범위는 일반 모의거래 세션 번호에만 적용한다. */
 export function isProtectedPaperSession(kind: EquitySnapshotSessionKind, sessionId: number): boolean {
-  return kind === 'PAPER' && Number.isInteger(sessionId) && sessionId >= 522 && sessionId <= 587;
+  return kind === 'PAPER' && isProtectedPaper(sessionId);
 }
 
 /** 상세 화면의 자금 모드와 세션 번호가 확인된 경우에만 단건 조회 대상을 반환한다. */

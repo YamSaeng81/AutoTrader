@@ -192,8 +192,4 @@ export function lifecycleOf(raw: unknown): Lifecycle {
 export { sessionDeleteBlock } from '../tradingHistory';
 
 /** 보존 대상 모의 세션(paper_trading 522~587) — 단건·다건 삭제 불가. 다른 종류의 세션 번호에는 쓰지 않는다. */
-export const PROTECTED_PAPER_MIN = 522;
-export const PROTECTED_PAPER_MAX = 587;
-export function isProtectedPaper(id: unknown): boolean {
-  return typeof id === 'number' && Number.isInteger(id) && id >= PROTECTED_PAPER_MIN && id <= PROTECTED_PAPER_MAX;
-}
+export { PROTECTED_PAPER_MIN, PROTECTED_PAPER_MAX, isProtectedPaper } from '../paperSessionProtection.mjs';

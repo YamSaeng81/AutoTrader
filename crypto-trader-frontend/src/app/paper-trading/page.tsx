@@ -16,6 +16,10 @@ import { EntryFilterFields } from '@/components/backtest/EntryFilterFields';
 import { MaxHoldHoursField } from '@/components/session-create/MaxHoldHoursField';
 import { VolTargetFields } from '@/components/session-create/VolTargetFields';
 import { isPendingValuation, krwOrDash, pctOrNull, positionStatusLabel, PENDING_VALUATION_LABEL, stopResultText, PaperStopResult } from '@/lib/paperValuation';
+import { ConfirmStopDialog } from '@/components/AccessibleDialog';
+import { apiErrorMessage, requireApiSuccess } from '@/lib/apiFeedback';
+import { runningUnprotectedPaperSessions } from '@/lib/paperSessionProtection.mjs';
+import { paperKeys } from '@/hooks/usePaperTrading';
 import { format } from 'date-fns';
 
 const TIMEFRAMES = [
@@ -73,34 +77,79 @@ export default function PaperTradingPage() {
         enableTelegram: false,
     });
 
+    const [catalogError, setCatalogError] = useState('');
+    const [coinsError, setCoinsError] = useState('');
+    const [stopError, setStopError] = useState('');
+    const [stopSelection, setStopSelection] = useState<{ ids: number[]; bulk: boolean } | null>(null);
+
     useEffect(() => {
-        Promise.all([strategyApi.list(), systemApi.coins()]).then(([stRes, cRes]) => {
-            if (stRes.success && stRes.data) {
-                const catalog = stRes.data.filter(isSessionStrategy);
-                setStrategyCatalog(catalog);
-                const first = catalog.find(s => getPaperStrategyAvailability(s, DEFAULT_TIMEFRAME).selectable);
-                if (first) setSelectedStrategies([first.name]);
-            }
-            if (cRes.success && cRes.data) {
-                const coins = cRes.data;
-                setCoins(coins);
-                if (coins.length > 0) setConfig(c => ({ ...c, coinPair: coins[0] }));
-            }
-        }).catch(() => {});
+        let active = true;
+        strategyApi.list().then(res => {
+            requireApiSuccess(res, '전략 목록을 불러오지 못했습니다.');
+            if (!res.data) throw new Error('전략 목록을 불러오지 못했습니다.');
+            if (!active) return;
+            const catalog = res.data.filter(isSessionStrategy);
+            setStrategyCatalog(catalog);
+            const first = catalog.find(s => getPaperStrategyAvailability(s, DEFAULT_TIMEFRAME).selectable);
+            if (first) setSelectedStrategies([first.name]);
+        }).catch(error => {
+            if (active) setCatalogError(apiErrorMessage(error, '전략 목록을 불러오지 못했습니다.'));
+        });
+        systemApi.coins().then(res => {
+            requireApiSuccess(res, '코인 목록을 불러오지 못했습니다.');
+            if (!res.data) throw new Error('코인 목록을 불러오지 못했습니다.');
+            if (!active) return;
+            setCoins(res.data);
+            const first = res.data[0];
+            if (first) setConfig(c => ({ ...c, coinPair: first }));
+        }).catch(error => {
+            if (active) setCoinsError(apiErrorMessage(error, '코인 목록을 불러오지 못했습니다.'));
+        });
+        return () => { active = false; };
     }, []);
 
-    const { data: sessions = [], isLoading } = usePaperSessions();
+    const { data: sessions = [], isLoading, isError: sessionsError, refetch } = usePaperSessions();
     const queryClient = useQueryClient();
 
     const startMutation = useStartPaperSession();
     const startMultiMutation = useMutation({
         mutationFn: (req: MultiStrategyPaperRequest) => paperTradingApi.startMulti(req),
-        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['paperSessions'] }),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: paperKeys.sessions() }),
     });
 
     const stopMutation = useStopPaperSession();
     const stopAllMutation = useStopAllPaperSessions();
-    const runningSessions = sessions.filter(s => s.status === 'RUNNING');
+    const runningSessions = sessionsError ? [] : runningUnprotectedPaperSessions(sessions);
+    const stopping = stopMutation.isPending || stopAllMutation.isPending;
+    const handleStop = () => {
+        if (!stopSelection || stopping) return;
+        const { ids, bulk } = stopSelection;
+        setStopSelection(null);
+        setStopNotice(null);
+        setStopError('');
+        if (!ids.every(id => runningSessions.some(session => session.id === id))) {
+            setStopError('실행 세션 목록이 변경되었습니다. 중단 대상을 다시 확인하세요.');
+            return;
+        }
+        const onError = (error: unknown) => setStopError(apiErrorMessage(error, '세션 중단에 실패했습니다.'));
+        if (bulk) {
+            stopAllMutation.mutate(ids, {
+                onError,
+                onSuccess: responses => {
+                    const counts = responses.map(response => (response.data as PaperStopResult | null)?.pendingCloseCount);
+                    const pendingCloseCount = counts.reduce<number | null>(
+                        (sum, count) => sum === null || count == null ? null : sum + count, 0,
+                    );
+                    showStop({ stoppedCount: responses.length, pendingCloseCount }, 'all');
+                },
+            });
+        } else {
+            stopMutation.mutate(ids[0], {
+                onError,
+                onSuccess: res => showStop(res.data as PaperStopResult, 'single'),
+            });
+        }
+    };
     const runningCards = runningSessions.map(session => {
         const badges = parsePaperSessionBadges(session.strategyParams);
         const group: Exclude<SessionFilter, 'all'> = badges.isF1F2VolTargetSession ? 'f1f2-vt' : badges.isF1F2AbSession ? 'ab' : 'general';
@@ -114,7 +163,7 @@ export default function PaperTradingPage() {
             isPaperExperimentSummaryCandidate(sessionFilter, card)
         ))
         : null;
-    const canAddMore = runningSessions.length < MAX_SESSIONS;
+    const canAddMore = !sessionsError && sessions.filter(session => session.status === 'RUNNING').length < MAX_SESSIONS;
 
     const strategyChoices = (strategyCatalog.length > 0
         ? strategyCatalog
@@ -181,7 +230,7 @@ export default function PaperTradingPage() {
 
     if (isLoading) {
         return (
-            <div className="flex flex-col items-center justify-center p-20 text-slate-500 gap-4">
+            <div className="flex flex-col items-center justify-center p-20 text-slate-600 dark:text-slate-300 gap-4">
                 <Loader2 className="w-8 h-8 animate-spin text-indigo-500" />
                 <p>세션 목록 로딩 중...</p>
             </div>
@@ -190,6 +239,16 @@ export default function PaperTradingPage() {
 
     return (
         <div className="space-y-6 animate-in fade-in duration-500">
+            {stopSelection && (
+                <ConfirmStopDialog
+                    message={stopSelection.bulk
+                        ? '선택된 비보호 실행 세션 ' + stopSelection.ids.length + '개를 정지하시겠습니까?'
+                        : '세션 #' + stopSelection.ids[0] + '을 중단하시겠습니까?'}
+                    onClose={() => setStopSelection(null)}
+                    onConfirm={handleStop}
+                />
+            )}
+            {stopError && <p role="alert" className="text-sm text-rose-800 dark:text-rose-200">{stopError}</p>}
             {stopNotice && (
                 <div
                     role="status"
@@ -210,13 +269,13 @@ export default function PaperTradingPage() {
                     <div className="flex items-center gap-2">
                         <Activity className="w-6 h-6 text-indigo-500" />
                         <h1 className="text-2xl font-bold text-slate-800 dark:text-slate-100 tracking-tight">모의투자</h1>
-                        <span className="ml-1 px-2.5 py-0.5 text-xs font-bold rounded-full bg-indigo-50 text-indigo-600 border border-indigo-100">
+                        {!sessionsError && <span className="ml-1 px-2.5 py-0.5 text-xs font-bold rounded-full bg-indigo-50 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-200 border border-indigo-100">
                             실행 중 {runningSessions.length}/{MAX_SESSIONS}
-                        </span>
+                        </span>}
                     </div>
-                    <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">최대 {MAX_SESSIONS}개 세션을 동시에 운영할 수 있습니다.</p>
+                    <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">최대 {MAX_SESSIONS}개 세션을 동시에 운영할 수 있습니다.</p>
                 </div>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                     <Link
                         href="/paper-trading/history"
                         className="flex items-center gap-2 px-4 py-2 text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 text-sm font-semibold rounded-xl transition-colors"
@@ -227,12 +286,10 @@ export default function PaperTradingPage() {
                     {runningSessions.length > 0 && (
                         <button
                             onClick={() => {
-                                if (confirm(`실행 중인 세션 ${runningSessions.length}개를 모두 정지하시겠습니까?`)) {
-                                    stopAllMutation.mutate(undefined, { onSuccess: res => showStop(res?.data as PaperStopResult | undefined, 'all') });
-                                }
+                                if (!stopping) setStopSelection({ ids: runningSessions.map(session => session.id), bulk: true });
                             }}
-                            disabled={stopAllMutation.isPending}
-                            className="flex items-center gap-2 px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold rounded-xl shadow-sm transition-colors disabled:opacity-50"
+                            aria-disabled={stopping}
+                            className="flex items-center gap-2 px-4 py-2 bg-rose-700 hover:bg-rose-800 text-white text-sm font-semibold rounded-xl shadow-sm transition-colors aria-disabled:cursor-not-allowed"
                         >
                             {stopAllMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Square className="w-4 h-4" fill="currentColor" />}
                             일괄 정지
@@ -250,12 +307,18 @@ export default function PaperTradingPage() {
                 </div>
             </div>
 
+            <p className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
+                보호 세션은 비열람 정책에 따라 목록과 집계에서 숨김 처리됩니다. 일괄 정지는 비보호 실행 세션에만 적용됩니다.
+            </p>
+            {catalogError && <p role="alert" className="text-sm text-amber-800 dark:text-amber-200">전략 조회 실패 · {catalogError}</p>}
+            {coinsError && <p role="alert" className="text-sm text-amber-800 dark:text-amber-200">코인 조회 실패 · {coinsError}</p>}
+
             {/* New session form */}
             {showNewForm && (
                 <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-indigo-100 dark:border-slate-700 p-6 space-y-5">
                     <div className="flex items-center justify-between flex-wrap gap-2">
                         <div className="flex items-center gap-2">
-                            <Settings className="w-5 h-5 text-slate-500" />
+                            <Settings className="w-5 h-5 text-slate-600 dark:text-slate-300" />
                             <h2 className="text-lg font-bold text-slate-800 dark:text-slate-100">새 모의투자 세션</h2>
                         </div>
                         <span className="px-2.5 py-1 text-[11px] font-semibold rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800">
@@ -277,9 +340,9 @@ export default function PaperTradingPage() {
                                     )}
                                 </label>
                                 <div className="flex gap-2 text-xs">
-                                    <button type="button" onClick={selectAll} className="text-indigo-500 hover:text-indigo-700 font-semibold">전체 선택</button>
+                                    <button type="button" onClick={selectAll} className="text-indigo-700 hover:text-indigo-900 dark:text-indigo-300 dark:hover:text-indigo-100 font-semibold">전체 선택</button>
                                     <span className="text-slate-300">|</span>
-                                    <button type="button" onClick={clearAll} className="text-slate-400 hover:text-slate-600 font-semibold">전체 해제</button>
+                                    <button type="button" onClick={clearAll} className="text-slate-600 hover:text-slate-800 dark:text-slate-300 dark:hover:text-slate-100 font-semibold">전체 해제</button>
                                 </div>
                             </div>
                             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
@@ -319,7 +382,7 @@ export default function PaperTradingPage() {
                                                             className={cn(
                                                                 'px-1.5 py-0.5 rounded text-[10px] font-bold',
                                                                 checked
-                                                                    ? 'bg-white/20 text-white'
+                                                                    ? 'bg-indigo-800 text-white'
                                                                     : 'bg-indigo-50 text-indigo-600 dark:bg-indigo-900/40 dark:text-indigo-300'
                                                             )}
                                                         >
@@ -392,7 +455,7 @@ export default function PaperTradingPage() {
                                 ))}
                             </div>
                             {isDailySmaIncluded && (
-                                <p className="text-xs text-amber-600 dark:text-amber-400">
+                                <p className="text-xs text-amber-800 dark:text-amber-200">
                                     DAILY_SMA20은 H1(1시간) 전용입니다.
                                     {isDailySmaOnly
                                         ? ' H1로 자동 고정되었습니다.'
@@ -413,7 +476,7 @@ export default function PaperTradingPage() {
                                     onChange={e => setConfig(c => ({ ...c, initialCapital: Number(e.target.value) }))}
                                     className="w-full border border-slate-200 dark:border-slate-600 rounded-xl px-4 py-2.5 text-sm bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 pr-16"
                                 />
-                                <span className="absolute inset-y-0 right-4 flex items-center text-xs font-medium text-slate-400">KRW</span>
+                                <span className="absolute inset-y-0 right-4 flex items-center text-xs font-medium text-slate-600 dark:text-slate-300">KRW</span>
                             </div>
                         </div>
                         <MaxHoldHoursField
@@ -456,14 +519,14 @@ export default function PaperTradingPage() {
                             <Bell className="w-4 h-4 text-indigo-500" />
                             텔레그램 알림 받기
                         </div>
-                        <span className="text-xs text-slate-400 dark:text-slate-500">(매수·매도·시작·종료 시 알림)</span>
+                        <span className="text-xs text-slate-600 dark:text-slate-300">(매수·매도·시작·종료 시 알림)</span>
                     </label>
 
                     <div className="flex items-center gap-3 pt-2">
                         <button
                             onClick={handleStart}
                             disabled={isPending || selectedStrategies.length === 0 || hasBlockedSelection || hasOptionError}
-                            className="flex items-center gap-2 px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-xl shadow-sm transition-colors disabled:opacity-50"
+                            className="flex items-center gap-2 px-6 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold rounded-xl shadow-sm transition-colors disabled:cursor-not-allowed"
                         >
                             {isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Play className="w-4 h-4" fill="currentColor" />}
                             {selectedStrategies.length >= 2 ? `${selectedStrategies.length}개 세션 시작` : '시작'}
@@ -514,7 +577,7 @@ export default function PaperTradingPage() {
                     );
                 })}
             </div>
-            {experimentSummary && (
+            {!sessionsError && experimentSummary && (
                 <section aria-label="전향 실험 요약" className="rounded-xl border border-slate-300 bg-slate-50 p-4 dark:border-slate-600 dark:bg-slate-900">
                     <div className={cn('grid gap-3', sessionFilter === 'ab' && 'md:grid-cols-2')}>
                         {sessionFilter === 'ab' ? (
@@ -531,11 +594,16 @@ export default function PaperTradingPage() {
                     </p>
                 </section>
             )}
-            {runningSessions.length === 0 && !showNewForm ? (
+            {sessionsError ? (
+                <div className="rounded-xl border border-slate-200 p-4 dark:border-slate-700">
+                    <p role="alert" className="text-rose-800 dark:text-rose-200">세션 목록을 불러오지 못했습니다.</p>
+                    <button type="button" onClick={() => void refetch()} className="mt-2 text-sm font-semibold text-indigo-700 underline dark:text-indigo-300">재시도</button>
+                </div>
+            ) : runningSessions.length === 0 && !showNewForm ? (
                 <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 p-16 text-center">
                     <Activity className="w-12 h-12 text-slate-300 dark:text-slate-600 mx-auto mb-4" />
-                    <p className="text-slate-500 dark:text-slate-400 font-medium">실행 중인 세션이 없습니다.</p>
-                    <p className="text-slate-400 dark:text-slate-500 text-sm mt-1">상단의 &quot;새 세션&quot; 버튼으로 모의투자를 시작하세요.</p>
+                    <p className="text-slate-600 dark:text-slate-300 font-medium">실행 중인 세션이 없습니다.</p>
+                    <p className="text-slate-600 dark:text-slate-300 text-sm mt-1">상단의 &quot;새 세션&quot; 버튼으로 모의투자를 시작하세요.</p>
                 </div>
             ) : runningSessions.length > 0 && visibleCards.length === 0 ? (
                 <p role="status" className="py-8 text-center text-sm text-slate-600 dark:text-slate-300">
@@ -549,11 +617,9 @@ export default function PaperTradingPage() {
                             session={session}
                             badges={badges}
                             onStop={() => {
-                                if (confirm(`세션 #${session.id}을 중단하시겠습니까?`)) {
-                                    stopMutation.mutate(session.id, { onSuccess: res => showStop(res?.data as PaperStopResult | undefined, 'single') });
-                                }
+                                if (!stopping) setStopSelection({ ids: [session.id], bulk: false });
                             }}
-                            isStopping={stopMutation.isPending}
+                            isStopping={stopping}
                         />
                     ))}
                 </div>
@@ -602,7 +668,7 @@ function SessionCard({ session, badges, onStop, isStopping }: {
                 <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                         <div className="break-words font-bold text-slate-800 dark:text-slate-100 text-sm">{session.strategyName}</div>
-                        <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                        <div className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
                             {session.coinPair} · {session.timeframe}
                         </div>
                     </div>
@@ -641,47 +707,47 @@ function SessionCard({ session, badges, onStop, isStopping }: {
             {/* Metrics */}
             <div className="p-5 flex-1 space-y-3">
                 <div>
-                    <div className="text-xs text-slate-500 dark:text-slate-400 mb-0.5">총 평가 자산</div>
+                    <div className="text-xs text-slate-600 dark:text-slate-300 mb-0.5">총 평가 자산</div>
                     <div className="text-xl font-extrabold text-slate-800 dark:text-slate-100">
                         {pending || session.totalAssetKrw === null ? PENDING_VALUATION_LABEL : krwOrDash(session.totalAssetKrw)}
-                        {!pending && session.totalAssetKrw !== null && <span className="text-sm font-bold text-slate-400 dark:text-slate-500 ml-1">KRW</span>}
+                        {!pending && session.totalAssetKrw !== null && <span className="text-sm font-bold text-slate-600 dark:text-slate-300 ml-1">KRW</span>}
                     </div>
                 </div>
                 <div className="flex items-center gap-2">
                     <span className={cn(
                         'flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold',
-                        isPositive ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'
+                        isPositive ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200' : 'bg-rose-50 text-rose-800 dark:bg-rose-950 dark:text-rose-200'
                     )}>
                         {returnPct === null ? '수익률 평가 불가' : <>
                             {isPositive ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />}
                             {isPositive ? '+' : ''}{returnPct.toFixed(2)}%
                         </>}
                     </span>
-                    <span className="text-xs text-slate-400 dark:text-slate-500">
+                    <span className="text-xs text-slate-600 dark:text-slate-300">
                         초기 {Number(session.initialCapital).toLocaleString()}원
                     </span>
                 </div>
                 <div className="grid grid-cols-2 gap-2 pt-1">
                     <div>
-                        <div className="text-[10px] text-slate-400 dark:text-slate-500">실현 손익</div>
+                        <div className="text-[10px] text-slate-600 dark:text-slate-300">실현 손익</div>
                         <div className={cn(
                             'text-sm font-bold',
-                            Number(session.realizedPnl) >= 0 ? 'text-emerald-600' : 'text-rose-500'
+                            Number(session.realizedPnl) >= 0 ? 'text-emerald-800 dark:text-emerald-200' : 'text-rose-800 dark:text-rose-200'
                         )}>
                             {Number(session.realizedPnl) >= 0 ? '+' : ''}{Number(session.realizedPnl).toLocaleString()}
-                            <span className="text-[10px] font-normal text-slate-400 ml-0.5">KRW</span>
+                            <span className="text-[10px] font-normal text-slate-600 dark:text-slate-300 ml-0.5">KRW</span>
                         </div>
                     </div>
                     <div>
-                        <div className="text-[10px] text-slate-400 dark:text-slate-500">누적 수수료</div>
-                        <div className="text-sm font-bold text-slate-500 dark:text-slate-400">
+                        <div className="text-[10px] text-slate-600 dark:text-slate-300">누적 수수료</div>
+                        <div className="text-sm font-bold text-slate-600 dark:text-slate-300">
                             {Number(session.totalFee).toLocaleString()}
-                            <span className="text-[10px] font-normal text-slate-400 ml-0.5">KRW</span>
+                            <span className="text-[10px] font-normal text-slate-600 dark:text-slate-300 ml-0.5">KRW</span>
                         </div>
                     </div>
                 </div>
                 {session.startedAt && (
-                    <div className="text-xs text-slate-400 dark:text-slate-500">
+                    <div className="text-xs text-slate-600 dark:text-slate-300">
                         시작: {format(new Date(session.startedAt), 'yyyy.MM.dd HH:mm')}
                     </div>
                 )}
@@ -691,14 +757,14 @@ function SessionCard({ session, badges, onStop, isStopping }: {
             <div className="px-5 py-4 border-t border-slate-100 dark:border-slate-800 flex gap-2">
                 <Link
                     href={`/paper-trading/${session.id}`}
-                    className="flex-1 text-center py-2 text-sm font-semibold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition-colors"
+                    className="flex-1 text-center py-2 text-sm font-semibold text-indigo-800 bg-indigo-50 hover:bg-indigo-100 dark:text-indigo-200 dark:bg-indigo-950 dark:hover:bg-indigo-900 rounded-lg transition-colors"
                 >
                     상세보기
                 </Link>
                 <button
                     onClick={onStop}
-                    disabled={isStopping}
-                    className="flex items-center justify-center gap-1.5 px-3 py-2 text-sm font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-lg transition-colors disabled:opacity-50"
+                    aria-disabled={isStopping}
+                    className="flex items-center justify-center gap-1.5 px-3 py-2 text-sm font-semibold text-rose-800 bg-rose-50 hover:bg-rose-100 dark:text-rose-200 dark:bg-rose-950 dark:hover:bg-rose-900 rounded-lg transition-colors aria-disabled:cursor-not-allowed"
                 >
                     {isStopping ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Square className="w-3.5 h-3.5" fill="currentColor" />}
                     중단

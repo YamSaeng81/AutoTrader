@@ -5,6 +5,11 @@ import { SessionConfigSummary } from '@/components/session-detail/SessionConfigS
 import { SessionEquityCurveCard } from '@/components/session-detail/SessionEquityCurveCard';
 
 import { useState } from 'react';
+import { isAxiosError } from 'axios';
+import { ConfirmStopDialog } from '@/components/AccessibleDialog';
+import { apiErrorMessage, requireApiSuccess } from '@/lib/apiFeedback';
+import { canStopPaperSession, isProtectedPaper } from '@/lib/paperSessionProtection.mjs';
+import { stopUnprotectedPaperSession } from '@/hooks/usePaperTrading';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { paperTradingApi, logApi } from '@/lib/api';
 import {
@@ -29,7 +34,7 @@ function ChartTooltip({ active, payload, label }: ChartTooltipProps) {
     const isBuy = !!d?.buyOrder;
     return (
         <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-lg p-3 text-xs min-w-[180px]">
-            <div className="text-slate-400 dark:text-slate-500 mb-1">{label ? format(new Date(label), 'yyyy-MM-dd HH:mm') : ''}</div>
+            <div className="text-slate-600 dark:text-slate-300 mb-1">{label ? format(new Date(label), 'yyyy-MM-dd HH:mm') : ''}</div>
             <div className="font-semibold text-slate-700 dark:text-slate-200">종가: {Number(d?.close).toLocaleString()} KRW</div>
             {order && (
                 <div className={cn('mt-2 pt-2 border-t border-slate-100 space-y-1', isBuy ? 'text-emerald-700' : 'text-rose-600')}>
@@ -38,7 +43,7 @@ function ChartTooltip({ active, payload, label }: ChartTooltipProps) {
                     <div>수량: <span className="font-semibold">{Number(order.quantity).toFixed(6)}</span></div>
                     <div>금액: <span className="font-semibold">{(Number(order.price) * Number(order.quantity)).toLocaleString()} KRW</span></div>
                     {order.signalReason && (
-                        <div className="text-slate-500 pt-1 border-t border-slate-100 leading-relaxed"><ExitReason reason={order.signalReason} /></div>
+                        <div className="text-slate-600 dark:text-slate-300 pt-1 border-t border-slate-100 leading-relaxed"><ExitReason reason={order.signalReason} /></div>
                     )}
                 </div>
             )}
@@ -47,9 +52,9 @@ function ChartTooltip({ active, payload, label }: ChartTooltipProps) {
 }
 
 const SIGNAL_STYLE: Record<string, string> = {
-    BUY:  'bg-emerald-100 text-emerald-700',
-    SELL: 'bg-rose-100 text-rose-700',
-    HOLD: 'bg-slate-100 text-slate-500',
+    BUY:  'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200',
+    SELL: 'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-200',
+    HOLD: 'bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-200',
 };
 
 function StrategyLogAccordion({ logs }: { logs: StrategyLogEntry[] | undefined }) {
@@ -61,7 +66,7 @@ function StrategyLogAccordion({ logs }: { logs: StrategyLogEntry[] | undefined }
                 <div className="px-6 py-5 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/50">
                     <h2 className="text-lg font-bold text-slate-800 dark:text-slate-100">전략 분석 로그</h2>
                 </div>
-                <div className="px-6 py-8 text-center text-slate-400 dark:text-slate-500 text-sm">전략 로그가 없습니다.</div>
+                <div className="px-6 py-8 text-center text-slate-600 dark:text-slate-300 text-sm">전략 로그가 없습니다.</div>
             </div>
         );
     }
@@ -84,9 +89,9 @@ function StrategyLogAccordion({ logs }: { logs: StrategyLogEntry[] | undefined }
 
     return (
         <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden">
-            <div className="px-6 py-5 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/50 flex items-center justify-between">
+            <div className="px-6 py-5 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/50 flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-lg font-bold text-slate-800 dark:text-slate-100">전략 분석 로그</h2>
-                <span className="text-xs text-slate-400">{Object.keys(groups).length}개 전략</span>
+                <span className="text-xs text-slate-600 dark:text-slate-300">{Object.keys(groups).length}개 전략</span>
             </div>
             <div className="divide-y divide-slate-100 dark:divide-slate-800">
                 {Object.entries(groups).map(([strategyName, groupLogs]) => {
@@ -103,25 +108,25 @@ function StrategyLogAccordion({ logs }: { logs: StrategyLogEntry[] | undefined }
                             {/* 그룹 헤더 (클릭하여 펼치기) */}
                             <button
                                 onClick={() => toggle(strategyName)}
-                                className="w-full flex items-center gap-3 px-6 py-4 text-left hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
+                                className="w-full flex flex-wrap items-center gap-3 px-6 py-4 text-left hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
                             >
-                                <span className="shrink-0 text-slate-400 dark:text-slate-500">
+                                <span className="shrink-0 text-slate-600 dark:text-slate-300">
                                     {isOpen ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
                                 </span>
                                 <span className="font-semibold text-sm text-slate-700 dark:text-slate-200 flex-1 text-left">
                                     {strategyName}
                                 </span>
-                                <span className="flex items-center gap-1.5 text-xs">
+                                <span className="flex flex-wrap items-center gap-1.5 text-xs">
                                     {Object.entries(signalCounts).map(([sig, cnt]) => (
-                                        <span key={sig} className={cn('px-2 py-0.5 rounded-full font-bold', SIGNAL_STYLE[sig] ?? 'bg-slate-100 text-slate-500')}>
+                                        <span key={sig} className={cn('px-2 py-0.5 rounded-full font-bold', SIGNAL_STYLE[sig] ?? 'bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-200')}>
                                             {sig} {cnt}
                                         </span>
                                     ))}
                                 </span>
-                                <span className="text-xs text-slate-400 dark:text-slate-500 shrink-0 ml-2">
+                                <span className="text-xs text-slate-600 dark:text-slate-300 shrink-0 ml-2">
                                     {latest?.createdAt ? format(new Date(latest.createdAt), 'MM/dd HH:mm') : ''}
                                 </span>
-                                <span className="text-xs text-slate-400 dark:text-slate-500 shrink-0 ml-3 tabular-nums">
+                                <span className="text-xs text-slate-600 dark:text-slate-300 shrink-0 ml-3 tabular-nums">
                                     총 {groupLogs.length}건
                                 </span>
                             </button>
@@ -130,7 +135,7 @@ function StrategyLogAccordion({ logs }: { logs: StrategyLogEntry[] | undefined }
                             {isOpen && (
                                 <div className="border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 overflow-x-auto">
                                     <table className="w-full text-left text-xs text-slate-600 dark:text-slate-300">
-                                        <thead className="text-slate-400 dark:text-slate-500 border-b border-slate-100 dark:border-slate-700 uppercase tracking-wide">
+                                        <thead className="text-slate-600 dark:text-slate-300 border-b border-slate-100 dark:border-slate-700 uppercase tracking-wide">
                                             <tr>
                                                 <th className="px-6 py-2">시간</th>
                                                 <th className="px-6 py-2">신호</th>
@@ -141,16 +146,16 @@ function StrategyLogAccordion({ logs }: { logs: StrategyLogEntry[] | undefined }
                                         <tbody className="divide-y divide-slate-100 dark:divide-slate-700/50">
                                             {groupLogs.map((log: StrategyLogEntry) => (
                                                 <tr key={log.id} className="hover:bg-slate-100/50 dark:hover:bg-slate-700/30 transition-colors">
-                                                    <td className="px-6 py-2.5 whitespace-nowrap text-slate-400">
+                                                    <td className="px-6 py-2.5 whitespace-nowrap text-slate-600 dark:text-slate-300">
                                                         {log.createdAt ? new Date(log.createdAt).toLocaleString('ko-KR') : '-'}
                                                     </td>
                                                     <td className="px-6 py-2.5">
-                                                        <span className={cn('px-2 py-0.5 rounded-full font-bold', SIGNAL_STYLE[log.signal ?? ''] ?? 'bg-slate-100 text-slate-500')}>
+                                                        <span className={cn('px-2 py-0.5 rounded-full font-bold', SIGNAL_STYLE[log.signal ?? ''] ?? 'bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-200')}>
                                                             {log.signal}
                                                         </span>
                                                     </td>
-                                                    <td className="px-6 py-2.5 text-slate-500 dark:text-slate-400">{log.marketRegime ?? '-'}</td>
-                                                    <td className="px-6 py-2.5 text-slate-500 dark:text-slate-400 max-w-sm truncate" title={log.reason ?? undefined}>
+                                                    <td className="px-6 py-2.5 text-slate-600 dark:text-slate-300">{log.marketRegime ?? '-'}</td>
+                                                    <td className="px-6 py-2.5 text-slate-600 dark:text-slate-300 max-w-sm truncate" title={log.reason ?? undefined}>
                                                         {log.reason ?? '-'}
                                                     </td>
                                                 </tr>
@@ -168,43 +173,61 @@ function StrategyLogAccordion({ logs }: { logs: StrategyLogEntry[] | undefined }
 }
 
 export default function SessionDetailPage() {
-    const { sessionId } = useParams<{ sessionId: string }>();
+    const { sessionId: routeId } = useParams<{ sessionId: string }>();
+    const id = Number(routeId);
+    const sessionId = String(id);
+    const enabled = /^\+?\d+$/.test(routeId) && canStopPaperSession(id);
     const router = useRouter();
     const queryClient = useQueryClient();
+    const [confirmStop, setConfirmStop] = useState(false);
+    const [stopError, setStopError] = useState('');
     const [stopNotice, setStopNotice] = useState<string | null>(null);
 
-    const { data: balanceRes, isLoading: balanceLoading } = useQuery({
+    const { data: balanceRes, isLoading: balanceLoading, isError: balanceError, refetch: retryBalance } = useQuery({
+        enabled,
         queryKey: ['paper-trading', 'session', sessionId],
-        queryFn: () => paperTradingApi.getSession(sessionId),
+        queryFn: async () => {
+            try {
+                return requireApiSuccess(await paperTradingApi.getSession(sessionId), '세션 조회에 실패했습니다.');
+            } catch (error) {
+                if (isAxiosError(error) && error.response?.status === 404) return null;
+                throw error;
+            }
+        },
         refetchInterval: 5000,
     });
 
-    const { data: positionsRes } = useQuery({
+    const { data: positionsRes, isError: positionsError, isLoading: positionsLoading, refetch: retryPositions } = useQuery({
+        enabled,
         queryKey: ['paper-trading', 'session', sessionId, 'positions'],
-        queryFn: () => paperTradingApi.positions(sessionId, 'ALL'),
+        queryFn: async () => requireApiSuccess(await paperTradingApi.positions(sessionId, 'ALL'), '조회에 실패했습니다.'),
         refetchInterval: 5000,
     });
 
-    const { data: ordersRes } = useQuery({
+    const { data: ordersRes, isError: ordersError, isLoading: ordersLoading, refetch: retryOrders } = useQuery({
+        enabled,
         queryKey: ['paper-trading', 'session', sessionId, 'orders'],
-        queryFn: () => paperTradingApi.orders(sessionId, 0),
+        queryFn: async () => requireApiSuccess(await paperTradingApi.orders(sessionId, 0), '조회에 실패했습니다.'),
         refetchInterval: 10000,
     });
 
-    const { data: chartRes } = useQuery({
+    const { data: chartRes, isError: chartError, isLoading: chartLoading, refetch: retryChart } = useQuery({
+        enabled,
         queryKey: ['paper-trading', 'session', sessionId, 'chart'],
-        queryFn: () => paperTradingApi.chart(sessionId),
+        queryFn: async () => requireApiSuccess(await paperTradingApi.chart(sessionId), '조회에 실패했습니다.'),
         refetchInterval: 60000,
     });
 
-    const { data: strategyLogsRes } = useQuery({
+    const { data: strategyLogsRes, isError: strategyLogsError, isLoading: strategyLogsLoading, refetch: retryStrategyLogs } = useQuery({
+        enabled,
         queryKey: ['logs', 'strategy', 'paper', sessionId],
-        queryFn: () => logApi.strategyLogs(0, 20, 'PAPER', Number(sessionId)),
+        queryFn: async () => requireApiSuccess(await logApi.strategyLogs(0, 20, 'PAPER', Number(sessionId)), '조회에 실패했습니다.'),
         refetchInterval: 10000,
     });
 
     const stopMutation = useMutation({
-        mutationFn: () => paperTradingApi.stop(sessionId),
+        mutationFn: () => stopUnprotectedPaperSession(id),
+        onError: error => setStopError(apiErrorMessage(error, '세션 중단에 실패했습니다.')),
         onSuccess: (res) => {
             queryClient.invalidateQueries({ queryKey: ['paper-trading'] });
             // v1.153 G: 청산 대기가 남았거나 대기 수를 모르면 이 화면에 머물러 결과(대기 수·확정 아님)를 보인다. 정산 완료면 종전대로 목록으로.
@@ -267,19 +290,32 @@ export default function SessionDetailPage() {
         return candles;
     })();
 
+    if (isProtectedPaper(id)) {
+        return (
+            <div className="space-y-3 p-8 text-center text-slate-800 dark:text-slate-100">
+                <p>보호 세션은 비열람 정책에 따라 숨김 처리됩니다.</p>
+                <Link href="/paper-trading" className="text-sm font-semibold text-indigo-700 underline dark:text-indigo-300">
+                    목록으로 돌아가기
+                </Link>
+            </div>
+        );
+    }
+
+    if (balanceError) return <QueryFeedback label="세션 정보" retry={retryBalance} />;
+
     if (balanceLoading) {
         return (
-            <div className="flex flex-col items-center justify-center p-20 text-slate-500 gap-4">
+            <div className="flex flex-col items-center justify-center p-20 text-slate-600 dark:text-slate-300 gap-4">
                 <Loader2 className="w-8 h-8 animate-spin text-indigo-500" />
                 <p>세션 정보 로딩 중...</p>
             </div>
         );
     }
 
-    if (!balance) {
+    if (!enabled || !balance) {
         return (
             <div className="p-8 text-center">
-                <p className="text-slate-500">세션을 찾을 수 없습니다.</p>
+                <p className="text-slate-600 dark:text-slate-300">세션을 찾을 수 없습니다.</p>
                 <Link href="/paper-trading" className="text-indigo-600 hover:underline text-sm mt-2 inline-block">
                     목록으로 돌아가기
                 </Link>
@@ -293,6 +329,20 @@ export default function SessionDetailPage() {
 
     return (
         <div className="space-y-6 animate-in fade-in duration-500">
+            {confirmStop && (
+                <ConfirmStopDialog
+                    message="이 세션을 중단하시겠습니까? 보유 포지션의 청산을 요청합니다."
+                    onClose={() => setConfirmStop(false)}
+                    onConfirm={() => {
+                        if (!enabled || !isRunning || stopMutation.isPending) return;
+                        setConfirmStop(false);
+                        setStopError('');
+                        setStopNotice(null);
+                        stopMutation.mutate();
+                    }}
+                />
+            )}
+            {stopError && <p role="alert" className="text-sm text-rose-800 dark:text-rose-200">{stopError}</p>}
             {stopNotice && (
                 <div role="status" data-testid="paper-stop-result"
                     className="px-4 py-3 rounded-xl border text-sm font-medium bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-900/20 dark:text-amber-200 dark:border-amber-800">
@@ -304,7 +354,7 @@ export default function SessionDetailPage() {
                 <div className="flex items-center gap-3">
                     <Link
                         href="/paper-trading"
-                        className="p-2 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors"
+                        className="p-2 rounded-lg text-slate-600 hover:text-slate-800 dark:text-slate-300 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                     >
                         <ArrowLeft className="w-5 h-5" />
                     </Link>
@@ -317,13 +367,13 @@ export default function SessionDetailPage() {
                             <span className={cn(
                                 'px-2 py-0.5 text-xs font-bold rounded-full border',
                                 isRunning
-                                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                                    : 'bg-slate-100 text-slate-500 border-slate-200'
+                                    ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200 border-emerald-200'
+                                    : 'bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-200 border-slate-200'
                             )}>
                                 {isRunning ? '● 실행 중' : '○ 종료'}
                             </span>
                         </div>
-                        <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5 ml-7">
+                        <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5 ml-7">
                             세션 #{sessionId} · {balance.timeframe || '-'} ·{' '}
                             {balance.startedAt ? format(new Date(balance.startedAt), 'yyyy.MM.dd HH:mm') + ' 시작' : ''}
                         </p>
@@ -331,13 +381,9 @@ export default function SessionDetailPage() {
                 </div>
                 {isRunning && (
                     <button
-                        onClick={() => {
-                            if (confirm('이 세션을 중단하시겠습니까? 보유 포지션은 현재가로 청산됩니다.')) {
-                                stopMutation.mutate();
-                            }
-                        }}
-                        disabled={stopMutation.isPending}
-                        className="flex items-center gap-2 px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold rounded-xl shadow-sm transition-colors disabled:opacity-50"
+                        onClick={() => { if (!stopMutation.isPending) setConfirmStop(true); }}
+                        aria-disabled={stopMutation.isPending}
+                        className="flex items-center gap-2 px-4 py-2 bg-rose-700 hover:bg-rose-800 text-white text-sm font-semibold rounded-xl shadow-sm transition-colors disabled:cursor-not-allowed"
                     >
                         {stopMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Square className="w-4 h-4" fill="currentColor" />}
                         세션 중단
@@ -361,11 +407,11 @@ export default function SessionDetailPage() {
             <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden">
                 <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-slate-100 dark:divide-slate-800">
                     <div className="p-6 md:p-8">
-                        <div className="text-sm font-medium text-slate-500 dark:text-slate-400 mb-1">총 평가 자산</div>
+                        <div className="text-sm font-medium text-slate-600 dark:text-slate-300 mb-1">총 평가 자산</div>
                         <div className="text-3xl md:text-4xl font-extrabold text-slate-800 dark:text-slate-100 tracking-tight">
                             {pending || balance.totalAssetKrw === null ? PENDING_VALUATION_LABEL : krwOrDash(balance.totalAssetKrw)}
                             {!pending && balance.totalAssetKrw !== null && (
-                                <span className="text-lg md:text-2xl text-slate-400 dark:text-slate-500 font-bold ml-1">KRW</span>
+                                <span className="text-lg md:text-2xl text-slate-600 dark:text-slate-300 font-bold ml-1">KRW</span>
                             )}
                         </div>
                         {pending && (
@@ -378,17 +424,17 @@ export default function SessionDetailPage() {
                         )}
                         <div className="flex items-center gap-2 mt-4 text-sm font-medium">
                             {returnPct === null ? (
-                                <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">수익률 평가 불가</span>
+                                <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-800 dark:bg-slate-950 dark:text-slate-200">수익률 평가 불가</span>
                             ) : (
                                 <span className={cn(
                                     'px-2 py-0.5 rounded-full flex items-center gap-1',
-                                    isPositive ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'
+                                    isPositive ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200' : 'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-200'
                                 )}>
                                     {isPositive ? <TrendingUp className="w-3.5 h-3.5" /> : <TrendingDown className="w-3.5 h-3.5" />}
                                     {isPositive ? '+' : ''}{returnPct.toFixed(2)}%
                                 </span>
                             )}
-                            <span className="text-slate-400 dark:text-slate-500">
+                            <span className="text-slate-600 dark:text-slate-300">
                                 (수익금: {balance.unrealizedPnl === null ? '-' : `${Number(balance.unrealizedPnl) > 0 ? '+' : ''}${krwOrDash(balance.unrealizedPnl)} KRW`})
                             </span>
                         </div>
@@ -396,48 +442,48 @@ export default function SessionDetailPage() {
                     <div className="p-6 md:p-8 bg-slate-50/50 dark:bg-slate-800/50 space-y-4">
                         <div className="grid grid-cols-2 gap-4">
                             <div>
-                                <div className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1 flex items-center gap-1">
+                                <div className="text-xs font-medium text-slate-600 dark:text-slate-300 mb-1 flex items-center gap-1">
                                     <Briefcase className="w-3.5 h-3.5" /> 보유 자산 가치
                                 </div>
                                 <div className="text-lg font-bold text-slate-700 dark:text-slate-200">
                                     {krwOrDash(balance.positionValueKrw)}
-                                    {balance.positionValueKrw !== null && <span className="text-xs text-slate-400 dark:text-slate-500 ml-1">KRW</span>}
+                                    {balance.positionValueKrw !== null && <span className="text-xs text-slate-600 dark:text-slate-300 ml-1">KRW</span>}
                                 </div>
                             </div>
                             <div>
-                                <div className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1 flex items-center gap-1">
+                                <div className="text-xs font-medium text-slate-600 dark:text-slate-300 mb-1 flex items-center gap-1">
                                     <Clock className="w-3.5 h-3.5" /> 가용 현금
                                 </div>
                                 <div className="text-lg font-bold text-slate-700 dark:text-slate-200">
                                     {Number(balance.availableKrw).toLocaleString()}
-                                    <span className="text-xs text-slate-400 dark:text-slate-500 ml-1">KRW</span>
+                                    <span className="text-xs text-slate-600 dark:text-slate-300 ml-1">KRW</span>
                                 </div>
                             </div>
                         </div>
                         <div className="grid grid-cols-2 gap-4">
                             <div>
-                                <div className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1 flex items-center gap-1">
+                                <div className="text-xs font-medium text-slate-600 dark:text-slate-300 mb-1 flex items-center gap-1">
                                     <DollarSign className="w-3.5 h-3.5" /> 실현 손익
                                 </div>
                                 <div className={cn(
                                     'text-lg font-bold leading-none',
-                                    Number(balance.realizedPnl) >= 0 ? 'text-emerald-600' : 'text-rose-500'
+                                    Number(balance.realizedPnl) >= 0 ? 'text-emerald-800 dark:text-emerald-200' : 'text-rose-800 dark:text-rose-200'
                                 )}>
                                     {Number(balance.realizedPnl) >= 0 ? '+' : ''}{Number(balance.realizedPnl).toLocaleString()}
-                                    <span className="text-xs text-slate-400 dark:text-slate-500 ml-1">KRW</span>
+                                    <span className="text-xs text-slate-600 dark:text-slate-300 ml-1">KRW</span>
                                 </div>
                             </div>
                             <div>
-                                <div className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1 flex items-center gap-1">
+                                <div className="text-xs font-medium text-slate-600 dark:text-slate-300 mb-1 flex items-center gap-1">
                                     <Receipt className="w-3.5 h-3.5" /> 누적 수수료
                                 </div>
                                 <div className="text-lg font-bold text-slate-700 dark:text-slate-200 leading-none">
                                     {Number(balance.totalFee).toLocaleString()}
-                                    <span className="text-xs text-slate-400 dark:text-slate-500 ml-1">KRW</span>
+                                    <span className="text-xs text-slate-600 dark:text-slate-300 ml-1">KRW</span>
                                 </div>
                             </div>
                         </div>
-                        <div className="text-xs text-slate-400 dark:text-slate-500">
+                        <div className="text-xs text-slate-600 dark:text-slate-300">
                             초기 자금: <strong className="text-slate-600 dark:text-slate-300">{Number(balance.initialCapital).toLocaleString()} KRW</strong>
                         </div>
                     </div>
@@ -445,7 +491,7 @@ export default function SessionDetailPage() {
             </div>
 
             {/* Trade Summary */}
-            {tradeSummary && (
+            {!chartError && tradeSummary && (
                 <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden">
                     <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/50">
                         <h2 className="text-base font-bold text-slate-800 dark:text-slate-100">매매 요약</h2>
@@ -457,14 +503,14 @@ export default function SessionDetailPage() {
                                 <ShoppingCart className="w-4 h-4 text-indigo-500" />
                             </div>
                             <div>
-                                <div className="text-xs text-slate-500 dark:text-slate-400 mb-1">매수 / 매도</div>
+                                <div className="text-xs text-slate-600 dark:text-slate-300 mb-1">매수 / 매도</div>
                                 <div className="text-lg font-extrabold text-slate-800 dark:text-slate-100 leading-none">
                                     <span className="text-emerald-600">{tradeSummary.buyCount}</span>
                                     <span className="text-slate-300 dark:text-slate-600 mx-1">/</span>
                                     <span className="text-rose-500">{tradeSummary.sellCount}</span>
-                                    <span className="text-xs font-medium text-slate-400 ml-1">회</span>
+                                    <span className="text-xs font-medium text-slate-600 dark:text-slate-300 ml-1">회</span>
                                 </div>
-                                <div className="text-xs text-slate-400 dark:text-slate-500 mt-1">
+                                <div className="text-xs text-slate-600 dark:text-slate-300 mt-1">
                                     총 {tradeSummary.buyCount + tradeSummary.sellCount}회 체결
                                 </div>
                             </div>
@@ -476,12 +522,12 @@ export default function SessionDetailPage() {
                                 <Receipt className="w-4 h-4 text-amber-500" />
                             </div>
                             <div>
-                                <div className="text-xs text-slate-500 dark:text-slate-400 mb-1">누적 수수료</div>
+                                <div className="text-xs text-slate-600 dark:text-slate-300 mb-1">누적 수수료</div>
                                 <div className="text-lg font-extrabold text-slate-800 dark:text-slate-100 leading-none">
                                     {tradeSummary.totalFee.toLocaleString('ko-KR', { maximumFractionDigits: 0 })}
-                                    <span className="text-xs font-medium text-slate-400 ml-1">KRW</span>
+                                    <span className="text-xs font-medium text-slate-600 dark:text-slate-300 ml-1">KRW</span>
                                 </div>
-                                <div className="text-xs text-slate-400 dark:text-slate-500 mt-1">
+                                <div className="text-xs text-slate-600 dark:text-slate-300 mt-1">
                                     거래당 평균 {tradeSummary.buyCount + tradeSummary.sellCount > 0
                                         ? Math.round(tradeSummary.totalFee / (tradeSummary.buyCount + tradeSummary.sellCount)).toLocaleString()
                                         : 0} KRW
@@ -503,16 +549,16 @@ export default function SessionDetailPage() {
                                 )} />
                             </div>
                             <div>
-                                <div className="text-xs text-slate-500 dark:text-slate-400 mb-1">실현 손익 합계</div>
+                                <div className="text-xs text-slate-600 dark:text-slate-300 mb-1">실현 손익 합계</div>
                                 <div className={cn(
                                     'text-lg font-extrabold leading-none',
-                                    tradeSummary.totalRealizedPnl >= 0 ? 'text-emerald-600' : 'text-rose-600'
+                                    tradeSummary.totalRealizedPnl >= 0 ? 'text-emerald-800 dark:text-emerald-200' : 'text-rose-800 dark:text-rose-200'
                                 )}>
                                     {tradeSummary.totalRealizedPnl >= 0 ? '+' : ''}
                                     {tradeSummary.totalRealizedPnl.toLocaleString('ko-KR', { maximumFractionDigits: 0 })}
-                                    <span className="text-xs font-medium text-slate-400 ml-1">KRW</span>
+                                    <span className="text-xs font-medium text-slate-600 dark:text-slate-300 ml-1">KRW</span>
                                 </div>
-                                <div className="text-xs text-slate-400 dark:text-slate-500 mt-1">
+                                <div className="text-xs text-slate-600 dark:text-slate-300 mt-1">
                                     매도 {tradeSummary.sellCount}회 기준
                                 </div>
                             </div>
@@ -528,14 +574,14 @@ export default function SessionDetailPage() {
                             )}>
                                 <Trophy className={cn(
                                     'w-4 h-4',
-                                    tradeSummary.winRate >= 50 ? 'text-emerald-500' : 'text-slate-400'
+                                    tradeSummary.winRate >= 50 ? 'text-emerald-500' : 'text-slate-600 dark:text-slate-300'
                                 )} />
                             </div>
                             <div className="flex-1 min-w-0">
-                                <div className="text-xs text-slate-500 dark:text-slate-400 mb-1">승률</div>
+                                <div className="text-xs text-slate-600 dark:text-slate-300 mb-1">승률</div>
                                 <div className="text-lg font-extrabold text-slate-800 dark:text-slate-100 leading-none">
                                     {tradeSummary.winRate.toFixed(1)}
-                                    <span className="text-xs font-medium text-slate-400 ml-0.5">%</span>
+                                    <span className="text-xs font-medium text-slate-600 dark:text-slate-300 ml-0.5">%</span>
                                 </div>
                                 <div className="mt-2 h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
                                     <div
@@ -546,7 +592,7 @@ export default function SessionDetailPage() {
                                         style={{ width: `${tradeSummary.winRate}%` }}
                                     />
                                 </div>
-                                <div className="text-xs text-slate-400 dark:text-slate-500 mt-1">
+                                <div className="text-xs text-slate-600 dark:text-slate-300 mt-1">
                                     {tradeSummary.winCount}/{tradeSummary.sellCount}회 수익 실현
                                 </div>
                             </div>
@@ -556,7 +602,10 @@ export default function SessionDetailPage() {
             )}
 
             {/* Chart */}
-            {chartData.length > 0 && (() => {
+            {(chartError || chartLoading) && (
+                <QueryFeedback label="가격 차트" retry={chartError ? retryChart : undefined} />
+            )}
+            {!chartError && chartData.length > 0 && (() => {
                 const CHART_HEIGHT = 300;
                 const PX_PER_POINT = 14;
                 const SCROLL_THRESHOLD = 60;
@@ -573,21 +622,21 @@ export default function SessionDetailPage() {
                         data={chartData}
                         margin={{ top: 10, right: 20, bottom: 0, left: 10 }}
                     >
-                        <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
+                        <CartesianGrid strokeDasharray="3 3" stroke="var(--dashboard-chart-grid)" />
                         <XAxis
                             dataKey="time"
                             type="number"
                             domain={['dataMin', 'dataMax']}
                             scale="time"
                             tickFormatter={(t) => format(new Date(t), 'MM/dd HH:mm')}
-                            tick={{ fontSize: 11, fill: '#94a3b8' }}
+                            tick={{ fontSize: 11, fill: 'var(--dashboard-chart-text)' }}
                             tickCount={6}
                             minTickGap={40}
                         />
                         <YAxis
                             domain={['auto', 'auto']}
                             tickFormatter={(v) => Number(v).toLocaleString()}
-                            tick={{ fontSize: 11, fill: '#94a3b8' }}
+                            tick={{ fontSize: 11, fill: 'var(--dashboard-chart-text)' }}
                             width={80}
                         />
                         <Tooltip content={<ChartTooltip />} />
@@ -614,11 +663,11 @@ export default function SessionDetailPage() {
                 );
 
                 return (
-                    <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-                        <div className="px-6 py-5 border-b border-slate-100 bg-slate-50/50 flex items-center justify-between">
+                    <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden">
+                        <div className="px-6 py-5 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/50 flex flex-wrap items-center justify-between gap-2">
                             <h2 className="text-lg font-bold text-slate-800 dark:text-slate-100">가격 차트 (매수/매도 시점)</h2>
                             {needsScroll && (
-                                <span className="text-xs text-slate-400">← 좌우 스크롤 →</span>
+                                <span className="text-xs text-slate-600 dark:text-slate-300">← 좌우 스크롤 →</span>
                             )}
                         </div>
                         <div className="p-4">
@@ -642,17 +691,20 @@ export default function SessionDetailPage() {
                 );
             })()}
 
+            {positionsError || positionsLoading ? (
+                <QueryFeedback label="포지션" retry={positionsError ? retryPositions : undefined} />
+            ) : (<>
             {/* Positions */}
             <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden">
                 <div className="px-6 py-5 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/50 flex justify-between items-center">
                     <h2 className="text-lg font-bold text-slate-800 dark:text-slate-100">현재 보유 포지션</h2>
-                    <span className="py-1 px-2.5 bg-indigo-50 text-indigo-600 rounded-md text-xs font-bold border border-indigo-100">
+                    <span className="py-1 px-2.5 bg-indigo-50 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-200 rounded-md text-xs font-bold border border-indigo-100">
                         {positions.length}개
                     </span>
                 </div>
                 <div className="overflow-x-auto">
                     <table className="w-full text-left text-sm text-slate-600 dark:text-slate-300">
-                        <thead className="bg-slate-50 dark:bg-slate-800 border-b border-slate-100 dark:border-slate-700 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                        <thead className="bg-slate-50 dark:bg-slate-800 border-b border-slate-100 dark:border-slate-700 text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300">
                             <tr>
                                 <th className="px-6 py-4">코인</th>
                                 <th className="px-6 py-4 text-right">보유 수량</th>
@@ -664,7 +716,7 @@ export default function SessionDetailPage() {
                         <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                             {positions.length === 0 ? (
                                 <tr>
-                                    <td colSpan={5} className="px-6 py-10 text-center text-slate-400 dark:text-slate-500 bg-slate-50/50 dark:bg-slate-800/30">
+                                    <td colSpan={5} className="px-6 py-10 text-center text-slate-600 dark:text-slate-300 bg-slate-50/50 dark:bg-slate-800/30">
                                         현재 보유 중인 포지션이 없습니다.
                                     </td>
                                 </tr>
@@ -685,13 +737,13 @@ export default function SessionDetailPage() {
                                     <td className="px-6 py-4 text-right font-medium">{krwOrDash(pos.unrealizedPnl)}</td>
                                     <td className="px-6 py-4 text-right">
                                         {pos.unrealizedPnlPct === null || pos.unrealizedPnlPct === undefined ? (
-                                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">평가 불가</span>
+                                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-800 dark:bg-slate-950 dark:text-slate-200">평가 불가</span>
                                         ) : (
                                             <span className={cn(
                                                 'inline-flex items-center gap-1 font-semibold px-2 py-0.5 rounded-full text-xs',
                                                 Number(pos.unrealizedPnlPct) >= 0
-                                                    ? 'bg-emerald-50 text-emerald-600 border border-emerald-100'
-                                                    : 'bg-rose-50 text-rose-600 border border-rose-100'
+                                                    ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200 border border-emerald-100'
+                                                    : 'bg-rose-50 text-rose-800 dark:bg-rose-950 dark:text-rose-200 border border-rose-100'
                                             )}>
                                                 {Number(pos.unrealizedPnlPct) > 0 ? '+' : ''}{Number(pos.unrealizedPnlPct).toFixed(2)}%
                                             </span>
@@ -709,11 +761,11 @@ export default function SessionDetailPage() {
                 <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden">
                     <div className="px-6 py-5 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/50 flex justify-between items-center">
                         <h2 className="text-lg font-bold text-slate-800 dark:text-slate-100">종료된 거래 이력</h2>
-                        <span className="py-1 px-2.5 bg-slate-100 text-slate-600 rounded-md text-xs font-bold border border-slate-200">{closedPositions.length}건</span>
+                        <span className="py-1 px-2.5 bg-slate-100 text-slate-800 dark:bg-slate-950 dark:text-slate-200 rounded-md text-xs font-bold border border-slate-200">{closedPositions.length}건</span>
                     </div>
                     <div className="overflow-x-auto">
                         <table className="w-full text-left text-sm text-slate-600 dark:text-slate-300">
-                            <thead className="bg-slate-50 dark:bg-slate-800 border-b border-slate-100 dark:border-slate-700 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                            <thead className="bg-slate-50 dark:bg-slate-800 border-b border-slate-100 dark:border-slate-700 text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300">
                                 <tr>
                                     <th className="px-6 py-4">코인</th>
                                     <th className="px-6 py-4 text-right">진입가</th>
@@ -736,16 +788,16 @@ export default function SessionDetailPage() {
                                             <td className="px-6 py-4 font-bold text-slate-800 dark:text-slate-100">{pos.coinPair.replace('KRW-', '')}</td>
                                             <td className="px-6 py-4 text-right font-medium">{avgPrice.toLocaleString()}</td>
                                             <td className="px-6 py-4 text-right font-medium">{qty.toFixed(8)}</td>
-                                            <td className={cn('px-6 py-4 text-right font-bold', pnl >= 0 ? 'text-emerald-600' : 'text-rose-600')}>
+                                            <td className={cn('px-6 py-4 text-right font-bold', pnl >= 0 ? 'text-emerald-800 dark:text-emerald-200' : 'text-rose-800 dark:text-rose-200')}>
                                                 {pnl >= 0 ? '+' : ''}{pnl.toLocaleString(undefined, { maximumFractionDigits: 0 })}
                                             </td>
                                             <td className="px-6 py-4 text-right">
-                                                <span className={cn('inline-flex items-center font-semibold px-2 py-0.5 rounded-full text-xs', pnlPct >= 0 ? 'bg-emerald-50 text-emerald-600 border border-emerald-100' : 'bg-rose-50 text-rose-600 border border-rose-100')}>
+                                                <span className={cn('inline-flex items-center font-semibold px-2 py-0.5 rounded-full text-xs', pnlPct >= 0 ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200 border border-emerald-100' : 'bg-rose-50 text-rose-800 dark:bg-rose-950 dark:text-rose-200 border border-rose-100')}>
                                                     {pnlPct >= 0 ? '+' : ''}{pnlPct.toFixed(2)}%
                                                 </span>
                                             </td>
-                                            <td className="px-6 py-4 text-xs text-slate-400">{pos.openedAt ? new Date(pos.openedAt).toLocaleString() : '-'}</td>
-                                            <td className="px-6 py-4 text-xs text-slate-400">{pos.closedAt ? new Date(pos.closedAt).toLocaleString() : '-'}</td>
+                                            <td className="px-6 py-4 text-xs text-slate-600 dark:text-slate-300">{pos.openedAt ? new Date(pos.openedAt).toLocaleString() : '-'}</td>
+                                            <td className="px-6 py-4 text-xs text-slate-600 dark:text-slate-300">{pos.closedAt ? new Date(pos.closedAt).toLocaleString() : '-'}</td>
                                         </tr>
                                     );
                                 })}
@@ -755,6 +807,11 @@ export default function SessionDetailPage() {
                 </div>
             )}
 
+            </>)}
+
+            {ordersError || ordersLoading ? (
+                <QueryFeedback label="체결 내역" retry={ordersError ? retryOrders : undefined} />
+            ) : (<>
             {/* Orders */}
             <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden">
                 <div className="px-6 py-5 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/50">
@@ -764,17 +821,17 @@ export default function SessionDetailPage() {
                     {(orders?.content?.length ?? 0) > 0 ? (
                         <ul className="divide-y divide-slate-100 dark:divide-slate-800 border border-slate-100 dark:border-slate-800 rounded-xl">
                             {orders!.content.map((ord: PaperOrder) => (
-                                <li key={ord.id} className="p-4 flex items-center justify-between hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+                                <li key={ord.id} className="p-4 flex flex-wrap items-center justify-between gap-3 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
                                     <div className="flex items-center gap-4 min-w-0">
                                         <span className={cn(
                                             'w-12 h-12 shrink-0 flex items-center justify-center rounded-xl font-bold text-xs',
-                                            ord.side === 'BUY' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'
+                                            ord.side === 'BUY' ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200' : 'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-200'
                                         )}>
                                             {ord.side === 'BUY' ? '매수' : '매도'}
                                         </span>
                                         <div className="min-w-0">
                                             <div className="font-bold text-slate-800 dark:text-slate-100">{ord.coinPair}</div>
-                                            <div className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">
+                                            <div className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
                                                 {new Date(ord.filledAt ?? ord.createdAt).toLocaleString()} 체결
                                             </div>
                                             {ord.signalReason && (
@@ -788,21 +845,21 @@ export default function SessionDetailPage() {
                                         {ord.side === 'BUY' ? (
                                             <>
                                                 <div className="font-bold text-slate-700 dark:text-slate-200">{Number(ord.price).toLocaleString()} KRW</div>
-                                                <div className="text-xs text-slate-500 dark:text-slate-400">수량: {Number(ord.quantity).toFixed(6)}</div>
-                                                <div className="text-xs text-slate-400 dark:text-slate-500">수수료: {Number(ord.fee ?? 0).toLocaleString()} KRW</div>
+                                                <div className="text-xs text-slate-600 dark:text-slate-300">수량: {Number(ord.quantity).toFixed(6)}</div>
+                                                <div className="text-xs text-slate-600 dark:text-slate-300">수수료: {Number(ord.fee ?? 0).toLocaleString()} KRW</div>
                                             </>
                                         ) : (
                                             <>
-                                                <div className="text-xs text-slate-400 dark:text-slate-500">
+                                                <div className="text-xs text-slate-600 dark:text-slate-300">
                                                     매수가 <span className="font-medium text-slate-600 dark:text-slate-300">{Number(ord.buyPrice ?? 0).toLocaleString()}</span>
                                                     {' → '}
                                                     매도가 <span className="font-medium text-slate-600 dark:text-slate-300">{Number(ord.price).toLocaleString()}</span> KRW
                                                 </div>
-                                                <div className="text-xs text-slate-500 dark:text-slate-400">수량: {Number(ord.quantity).toFixed(6)} · 수수료: {Number(ord.fee ?? 0).toLocaleString()} KRW</div>
+                                                <div className="text-xs text-slate-600 dark:text-slate-300">수량: {Number(ord.quantity).toFixed(6)} · 수수료: {Number(ord.fee ?? 0).toLocaleString()} KRW</div>
                                                 {ord.realizedPnl != null && (
                                                     <div className={cn(
                                                         'text-sm font-bold',
-                                                        Number(ord.realizedPnl) >= 0 ? 'text-emerald-600' : 'text-rose-600'
+                                                        Number(ord.realizedPnl) >= 0 ? 'text-emerald-800 dark:text-emerald-200' : 'text-rose-800 dark:text-rose-200'
                                                     )}>
                                                         {Number(ord.realizedPnl) >= 0 ? '+' : ''}{Number(ord.realizedPnl).toLocaleString()} KRW
                                                         <span className="text-xs font-semibold ml-1">
@@ -817,15 +874,37 @@ export default function SessionDetailPage() {
                             ))}
                         </ul>
                     ) : (
-                        <div className="text-center py-10 text-slate-400 dark:text-slate-500">체결된 내역이 없습니다.</div>
+                        <div className="text-center py-10 text-slate-600 dark:text-slate-300">체결된 내역이 없습니다.</div>
                     )}
                 </div>
             </div>
 
+            </>)}
+
             {/* Strategy Logs */}
-            <StrategyLogAccordion
-                logs={(strategyLogsRes?.data as unknown as PageResponse<StrategyLogEntry> | undefined)?.content}
-            />
+            {strategyLogsError || strategyLogsLoading ? (
+                <QueryFeedback label="전략 로그" retry={strategyLogsError ? retryStrategyLogs : undefined} />
+            ) : (
+                <StrategyLogAccordion
+                    logs={(strategyLogsRes?.data as unknown as PageResponse<StrategyLogEntry> | undefined)?.content}
+                />
+            )}
+        </div>
+    );
+}
+
+
+function QueryFeedback({ label, retry }: { label: string; retry?: () => unknown }) {
+    return (
+        <div className="space-y-2 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900">
+            {retry ? (
+                <>
+                    <p role="alert" className="text-rose-800 dark:text-rose-200">{label} 조회에 실패했습니다.</p>
+                    <button type="button" onClick={() => void retry()} className="text-sm font-semibold text-indigo-700 underline dark:text-indigo-300">재시도</button>
+                </>
+            ) : (
+                <p role="status" className="text-slate-700 dark:text-slate-200">{label} 불러오는 중…</p>
+            )}
         </div>
     );
 }
