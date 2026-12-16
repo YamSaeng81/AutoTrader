@@ -1,5 +1,11 @@
 # 현재 인계
 
+**12-16 09:59 운영 증분 배포 완료 (`98e21b8d → 58a63d47`, Flyway V102·V103, compose `56283f2b…896a` 유지):**
+- **FD10 1차 관측성:** 비침습 스케줄러 실행 시간·지연·오류·실시간 보호·풀 관측성(`/api/v1/observability/runtime` + Prometheus + Grafana 23패널, 매매 엔진 0변경) 운영 반영.
+- **FD13 1차 체결 드리프트·원천 기록 (`6743804c`):** `V102`(`NUMERIC(20,8)`·`order_id` 멱등), `afterCommit + REQUIRES_NEW` 격리, `DYN_PAPER` 경보 배제, `wasExecuted`/`ema200Pass` 수정, `LogController`·`PaperTradingController` 기존 DB 열 노출 운영 반영.
+- **FD05 1차 건전성·브리핑·워치독:** `V103`(`daily_health_snapshot` `status`/`error_type`/`trigger_source`), 건전성 실패 스냅샷(`REQUIRES_NEW`) + `HEALTH_CHECK_ALERT` 경보, 아침 브리핑 `BRIEFING_DAILY` 이력·재시도·05:00 `taskExecutor` 오프로드·`saveLogIsolated(REQUIRES_NEW)`, DB 근거 `ScheduledJobWatchdogService`(**기본 `app.watchdog.enabled=false`** — 1일 이상 `BRIEFING_DAILY`·`status='OK'` 이력 누적 확인 후 단계 활성화 예정) 운영 반영. N03 스크립트 0변경.
+- **FE05 6~10차 + FE06 정리 + FD05 UI 연동 (전체 35화면 완결, FE 156/156 PASS):** 모의투자·설정·로그·전략 관리(목 제거)·관리자 4화면·로그인·백테스트 6화면 라이트/다크 WCAG AA·오류/빈상태 분리·`AccessibleDialog`·`#522..587` 보호·`/admin/health-check` FD05 `FAILED`/출처 표시 연동까지 운영 반영 완료.
+
 **12-16 08:40 운영 증분 배포 완료 (`f149e10a → 98e21b8d`) & FD03·FD06 Stage-C 활성화 완료 (`SHA-256: 56283f2b…896a`):**
 - **운영 배포 완료 (`98e21b8d`, 2-SSH 무중단, Flyway V101 유지):**
   - **우선 A 안전 패치 (`1a44e62a`):** `LiveTradingService.detectUntrackedBalances` 결함 3건 해소(LIVE 오픈 0건 조기 반환 제거 + `DYN_PAPER` 포지션·실패 매수 배제, 통합 테스트 7건, Claude **100/100 GO**).
@@ -9,7 +15,7 @@
 - **FD03·FD06 Stage-C 운영 활성화 (`activate_fd03_fd06_stagec_prod.ps1` 완료):**
   - 기존 Stage-C compose 영구 백업(`docker-compose.prod.yml.stagec-f4c40a97`, `f4c40a97…826e`) 보존 후 `SESSION_EQUITY_SNAPSHOT_ENABLED="true"`·`ACCOUNT_RECONCILIATION_IGNORED_CURRENCIES="APENFT"` 2줄 삽입(`+2/-0`), `backend` 단독 재기동(`-t 90`), `/actuator/health` `UP`, **`PAPER #522..587` 스냅숏 행 `0` 검증 완료**.
   - 새 Stage-C compose SHA `56283f2b32fb13401ebd9b620057802888870d0fac66c3cbe2e4effc7ab9896a`를 `deploy_incremental_to_prod.ps1` 기본값에 동기화 완료.
-  - 브라우저 `/account`에서 `APENFT` `외부·에어드랍 제외` 및 종합 `정상 일치(MATCH)` 육안 확인 대기.
+  - 브라우저 `/account`에서 `APENFT` `외부·에어드랍 제외` 및 종합 `정상 일치(MATCH)` 육안 확인 완료(12-16 08:43 KST).
 - **직전 운영 배포 요약 (`12-15`, `e12f0879`·`451c5ccf`·`f149e10a`):** FD01(`V99`)·FD02(`V101`)·FD03(`V100`)·FD04(`LIVE/DYN_EMERGENCY`·15분 쿨다운·`BACKEND_PID1=java`)·FD06 1·2차·FD15·FE05 1~4차 무중단 반영 완료. 알파 연구 Next Alpha #1(펀딩·베이시스, Net PF `1.01`)·#2(KRW-BTC 할인 회복, 2건/30건 미달) 모두 홀드아웃 미개방·튜닝 없이 드롭 확정([#1](evidence/funding-basis-dev-20261215.json) · [#2](evidence/krw-btc-discount-dev-20261215.json)).
 - **H1 `F1+F2 (3.0%)` 전향 모의투자 A/B 9쌍 (`T0 = 2026-12-15 08:29:00 KST`):** 실험군 ON(`#607..615`) vs 대조군 OFF(`#616..624`), `KRW-BTC/ETH/SOL` × 3전략, `H1 LIVE_ALIGNED` 24h/SL5%. 주간 점검: `.\scripts\ops\report_h1_f1f2_ab_prod.ps1`. 파라미터·코인 중도 변경 금지. [사전 등록서](F1F2_FORWARD_AB_PREREG_20261215.md)
 - **H1 `F1+F2 + VolTarget (2.5%)` 전향 모의투자 Arm C 9세션 (`T0_VT = 2026-12-15 12:58:00 KST`):** `#625..633`, `KRW-BTC/ETH/SOL` × 3전략. 12-16 08:06 KST 점검 결과 9/9 `RUNNING`, G8 지연·만료 0건, 초기 진입 0건. 주간 점검: `.\scripts\ops\report_h1_f1f2_vt_armc_prod.ps1`. [부속 사전등록서](F1F2_VT_FORWARD_ARM_C_PREREG_20261215.md)
@@ -19,12 +25,12 @@
 - **`DYNAMIC REAL` `EXCHANGE_DOWN` 패치 운영 배포 (`12-10 14:51`):** `LiveTradingService(@Order(10))` · `DynamicTradingService(@Order(20), 비트랜잭션 코디네이터 + closeOpenPositionsInTx + 정리 대기 안전망)` 패치 적용. [설계·리뷰 기록](EXCHANGE_DOWN_DYNAMIC_FIX_DESIGN_20261210.md)
 - **인프라 정비 완료 (`12-10 14:17`):** Stage-C `docker-compose.prod.yml` 적용(5개 이미지 digest 고정 + `db`/`backend`/`grafana`/`prometheus` `127.0.0.1` 격리). [단계 C 완료 기록](INFRA_HARDENING_PLAN_20261208.md)
 
-## 현재 접점 (2026-12-16 08:40 KST 운영 배포 `98e21b8d` + FD03·FD06 활성화 기준)
+## 현재 접점 (2026-12-16 09:59 KST 운영 배포 `58a63d47` 기준)
 
 | 접점 | 확인된 상태 · 기준 |
 |---|---|
-| 서버 소스·이미지 | `98e21b8d` · Flyway V101 · `ExitRuleFormula.BACKTEST_RULESET_VERSION = 6` · 서버 compose `SHA-256: 56283f2b…896a` (5개 이미지 digest 고정 + FD03·FD06 환경변수 2건 활성, 이전 백업 `.stagec-f4c40a97`) |
-| 최신 실제 확인 | 2026-12-16 08:40 KST `/actuator/health` `UP` · `BACKEND_PID1=java` · `LIVE #216` + `DYNAMIC #95` `RUNNING` · 모의투자 `103/120` RUNNING · FD03 스냅숏 수집 활성(`#522..587` 0건 검증) · FD06 `APENFT` 투명 제외 활성 |
+| 서버 소스·이미지 | `58a63d47` · Flyway V103 · `ExitRuleFormula.BACKTEST_RULESET_VERSION = 6` · 서버 compose `SHA-256: 56283f2b…896a` (5개 이미지 digest 고정 + FD03·FD06 활성, FD05 워치독 기본 OFF, 이전 백업 `.stagec-f4c40a97`) |
+| 최신 실제 확인 | 2026-12-16 09:59 KST `/actuator/health` `UP` · `BACKEND_PID1=java` · `LIVE #216` + `DYNAMIC #95` `RUNNING` · 모의투자 `103/120` RUNNING · FD03/FD06(`/account` MATCH 확인)·FD10·FD13·FD05 1차·FE05 전체 완결 운영 반영 완료 |
 | 실거래 세션 | **LIVE #216** (`DAILY_SMA20`/KRW-BTC/20,200원) **`RUNNING`** · **DYNAMIC #95** (`CMI_V2`/H1/10,000원) **`RUNNING`** · (#203 `EMERGENCY_STOPPED` 기록 보존) |
 | 전향 모의 A/B/C | **A/B 9쌍 (`#607..615` ON vs `#616..624` OFF)** `T0 = 2026-12-15 08:29:00 KST` ([A/B 사전등록](F1F2_FORWARD_AB_PREREG_20261215.md)) · **Arm C (`#625..633`, `F1+F2 + VT 2.5%` 9세션)** `T0_VT = 2026-12-15 12:58:00 KST`, `RUNNING` ([Arm C 사전등록](F1F2_VT_FORWARD_ARM_C_PREREG_20261215.md)) |
 | 안전 한도·감시 | `TRIAL_COST_CAP_MEMBERS=LIVE:203,LIVE:215,DYNAMIC:94,DYNAMIC:95,LIVE:216` (누적 50,000원 유지) · `SUPERVISION_LEASE` 비활성화(`.env.bak-20261210` 백업) · `EXCHANGE_DOWN` 시 LIVE+DYNAMIC 모두 자동 비상 정지 · FD01 신규 진입 일시중지/월 한도(기본 0 비활성) 가드 탑재 |
