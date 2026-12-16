@@ -20,7 +20,8 @@
 | **컨트롤러·CSV 방어 P1/P2** | `BacktestController.java`, `DataController.java`, `CsvExportService.java` | `trades size` 무제한, `compare`/`bulk` ID 무제한, 날짜 범위 미검증, CSV 수식 인젝션, 무필터 `findAll()` OOM | `size ≤ 10,000` 클램핑, ID ≤ 100 검증, `@Valid`, 날짜 역전/3660일 초과 차단, `CsvExportService.q()` 수식 프리픽스 방어(순수 숫자 보존), 무필터 전체 `findAll()` 50,000행 상한 | `BacktestAndCsvInputGuardTest` 9/9 + 통합 테스트 2종 + Claude Wave 34 **GO** |
 | **보호 66세션 정지 방어 P1** | `PaperTradingService.java`, `PaperTradingController.java`, `api.ts` | 백엔드 `stop`/`stopAll`이 보호 `#522..587` 검사 없이 정지 가능 | `stopWithOutcome` 보호 세션 `DeletionBlockedException` → HTTP `409 CONFLICT` 거부, `stopAll` 보호 세션 자동 제외, FE 미사용 `api.ts` `stopAll` 제거 | `PaperProtectedSessionStopGuardTest` 5/5 + `H4TrendExpansionPaperIsolationTest` 7/7 |
 | **FE 외부 링크 스킴 가드** | `safeUrl.ts`, `safeUrl.test.mjs`, `admin/news-sources/page.tsx`, `admin/reports/page.tsx` | 외부 RSS/Notion URL 비허용 스킴 방어 미비 | 공용 `safeExternalUrl` (`http:`/`https:`만 허용, 제어문자 차단) + `rel="noopener noreferrer"` | FE `187/187` + `tsc` + `next build` |
-| **Alpha #6 자본 모델 계량·운영 점검** | `compare_capital_models.py`, `ALPHA6_H4_FORWARD_PAPER_PREREG_20261216.md`, `verify_prod_health_readonly.ps1` | 공유 자본 vs PAPER 4세션 독립 자본 기대치 미계량, 통합 읽기 점검 부재 | Dev/Holdout 자본 모델 비교(거래 100% 일치, Holdout Sharpe `1.037` vs `1.035`, PF `1.86` vs `1.94`, 노출 `~1/4`) + 1-SSH 통합 읽기 전용 점검 스크립트 | `pytest` 3/3 + Dev/Holdout 실측 근거 고정 |
+| **Alpha #6 자본 모델 계량·운영 점검** | `compare_capital_models.py`, `ALPHA6_H4_FORWARD_PAPER_PREREG_20261216.md`, `verify_prod_health_readonly.ps1`, `start_alpha6_h4_forward_prod.ps1` | 공유 자본 vs PAPER 4세션 독립 자본 기대치 미계량, 통합 읽기 점검·4세션 개시 자동화 부재 | Dev/Holdout 자본 모델 비교(거래 100% 일치, Holdout Sharpe `1.037` vs `1.035`, PF `1.86` vs `1.94`) + 1-SSH 통합 점검 + fail-closed Alpha #6 4세션 개시 스크립트 | `pytest` 3/3 + Claude Wave 39 **GO** |
+| **야간 백로그 B3·B4·B5 완결** | `CsvExportService.java`, `BacktestJobRepository.java`, `BacktestJobService.java`, `DataCollectionService.java`, `StrategyWeightOptimizer.java`, FE 5파일 | 잔여 무필터 CSV 4곳 OOM, 백테스트 취소~저장 경합, 장기 수동 수집 힙 피크, NUL(`0x00`) 바이너리 오인, FE Alpha #6 배지 | CSV 전 무필터 경로(백테스트 거래·전략 로그 전체/타입별·실전 포지션/주문·모의 포지션) `50,000`행 상한, `updateStatusIfNotCancelled` 조건부 원자적 UPDATE(성공/실패 6경로 + H2 실DB JPQL 검증), KST 30일 분할 수집, `StrategyWeightOptimizer` 리터럴 `0x00` 7개 `\0` 치환, FE Alpha #6 세션 배지 및 `safeExternalUrl` 정리 | Java(14+11+4+7+7) + FE 191/191 + Claude Wave 38~41 **GO** |
 
 ---
 
@@ -42,13 +43,12 @@
   3. `emergencyStopAll(:868)` 전체가 단일 `@Transactional`이라 한 세션의 DB 예외가 전체 트랜잭션을 `rollback-only`로 오염시킬 여지.
 - **권고 해법:** (1) 세션별 실패 `catch`에 `LIVE_EMERGENCY` 텔레그램 경보 추가, (2) 세션별 청산을 `REQUIRES_NEW`로 격리, (3) `cancelAllActiveOrders`에 `sessionType` 필터 또는 LIVE+DYNAMIC 통합 비상정지 범위 명시.
 
-### B3. `CsvExportService` 전체 거래·전략 로그 스트리밍 전환 (Wave 30 P1 — 임시 상한 50,000행 적용 완료)
-- **근거:** `CsvExportService.java`의 무필터 `exportBacktestTrades(null)` · `exportStrategyLogs(null, null)`은 `MAX_UNFILTERED_EXPORT_ROWS = 50_000` 페이지 상한으로 1차 OOM 방어를 완료했으나, 향후 50,000건 초과 전체 내보내기가 필요할 경우 `StreamingResponseBody` + 페이지 단위 스트리밍으로 전환 권고.
+### B3. `CsvExportService` 전체 조회 스트리밍 전환 (1차 OOM 상한 50,000행 전 경로 완료)
+- **현황 (완료):** 백테스트 거래(`runId=null`), 전략 로그(전체 및 `sessionType` 단독), 실전 포지션(`sessionIds` 미지정), 실전 주문(무필터), 모의 포지션 전체 등 모든 무제한 조회 6곳에 `MAX_UNFILTERED_EXPORT_ROWS = 50_000` 상한 적용 및 테스트 14/14 PASS 완료. 향후 50,000건 초과 전량 덤프가 필요할 때만 `StreamingResponseBody` 전환 검토.
 
-### B4. `BacktestJobService` 취소 원자적 갱신 및 `DataCollectionService` 구간 분할 (Wave 24/28 P2)
-- **근거:** `BacktestJobService`의 `isCancelledInDb`와 최종 `save` 사이 수 ms 경합 창은 조건부 JPQL `UPDATE ... WHERE status <> 'CANCELLED'`로 0ms화 가능; `DataCollectionService.collectSingle`은 월 단위 구간 분할 저장으로 장기 `M1` 수집 시 힙 피크 절감 가능.
+### B4. `BacktestJobService` 원자적 취소 갱신 & `DataCollectionService` 30일 구간 분할 (완료)
+- **현황 (완료):** `BacktestJobRepository.updateStatusIfNotCancelled` 조건부 JPQL(`WHERE id = :id AND status <> 'CANCELLED'`)을 성공·실패 6경로 모두 적용하고 H2 `@DataJpaTest` 실DB 검증(4/4) + 단위 테스트(11/11) 완료. `DataCollectionService` KST 30일 구간 분할 수집·저장(7/7) 완료.
 
-### B5. `StrategyWeightOptimizer.java` 리터럴 NUL 바이트(`0x00`) 치환 및 `@Scheduled` TZ 명시 (Wave 35/36 P2)
-- **근거:** `StrategyWeightOptimizer.java`(:148, :152×2, :234, :310, :354, :396)에 타임프레임 구분자용 `\0` 대신 리터럴 `0x00` 바이트 7개가 포함되어 `git`/`grep`이 바이너리 파일로 오인함. 또한 `:172` `@Scheduled(cron = "0 0 21 * * *")` 주석은 `06:00 KST (UTC 21:00)`이나 `zone` 미지정.
-- **권고 해법:** 리터럴 `0x00` 7개를 Java 이스케이프(`'\u0000'`/`"\u0000"`, 주석 `\0`)로 치환(런타임 동작 불변)하고 `zone` 명시 여부를 운영 스케줄 정책에 맞춰 정비.
+### B5. `StrategyWeightOptimizer.java` 리터럴 NUL 바이트(`0x00`) 치환 (완료, `@Scheduled` TZ는 운영 유지)
+- **현황 (완료):** `StrategyWeightOptimizer.java`의 리터럴 `0x00` 7개만 `\0`으로 치환(런타임 동작 불변, `StrategyWeightOptimizerEncodingTest` 7/7 PASS, Claude Wave 38 **GO**). `@Scheduled(cron = "0 0 21 * * *")` 실행 시각은 기존 운영 스케줄 보존을 위해 미변경.
 

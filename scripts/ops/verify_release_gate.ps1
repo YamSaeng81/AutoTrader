@@ -269,10 +269,12 @@ print(f'files={len(files)}, panels={total_panels}, overlaps=0')
             "--tests", "com.cryptoautotrader.api.service.StrategyStrictDeprecatedAndListStatusTest",
             "--tests", "com.cryptoautotrader.api.service.H4TrendExpansionPaperIsolationTest",
             "--tests", "com.cryptoautotrader.api.service.H4TrendExpansionEndToEndFlowTest",
+            "--tests", "com.cryptoautotrader.api.repository.BacktestJobRepositoryUpdateQueryTest",
             "--tests", "com.cryptoautotrader.api.service.PaperSessionPromotionServiceTest",
             "--tests", "com.cryptoautotrader.api.service.PaperProtectedSessionStopGuardTest",
             "--tests", "com.cryptoautotrader.api.service.BacktestJobStabilityTest",
-            "--tests", "com.cryptoautotrader.api.service.DataCollectionServiceConcurrencyTest"
+            "--tests", "com.cryptoautotrader.api.service.DataCollectionServiceConcurrencyTest",
+            "--tests", "com.cryptoautotrader.api.service.StrategyWeightOptimizerEncodingTest"
         )
         & .\gradlew.bat @gradleCmd | Out-Host
         $g7aOk = ($LASTEXITCODE -eq 0)
