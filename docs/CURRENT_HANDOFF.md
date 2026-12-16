@@ -3,7 +3,7 @@
 **12-17 오전 Claude 이어받기 (브랜치 `claude/emergency-stop-20261217`, `0a59b19a` 기반, 운영 접속 0회) — 진단 출력 대기:**
 - **진단 스크립트 사전 검증·보정 완료:** `scripts/ops/diagnose_emergency_stop_readonly.ps1`은 SQL 열 오류가 나도 backend 로그 구간이 출력되도록 고쳤고, 텔레그램 12시간 전체(보호 `#522..587` 행·본문, `BRIEFING_DAILY` 본문 제외)를 보인다. INFO `거래소 상태 변경`·`연속 실패` 등 핵심 줄([5a])과 Alpha #6 4종목 H4 900봉 PASS/FAIL도 추가했다. **이 브랜치 판으로 실행할 것.** [사전 검증](evidence/emergency-stop-20261217/DIAGNOSE_SCRIPT_PREFLIGHT.md)
 - **비상정지 코드 경로 판정표 준비:** 두 세션 동시 정지의 공통 경로는 `ExchangeHealthMonitor` 독립 REST `market/all` 3회 연속 실패 → `ExchangeDownEvent`이다. `d2a10986`(WS 60초 Ping/abort·공개 GET 재시도)은 이 실패 횟수를 직접 올리지 못한다(간접 경로만 가능). LIVE는 `EXCHANGE_DOWN`/`SESSION_STOP` 유형으로 알리므로 `LIVE_EMERGENCY` 0건은 정상이다. [코드 경로·판정표](evidence/emergency-stop-20261217/CODE_PATH_ANALYSIS.md)
-- **재개 관련 고정 사실:** `LIVE #216`(`DAILY_SMA20`)은 제한시험 전략이라 거래소 복구 자동 재시작 대상이 아니고 수동 재시작도 거절된다(`LiveTradingService.java:193`, `:585`, `:631`). LIVE를 재개하려면 새 세션을 만들어야 한다. `DYNAMIC` 거래소 정지도 자동 재개하지 않는다. 자동 재시작 대상 목록은 메모리에만 있어 backend 재기동 시 사라진다.
+- **재개 관련 고정 사실:** `LIVE #216`(`DAILY_SMA20`)은 제한시험 전략이라 거래소 복구 자동 재시작 대상이 아니고 수동 재시작도 거절된다(`LiveTradingService.java:195`, `:585`, `:631`). LIVE를 재개하려면 새 세션을 만들어야 한다. `DYNAMIC` 거래소 정지도 자동 재개하지 않는다. 자동 재시작 대상 목록은 메모리에만 있어 backend 재기동 시 사라진다.
 - **FD05 활성화는 보류 권고:** `activate_fd05_watchdog_stagec_prod.ps1`은 Stage-C compose에 `SCHEDULED_JOB_WATCHDOG_ENABLED: "true"` 1줄을 넣고(SHA 변경) backend를 재생성한다. 이는 "Stage-C compose 무변경" 원칙과 충돌하므로 명시 예외 승인이 필요하다. 사후 확인이 `#216/#95` 상태와 PID1을 검증하지 않는다. [FD05 사전 검토](evidence/fd05-activation-preflight-20261217/README.md)
 - **남은 일:** 사용자 진단 출력 → 원인 판정, Alpha #6 4세션 ID·`started_kst`(T0)·900봉 기록([사전등록서](ALPHA6_H4_FORWARD_PAPER_PREREG_20261216.md)). 공개 검색에서 12-17 새벽 업비트 점검 공지는 찾지 못했다(공지 부재가 원인 배제는 아님).
 
