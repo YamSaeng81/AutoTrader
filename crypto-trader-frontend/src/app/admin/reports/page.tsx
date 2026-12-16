@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { AdminFeedback } from '@/components/AdminFeedback';
 import { useAdminAction } from '@/hooks/useAdminAction';
 import { apiErrorMessage, requireApiSuccess } from '@/lib/apiFeedback';
+import { safeExternalUrl } from '@/lib/safeUrl';
 import { readReportConfig, reportConfigUpdates } from '@/lib/reportConfigForm.mjs';
 import { adminReportApi } from '@/lib/api';
 import {
@@ -240,8 +241,8 @@ export default function ReportsPage() {
                                         </span>
                                         {expandedLog === log.id ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                                     </button>
-                                    {log.notionPageUrl && (
-                                        <a href={log.notionPageUrl} target="_blank" rel="noreferrer"
+                                    {safeExternalUrl(log.notionPageUrl) && (
+                                        <a href={safeExternalUrl(log.notionPageUrl)} target="_blank" rel="noopener noreferrer"
                                             className="flex items-center gap-1 text-xs text-indigo-800 dark:text-indigo-300 hover:underline">
                                             <ExternalLink className="w-3 h-3" />
                                             Notion

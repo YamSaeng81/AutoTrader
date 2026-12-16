@@ -6,6 +6,7 @@ import { AccessibleDialog } from '@/components/AccessibleDialog';
 import { AdminFeedback } from '@/components/AdminFeedback';
 import { useAdminAction } from '@/hooks/useAdminAction';
 import { apiErrorMessage, requireApiSuccess } from '@/lib/apiFeedback';
+import { safeExternalUrl } from '@/lib/safeUrl';
 import { adminNewsApi } from '@/lib/api';
 import {
     Newspaper, Plus, RefreshCw, Trash2, Edit2, Save, X, Eye,
@@ -487,14 +488,20 @@ export default function NewsSourcesPage() {
                                 <div key={item.id} className="bg-slate-100 dark:bg-slate-800 rounded-lg p-3">
                                     <div className="flex flex-wrap items-start justify-between gap-2">
                                         <div className="flex-1 min-w-0">
-                                            <a
-                                                href={item.url}
-                                                target="_blank"
-                                                rel="noreferrer"
-                                                className="text-sm font-medium text-slate-700 dark:text-slate-200 hover:text-indigo-800 dark:hover:text-indigo-300 line-clamp-2"
-                                            >
-                                                {item.title}
-                                            </a>
+                                            {safeExternalUrl(item.url) ? (
+                                                <a
+                                                    href={safeExternalUrl(item.url)}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className="text-sm font-medium text-slate-700 dark:text-slate-200 hover:text-indigo-800 dark:hover:text-indigo-300 line-clamp-2"
+                                                >
+                                                    {item.title}
+                                                </a>
+                                            ) : (
+                                                <span className="text-sm font-medium text-slate-700 dark:text-slate-200 line-clamp-2">
+                                                    {item.title}
+                                                </span>
+                                            )}
                                             {item.originalSummary && (
                                                 <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 line-clamp-2">{item.originalSummary}</p>
                                             )}

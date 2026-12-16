@@ -56,6 +56,7 @@ const ALL_STRATEGIES = [
 const STRATEGY_LABELS: Record<string, string> = {
     DAILY_SMA20: 'DAILY_SMA20 (일봉 20일 SMA · H1 전용)',
     HEIKIN_ASHI_STOCH: 'HEIKIN_ASHI_STOCH (하이키나시+200EMA+StochRSI)',
+    H4_TREND_EXPANSION: 'H4_TREND_EXPANSION (H4 추세 확장 · Alpha #6 · H4 전용)',
 };
 
 export default function PaperTradingPage() {
