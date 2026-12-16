@@ -15,10 +15,13 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.WebSocket;
 import java.nio.ByteBuffer;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Consumer;
 import java.util.zip.GZIPInputStream;
 
@@ -27,20 +30,23 @@ import java.util.zip.GZIPInputStream;
  *
  * 실시간 시세(ticker)와 체결(trade) 데이터를 수신한다.
  * - GZIP 압축 바이너리 디코딩
- * - 자동 재연결 (지수 백오프: 1s -> 2s -> 4s, 최대 30s)
- * - Ping/Pong 120초 간격 (응답 없으면 재연결)
- * - Thread-safe 설계
+ * - 자동 재연결 (지수 백오프: 1s -> 2s -> 4s, 최대 30s, 단일 예약 보장)
+ * - Ping/Pong 60초 간격 (2회 무응답 시 기존 소켓 abort 후 재연결)
+ * - 세대 번호(generation) 기반 구소켓 콜백 무시 및 Thread-safe 설계
  */
 @Component
 @Slf4j
 public class UpbitWebSocketClient {
 
     private static final String WS_URL = "wss://api.upbit.com/websocket/v1";
-    private static final long PING_INTERVAL_SECONDS = 120;
+    private static final long PING_INTERVAL_SECONDS = 60;
     private static final long INITIAL_RECONNECT_DELAY_MS = 1000;
     private static final long MAX_RECONNECT_DELAY_MS = 30_000;
 
     private final ObjectMapper objectMapper = new ObjectMapper();
+    private final HttpClient httpClient = HttpClient.newBuilder()
+            .connectTimeout(Duration.ofSeconds(10))
+            .build();
     private final CopyOnWriteArrayList<Consumer<TickerData>> tickerListeners = new CopyOnWriteArrayList<>();
     private final CopyOnWriteArrayList<Consumer<TradeData>> tradeListeners = new CopyOnWriteArrayList<>();
     private volatile Consumer<Boolean> connectionStateListener;
@@ -53,6 +59,10 @@ public class UpbitWebSocketClient {
     private volatile boolean connected = false;
     private volatile boolean shutdownRequested = false;
     private volatile List<String> subscribedCoins;
+    /** 중복 재연결 예약 방지 플래그 */
+    private final AtomicBoolean reconnectPending = new AtomicBoolean(false);
+    /** 연결 세대 번호 — 교체된 옛 소켓의 뒤늦은 onClose/onError/onOpen 콜백을 무시한다. */
+    private final AtomicLong connectionGeneration = new AtomicLong(0);
 
     private final ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor(r -> {
         Thread t = new Thread(r, "upbit-ws-scheduler");
@@ -60,7 +70,8 @@ public class UpbitWebSocketClient {
         return t;
     });
 
-    private ScheduledFuture<?> pingTask;
+    private volatile ScheduledFuture<?> pingTask;
+    private volatile ScheduledFuture<?> reconnectTask;
     private volatile long lastPongTime = System.currentTimeMillis();
     private volatile long currentReconnectDelay = INITIAL_RECONNECT_DELAY_MS;
 
@@ -167,20 +178,28 @@ public class UpbitWebSocketClient {
 
     // ========== 내부 구현 ==========
 
-    private void doConnect() {
-        log.info("Upbit WebSocket 연결 시도: {}", WS_URL);
+    protected void doConnect() {
+        final long gen = connectionGeneration.incrementAndGet();
+        abortExistingSocket();
+        log.info("Upbit WebSocket 연결 시도: {} (gen={})", WS_URL, gen);
 
-        HttpClient httpClient = HttpClient.newHttpClient();
         ByteArrayOutputStream binaryBuffer = new ByteArrayOutputStream();
 
         httpClient.newWebSocketBuilder()
+                .connectTimeout(Duration.ofSeconds(10))
                 .buildAsync(URI.create(WS_URL), new WebSocket.Listener() {
 
                     @Override
                     public void onOpen(WebSocket ws) {
-                        log.info("Upbit WebSocket 연결 성공");
+                        if (shutdownRequested || connectionGeneration.get() != gen) {
+                            log.info("만료된 세대(gen={}) 또는 종료 요청 상태에서 열린 WebSocket 즉시 abort", gen);
+                            abortSilently(ws);
+                            return;
+                        }
+                        log.info("Upbit WebSocket 연결 성공 (gen={})", gen);
                         webSocket = ws;
                         connected = true;
+                        reconnectPending.set(false);
                         currentReconnectDelay = INITIAL_RECONNECT_DELAY_MS;
                         lastPongTime = System.currentTimeMillis();
                         notifyConnectionState(true);
@@ -193,6 +212,9 @@ public class UpbitWebSocketClient {
 
                     @Override
                     public CompletionStage<?> onBinary(WebSocket ws, ByteBuffer data, boolean last) {
+                        if (connectionGeneration.get() != gen) {
+                            return null;
+                        }
                         byte[] bytes = new byte[data.remaining()];
                         data.get(bytes);
                         binaryBuffer.write(bytes, 0, bytes.length);
@@ -209,6 +231,9 @@ public class UpbitWebSocketClient {
 
                     @Override
                     public CompletionStage<?> onText(WebSocket ws, CharSequence data, boolean last) {
+                        if (connectionGeneration.get() != gen) {
+                            return null;
+                        }
                         // Upbit은 바이너리(GZIP)로 전송하지만, 텍스트 수신 대비
                         log.debug("텍스트 메시지 수신: {}", data);
                         ws.request(1);
@@ -217,6 +242,9 @@ public class UpbitWebSocketClient {
 
                     @Override
                     public CompletionStage<?> onPong(WebSocket ws, ByteBuffer message) {
+                        if (connectionGeneration.get() != gen) {
+                            return null;
+                        }
                         lastPongTime = System.currentTimeMillis();
                         log.debug("Pong 수신");
                         ws.request(1);
@@ -225,7 +253,11 @@ public class UpbitWebSocketClient {
 
                     @Override
                     public CompletionStage<?> onClose(WebSocket ws, int statusCode, String reason) {
-                        log.warn("Upbit WebSocket 연결 종료: code={}, reason={}", statusCode, reason);
+                        if (connectionGeneration.get() != gen) {
+                            log.debug("이전 세대(gen={}) WebSocket onClose 무시: code={}", gen, statusCode);
+                            return null;
+                        }
+                        log.warn("Upbit WebSocket 연결 종료: code={}, reason={} (gen={})", statusCode, reason, gen);
                         connected = false;
                         notifyConnectionState(false);
                         scheduleReconnect();
@@ -234,14 +266,22 @@ public class UpbitWebSocketClient {
 
                     @Override
                     public void onError(WebSocket ws, Throwable error) {
-                        log.error("Upbit WebSocket 오류: {}", error.getMessage(), error);
+                        if (connectionGeneration.get() != gen) {
+                            log.debug("이전 세대(gen={}) WebSocket onError 무시: {}", gen, error.getMessage());
+                            return;
+                        }
+                        log.error("Upbit WebSocket 오류 (gen={}): {}", gen, error.getMessage(), error);
                         connected = false;
+                        abortSilently(ws);
                         notifyConnectionState(false);
                         scheduleReconnect();
                     }
                 })
                 .exceptionally(ex -> {
-                    log.error("Upbit WebSocket 연결 실패: {}", ex.getMessage(), ex);
+                    if (connectionGeneration.get() != gen) {
+                        return null;
+                    }
+                    log.error("Upbit WebSocket 연결 실패 (gen={}): {}", gen, ex.getMessage(), ex);
                     connected = false;
                     notifyConnectionState(false);
                     scheduleReconnect();
@@ -371,45 +411,66 @@ public class UpbitWebSocketClient {
     // ========== Ping/Pong + 재연결 ==========
 
     /**
-     * 120초 간격으로 Ping 전송, Pong 응답이 없으면 재연결
+     * 60초 간격으로 Ping 전송, Pong 응답이 2회 주기 동안 없으면 기존 소켓을 abort 후 재연결한다.
      */
     private void startPingScheduler() {
         stopPingScheduler();
         pingTask = scheduler.scheduleAtFixedRate(() -> {
-            if (!connected || webSocket == null) return;
+            WebSocket ws = webSocket;
+            if (!connected || ws == null) return;
 
             long elapsed = System.currentTimeMillis() - lastPongTime;
             if (elapsed > PING_INTERVAL_SECONDS * 1000 * 2) {
-                // Pong이 2 * PING_INTERVAL 동안 없으면 연결 끊김으로 판단
-                log.warn("Pong 응답 없음 ({}ms). 재연결 시도.", elapsed);
+                // Pong이 2 * PING_INTERVAL 동안 없으면 반쯤 열린 소켓을 즉시 abort 후 재연결
+                log.warn("Pong 응답 없음 ({}ms). 기존 소켓 abort 후 재연결 시도.", elapsed);
                 connected = false;
+                abortExistingSocket();
+                notifyConnectionState(false);
                 scheduleReconnect();
                 return;
             }
 
             try {
-                webSocket.sendPing(ByteBuffer.allocate(0));
+                ws.sendPing(ByteBuffer.allocate(0));
                 log.debug("Ping 전송");
             } catch (Exception e) {
                 log.warn("Ping 전송 실패: {}", e.getMessage());
                 connected = false;
+                abortExistingSocket();
+                notifyConnectionState(false);
                 scheduleReconnect();
             }
         }, PING_INTERVAL_SECONDS, PING_INTERVAL_SECONDS, TimeUnit.SECONDS);
     }
 
     private void stopPingScheduler() {
-        if (pingTask != null && !pingTask.isCancelled()) {
-            pingTask.cancel(false);
+        ScheduledFuture<?> task = pingTask;
+        if (task != null && !task.isCancelled()) {
+            task.cancel(false);
         }
+        pingTask = null;
+    }
+
+    private void cancelPendingReconnect() {
+        reconnectPending.set(false);
+        ScheduledFuture<?> task = reconnectTask;
+        if (task != null && !task.isCancelled()) {
+            task.cancel(false);
+        }
+        reconnectTask = null;
     }
 
     /**
-     * 지수 백오프 재연결 스케줄링 (1s -> 2s -> 4s -> ... -> 최대 30s)
+     * 지수 백오프 재연결 스케줄링 (1s -> 2s -> 4s -> ... -> 최대 30s).
+     * {@code reconnectPending} 원자 플래그로 onClose/onError/Pong 무응답이 겹쳐도 중복 예약을 차단한다.
      */
-    private void scheduleReconnect() {
+    void scheduleReconnect() {
         if (shutdownRequested) {
             log.info("종료 요청됨. 재연결 스킵.");
+            return;
+        }
+        if (!reconnectPending.compareAndSet(false, true)) {
+            log.debug("이미 WebSocket 재연결이 예약되어 있어 중복 예약을 스킵합니다.");
             return;
         }
 
@@ -419,25 +480,56 @@ public class UpbitWebSocketClient {
         long delay = currentReconnectDelay;
         currentReconnectDelay = Math.min(currentReconnectDelay * 2, MAX_RECONNECT_DELAY_MS);
 
-        log.info("{}ms 후 WebSocket 재연결 시도", delay);
-        scheduler.schedule(() -> {
-            if (!shutdownRequested && !connected) {
-                doConnect();
+        log.info("{}ms 후 WebSocket 재연결 시도 (누적 {}회)", delay, reconnectCount);
+        try {
+            reconnectTask = scheduler.schedule(() -> {
+                reconnectPending.set(false);
+                if (!shutdownRequested && !connected) {
+                    doConnect();
+                }
+            }, delay, TimeUnit.MILLISECONDS);
+        } catch (RejectedExecutionException e) {
+            reconnectPending.set(false);
+            log.warn("WebSocket 스케줄러 종료로 재연결 예약 취소: {}", e.getMessage());
+        }
+    }
+
+    /** 재연결이 현재 대기 중인지 확인한다 (진단·테스트용). */
+    boolean isReconnectPending() {
+        return reconnectPending.get();
+    }
+
+    private void abortExistingSocket() {
+        WebSocket existing = webSocket;
+        webSocket = null;
+        abortSilently(existing);
+    }
+
+    private void abortSilently(WebSocket ws) {
+        if (ws != null) {
+            try {
+                ws.abort();
+            } catch (Exception e) {
+                log.debug("WebSocket abort 중 오류 (무시): {}", e.getMessage());
             }
-        }, delay, TimeUnit.MILLISECONDS);
+        }
     }
 
     private void disconnectInternal() {
+        connectionGeneration.incrementAndGet();
+        cancelPendingReconnect();
         stopPingScheduler();
         connected = false;
         notifyConnectionState(false);
-        if (webSocket != null) {
+        WebSocket existing = webSocket;
+        webSocket = null;
+        if (existing != null) {
             try {
-                webSocket.sendClose(WebSocket.NORMAL_CLOSURE, "정상 종료");
+                existing.sendClose(WebSocket.NORMAL_CLOSURE, "정상 종료");
             } catch (Exception e) {
                 log.debug("WebSocket 종료 중 오류 (무시): {}", e.getMessage());
             }
-            webSocket = null;
+            abortSilently(existing);
         }
     }
 

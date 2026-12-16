@@ -37,14 +37,19 @@ public class UpbitRestClient {
             .ofPattern("yyyy-MM-dd'T'HH:mm:ss")
             .withZone(ZoneOffset.UTC);
 
+    private static final int MAX_TRANSIENT_RETRIES = 2;
+    private static final long DEFAULT_RETRY_BASE_DELAY_MS = 250L;
+
     private final HttpClient httpClient;
     private final ObjectMapper objectMapper;
     private final UpbitRequestLimiter limiter;
+    private final long retryBaseDelayMs;
 
     public UpbitRestClient() {
         this(java.util.Objects.requireNonNullElse(
                 com.cryptoautotrader.exchange.TestHooks.require("upbit.market-data.base-url"), DEFAULT_BASE_URL),
-                UpbitRequestLimiter.QUOTATION);
+                UpbitRequestLimiter.QUOTATION,
+                DEFAULT_RETRY_BASE_DELAY_MS);
     }
 
     /**
@@ -52,8 +57,14 @@ public class UpbitRestClient {
      * 운영 경로는 위 공개 생성자뿐이고, 시험 전용 주소 속성의 가드({@code TestHooks})는 그대로다.
      */
     UpbitRestClient(String baseUrl, UpbitRequestLimiter limiter) {
+        this(baseUrl, limiter, DEFAULT_RETRY_BASE_DELAY_MS);
+    }
+
+    /** 같은 패키지의 재시도 시험 전용 — 백오프 대기 시간(ms)을 짧게 주입한다. */
+    UpbitRestClient(String baseUrl, UpbitRequestLimiter limiter, long retryBaseDelayMs) {
         this.BASE_URL = baseUrl;
         this.limiter = limiter;
+        this.retryBaseDelayMs = Math.max(0L, retryBaseDelayMs);
         this.httpClient = HttpClient.newBuilder()
                 .connectTimeout(Duration.ofSeconds(10))
                 .build();
@@ -80,8 +91,7 @@ public class UpbitRestClient {
             url += "&to=" + UPBIT_FORMAT.format(to);
         }
 
-        throttle();
-        HttpResponse<String> response = httpClient.send(buildGetRequest(url), HttpResponse.BodyHandlers.ofString());
+        HttpResponse<String> response = sendGetWithRetry(url);
 
         if (response.statusCode() != 200) {
             // 2026-09-15: url 을 함께 찍는다. 이전에는 status/body 만 남겨서 운영 로그에
@@ -105,8 +115,7 @@ public class UpbitRestClient {
         if (markets == null || markets.isBlank()) return Collections.emptyList();
         String encoded = URLEncoder.encode(markets, StandardCharsets.UTF_8);
         String url = BASE_URL + "/ticker?markets=" + encoded;
-        throttle();
-        HttpResponse<String> response = httpClient.send(buildGetRequest(url), HttpResponse.BodyHandlers.ofString());
+        HttpResponse<String> response = sendGetWithRetry(url);
         if (response.statusCode() == 404) {
             // 상장폐지 등 없는 코인이 포함된 경우 — 개별 조회로 폴백하여 유효한 코인만 반환
             log.warn("Upbit ticker 404 (상장폐지 코인 포함 가능성): markets={} — 개별 조회로 폴백", markets);
@@ -154,8 +163,7 @@ public class UpbitRestClient {
         if (market == null || market.isBlank()) return Collections.emptyList();
         String encoded = URLEncoder.encode(market, StandardCharsets.UTF_8);
         String url = BASE_URL + "/orderbook?markets=" + encoded;
-        throttle();
-        HttpResponse<String> response = httpClient.send(buildGetRequest(url), HttpResponse.BodyHandlers.ofString());
+        HttpResponse<String> response = sendGetWithRetry(url);
         if (response.statusCode() != 200) {
             log.error("Upbit orderbook API 오류: status={}, body={}", response.statusCode(), response.body());
             throw new RuntimeException("Upbit orderbook API 호출 실패: " + response.statusCode());
@@ -169,13 +177,45 @@ public class UpbitRestClient {
      */
     public List<Map<String, Object>> getMarkets() throws Exception {
         String url = BASE_URL + "/market/all";
-        throttle();
-        HttpResponse<String> response = httpClient.send(buildGetRequest(url), HttpResponse.BodyHandlers.ofString());
+        HttpResponse<String> response = sendGetWithRetry(url);
         if (response.statusCode() != 200) {
             log.error("Upbit market/all API 오류: status={}", response.statusCode());
             throw new RuntimeException("Upbit market/all API 호출 실패: " + response.statusCode());
         }
         return objectMapper.readValue(response.body(), new TypeReference<>() {});
+    }
+
+    /**
+     * 멱등 공개 GET 요청을 전송하고, 일시 장애(429·502·503·504)에 한해 최대 {@value MAX_TRANSIENT_RETRIES}회
+     * 지수 백오프 재시도한다. 404·400 등 클라이언트 오류는 절대 재시도하지 않으며 매 시도마다 공용 레이트리밋을 준수한다.
+     */
+    private HttpResponse<String> sendGetWithRetry(String url) throws Exception {
+        HttpRequest request = buildGetRequest(url);
+        HttpResponse<String> response = null;
+        for (int attempt = 0; attempt <= MAX_TRANSIENT_RETRIES; attempt++) {
+            throttle();
+            response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+            int status = response.statusCode();
+            if (!isRetryableStatus(status) || attempt == MAX_TRANSIENT_RETRIES) {
+                return response;
+            }
+            long delayMs = retryBaseDelayMs * (1L << attempt);
+            log.warn("Upbit 공개 GET 일시 오류(status={}) — {}ms 후 재시도 ({}/{})",
+                    status, delayMs, attempt + 1, MAX_TRANSIENT_RETRIES);
+            if (delayMs > 0) {
+                try {
+                    Thread.sleep(delayMs);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    throw e;
+                }
+            }
+        }
+        return response;
+    }
+
+    private static boolean isRetryableStatus(int status) {
+        return status == 429 || status == 502 || status == 503 || status == 504;
     }
 
     /**
