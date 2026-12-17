@@ -53,3 +53,26 @@ W:170 DB 날짜별 두 키로 성공 후 재발송 억제, 실패 포함 키당 
 6. 승인 조건이 모두 유지될 때만 YES. 기대: 백업 일치, DIFF_AND_INVARIANT_CHECK=OK, COMPOSE_CONFIG_QUIET=OK, NEW_STAGE_C_COMPOSE_SHA, Backend UP, 환경 true, PID1 java, enabled=true 로그. WARN·ERROR·누락·예상 외 상태는 완료 문구와 무관하게 중단·보고한다. 자동 재시도하지 않는다.
 7. 대상 ID에 한정한 승인된 별도 점검으로 #216/#95는 합의한 EMERGENCY_STOPPED 유지, 모의 대상 RUNNING 유지 여부를 확인한다. 현행 스크립트 출력만으로 판정하지 않는다. 25분 뒤 경보·감지 로그와 앱 정상 상태를 확인한다. 원인 없는 경보를 억지로 지우지 않는다.
 8. 실패 시 A:462의 고정 롤백 원문과 백업 SHA를 먼저 검토하고 승인된 복구를 수행한다. 추가 재기동이 발생하므로 즉흥 반복은 금지한다. 보고: 실행 시각·코드/스크립트 해시·서버 HEAD·전후 compose SHA·백업 경로·각 가드·전후 대상 상태·재기동 시간·경보 결과·오류 및 롤백 여부. 비밀 환경값과 보호 세션 자료는 보고하지 않는다.
+
+## 12-18 보완
+
+수정 제출이며 운영 실행 승인이 아니다. 기준 `6d5dbefe`에서 스크립트와 로컬 정적 검증만 변경했다. SSH·운영 DB·실제 API 접속, 활성화/배포 스크립트 실행, 보호 세션 데이터 조회는 0회다. PAPER 동작·N03·Stage-C compose는 변경하지 않았다. 위 기존 검토의 A:줄은 당시 버전의 근거로 보존하며 아래 근거는 수정본 기준이다.
+
+- `scripts/ops/activate_fd05_watchdog_stagec_prod.ps1:50`의 새 인자는 `-ExpectLiveIds`, `-ExpectLiveStatuses`, `-ExpectDynamicIds`, `-ExpectDynamicStatuses`다. 각 종류의 ID와 상태를 하나 이상 같은 개수로 반드시 명시한다. 순서대로 대응하며 기본 기대 상태는 없다. 누락·중복 ID·숫자 외 ID·허용 형식 밖 상태는 첫 SSH 전 실패한다(:63). SHA/HEAD도 셸 삽입 전에 제한하고 개행을 거부한다(:60).
+- 공통 상태 검증(:124)은 지정 ID의 존재와 status 일치를 읽기 전용 SQL로 assert한다. 사전 점검(:296), 적용 직전(:352), 재기동 뒤(:491) 수행하며 하나라도 누락/불일치이면 완료하지 않는다. 다른 RUNNING 세션의 부재까지 보증하는 검사는 아니다.
+- tracked 검사에 cached diff를 포함했다(:172). PID1이 java가 아니면 실패한다(:475). 기존 health UP 확인은 유지했다. YES 및 20초 대기 뒤 시간 가드를 재검사한다(:318). 보호 PAPER는 조회 결과에 넣지 않으며 모의 RUNNING 집계는 `id NOT BETWEEN 522 AND 587` 조건으로만 출력한다(:495).
+- 적용 전 상태 실패는 exit 30, 재생성 명령 실패는 exit 41로 구별한다. 재기동 뒤 자동 롤백은 없다. 실패 안내(:508)는 적용 전 중단, 재기동 전 파일 복구 시도, 재기동 이후/단계 불명 오류를 구분한다. 기존 `cp -p docker-compose.prod.yml.stagec-56283f2b docker-compose.prod.yml && sha256sum docker-compose.prod.yml && docker compose -f docker-compose.prod.yml up -d --no-deps -t 90 backend` 원문을 보존했다. 추가 재기동 승인과 백업 SHA 확인 후에만 사용하며 `.stagec-f4c40a97`은 사용하지 않는다. 전송 실패는 적용 단계를 단정할 수 없다.
+
+사용 예시(형태 설명 전용, 현재 실행 금지):
+
+```powershell
+powershell -NoProfile -File .\scripts\ops\activate_fd05_watchdog_stagec_prod.ps1 -ExpectedHead 2c6ec2ce -ExpectLiveIds 216 -ExpectLiveStatuses EMERGENCY_STOPPED -ExpectDynamicIds 95 -ExpectDynamicStatuses EMERGENCY_STOPPED
+```
+
+실제 유지보수 창에서는 검토된 서버 HEAD와 새 세션 등록 순서에 맞춰 대상 ID·기대 상태를 새로 확정해야 한다. 여러 ID/상태는 PowerShell에서 `-ExpectLiveIds @('216','새ID') -ExpectLiveStatuses @('EMERGENCY_STOPPED','RUNNING')` 형태로 같은 순서로 전달한다(새ID는 숫자로 치환). 기존 §사용자 절차 4의 인자 없는 명령은 개정본에서 누락 오류로 중단한다. ExpectedHead는 여전히 서버 `git rev-parse --short HEAD`의 길이와 맞춰야 한다.
+
+검증 명령: `powershell -NoProfile -File scripts/ops/test_fd05_activation_static.ps1`. 수정본 결과는 `Parser.ParseFile: errors=0`, 로컬 검증 **14건 통과/0건 실패**, LF 추출 원격 bash `bash -n` **2/2 통과**다. 운영 진입점 대신 AST에서 순수 입력 변환 함수와 문자열 대입만 추출하며 가짜 ssh도 실행하지 않는다. UTF-8 BOM을 두 ps1 모두 유지했다. `git diff --check` 종료 0. 해당 범위의 기존 전용 테스트는 파일 검색에서 발견하지 못했으며 새 검증을 실행했다. 실제 SQL·Docker·상태 전이·시간 경계의 실행 검증은 하지 않았다.
+
+검증 도중 첫 테스트 파일의 BOM 누락으로 Windows PowerShell 파싱 실패, 이어 bash 문자열 연결의 개행 누락으로 `bash -n` 실패를 발견했고 각각 수정 후 위 명령을 통과했다. 이를 운영 실행 검증으로 해석하지 않는다. 당일 성공 이력만 확인하는 기존 한계와 승인 후 원격 연결/검사 중 시간 경계를 넘을 가능성은 남는다.
+
+수정 후 대상 스크립트 SHA-256: `f098c284bd978ecee4716db16a41a89ec2053428116c248eaf974dcaf358be4b`.
