@@ -117,7 +117,7 @@ SELECT expected.coin_pair, 'H4' AS timeframe, COUNT(c.time) AS bar_count,
        CASE WHEN COUNT(c.time) >= 900 THEN 'PASS' ELSE 'FAIL' END AS bars_900,
        MIN(c.time) AS oldest_utc, MAX(c.time) AS latest_utc
 FROM (VALUES ('KRW-BTC'), ('KRW-ETH'), ('KRW-SOL'), ('KRW-XRP')) expected(coin_pair)
-LEFT JOIN public.candle_data c ON c.coin_pair = expected.coin_pair AND c.timeframe = 'H4'
+LEFT JOIN public.market_data_cache c ON c.coin_pair = expected.coin_pair AND c.timeframe = 'H4'  -- 실시간·모의 세션용 캐시(V13). candle_data는 백테스트용이라 쓰지 않는다
 GROUP BY expected.coin_pair
 ORDER BY expected.coin_pair;
 ROLLBACK;

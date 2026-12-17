@@ -1,7 +1,7 @@
 # Next Alpha #6 (`H4_TREND_EXPANSION`) 4종목 전향 모의투자 사전 등록서 (FREEZE)
 
 - **작성일:** 2026-12-16 KST
-- **상태:** `READY_FOR_USER_START` (2단계 `PAPER` 전용 격리 이식 `1be6174b` 완료, 운영 배포 및 사용자 명시 승인 후 `T0` 개시)
+- **상태:** `RUNNING` — **`T0 = 2026-12-16 22:52:33 KST`** (세션 `PAPER #634..637`, 12-17 공식 기록). 이전 상태 `READY_FOR_USER_START`(2단계 `PAPER` 전용 격리 이식 `1be6174b`).
 - **선행 오프라인 검증 근거:**
   - 사전 등록 원문: `docs/ALPHA6_H4_TREND_EXPANSION_PREREG_20261216.md` (`FREEZE`)
   - 개발 구간(`2021~2024`, 7/7 통과): `docs/evidence/alpha6-h4-dev-20261216.json` (`+472.8%`, 샤프 `2.22`, MDD `11.12%`, 2022 MDD `11.01%`, PF `5.80`)
@@ -42,6 +42,17 @@
 ## 2. 관찰 기간 및 사전 고정 판정 기준
 
 - **개시 시각 (`T0`):** `555d1349` 이상 커밋 운영 배포 완료 후, 사용자가 4세션 생성을 승인·실행한 시각으로 고정 기록한다.
+  - **공식 `T0` 기록 (2026-12-17):** `2026-12-16 22:52:33 KST` (`2026-12-16T13:52:33Z`). 4세션 `started_at`이 같은 초로 일치한다. 운영 서버는 그 시각 `99e88db3`(22:15 배포)이며 `555d1349`를 포함한다(`git merge-base --is-ancestor` 확인).
+
+    | 세션 | 종목 | 타임프레임 | 상태(12-17 17:03 KST) | 원금 | `max_hold_hours` |
+    |---|---|---|---|---|---|
+    | `#634` | `KRW-BTC` | `H4` | `RUNNING` | 1,000,000 | 0 |
+    | `#635` | `KRW-ETH` | `H4` | `RUNNING` | 1,000,000 | 0 |
+    | `#636` | `KRW-SOL` | `H4` | `RUNNING` | 1,000,000 | 0 |
+    | `#637` | `KRW-XRP` | `H4` | `RUNNING` | 1,000,000 | 0 |
+
+  - 근거: 사용자 실행 `diagnose_emergency_stop_readonly.ps1` 출력 [4] (조회 `2026-12-17 17:03:32 KST`). [판정 기록](evidence/emergency-stop-20261217/README.md)
+  - **H4 900봉 충족: 미확인.** 같은 출력의 봉 수 `0/FAIL`은 스크립트가 백테스트용 `candle_data`를 조회한 오류다. 실시간·모의 세션 시세는 `market_data_cache`(V13)에 저장된다. 두 스크립트(`diagnose_emergency_stop_readonly.ps1`, `report_alpha6_h4_forward_prod.ps1`)를 `market_data_cache`로 고쳤으며 다음 읽기에서 확인해 기록한다. 같은 출력의 백엔드 로그에 `KRW-BTC/ETH/SOL/XRP H4` 캔들 수집 완료 줄이 있어 수집 자체는 돌고 있다.
 - **최소 관찰 기간:** Alpha #6 홀드아웃 리스크 프로파일(`max_underwater_days = 395일`, 월간 양수 비율 `29.2%`, 평균 보유 `6.4일`)상 단기 2~4주 횡보 손실로 조기 판단해서는 안 된다.
   - **1차 기술 정합성 점검 (`T0 + 30일` / `T0 + 90일`):**
     - 4종목 H4 보유 봉 수 `>= 900봉` 유지 여부

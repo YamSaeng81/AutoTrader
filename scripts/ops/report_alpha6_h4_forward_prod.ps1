@@ -103,9 +103,10 @@ SELECT
     coin_pair,
     timeframe,
     COUNT(*) AS bar_count,
+    CASE WHEN COUNT(*) >= 900 THEN 'PASS' ELSE 'FAIL' END AS bars_900,
     to_char(MIN(time) AT TIME ZONE 'Asia/Seoul', 'YYYY-MM-DD HH24:MI') AS oldest_kst,
     to_char(MAX(time) AT TIME ZONE 'Asia/Seoul', 'YYYY-MM-DD HH24:MI') AS latest_kst
-FROM public.candle_data
+FROM public.market_data_cache  -- 실시간·모의 세션용 캐시(V13). candle_data는 백테스트용
 WHERE timeframe = 'H4'
   AND coin_pair IN ('KRW-BTC', 'KRW-ETH', 'KRW-SOL', 'KRW-XRP')
 GROUP BY coin_pair, timeframe

@@ -1,5 +1,11 @@
 # 현재 인계
 
+**12-17 17:03 KST 진단 출력 판정 (사용자 실행 1회, 읽기 전용) — [판정 기록](evidence/emergency-stop-20261217/README.md):**
+- **05:50 비상정지 경로 확정:** 헬스체크 `GET /v1/market/all` 10초 timeout 3회(05:48:55·05:49:35·05:50:15 KST) → DOWN → `LIVE #216`(05:50:15)·`DYNAMIC #95`(05:50:16) 정지. #95 보유 `KRW-LIT`은 비상정지 경로가 시장가 청산(주문 12441 FILLED, -4 KRW). 05:52:45 UP 복구, #216은 제한시험이라 자동 재시작 거절(설계대로). 텔레그램 `EXCHANGE_DOWN`·`SESSION_STOP`·`DYN_EMERGENCY`·`EXCHANGE_RECOVERED` 모두 성공.
+- **`d2a10986` 직접 원인 배제:** 헬스체크는 별도 `HttpClient`이고 해당 커밋과 무관, WS 줄은 DOWN 뒤에만 나옴. **업비트 측 지연 vs 서버 측 연결 문제는 미확정** — DOWN 1초 뒤 같은 호스트에 매도 주문이 정상 체결돼 전면 장애는 아니다. 좁은 구간 재읽기 1회(`-LogSinceUtc 2026-12-16T20:47:30Z -LogUntilUtc 2026-12-16T20:53:30Z`)로 가린다.
+- **Alpha #6 공식 `T0 = 2026-12-16 22:52:33 KST`**, `PAPER #634..637`(BTC/ETH/SOL/XRP, H4, 각 100만원, 모두 `RUNNING`) — [사전등록서](ALPHA6_H4_FORWARD_PAPER_PREREG_20261216.md) 기록. **900봉은 미확인**: 진단·보고 스크립트가 `candle_data`(백테스트용)를 조회한 오류로 0이 나왔고 `market_data_cache`로 고쳤다.
+- **재개는 사용자 결정 대기:** #216은 재시작 불가(새 LIVE 세션 필요), #95는 자동 재개 안 됨. 약 4분 시세 지연으로 56일 제한시험이 끝난 헬스 판정 방식은 결함 후보로 기록(구현 안 함).
+
 **12-17 오전 Claude 이어받기 (브랜치 `claude/emergency-stop-20261217`, `0a59b19a` 기반, 운영 접속 0회) — 진단 출력 대기:**
 - **진단 스크립트 사전 검증·보정 완료:** `scripts/ops/diagnose_emergency_stop_readonly.ps1`은 SQL 열 오류가 나도 backend 로그 구간이 출력되도록 고쳤고, 텔레그램 12시간 전체(보호 `#522..587` 행·본문, `BRIEFING_DAILY` 본문 제외)를 보인다. INFO `거래소 상태 변경`·`연속 실패` 등 핵심 줄([5a])과 Alpha #6 4종목 H4 900봉 PASS/FAIL도 추가했다. **이 브랜치 판으로 실행할 것.** [사전 검증](evidence/emergency-stop-20261217/DIAGNOSE_SCRIPT_PREFLIGHT.md)
 - **비상정지 코드 경로 판정표 준비:** 두 세션 동시 정지의 공통 경로는 `ExchangeHealthMonitor` 독립 REST `market/all` 3회 연속 실패 → `ExchangeDownEvent`이다. `d2a10986`(WS 60초 Ping/abort·공개 GET 재시도)은 이 실패 횟수를 직접 올리지 못한다(간접 경로만 가능). LIVE는 `EXCHANGE_DOWN`/`SESSION_STOP` 유형으로 알리므로 `LIVE_EMERGENCY` 0건은 정상이다. [코드 경로·판정표](evidence/emergency-stop-20261217/CODE_PATH_ANALYSIS.md)
