@@ -52,7 +52,7 @@
     | `#637` | `KRW-XRP` | `H4` | `RUNNING` | 1,000,000 | 0 |
 
   - 근거: 사용자 실행 `diagnose_emergency_stop_readonly.ps1` 출력 [4] (조회 `2026-12-17 17:03:32 KST`). [판정 기록](evidence/emergency-stop-20261217/README.md)
-  - **H4 900봉 충족: 미확인.** 같은 출력의 봉 수 `0/FAIL`은 스크립트가 백테스트용 `candle_data`를 조회한 오류다. 실시간·모의 세션 시세는 `market_data_cache`(V13)에 저장된다. 두 스크립트(`diagnose_emergency_stop_readonly.ps1`, `report_alpha6_h4_forward_prod.ps1`)를 `market_data_cache`로 고쳤으며 다음 읽기에서 확인해 기록한다. 같은 출력의 백엔드 로그에 `KRW-BTC/ETH/SOL/XRP H4` 캔들 수집 완료 줄이 있어 수집 자체는 돌고 있다.
+  - **H4 900봉 충족: PASS (4/4).** `market_data_cache` 기준 4종목 모두 `905봉`(`2026-07-19 16:00Z ~ 2026-12-17 08:00Z`), 조회 `2026-12-17 17:08:15 KST`. (첫 출력의 `0/FAIL`은 스크립트가 백테스트용 `candle_data`를 조회한 오류였고 수정했다.)
 - **최소 관찰 기간:** Alpha #6 홀드아웃 리스크 프로파일(`max_underwater_days = 395일`, 월간 양수 비율 `29.2%`, 평균 보유 `6.4일`)상 단기 2~4주 횡보 손실로 조기 판단해서는 안 된다.
   - **1차 기술 정합성 점검 (`T0 + 30일` / `T0 + 90일`):**
     - 4종목 H4 보유 봉 수 `>= 900봉` 유지 여부

@@ -1,7 +1,7 @@
 # 최근 작업 이력
 
-**12-17 17:03 05:50 비상정지 판정·Alpha #6 T0 기록 (사용자 진단 출력 기준, 제출):**
-- 경로 확정(헬스체크 `market/all` timeout 3회 → DOWN → #216·#95 정지, #95 포지션 청산), `d2a10986` 직접 원인 배제, 업비트 측/서버 측은 좁은 재읽기 대기. Alpha #6 `T0 = 2026-12-16 22:52:33 KST`(`#634..637`), 900봉은 조회 테이블 오류 정정 후 재확인. 근거: [판정](evidence/emergency-stop-20261217/README.md) · [사전등록서](ALPHA6_H4_FORWARD_PAPER_PREREG_20261216.md)
+**12-17 17:08 05:50 비상정지 원인 판정·Alpha #6 T0/900봉 확정 (사용자 진단 출력 2회 기준, 제출):**
+- 원인: 업비트 시세 계열 약 4분 무응답(헬스·REST·WS 동시 정지, 주문 API 정상) → 헬스 DOWN → #216·#95 정지(#95 청산). `d2a10986` 직접·간접 배제. Alpha #6 `T0 = 2026-12-16 22:52:33 KST`(`#634..637`), H4 900봉 4/4 PASS. 근거: [판정](evidence/emergency-stop-20261217/README.md) · [사전등록서](ALPHA6_H4_FORWARD_PAPER_PREREG_20261216.md)
 
 **12-17 오전 05:50 비상정지 원인 진단 준비 (Claude+Codex 3작업자, 운영 접속 0회, 제출 — 원인 판정은 진단 출력 대기):**
 - 진단 스크립트 사전 검증·보정(SQL 실패 시 로그 계속, 보호 세션 필터 정밀화, Alpha #6 900봉 PASS/FAIL), 비상정지 코드 경로·로그 판정표, FD05 활성화 사전 검토(compose 변경·재기동 포함 → 보류 권고). 근거: [진단 사전 검증](evidence/emergency-stop-20261217/DIAGNOSE_SCRIPT_PREFLIGHT.md) · [판정표](evidence/emergency-stop-20261217/CODE_PATH_ANALYSIS.md) · [FD05](evidence/fd05-activation-preflight-20261217/README.md)

@@ -1,10 +1,11 @@
 # 현재 인계
 
-**12-17 17:03 KST 진단 출력 판정 (사용자 실행 1회, 읽기 전용) — [판정 기록](evidence/emergency-stop-20261217/README.md):**
-- **05:50 비상정지 경로 확정:** 헬스체크 `GET /v1/market/all` 10초 timeout 3회(05:48:55·05:49:35·05:50:15 KST) → DOWN → `LIVE #216`(05:50:15)·`DYNAMIC #95`(05:50:16) 정지. #95 보유 `KRW-LIT`은 비상정지 경로가 시장가 청산(주문 12441 FILLED, -4 KRW). 05:52:45 UP 복구, #216은 제한시험이라 자동 재시작 거절(설계대로). 텔레그램 `EXCHANGE_DOWN`·`SESSION_STOP`·`DYN_EMERGENCY`·`EXCHANGE_RECOVERED` 모두 성공.
-- **`d2a10986` 직접 원인 배제:** 헬스체크는 별도 `HttpClient`이고 해당 커밋과 무관, WS 줄은 DOWN 뒤에만 나옴. **업비트 측 지연 vs 서버 측 연결 문제는 미확정** — DOWN 1초 뒤 같은 호스트에 매도 주문이 정상 체결돼 전면 장애는 아니다. 좁은 구간 재읽기 1회(`-LogSinceUtc 2026-12-16T20:47:30Z -LogUntilUtc 2026-12-16T20:53:30Z`)로 가린다.
-- **Alpha #6 공식 `T0 = 2026-12-16 22:52:33 KST`**, `PAPER #634..637`(BTC/ETH/SOL/XRP, H4, 각 100만원, 모두 `RUNNING`) — [사전등록서](ALPHA6_H4_FORWARD_PAPER_PREREG_20261216.md) 기록. **900봉은 미확인**: 진단·보고 스크립트가 `candle_data`(백테스트용)를 조회한 오류로 0이 나왔고 `market_data_cache`로 고쳤다.
-- **재개는 사용자 결정 대기:** #216은 재시작 불가(새 LIVE 세션 필요), #95는 자동 재개 안 됨. 약 4분 시세 지연으로 56일 제한시험이 끝난 헬스 판정 방식은 결함 후보로 기록(구현 안 함).
+**12-17 17:08 KST 비상정지 원인 판정 완료 & Alpha #6 T0·900봉 확정 (사용자 읽기 전용 실행 2회) — [판정 기록](evidence/emergency-stop-20261217/README.md):**
+- **원인: 업비트 시세 계열 일시 무응답(05:48:10~05:52:05 KST, 공지 없음).** 헬스 전용 연결·`UpbitRestClient` 캔들/ticker·WS 틱이 함께 멈췄고, 같은 시각 주문 API는 63ms로 정상. 헬스 `market/all` timeout 3회 → DOWN → `LIVE #216`(05:50:15)·`DYNAMIC #95`(05:50:16, 보유 `KRW-LIT` 시장가 청산 -4 KRW) 정지 → 05:52:45 UP. **`d2a10986`은 직접·간접 모두 배제**(Pong 무응답·429/5xx 재시도 0건, 실패는 전부 timeout, WS 재연결은 비상정지 경로가 실행).
+- **Alpha #6 공식 `T0 = 2026-12-16 22:52:33 KST`**, `PAPER #634..637`(BTC/ETH/SOL/XRP, H4, 각 100만원, `RUNNING`), **H4 900봉 4/4 PASS**(`market_data_cache` 905봉) — [사전등록서](ALPHA6_H4_FORWARD_PAPER_PREREG_20261216.md).
+- **재개는 사용자 결정 대기:** #216은 재시작 불가(새 LIVE 세션 + `TRIAL_COST_CAP_MEMBERS` 등록 필요), #95는 수동 재개 판단(가용 9,398 KRW). 원인은 외부·일시적이고 복구 확인됨.
+- **결함 후보(구현 안 함):** 시세 장애와 주문 불가를 구분하지 않아 포지션 없는 #216까지 영구 종료됨. 시세 장애 시 포지션 없는 세션은 신규 진입 보류, 제한시험 "정지=종료" 규칙의 거래소 원인 예외 여부는 총괄 결정 사항.
+- **스크립트 정정:** 진단·`report_alpha6_h4_forward_prod.ps1`의 H4 봉 조회를 `candle_data` → `market_data_cache`로 수정.
 
 **12-17 오전 Claude 이어받기 (브랜치 `claude/emergency-stop-20261217`, `0a59b19a` 기반, 운영 접속 0회) — 진단 출력 대기:**
 - **진단 스크립트 사전 검증·보정 완료:** `scripts/ops/diagnose_emergency_stop_readonly.ps1`은 SQL 열 오류가 나도 backend 로그 구간이 출력되도록 고쳤고, 텔레그램 12시간 전체(보호 `#522..587` 행·본문, `BRIEFING_DAILY` 본문 제외)를 보인다. INFO `거래소 상태 변경`·`연속 실패` 등 핵심 줄([5a])과 Alpha #6 4종목 H4 900봉 PASS/FAIL도 추가했다. **이 브랜치 판으로 실행할 것.** [사전 검증](evidence/emergency-stop-20261217/DIAGNOSE_SCRIPT_PREFLIGHT.md)
