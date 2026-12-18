@@ -1247,7 +1247,6 @@ public class OrderExecutionEngine {
     /**
      * 주문 상태 동기화 — 거래소에서 최신 상태를 조회하여 업데이트
      */
-    @Transactional
     public void checkOrderStatus(Long orderId) {
         OrderEntity order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new IllegalArgumentException("주문을 찾을 수 없습니다: id=" + orderId));
@@ -1338,9 +1337,11 @@ public class OrderExecutionEngine {
             try {
                 // 반영은 자기 트랜잭션에서, 엔티티도 그 안에서 다시 읽는다 — 실패 시 부분 변경이 남지 않는다.
                 syncTx.executeWithoutResult(st -> {
-                    OrderEntity fresh = orderRepository.findById(orderId).orElseThrow(
+                    OrderEntity fresh = orderRepository.findByIdForUpdate(orderId).orElseThrow(
                             () -> new IllegalArgumentException("주문을 찾을 수 없습니다: id=" + orderId));
-                    syncOrderState(fresh, exchangeStatus);
+                    if (ACTIVE_STATES.contains(fresh.getState())) {
+                        syncOrderState(fresh, exchangeStatus);
+                    }
                 });
             } catch (Exception e) {
                 // 🔴 '조회 실패' 와 구분해서 적는다. 조회는 성공했고 **반영이 실패**한 것이다.
@@ -1369,7 +1370,7 @@ public class OrderExecutionEngine {
                 // 🔴 잠금으로 읽는다 (2026-10-12, 시험 10) — 아래 저장은 전 열을 쓰므로, 잠금 없이
                 //    읽으면 그사이 다른 작업자가 커밋한 관측·대기 표시를 이전 값으로 되돌린다.
                 OrderEntity fresh = orderRepository.findByIdForUpdate(orderId).orElse(null);
-                if (fresh == null || "FILLED".equals(fresh.getState())) {
+                if (fresh == null || !ACTIVE_STATES.contains(fresh.getState())) {
                     return;
                 }
                 if (Boolean.TRUE.equals(fresh.getFillAccountingPending())) {
@@ -1887,7 +1888,6 @@ public class OrderExecutionEngine {
     // ── 스케줄: 활성 주문 상태 폴링 (5초 간격) ────────────────────
 
     @Scheduled(fixedDelay = 5000, scheduler = "criticalTaskScheduler")
-    @Transactional
     public void pollActiveOrders() {
         // 🔴 활성 주문이 없어도 돈다 — 확인되지 않은 CANCELLED 는 활성 주문이 아니다.
         verifyUnconfirmedCancelledBuys();
@@ -1899,95 +1899,108 @@ public class OrderExecutionEngine {
 
         Map<String, String> sessionStatusCache = new java.util.HashMap<>();
         for (OrderEntity order : activeOrders) {
-            // 🔴 **정지된 세션의 매수는 취소를 요청한다** (2026-10-13). 정지는 신규 claim 만 막는다 — 이미
-            //    나간 매수는 정지 후에도 체결될 수 있다. 응답을 잃은 주문은 UUID 가 없으므로 식별자로
-            //    취소한다. 요청은 확정이 아니므로 추적(아래 조회·해소)은 그대로 계속한다.
-            if (isBuyOfStoppedSession(order, sessionStatusCache)) {
-                CancelOutcome outcome = requestCancel(order.getId());
-                if (outcome != CancelOutcome.RECENTLY_REQUESTED) {
-                    log.info("정지된 세션의 매수 취소 요청 (orderId={}, state={}) → {}",
-                            order.getId(), order.getState(), outcome);
-                }
-                if (outcome == CancelOutcome.FILL_DETECTED) {
-                    checkOrderStatus(order.getId());
-                    continue;
-                }
-                if (outcome != CancelOutcome.RECENTLY_REQUESTED && outcome != CancelOutcome.NOT_CANCELLABLE) {
-                    // 이번 회차에 행을 썼다 — 이 루프가 들고 있는 엔티티는 낡았다. 다음 회차가 다시 읽는다.
-                    continue;
-                }
+            try {
+                pollActiveOrder(order, sessionStatusCache);
+            } catch (Exception e) {
+                log.error("주문 폴링 실패 — 다른 주문은 계속 처리한다 (orderId={})", order.getId(), e);
             }
-
-            // 🔴 미해결 제출은 **식별자로 조회**해 해소한다 (V84). 재제출하지 않는다.
-            //    UUID 가 없으므로 아래 `checkOrderStatus` 경로로는 아무것도 할 수 없다.
-            if ("INTENT_READY".equals(order.getState())
-                    || "SUBMITTING".equals(order.getState())
-                    || "UNKNOWN".equals(order.getState())) {
-                try {
-                    resolveUnresolvedSubmission(order.getId());
-                } catch (Exception e) {
-                    log.warn("미해결 제출 해소 실패 — 상태를 유지한다 (orderId={}): {}",
-                            order.getId(), e.getMessage());
-                }
-                continue;
-            }
-
-            // 타임아웃 체크: SUBMITTED 상태에서 5분 경과 시 자동 취소
-            if ("SUBMITTED".equals(order.getState()) && order.getSubmittedAt() != null) {
-                Duration elapsed = Duration.between(order.getSubmittedAt(), Instant.now());
-                if (elapsed.compareTo(ORDER_TIMEOUT) > 0) {
-                    // (A) 취소 직전 거래소 최신 상태 재확인 — 이미 체결됐다면 취소가 아니라 체결 처리.
-                    //     시장가 매도가 거래소에서 done 됐는데 취소로 오기록 → 포지션 OPEN 롤백 →
-                    //     무한 재매도 + 잔고 불일치로 이어지던 버그의 근본 차단선.
-                    if (order.getExchangeOrderId() != null) {
-                        try {
-                            OrderResponse latest = queryExchangeOrder(order.getExchangeOrderId());
-                            // 🔴 원자 회계 대상 시장가 매수는 **여기서 반영하지 않는다** (2026-10-12).
-                            //    아래 `syncOrderState` 는 종전 경로(원금 차이 복원)라, 원자 경로의 정산과
-                            //    겹치면 미사용액이 두 번 복원된다. 체결이 있으면 — 전량이든 체결 후
-                            //    취소든 — 같은 반영 경로 하나(`checkOrderStatus`)로 보낸다.
-                            boolean executed = latest.getExecutedVolume() != null
-                                    && latest.getExecutedVolume().signum() > 0;
-                            if (isAtomicMarketBuy(order) && executed) {
-                                log.warn("타임아웃 직전 체결 감지 — 원자 회계 경로로 반영 (orderId={}, state={}, executed={})",
-                                        order.getId(), latest.getState(), latest.getExecutedVolume());
-                                checkOrderStatus(order.getId());
-                                continue;
-                            }
-                            if ("FILLED".equals(mapExchangeState(latest.getState()))) {
-                                log.warn("타임아웃 직전 체결 감지 — 취소 대신 체결 동기화 (orderId={}, state={}, executed={})",
-                                        order.getId(), latest.getState(), latest.getExecutedVolume());
-                                syncOrderState(order, latest);
-                                continue;
-                            }
-                        } catch (Exception e) {
-                            log.warn("타임아웃 전 상태 재조회 실패 (orderId={}): {} — 취소 진행",
-                                    order.getId(), e.getMessage());
-                        }
-                    }
-                    // 🔴 취소는 **요청**이다 (2026-10-13). 종전에는 요청이 성공하면 CANCELLED 로 기록했다 —
-                    //    그사이 체결이 있었는지 보지 않았다. 확정은 체결량과 함께 `requestCancel` 이 한다.
-                    CancelOutcome outcome = requestCancel(order.getId());
-                    if (outcome == CancelOutcome.RECENTLY_REQUESTED) {
-                        // 직전 요청의 확인을 기다리는 중이다 — 다시 보내지 않고 조회만 한다.
-                        checkOrderStatus(order.getId());
-                        continue;
-                    }
-                    log.warn("주문 타임아웃 (orderId={}, {}분 경과) — 취소 요청 결과 {}",
-                            order.getId(), elapsed.toMinutes(), outcome);
-                    recordTradeLog(order.getId(), "TIMEOUT", "SUBMITTED",
-                            outcome == CancelOutcome.CONFIRMED_UNFILLED ? "CANCELLED" : "SUBMITTED",
-                            "제출 후 5분 경과 — 취소 요청: " + outcome);
-                    if (outcome == CancelOutcome.FILL_DETECTED && isAtomicMarketBuy(order)) {
-                        checkOrderStatus(order.getId());
-                    }
-                    continue;
-                }
-            }
-
-            // 거래소 상태 동기화
-            checkOrderStatus(order.getId());
         }
+    }
+
+    private void pollActiveOrder(OrderEntity order, Map<String, String> sessionStatusCache) {
+        // 🔴 **정지된 세션의 매수는 취소를 요청한다** (2026-10-13). 정지는 신규 claim 만 막는다 — 이미
+        //    나간 매수는 정지 후에도 체결될 수 있다. 응답을 잃은 주문은 UUID 가 없으므로 식별자로
+        //    취소한다. 요청은 확정이 아니므로 추적(아래 조회·해소)은 그대로 계속한다.
+        if (isBuyOfStoppedSession(order, sessionStatusCache)) {
+            CancelOutcome outcome = requestCancel(order.getId());
+            if (outcome != CancelOutcome.RECENTLY_REQUESTED) {
+                log.info("정지된 세션의 매수 취소 요청 (orderId={}, state={}) → {}",
+                        order.getId(), order.getState(), outcome);
+            }
+            if (outcome == CancelOutcome.FILL_DETECTED) {
+                checkOrderStatus(order.getId());
+                return;
+            }
+            if (outcome != CancelOutcome.RECENTLY_REQUESTED && outcome != CancelOutcome.NOT_CANCELLABLE) {
+                // 이번 회차에 행을 썼다 — 이 루프가 들고 있는 엔티티는 낡았다. 다음 회차가 다시 읽는다.
+                return;
+            }
+        }
+
+        // 🔴 미해결 제출은 **식별자로 조회**해 해소한다 (V84). 재제출하지 않는다.
+        //    UUID 가 없으므로 아래 `checkOrderStatus` 경로로는 아무것도 할 수 없다.
+        if ("INTENT_READY".equals(order.getState())
+                || "SUBMITTING".equals(order.getState())
+                || "UNKNOWN".equals(order.getState())) {
+            try {
+                resolveUnresolvedSubmission(order.getId());
+            } catch (Exception e) {
+                log.warn("미해결 제출 해소 실패 — 상태를 유지한다 (orderId={}): {}",
+                        order.getId(), e.getMessage());
+            }
+            return;
+        }
+
+        // 타임아웃 체크: SUBMITTED 상태에서 5분 경과 시 자동 취소
+        if ("SUBMITTED".equals(order.getState()) && order.getSubmittedAt() != null) {
+            Duration elapsed = Duration.between(order.getSubmittedAt(), Instant.now());
+            if (elapsed.compareTo(ORDER_TIMEOUT) > 0) {
+                // (A) 취소 직전 거래소 최신 상태 재확인 — 이미 체결됐다면 취소가 아니라 체결 처리.
+                //     시장가 매도가 거래소에서 done 됐는데 취소로 오기록 → 포지션 OPEN 롤백 →
+                //     무한 재매도 + 잔고 불일치로 이어지던 버그의 근본 차단선.
+                if (order.getExchangeOrderId() != null) {
+                    try {
+                        OrderResponse latest = queryExchangeOrder(order.getExchangeOrderId());
+                        // 🔴 원자 회계 대상 시장가 매수는 **여기서 반영하지 않는다** (2026-10-12).
+                        //    아래 `syncOrderState` 는 종전 경로(원금 차이 복원)라, 원자 경로의 정산과
+                        //    겹치면 미사용액이 두 번 복원된다. 체결이 있으면 — 전량이든 체결 후
+                        //    취소든 — 같은 반영 경로 하나(`checkOrderStatus`)로 보낸다.
+                        boolean executed = latest.getExecutedVolume() != null
+                                && latest.getExecutedVolume().signum() > 0;
+                        if (isAtomicMarketBuy(order) && executed) {
+                            log.warn("타임아웃 직전 체결 감지 — 원자 회계 경로로 반영 (orderId={}, state={}, executed={})",
+                                    order.getId(), latest.getState(), latest.getExecutedVolume());
+                            checkOrderStatus(order.getId());
+                            return;
+                        }
+                        if ("FILLED".equals(mapExchangeState(latest.getState()))) {
+                            log.warn("타임아웃 직전 체결 감지 — 취소 대신 체결 동기화 (orderId={}, state={}, executed={})",
+                                    order.getId(), latest.getState(), latest.getExecutedVolume());
+                            syncTx.executeWithoutResult(st -> {
+                                OrderEntity fresh = orderRepository.findByIdForUpdate(order.getId()).orElse(null);
+                                if (fresh != null && ACTIVE_STATES.contains(fresh.getState())) {
+                                    syncOrderState(fresh, latest);
+                                }
+                            });
+                            return;
+                        }
+                    } catch (Exception e) {
+                        log.warn("타임아웃 전 상태 재조회 실패 (orderId={}): {} — 취소 진행",
+                                order.getId(), e.getMessage());
+                    }
+                }
+                // 🔴 취소는 **요청**이다 (2026-10-13). 종전에는 요청이 성공하면 CANCELLED 로 기록했다 —
+                //    그사이 체결이 있었는지 보지 않았다. 확정은 체결량과 함께 `requestCancel` 이 한다.
+                CancelOutcome outcome = requestCancel(order.getId());
+                if (outcome == CancelOutcome.RECENTLY_REQUESTED) {
+                    // 직전 요청의 확인을 기다리는 중이다 — 다시 보내지 않고 조회만 한다.
+                    checkOrderStatus(order.getId());
+                    return;
+                }
+                log.warn("주문 타임아웃 (orderId={}, {}분 경과) — 취소 요청 결과 {}",
+                        order.getId(), elapsed.toMinutes(), outcome);
+                recordTradeLog(order.getId(), "TIMEOUT", "SUBMITTED",
+                        outcome == CancelOutcome.CONFIRMED_UNFILLED ? "CANCELLED" : "SUBMITTED",
+                        "제출 후 5분 경과 — 취소 요청: " + outcome);
+                if (outcome == CancelOutcome.FILL_DETECTED && isAtomicMarketBuy(order)) {
+                    checkOrderStatus(order.getId());
+                }
+                return;
+            }
+        }
+
+        // 거래소 상태 동기화
+        checkOrderStatus(order.getId());
     }
 
     // ── 미해결 제출의 복구 — 🔴 조회만 한다 ───────────────────────
@@ -2012,8 +2025,8 @@ public class OrderExecutionEngine {
         //    실패한 결함이 정확히 그 유형이다(`PositionStateTransition` 참조).
         //
         //    `@Transactional` 을 붙이지 않는 이유는 `pollActiveOrders` 가 **자기 호출**로 부르기
-        //    때문이다 — 프록시를 우회해 조용히 무시된다. 템플릿은 REQUIRED 이므로 폴러의
-        //    트랜잭션에 참여하고, 단독 호출에서는 새로 열린다.
+        //    때문이다 — 프록시를 우회해 조용히 무시된다. 반영은 REQUIRES_NEW 템플릿으로
+        //    주문별 커밋하며, 거래소 조회는 그 전에 트랜잭션 밖에서 수행한다.
         // 🔴 **조회를 커밋 뒤로 둔다** (2026-10-12 보완).
         //
         //    종전에는 이 트랜잭션 안에서 `SUBMITTED` 로 전이한 **직후** `checkOrderStatus` 를 불렀다.
@@ -2028,13 +2041,31 @@ public class OrderExecutionEngine {
         //    체결 반영(REQUIRES_NEW)이 같은 주문 행을 고치려다 **자기 바깥 트랜잭션의 행 잠금**을 기다렸고, lock_timeout
         //    10초에 실패해 다음 폴링으로 밀렸다(그동안 폴러 스레드 정지, 제한 시간이 없으면 영구 정지 — §8 의 같은 스레드
         //    중첩 대기). H2 는 이것을 오래된 읽기로 보여 "다음 회차 반영" 으로 오인했다.
-        Boolean needsPoll = syncTx.execute(st -> resolveUnresolvedSubmissionInTx(orderId));
+        OrderEntity snapshot = orderRepository.findById(orderId).orElse(null);
+        OrderResponse found = null;
+        boolean probeFailed = false;
+        boolean probePerformed = snapshot != null && List.of("SUBMITTING", "UNKNOWN").contains(snapshot.getState())
+                && snapshot.getClientOrderId() != null && upbitOrderClient != null;
+        if (probePerformed) {
+            try {
+                if (!rateLimiter.acquire()) {
+                    return false;
+                }
+                // HTTP 대기 전에 읽기 트랜잭션은 끝났다. 결과 반영에서 상태를 다시 확인한다.
+                found = upbitOrderClient.getOrderByIdentifier(snapshot.getClientOrderId());
+            } catch (Exception e) {
+                log.warn("식별자 조회 실패 — 상태를 유지한다 (orderId={}): {}", orderId, e.getMessage());
+                probeFailed = true;
+            }
+        }
+        OrderResponse response = found;
+        boolean failed = probeFailed;
+        Boolean needsPoll = syncTx.execute(st -> resolveUnresolvedSubmissionInTx(orderId, response, failed, probePerformed));
         if (!Boolean.TRUE.equals(needsPoll)) {
             return RESOLVED.get() == Boolean.TRUE;
         }
-        // 🔴 조회도 새 트랜잭션에서 한다 — 폴러의 영속성 컨텍스트에는 전이 전(주문번호 없음) 엔티티가 남아 있어,
-        //    그 안에서 부르면 옛 값을 읽고 그냥 돌아간다. 이 트랜잭션은 읽기만 하므로 안의 정산(REQUIRES_NEW)을 막지 않는다.
-        syncTx.executeWithoutResult(st -> checkOrderStatus(orderId));
+        // 전이를 커밋한 뒤 트랜잭션 밖에서 다시 조회한다.
+        checkOrderStatus(orderId);
         return true;
     }
 
@@ -2047,7 +2078,8 @@ public class OrderExecutionEngine {
      */
     private static final ThreadLocal<Boolean> RESOLVED = ThreadLocal.withInitial(() -> Boolean.FALSE);
 
-    private Boolean resolveUnresolvedSubmissionInTx(Long orderId) {
+    private Boolean resolveUnresolvedSubmissionInTx(Long orderId, OrderResponse found, boolean probeFailed,
+                                                   boolean probePerformed) {
         OrderEntity order = orderRepository.findById(orderId).orElse(null);
         if (order == null) {
             return Boolean.FALSE;
@@ -2100,21 +2132,18 @@ public class OrderExecutionEngine {
             return Boolean.FALSE;
         }
 
-        OrderResponse found;
-        try {
-            if (!rateLimiter.acquire()) {
-                return Boolean.FALSE;
-            }
-            found = upbitOrderClient.getOrderByIdentifier(order.getClientOrderId());
-        } catch (Exception e) {
-            // 묻지 못했다. 🔴 상태를 바꾸지 않는다 — 모른다는 사실이 바뀐 것이 없다.
-            log.warn("식별자 조회 실패 — 상태를 유지한다 (orderId={}, 식별자={}): {}",
-                    order.getId(), order.getClientOrderId(), e.getMessage());
+        if (!probePerformed) {
+            // 읽기 뒤 claim 된 주문은 다음 회차의 식별자 조회에 맡긴다.
+            return Boolean.FALSE;
+        }
+
+        if (probeFailed) {
             orderRepository.touchUnknownProbeIfUnresolved(order.getId(), Instant.now());
             return Boolean.FALSE;
         }
 
-        // 🔴 **조회 응답을 받은 뒤 최신 행에 조건을 둔다** (총괄 v1.167, 2026-11-15). 위의 `order` 는 조회 **전에** 읽은 값이다.
+        // 🔴 **조회 응답을 받은 뒤 최신 행에 조건을 둔다** (총괄 v1.167, 2026-11-15).
+        //    B1 분리 후 `order` 는 새 반영 트랜잭션에서 읽으며, 아래 조건부 갱신도 유지한다.
         //    조회하는 동안 제출 스레드가 SUBMITTED·주문번호를 커밋했거나 다른 회차가 체결·정산을 반영했을 수 있다 — 종전에는
         //    그 낡은 엔티티를 조건 없이 저장해 커밋된 SUBMITTED·주문번호·정산값을 SUBMITTING 시점 값으로 덮었다(413차
         //    SchedulerProfileCleanupTest DYNAMIC 주문359, SubmitPollRaceTest A~D). 조건부 갱신이 0행이면 다른 경로가 먼저
@@ -2559,6 +2588,13 @@ public class OrderExecutionEngine {
     private void syncOrderState(OrderEntity order, OrderResponse exchangeStatus) {
         String newState = mapExchangeState(exchangeStatus.getState());
         String currentState = order.getState();
+
+        // 조회를 기다리는 동안 다른 경로가 먼저 진행했으면 상태를 되돌리지 않는다.
+        if (!ACTIVE_STATES.contains(currentState)
+                || ("PARTIAL_FILLED".equals(currentState) && List.of("PENDING", "SUBMITTED").contains(newState))
+                || ("SUBMITTED".equals(currentState) && "PENDING".equals(newState))) {
+            return;
+        }
 
         if (currentState.equals(newState)) {
             return; // 변경 없음
