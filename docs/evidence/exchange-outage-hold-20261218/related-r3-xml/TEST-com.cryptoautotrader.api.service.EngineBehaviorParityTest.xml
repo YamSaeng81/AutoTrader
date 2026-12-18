@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="FD12 — 4엔진 공통 규칙 행위 동등성 검증" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-18T00:00:09" hostname="DESKTOP-SF1KUQ5" time="2.405">
+  <properties/>
+  <testcase name="EntryFilterGate F1 최신성 경계: 마감 후 1분 59초는 통과, 2분 01초는 1시간 지연 판정 불가로 fail-closed 차단한다" classname="com.cryptoautotrader.api.service.EngineBehaviorParityTest" time="0.099"/>
+  <testcase name="실제 BacktestEngine 실행: F1 BTC 약세장 차단(거래 0건) vs 상승장 허용 및 VolTarget ON 시 매수 수량 축소 일치" classname="com.cryptoautotrader.api.service.EngineBehaviorParityTest" time="0.206"/>
+  <testcase name="SignalExitGate와 ExitRuleChecker: 4엔진 공용 손절·익절·본전 차단·손실 탈출 경계가 동일하게 판정된다" classname="com.cryptoautotrader.api.service.EngineBehaviorParityTest" time="0.006"/>
+  <testcase name="실제 LiveTradingService.executeSessionBuy ↔ PaperTradingService.executeBuy: 동일 고변동성 VolTarget 축소로 5,000원 미달 시 양쪽 모두 매수 차단한다" classname="com.cryptoautotrader.api.service.EngineBehaviorParityTest" time="2.083"/>
+  <testcase name="VolTargetSizing.scale: 동일 H1 169봉 입력에 대해 목표 변동성 축소·하한(minScale)·워밍업 부족(1.0)이 일관 동작한다" classname="com.cryptoautotrader.api.service.EngineBehaviorParityTest" time="0.004"/>
+  <system-out><![CDATA[09:00:11.527 [Test worker] WARN com.cryptoautotrader.api.service.LiveTradingService -- 매수 불가: 가용 자금 부족 (10000) sessionId=9001
+09:00:11.618 [Test worker] WARN com.cryptoautotrader.api.service.PaperTradingService -- 모의투자 매수 불가: 최소주문 미달 (투자가능 2400.00원 < 5000원) sessionId=9002
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

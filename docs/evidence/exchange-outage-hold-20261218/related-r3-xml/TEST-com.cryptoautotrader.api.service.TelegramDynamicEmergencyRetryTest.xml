@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.cryptoautotrader.api.service.TelegramDynamicEmergencyRetryTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-18T00:00:58" hostname="DESKTOP-SF1KUQ5" time="0.087">
+  <properties/>
+  <testcase name="LIVE_EMERGENCY는 RETRY_TYPES에 포함되며 큐 포화 시 success=false 이력을 남긴다" classname="com.cryptoautotrader.api.service.TelegramDynamicEmergencyRetryTest" time="0.084"/>
+  <testcase name="AsyncConfig.telegramExecutor는 재기동 시 큐 잔여 알림 유실 방지를 위해 graceful shutdown을 활성화한다" classname="com.cryptoautotrader.api.service.TelegramDynamicEmergencyRetryTest" time="0.001"/>
+  <testcase name="DYN_EMERGENCY는 RETRY_TYPES에 포함되며 큐 포화 시 success=false 이력을 남긴다" classname="com.cryptoautotrader.api.service.TelegramDynamicEmergencyRetryTest" time="0.002"/>
+  <system-out><![CDATA[09:00:59.069 [Test worker] ERROR c.c.a.s.TelegramNotificationService - [Telegram] ? LIVE_EMERGENCY 알림 큐 진입 실패(큐 포화) ? 전송하지 못함(이력 success=false): ?? SL 미점검 3분 초과: 세션 216 (KRW-BTC). 자동 복구도 실패
+09:00:59.073 [Test worker] ERROR c.c.a.s.TelegramNotificationService - [Telegram] ? DYN_EMERGENCY 알림 큐 진입 실패(큐 포화) ? 전송하지 못함(이력 success=false): ? [동적#95] 서킷 브레이커 발동 ? 비상 정지
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

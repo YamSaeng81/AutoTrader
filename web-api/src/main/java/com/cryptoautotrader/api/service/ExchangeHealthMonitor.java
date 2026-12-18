@@ -22,12 +22,17 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * 거래소 헬스 모니터
  * - 30초마다 Upbit API latency 측정
  * - 상태: UP (< 3초), DEGRADED (3~10초), DOWN (응답 없음)
- * - DOWN 감지 시 ExchangeDownEvent 발행 → LiveTradingService가 리스닝하여 자동 정지
+ * - DOWN 감지 시 ExchangeDownEvent 발행 → 노출 실자금 세션 정지, 무노출 세션 신규 진입 보류
  * - 최근 5분 latency 이력 유지 (최대 10건)
  */
 @Service
 @Slf4j
 public class ExchangeHealthMonitor {
+    @Autowired
+    private ExchangeOutageNotifications exchangeOutageNotifications;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private ExchangeOutageEntryHold exchangeOutageEntryHold = new ExchangeOutageEntryHold();
 
     /**
      * 🔴 기본값은 업비트다. 실제 프로세스 재시작 시험만 JVM 시스템 속성 {@code upbit.health-check-url} 로 거래소 대역을
@@ -249,6 +254,8 @@ public class ExchangeHealthMonitor {
     // ── 내부 메서드 ───────────────────────────────────────────
 
     void updateStatus(String newStatus) {
+        boolean released = exchangeOutageEntryHold.update(newStatus, consecutiveFailCount);
+        if (released && exchangeOutageNotifications != null) exchangeOutageNotifications.released();
         String oldStatus = this.status;
         this.status = newStatus;
 
@@ -258,7 +265,7 @@ public class ExchangeHealthMonitor {
             // DOWN 감지 시 이벤트 발행 → LiveTradingService가 리스닝
             if ("DOWN".equals(newStatus)) {
                 downUnrecovered = true;
-                String reason = String.format("Upbit API 연속 %d회 연결 실패", consecutiveFailCount);
+                String reason = String.format("Upbit 시세 API(market/all) 연속 %d회 무응답", consecutiveFailCount);
                 log.error("거래소 DOWN 감지 — ExchangeDownEvent 발행 ({})", reason);
                 eventPublisher.publishEvent(new ExchangeDownEvent(this, reason));
                 // §16 — 거래소 DOWN 이벤트 카운터 (Prometheus: exchange_down_event_total)

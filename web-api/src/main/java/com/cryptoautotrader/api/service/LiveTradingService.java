@@ -93,6 +93,21 @@ import com.cryptoautotrader.api.util.TickCandleCache;
 @RequiredArgsConstructor
 @Slf4j
 public class LiveTradingService {
+    @Autowired
+    private ExchangeOutageNotifications exchangeOutageNotifications;
+    private ExchangeOutageNotifications outageNotifications() {
+        return exchangeOutageNotifications != null ? exchangeOutageNotifications : new ExchangeOutageNotifications(telegramService, null);
+    }
+    private void notifyEmergencyFailure(Long id, Exception e) {
+        log.error("세션 비상 정지 실패 (id={}): {}", id, e.toString());
+        try { telegramService.notifyLiveEmergency("LIVE #" + id + " 비상 정지 실패: " + e.toString()); }
+        catch (Exception notificationError) { log.error("LIVE_EMERGENCY 알림 실패", notificationError); }
+    }
+    @org.springframework.beans.factory.annotation.Autowired
+    private ExchangeExposureService exchangeExposureService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private ExchangeOutageEntryHold exchangeOutageEntryHold = new ExchangeOutageEntryHold();
 
     private static final int MAX_CONCURRENT_SESSIONS = 10;
     // 백테스트(BacktestEngine.MAX_LOOKBACK=500)와 동일하게 맞춰 백테스트·실거래 신호 괴리를 줄인다.
@@ -312,28 +327,41 @@ public class LiveTradingService {
         return riskManagementService.getExitRuleConfig();
     }
 
-    // -- 거래소 DOWN 이벤트 수신 -- 모든 세션 비상 정지 ----------
+    // -- 거래소 DOWN: 노출 세션 정지, 무노출 세션 진입 보류 ----------
 
     @EventListener
     @Order(10)
     public void onExchangeDown(ExchangeDownEvent event) {
-        log.error("거래소 DOWN 이벤트 수신 -- 모든 실전매매 세션을 비상 정지합니다.");
+        exchangeOutageEntryHold.hold();
+        log.error("거래소 DOWN — 노출 세션 비상 정지, 무노출 세션 신규 진입 보류: {}", event.getReason());
+        try { telegramService.notifyExchangeDown(event.getReason()); }
+        catch (Exception e) { log.error("EXCHANGE_DOWN 알림 실패", e); }
+        List<String> stopped = new ArrayList<>();
+        List<String> held = new ArrayList<>();
+        List<String> failed = new ArrayList<>();
+        List<LiveTradingSessionEntity> runningSessions = new ArrayList<>(sessionRepository.findByStatus("RUNNING"));
+        runningSessions.sort(java.util.Comparator.comparing(s -> s.getTotalAssetKrw().subtract(s.getInitialCapital())));
+        for (LiveTradingSessionEntity session : runningSessions) {
+            // REAL 이 아닌 값(현재 기본 REAL 뿐)은 판정 대상이 아니므로 종전처럼 정지한다.
+            boolean real = "REAL".equalsIgnoreCase(session.getSessionType());
+            if (real && exchangeExposureService != null && !exchangeExposureService.hasExposure("LIVE", session.getId())) {
+                held.add("LIVE #" + session.getId());
+                continue;
+            }
+            exchangeStoppedSessionIds.add(session.getId());
+            try {
+                self.stopOneForEmergency(session.getId(), false);
+                stopped.add("LIVE #" + session.getId());
+            } catch (Exception e) {
+                failed.add("LIVE #" + session.getId());
+                notifyEmergencyFailure(session.getId(), e);
+            }
+        }
+        try { refreshWsSubscription(); }
+        catch (Exception e) { log.error("거래소 DOWN 후 구독 갱신 실패", e); }
+        sendDiscordEmergencyStopAlert(event.getReason(), stopped);
+        outageNotifications().outcome("LIVE", stopped, held, failed);
 
-        // 비상 정지 전 RUNNING 세션 ID 저장 (복구 시 재시작 대상)
-        List<LiveTradingSessionEntity> runningSessions = sessionRepository.findByStatus("RUNNING");
-        List<String> sessionSummaries = runningSessions.stream()
-                .map(s -> s.getStrategyType() + " " + s.getCoinPair() + "[" + s.getTimeframe() + "]")
-                .collect(Collectors.toList());
-        runningSessions.forEach(s -> exchangeStoppedSessionIds.add(s.getId()));
-
-        // Telegram 알림
-        telegramService.notifyExchangeDown(event.getReason());
-
-        // Discord ALERT
-        sendDiscordEmergencyStopAlert(event.getReason(), sessionSummaries);
-
-        // 🔴 프록시로 부른다 (2026-10-19) — 시험에서 검증된 경로(트랜잭션 안의 전체 비상 정지)와 같게 한다.
-        self.emergencyStopAll();
     }
 
     @EventListener
@@ -854,7 +882,7 @@ public class LiveTradingService {
      * 전체 비상 정지 — 실제 주문 실행.
      * §10: 손실 큰 세션 우선 청산 + rate limit 는 OrderExecutionEngine 이 제어.
      */
-    @Transactional
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.NOT_SUPPORTED)
     public void emergencyStopAll() {
         emergencyStopAll(false);
     }
@@ -864,15 +892,9 @@ public class LiveTradingService {
      * @param dryRun true 이면 실제 주문을 내지 않고 청산 시나리오만 로그에 기록한다.
      *               §10 — 비상 청산 dry-run 모드.
      */
-    @Transactional
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.NOT_SUPPORTED)
     public void emergencyStopAll(boolean dryRun) {
         log.error("전체 비상 정지 실행! (dryRun={})", dryRun);
-
-        // 모든 활성 주문 취소
-        if (!dryRun) {
-            int cancelledOrders = orderExecutionEngine.cancelAllActiveOrders();
-            log.info("전체 비상 정지: {}건 주문 취소", cancelledOrders);
-        }
 
         List<LiveTradingSessionEntity> runningSessions =
                 sessionRepository.findByStatus("RUNNING");
@@ -885,38 +907,8 @@ public class LiveTradingService {
         });
 
         for (LiveTradingSessionEntity session : runningSessions) {
-            try {
-                double returnPct = session.getTotalAssetKrw()
-                        .subtract(session.getInitialCapital())
-                        .divide(session.getInitialCapital(), 4, RoundingMode.HALF_UP)
-                        .multiply(BigDecimal.valueOf(100))
-                        .doubleValue();
-
-                if (dryRun) {
-                    int openPositions = positionRepository
-                            .findBySessionKindAndSessionIdAndStatus("LIVE", session.getId(), "OPEN").size();
-                    log.warn("[DRY-RUN] 비상 청산 대상: sessionId={} coin={} 수익률={}% 열린포지션={}건",
-                            session.getId(), session.getCoinPair(), returnPct, openPositions);
-                    continue;
-                }
-
-                closeSessionPositions(session, "전체 비상 정지 -- 강제 시장가 청산");
-                // 🔴 2026-10-14: 앞서 읽은 엔티티를 save 하지 않는다 — 한 세션의 버전 충돌이 이 메서드의 트랜잭션 전체를
-                //    rollback-only 로 만들어 **모든 세션의 정지가 되돌아갔다**(실측: UnexpectedRollbackException, 매도는 이미 나감).
-                LiveTradingSessionEntity stopped = balanceUpdater.apply(session.getId(), s -> {
-                    s.setStatus("EMERGENCY_STOPPED");
-                    s.setStoppedAt(Instant.now());
-                });
-                sessionStatefulStrategies.remove(session.getId());
-                lastDrawdownWarning.remove(session.getId());
-                lastEvaluatedClosedCandle.remove(session.getId());
-                session = stopped;
-                telegramService.notifySessionStopped(
-                        session.getId(), session.getCoinPair(), returnPct,
-                        session.getTotalAssetKrw().longValue(), true);
-            } catch (Exception e) {
-                log.error("세션 비상 정지 실패 (id={}): {}", session.getId(), e.getMessage());
-            }
+            try { self.stopOneForEmergency(session.getId(), dryRun); }
+            catch (Exception e) { notifyEmergencyFailure(session.getId(), e); }
         }
 
         log.error("전체 비상 정지 완료: {}개 세션 {} (dryRun={})",
@@ -924,6 +916,41 @@ public class LiveTradingService {
         if (!dryRun) {
             refreshWsSubscription();
         }
+    }
+
+    /** 한 세션의 DB 실패가 다음 세션 트랜잭션을 오염시키지 않게 격리한다. */
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
+    public void stopOneForEmergency(Long sessionId, boolean dryRun) {
+        LiveTradingSessionEntity session = getSessionOrThrow(sessionId);
+        if (!dryRun) cancelSessionActiveOrders(sessionId);
+        double returnPct = session.getTotalAssetKrw()
+                .subtract(session.getInitialCapital())
+                .divide(session.getInitialCapital(), 4, RoundingMode.HALF_UP)
+                .multiply(BigDecimal.valueOf(100))
+                .doubleValue();
+
+        if (dryRun) {
+            int openPositions = positionRepository
+                    .findBySessionKindAndSessionIdAndStatus("LIVE", session.getId(), "OPEN").size();
+            log.warn("[DRY-RUN] 비상 청산 대상: sessionId={} coin={} 수익률={}% 열린포지션={}건",
+                    session.getId(), session.getCoinPair(), returnPct, openPositions);
+            return;
+        }
+
+        closeSessionPositions(session, "전체 비상 정지 -- 강제 시장가 청산");
+        // 🔴 2026-10-14: 앞서 읽은 엔티티를 save 하지 않는다 — 한 세션의 버전 충돌이 이 메서드의 트랜잭션 전체를
+        //    rollback-only 로 만들어 **모든 세션의 정지가 되돌아갔다**(실측: UnexpectedRollbackException, 매도는 이미 나감).
+        LiveTradingSessionEntity stopped = balanceUpdater.apply(session.getId(), s -> {
+            s.setStatus("EMERGENCY_STOPPED");
+            s.setStoppedAt(Instant.now());
+        });
+        sessionStatefulStrategies.remove(session.getId());
+        lastDrawdownWarning.remove(session.getId());
+        lastEvaluatedClosedCandle.remove(session.getId());
+        session = stopped;
+        telegramService.notifySessionStopped(
+                session.getId(), session.getCoinPair(), returnPct,
+                session.getTotalAssetKrw().longValue(), true);
     }
 
     // -- 세션 삭제 -----------------------------------------------
@@ -1493,6 +1520,12 @@ public class LiveTradingService {
                         saveSignalQuality(signalLogRef, false, pauseBlock);
                         return;
                     }
+                    String outageBlock = "REAL".equalsIgnoreCase(session.getSessionType())
+                            ? exchangeOutageEntryHold.preCheckBlockReason() : null;
+                    if (outageBlock != null) {
+                        saveSignalQuality(signalLogRef, false, outageBlock);
+                        return;
+                    }
                     String buyReason = String.format("전략 신호: %s -- %s", strategyType, finalSignal.getReason());
                     if (entryPriorityRounds.isActive()) {
                         // 🔴 등록 단계 (2026-10-14, 선행 조건 3-e): 여기서 사지 않는다. 같은 마감 캔들의 후보를 모아 마감 뒤
@@ -1699,6 +1732,9 @@ public class LiveTradingService {
                     session.getId(), coinPair, pauseBlock);
             return pauseBlock;
         }
+        String outageBlock = "REAL".equalsIgnoreCase(session.getSessionType())
+                ? exchangeOutageEntryHold.preCheckBlockReason() : null;
+        if (outageBlock != null) return outageBlock;
 
         BigDecimal ratio = session.getInvestRatio() != null ? session.getInvestRatio() : exitConfig().getInvestRatio();
         com.cryptoautotrader.core.risk.VolTargetProfile vtProfile =
@@ -4186,8 +4222,8 @@ public class LiveTradingService {
             String sessionList = sessionSummaries.isEmpty() ? "없음"
                     : sessionSummaries.stream().map(s -> "• " + s).collect(Collectors.joining("\n"));
             com.fasterxml.jackson.databind.node.ObjectNode embed = discordClient.embed(
-                    "🚨 거래소 통신 오류 — 비상 정지",
-                    "Upbit 연결 오류로 모든 세션이 비상 정지되었습니다.\n복구 후 자동 재시작됩니다.",
+                    "🚨 업비트 시세 API 장애 — 세션별 처리",
+                    "노출 세션의 비상 정지 결과입니다. 무노출 세션은 신규 진입만 보류합니다.\n정지 세션의 복구 재시작은 기존 제한시험 규칙을 따릅니다.",
                     DiscordWebhookClient.COLOR_RED);
             discordClient.addField(embed, "사유", reason, false);
             discordClient.addField(embed, "정지된 세션 (" + sessionSummaries.size() + "개)", sessionList, false);

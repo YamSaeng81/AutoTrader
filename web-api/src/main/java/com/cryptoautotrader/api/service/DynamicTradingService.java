@@ -77,6 +77,13 @@ import com.cryptoautotrader.api.util.TickCandleCache;
 @Service
 @Slf4j
 public class DynamicTradingService {
+    @Autowired
+    private ExchangeOutageNotifications exchangeOutageNotifications;
+    @org.springframework.beans.factory.annotation.Autowired
+    private ExchangeExposureService exchangeExposureService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private ExchangeOutageEntryHold exchangeOutageEntryHold = new ExchangeOutageEntryHold();
 
     // HEIKIN_ASHI_STOCH 등 EMA(200) 기반 전략은 최소 201개 닫힌 캔들이 필요하다. 200개만 가져오면
     // closedCandleSlice()가 미마감 캔들을 하나 더 잘라내 최대 199개만 남아 구조적으로 절대 신호를
@@ -829,7 +836,7 @@ public class DynamicTradingService {
 
     /**
      * 거래소 연결 끊김({@link ExchangeDownEvent}) 시 실행 중인 실자금({@code REAL}) 동적 세션을
-     * 모두 비상 정지한다.
+     * 노출이 있는 세션은 비상 정지하고, 무노출 세션은 신규 진입만 보류한다.
      *
      * <p><b>배경 (2026-12-08 실측):</b> {@code LiveTradingService.onExchangeDown}은
      * {@code live_trading_session}만 정지하고 {@code dynamic_session}에는 리스너가 없어
@@ -845,6 +852,7 @@ public class DynamicTradingService {
     @EventListener
     @Order(20)
     public void onExchangeDown(ExchangeDownEvent event) {
+        exchangeOutageEntryHold.hold();
         try {
             String reason = event != null && event.getReason() != null ? event.getReason() : "거래소 연결 끊김";
             List<DynamicSessionEntity> runningReal = dynamicSessionRepo.findByStatus("RUNNING").stream()
@@ -855,14 +863,19 @@ public class DynamicTradingService {
                 return;
             }
 
-            log.error("[Dynamic] 거래소 연결 끊김 감지 (사유: {}) — 실자금 동적 세션 {}건 비상 정지 시작",
+            log.error("[Dynamic] 시세 장애 감지 (사유: {}) — 실자금 동적 세션 {}건 노출 판정 시작",
                     reason, runningReal.size());
 
+            List<String> heldSummaries = new java.util.ArrayList<>();
             List<String> stoppedSummaries = new java.util.ArrayList<>();
             List<String> failedSummaries = new java.util.ArrayList<>();
 
             for (DynamicSessionEntity session : runningReal) {
                 Long sid = session.getId();
+                if (exchangeExposureService != null && !exchangeExposureService.hasExposure(SESSION_KIND, sid)) {
+                    heldSummaries.add("DYNAMIC #" + sid);
+                    continue;
+                }
                 try {
                     emergencyStopForExchangeDown(sid, reason);
                     stoppedSummaries.add("#" + sid + "(" + session.getStrategyType() + ")");
@@ -872,9 +885,10 @@ public class DynamicTradingService {
                 }
             }
 
+            if (exchangeOutageNotifications != null) exchangeOutageNotifications.outcome("DYNAMIC", stoppedSummaries, heldSummaries, failedSummaries);
             try {
                 String msg = String.format(
-                        "🚨 [동적 실거래] 거래소 연결 끊김 비상 정지 완료\n• 사유: %s\n• 정지: %s%s\n• 거래소 복구 후에도 자동 재개되지 않습니다.",
+                        "🚨 [동적 실거래] 시세 장애 처리 완료\n• 사유: %s\n• 정지: %s%s\n• 정지된 세션은 거래소 복구 후에도 자동 재개되지 않습니다.",
                         reason,
                         stoppedSummaries.isEmpty() ? "없음" : String.join(", ", stoppedSummaries),
                         failedSummaries.isEmpty() ? "" : "\n• 실패(수동 확인 필요): " + String.join(", ", failedSummaries));
@@ -1982,6 +1996,8 @@ public class DynamicTradingService {
                 log.warn("[Dynamic] FD01 신규 진입 일시중지로 매수 차단 (id={}, {}): {}", sid, coinPair, pauseBlock);
                 return pauseBlock;
             }
+            String outageBlock = exchangeOutageEntryHold.preCheckBlockReason();
+            if (outageBlock != null) return outageBlock;
         }
 
         // EMA200 게이트 사이즈 배수 적용 — 정상 1.0, 근접 하회 감액 0.5. null은 방어적으로 1.0 취급.

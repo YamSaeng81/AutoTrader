@@ -411,4 +411,25 @@ class EntryPauseGuardTest extends IntegrationTestBase {
                 .andExpect(jsonPath("$.data.paused").value(false))
                 .andExpect(jsonPath("$.data.reason").value("점검 완료"));
     }
+    @Autowired private ExchangeOutageEntryHold outageHold;
+
+    @Test
+    void outageHoldBlocksLiveAndDynamicReservationsThenReleases() {
+        Long live = createLiveSession("KRW-W4A");
+        Long dynamic = createDynamicRealSession();
+        TransactionTemplate tx = new TransactionTemplate(txManager);
+        try {
+            outageHold.update("DEGRADED", 1);
+            assertThat(outageHold.preCheckBlockReason()).contains("시세 API");
+            for (String kind : List.of("LIVE", "DYNAMIC")) {
+                Long id = kind.equals("LIVE") ? live : dynamic;
+                var decision = tx.execute(status -> reservationService.reserveForBuy(kind, id, new BigDecimal("10000"), null));
+                assertThat(decision.code()).isEqualTo("EXCHANGE_OUTAGE_HOLD");
+            }
+            outageHold.update("UP", 0);
+            assertThat(outageHold.preCheckBlockReason()).isNull();
+            assertThat(tx.execute(status -> reservationService.reserveForBuy("LIVE", live, new BigDecimal("10000"), null)).approved()).isTrue();
+        } finally { outageHold.update("UP", 0); }
+    }
+
 }

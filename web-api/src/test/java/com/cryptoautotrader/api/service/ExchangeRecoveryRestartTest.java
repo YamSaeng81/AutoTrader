@@ -50,6 +50,8 @@ class ExchangeRecoveryRestartTest extends IntegrationTestBase {
     @Autowired @Qualifier("orderExecutor") private ThreadPoolTaskExecutor orderExecutor;
 
     /** 시작 경로의 잔고 동기화가 거래소를 부르지 않게 막는다 — 스냅숏은 시험 기반이 채운다. */
+    // 이 클래스는 노출 세션의 기존 정지·복구 계약을 검증한다. flat 유지 계약은 별도 테스트에서 검증한다.
+    @MockBean private ExchangeExposureService exposure;
     @MockBean private PortfolioSyncService portfolioSyncService;
     @MockBean private UpbitOrderClient upbitOrderClient;
     /** 외부 연결 격리 (총괄 v1.166 §3-2, 2026-11-13, 시험만) — 이 클래스는 세션 시작·복구의 부수효과로 구독 갱신(connect)을 부를 뿐
@@ -90,6 +92,7 @@ class ExchangeRecoveryRestartTest extends IntegrationTestBase {
                 .initialCapital(new BigDecimal("10000")).availableKrw(new BigDecimal("10000"))
                 .totalAssetKrw(new BigDecimal("10000")).mddPeakCapital(new BigDecimal("10000"))
                 .status("RUNNING").maxHoldHours(24).startedAt(Instant.now()).build());
+        Mockito.when(exposure.hasExposure("LIVE", s.getId())).thenReturn(true);
         created.add(s.getId());
         return s.getId();
     }
