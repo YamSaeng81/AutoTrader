@@ -1,5 +1,8 @@
 # 최근 작업 이력
 
+**12-18 실거래 재개 준비 (사용자 결정 반영, 제출 — 배포·재개는 승인 대기):**
+- 시세 장애 시 무노출 실자금 세션은 정지 대신 신규 진입 보류 + B2 + B1 + FD05 스크립트 보완 통합(`claude/outage-hold-b1b2-fd05-20261218`), web-api 전체 1,967건 실패 1(기존 날짜 의존). 근거: [유지보수 창 절차](evidence/maintenance-window-20261218/README.md) · [판정 개선](evidence/exchange-outage-hold-20261218/README.md)
+
 **12-17 17:08 05:50 비상정지 원인 판정·Alpha #6 T0/900봉 확정 (사용자 진단 출력 2회 기준, 제출):**
 - 원인: 업비트 시세 계열 약 4분 무응답(헬스·REST·WS 동시 정지, 주문 API 정상) → 헬스 DOWN → #216·#95 정지(#95 청산). `d2a10986` 직접·간접 배제. Alpha #6 `T0 = 2026-12-16 22:52:33 KST`(`#634..637`), H4 900봉 4/4 PASS. 근거: [판정](evidence/emergency-stop-20261217/README.md) · [사전등록서](ALPHA6_H4_FORWARD_PAPER_PREREG_20261216.md)
 

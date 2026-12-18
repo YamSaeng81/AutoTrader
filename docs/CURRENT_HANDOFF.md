@@ -1,5 +1,12 @@
 # 현재 인계
 
+**12-18 실거래 재개 준비 완료 — 사용자 승인 대기 (운영 접속 0회) — [유지보수 창 절차](evidence/maintenance-window-20261218/README.md):**
+- **결정(사용자):** 실거래는 개선 배포 뒤 같은 파라미터의 새 LIVE·DYNAMIC 세션으로 재개, 판정 개선·B1·B2 구현, FD05 스크립트 보완(활성화는 compose 예외 승인 시).
+- **구현·통합:** 브랜치 `claude/outage-hold-b1b2-fd05-20261218`(운영 계열 `2c6ec2ce` 후손, Flyway 변경 없음). W4 `842ab5c7` 시세 장애 DOWN 시 무노출(열린/청산중 포지션·미결 주문 없음) 실자금 세션은 `RUNNING` 유지 + 신규 진입 보류(메모리 관문, UP 복구 시 해제), 노출 세션은 종전대로 정지·청산, 조회 실패는 정지 + B2(세션별 `REQUIRES_NEW` 정지, 실패 시 `LIVE_EMERGENCY` 알림, LIVE 비상정지는 LIVE 주문만 취소). W5 `433e1d0b` B1(주문 폴링의 거래소 조회를 트랜잭션 밖으로, 반영은 주문별 잠금 트랜잭션). W6 `c6680c48` FD05 스크립트(세션 ID·기대 상태 필수 assert, 보호 세션 제외 집계, PID1 assert). PAPER 동작 0변경. [판정 개선](evidence/exchange-outage-hold-20261218/README.md) · [B1](evidence/b1-poll-active-orders-20261218/README.md)
+- **시험:** web-api 전체 1,967건 실패 1(변경 전에도 재현되는 날짜 의존 `EntryPriorityRoundsTest`)·건너뜀 166.
+- **남은 승인:** (A) 배포, (B) 새 세션 생성·`.env` `TRIAL_COST_CAP_MEMBERS` 추가·시작, (C) FD05 compose 예외. 권장 창: 배포 10:20 → 재기동② 11:20~11:40(또는 14:20 → 15:20~15:40).
+- **정리:** 운영 계열 브랜치 fast-forward·push 완료, 낡은 백업 문서 삭제(커밋된 판의 앞부분과 동일), `LIMITED_LIVE_TEST_PLAN.md` 12-17 기준 갱신.
+
 **12-17 17:08 KST 비상정지 원인 판정 완료 & Alpha #6 T0·900봉 확정 (사용자 읽기 전용 실행 2회) — [판정 기록](evidence/emergency-stop-20261217/README.md):**
 - **원인: 업비트 시세 계열 일시 무응답(05:48:10~05:52:05 KST, 공지 없음).** 헬스 전용 연결·`UpbitRestClient` 캔들/ticker·WS 틱이 함께 멈췄고, 같은 시각 주문 API는 63ms로 정상. 헬스 `market/all` timeout 3회 → DOWN → `LIVE #216`(05:50:15)·`DYNAMIC #95`(05:50:16, 보유 `KRW-LIT` 시장가 청산 -4 KRW) 정지 → 05:52:45 UP. **`d2a10986`은 직접·간접 모두 배제**(Pong 무응답·429/5xx 재시도 0건, 실패는 전부 timeout, WS 재연결은 비상정지 경로가 실행).
 - **Alpha #6 공식 `T0 = 2026-12-16 22:52:33 KST`**, `PAPER #634..637`(BTC/ETH/SOL/XRP, H4, 각 100만원, `RUNNING`), **H4 900봉 4/4 PASS**(`market_data_cache` 905봉) — [사전등록서](ALPHA6_H4_FORWARD_PAPER_PREREG_20261216.md).
