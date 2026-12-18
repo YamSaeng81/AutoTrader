@@ -264,7 +264,7 @@ V103_OK=$(docker compose -f docker-compose.prod.yml exec -T db psql -U trader -d
 BEGIN TRANSACTION READ ONLY;
 SELECT count(*) FROM flyway_schema_history WHERE version = '103' AND success = TRUE;
 COMMIT;
-" | grep -E '^[0-9]+\z' | head -n 1)
+" | grep -E '^[0-9]+$' | head -n 1)
 if [[ "$V103_OK" != "1" ]]; then
   echo "ABORT: Flyway V103(daily_health_snapshot 확장) 성공 이력이 없습니다($V103_OK)." >&2
   exit 20

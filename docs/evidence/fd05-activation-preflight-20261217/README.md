@@ -1,4 +1,4 @@
-﻿# FD05 활성화 사전 검토 — 2026-12-17
+# FD05 활성화 사전 검토 — 2026-12-17
 
 ## 결론
 현재는 실행 보류 권고다. 05:50 비상정지 원인 규명과 별개로 이 스크립트는 Stage-C compose를 실제 변경하므로 현재 무변경 원칙과 충돌한다. 원인 규명, 재기동 영향 수용, compose 기준선 변경의 명시적 승인 후 별도 변경으로 진행해야 한다. 본 검토는 로컬 소스만 읽었으며 운영 접속·실행·보호 세션 데이터 열람은 0회다. 현재 세션 상태는 과제에서 제공한 사실이며 독립 확인하지 않았다.
@@ -76,3 +76,9 @@ powershell -NoProfile -File .\scripts\ops\activate_fd05_watchdog_stagec_prod.ps1
 검증 도중 첫 테스트 파일의 BOM 누락으로 Windows PowerShell 파싱 실패, 이어 bash 문자열 연결의 개행 누락으로 `bash -n` 실패를 발견했고 각각 수정 후 위 명령을 통과했다. 이를 운영 실행 검증으로 해석하지 않는다. 당일 성공 이력만 확인하는 기존 한계와 승인 후 원격 연결/검사 중 시간 경계를 넘을 가능성은 남는다.
 
 수정 후 대상 스크립트 SHA-256: `f098c284bd978ecee4716db16a41a89ec2053428116c248eaf974dcaf358be4b`.
+
+
+## 12-18 운영 실행 중 정정
+
+- **실행 형식:** 위 예시의 `powershell -NoProfile -File ... -ExpectLiveIds @('216','새ID')` 형식은 틀렸다. `-File` 호출은 배열 인자를 낱개 문자열로 넘겨 `SshPort`에 `CREATED`가 바인딩되는 오류가 났다(SSH 전 중단, 서버 무변경). 현재 PowerShell 창에서 `.\scripts\ops\activate_fd05_watchdog_stagec_prod.ps1 -ExpectLiveIds 216,217 -ExpectLiveStatuses EMERGENCY_STOPPED,CREATED ...`처럼 직접 부른다.
+- **회귀 결함:** 12-18 보완에서 Flyway V103 확인의 bash `grep -E '^[0-9]+\z'`가 들어갔다. `\z`는 PowerShell 정규식 문법이라 grep은 일치하지 않고, `set -euo pipefail`로 메시지 없이 `exit 1` 했다(TRADE_GUARD 직후 사전 점검 중단, 서버 무변경). 원본처럼 `'^[0-9]+$'`로 고쳤다. 정적 시험은 `bash -n` 구문만 봐서 놓쳤다.

@@ -70,9 +70,8 @@ exit
 
 ```powershell
 cd C:\Users\SangJoon_Lee\orca\workspaces\crypto-auto-trader\nerite
-powershell -NoProfile -File .\scripts\ops\activate_fd05_watchdog_stagec_prod.ps1 -ExpectedHead <배포 커밋 short> `
-  -ExpectLiveIds @('216','<L>') -ExpectLiveStatuses @('EMERGENCY_STOPPED','CREATED') `
-  -ExpectDynamicIds @('95','<D>') -ExpectDynamicStatuses @('EMERGENCY_STOPPED','CREATED')
+# 현재 PowerShell 창에서 직접 호출한다. `powershell -File`로 부르면 배열 인자가 쪼개져 SshPort 바인딩 오류가 난다(12-18 실측).
+.\scripts\ops\activate_fd05_watchdog_stagec_prod.ps1 -ExpectedHead <배포 커밋 short> -ExpectLiveIds 216,<L> -ExpectLiveStatuses EMERGENCY_STOPPED,CREATED -ExpectDynamicIds 95,<D> -ExpectDynamicStatuses EMERGENCY_STOPPED,CREATED
 ```
 - 기대: 사전 점검 OK(`TRADE_GUARD=0|0|0`, 당일 BRIEF/HEALTH ≥1, WATCHDOG=0, 상태 assert OK) → `YES` → 백업 일치 → `DIFF_AND_INVARIANT_CHECK=OK` → `NEW_STAGE_C_COMPOSE_SHA=<새 값>` → Backend UP → 환경 true → PID1 java → 재기동 뒤 상태 assert OK.
 - `.env` 변경도 이 backend 재생성으로 함께 반영된다.
