@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.cryptoautotrader.api.service.DynamicExchangeDownTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-18T00:00:38" hostname="DESKTOP-SF1KUQ5" time="1.566">
+  <properties/>
+  <testcase name="EXCHANGE_DOWN 시 RUNNING REAL 동적 세션만 EMERGENCY_STOPPED로 전환하고 PAPER는 제외한다" classname="com.cryptoautotrader.api.service.DynamicExchangeDownTest" time="1.537"/>
+  <testcase name="실행 중인 REAL 동적 세션이 없으면 비상 정지 및 알림을 수행하지 않는다" classname="com.cryptoautotrader.api.service.DynamicExchangeDownTest" time="0.004"/>
+  <testcase name="EXCHANGE_DOWN 리스너는 LIVE가 DYNAMIC보다 먼저 실행되도록 @Order가 지정되어 있다" classname="com.cryptoautotrader.api.service.DynamicExchangeDownTest" time="0.003"/>
+  <testcase name="flatRealAndPaperStayRunningAndPaperDoesNotQueryExposure()" classname="com.cryptoautotrader.api.service.DynamicExchangeDownTest" time="0.004"/>
+  <testcase name="청산 경로가 예외를 던져도 안전망이 잔존 포지션을 정리 대기에 등록한 뒤 EMERGENCY_STOPPED로 전환한다" classname="com.cryptoautotrader.api.service.DynamicExchangeDownTest" time="0.011"/>
+  <testcase name="청산 경로와 정리 대기 등록 안전망이 모두 실패하면 고아 포지션 방지를 위해 RUNNING을 유지하고 실패를 알린다" classname="com.cryptoautotrader.api.service.DynamicExchangeDownTest" time="0.006"/>
+  <system-out><![CDATA[09:00:40.350 [Test worker] ERROR c.c.a.service.DynamicTradingService - [Dynamic] 거래소 연결 끊김 감지 (사유: Upbit API 연속 3회 연결 실패) ? 실자금 동적 세션 1건 비상 정지 시작
+09:00:40.353 [Test worker] ERROR c.c.a.service.DynamicTradingService - [Dynamic] 거래소 장애 비상 정지 상태 전환 완료: id=95 (사유: Upbit API 연속 3회 연결 실패)
+09:00:40.375 [Test worker] ERROR c.c.a.service.DynamicTradingService - [Dynamic] 거래소 연결 끊김 감지 (사유: 시세 API 무응답) ? 실자금 동적 세션 1건 비상 정지 시작
+09:00:40.385 [Test worker] ERROR c.c.a.service.DynamicTradingService - [Dynamic] 거래소 연결 끊김 감지 (사유: Upbit API down) ? 실자금 동적 세션 1건 비상 정지 시작
+09:00:40.385 [Test worker] ERROR c.c.a.service.DynamicTradingService - [Dynamic] 거래소 장애 중 포지션 강제 청산 실패 ? 잔존 포지션 정리 대기 등록 안전망 실행 (id=95): Upbit API down
+09:00:40.386 [Test worker] WARN  c.c.a.service.DynamicTradingService - [Dynamic] 거래소 장애 청산 실패 후 잔존 포지션 1건 정리 대기 등록 완료 (id=95)
+09:00:40.386 [Test worker] ERROR c.c.a.service.DynamicTradingService - [Dynamic] 거래소 장애 비상 정지 상태 전환 완료: id=95 (사유: Upbit API down)
+09:00:40.387 [Test worker] WARN  c.c.a.service.DynamicTradingService - [Dynamic] 비상 정지 후 WS 구독 갱신 실패 (id=95): Upbit API down
+09:00:40.390 [Test worker] ERROR c.c.a.service.DynamicTradingService - [Dynamic] 거래소 연결 끊김 감지 (사유: Upbit API down) ? 실자금 동적 세션 1건 비상 정지 시작
+09:00:40.391 [Test worker] ERROR c.c.a.service.DynamicTradingService - [Dynamic] 거래소 장애 중 포지션 강제 청산 실패 ? 잔존 포지션 정리 대기 등록 안전망 실행 (id=95): DB connection lost
+09:00:40.391 [Test worker] ERROR c.c.a.service.DynamicTradingService - [Dynamic] 거래소 장애 비상 정지 실패 (id=95): DB connection still lost
+java.lang.RuntimeException: DB connection still lost
+	at com.cryptoautotrader.api.service.DynamicTradingService.registerRemainingPositionsForCleanup(DynamicTradingService.java:971)
+	at com.cryptoautotrader.api.service.DynamicTradingService.emergencyStopForExchangeDown(DynamicTradingService.java:940)
+	at com.cryptoautotrader.api.service.DynamicTradingService.onExchangeDown(DynamicTradingService.java:880)
+	at com.cryptoautotrader.api.service.DynamicExchangeDownTest.onExchangeDown_keepsRunningAndReportsFailure_whenCleanupFallbackAlsoFails(DynamicExchangeDownTest.java:184)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:568)
+	at org.junit.platform.commons.util.ReflectionUtils.invokeMethod(ReflectionUtils.java:728)
+	at org.junit.jupiter.engine.execution.MethodInvocation.proceed(MethodInvocation.java:60)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$ValidatingInvocation.proceed(InvocationInterceptorChain.java:131)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.intercept(TimeoutExtension.java:156)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestableMethod(TimeoutExtension.java:147)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestMethod(TimeoutExtension.java:86)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker$ReflectiveInterceptorCall.lambda$ofVoidMethod$0(InterceptingExecutableInvoker.java:103)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.lambda$invoke$0(InterceptingExecutableInvoker.java:93)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$InterceptedInvocation.proceed(InvocationInterceptorChain.java:106)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.proceed(InvocationInterceptorChain.java:64)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.chainAndInvoke(InvocationInterceptorChain.java:45)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.invoke(InvocationInterceptorChain.java:37)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invoke(InterceptingExecutableInvoker.java:92)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invoke(InterceptingExecutableInvoker.java:86)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.lambda$invokeTestMethod$7(TestMethodTestDescriptor.java:218)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.invokeTestMethod(TestMethodTestDescriptor.java:214)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:139)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:69)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:151)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:141)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:139)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:138)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:95)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:41)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:155)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:141)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:139)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:138)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:95)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:41)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:155)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:141)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:139)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:138)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:95)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.submit(SameThreadHierarchicalTestExecutorService.java:35)
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestExecutor.execute(HierarchicalTestExecutor.java:57)
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestEngine.execute(HierarchicalTestEngine.java:54)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:198)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:169)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:93)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.lambda$execute$0(EngineExecutionOrchestrator.java:58)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.withInterceptedStreams(EngineExecutionOrchestrator.java:141)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:57)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:103)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:85)
+	at org.junit.platform.launcher.core.DelegatingLauncher.execute(DelegatingLauncher.java:47)
+	at org.gradle.api.internal.tasks.testing.junitplatform.JUnitPlatformTestClassProcessor$CollectAllTestClassesExecutor.processAllTestClasses(JUnitPlatformTestClassProcessor.java:119)
+	at org.gradle.api.internal.tasks.testing.junitplatform.JUnitPlatformTestClassProcessor$CollectAllTestClassesExecutor.access$000(JUnitPlatformTestClassProcessor.java:94)
+	at org.gradle.api.internal.tasks.testing.junitplatform.JUnitPlatformTestClassProcessor.stop(JUnitPlatformTestClassProcessor.java:89)
+	at org.gradle.api.internal.tasks.testing.SuiteTestClassProcessor.stop(SuiteTestClassProcessor.java:62)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:568)
+	at org.gradle.internal.dispatch.ReflectionDispatch.dispatch(ReflectionDispatch.java:36)
+	at org.gradle.internal.dispatch.ReflectionDispatch.dispatch(ReflectionDispatch.java:24)
+	at org.gradle.internal.dispatch.ContextClassLoaderDispatch.dispatch(ContextClassLoaderDispatch.java:33)
+	at org.gradle.internal.dispatch.ProxyDispatchAdapter$DispatchingInvocationHandler.invoke(ProxyDispatchAdapter.java:94)
+	at jdk.proxy1/jdk.proxy1.$Proxy2.stop(Unknown Source)
+	at org.gradle.api.internal.tasks.testing.worker.TestWorker$3.run(TestWorker.java:193)
+	at org.gradle.api.internal.tasks.testing.worker.TestWorker.executeAndMaintainThreadName(TestWorker.java:129)
+	at org.gradle.api.internal.tasks.testing.worker.TestWorker.execute(TestWorker.java:100)
+	at org.gradle.api.internal.tasks.testing.worker.TestWorker.execute(TestWorker.java:60)
+	at org.gradle.process.internal.worker.child.ActionExecutionWorker.execute(ActionExecutionWorker.java:56)
+	at org.gradle.process.internal.worker.child.SystemApplicationClassLoaderWorker.call(SystemApplicationClassLoaderWorker.java:113)
+	at org.gradle.process.internal.worker.child.SystemApplicationClassLoaderWorker.call(SystemApplicationClassLoaderWorker.java:65)
+	at worker.org.gradle.process.internal.worker.GradleWorkerMain.run(GradleWorkerMain.java:69)
+	at worker.org.gradle.process.internal.worker.GradleWorkerMain.main(GradleWorkerMain.java:74)
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

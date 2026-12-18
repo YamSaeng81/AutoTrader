@@ -291,8 +291,8 @@ class LimitedTestExchangeRecoveryTest extends IntegrationTestBase {
     }
 
     @Test
-    @DisplayName("보유 없이 DOWN → UP — 제한시험은 비상정지 유지·started_at 보존, 주문 0")
-    void limitedTestWithoutPositionStaysStopped() {
+    @DisplayName("보유 없이 DOWN → UP — 제한시험은 RUNNING 유지·started_at 보존, 주문 0")
+    void limitedTestWithoutPositionStaysRunning() {
         Instant firstStart = Instant.now().minus(10, ChronoUnit.DAYS).truncatedTo(ChronoUnit.SECONDS);
         Long sid = sma20Session(firstStart).getId();
 
@@ -300,7 +300,7 @@ class LimitedTestExchangeRecoveryTest extends IntegrationTestBase {
         up();
         repeatedUpEvent();
         LiveTradingSessionEntity s = reload(sid);
-        assertThat(s.getStatus()).as("started_at %s → %s", firstStart, s.getStartedAt()).isEqualTo("EMERGENCY_STOPPED");
+        assertThat(s.getStatus()).as("started_at %s → %s", firstStart, s.getStartedAt()).isEqualTo("RUNNING");
         assertThat(s.getStartedAt()).isEqualTo(firstStart);
         assertThat(exchangeCalls("bid") + exchangeCalls("ask")).isZero();
     }
@@ -387,4 +387,28 @@ class LimitedTestExchangeRecoveryTest extends IntegrationTestBase {
         Long odd = sma20Session("CREATED", firstStart).getId();
         assertRejectedUnchanged(odd);
     }
+    @Test
+    void pendingOrderWithoutPositionStillEmergencyStops() {
+        Long sid = sma20Session(Instant.now().minus(1, ChronoUnit.DAYS)).getId();
+        orderRepository.save(OrderEntity.builder().sessionKind("LIVE").sessionId(sid)
+                .coinPair("KRW-BTC").side("BUY").orderType("MARKET")
+                .quantity(new BigDecimal("10000")).state("PENDING").build());
+        down();
+        assertThat(reload(sid).getStatus()).isEqualTo("EMERGENCY_STOPPED");
+    }
+
+    @Test
+    void exposureReadExceptionUsesExistingEmergencyStop() {
+        Long sid = sma20Session(Instant.now().minus(1, ChronoUnit.DAYS)).getId();
+        Object target = org.springframework.test.util.AopTestUtils.getUltimateTargetObject(liveTradingService);
+        Object original = ReflectionTestUtils.getField(target, "exchangeExposureService");
+        PositionRepository failing = Mockito.mock(PositionRepository.class);
+        Mockito.when(failing.findBySessionKindAndSessionId("LIVE", sid)).thenThrow(new IllegalStateException("노출 조회 실패"));
+        try {
+            ReflectionTestUtils.setField(target, "exchangeExposureService", new ExchangeExposureService(failing, orderRepository));
+            down();
+            assertThat(reload(sid).getStatus()).isEqualTo("EMERGENCY_STOPPED");
+        } finally { ReflectionTestUtils.setField(target, "exchangeExposureService", original); }
+    }
+
 }

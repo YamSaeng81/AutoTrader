@@ -1,0 +1,3026 @@
+{
+  "totals": {
+    "tests": 1955,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 166
+  },
+  "suites": [
+    {
+      "file": "TEST-com.cryptoautotrader.api.backtest.P1ChangesBacktestVerification.xml",
+      "sha256": "a2bae74994304743e04e1146657705b7fac746f7806ca4dee23b97dfa07f7882",
+      "name": "com.cryptoautotrader.api.backtest.P1ChangesBacktestVerification",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 2,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.backtest.PullbackMtfBacktestRunner.xml",
+      "sha256": "b010b4a2ff2cdf44ec6d2d77ad11bb7c51c88a3d6dcb639f9eb2637c233d3d06",
+      "name": "com.cryptoautotrader.api.backtest.PullbackMtfBacktestRunner",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.config.CompositeMeanRevPresetTest.xml",
+      "sha256": "0ea90c353ad8d1a8b2d522748f5cb9bd9fd700a7c28872d865354410f35b9b3d",
+      "name": "COMPOSITE_MEANREV_BB 프리셋 — 등록·게이트 계약",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.config.SecurityAccessMatrixTest.xml",
+      "sha256": "fa400693d87678467efb6ecb68f0034838cb5779cb303a035afcca2f8b3307fa",
+      "name": "FD16 — SecurityConfig 인증·권한·민감정보·보호 세션 접근 매트릭스",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.controller.BacktestAndCsvInputGuardTest.xml",
+      "sha256": "8e65747967518492f08ba4c224f55a10f9858f28579cc33c794c7fabcad9c975",
+      "name": "com.cryptoautotrader.api.controller.BacktestAndCsvInputGuardTest",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.controller.BacktestControllerIntegrationTest.xml",
+      "sha256": "ff6ea2c8b7869918448b6b1473c24237a94fa63959fd9d7f8714ee223029cd78",
+      "name": "BacktestController 통합 테스트",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.controller.DataControllerIntegrationTest.xml",
+      "sha256": "d50d990c1907ee0844bcacbc68de4b9194ab6e83d6745b3f241073e9f3d23392",
+      "name": "DataController 통합 테스트",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.controller.DynamicSessionControllerStrategyParamsTest.xml",
+      "sha256": "6dc80970bb960cb3bc443206e191b39d18dc635fe15f848e2e4d62268c01de49",
+      "name": "com.cryptoautotrader.api.controller.DynamicSessionControllerStrategyParamsTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.controller.DynamicSessionPaperVisibilityTest.xml",
+      "sha256": "a6e8050226a60a517708a43ba8781cfb883e85d693b62329c1d38fa47899e070",
+      "name": "com.cryptoautotrader.api.controller.DynamicSessionPaperVisibilityTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.controller.GlobalExceptionHandlerQueueTest.xml",
+      "sha256": "972885989f50afc4bacbea9f2a5659e50df786b9b226fdd4bfad89dab310fdf9",
+      "name": "com.cryptoautotrader.api.controller.GlobalExceptionHandlerQueueTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.controller.ReadApiErrorStatusTest.xml",
+      "sha256": "7be9aad5e73cc54a539942b7ea510a09f9b17f761e33d268683f7326d1c9bc8b",
+      "name": "읽기 API 오류 응답 — 선언 상태 보존·원문 미노출·의도 외 500 유지·DYNAMIC 기존 계약 불변",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.controller.SessionOrderReadApiTest.xml",
+      "sha256": "adafea45e42f1c79d238d367ca37c510a0fb9fc25fd15025a6aba1de5a672372",
+      "name": "읽기 API 1단계 — 주문 DTO 누출 0·종류 격리·페이지 경계·세션 없음·NULL/UNKNOWN/정정 원값·결정적 정렬·인증",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.controller.StrategyControllerIntegrationTest.xml",
+      "sha256": "495e4fc945f990afed59ff3cb7b58f98da5fb00524be80a6dc8068f9a10c028b",
+      "name": "StrategyController 통합 테스트",
+      "tests": 17,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.controller.SystemControllerIntegrationTest.xml",
+      "sha256": "508ed5ed84c4f24e93e57ed92d6d4c9fabff500fc5257d798594aa0f0112764e",
+      "name": "SystemController 통합 테스트",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.forwardagg.PaperLedgerStoragePrecisionPgTest.xml",
+      "sha256": "c8e1a24d1fac6ddb92f89757ca54787b15e54f0742435613278b334634d311d6",
+      "name": "전향 집계기 전제 — 모의 장부 금액의 실제 저장 정밀도 (로컬 PostgreSQL)",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 4,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.llm.provider.ClaudeProviderHttpTest.xml",
+      "sha256": "18740fee6b69f8821ee1b7e17c6909abd60bcc38389b9c068b62b9327fd9f142",
+      "name": "com.cryptoautotrader.api.llm.provider.ClaudeProviderHttpTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.llm.provider.ClaudeResponseParsingTest.xml",
+      "sha256": "25ed39c8f6b73b063670ed9b8f82f705df5d76730b2e7ff132ad22fadec702a6",
+      "name": "com.cryptoautotrader.api.llm.provider.ClaudeResponseParsingTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.n13.HoldBaselineLoopPgTest.xml",
+      "sha256": "269d88d61b0f66b21c339e0396de9bb79a2fc7eda6385be083c3d56ebc492c9e",
+      "name": "com.cryptoautotrader.api.n13.HoldBaselineLoopPgTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 4,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.n13.HoldBaselineSqlEquivalencePgTest.xml",
+      "sha256": "cb1afa8d3ac2b8ce8cc30305445847400944af5c2b0184fc1de15b003ab1c25e",
+      "name": "com.cryptoautotrader.api.n13.HoldBaselineSqlEquivalencePgTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 6,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.news.NewsFetchGapReproTest.xml",
+      "sha256": "7f02a606ddeb46ab719bf2064e1d744f9e7776e0148a0842672fb61ef6733152",
+      "name": "com.cryptoautotrader.api.news.NewsFetchGapReproTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.news.NewsFetchResultContractTest.xml",
+      "sha256": "f3e1f37bd7fa51dc2274bc1adea477d3a28a5b9ff2fd8600af60326b764ce654",
+      "name": "com.cryptoautotrader.api.news.NewsFetchResultContractTest",
+      "tests": 36,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.news.NewsHttpErrorLogTest.xml",
+      "sha256": "fd77d754b30aa8f0447b244f38d381fb07002a609186dfec97d48bd200e95bfc",
+      "name": "com.cryptoautotrader.api.news.NewsHttpErrorLogTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.news.NewsResponseShapeTest.xml",
+      "sha256": "d5b2dfa2efd05fe612a2480a691d381df92a3a9d60d3673a80c8a0197932200e",
+      "name": "com.cryptoautotrader.api.news.NewsResponseShapeTest",
+      "tests": 27,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.observability.DataQualityMetricsBinderTest.xml",
+      "sha256": "d75eb647fcd2546bff85fccaae472aa1a2660ca93f512db48910977788451327",
+      "name": "FD11 3차 — 데이터 품질 Prometheus Micrometer Gauge 바인딩 검증",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.observability.Fd11DataQualityObservabilityTest.xml",
+      "sha256": "0a0665f922314a7640623ff5c127a0396fb8175b51f94b0d2016dcbb8014196e",
+      "name": "FD11 1차 — 시세·외부 보조 수집 품질 분리 관측",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.observability.RuntimeObservabilityIntegrationTest.xml",
+      "sha256": "d2dc82ae837ff817518816bf12c17b563291abe4271fc3a6b357d1284d81e674",
+      "name": "com.cryptoautotrader.api.observability.RuntimeObservabilityIntegrationTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.observability.SchedulerObservabilityTest.xml",
+      "sha256": "8db822c5ff996a41cb2ef4c4a77d9fbc9df6ab2825d541072820d6d12b21ff72",
+      "name": "com.cryptoautotrader.api.observability.SchedulerObservabilityTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.report.BlockedReasonNormalizerTest.xml",
+      "sha256": "d5bb358e261487357cbfcd670bab0002c5008f75968e801fed422cb9b7851bd5",
+      "name": "BlockedReasonNormalizer — 차단 사유 그룹핑 키 정규화 (2026-07-20)",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.report.FilterTagClassifierTest.xml",
+      "sha256": "b34717a9b01f64e7ebbf493bb2b34916d9aa50c2d689e76e3f9c963c5d386dea",
+      "name": "FilterTagClassifier — reason 문자열 필터 태그 분류",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.report.MarketTrendScannerTest.xml",
+      "sha256": "c2df679cb7002d37943b1701759844bca51ceb553e93a50076f815b10004bbb5",
+      "name": "com.cryptoautotrader.api.report.MarketTrendScannerTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.repository.BacktestJobRepositoryUpdateQueryTest.xml",
+      "sha256": "94cf2228c39939233a5ece130b4b4c641b3f1d8f2b60ed7c3ec1bdf424f85236",
+      "name": "BacktestJobRepository 조건부 최종 상태 갱신 — 실제 JPQL(H2)",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.AbcCrossPgTest.xml",
+      "sha256": "b54bf984473898d66d8be07109ce2b3bfd4bd9e01fd30db1889dd6f8c2af21f9",
+      "name": "A+B+C 교차 — 금액/BTC·비용 판정 불가·최소 알림·예약 거절 (격리 PG)",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.AbChainPgTest.xml",
+      "sha256": "37ce67476457c480afdf7fb359d27e7e8ad1f11740ec9528250be80460476ee8",
+      "name": "A/B 실제 연결 — HTTP 생성 8 → 지문 → psql 확인 → 완성 → psql 추출 → 집계, 음성(지문 없음·복수·T0 전 거래·저장값 불일치)",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.AbChainV4PgTest.xml",
+      "sha256": "21f719426dc085420bdf8beb95609f936afe43dec2277988c675df4557636455",
+      "name": "A/B 실제 연결 v4 — HTTP 생성 8 → 지문 → psql 확인 → 완성 → psql 추출 → 집계, 음성(지문 없음·복수·T0 전 거래·저장값 불일치)",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.AccountReconciliationServiceTest.xml",
+      "sha256": "1d284252a721c5bb7b423375dfad91a43d774934cb52ae1d9646e86a20dfb05d",
+      "name": "FD06 1차 — 읽기 전용 공유 계좌 ↔ 실자금 세션 자본 대조",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.AiPipelineTest$LlmTaskRouterTest.xml",
+      "sha256": "b14e0d139d770dca962ef15bf0ea22b07e4a6e9c158199c1fae60ebeb700e0ba",
+      "name": "LlmTaskRouter",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.AiPipelineTest$NewsAggregatorServiceTest.xml",
+      "sha256": "18a5bbeb21f988c7c21b2e087990db0d994c904b734dc33c90077ca948b955a8",
+      "name": "NewsAggregatorService",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.AiPipelineTest$ReportComposerTest.xml",
+      "sha256": "598cc6479ab83e01d4c5711ccb0ac4aa580cb7635e966da501d83899c03caa42",
+      "name": "ReportComposer",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.AlignedRestartContextTest.xml",
+      "sha256": "d58722a2b29740cc8242e8e1f4852fa735a96a617ebcea10bef35ca72e3f2b0c",
+      "name": "LIVE_ALIGNED v1.148 §3-3 — 별도 컨텍스트 기동 뒤 청산 대기·판단 시각·MDD 피크 보존",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.AlignedRoundBoundaryProbeTest.xml",
+      "sha256": "1ca8ff8eeb68986578d7538e3ce4bb1a7aa43f248b081bee0af7e36b3a16450e",
+      "name": "v1.168 비정시 자료 정시 경계 탐침 — 제품 최신성·회차 함수",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.AlignedV147FixesTest.xml",
+      "sha256": "1a0f582a8336d147b2689d897f08e28429ff60643758ef2831c2aece6cf443ab",
+      "name": "LIVE_ALIGNED v1.147 보완 — 쓰기 직전 만료·청산 대기(0원 금지·사유 보존·첫 유효 시세)·위험 입력·원자성·커밋 뒤 보고",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.AlignedV148FixesTest.xml",
+      "sha256": "e1d411dd94fdecf56e8fcbf36ddbe65e7ca38fddcee6a9f9edf6682bd79cb113",
+      "name": "LIVE_ALIGNED v1.148 보완 — 대기 정산 가격·삭제 거절·미정산 보유 노출·커밋 뒤 보고 격리·런타임 상태 열",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.AlignedV150FixesTest.xml",
+      "sha256": "db9d5ac3ceb1a10a5ea950116322d29881059c0c35cb07ac8126fec8226d4af8",
+      "name": "LIVE_ALIGNED v1.150 보완 — 정지 결과 DB 확정·일괄 정지 수·보유 한 스냅샷·잔고/목록/성과 평가 상태",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.AlignedV96PgBehaviorTest.xml",
+      "sha256": "3df1dfea27dd8e863a71bdea2b410468c0470bbfcc29e75ec6bcc719492fba40",
+      "name": "V96 실제 PG — 조건부 피크 갱신·동시 갱신·정밀도·호출자 롤백·엔티티 저장 불간섭·재기동 복원과 첫 유효 시세 정산 1회",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 5,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.AtomicPathBypassTest.xml",
+      "sha256": "fb21fec710630df521ff8e50aa545bc80ab7791958511f66a13524de926c2366",
+      "name": "원자 회계 우회 경로 회귀 — 타임아웃 직전 체결·취소 실패 후 체결",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.B01RealNextSellBarTest.xml",
+      "sha256": "2b5b0ed16947cc2e708e28dc5d0aeb38488156821a79b41e523660e95db51813",
+      "name": "B01 실제 다음 매도 봉 — 공통 시계로 다음 마감 봉, 평가 표시·보유 시작을 건드리지 않음",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.BacktestConfigJsonExposureTest.xml",
+      "sha256": "35c6089bb47d36a42e1471ea71fa1b90ce6216031a56eca8abb14596d3a14d7c",
+      "name": "com.cryptoautotrader.api.service.BacktestConfigJsonExposureTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.BacktestJobStabilityTest.xml",
+      "sha256": "2bb18a7316cbef9d0c69675200398a9fdf05e4691b365e62e1695c4dddcef697",
+      "name": "com.cryptoautotrader.api.service.BacktestJobStabilityTest",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.BacktestServiceTransactionBoundaryTest.xml",
+      "sha256": "5bbd39ba22ac6450d0a60fbafe70ca7d4f262d9ba28202c8dffcf46422595863",
+      "name": "BacktestService — CPU 연산과 DB 저장 트랜잭션 경계 분리",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.BacktestWalkForwardWindowMapTest.xml",
+      "sha256": "644a596b15d4e6570bd01abba19c6bde0ae54a9166da5adfc3dd907cbf08f9b9",
+      "name": "com.cryptoautotrader.api.service.BacktestWalkForwardWindowMapTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.BalanceAmountsTest.xml",
+      "sha256": "b56606774494aa72c525b3dc2e63e4212a2a5d0a8da3a30b4f7bd19e38764fe7",
+      "name": "잔액 반영값 규칙 — 요청액 버림·누적 금액 두 자리 HALF_UP",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.BalanceListSnapshotPgTest.xml",
+      "sha256": "1c19fc3e3385887b2336b508448110a22b3595bc5c5c93ea0536353559212dc5",
+      "name": "I 잔고·목록 RR — 실제 PG 경합: 조회 도중 정산이 커밋돼도 응답은 정산 전 스냅샷 하나, 커밋 뒤 조회는 정산 뒤 하나",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 2,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.BatchExitOverridePropagationTest.xml",
+      "sha256": "ff7373e5029509e2b635d557387c6ced6c00a3daea15b189a2618b5e03376fa3",
+      "name": "배치 백테스트·WF — 선택적 청산 오버라이드(maxHoldHours/stopLossPct/signalExitEnabled) 전달",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.BenchmarkAlphaServiceTest.xml",
+      "sha256": "04ec38d82d0c331fc8781cb5ee52aeac4c4523803dd10c11a89e08c9511cd90c",
+      "name": "com.cryptoautotrader.api.service.BenchmarkAlphaServiceTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.BtcGateSupplyEndToEndTest.xml",
+      "sha256": "a0d16e417c5a8dfbaba7d9ace31bb44f59e6731801f39fbc49f8530687a2bc73",
+      "name": "BTC 관문 데이터 공급 — BTC 세션 없는 LIVE·DYNAMIC: 수집 실패면 차단, 수집되면 진입",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.BtcGateUnknownEntryTest.xml",
+      "sha256": "0a055a92cfea2e9341c8bcbb4940f60b4445887c6a8d1b6434cd9c6528e4a2e2",
+      "name": "BTC 급락 관문 판정 불가 — 캔들이 없거나 낡으면 LIVE·DYNAMIC 의 평가·승인 시점 매수를 막고, 최신이면 나간다",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.BtcRoundSecondKeyCollisionTest.xml",
+      "sha256": "d26c8013e4ba4c01544ed0b888458a18e4a2dcd9fa5e73f02dfa4f95a5148e88",
+      "name": "com.cryptoautotrader.api.service.BtcRoundSecondKeyCollisionTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.BuySettlementEdgeTest.xml",
+      "sha256": "920be4dc42d49e0b8364d745b7db1d3ce8b01d9f3bc17489ec9b73c50971b45c",
+      "name": "매수 정산 — 부분 체결 재폴링 · 체결량 감소 · 수수료 감소",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.CancelConfirmAndLateFillCleanupTest.xml",
+      "sha256": "92e5db90f3ef73473dc33ec0abc01130427e31d2f7a63cb317aef92408d32535",
+      "name": "식별자 취소·취소 확인·늦은 체결 정리",
+      "tests": 74,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.CancelOutcomeUnknownTest.xml",
+      "sha256": "e8f764f341649e8924e16eab61fa939f94167824ed9ed2b33514537302e1fb65",
+      "name": "취소 결과가 불명이면 취소로 기록하지 않는다 (선행 조건 5)",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.CandleDataFreshnessSchedulerTest.xml",
+      "sha256": "5cd34b75bf05bf2e620b76d8d85e1f4d5162dd5c6438541afda71a3b65287461",
+      "name": "com.cryptoautotrader.api.service.CandleDataFreshnessSchedulerTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.CandleFreshnessGuardTest.xml",
+      "sha256": "eb1fc6921dc1854785bcfdcec3e7ed65cc8dc3e916605a7ac482e8af958011db",
+      "name": "캔들 최신성 — 최신 완료 봉 · 결측 · 진행 중 봉",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.CandleGapBackfillTest.xml",
+      "sha256": "8faf60cdcea43beaa802cbfdcd6b41421a603bea1bef6263e81392f15bb4d2a3",
+      "name": "판정 창 안의 결측 재수집",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.CandleGapExitTest.xml",
+      "sha256": "29bb19ced1bbd4a093dac4fe93dd570bee0bc5bdedffc5f5b412dacbac9a7071",
+      "name": "캔들 판정 불가 회차 — 시간 초과·유효 현재가 손절·익절은 계속, 낡은 시세로는 판정 안 함",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.CandleMaintenanceGapTest.xml",
+      "sha256": "4f2f3be9f12e43dc70ae8a2482415646e958664fa49730039836d246c422b012",
+      "name": "공식 점검 공백 — 캔들 최신성 관문 예외",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.CandleRefreshReportRetryTest.xml",
+      "sha256": "461fd74538222b57f139e02b75e15973fccc124e1870eab0360b2a531fbd2ee3",
+      "name": "com.cryptoautotrader.api.service.CandleRefreshReportRetryTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.CapitalLedgerServiceTest.xml",
+      "sha256": "d362beabcc29f34a18997272fcdba765853db269e3d9eee29e4a5a67f3b37d18",
+      "name": "FD02 1차 — 실자금 Append-only 자금 변동 원장",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.CapitalPoolLimitTest.xml",
+      "sha256": "40926f4ebcdd0d6c198561ba60a55069f74e4cf9d7154e8300fdc22a84cc62d3",
+      "name": "공유 풀 한도 · 계좌 여력의 정의",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.CapitalPoolRegistrationTest.xml",
+      "sha256": "d77913148e15eba3a19dbdc5190d72358710539caca5e3b46d6d29e61109c310",
+      "name": "com.cryptoautotrader.api.service.CapitalPoolRegistrationTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.ClaimAndUnknownTrackingTest.xml",
+      "sha256": "b068ca6fda865a27723a4ed741e6de3c6c8fc663e888503bfff6597fb443e929",
+      "name": "claim 규칙과 응답 불명 추적 (V84)",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.ClosingIntentAtomicityPgTest.xml",
+      "sha256": "0ff307897b7606324a65f9bde64bb09cfa32f13c01ce50361d38f5315572aaa8",
+      "name": "v1.158 결정 3 — CLOSING 과 매도 의도 원자성 (로컬 PostgreSQL)",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 5,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.ClosingIntentRollbackPgTest.xml",
+      "sha256": "f43647cab616efba59b84daca334e62942825e07419f8ffb56cf2ba3ebc49bda",
+      "name": "v1.158 결정 3 — CLOSING+의도 롤백 계약 (로컬 PostgreSQL)",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 2,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.ConcurrentEntryCapTest.xml",
+      "sha256": "34f971e1e90b241b53271a16178f0f438de141c957a2a128f1ba45a4187469a2",
+      "name": "시험 11 — 서로 다른 세션의 동시 진입과 예약 상한",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.ConcurrentFillSettlementTest.xml",
+      "sha256": "8a5cbc30c87f9b79b07a9adc092d848ff1afd0abe41d3716ed291f3a90b6e4f1",
+      "name": "시험 10 — 같은 주문의 동시 반영에서 정산은 한 번",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.CostBasisBoundaryPgTest.xml",
+      "sha256": "855570c69d56955e90976d7c40de0c14e27fbfd99279e4e7247154949edbc071",
+      "name": "비용 기준 경계 — 주문 원천 없는 청산·매도 수수료 NULL·자동 해제·미세 손실 (격리 PG)",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.CostBasisFollowupPgTest.xml",
+      "sha256": "66d0e566e8a1ea157cffddde7e0e5e4197b416cbbed994487d0d020869cc99ac",
+      "name": "비용 기준 후속 경계 — BUY 수량 NULL·매도 대금/수량 NULL·예약 거절 성과 제외 (격리 PG)",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.CostBasisRiskPgTest.xml",
+      "sha256": "7818ce162e2e3a26afe50cdf297a22e607bea40e1194f267d801492836c15598",
+      "name": "비용 기준 손실 보호 — 부호·크기·0 경계·연속 손실·창 경계·부분 매도·정정·반복·롤백·판정 불가 (격리 PG)",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.CrossSessionExposureTest.xml",
+      "sha256": "e80945df6329f60d382c9422b4993bb4ab30e8523990e73f5d6ff5a74f15ec85",
+      "name": "com.cryptoautotrader.api.service.CrossSessionExposureTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.DailySma20LiveOrderPathTest.xml",
+      "sha256": "7384eafd8d8827770108b4c72364bedc9adcae34e868d3e7aa0c152881abf69d",
+      "name": "DAILY_SMA20 LIVE 주문 경로 — 마감 봉 진입·EMA200 차단·시간 청산·SELL 차단·재진입·매수금",
+      "tests": 25,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.DailySma20PaperForwardPathTest.xml",
+      "sha256": "9af344a76e5c100ee8511bdba9755c5d3e8d941b406cae1c27f73c348a9ee5f2",
+      "name": "DAILY_SMA20 전향 모의 — PAPER 1회 매수 상한·최소 원금",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.DataCollectionServiceConcurrencyTest.xml",
+      "sha256": "23ff54e384714b849216deefefe0abdd86acc239d4fbcbbe91f5dacedc6fea1f",
+      "name": "com.cryptoautotrader.api.service.DataCollectionServiceConcurrencyTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.DbResetPasswordTest.xml",
+      "sha256": "1d40b8b8e234276d38067c0aa42f9cd8991bb81e1e0fc6bf30fb8a1628df628a",
+      "name": "com.cryptoautotrader.api.service.DbResetPasswordTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.DeleteGuardFollowupTest.xml",
+      "sha256": "5e2e0b8cfe7a46ddd0d30788741309c75d222e76d79632493a25705aa0debcd3",
+      "name": "com.cryptoautotrader.api.service.DeleteGuardFollowupTest",
+      "tests": 20,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.DeleteGuardPgTest.xml",
+      "sha256": "7f65060035dd103499fd531ef3a305c1c028f95f5812bc9b8b243e3396e28102",
+      "name": "삭제 보호 PG — 잠금 대기·다건 전체 거절·보호 혼합·대조군·잠금 순서·시작/삭제 경합",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 8,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.DeletionGuardTest.xml",
+      "sha256": "85e9914d6a3a580bdd550d0b8dd044ffb2d9005765384bdc099e997c8cc51198",
+      "name": "com.cryptoautotrader.api.service.DeletionGuardTest",
+      "tests": 31,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.DoubleSellGuardTest.xml",
+      "sha256": "1b518c4ede9a4644a3b0f234c23be2df2418772f24306d1cef69cb9637f769ed",
+      "name": "이중 매도 차단 — 반영되지 않은 매도가 있는 포지션에는 새 매도를 내지 않는다",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.DynamicBalanceLeakTest.xml",
+      "sha256": "618bca660c4e840c7646e4e7ba699707dda3fc6c278be78a52b9bc9aaad5b748",
+      "name": "com.cryptoautotrader.api.service.DynamicBalanceLeakTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.DynamicBlackSwanCooldownCrossKindTest.xml",
+      "sha256": "282197c32efc425e5b5ee387ecec0a82d41aa81fee5d6a4c3d722384f25f8c8b",
+      "name": "DYNAMIC BLACK_SWAN 쿨다운 — PAPER 평가가 REAL 진입을 막는가(세션 종류 간 공유 상태)",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.DynamicBlackSwanCooldownRestoreTest.xml",
+      "sha256": "d8434141b0b44181a6df618cd3e74df1dac67b3497af9d0cd567c72af0c4d1bf",
+      "name": "com.cryptoautotrader.api.service.DynamicBlackSwanCooldownRestoreTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.DynamicBlackSwanPriceGuardTest.xml",
+      "sha256": "03946951eea5a5f1f3d7495fbfeefea34114ff6e491e8b96749c9bc30bc155fe",
+      "name": "com.cryptoautotrader.api.service.DynamicBlackSwanPriceGuardTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.DynamicBuyCompletesConsistentlyTest.xml",
+      "sha256": "5015f4027ae63b7eaf55a969a76bfeb581926c00b419610db78499958dcd9142",
+      "name": "com.cryptoautotrader.api.service.DynamicBuyCompletesConsistentlyTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.DynamicBuyExternalSubmissionBoundaryTest.xml",
+      "sha256": "9c0478bf9438a305be4ba141760aa38e1b3a433963cb3a765bbe4d02b3441f1b",
+      "name": "com.cryptoautotrader.api.service.DynamicBuyExternalSubmissionBoundaryTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.DynamicBuyOuterWriteOrderingTest.xml",
+      "sha256": "84554da9385fe6eeef22445f51d24c96eeec71c44f33df2f50e39a5ae0a87f7c",
+      "name": "com.cryptoautotrader.api.service.DynamicBuyOuterWriteOrderingTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.DynamicCircuitBreakerTest.xml",
+      "sha256": "561bd7649c571b8f4a4634c69dec703545c2f4a532605d2c6fc3d54ace3645bb",
+      "name": "com.cryptoautotrader.api.service.DynamicCircuitBreakerTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.DynamicDuplicatePositionTest.xml",
+      "sha256": "e8d183781857ab45e4b706ede21655fb4bb9d06f042e126d48de502eec3132e6",
+      "name": "com.cryptoautotrader.api.service.DynamicDuplicatePositionTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.DynamicEntryLimitsTest.xml",
+      "sha256": "9890ae63e318f78a93b91bd45dae7025f931ce7b901a797fd6a80db86c1a60c1",
+      "name": "금액/BTC 후보 — maxOrderKrw·excludeCoins 생성 계약, 매회 상한, BTC 신규 매수 제외, 기존 세션·지문 불변",
+      "tests": 23,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.DynamicExchangeDownTest.xml",
+      "sha256": "a2a288fdebe0c100221ee96b397802d9d269a5c24740a5582038b361b04d2f9d",
+      "name": "com.cryptoautotrader.api.service.DynamicExchangeDownTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.DynamicFillAccountingTest.xml",
+      "sha256": "3702ea0bfa1fb009dcdca02381eebb16d40f229c8bc6046c37bb8ee7a451083d",
+      "name": "DYNAMIC 체결 회계 — 원자 경로 통합",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.DynamicGhostPositionTest.xml",
+      "sha256": "a46049081b181767a30161f86f8a94ed8980122c8e161acefd575e3c7b07642c",
+      "name": "com.cryptoautotrader.api.service.DynamicGhostPositionTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.DynamicInsufficientCandleBreakdownTest.xml",
+      "sha256": "a627b3ca807b57d4aada6dc7bd641988325920d348812f30cbac3062fd0a11f3",
+      "name": "com.cryptoautotrader.api.service.DynamicInsufficientCandleBreakdownTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.DynamicJudgeClockTest.xml",
+      "sha256": "e2436c2f6c63ef6ddd3bcb1bf958e15cb23870cb8034597966239bb4b8805fd1",
+      "name": "v1.158 DYNAMIC 판단 시계",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.DynamicMinimumCandleGuardTest.xml",
+      "sha256": "8189e66a8babf705a7221ad74e552e9fcd28684f08ea8478d421f06e676994f1",
+      "name": "com.cryptoautotrader.api.service.DynamicMinimumCandleGuardTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.DynamicPaperBuySameTickWatchlistTest.xml",
+      "sha256": "0957c00803cd2026885287d3e936b623c463e5e51d9edfcdba80d36aa634c70d",
+      "name": "com.cryptoautotrader.api.service.DynamicPaperBuySameTickWatchlistTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.DynamicPaperLiveRuleParityTest.xml",
+      "sha256": "b79516d3bd63fb2473d9e2675151c1ca42cd0ae158bb1a21bb11299402b4b15c",
+      "name": "com.cryptoautotrader.api.service.DynamicPaperLiveRuleParityTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.DynamicPaperTradingTest.xml",
+      "sha256": "bd57a959a5f25e7d12781b89527507b922e4c6f5b11b1921833bd7eecffa0a37",
+      "name": "com.cryptoautotrader.api.service.DynamicPaperTradingTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.DynamicPoolReservationTest.xml",
+      "sha256": "e3b8dfa535007c91bd5d58c2a1394ef685fca5c360256a9c7736c6b2f8f1b4f1",
+      "name": "DYNAMIC 매수 — 공유 풀 예약 통합",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.DynamicScanSelectionTest.xml",
+      "sha256": "dccce7dc00e64b00f7b7cbcd6c989abf00582e08ab4979edfba61b3da574031e",
+      "name": "com.cryptoautotrader.api.service.DynamicScanSelectionTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.DynamicScanTransitionGuardTest.xml",
+      "sha256": "b13b9fa4ed3d897a1bcca3ed8d679fd72063d13d4a96cbb5f93df3ee76dccb2a",
+      "name": "com.cryptoautotrader.api.service.DynamicScanTransitionGuardTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.DynamicSessionRowLockContentionTest.xml",
+      "sha256": "39ce7ed5ec9f0203e072a3034f7f24b11cf5107f024aea5651539f7b3a45fa26",
+      "name": "com.cryptoautotrader.api.service.DynamicSessionRowLockContentionTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.DynamicSlWatchdogNoiseTest.xml",
+      "sha256": "6ea653901a63de08d51187d434767256bd5e941d6bf4cc20475beb94259467a9",
+      "name": "com.cryptoautotrader.api.service.DynamicSlWatchdogNoiseTest",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.DynamicStopLossWidthTest.xml",
+      "sha256": "6b3b6b02fe5a8537457049093a0413887c0ac7ad3f93a20f15f3b50636dfcead",
+      "name": "com.cryptoautotrader.api.service.DynamicStopLossWidthTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.DynamicStopOptimisticLockTest.xml",
+      "sha256": "a80fc037f22c32bfacfc7f0a805d44a19230b16bc5d615fdff2bea73384851d8",
+      "name": "com.cryptoautotrader.api.service.DynamicStopOptimisticLockTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.DynamicStopRaceTest.xml",
+      "sha256": "09b7f66aa80bf9fc76cb3bb35f5df043f2f196cc0f9902359081664341c76106",
+      "name": "DYNAMIC 정지 경합 — 신규 claim 차단과 추적 지속",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.DynamicTakeProfitCapTest.xml",
+      "sha256": "e032a1874d6591e5b918aea4f02b77129265e09a03f733fbbbabe6df12dad21d",
+      "name": "com.cryptoautotrader.api.service.DynamicTakeProfitCapTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.DynamicTradingModeInputTest.xml",
+      "sha256": "e5c90471f2917e3c55da90098ed1c19e55fb45dcc90987cb88cebf089ba46c31",
+      "name": "com.cryptoautotrader.api.service.DynamicTradingModeInputTest",
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.DynamicTradingSlWatchdogRecoveryTest.xml",
+      "sha256": "fa3a2a5fc0febe03a30de441e61746c6ef27d0ac860b0b60b385e5df6cba57fc",
+      "name": "com.cryptoautotrader.api.service.DynamicTradingSlWatchdogRecoveryTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.DynamicUnlockedCapitalTest.xml",
+      "sha256": "ebef042928ab031da289e4e4ae1e36fdaeb6212d603787c0f51dc43842b0e6da",
+      "name": "com.cryptoautotrader.api.service.DynamicUnlockedCapitalTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.EngineBehaviorParityTest.xml",
+      "sha256": "318363a0c50dea2cbd383c419d55041a846b600646117285f22e9a7521e32a42",
+      "name": "FD12 — 4엔진 공통 규칙 행위 동등성 검증",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.EngineConstantParityTest.xml",
+      "sha256": "edcd77d11932e4655158a4ec952cf21098d8343ac42d4007801a93f012768c93",
+      "name": "com.cryptoautotrader.api.service.EngineConstantParityTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.EngineParityTest.xml",
+      "sha256": "e152bfe3d19c6464d374fa1ac5edc65d22028f500615477a2c14fcc950cb6c2e",
+      "name": "com.cryptoautotrader.api.service.EngineParityTest",
+      "tests": 29,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.EntryFilterIntegrationTest.xml",
+      "sha256": "818487d226b71ad7ae0c2a1a60f65f76ca37d10a282238a20810e8b19c7d20ab",
+      "name": "com.cryptoautotrader.api.service.EntryFilterIntegrationTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.EntryPauseGuardTest.xml",
+      "sha256": "6b6445802f400b6fe9f3eb838415b61aef0a7bc7332f994efb28fa87cae7c4a1",
+      "name": "FD01 — 실자금 신규 진입 일시중지 · 달력월(KST) 손실 한도 · REST API",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.EntryPriorityEndToEndTest.xml",
+      "sha256": "b69d4214f7f49af22fcbe98b46623c0bf7ed3f390e78702dd4b99ffeb297ed55",
+      "name": "코인 우선순위 종단 간 — 엔진 평가 → 회차 접수 → 마감 뒤 등록 순서 승인 → 주문 의도",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.EntryPriorityRoundsTest.xml",
+      "sha256": "ad0af738c4ff5692e92590206b9ca550e90f4855ea22d5908c274434fd5772a2",
+      "name": "코인 우선순위 — 같은 회차 후보를 사전 등록 순서로 승인",
+      "tests": 10,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": [
+        {
+          "test": "도착 순서·스레드 수를 바꿔도 승인 코인이 같다(IOTA·CRO·NEAR), 상한 초과·중복 승인 없음",
+          "message": "org.opentest4j.AssertionFailedError: [사전 등록 순서의 앞 셋] \r\nExpecting actual:\r\n  []\r\nto contain exactly (and in same order):\r\n  [\"KRW-IOTA\", \"KRW-CRO\", \"KRW-NEAR\"]\r\nbut could not find the following elements:\r\n  [\"KRW-IOTA\", \"KRW-CRO\", \"KRW-NEAR\"]\r\n",
+          "details": "org.opentest4j.AssertionFailedError: [사전 등록 순서의 앞 셋] \nExpecting actual:\n  []\nto contain exactly (and in same order):\n  [\"KRW-IOTA\", \"KRW-CRO\", \"KRW-NEAR\"]\nbut could not find the following elements:\n  [\"KRW-IOTA\", \"KRW-CRO\", \"KRW-NEAR\"]\n\n\tat java.base@17.0.12/jdk.internal.reflect.NativeConstructorAccessorImpl.newInstance0(Native Method)\n\tat java.base@17.0.12/jdk.internal.reflect.NativeConstructorAccessorImpl.newInstance(NativeConstructorAccessorImpl.java:77)\n\tat java.base@17.0.12/jdk.internal.reflect.DelegatingConstructorAccessorImpl.newInstance(DelegatingConstructorAccessorImpl.java:45)\n\tat java.base@17.0.12/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:499)\n\tat app//com.cryptoautotrader.api.service.EntryPriorityRoundsTest.assertDeterministic(EntryPriorityRoundsTest.java:217)\n\tat app//com.cryptoautotrader.api.service.EntryPriorityRoundsTest.sameApprovalRegardlessOfArrivalAndThreads(EntryPriorityRoundsTest.java:244)\n\tat java.base@17.0.12/java.lang.reflect.Method.invoke(Method.java:568)\n\tat java.base@17.0.12/java.util.ArrayList.forEach(ArrayList.java:1511)\n\tat java.base@17.0.12/java.util.ArrayList.forEach(ArrayList.java:1511)\n"
+        }
+      ]
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.EntryRoundsCrossRoundPaperDelayTest.xml",
+      "sha256": "9710a71e7f63e1eb197b476e17249bc8cf281b81730ae1ec7e4957c96e266650",
+      "name": "진입 회차 — 다른 회차의 느린 PAPER 승인이 실자금 후보를 늦추지 않는다",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.EvaluationAttemptGateTest.xml",
+      "sha256": "b194a7a0a30f448d86ab4ddf904c052c9fa17c2130ecc40a9856e2165d2e8fab",
+      "name": "com.cryptoautotrader.api.service.EvaluationAttemptGateTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.EvaluationAttemptLedgerPgTest.xml",
+      "sha256": "dae315b3aee125233ae2e27f770c2a4d06630c03a9dcaa90763afa66a5ccc932",
+      "name": "com.cryptoautotrader.api.service.EvaluationAttemptLedgerPgTest",
+      "tests": 20,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 20,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.EvaluationAttemptLedgerTest.xml",
+      "sha256": "a39de60eeabb7345fdcaf803e74724bfb8b80ad947cb57ebf8f7d5f6d7f1cc6b",
+      "name": "com.cryptoautotrader.api.service.EvaluationAttemptLedgerTest",
+      "tests": 20,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.EvaluationAttemptProtectionTest.xml",
+      "sha256": "cd5c64b2386ffc4a742ad18921374c02ad3e0cfb0c3c408193bde01525c6ebc2",
+      "name": "com.cryptoautotrader.api.service.EvaluationAttemptProtectionTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.EvaluationAttemptRestartRegressionTest.xml",
+      "sha256": "dd739905ed116171b657582bba45f3f979f5dc162f09c74e5563bd1cb5e6ea41",
+      "name": "com.cryptoautotrader.api.service.EvaluationAttemptRestartRegressionTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.ExchangeHealthRecoveryEventTest.xml",
+      "sha256": "4ced5c4958d05b41eefda74c4233cc894b2e26c10a8a961a6d1c4d29672907a5",
+      "name": "com.cryptoautotrader.api.service.ExchangeHealthRecoveryEventTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.ExchangeOutageHoldTest.xml",
+      "sha256": "77359d86327e0fa5a7e65dfadb1eba907bd852aca50af82ffe79dc70a52735fd",
+      "name": "com.cryptoautotrader.api.service.ExchangeOutageHoldTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.ExchangeRecoveryRestartTest.xml",
+      "sha256": "8e055bf3e6e94a32c2f6d9362654c8e1090a2605610ee15ec376143fda82c60c",
+      "name": "거래소 DOWN → 복구 자동 재시작",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.ExecutionDriftTrackerTest.xml",
+      "sha256": "74656a281f4f779339932a31d37c92077f0444c5f2f41b757c37f6d445e4c2e5",
+      "name": "com.cryptoautotrader.api.service.ExecutionDriftTrackerTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.ExitAbArmContractTest.xml",
+      "sha256": "f8042840523db694be23dc0d922255b8105f9b585ce87d5ebe183ec7f1aa7c77",
+      "name": "청산 A/B 팔 생성 계약 — 8개 요청 본문·저장값·지문·같은 입력 진입의 손절/익절 차이",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.ExitReasonRecordingTest.xml",
+      "sha256": "ab4ea8db063ea2d49cc197fc5d5a055de47c352933b43e38e3966cbaa9e7b61d",
+      "name": "com.cryptoautotrader.api.service.ExitReasonRecordingTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.ExitRuleCalculatorTest.xml",
+      "sha256": "e545d1307a1a38a7d08e6d63f3712da7695b80451be48ccf0f5cbafd4dc69a15",
+      "name": "com.cryptoautotrader.api.service.ExitRuleCalculatorTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.ExitRuleOverridesParityTest.xml",
+      "sha256": "ca2997a4ab36ea7bb575eedc6781c15822cacbad5ee73088e9397463d31270bf",
+      "name": "com.cryptoautotrader.api.service.ExitRuleOverridesParityTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.ExitRuleOverridesTest.xml",
+      "sha256": "edd193f3c38b4d7a090cf5b1e6bf0178bd6ef7002de50597aa32c80ffd0cbc59",
+      "name": "com.cryptoautotrader.api.service.ExitRuleOverridesTest",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.ExpectedExecutionCheckUnavailablePgTest.xml",
+      "sha256": "cd64333556f6c46b8a63f165d885c666a9d171cfeb2f6761911a79a838c215a9",
+      "name": "기대 실행 확인 PG — 다른 연결이 실행 잠금을 쥔 동안 lock_timeout 1s → 503 확인 불가, 변경·취소·잠금 잔존 0",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 5,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.ExpectedExecutionStopPgTest.xml",
+      "sha256": "ac698703f71088a010f765650bdf4a9cea3f1979278380bfdf1d1c0a7b2ee520",
+      "name": "기대 실행 식별자 정지 PG — 확인 뒤 끼어든 정지·시작, 시작·복구 재시작 중 자동 정지, 같은/다른 실행",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 7,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.ExpectedExecutionStopTest.xml",
+      "sha256": "f39566a18274f5e632631fdd976c08322d0c62237b7d10cbc80ac56e78d72485",
+      "name": "기대 실행 식별자 정지 — 같은 실행 정지 / 다른 실행 409 변경0 / 잘못된 값 400 / 기대값 없는 기존 동작 (H2)",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.Fd05HealthBriefingWatchdogTest.xml",
+      "sha256": "78f71cd32d84d7a6c3788d068c0b8e182b2ee1b80de4e0f457cdd71a14023f10",
+      "name": "com.cryptoautotrader.api.service.Fd05HealthBriefingWatchdogTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.Fd13ExecutionDriftAndApiTest.xml",
+      "sha256": "88eb8d0475468912255de253ffb81b5400e4841c86b70ff1d54b1d0598f53355",
+      "name": "FD13 1차 — 체결 드리프트 복구 및 조회 API 원천 컬럼 노출",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.FillProcessingFailureTest.xml",
+      "sha256": "c0b468893bdbe4369d0822d314a32d6f3cabfc6fded1e9e54c4e235a9a0316ca",
+      "name": "체결 처리가 실패하면 롤백되고 주문은 활성으로 남아 다음 폴링에서 한 번 반영된다",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.G1SubmitBoundaryDiagTest.xml",
+      "sha256": "f56850bac40afacc9060205b23ed70421e92eb36d8a905db7e257ae175722ee9",
+      "name": "🔬 G1 — 정지 중 WS 보호 매도 제출 경계 계측",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.GateQueueTest.xml",
+      "sha256": "b81b207ca489781ef9976515ae338f78390f406ce8f4509120792d5552c6ec6e",
+      "name": "com.cryptoautotrader.api.service.GateQueueTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.H4TrendExpansionEndToEndFlowTest.xml",
+      "sha256": "80db9cc97310c02fe5369356edc3eb5fe583ff317a3b53c1f7924145e2c993f9",
+      "name": "com.cryptoautotrader.api.service.H4TrendExpansionEndToEndFlowTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.H4TrendExpansionPaperIsolationTest.xml",
+      "sha256": "4108fe17b10877f646ec52eacdd1e8253e124849f7f4b9894ac57dc688c1685b",
+      "name": "com.cryptoautotrader.api.service.H4TrendExpansionPaperIsolationTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.InsufficientCandleTallyTest.xml",
+      "sha256": "f65762a964428196f0838c36cf3b670d4b8f40dd1c0b83469f69a0e81a38057f",
+      "name": "com.cryptoautotrader.api.service.InsufficientCandleTallyTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.IntentPrecommitAndOnceOnlyTest.xml",
+      "sha256": "90d9436296b241946582676063d355786c8a3a454e8868261df16bddb01bd61c",
+      "name": "V84 보완 — 선커밋 증명·claim·철회 경합·종단 간 정확히 한 번",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.KillCriteriaPaperVisibilityTest.xml",
+      "sha256": "3065dac21ee821c5a14a29146fa2a347cb99fb9044e8cb8d41a194574d2e9966",
+      "name": "com.cryptoautotrader.api.service.KillCriteriaPaperVisibilityTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.KillCriteriaStrategyDisableTest.xml",
+      "sha256": "7a56e01d59b94f324c7e5fdf84deab1e98606708276f707aa4d81a69865758b6",
+      "name": "com.cryptoautotrader.api.service.KillCriteriaStrategyDisableTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.KillCriteriaTimeframeDisableTest.xml",
+      "sha256": "1c46552b856a42efdc2d8a68444308fedf744a82c4e3105fb99e1bfb17989ea4",
+      "name": "com.cryptoautotrader.api.service.KillCriteriaTimeframeDisableTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.KrwRestoreRollbackRetryTest.xml",
+      "sha256": "9c81d25b3028eb67b56d0786eefb303c854eae8a6cd07cf1899f371d57db2b3d",
+      "name": "정지가 롤백된 뒤 재시도해도 KRW 복원은 한 번이다 (선행 조건 5)",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.LateFillCorrectionTest.xml",
+      "sha256": "567c6fb6a202a551f850b46b7b1d3a1c4eac6b4192a8ea7cc5541511b79fd850",
+      "name": "늦은 체결 정정 — CLOSED 재개방 금지·기준가 보존",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.LateOrderSubmissionAfterStopTest.xml",
+      "sha256": "7e41879cbf7cf80c8658ef2aeb1d329693440b447ba25fdaa18889f43a2e0fa4",
+      "name": "정지가 완료된 뒤에는 신규 매수가 제출되지 않는다 (선행 조건 5)",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.LegacySellPolicyTest.xml",
+      "sha256": "29fcecfda5d0b148ec45457ffc0aacbd5edb7e8b53fd8e7f67b65c988d755bfb",
+      "name": "판별 불가 매도 — 경계 시각과 경계 불명 시 보류",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.LimitedTestExchangeRecoveryTest.xml",
+      "sha256": "795484712317e52912c0aca98cc3e86998ba49591f4a6f5766fd8fa09119323f",
+      "name": "N01 거래소 DOWN → UP — 제한시험(SMA20)은 재개하지 않고 최초 started_at 을 보존한다",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.LiveEmergencyStopUnderConcurrentWriteTest.xml",
+      "sha256": "c9c93933f533f0255ca85cec7addd0756f97904c21ac4a72670a44ff9d78b785",
+      "name": "LIVE 비상 정지 — 동시 쓰기 중에도 정지·청산이 끝난다 (선행 조건 5-b)",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.LiveLossWindowPgTest.xml",
+      "sha256": "8f0d1c17520c21313bfdcabde21a0bfaeef8f52f66c4f3fe37daca20b4b1b6e3",
+      "name": "v1.154 §3 LIVE 일/주/월 손실 합산 — 세션 매도 확정 손실 (로컬 PostgreSQL)",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 7,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.LiveOneEntryLimitPgTest.xml",
+      "sha256": "98736662b3a7701dafc8e6e11721ed204796d76438ea4ce8e5e679688086cf32",
+      "name": "LIVE 새 매수 의도 최대 1회(maxEntries=1) — 옵션 없음 불변·입력 거절·재진입·동시·롤백·UNKNOWN/철회·종류 분리·새 트랜잭션·조회 실패",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 9,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.LiveOneEntryParamsTest.xml",
+      "sha256": "99efdfc421d39d866b3500cda79852f032d56e6399f816e78ba1fc20af0ac3a5",
+      "name": "1회 제한 옵션 — 지문 입력 불변/분리 · 청산 해석 무시",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.LiveOneEntrySmokePathPgTest.xml",
+      "sha256": "8beb5b7facf28a38f839499eb53ad647335dcb1e5c689b4f3f16409143dfdb9c",
+      "name": "1회 제한 B — 실제 LIVE 경로(생성·시작·매수·매도·재진입 거절·정지·재시작 거절) + 게이트 v3 합성 (격리 PG)",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 2,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.LiveSellIdempotencyTest.xml",
+      "sha256": "8afe4d71556721851b9c3b783e96c6930b8d04d2fcdecaa0a8f7bed37202c418",
+      "name": "com.cryptoautotrader.api.service.LiveSellIdempotencyTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.LiveStopUnderConcurrentWriteTest.xml",
+      "sha256": "41ef850247a5ad047de40fc39b6baa1b8236bd3252c0851e2a3c060ebbdc69c8",
+      "name": "동시 쓰기 중에도 실전매매 정지는 성공하고 매도는 한 번만 나간다 (선행 조건 5)",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.LiveTradingMaxHoldHoursTest.xml",
+      "sha256": "2d026201b42471250b989f699eae2a7f923f8dbaf16df61cc5c8b9aeb297d2c6",
+      "name": "com.cryptoautotrader.api.service.LiveTradingMaxHoldHoursTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.LiveTradingMultiSessionParamsTest.xml",
+      "sha256": "c28a17bc332fe1cc006832b1c860d8b7cc9bbda000a9ae61dc9f491cf3351dcb",
+      "name": "com.cryptoautotrader.api.service.LiveTradingMultiSessionParamsTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.LiveTradingReliabilityTest.xml",
+      "sha256": "5eca8245297d134662d3306288888687a530ed1ca17827e6216f3c911049f32b",
+      "name": "com.cryptoautotrader.api.service.LiveTradingReliabilityTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.LiveTradingSlWatchdogRecoveryTest.xml",
+      "sha256": "89a90e4e2af728cfdb2a309db5e0a5a592b57d146fb0cf2c8a46e8ecdb7b2a1a",
+      "name": "com.cryptoautotrader.api.service.LiveTradingSlWatchdogRecoveryTest",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.LiveUntrackedBalancesDetectionTest.xml",
+      "sha256": "d049e3cf759680f4da7de373ee850f33eb60895952177656bb0c66fd05d4459a",
+      "name": "§15-역 미추적 잔고 감지 — 결함 3건 해소 및 모의 격리 검증",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.MarketBuyUnusedFundsTest.xml",
+      "sha256": "e5cb715e9f455d6352c7e0e91db554a84d37bdf3a4e5ce1568c1dd7a705f195d",
+      "name": "요청액보다 실제 사용액이 작은 시장가 매수 (회귀 사례)",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.MarketDataCacheCoverageTest.xml",
+      "sha256": "266e9b9a51e6c332c5c1fb10872d88544a203a0eddd7b4dde843e1136cb2a0d2",
+      "name": "com.cryptoautotrader.api.service.MarketDataCacheCoverageTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.MarketDataFetchFallbackTest.xml",
+      "sha256": "28f6dd68fae4af96b30b34865d2d6983e81ecdc48bcc296c5c065bee92d34cae",
+      "name": "캔들 캐시 — REST 실패 시 캐시로 대신, 원자적 upsert",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.MarketDataSyncEntryFilterTest.xml",
+      "sha256": "fb236dc7cd9246c85a9f010189db79613528b4e15b8e3467862149fc0485e18f",
+      "name": "com.cryptoautotrader.api.service.MarketDataSyncEntryFilterTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.MarketDataUpsertIsolationTest.xml",
+      "sha256": "b3a43e039b8e65ab596ed33ac070f15bfe8d7e947833b777fbfb1e6d9fb4a3aa",
+      "name": "com.cryptoautotrader.api.service.MarketDataUpsertIsolationTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.N15EntryExpiryTest.xml",
+      "sha256": "a7508fc0a56a6b91c5b5c1b16ae0b29645d75bd3ef2641abf77015e236650766",
+      "name": "N15 승인 실행 만료 — E=D+W 이상 새 예약·매수 의도 없음",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.N15FinalApprovalBoundaryTest.xml",
+      "sha256": "a86327bc2ba8ed4647161cac145efaab34ef4fa15b43705f675604186eb85203",
+      "name": "N15 최종 승인 경계 — 한도 조회·세션 잠금·의도 승인 중 E 도달 시 차감·의도 없음",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.N15PgLockWaitExpiryTest.xml",
+      "sha256": "ea57c4c55801537a078a986fcbe643e41f2aa5ed4991b31c3b3b1bc5ad624594",
+      "name": "N15 실제 PostgreSQL 잠금 대기 중 E — LIVE 계좌 잠금·DYNAMIC 세션 행 잠금, 차감·의도·슬롯·거래소 0 · 대조군 정상 진입",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 5,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.N16InvalidPriceReproTest.xml",
+      "sha256": "caaabda445f2716e48043e5d17bd7b230e808e64cf5e93e025a9b8bb48256aa2",
+      "name": "N16 재현 — 비정상 가격·관측 시각",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.N17RestInvalidPriceTest.xml",
+      "sha256": "7ca99c30cbf480e4efd6371db32740ce9f10cb0ff5149a871ea575c38a2a6ca4",
+      "name": "N17 SL 감시기 REST 강제 갱신 — 0·음수는 INVALID_PRICE·발행 0·가격 이상 문구, 정상 값 뒤 회복",
+      "tests": 24,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.N19RestFallbackItemDefenseTest.xml",
+      "sha256": "ebb39b46b213586c98c04cb6a6616d15b5c223013621478e0219c800e53904f0",
+      "name": "N19 REST 전역 폴백 — 0·음수·형식 이상 항목만 건너뛰고 앞뒤 정상 코인은 발행·보호 매도 유지, 내부 예외는 숨기지 않음",
+      "tests": 23,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.N20HeldMarkItemIsolationTest.xml",
+      "sha256": "acb93563ffb1353901ff5c9b8e4fb0ddc353aa2ef0b75df22b8123082ad4a460",
+      "name": "N20 보유 시세 보강 — 항목 격리·고정 기록 계약",
+      "tests": 33,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.O1O3LogContractTest.xml",
+      "sha256": "6d7bfaa0858fd11b4dc31f67a46bbbcb6969f9ca113dd384f4bdc20a1aaac065",
+      "name": "O1·O3 로그 출력 계약 — 강제 갱신 WARN/ERROR 원문 없음·수준/건수/결과 유지, 실시간 손절 문구 중립(REST·WS 모두)",
+      "tests": 17,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.OperationalHealthCheckServiceTest.xml",
+      "sha256": "71f967d272f00f1e81392872af44e89dea18aa77cb6dc2beb0e7dfc53b33f361",
+      "name": "com.cryptoautotrader.api.service.OperationalHealthCheckServiceTest",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.OrderExecutionEngineSellPriceTest.xml",
+      "sha256": "f87ca0b55283ec950934ba3d52c76de3d5d4f831c23bd7b5583f9806ac51d7a2",
+      "name": "com.cryptoautotrader.api.service.OrderExecutionEngineSellPriceTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.OrderExecutionEngineTest.xml",
+      "sha256": "938eae1a6022575591ae5fca064ce394beec63aa5f6eca028f191c5d78876d67",
+      "name": "com.cryptoautotrader.api.service.OrderExecutionEngineTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.OrderExecutorDrainPredicateGapTest.xml",
+      "sha256": "4ab2402e1ea94157aab77aa1fd415ee53a54c727553204627c4ee4d08ea87f35",
+      "name": "orderExecutor 대기 조건 공백 — 놀고 있는 작업자 경로에서 비워짐 ≠ 완료",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.OrderSubmitAfterCommitTest.xml",
+      "sha256": "593d1a0a932f1159a3e1925864a80bceed7d29984ad4866fef3d4bc584665d81",
+      "name": "com.cryptoautotrader.api.service.OrderSubmitAfterCommitTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.PaperExitsWithoutCandlesTest.xml",
+      "sha256": "daea85a8e156038dc66d05c004639394b7e30d76ac3fc9385221683fae3b1a57",
+      "name": "com.cryptoautotrader.api.service.PaperExitsWithoutCandlesTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.PaperLiveAlignmentTest.xml",
+      "sha256": "14fedaa649899f0cfd5d4139c12c4c230023527bb392080bc319a8f572287362",
+      "name": "com.cryptoautotrader.api.service.PaperLiveAlignmentTest",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.PaperProtectedSessionStopGuardTest.xml",
+      "sha256": "c825a31af8620465e484b0b9fdf310f15cca9e5f378f6b9dcbfe1b05460a1def",
+      "name": "com.cryptoautotrader.api.service.PaperProtectedSessionStopGuardTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.PaperSessionPromotionServiceTest.xml",
+      "sha256": "0e9e78633fe43dcfb9d25a33ff37e4a607ac286dfb230704113a590b07ab961c",
+      "name": "PaperSessionPromotionService 인메모리 notifiedSessions 정리 검증",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.PaperSessionSlippageTest.xml",
+      "sha256": "d3deecdf446aaf69aee85b885696d8d6fe1fb65dcc3befb7fb3a8c68af6ff27a",
+      "name": "모의투자 세션별 슬리피지 — 기존 세션 불변 + STRESS 팔 반영 (V95)",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.PaperSessionStrategyParamsTest.xml",
+      "sha256": "b56ced5fdc2ca1942aab62416996592b2a6172fbc20eb4406a42ee10603a55bf",
+      "name": "com.cryptoautotrader.api.service.PaperSessionStrategyParamsTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.PaperStopUnderConcurrentWriteTest.xml",
+      "sha256": "8ccc911f1e08fd8b7f9920fcf6b981251822686f368f99b79b5d326a861c7e19",
+      "name": "동시 쓰기 중에도 모의투자 정지는 1회로 성공해야 한다 (선행 조건 5)",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.PartialSellRealizedPnlPgTest.xml",
+      "sha256": "12e6d8c3b9d586e3c5813b6c15cdb4d0b1bb55a87bd945fc5b6508c7b87fca61",
+      "name": "v1.155 §4-1 부분 매도 뒤 실현손익 — 덮어쓰기 없이 다리별 합 (로컬 PostgreSQL)",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 7,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.PerformanceSnapshotS5PgTest.xml",
+      "sha256": "3a2bb018d6a25d76d1a14aa522b0ff125d61c4993275d7b79b546af5083ec695",
+      "name": "com.cryptoautotrader.api.service.PerformanceSnapshotS5PgTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.PhantomKeepsConfirmedPnlPgTest.xml",
+      "sha256": "27fa133c87f3bca7d990eb43e33a8567d9f2652c68ab5432eb05b605f447e352",
+      "name": "v1.157 §125-7 phantom 추정 청산 — 부분 매도 확정 손익 보존 (로컬 PostgreSQL)",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 4,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.PoolLossLimitTest.xml",
+      "sha256": "a7e3f3dbf09e7944819497726865d0b754c2dfd39515c5ea1478257e91e52c64",
+      "name": "공유 풀 손실 한도 — 고정 분모 · 순자산 · 24시간",
+      "tests": 22,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.PositionLimitMonitorAlertTypeTest.xml",
+      "sha256": "40cd48e8fc1aa84f8834e4dd949623aef5d174b6a21be8c060071136e147fde2",
+      "name": "FD04 — PositionLimitMonitor 판정 불가 경보 유형 분기 및 회복 안내 유지",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.PositionLimitTest.xml",
+      "sha256": "f1ff78b2f3da5195aaafba5cc46cdbfa22883a29ab1afddb8d6bc577ba86d096",
+      "name": "포지션별 한도 — 진입 배정액 · 포지션 고점 · 차단 · 정지",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.PositionLostUpdateTest.xml",
+      "sha256": "0abed2d5ae76c3c9d71981f1e62716ccf5db4e535cbd0ccd90c23645a6c4a5b2",
+      "name": "포지션 갱신 유실 — 낡은 엔티티 저장·평가손익 기록이 다른 경로가 커밋한 청산을 되돌리지 않는다",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.PositionStateTransitionNoAmbientTxTest.xml",
+      "sha256": "1b78ec8980bbea6fa87ee42b39756afa1117ee8fd73bb9a4c5c0279309d92895",
+      "name": "포지션 원자적 전환은 트랜잭션 없는 호출부에서도 동작한다",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.PreStartLimitedTestCandleSupplyTest.xml",
+      "sha256": "8ea0e9e7ae4f900e4715443bab55afb81241f4e96af675440388da1bf566b581",
+      "name": "N08 — 제한시험 시작 전 BTC H1 수집: CREATED 유지·수집만, 일반 CREATED 제외, 시작 뒤 중복 없음·종료 뒤 제거",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.ProfitTrailingIntegrationTest.xml",
+      "sha256": "11e557d02fa6af8f7c9499b070251ece356dbc67c27d94e02b8a657f3d4975ff",
+      "name": "com.cryptoautotrader.api.service.ProfitTrailingIntegrationTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.R5RealCashflowRiskTest.xml",
+      "sha256": "f791ec5825628c6293dc0c401a15fe55a6daaca2f6086e6b4b92325ce666a8da",
+      "name": "E R5 — 실제 매수→매도 커밋 뒤 위험 입력: 이익·수수료 경계·손실에서 LIVE 관례 손익과 PAPER 위험 손익 부호 일치, 연속 손실·일 손실 판정",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.RateLimiterEmergencyStopTest.xml",
+      "sha256": "82202184bef91b9a561b646b7d28064e29668de57767e84b618ece2a5a38d2c8",
+      "name": "com.cryptoautotrader.api.service.RateLimiterEmergencyStopTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.RealBuySummaryPgTest.xml",
+      "sha256": "06f537af235a6a0f2a73a59b761900dfd198eb09eb4d574786c7ca434061d2ef",
+      "name": "공유 풀 REAL 매수 요약 적재 (격리 PG)",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.RealLossGlobalPgTest.xml",
+      "sha256": "bd5cc93fde5986e35844e9395b1e736f7f15fa738828201a935c91d1ac9a9076",
+      "name": "v1.157 §125-6 전역 REAL 확정 손실 — DYNAMIC REAL 손실 실패 재현·판정 변화 (로컬 PostgreSQL)",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 3,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.RealLossThreeFormulaPgTest.xml",
+      "sha256": "d2feab9cd8d6dab30a18f1a7210a47b3a3435acdade5fcf7f3405bc095210b1a",
+      "name": "v1.158 결정 2 — 실자금 손실 세 보호식 (로컬 PostgreSQL)",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 8,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.RealNextBarClockTest.xml",
+      "sha256": "d3ee0b181c1cb396068cdfeda210089c3627c53478f03df67755f6621bba2cf5",
+      "name": "D 실제 다음 봉 — 공통 시계로 마감 1µs 전(형성 중)·마감 정각(새 닫힌 봉), 마지막 평가 표시를 지우지 않음",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.RealtimeProtectionFairnessTest.xml",
+      "sha256": "16506e3c3f9e99f29fe792b8f9f0bb76dfc5e5c3ea5bef3291b1bf8687b8d187",
+      "name": "v1.155 §2 F 전달 경계 — 유계 묶음·재접수 공정성 (단위)",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.RealtimeProtectionSaturationTest.xml",
+      "sha256": "0a0f08aebf030dfb31587860df2d2f462fb7b35ae118cbb2702003981479de98",
+      "name": "F 실시간 보호 전달 — 실행기 포화 중 발행 지속·시세 장부·LIVE/DYNAMIC 손절 주문 의도·중복 없음·비가격 방어·해제 후 처리",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.RealtimeProtectLinesTest.xml",
+      "sha256": "a88e01227cae105056c300c398a0499fd7c015e6db8d63a3bc0362cdbce36013",
+      "name": "v1.157 §125 RealtimeProtectLines — 실제 판정 규칙과 첫 발동",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.RealtimeThrottleCrossingTest.xml",
+      "sha256": "360723627d5ccedcddf1602572e07d74a09c0293c31fad2584a78eb00b3838c3",
+      "name": "v1.155 §4-2 실시간 점검 간격 — 보호 가격 첫 통과 시세 (LIVE/DYNAMIC 직접 처리기)",
+      "tests": 21,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.RequestedFundsFallbackImpactTest.xml",
+      "sha256": "f253a08bd9cc07863fcab9ddc8550fa73def28096d673f970113ab9982d18d67",
+      "name": "요청액 폴백의 전달 범위 — 평균단가·손절·익절·실현손익",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.ReservedInputCreateGuardTest.xml",
+      "sha256": "b74b9681937baf4aadf6d65343304e15bc1426693af0435f01446ed1e7d59dd6",
+      "name": "신규 실자금 생성 — 서버 입력 키 거절(최소안A)",
+      "tests": 18,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.RiskCircuitBreakerOrderTest.xml",
+      "sha256": "1d0e73d91fa18ca00297ef3a9a49c9be3704639075a00286a0fe5a4aec084944",
+      "name": "서킷 브레이커 순서 — 비활성·MDD 는 CLOSED 조회 0, 연속 손실 경로는 종전 결과",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.RiskConfigMissingTest.xml",
+      "sha256": "c8e3c5f75886450b33e18c7a3057f9ad8f1e7c01425b4c5b9d0cef5457f69b66",
+      "name": "com.cryptoautotrader.api.service.RiskConfigMissingTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.RiskManagementServiceTest.xml",
+      "sha256": "898378132c08acb86b28bb60cffa4246af1c29ddf3581a5deaec7ac729c3723a",
+      "name": "com.cryptoautotrader.api.service.RiskManagementServiceTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.RulesetFingerprintTest.xml",
+      "sha256": "d9674c59d95ba0449f0b4bbbdc17f3ea98729e1f7398577044ceea743f9c00aa",
+      "name": "com.cryptoautotrader.api.service.RulesetFingerprintTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.RulesetRegistryCompositionTest.xml",
+      "sha256": "3a64b8c03e2614b008e4c0a6e691cabcf9f71de97ffe9399237c5e84f18ddeb1",
+      "name": "com.cryptoautotrader.api.service.RulesetRegistryCompositionTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.SchedulerProfileCleanupTest.xml",
+      "sha256": "dd6e3dc6811023f5faa9db7fed94b319568748e0250eff55a79726af88237bc2",
+      "name": "scheduler 프로필 — 정리 작업이 대기 행을 가져간다",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.SellQuarantineReleaseTest.xml",
+      "sha256": "5eafce5c1503ef1c51405dfeb1a0b52338164a818d06e3e85955062605432243",
+      "name": "매도 격리 해제 — 기록을 남기는 반영 표시",
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.SessionBalanceUpdaterTest.xml",
+      "sha256": "870d4fe62e64ba18302e078a0f2ed9d47be2c09c41e087f20a4356dac348a524",
+      "name": "com.cryptoautotrader.api.service.SessionBalanceUpdaterTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.SessionCapitalGuardTest.xml",
+      "sha256": "d6559c75a44f4e85ecbfe96dee565ef564f5a5270707832680ec668021a4b0c3",
+      "name": "com.cryptoautotrader.api.service.SessionCapitalGuardTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.SessionEquitySnapshotServiceTest.xml",
+      "sha256": "c8cf60741a3ba2dc975fd45c5f33308478584f555da78e35c9c2c80a8450e53f",
+      "name": "FD03 1차 — 세션별 순자산 스냅숏 수집·조회·보호 경계",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.SessionKindIsolationTest.xml",
+      "sha256": "08e9afdd7495882fd7eeb34da97a2952ea8cdb44359a02081a7c31606850fe1f",
+      "name": "com.cryptoautotrader.api.service.SessionKindIsolationTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.SessionLlmTelegramDeliveryTest.xml",
+      "sha256": "d0c534e30887378e7912d6166a80f4ed274e5ef3f6bab893e0c8ee9d87b4d296",
+      "name": "com.cryptoautotrader.api.service.SessionLlmTelegramDeliveryTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.SettlementAtomicityTest.xml",
+      "sha256": "284cf8fe985a5d53d0d6e4c3bdff1923c8ff411e9f425264a233427a5441aa25",
+      "name": "정산 원자성 — 중간 실패와 재처리 (주문·잔액 범위)",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.SettlementIdempotencyTest.xml",
+      "sha256": "97150bd6a45ffaaca6fbe5ac01d5c3b1bbd4e8a53e62815a7c997abd6d447212",
+      "name": "정산 멱등성 — 반복·역행·수수료 변경 (설계안 §5.1)",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.SettlementRoundingPgTest.xml",
+      "sha256": "daad3f9aab1c655a7a460f78e0216aa80cb1c9dec59b5227e35b3ae34277c9ee",
+      "name": "com.cryptoautotrader.api.service.SettlementRoundingPgTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 8,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.SharedLoopRoundsActiveTest.xml",
+      "sha256": "a5afcb3f38894bb40f5c59cc95c923ef0a56be763f37410b231372ff331544c2",
+      "name": "회차 활성 공유 루프 — 기존 76 + 새 9(LIVE_ALIGNED) + REAL 후보·포지션: 기존 결정·REAL 불변, PAPER 는 REAL 뒤",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.SharedMarketDataExecutorSaturationTest.xml",
+      "sha256": "cfb6d9a13644e646cea722e144d09c9d470e66ddef3d27a3fc4554fdcd367e49",
+      "name": "F 공유 marketDataExecutor 실제 포화 — 포화 중 발행·해제 회복·대기열 지연 (래치·Future·장벽)",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.SharedPaperLoopIsolationTest.xml",
+      "sha256": "46775d7f39da1f3e892589ef175f657a234ccd9cf366ecee89461d74f281c777",
+      "name": "공유 PAPER 루프 — 기존 76 + 새 9: 기존 결정 불변·순서·REAL 표 불변·틱 시간",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.SharedUniverseServiceTest.xml",
+      "sha256": "fd18878337680bc1a66314e10089a08e2886326531314ebd22f384cdce536085",
+      "name": "com.cryptoautotrader.api.service.SharedUniverseServiceTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.SignalQualityDelistedMarketTest.xml",
+      "sha256": "cf82b9d3938f67a7b093605f8d9f42b22ac8352a09fac7729bd139afd8ada744",
+      "name": "com.cryptoautotrader.api.service.SignalQualityDelistedMarketTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.SignalQualityHoldBaselineTest.xml",
+      "sha256": "7cdb77f5887e1dddd0ab8c70a37fe5b4ab585d3098951e9a8cd96f6b77f3b5f1",
+      "name": "com.cryptoautotrader.api.service.SignalQualityHoldBaselineTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.SlWatchdogFreshnessTest.xml",
+      "sha256": "d1e0b544b265eac0805541ec28a48118786c5489ea240e3509cb5a2c7cae4f2d",
+      "name": "N02 보완 SL 감시기 — 낡은 REST 응답은 점검·매도·재개 문구 없음, 신선한 응답은 실제 점검 기록",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.Sma20LiveAlignedGapsTest.xml",
+      "sha256": "f9cdf0a1465441e05121fdf40b7540417ed6476375b48d7aebb9240cc6a5877c",
+      "name": "SMA20 LIVE_ALIGNED 남은 차이 — 평균가·급변 간격·위험 관문·가격 없는 시간 청산·정지/청산 경합",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.Sma20LiveAlignedPaperSameInputTest.xml",
+      "sha256": "24c920f11efff1dfc7ffba7c4c2cd813198fd987801591a7fdca9f08e7732669",
+      "name": "SMA20 같은 입력 LIVE↔PAPER(LIVE_ALIGNED) — 판단 흐름 정렬 확인",
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.Sma20LivePaperSameInputTest.xml",
+      "sha256": "65d6c17c10ed991003f6ff5a64df20524045a810541230627e6ec46871ebfc43",
+      "name": "SMA20 같은 입력 LIVE↔PAPER 비교 — 진입·관문·회차·가격·장중 SL/TP·시세 무효·위험/한도·청산",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.SnapshotBoundaryRaceTest.xml",
+      "sha256": "01ba0cdc89816be6db81202e353513005659c8b3d1f45f8469b9a76bf432dbbc",
+      "name": "잔고 스냅숏 · 로컬 약정의 시간 경계",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.StaleRealtimeExitTest.xml",
+      "sha256": "2b07560cf60ebeb3759f9bcd4eecf1bfe5653edf047148a9080136276cc53f59",
+      "name": "N02 낡은 실시간 시세 — 관측 시각이 유효기간을 넘은 가격은 보호 매도를 내지 않는다",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.StartedAtPrecisionPgTest.xml",
+      "sha256": "8d441fb8a8352eedd17b85a524fe390c03d52c2b58953c5a5dfa83b749e514ca",
+      "name": "시작 시각 저장 정밀도 — 실제 PG 에서 나노초 → 마이크로초 반올림(0.5 올림·초 경계), API 목록 = DB 값",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.StopVersusInFlightExitRaceTest.xml",
+      "sha256": "c4c814dcb1d6200c715092fbc222b7f885d1acb2d1aa341f9290f2885ddae03f",
+      "name": "#5 정지 ∥ 진행 중 청산 — 매도 1회, 정지 후에도 포지션 추적 유지",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.StrategyCatalogTest.xml",
+      "sha256": "7526a4064e1eee5226b135d6749d6151f974cb7adb67daafe54dda65f020506a",
+      "name": "StrategyCatalog — 레지스트리 1:1 정합성 및 4-티어 분류 검증",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.StrategyEnablementGateTest.xml",
+      "sha256": "f31ee84135c5dde9b6b8e3ed1845ec863dc98ec914273b9ce475acf19efb83e4",
+      "name": "com.cryptoautotrader.api.service.StrategyEnablementGateTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.StrategyKillCriteriaDecisionTest$CapitalProtection.xml",
+      "sha256": "6a9b2430b396f41aa56b5a61461b8f6a19a48fa811760705c7cb6d07ef1c7744",
+      "name": "A. 자본 보호는 세션 단위이고 거래 0건이어도 발동한다",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.StrategyKillCriteriaDecisionTest$EdgeSafetyNet.xml",
+      "sha256": "eee25919184079ec51d727426d16bd67f7fb234cd2a2bfc053654e6fde050351",
+      "name": "B. 엣지 판정은 코인을 가로질러 합산한 그룹에서만 본다",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.StrategyKillCriteriaDecisionTest.xml",
+      "sha256": "c661344cec74b4593cf4ce562102e3d2ab7a1d3df0fe0413a38ef7c0463da9ba",
+      "name": "com.cryptoautotrader.api.service.StrategyKillCriteriaDecisionTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.StrategyLiveStatusRegistryTest.xml",
+      "sha256": "d6ae66745976e8f49ca63c40ce7cc1836afa30128450ef8ed18a43ab31a5f465",
+      "name": "com.cryptoautotrader.api.service.StrategyLiveStatusRegistryTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.StrategyLogTimeframeTest.xml",
+      "sha256": "77a62cd6d6049dd52b8fd7a239347abcaac4f30a2b5037ad59d50da974c95ee8",
+      "name": "com.cryptoautotrader.api.service.StrategyLogTimeframeTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.StrategyPromotionGateTest.xml",
+      "sha256": "35b834b724acc30209ad8933605ac6fbce5b7f695d103b0ea32b801dfcad63cb",
+      "name": "Phase 1-B 승격 게이트 — LIVE·DYNAMIC EXPERIMENTAL/DEPRECATED 차단 및 PAPER 허용",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.StrategyStrictDeprecatedAndListStatusTest.xml",
+      "sha256": "c7cc52abbb2e92512a8b78e988843bcba0abcae95c0a35da6558828a53aa3353",
+      "name": "com.cryptoautotrader.api.service.StrategyStrictDeprecatedAndListStatusTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.StrategyTimeframeConstraintTest.xml",
+      "sha256": "e5eb0604784a862eee1b2ba136de47cecf46a6481d998d47cb0d04953ad228f1",
+      "name": "StrategyEnablementGate — 전략별 허용 타임프레임 제약",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.StrategyWeightOptimizerEncodingTest.xml",
+      "sha256": "9f45a412385e7712628ed7b4f9ffaa4f75b5b389127913a6dbbcdc5cd6691307",
+      "name": "com.cryptoautotrader.api.service.StrategyWeightOptimizerEncodingTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.StrategyWeightOptimizerTest.xml",
+      "sha256": "1af541c75a100088ba12c1409315698713a0bd8b14f4ffc43ca7fe6b28dc853c",
+      "name": "com.cryptoautotrader.api.service.StrategyWeightOptimizerTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.SubmitOrderBoundaryProbeTest.xml",
+      "sha256": "c9767d196e0517d8bdd2628d1bf4f48f8c3535143ad1a73e9d5f46622233366a",
+      "name": "진단 — 정지 청산 제출의 스레드·트랜잭션 경계를 단계별로 고정한다",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.SubmitPollRacePgTest.xml",
+      "sha256": "958d655150e2c840f87f496142fe749599cfc9b78018684b859a88eaa562e53a",
+      "name": "제출 결과와 미해결 제출 해소의 커밋 순서 경합 — 실제 PostgreSQL (v1.167)",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 10,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.SubmitPollRaceTest.xml",
+      "sha256": "6eac7b1086420637a1b1abe63a1c3243ebb0c6a4a4434e4a78584ed9a7346f82",
+      "name": "제출 결과와 미해결 제출 해소의 커밋 순서 경합 (v1.167)",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.SubmitRejectionClassificationTest.xml",
+      "sha256": "1687a81e4977283e644e0eee26c55e321b4a9fc80d0e4fef3341d2f0cdb10369",
+      "name": "com.cryptoautotrader.api.service.SubmitRejectionClassificationTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.SubmitResponseUnknownTest.xml",
+      "sha256": "9e332dee36552ea3b70aa987c6cf19fb1c6cc04d046ef3ee55d1c5f3feb99929",
+      "name": "거래소가 접수했는데 응답이 없을 때 (선행 조건 5)",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.SupervisionLeaseApiTest.xml",
+      "sha256": "11aa0d1edb24fa47de201861efad865caa5ffccfea6378a2e1099d0332740004",
+      "name": "감시 임대 API — 인증 필수·GET 은 임대를 만들지 않고 핀 미노출·본문 형 검사(boolean/실수/문자열 TTL)·TTL 범위·비활성 거절·정상 부여",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.SupervisionLeaseConfigTest.xml",
+      "sha256": "995e0a49c74666f23fa8caf75632b45805edfb57d15c944a8d1ce421425f72f5",
+      "name": "감시 임대 설정 해석 — 비활성·부분 설정·형식 오류·정상, 기동 ID 는 인스턴스마다 다름",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.SupervisionLeaseFingerprintTest.xml",
+      "sha256": "f7ddf7a838803a91f86af291ff0f4a073c370926ee824e3e443a79d63536e763",
+      "name": "감시 임대 지문 — 회원 REQUIRED·회원 밖/비활성 불변·설정 무효 CONFIG_INVALID·임대 부여/holder/기동 ID 무관·PAPER 무관",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.SupervisionLeasePgTest.xml",
+      "sha256": "2ce3a4cbaba1033d033c821b53a1e585d860799ce9ef4170d2311d55f0534ae9",
+      "name": "감시 임대 — 최초 무임대·기동 교체·TTL 만료·유효 승인·동시 갱신/예약·다른 holder/설정 오류·보호 청산/회원 밖 무영향·한도 우선 (격리 PG)",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 12,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.TelegramCriticalRetryTest.xml",
+      "sha256": "15e9d2c8006625c26521cc3cd2340a2cfa164f1f9a283b54c1411898ad104709",
+      "name": "com.cryptoautotrader.api.service.TelegramCriticalRetryTest",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.TelegramDynamicEmergencyRetryTest.xml",
+      "sha256": "ee1b19d8b19408a574945cbc76470884f835c7f88ebc1ad0e3ef0169e32c7fbd",
+      "name": "com.cryptoautotrader.api.service.TelegramDynamicEmergencyRetryTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.TelegramMarkdownFallbackTest.xml",
+      "sha256": "d6719b6813830894dfc6d79ffc17d43ddf69154a0cf356952c5f81da84f657b3",
+      "name": "com.cryptoautotrader.api.service.TelegramMarkdownFallbackTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.TelegramMinimalAlertTest.xml",
+      "sha256": "b2ec86de169ce7982014b9581a08550b5b55b034475b1742efaf24c42328f717",
+      "name": "최소 알림 — 종류#ID·재기동 표시·꺼짐 버퍼",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.TelegramQueueRejectTxIntegrationTest.xml",
+      "sha256": "9b74437de3d309c08e4e1ffed59c4807356e50b5df0d392f70c2213149ff9a0e",
+      "name": "com.cryptoautotrader.api.service.TelegramQueueRejectTxIntegrationTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.TelegramQueueSaturationTest.xml",
+      "sha256": "544b6a705ccc503b5a1ab783f41ac8ea96e36f2e45da7899d2725afb667b238b",
+      "name": "com.cryptoautotrader.api.service.TelegramQueueSaturationTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.TelegramRiskLimitRetryHttpTest.xml",
+      "sha256": "82ca49e0398556a7e73a4d51cc8281d744baf3119353f242908522eeaace8d4e",
+      "name": "com.cryptoautotrader.api.service.TelegramRiskLimitRetryHttpTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.TelegramTestIsolationTest$SchedulerProfile.xml",
+      "sha256": "5cdb912f287953cbc66e7b607e13fab38479816468c829aa38de2c6be4f7ab6a",
+      "name": "com.cryptoautotrader.api.service.TelegramTestIsolationTest$SchedulerProfile",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.TelegramTestIsolationTest$TestProfile.xml",
+      "sha256": "4d64afd67d33ac06256771b334877759f1eb9bc829cf6afbe89944e493b18ec9",
+      "name": "com.cryptoautotrader.api.service.TelegramTestIsolationTest$TestProfile",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.TelegramWalkForwardNotificationTest.xml",
+      "sha256": "18e48ba9049f1af349ff7607e3596dfc2fb74d51206aa2c5ff8af00b0cf3a0c4",
+      "name": "com.cryptoautotrader.api.service.TelegramWalkForwardNotificationTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.TimestampConventionTest.xml",
+      "sha256": "54f08fa98206603ee59f98e7c20431b7e2f8078615bd4c7d9a043ed9a6a79a04",
+      "name": "com.cryptoautotrader.api.service.TimestampConventionTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.TrialCostCapPgTest.xml",
+      "sha256": "098fa0f377bb225c2137dd7edd0b958e2054523df67f1325e62d0ff25dba24ad",
+      "name": "시험 누적 매수 원가 한도 — 비활성 불변·LIVE/DYNAMIC 누적·매도 비복원·미확정 상한·무체결 입증·정정·동시·조회 실패·설정 누락/변경·재기동",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 7,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.TrialCostCapReadApiTest.xml",
+      "sha256": "af83129dde2958bf5e60e54c9e7a438c977b7380a18a43a1f3dbeb15989ec35b",
+      "name": "시험 누적 한도 GET — 비활성·부분 설정·회원 무효·무체결0·부분체결·미확정·정정 초과 음수·매도 비복원·행 판정 불가·check 일치·키 고정",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.TrialCostCapReadPgTest.xml",
+      "sha256": "4cb858e682bb6b8df812e1c1806c7e1a200f3137d712d73151810cf06b515e98",
+      "name": "시험 누적 한도 GET (PG) — 동시 수정 중 스냅숏 비혼합(대조군 혼합)·조회 실패 503·계좌 잠금 비간섭",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 3,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.TrialCostLedgerTest.xml",
+      "sha256": "ec9d2b0bf0d8bf0f9c22409cdf28f0ee0179c77e848b63efb7b9c2c609040a47",
+      "name": "시험 누적 원가 — 주문 1행 상한·설정 해석(순수)",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.UnknownOrderAdjustmentTest.xml",
+      "sha256": "772b9cff84dbadf469523962885042888da79c27c6fd3b13d5aa5d9ace6b1bbf",
+      "name": "장기 UNKNOWN 수동 조정 — 상태 유지 · 기록 보존 · 한 번 반환 · 자동 정산 차단",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.UnknownSellProtectionAlarmTest.xml",
+      "sha256": "5074a8d2ab156dd73a377600c3fbca89c2b9c992fc4a4d0896753080e9f17f6d",
+      "name": "Claude protection-final counterexamples",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.V96MigrationPgTest.xml",
+      "sha256": "32cfb4e1f98115ff518dece85bf99e5bbf67ca7ee9eeb3bcf2e7e11e702dde08",
+      "name": "V96 실제 PG 이행 — V94 기점 + 두 열, 기존 행 불변, validate",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.VolTargetIntegrationTest.xml",
+      "sha256": "2d634a8cd10291ee0d7d81b8cdd5e190a1e9c66b28032e3fa1ebb3574a54bec2",
+      "name": "com.cryptoautotrader.api.service.VolTargetIntegrationTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.WalkForwardEligibilityParityTest.xml",
+      "sha256": "cd96e4a4ab9ca0e940ca7f6d78644ba6141b409b75f84cc76d4f002faf23790e",
+      "name": "com.cryptoautotrader.api.service.WalkForwardEligibilityParityTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.WalkForwardGateDisabledSessionCreationTest.xml",
+      "sha256": "44a25cf2ba40c429662b65f95bf4fcf2a5857abe020e309397722c0bcfe55faa",
+      "name": "com.cryptoautotrader.api.service.WalkForwardGateDisabledSessionCreationTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.WalkForwardGateEnabledSessionCreationTest.xml",
+      "sha256": "94209ecc64d140b922827cefcc2d6e4b2268ac0aa36f11b3c99594af89dd5176",
+      "name": "com.cryptoautotrader.api.service.WalkForwardGateEnabledSessionCreationTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.WalkForwardGateTimeframeTest.xml",
+      "sha256": "a5a740fd0a3f91b7121ff890ff5991968a0d976145121b4e019631e8c2607503",
+      "name": "com.cryptoautotrader.api.service.WalkForwardGateTimeframeTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.WalkForwardValidationGateTest.xml",
+      "sha256": "1d73fe19b47e2f6ca491028af71bd270e0d9ab31daae51e2fdd91111b18456f4",
+      "name": "com.cryptoautotrader.api.service.WalkForwardValidationGateTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.WatchlistSpreadFilterTest.xml",
+      "sha256": "d7238908f8f007d462658e885e60ce43263642d4fd03bab162005c72959c8deb",
+      "name": "com.cryptoautotrader.api.service.WatchlistSpreadFilterTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.WeekendNewPositionInvalidationProbeTest.xml",
+      "sha256": "4c0265309324f92c2c054c9393ff07e1f27b05669155949170ab0d5cb723ca23",
+      "name": "v1.155 §4-2 실시간 점검 간격 — 보호 가격 첫 통과 시세 (LIVE/DYNAMIC 직접 처리기)",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.WsFallbackTest.xml",
+      "sha256": "569f1c219ab7984db3af40e8e40616e6acc11dee7d122aad5ef001ab37f74994",
+      "name": "com.cryptoautotrader.api.service.WsFallbackTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.WsSubscriptionUnionTest.xml",
+      "sha256": "1bd2b6124ccdef1c0f0fea0fb583a6ec39d00b4d7d8269e588e7b629df71890d",
+      "name": "com.cryptoautotrader.api.service.WsSubscriptionUnionTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.support.ExecutorBarrierPremiseProbeTest.xml",
+      "sha256": "c1859e6da0294b39a752fc3b3ec604432b50926af3bf484fea611ecfcfa038ce",
+      "name": "실행기 장벽 시험 전제 탐침 — 아직 runWorker 전인 작업자는 활성으로 세진다",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.support.ExecutorBarrierTest.xml",
+      "sha256": "8896e9a5138526284b4535ff0b68d518e750d9312c01372c8da387308d19ec17",
+      "name": "실행기 장벽 — 꺼낸 뒤·실행 전 창에서는 기다리고, 작업 종료 뒤에 성립",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.support.sqltrace.SqlTraceSelfTest.xml",
+      "sha256": "2f5020ef18033afb48c9f502d09ee7ffe36cad5a69d15d5ea79799464767519d",
+      "name": "com.cryptoautotrader.api.support.sqltrace.SqlTraceSelfTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.util.OrderAmountsTest.xml",
+      "sha256": "440dc36dc539e3bed021823e89668475257448ab959cfe32a59d650bfa7b3b95",
+      "name": "com.cryptoautotrader.api.util.OrderAmountsTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.util.TickCandleCacheTest.xml",
+      "sha256": "57627c6601a3330b29b5cf21a095a0edaa8a618b81eba9b498f9fa8b45fb0cd5",
+      "name": "com.cryptoautotrader.api.util.TickCandleCacheTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    }
+  ]
+}

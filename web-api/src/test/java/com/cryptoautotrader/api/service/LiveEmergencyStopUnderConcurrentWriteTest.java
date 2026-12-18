@@ -50,6 +50,7 @@ class LiveEmergencyStopUnderConcurrentWriteTest extends IntegrationTestBase {
 
     @SpyBean private LiveTradingService liveTradingService;
     @SpyBean private PositionStateTransition positionStateTransition;
+    @MockBean private TelegramNotificationService telegram;
     @SpyBean private RiskManagementService riskManagementService;
     @MockBean private UpbitOrderClient upbitOrderClient;
     /** 외부 연결 격리 (총괄 v1.166 §3-2, 2026-11-13, 시험만) — 이 클래스는 세션 시작·복구의 부수효과로 구독 갱신(connect)을 부를 뿐
@@ -248,4 +249,44 @@ class LiveEmergencyStopUnderConcurrentWriteTest extends IntegrationTestBase {
         assertThat(after.getCircuitBreakerTriggeredAt()).isNotNull();
         assertStoppedAndLiquidated(id, error);
     }
+    @Test
+    void oneRollbackOnlySessionDoesNotUndoNextSessionAndAlerts() {
+        Long failed = runningSessionWithOpenPosition();
+        Long healthy = runningSessionWithOpenPosition();
+        var first = sessionRepository.findById(failed).orElseThrow();
+        first.setTotalAssetKrw(new BigDecimal("9000"));
+        sessionRepository.save(first); // 손실 우선순위로 실패 세션을 반드시 먼저 처리한다.
+        acceptSells();
+        Mockito.doAnswer(inv -> {
+            org.springframework.transaction.interceptor.TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+            throw new IllegalStateException("B2 주입 실패");
+        }).when(liveTradingService).stopOneForEmergency(failed, false);
+        liveTradingService.emergencyStopAll(false);
+        assertThat(sessionRepository.findById(failed).orElseThrow().getStatus()).isEqualTo("RUNNING");
+        assertThat(sessionRepository.findById(healthy).orElseThrow().getStatus()).isEqualTo("EMERGENCY_STOPPED");
+        Mockito.verify(telegram).notifyLiveEmergency(Mockito.contains("LIVE #" + failed));
+    }
+
+    @Test
+    void liveStopDoesNotCancelDynamicBuyWithSameSessionId() {
+        Long id = runningSessionWithOpenPosition();
+        acceptSells();
+        OrderEntity dynamic = orderRepository.save(OrderEntity.builder()
+                .sessionKind("DYNAMIC").sessionId(id).coinPair("KRW-DOGE").side("BUY")
+                .orderType("MARKET").state("PENDING").quantity(new BigDecimal("6000"))
+                .createdAt(Instant.now()).build());
+        try {
+            liveTradingService.emergencyStopAll(false);
+            assertThat(orderRepository.findById(dynamic.getId()).orElseThrow().getState()).isEqualTo("PENDING");
+        } finally { orderRepository.deleteById(dynamic.getId()); }
+    }
+
+    @Test
+    void manualEmergencyStopStillStopsFlatSession() {
+        Long id = runningSessionWithOpenPosition();
+        positionRepository.findBySessionKindAndSessionId("LIVE", id).forEach(positionRepository::delete);
+        liveTradingService.emergencyStopAll(false);
+        assertThat(sessionRepository.findById(id).orElseThrow().getStatus()).isEqualTo("EMERGENCY_STOPPED");
+    }
+
 }

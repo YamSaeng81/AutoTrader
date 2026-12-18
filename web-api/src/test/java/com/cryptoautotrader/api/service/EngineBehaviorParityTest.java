@@ -297,6 +297,7 @@ class EngineBehaviorParityTest {
         ReflectionTestUtils.setField(liveService, "orderRepository", orderRepo);
         ReflectionTestUtils.setField(liveService, "riskManagementService", riskSvc);
         ReflectionTestUtils.setField(liveService, "entryPauseService", pauseSvc);
+        ReflectionTestUtils.setField(liveService, "exchangeOutageEntryHold", new ExchangeOutageEntryHold());
 
         LiveTradingSessionEntity liveSession = LiveTradingSessionEntity.builder()
                 .id(9001L)

@@ -187,8 +187,8 @@ public class TelegramNotificationService {
     /** 거래소 DOWN 알림 */
     public void notifyExchangeDown(String reason) {
         String msg = String.format(
-                "🔴 *거래소 연결 끊김*\n\n" +
-                "• 사유: `%s`\n• 모든 실전매매 세션이 비상 정지됩니다.\n• 시각: `%s`",
+                "🔴 *업비트 시세 API 장애*\n\n" +
+                "• 사유: `%s`\n• 노출 세션은 비상 정지하고, 무노출 세션은 신규 진입만 보류합니다.\n• 시각: `%s`",
                 reason, KST_FMT.format(Instant.now()));
         sendMarkdownAndLog(msg, "EXCHANGE_DOWN", null);
     }
@@ -685,6 +685,10 @@ public class TelegramNotificationService {
      * {@link #RETRY_TYPES} 전용 유형({@link #DYN_EMERGENCY})으로 분리해 최대 3회 재시도와
      * 큐 포화 이력({@code success=false}) 보존을 보장한다.</p>
      */
+    public void notifyExchangeOutageHold(String message, boolean released) {
+        sendMarkdownAndLog(message, released ? "EXCHANGE_OUTAGE_HOLD_RELEASED" : "EXCHANGE_OUTAGE_HOLD", "시세장애진입보류");
+    }
+
     public void notifyDynamicEmergency(String message) {
         sendMarkdownAndLog(message, DYN_EMERGENCY, "동적비상");
     }

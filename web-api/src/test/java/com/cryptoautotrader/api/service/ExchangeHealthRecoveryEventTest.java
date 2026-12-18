@@ -57,4 +57,34 @@ class ExchangeHealthRecoveryEventTest {
         monitor.updateStatus("UP");
         assertThat(recovered()).isEqualTo(1);
     }
+    @Test
+    void actualRequestsHoldOnFirstFailureAndReleaseOnlyOnUp() throws Exception {
+        ExchangeOutageEntryHold hold = new ExchangeOutageEntryHold();
+        org.springframework.test.util.ReflectionTestUtils.setField(monitor, "exchangeOutageEntryHold", hold);
+        java.util.concurrent.atomic.AtomicInteger code = new java.util.concurrent.atomic.AtomicInteger(200);
+        java.util.concurrent.atomic.AtomicBoolean slow = new java.util.concurrent.atomic.AtomicBoolean(true);
+        var server = com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress("127.0.0.1", 0), 0);
+        server.createContext("/", ex -> {
+            if (slow.get()) try { Thread.sleep(3100); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+            byte[] body = "[]".getBytes();
+            ex.sendResponseHeaders(code.get(), body.length);
+            ex.getResponseBody().write(body); ex.close();
+        });
+        server.start();
+        try {
+            monitor.healthCheckUriForTest(java.net.URI.create("http://127.0.0.1:" + server.getAddress().getPort() + "/"));
+            monitor.checkHealth();
+            assertThat(monitor.getStatus()).isEqualTo("DEGRADED");
+            assertThat(hold.preCheckBlockReason()).isNull();
+            slow.set(false); code.set(503); monitor.checkHealth();
+            assertThat(hold.preCheckBlockReason()).isNotNull();
+            monitor.checkHealth(); monitor.checkHealth();
+            assertThat(down()).isEqualTo(1);
+            assertThat(((ExchangeDownEvent)events.get(0)).getReason()).contains("시세 API(market/all)");
+            code.set(200); monitor.checkHealth();
+            assertThat(hold.preCheckBlockReason()).isNull();
+            assertThat(recovered()).isEqualTo(1);
+        } finally { server.stop(0); }
+    }
+
 }

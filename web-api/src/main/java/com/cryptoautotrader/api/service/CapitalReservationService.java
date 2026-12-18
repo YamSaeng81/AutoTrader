@@ -72,6 +72,9 @@ import java.util.List;
 @Service
 public class CapitalReservationService {
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private ExchangeOutageEntryHold exchangeOutageEntryHold = new ExchangeOutageEntryHold();
+
     /** LIVE 세션 중 배정을 점유하는 상태. */
     static final List<String> LIVE_ALLOCATING_STATUSES = List.of("RUNNING", "PAUSED", "CREATED");
 
@@ -227,6 +230,8 @@ public class CapitalReservationService {
         if (pausedAfterLock != null) {
             return logged(sessionId, pausedAfterLock);
         }
+        Decision outageAfterLock = exchangeOutageEntryHold.checkForEntry();
+        if (outageAfterLock != null) return logged(sessionId, outageAfterLock);
 
         // ①-3 LIVE 새 매수 의도 최대 1회(v1.241 §3, 선택 옵션 strategy_params.maxEntries) — 잠금 뒤, 한도·차감·의도 확정 전.
         //      잠금을 얻은 뒤의 새 문장이라, 먼저 예약한 트랜잭션이 커밋한 의도를 본다. DYNAMIC 은 보지 않는다.
@@ -314,6 +319,8 @@ public class CapitalReservationService {
             if (pausedBeforeDeduct != null) {
                 return logged(sessionId, pausedBeforeDeduct);
             }
+            Decision outage = exchangeOutageEntryHold.checkForEntry();
+            if (outage != null) return logged(sessionId, outage);
             after = before.subtract(amount);
             session.setAvailableKrw(after);
             sessionRepository.save(session);
@@ -353,6 +360,8 @@ public class CapitalReservationService {
             if (pausedBeforeDeduct != null) {
                 return logged(sessionId, pausedBeforeDeduct);
             }
+            Decision outage = exchangeOutageEntryHold.checkForEntry();
+            if (outage != null) return logged(sessionId, outage);
             after = before.subtract(amount);
             // 🔴 같은 트랜잭션의 **관리 엔티티**를 바꾼다. 별도 트랜잭션(REQUIRES_NEW)으로 쓰면 이
             //    트랜잭션이 커밋 전 롤백될 때 차감만 살아남는다 — 종전 구조가 그것을 보상으로 메웠다.

@@ -132,7 +132,7 @@ class DynamicExchangeDownTest {
             return realSession;
         });
 
-        service.onExchangeDown(new ExchangeDownEvent(this, "Upbit API 연속 3회 연결 실패"));
+        service.onExchangeDown(new ExchangeDownEvent(this, "Upbit 시세 API(market/all) 연속 3회 무응답"));
 
         assertThat(realSession.getStatus()).isEqualTo("EMERGENCY_STOPPED");
         assertThat(realSession.getStoppedAt()).isNotNull();
@@ -214,4 +214,61 @@ class DynamicExchangeDownTest {
         assertThat(dynamicOrder).isNotNull();
         assertThat(liveOrder.value()).isLessThan(dynamicOrder.value());
     }
+    @Test
+    void flatRealAndPaperStayRunningAndPaperDoesNotQueryExposure() {
+        ExchangeExposureService exposure = org.mockito.Mockito.mock(ExchangeExposureService.class);
+        ReflectionTestUtils.setField(service, "exchangeExposureService", exposure);
+        DynamicSessionEntity real = session(95L, "REAL", "RUNNING");
+        DynamicSessionEntity paper = session(96L, "PAPER", "RUNNING");
+        when(dynamicSessionRepo.findByStatus("RUNNING")).thenReturn(List.of(real, paper));
+        service.onExchangeDown(new ExchangeDownEvent(this, "시세 API 무응답"));
+        assertThat(real.getStatus()).isEqualTo("RUNNING");
+        assertThat(paper.getStatus()).isEqualTo("RUNNING");
+        verify(exposure).hasExposure("DYNAMIC", 95L);
+        verify(exposure, never()).hasExposure("DYNAMIC", 96L);
+        verify(balanceUpdater, never()).apply(anyLong(), any());
+    }
+
+    @Test
+    void paperBuyDoesNotConsultOutageHold() {
+        ExchangeOutageEntryHold hold = org.mockito.Mockito.spy(new ExchangeOutageEntryHold());
+        hold.hold();
+        ReflectionTestUtils.setField(service, "exchangeOutageEntryHold", hold);
+        DynamicSessionEntity paper = session(96L, "PAPER", "RUNNING");
+        paper.setAvailableKrw(new BigDecimal("1000"));
+        paper.setInvestRatio(new BigDecimal("0.8"));
+        var candle = com.cryptoautotrader.strategy.Candle.builder().close(new BigDecimal("100000")).build();
+        String result = service.executeBuy(paper, "KRW-BTC", List.of(candle), null, BigDecimal.ONE, null);
+        assertThat(result).contains("최소");
+        verify(hold, never()).preCheckBlockReason();
+        verify(hold, never()).checkForEntry();
+    }
+
+    @Test
+    void realBuyConsultsOutageHoldAfterExistingRiskAndFd01() {
+        ExchangeOutageEntryHold hold = new ExchangeOutageEntryHold(); hold.hold();
+        ReflectionTestUtils.setField(service, "exchangeOutageEntryHold", hold);
+        EntryPauseService fd01 = org.mockito.Mockito.mock(EntryPauseService.class);
+        ReflectionTestUtils.setField(service, "entryPauseService", fd01);
+        DynamicSessionEntity real = session(95L, "REAL", "RUNNING");
+        when(riskManagementService.checkRealLossGuard()).thenReturn(com.cryptoautotrader.core.risk.RiskCheckResult.approve());
+        var candle = com.cryptoautotrader.strategy.Candle.builder().close(new BigDecimal("100000")).build();
+        assertThat(service.executeBuy(real, "KRW-BTC", List.of(candle), null, BigDecimal.ONE, null)).contains("시세 API");
+    }
+
+    @Test
+    void realSessionWithOnlyPendingOrderStops() {
+        DynamicSessionEntity real = session(95L, "REAL", "RUNNING");
+        ReflectionTestUtils.setField(service, "exchangeExposureService", new ExchangeExposureService(positionRepository, orderRepository));
+        when(dynamicSessionRepo.findByStatus("RUNNING")).thenReturn(List.of(real));
+        when(dynamicSessionRepo.findById(95L)).thenReturn(Optional.of(real));
+        var pending = new com.cryptoautotrader.api.entity.OrderEntity(); pending.setState("SUBMITTED");
+        when(orderRepository.findBySessionKindAndSessionIdOrderByCreatedAtDesc("DYNAMIC", 95L)).thenReturn(List.of(pending));
+        when(balanceUpdater.apply(eq(95L), any())).thenAnswer(inv -> {
+            Consumer<DynamicSessionEntity> mutation = inv.getArgument(1); mutation.accept(real); return real;
+        });
+        service.onExchangeDown(new ExchangeDownEvent(this, "시세 API 무응답"));
+        assertThat(real.getStatus()).isEqualTo("EMERGENCY_STOPPED");
+    }
+
 }

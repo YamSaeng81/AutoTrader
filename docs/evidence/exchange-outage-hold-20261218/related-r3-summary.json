@@ -1,0 +1,130 @@
+{
+  "totals": {
+    "tests": 64,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "suites": [
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.DynamicExchangeDownTest.xml",
+      "sha256": "743d478ceb49cf604fa2f3fb092ec7a643b1bb5f619b2ee2ede70c7bf3b67cce",
+      "name": "com.cryptoautotrader.api.service.DynamicExchangeDownTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.DynamicTradingSlWatchdogRecoveryTest.xml",
+      "sha256": "646ba464b472603519549b1478a5410f304c07d58ac99cf070768a7e729833a0",
+      "name": "com.cryptoautotrader.api.service.DynamicTradingSlWatchdogRecoveryTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.EngineBehaviorParityTest.xml",
+      "sha256": "fb3844486341d00a68d6dba805333efd005c1b4d91e84e3c1d962946ce532d76",
+      "name": "FD12 — 4엔진 공통 규칙 행위 동등성 검증",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.EntryPauseGuardTest.xml",
+      "sha256": "e57367d79632a6806948744de71681a61e8da5c851046dc908790f9ccf91cd4f",
+      "name": "FD01 — 실자금 신규 진입 일시중지 · 달력월(KST) 손실 한도 · REST API",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.ExchangeHealthRecoveryEventTest.xml",
+      "sha256": "440365409b3f78ac0e5f840ad61852432f1ada433f429540bbde114aa215e74c",
+      "name": "com.cryptoautotrader.api.service.ExchangeHealthRecoveryEventTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.ExchangeOutageHoldTest.xml",
+      "sha256": "64ddb02aec35cb9f0ba6a15958f366993fdbf97d4a947c0fc3005d09c5d6817b",
+      "name": "com.cryptoautotrader.api.service.ExchangeOutageHoldTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.ExchangeRecoveryRestartTest.xml",
+      "sha256": "13ec90f0c84b4a0166cdef8b9a584df856c1fec0b44e826c06e5b22cfa8eb119",
+      "name": "거래소 DOWN → 복구 자동 재시작",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.LimitedTestExchangeRecoveryTest.xml",
+      "sha256": "b3b47a7944da79c7c7be795abc82c27c7384d3509b5b9656105fafcef8831d0e",
+      "name": "N01 거래소 DOWN → UP — 제한시험(SMA20)은 재개하지 않고 최초 started_at 을 보존한다",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.LiveEmergencyStopUnderConcurrentWriteTest.xml",
+      "sha256": "53530cd6c8642edff42ea09565214a98862e6f4e95859eeb9610edf3ca803d1b",
+      "name": "LIVE 비상 정지 — 동시 쓰기 중에도 정지·청산이 끝난다 (선행 조건 5-b)",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.LiveTradingSlWatchdogRecoveryTest.xml",
+      "sha256": "987ceffc29b83b782c10ad8179cb3793c214c9b3f1556860ad30a4a0f35fac96",
+      "name": "com.cryptoautotrader.api.service.LiveTradingSlWatchdogRecoveryTest",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.RateLimiterEmergencyStopTest.xml",
+      "sha256": "5f23ec75bcd231aecdc6eee9da62f3801cac0e5d87636427f39fb8d5e07e175d",
+      "name": "com.cryptoautotrader.api.service.RateLimiterEmergencyStopTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "file": "TEST-com.cryptoautotrader.api.service.TelegramDynamicEmergencyRetryTest.xml",
+      "sha256": "6fb224839534a532f11e328fce8378c04ede7af92739f4ed672dee0c6639ac5f",
+      "name": "com.cryptoautotrader.api.service.TelegramDynamicEmergencyRetryTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    }
+  ]
+}
