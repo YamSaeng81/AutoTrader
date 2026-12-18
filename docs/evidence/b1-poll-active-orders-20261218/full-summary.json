@@ -1,0 +1,16 @@
+{
+  "gradle": {
+    "tests": 1938,
+    "passed": 1782,
+    "failures": 3,
+    "skipped": 153,
+    "exit_code": 1
+  },
+  "xml": {
+    "tests": 1951,
+    "passed": 1782,
+    "failures": 3,
+    "errors": 0,
+    "skipped": 166
+  }
+}
