@@ -5,7 +5,7 @@
 - **새 세션(B):** `LIVE #217`(`DAILY_SMA20`/KRW-BTC/H1/20,200원)·`DYNAMIC #96`(`CMI_V2`/H1/10,000원/REAL/최대 10종목) 생성 → `.env` `TRIAL_COST_CAP_MEMBERS`에 `LIVE:217,DYNAMIC:96` 추가 → FD05 재기동에 묶어 적용 → 사용자 화면 시작. 11:07 점검에서 둘 다 `RUNNING`, 보유·미결·정산대기 0. `#216/#95`는 `EMERGENCY_STOPPED` 보존. **#217의 56일 기간은 새 started_at부터**(정확한 시각은 다음 읽기에서 기록).
 - **FD05(C):** Stage-C compose에 `SCHEDULED_JOB_WATCHDOG_ENABLED: "true"` 1줄(+1/-0) → **새 compose `0c098dbe…c5c8`**, 10:40:52 KST 워치독 기동(enabled=true). 11:07 점검 `WATCHDOG_ALERT` 0건. 롤백은 반드시 `docker-compose.prod.yml.stagec-56283f2b`에서. 증분 배포 기본값(`BaseCommit=4a1f090e`, `ExpectedComposeSha=0c098dbe…`) 동기화.
 - **실행 중 정정:** FD05 스크립트 보완 때 들어간 bash `grep '\z'` 회귀(V103 확인에서 무음 exit 1)를 `8ab7b899`로 수정, 실행 예시의 `powershell -File @()` 형식 정정. 두 실패 모두 서버 무변경.
-- **남은 확인:** 워치독 감지 로그(`[Watchdog].*key=`) 0건, 시험 비용 한도 잔액(두 세션 약 30,000원 이상), 내일 05:00 `BRIEFING_DAILY`·08:30 `SCHEDULED OK` 뒤 워치독 무경보.
+- **사후 확인:** 워치독 감지 로그(`[Watchdog].*key=`, 최근 40분) 0건, 시험 비용 한도 잔액 정상(사용자 화면 확인). **남은 확인:** 내일 05:00 `BRIEFING_DAILY`·08:30 `SCHEDULED OK` 뒤 워치독 무경보.
 
 **12-18 실거래 재개 준비 (→ 11:07 실행 완료, 위 항목) — [유지보수 창 절차](evidence/maintenance-window-20261218/README.md):**
 - **결정(사용자):** 실거래는 개선 배포 뒤 같은 파라미터의 새 LIVE·DYNAMIC 세션으로 재개, 판정 개선·B1·B2 구현, FD05 스크립트 보완(활성화는 compose 예외 승인 시).

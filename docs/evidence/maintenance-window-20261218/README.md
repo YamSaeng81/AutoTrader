@@ -111,4 +111,4 @@ exit
 | FD05 활성화(재기동 ②) | 10:40 KST, diff +1/-0(`SCHEDULED_JOB_WATCHDOG_ENABLED: "true"`), 5 digest·FD03/FD06 보존, `NEW_STAGE_C_COMPOSE_SHA=0c098dbed11fe5a7083a791a3e344358c3a5f7f3af3ebb285811b7019f05c5c8`, 새 영구 백업 `docker-compose.prod.yml.stagec-56283f2b`, Backend UP 7회차, PID1 java, 세션 상태 assert 적용 전/후 OK, 보호 제외 모의 RUNNING 44 |
 | 실행 중 실패(서버 무변경) | ① `powershell -File`로 배열 인자 전달 → `SshPort` 바인딩 오류(SSH 전). ② V103 확인의 bash `grep -E '^[0-9]+\z'`(PowerShell 문법) 불일치 → `set -e` 무음 exit 1. `8ab7b899`로 `'^[0-9]+$'` 복원 |
 | 시작 후 읽기 전용 점검 | 11:07 KST `verify_prod_health_readonly.ps1`: HEAD `4a1f090e`, compose `0c098dbe…`, UP, `#217`·`#96` RUNNING, 실자금 보유·미결·정산대기 0, 보호 66세션 63 RUNNING/3 STOPPED, 08:30 SCHEDULED OK, `WATCHDOG_ALERT` 0건 |
-| 남은 확인 | 워치독 감지 로그 0건, 시험 비용 한도 잔액, 다음 05:00/08:30 주기 무경보 |
+| 사후 확인 | 11:1x KST 워치독 감지 로그(`[Watchdog].*key=`, 최근 40분) 0건, 시험 비용 한도 잔액 정상(사용자 화면 확인). 남은 것: 12-19 05:00/08:30 주기 뒤 워치독 무경보 |
