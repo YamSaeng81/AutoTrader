@@ -5,7 +5,7 @@
 .DESCRIPTION
     단일 읽기 전용 SSH 접속으로 다음 6개 축을 한 번에 점검한다 (DB 쓰기 0건, 보호 #522..587 성과 비열람):
       1) 서버 HEAD · Flyway 최신 버전 · Stage-C compose SHA-256 · /actuator/health
-      2) 실거래 LIVE #216 · DYNAMIC #95 상태 및 활성 포지션/미결 주문 수
+      2) 실거래 LIVE #216 이후 · DYNAMIC #95 이후 세션 상태 및 활성 포지션/미결 주문 수
       3) 전향 모의 A/B(#607..624) · Arm C(#625..633) · Alpha #6(H4_TREND_EXPANSION) 상태 요약
       4) 보호 66세션(#522..587)은 비열람 정책에 따라 상태별 건수(COUNT)만 출력
       5) FD05 최근 48시간 건전성 스냅샷 및 아침 브리핑/워치독 텔레그램 로그 요약
@@ -59,15 +59,15 @@ ORDER BY installed_rank DESC
 LIMIT 3;
 
 \echo ''
-\echo '--- [3] 실거래 세션(LIVE #216 · DYNAMIC #95) 및 활성 포지션/미결 주문 ---'
+\echo '--- [3] 실거래 세션(LIVE #216 이후 · DYNAMIC #95 이후, 새 재개 세션 포함) 및 활성 포지션/미결 주문 ---'
 SELECT id, status, strategy_type, coin_pair, timeframe
 FROM public.live_trading_session
-WHERE id = 216
+WHERE id >= 216
 ORDER BY id;
 
 SELECT id, status, strategy_type, timeframe, trading_mode
 FROM public.dynamic_session
-WHERE id = 95
+WHERE id >= 95
 ORDER BY id;
 
 SELECT
