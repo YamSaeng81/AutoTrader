@@ -37,7 +37,7 @@
        - `printenv SCHEDULED_JOB_WATCHDOG_ENABLED` == true 제한 확인(기타 환경변수/비밀값 미출력)
        - backend 기동 로그에서 `[Watchdog]` + `enabled=true` 확인
        - 새 compose에서도 digest 5줄 및 FD03·FD06 2줄 보존 이중 검증
-       - LIVE #216 & DYNAMIC #95 RUNNING 및 모의투자 RUNNING 수 확인
+       - 필수 지정 LIVE/DYNAMIC ID별 기대 상태 assert 및 보호 66세션 제외 모의 RUNNING 수 확인
        - NEW_STAGE_C_COMPOSE_SHA 출력 및 25분 뒤 워치독 0건 읽기 점검 안내
 #>
 [CmdletBinding()]
@@ -47,12 +47,35 @@ param(
     [string]$SshUser = "manicstr",
     [string]$ExpectedComposeSha = "56283f2b32fb13401ebd9b620057802888870d0fac66c3cbe2e4effc7ab9896a",
     [string]$ExpectedHead = "",
+    [string[]]$ExpectLiveIds,
+    [string[]]$ExpectLiveStatuses,
+    [string[]]$ExpectDynamicIds,
+    [string[]]$ExpectDynamicStatuses,
     [switch]$ForceWindow
 )
 
 $ErrorActionPreference = "Stop"
 
-# 1. 로컬 KST 실행 시각 안전 가드 (재기동으로 인한 작업 누락·H1 봉 마감 간섭 방지)
+# 원격 셸에 삽입하기 전에 모든 외부 문자열을 제한한다. 누락 시 대화형 입력 없이 중단한다.
+if ($ExpectedComposeSha.Length -ne 64 -or $ExpectedComposeSha -cnotmatch '^[0-9a-f]{64}$') { throw 'ExpectedComposeSha는 소문자 64자리 SHA-256이어야 합니다.' }
+if ($ExpectedHead -and ($ExpectedHead -cnotmatch '^[0-9a-f]{7,40}$' -or $ExpectedHead -match '[\r\n]')) { throw 'ExpectedHead는 소문자 7~40자리 SHA여야 합니다.' }
+function ConvertTo-ExpectedRows {
+    param([string[]]$Ids, [string[]]$Statuses, [string]$Kind)
+    if (-not $Ids -or -not $Statuses -or $Ids.Count -ne $Statuses.Count) {
+        throw "$Kind ID와 대응하는 기대 상태를 각각 하나 이상 같은 개수로 지정해야 합니다."
+    }
+    if (@($Ids | Select-Object -Unique).Count -ne $Ids.Count) { throw "$Kind ID 중복은 허용하지 않습니다." }
+    $rows = for ($i = 0; $i -lt $Ids.Count; $i++) {
+        if ($Ids[$i] -cnotmatch '^[0-9]+\z') { throw "$Kind ID는 숫자만 허용합니다." }
+        if ($Statuses[$i] -cnotmatch '^[A-Z][A-Z0-9_]{0,63}\z') { throw "$Kind 기대 상태는 대문자 상태 이름이어야 합니다." }
+        "($($Ids[$i]),'$($Statuses[$i])')"
+    }
+    return ($rows -join ',')
+}
+$liveRows = ConvertTo-ExpectedRows $ExpectLiveIds $ExpectLiveStatuses 'LIVE'
+$dynamicRows = ConvertTo-ExpectedRows $ExpectDynamicIds $ExpectDynamicStatuses 'DYNAMIC'
+
+function Assert-SafeWindow {
 $kstZone = [TimeZoneInfo]::FindSystemTimeZoneById("Korea Standard Time")
 $nowKst = [TimeZoneInfo]::ConvertTimeFromUtc([DateTime]::UtcNow, $kstZone)
 $hhmm = $nowKst.Hour * 100 + $nowKst.Minute
@@ -73,6 +96,10 @@ if ($blockedWindow -and -not $ForceWindow) {
     throw "현재 시각($($nowKst.ToString('yyyy-MM-dd HH:mm:ss')) KST)은 금지 구간 [$blockedWindow] 입니다. 권장 시각(12-17 09:10 이후 매시 20~40분)에 다시 실행하세요. (강제 우회가 반드시 필요하면 -ForceWindow 지정)"
 }
 
+}
+
+Assert-SafeWindow
+
 function Invoke-RemoteBash {
     param(
         [Parameter(Mandatory = $true)][string]$ScriptText,
@@ -87,17 +114,42 @@ function Invoke-RemoteBash {
     return $LASTEXITCODE
 }
 
+$nowKst = [TimeZoneInfo]::ConvertTimeBySystemTimeZoneId([DateTime]::UtcNow, "Korea Standard Time")
 Write-Host "=== [1/3] 운영 서버 FD05 워치독 활성화 사전 안전 점검 (SSH #1/2, READ ONLY) ===" -ForegroundColor Cyan
 Write-Host "현재 KST: $($nowKst.ToString('yyyy-MM-dd HH:mm:ss')) | 대상 설정: SCHEDULED_JOB_WATCHDOG_ENABLED=`"true`"" -ForegroundColor DarkCyan
 Write-Host "※ N03(daily_check.sh / daily_checks.sql)은 변경하지 않습니다." -ForegroundColor DarkCyan
 Write-Host "※ OpenSSH가 비밀번호를 직접 요청합니다 (비밀번호는 저장되지 않습니다)." -ForegroundColor Yellow
+
+$sessionAssertions = @"
+assert_session_states() {
+  local table rows mismatches
+  for table in live_trading_session dynamic_session; do
+    if [[ "`$table" == live_trading_session ]]; then
+      rows="$liveRows"
+    else
+      rows="$dynamicRows"
+    fi
+    mismatches=`$(docker compose -f docker-compose.prod.yml exec -T db psql -v ON_ERROR_STOP=1 -U trader -d crypto_auto_trader -tA -c "
+BEGIN TRANSACTION READ ONLY;
+WITH expected(id, status) AS (VALUES `$rows)
+SELECT count(*) FROM expected e LEFT JOIN `$table s ON s.id = e.id
+WHERE s.id IS NULL OR s.status IS DISTINCT FROM e.status;
+COMMIT;" | grep -E '^[0-9]+`$')
+    if [[ "`$mismatches" != 0 ]]; then
+      echo "ABORT: `$table 대상 ID 누락 또는 기대 상태 불일치(`$mismatches)." >&2
+      return 40
+    fi
+    echo "SESSION_STATE_ASSERT=OK (`$table)"
+  done
+}
+"@
 
 $preflightScript = @"
 set -euo pipefail
 cd "`$HOME/crypto_trader/AutoTrader"
 EXPECTED_COMPOSE_SHA="$ExpectedComposeSha"
 EXPECTED_HEAD="$ExpectedHead"
-"@ + @'
+"@ + "`n" + $sessionAssertions + "`n" + @'
 
 echo "=== 1. 서버 HEAD · 워치독 바인딩 · 추적 수정 파일 확인 ==="
 ACTUAL_HEAD=$(git rev-parse --short HEAD)
@@ -116,11 +168,9 @@ echo "APP_YML_BINDING_CHECK=OK"
 UNEXPECTED_MODS=$(python3 - <<'PY'
 import subprocess
 allowed = {"docker-compose.prod.yml"}
-mods = [
-    line for line in subprocess.check_output(
-        ["git", "diff", "--name-only"], text=True
-    ).splitlines() if line.strip()
-]
+mods = set()
+for args in (["git", "diff", "--name-only"], ["git", "diff", "--cached", "--name-only"]):
+    mods.update(line for line in subprocess.check_output(args, text=True).splitlines() if line.strip())
 unexpected = [m for m in mods if m not in allowed]
 if unexpected:
     print("\n".join(unexpected))
@@ -214,7 +264,7 @@ V103_OK=$(docker compose -f docker-compose.prod.yml exec -T db psql -U trader -d
 BEGIN TRANSACTION READ ONLY;
 SELECT count(*) FROM flyway_schema_history WHERE version = '103' AND success = TRUE;
 COMMIT;
-" | grep -E '^[0-9]+$' | head -n 1)
+" | grep -E '^[0-9]+\z' | head -n 1)
 if [[ "$V103_OK" != "1" ]]; then
   echo "ABORT: Flyway V103(daily_health_snapshot 확장) 성공 이력이 없습니다($V103_OK)." >&2
   exit 20
@@ -243,16 +293,7 @@ if [[ "$BRIEF_OK" -lt 1 || "$HEALTH_OK" -lt 1 || "$WD_ALERTS" -ne 0 ]]; then
   exit 21
 fi
 
-docker compose -f docker-compose.prod.yml exec -T db psql -U trader -d crypto_auto_trader <<'SQL'
-BEGIN TRANSACTION READ ONLY;
-SELECT 'LIVE' AS kind, id, status, strategy_type, coin_pair, timeframe
-  FROM live_trading_session WHERE status = 'RUNNING'
-UNION ALL
-SELECT 'DYNAMIC', id, status, strategy_type, COALESCE(current_coin_pair, '-'), timeframe
-  FROM dynamic_session WHERE status = 'RUNNING'
-ORDER BY 1, 2;
-COMMIT;
-SQL
+assert_session_states
 
 echo "FD05_ACTIVATION_PREFLIGHT_OK"
 '@
@@ -274,6 +315,7 @@ if ($confirm -ne "YES") {
 
 Write-Host "SSH 연속 접속 제한 회피를 위해 20초 대기..." -ForegroundColor DarkGray
 Start-Sleep -Seconds 20
+Assert-SafeWindow
 
 Write-Host ""
 Write-Host "=== [2/3] Stage-C compose 1줄 추가 · 검증 · backend 재기동 · 사후 검증 (SSH #2/2) ===" -ForegroundColor Cyan
@@ -283,7 +325,7 @@ $applyScript = @"
 set -euo pipefail
 cd "`$HOME/crypto_trader/AutoTrader"
 EXPECTED_COMPOSE_SHA="$ExpectedComposeSha"
-"@ + @'
+"@ + "`n" + $sessionAssertions + "`n" + @'
 
 BACKUP_FILE="docker-compose.prod.yml.stagec-56283f2b"
 
@@ -306,6 +348,8 @@ if [[ "$ACTUAL_SHA" != "$EXPECTED_COMPOSE_SHA" ]]; then
   echo "ABORT: 적용 직전 compose SHA 불일치($ACTUAL_SHA != $EXPECTED_COMPOSE_SHA)." >&2
   exit 32
 fi
+
+assert_session_states || exit 30
 
 echo "=== 2. 새 Stage-C compose 영구 백업($BACKUP_FILE) — 기존 .stagec-f4c40a97 무손상 보존 ==="
 if [[ -f "$BACKUP_FILE" ]]; then
@@ -402,7 +446,10 @@ NEW_COMPOSE_SHA=$(sha256sum docker-compose.prod.yml | awk '{print $1}')
 echo "NEW_STAGE_C_COMPOSE_SHA=$NEW_COMPOSE_SHA"
 
 echo "=== 5. backend 단일 재기동 (재빌드 없음, db/redis/frontend 무중단, -t 90) ==="
-docker compose -f docker-compose.prod.yml up -d --no-deps -t 90 backend
+if ! docker compose -f docker-compose.prod.yml up -d --no-deps -t 90 backend; then
+  echo "ERROR: backend 재생성 명령 실패. 자동 재시도/롤백하지 않습니다." >&2
+  exit 41
+fi
 
 echo "=== 6. backend /actuator/health 기동 대기 (최대 120초) ==="
 HEALTH_OK=0
@@ -425,6 +472,10 @@ BACKEND_PID1=$(docker compose -f docker-compose.prod.yml exec -T backend cat /pr
 ENV_WD=$(docker compose -f docker-compose.prod.yml exec -T backend printenv SCHEDULED_JOB_WATCHDOG_ENABLED 2>/dev/null | tr -d '\r\n' || echo MISSING)
 echo "BACKEND_PID1=$BACKEND_PID1"
 echo "ENV_SCHEDULED_JOB_WATCHDOG_ENABLED=$ENV_WD"
+if [[ "$BACKEND_PID1" != "java" ]]; then
+  echo "ERROR: backend PID 1이 java가 아닙니다($BACKEND_PID1)." >&2
+  exit 39
+fi
 if [[ "$ENV_WD" != "true" ]]; then
   echo "ERROR: 컨테이너 내 SCHEDULED_JOB_WATCHDOG_ENABLED 값이 true가 아닙니다($ENV_WD)." >&2
   exit 38
@@ -437,15 +488,11 @@ if ! echo "$WD_BOOT_LOG" | grep -q "enabled=true"; then
   echo "WARN: 기동 로그에서 [Watchdog] enabled=true 를 아직 확인하지 못했습니다(ApplicationReady 직전일 수 있음). 몇 초 뒤 로그를 재확인하세요." >&2
 fi
 
-docker compose -f docker-compose.prod.yml exec -T db psql -U trader -d crypto_auto_trader <<'SQL'
+assert_session_states
+docker compose -f docker-compose.prod.yml exec -T db psql -v ON_ERROR_STOP=1 -U trader -d crypto_auto_trader <<'SQL'
 BEGIN TRANSACTION READ ONLY;
-SELECT 'LIVE' AS kind, id, status, strategy_type, coin_pair, timeframe
-  FROM live_trading_session WHERE status = 'RUNNING'
-UNION ALL
-SELECT 'DYNAMIC', id, status, strategy_type, COALESCE(current_coin_pair, '-'), timeframe
-  FROM dynamic_session WHERE status = 'RUNNING'
-ORDER BY 1, 2;
-SELECT count(*) AS paper_running FROM paper_trading.virtual_balance WHERE status = 'RUNNING';
+SELECT count(*) AS paper_running_unprotected FROM paper_trading.virtual_balance
+WHERE id NOT BETWEEN 522 AND 587 AND status = 'RUNNING';
 COMMIT;
 SQL
 
@@ -458,7 +505,14 @@ $tmpApply = "/tmp/fd05_wd_apply_" + [Guid]::NewGuid().ToString("N") + ".sh"
 $rcApply = Invoke-RemoteBash -ScriptText $applyScript -RemoteTempPath $tmpApply
 if ($rcApply -ne 0) {
     Write-Host ""
-    Write-Host "활성화 중 오류 발생! 필요 시 서버 롤백 명령(.stagec-56283f2b 기준 — FD03/FD06 유지):" -ForegroundColor Red
+    if ($rcApply -in @(30, 31, 32, 33)) {
+        throw "적용 전 가드 실패(exit=$rcApply). compose/컨테이너 변경 전이므로 롤백·재기동하지 마세요."
+    }
+    if ($rcApply -in @(34, 35, 36)) {
+        throw "재기동 전 검증 실패(exit=$rcApply). compose 백업 복구를 시도했습니다. 파일 SHA를 확인하고 backend는 재기동하지 마세요."
+    }
+    Write-Host "상태 검증 실패(40)는 적용 전/후 모두 가능하며, 기타 전송 오류도 적용 단계를 단정할 수 없습니다. 로그와 현재 상태부터 확인하세요." -ForegroundColor Red
+    Write-Host "재기동 이후 실패 시 자동 롤백은 하지 않습니다. 추가 재기동 승인 및 백업 SHA 확인 후에만 아래 수동 복구를 수행하세요(.stagec-56283f2b 기준 — FD03/FD06 유지):" -ForegroundColor Red
     Write-Host "  cd ~/crypto_trader/AutoTrader && cp -p docker-compose.prod.yml.stagec-56283f2b docker-compose.prod.yml && sha256sum docker-compose.prod.yml && docker compose -f docker-compose.prod.yml up -d --no-deps -t 90 backend" -ForegroundColor Yellow
     throw "FD05 워치독 운영 활성화 실패 (exit=$rcApply)"
 }
