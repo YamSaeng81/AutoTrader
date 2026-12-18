@@ -1,6 +1,9 @@
 # 최근 작업 이력
 
-**12-18 실거래 재개 준비 (사용자 결정 반영, 제출 — 배포·재개는 승인 대기):**
+**12-18 11:07 실거래 재개·FD05 활성화 (사용자 실행, 수용):**
+- `2c6ec2ce → 4a1f090e` 배포, `LIVE #217`·`DYNAMIC #96` `RUNNING`, FD05 워치독 ON(compose `0c098dbe…c5c8`). FD05 스크립트 bash 정규식 회귀 `8ab7b899` 수정. 근거: [유지보수 창 기록](evidence/maintenance-window-20261218/README.md)
+
+**12-18 실거래 재개 준비 (사용자 결정 반영 → 위 항목으로 실행):**
 - 시세 장애 시 무노출 실자금 세션은 정지 대신 신규 진입 보류 + B2 + B1 + FD05 스크립트 보완 통합(`claude/outage-hold-b1b2-fd05-20261218`), web-api 전체 1,967건 실패 1(기존 날짜 의존). 근거: [유지보수 창 절차](evidence/maintenance-window-20261218/README.md) · [판정 개선](evidence/exchange-outage-hold-20261218/README.md)
 
 **12-17 17:08 05:50 비상정지 원인 판정·Alpha #6 T0/900봉 확정 (사용자 진단 출력 2회 기준, 제출):**

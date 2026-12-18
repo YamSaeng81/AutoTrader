@@ -1,6 +1,13 @@
 # 현재 인계
 
-**12-18 실거래 재개 준비 완료 — 사용자 승인 대기 (운영 접속 0회) — [유지보수 창 절차](evidence/maintenance-window-20261218/README.md):**
+**12-18 11:07 KST 실거래 재개·FD05 활성화 완료 (사용자 승인 A·B·C 실행, 읽기 전용 점검 PASS) — [유지보수 창 기록](evidence/maintenance-window-20261218/README.md):**
+- **배포(A):** `2c6ec2ce → 4a1f090e`(Flyway V103 유지), backend PID1 java, 외부 노출은 frontend `:3000`만.
+- **새 세션(B):** `LIVE #217`(`DAILY_SMA20`/KRW-BTC/H1/20,200원)·`DYNAMIC #96`(`CMI_V2`/H1/10,000원/REAL/최대 10종목) 생성 → `.env` `TRIAL_COST_CAP_MEMBERS`에 `LIVE:217,DYNAMIC:96` 추가 → FD05 재기동에 묶어 적용 → 사용자 화면 시작. 11:07 점검에서 둘 다 `RUNNING`, 보유·미결·정산대기 0. `#216/#95`는 `EMERGENCY_STOPPED` 보존. **#217의 56일 기간은 새 started_at부터**(정확한 시각은 다음 읽기에서 기록).
+- **FD05(C):** Stage-C compose에 `SCHEDULED_JOB_WATCHDOG_ENABLED: "true"` 1줄(+1/-0) → **새 compose `0c098dbe…c5c8`**, 10:40:52 KST 워치독 기동(enabled=true). 11:07 점검 `WATCHDOG_ALERT` 0건. 롤백은 반드시 `docker-compose.prod.yml.stagec-56283f2b`에서. 증분 배포 기본값(`BaseCommit=4a1f090e`, `ExpectedComposeSha=0c098dbe…`) 동기화.
+- **실행 중 정정:** FD05 스크립트 보완 때 들어간 bash `grep '\z'` 회귀(V103 확인에서 무음 exit 1)를 `8ab7b899`로 수정, 실행 예시의 `powershell -File @()` 형식 정정. 두 실패 모두 서버 무변경.
+- **남은 확인:** 워치독 감지 로그(`[Watchdog].*key=`) 0건, 시험 비용 한도 잔액(두 세션 약 30,000원 이상), 내일 05:00 `BRIEFING_DAILY`·08:30 `SCHEDULED OK` 뒤 워치독 무경보.
+
+**12-18 실거래 재개 준비 (→ 11:07 실행 완료, 위 항목) — [유지보수 창 절차](evidence/maintenance-window-20261218/README.md):**
 - **결정(사용자):** 실거래는 개선 배포 뒤 같은 파라미터의 새 LIVE·DYNAMIC 세션으로 재개, 판정 개선·B1·B2 구현, FD05 스크립트 보완(활성화는 compose 예외 승인 시).
 - **구현·통합:** 브랜치 `claude/outage-hold-b1b2-fd05-20261218`(운영 계열 `2c6ec2ce` 후손, Flyway 변경 없음). W4 `842ab5c7` 시세 장애 DOWN 시 무노출(열린/청산중 포지션·미결 주문 없음) 실자금 세션은 `RUNNING` 유지 + 신규 진입 보류(메모리 관문, UP 복구 시 해제), 노출 세션은 종전대로 정지·청산, 조회 실패는 정지 + B2(세션별 `REQUIRES_NEW` 정지, 실패 시 `LIVE_EMERGENCY` 알림, LIVE 비상정지는 LIVE 주문만 취소). W5 `433e1d0b` B1(주문 폴링의 거래소 조회를 트랜잭션 밖으로, 반영은 주문별 잠금 트랜잭션). W6 `c6680c48` FD05 스크립트(세션 ID·기대 상태 필수 assert, 보호 세션 제외 집계, PID1 assert). PAPER 동작 0변경. [판정 개선](evidence/exchange-outage-hold-20261218/README.md) · [B1](evidence/b1-poll-active-orders-20261218/README.md)
 - **시험:** web-api 전체 1,967건 실패 1(변경 전에도 재현되는 날짜 의존 `EntryPriorityRoundsTest`)·건너뜀 166.

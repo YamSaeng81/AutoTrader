@@ -106,4 +106,9 @@ exit
 | 항목 | 값 |
 |---|---|
 | 통합 브랜치 전체 시험 | `./gradlew :web-api:test --offline --continue` (2026-12-18, `fad3fc46` 기준, 7분 43초): **1,967건 · 실패 1 · 오류 0 · 건너뜀 166**. 실패 1건 `EntryPriorityRoundsTest`(사전 등록 순서 승인)는 변경 전 `6d5dbefe`에서도 W4·W5 작업자가 각각 재현한 날짜 의존 기존 결함(임의 캔들이 현재 시각보다 앞서 승인 만료). 건너뜀은 로컬 PostgreSQL 필요 시험 등 |
-| 배포 커밋 | 이 README를 담은 통합 브랜치 HEAD(커밋 직후 nerite fast-forward 시 확정, CURRENT_HANDOFF에 기록) |
+| 배포 커밋 | `4a1f090e`(서버 `2c6ec2ce → 4a1f090e`, 12-18 오전, compose 무변경 단계). FD05 실행 스크립트 정정 `8ab7b899`·배포 기본값 갱신은 로컬 스크립트만 변경 |
+| 새 세션 | `LIVE #217`(DAILY_SMA20/KRW-BTC/H1/20,200), `DYNAMIC #96`(CMI_V2/H1/10,000/REAL/최대 10종목), `.env` 회원 `LIVE:217,DYNAMIC:96` 추가 |
+| FD05 활성화(재기동 ②) | 10:40 KST, diff +1/-0(`SCHEDULED_JOB_WATCHDOG_ENABLED: "true"`), 5 digest·FD03/FD06 보존, `NEW_STAGE_C_COMPOSE_SHA=0c098dbed11fe5a7083a791a3e344358c3a5f7f3af3ebb285811b7019f05c5c8`, 새 영구 백업 `docker-compose.prod.yml.stagec-56283f2b`, Backend UP 7회차, PID1 java, 세션 상태 assert 적용 전/후 OK, 보호 제외 모의 RUNNING 44 |
+| 실행 중 실패(서버 무변경) | ① `powershell -File`로 배열 인자 전달 → `SshPort` 바인딩 오류(SSH 전). ② V103 확인의 bash `grep -E '^[0-9]+\z'`(PowerShell 문법) 불일치 → `set -e` 무음 exit 1. `8ab7b899`로 `'^[0-9]+$'` 복원 |
+| 시작 후 읽기 전용 점검 | 11:07 KST `verify_prod_health_readonly.ps1`: HEAD `4a1f090e`, compose `0c098dbe…`, UP, `#217`·`#96` RUNNING, 실자금 보유·미결·정산대기 0, 보호 66세션 63 RUNNING/3 STOPPED, 08:30 SCHEDULED OK, `WATCHDOG_ALERT` 0건 |
+| 남은 확인 | 워치독 감지 로그 0건, 시험 비용 한도 잔액, 다음 05:00/08:30 주기 무경보 |
