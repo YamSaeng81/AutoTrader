@@ -1,5 +1,12 @@
 # 현재 인계
 
+**12-21 09:34 KST 주말 점검 (사용자 `verify_prod_health_readonly.ps1 -Hours 80`, 읽기 전용):**
+- **12-21 03:45 업비트 시세 장애 재발 → 새 판정 첫 실동작:** `EXCHANGE_DOWN` 03:45 → `LIVE #217`(무노출) **보류로 `RUNNING` 유지** · `DYNAMIC #96`(12-20 23:05 매수 보유, 노출) **비상정지·청산**(03:45:17, SELL FILLED) → 03:47 UP·보류 해제. 알림 `EXCHANGE_OUTAGE_HOLD` 2(LIVE/DYNAMIC 처리 결과)·`_RELEASED` 3·`DYN_EMERGENCY` 1. 실자금 보유·미결·정산대기 0. 장애 원인(시세 계열 여부) 로그 확인은 대기.
+- **#96 주말 성과:** 매수·매도 각 2건 체결, 청산 2건 실현 +76 KRW, 가용 10,067.54원. 동적 세션 거래소 정지는 자동 재개하지 않으므로 **재개는 사용자 결정 대기**.
+- **#217:** `started_at 2026-12-18 10:42:50 KST` → 56일 기간 끝 `2027-02-12 10:42:50 KST`. 80시간 주문 0건, 가용 20,200원.
+- **FD05 활성화 확인 종료:** 12-18~21 08:30 `SCHEDULED OK` 4건, `BRIEFING_DAILY` 12건, `WATCHDOG_ALERT` 0건. 백업 12-17~20 매일 생성(보존 8개), 디스크 50%. 모의 A/B 9+9·Arm C 9·Alpha #6 4 RUNNING, 보호 63/3 불변.
+- **확인 필요:** `DYNAMIC #95`가 12-17 17:10:47 재시작 → 12-18 10:19:50 `EMERGENCY_STOPPED`(가용 9,398.09 불변=거래 없음, 서킷 브레이커 알림 없음 → 화면/API 비상정지로 추정). 사용자 조작인지 확인.
+
 **12-18 11:07 KST 실거래 재개·FD05 활성화 완료 (사용자 승인 A·B·C 실행, 읽기 전용 점검 PASS) — [유지보수 창 기록](evidence/maintenance-window-20261218/README.md):**
 - **배포(A):** `2c6ec2ce → 4a1f090e`(Flyway V103 유지), backend PID1 java, 외부 노출은 frontend `:3000`만.
 - **새 세션(B):** `LIVE #217`(`DAILY_SMA20`/KRW-BTC/H1/20,200원)·`DYNAMIC #96`(`CMI_V2`/H1/10,000원/REAL/최대 10종목) 생성 → `.env` `TRIAL_COST_CAP_MEMBERS`에 `LIVE:217,DYNAMIC:96` 추가 → FD05 재기동에 묶어 적용 → 사용자 화면 시작. 11:07 점검에서 둘 다 `RUNNING`, 보유·미결·정산대기 0. `#216/#95`는 `EMERGENCY_STOPPED` 보존. **#217의 56일 기간은 새 started_at부터**(정확한 시각은 다음 읽기에서 기록).
