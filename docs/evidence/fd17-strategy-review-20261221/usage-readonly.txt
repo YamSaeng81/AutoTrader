@@ -1,0 +1,172 @@
+========================================================================
+  FD17 전략 키 사용 현황 최소 식별 집계 (READ ONLY, 금액·손익 미조회)
+  조회 시각 (KST): 2026-12-21 13:20:19 KST
+========================================================================
+BEGIN
+
+=== [1] live_trading_session 전략별·상태별 세션 수 / 열린·청산중 포지션 수 ===
+         strategy_type          |      status       | sessions | open_or_closing_positions 
+--------------------------------+-------------------+----------+---------------------------
+ COMPOSITE_BREAKOUT             | DELETED           |        1 |                         0
+ COMPOSITE_BREAKOUT             | EMERGENCY_STOPPED |        1 |                         0
+ COMPOSITE_BREAKOUT             | STOPPED           |        2 |                         0
+ COMPOSITE_MEANREV_BB           | DELETED           |        1 |                         0
+ COMPOSITE_MEANREV_BB           | EMERGENCY_STOPPED |        2 |                         0
+ COMPOSITE_MEANREV_BB           | STOPPED           |        1 |                         0
+ COMPOSITE_MOMENTUM_ICHIMOKU    | EMERGENCY_STOPPED |        3 |                         0
+ COMPOSITE_MOMENTUM_ICHIMOKU    | STOPPED           |        2 |                         0
+ COMPOSITE_MOMENTUM_ICHIMOKU_V2 | EMERGENCY_STOPPED |        2 |                         0
+ COMPOSITE_MOMENTUM_ICHIMOKU_V2 | STOPPED           |        6 |                         0
+ COMPOSITE_MTF_BTC              | EMERGENCY_STOPPED |        2 |                         0
+ COMPOSITE_MTF_BTC              | STOPPED           |        4 |                         0
+ COMPOSITE_MTF_BTC_STRICT       | EMERGENCY_STOPPED |        3 |                         0
+ COMPOSITE_MTF_BTC_STRICT       | STOPPED           |        1 |                         0
+ COMPOSITE_MTF_CONFIRMED        | DELETED           |        1 |                         0
+ COMPOSITE_MTF_CONFIRMED        | EMERGENCY_STOPPED |        1 |                         0
+ COMPOSITE_MTF_CONFIRMED        | STOPPED           |        1 |                         0
+ COMPOSITE_MTF_MOMENTUM         | DELETED           |        1 |                         0
+ COMPOSITE_MTF_MOMENTUM         | STOPPED           |        2 |                         0
+ COMPOSITE_PULLBACK_MTF         | EMERGENCY_STOPPED |        2 |                         0
+ COMPOSITE_REGIME_ROUTER        | DELETED           |        5 |                         0
+ COMPOSITE_REGIME_ROUTER        | EMERGENCY_STOPPED |        2 |                         0
+ COMPOSITE_REGIME_ROUTER        | STOPPED           |        1 |                         0
+ DAILY_SMA20                    | EMERGENCY_STOPPED |        2 |                         0
+ DAILY_SMA20                    | RUNNING           |        1 |                         0
+ DAILY_SMA20                    | STOPPED           |        2 |                         0
+ HEIKIN_ASHI_STOCH              | DELETED           |        7 |                         0
+ HEIKIN_ASHI_STOCH              | EMERGENCY_STOPPED |        2 |                         0
+ HEIKIN_ASHI_STOCH              | STOPPED           |        1 |                         0
+(29 rows)
+
+
+=== [2] dynamic_session 전략별·상태별 세션 수 / 열린·청산중 포지션 수 ===
+         strategy_type          |      status       | sessions | open_or_closing_positions 
+--------------------------------+-------------------+----------+---------------------------
+ COMPOSITE_BREAKOUT             | DELETED           |        3 |                         0
+ COMPOSITE_MEANREV_BB           | DELETED           |        4 |                         0
+ COMPOSITE_MEANREV_BB           | EMERGENCY_STOPPED |        2 |                         0
+ COMPOSITE_MEANREV_BB           | STOPPED           |        2 |                         0
+ COMPOSITE_MOMENTUM_ICHIMOKU    | DELETED           |        5 |                         0
+ COMPOSITE_MOMENTUM_ICHIMOKU    | EMERGENCY_STOPPED |        5 |                         0
+ COMPOSITE_MOMENTUM_ICHIMOKU    | STOPPED           |        2 |                         0
+ COMPOSITE_MOMENTUM_ICHIMOKU_V2 | DELETED           |        7 |                         0
+ COMPOSITE_MOMENTUM_ICHIMOKU_V2 | EMERGENCY_STOPPED |        5 |                         0
+ COMPOSITE_MOMENTUM_ICHIMOKU_V2 | RUNNING           |        1 |                         0
+ COMPOSITE_MOMENTUM_ICHIMOKU_V2 | STOPPED           |        3 |                         0
+ COMPOSITE_MTF_BTC              | DELETED           |        3 |                         0
+ COMPOSITE_MTF_BTC              | EMERGENCY_STOPPED |        3 |                         0
+ COMPOSITE_MTF_BTC              | STOPPED           |        3 |                         0
+ COMPOSITE_MTF_BTC_STRICT       | DELETED           |        2 |                         0
+ COMPOSITE_MTF_BTC_STRICT       | STOPPED           |        2 |                         0
+ COMPOSITE_MTF_CONFIRMED        | DELETED           |        7 |                         0
+ COMPOSITE_MTF_CONFIRMED        | EMERGENCY_STOPPED |        4 |                         0
+ COMPOSITE_MTF_CONFIRMED        | STOPPED           |        3 |                         0
+ COMPOSITE_MTF_MOMENTUM         | DELETED           |        1 |                         0
+ COMPOSITE_PULLBACK_MTF         | DELETED           |        8 |                         0
+ COMPOSITE_PULLBACK_MTF         | EMERGENCY_STOPPED |        3 |                         0
+ COMPOSITE_PULLBACK_MTF         | STOPPED           |        5 |                         0
+ COMPOSITE_REGIME_ROUTER        | DELETED           |       10 |                         0
+ HEIKIN_ASHI_STOCH              | DELETED           |        3 |                         0
+(25 rows)
+
+
+=== [3] paper_trading.virtual_balance 전략별·상태별 세션 수 (보호 #522..587 은 건수만) ===
+         strategy_name          | status  | is_protected_66 | sessions 
+--------------------------------+---------+-----------------+----------
+ COMPOSITE_MEANREV_BB           | STOPPED | f               |       48
+ COMPOSITE_MOMENTUM_ICHIMOKU    | RUNNING | f               |        2
+ COMPOSITE_MOMENTUM_ICHIMOKU    | STOPPED | f               |       43
+ COMPOSITE_MOMENTUM_ICHIMOKU_V2 | RUNNING | f               |       11
+ COMPOSITE_MOMENTUM_ICHIMOKU_V2 | RUNNING | t               |       21
+ COMPOSITE_MOMENTUM_ICHIMOKU_V2 | STOPPED | f               |       93
+ COMPOSITE_MOMENTUM_ICHIMOKU_V2 | STOPPED | t               |        1
+ COMPOSITE_MTF_BTC              | RUNNING | f               |       16
+ COMPOSITE_MTF_BTC              | STOPPED | f               |       41
+ COMPOSITE_MTF_BTC_STRICT       | STOPPED | f               |       19
+ COMPOSITE_MTF_CONFIRMED        | RUNNING | f               |        2
+ COMPOSITE_MTF_CONFIRMED        | STOPPED | f               |       46
+ COMPOSITE_MTF_MOMENTUM         | RUNNING | f               |        9
+ COMPOSITE_MTF_MOMENTUM         | RUNNING | t               |       21
+ COMPOSITE_MTF_MOMENTUM         | STOPPED | f               |       25
+ COMPOSITE_MTF_MOMENTUM         | STOPPED | t               |        1
+ COMPOSITE_MTF_MOMENTUM_CLOSED  | RUNNING | t               |       21
+ COMPOSITE_MTF_MOMENTUM_CLOSED  | STOPPED | f               |       22
+ COMPOSITE_MTF_MOMENTUM_CLOSED  | STOPPED | t               |        1
+ COMPOSITE_PULLBACK_MTF         | STOPPED | f               |       22
+ H4_TREND_EXPANSION             | RUNNING | f               |        4
+(21 rows)
+
+
+=== [4a] public.strategy_log LEGACY_HIDDEN 6종 로그 건수·최근 시각 (0건 포함) ===
+         strategy_name         | log_rows |     last_kst     
+-------------------------------+----------+------------------
+ COMPOSITE_MOMENTUM            |    29521 | 2026-04-13 08:35
+ COMPOSITE_MOMENTUM_ICHIMOKU   |   165197 | 2026-12-21 13:15
+ COMPOSITE_MTF_BTC_STRICT      |    38689 | 2026-08-24 09:46
+ COMPOSITE_MTF_MOMENTUM_CLOSED |    42583 | 2026-12-21 13:00
+ H4_SQUEEZE_BREAKOUT           |        0 | 
+ TEST_TIMED                    |        0 | 
+(6 rows)
+
+
+=== [4b] public.strategy_log 전체 전략 분포 ===
+         strategy_name          | log_rows |     last_kst     
+--------------------------------+----------+------------------
+ COMPOSITE_BREAKOUT             |   514284 | 2026-07-07 08:16
+ COMPOSITE_MTF_CONFIRMED        |   446528 | 2026-12-21 13:15
+ COMPOSITE_REGIME_ROUTER        |   416298 | 2026-07-07 08:16
+ COMPOSITE_MOMENTUM_ICHIMOKU_V2 |   311250 | 2026-12-21 13:15
+ COMPOSITE_MTF_BTC              |   196404 | 2026-12-21 13:15
+ COMPOSITE_MOMENTUM_ICHIMOKU    |   165197 | 2026-12-21 13:15
+ HEIKIN_ASHI_STOCH              |    97972 | 2026-07-07 08:16
+ COMPOSITE_ETH_VD               |    84422 | 2026-04-08 17:30
+ COMPOSITE_MEANREV_BB           |    74572 | 2026-12-14 10:30
+ COMPOSITE_BTC                  |    72236 | 2026-04-08 17:30
+ COMPOSITE_MTF_MOMENTUM         |    52781 | 2026-12-21 13:00
+ COMPOSITE_PULLBACK_MTF         |    49501 | 2026-12-14 10:30
+ COMPOSITE                      |    45543 | 2026-04-02 14:46
+ COMPOSITE_MTF_MOMENTUM_CLOSED  |    42583 | 2026-12-21 13:00
+ COMPOSITE_MTF_BTC_STRICT       |    38689 | 2026-08-24 09:46
+ ORDERBOOK_IMBALANCE            |    37303 | 2026-04-02 14:46
+ MACD_STOCH_BB                  |    35238 | 2026-04-02 14:01
+ COMPOSITE_MOMENTUM             |    29521 | 2026-04-13 08:35
+ COMPOSITE_BREAKOUT_ICHIMOKU    |     8666 | 2026-04-14 14:03
+ GRID                           |     4870 | 2026-03-25 09:09
+ COMPOSITE_ETH                  |     2374 | 2026-03-25 13:42
+ DAILY_SMA20                    |      405 | 2026-12-21 13:00
+ H4_TREND_EXPANSION             |      116 | 2026-12-21 13:00
+(23 rows)
+
+
+=== [5] backtest_run 전략별 백테스트 이력 건수·최근 시각 ===
+         strategy_name          | runs |     last_kst     
+--------------------------------+------+------------------
+ COMPOSITE_MOMENTUM_ICHIMOKU_V2 |  542 | 2026-12-15 11:35
+ COMPOSITE_MTF_BTC              |  441 | 2026-12-15 11:33
+ COMPOSITE_BREAKOUT             |  365 | 2026-12-15 11:34
+ COMPOSITE_MTF_MOMENTUM         |  346 | 2026-12-15 11:35
+ COMPOSITE_MEANREV_BB           |  238 | 2026-12-14 09:04
+ COMPOSITE_MTF_CONFIRMED        |  236 | 2026-12-14 09:03
+ COMPOSITE_MOMENTUM_ICHIMOKU    |  109 | 2026-09-22 13:39
+ SUPERTREND                     |  100 | 2026-09-22 16:08
+ ATR_BREAKOUT                   |  100 | 2026-09-22 16:08
+ MACD                           |  100 | 2026-09-22 16:08
+ COMPOSITE_PULLBACK_MTF         |   78 | 2026-12-14 09:04
+ HEIKIN_ASHI_STOCH              |   78 | 2026-12-14 10:37
+ H4_SQUEEZE_BREAKOUT            |   64 | 2026-12-14 15:31
+ COMPOSITE_REGIME_ROUTER        |   55 | 2026-12-14 09:01
+ DAILY_SMA20                    |   32 | 2026-12-14 09:44
+ GRID                           |   23 | 2026-09-22 15:30
+ RSI                            |   23 | 2026-09-22 15:24
+ VOLUME_DELTA                   |   23 | 2026-09-22 15:26
+ EMA_CROSS                      |   23 | 2026-09-22 15:29
+ VWAP                           |   23 | 2026-09-22 15:20
+ BOLLINGER                      |   23 | 2026-09-22 15:23
+ COMPOSITE_MOMENTUM             |   15 | 2026-09-22 13:38
+ COMPOSITE_BREAKOUT_ICHIMOKU    |   10 | 2026-09-22 13:43
+ COMPOSITE                      |   10 | 2026-09-22 13:36
+(24 rows)
+
+ROLLBACK
+
+=== FD17 전략 키 사용 현황 집계 완료 ===
