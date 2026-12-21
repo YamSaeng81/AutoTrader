@@ -116,7 +116,7 @@ export type StrategyType =
     | 'VWAP' | 'EMA_CROSS' | 'BOLLINGER' | 'GRID'
     | 'RSI' | 'MACD' | 'SUPERTREND' | 'ATR_BREAKOUT' | 'ORDERBOOK_IMBALANCE' | 'VOLUME_DELTA'
     | 'COMPOSITE_MOMENTUM' | 'COMPOSITE_MOMENTUM_ICHIMOKU' | 'COMPOSITE_MTF_MOMENTUM_CLOSED'
-    | 'COMPOSITE_MTF_BTC_STRICT' | 'TEST_TIMED';
+    | 'COMPOSITE_MTF_BTC_STRICT' | 'TEST_TIMED' | 'H4_SQUEEZE_BREAKOUT'; // 퇴역·보존 키: 과거 DB 세션·이력 표시 호환용(신규 선택지 아님)
 export type Timeframe = 'M1' | 'M5' | 'M15' | 'M30' | 'H1' | 'H4' | 'D1';
 export type OrderSide = 'BUY' | 'SELL';
 export type MarketRegime = 'TREND' | 'RANGE' | 'VOLATILE';
