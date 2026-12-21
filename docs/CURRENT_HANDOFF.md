@@ -1,5 +1,9 @@
 # 현재 인계
 
+**12-22 08:30 KST 프런트엔드 무중단 증분 배포 완료 (`ba6eb109 → a6da645a`, `-FrontendOnly`, 사용자 실행, 수용) & 알림·정산 대조 실측 PASS (`08:20 KST`):**
+- **무중단 FE 배포 (`a6da645a`):** 백엔드 `src/main`·Flyway·compose `0c098dbe…c5c8` 불변, `backend Up 18h` 무중단(`PID1=java`), `FRONTEND_HTTP=307` 확인(FD13 `DecisionEvidenceCard` 차단 사유 한국어 라벨 반영). 증분 배포 스크립트에 Frontend 최대 30초 기동 대기 루프 보강 및 기본 `BaseCommit=a6da645a` 동기화.
+- **알림·정산 대조 실측 ([원문](evidence/december-reconciliation-alerts-20261222.txt)):** `DYNAMIC #96` `07:05` `CLOSED(0원)`은 `KRW-CFG`(8,054원)의 **`ENTRY_REJECTED`** — 12월 누적 매수 원가+수수료 `37,644.14원` + 기존 prior(`~9,954원`) ≈ `47,598원` 도달로 50,000원 시험 한도 잔여(`~2,400원`)를 보호한 정상 차단. 운영·위험·브리핑 알림 100% 전달(실패 2건은 과거 `WF_BATCH_COMPLETE` 4,096자 초과), FD02 원장 오차 `0.00`, 수량 오차 `0`, 미해결 불일치/정리/미결 주문 전부 `0`.
+
 **12-22 08:16 KST 아침 운영 건전성 점검 (사용자 `verify_prod_health_readonly.ps1 -Hours 24`, 읽기 전용, `ba6eb109` 유지):**
 - `HEAD=ba6eb109`, `COMPOSE_SHA=0c098dbe…c5c8`, Backend `UP`, Flyway `V103`.
 - 실거래 `LIVE #217`(20,200원) · `DYNAMIC #96`(10,067.54원) 모두 `RUNNING`, 활성 포지션·미결/UNKNOWN 주문·정산대기 `0`.
@@ -115,8 +119,8 @@
 
 | 접점 | 확인된 상태 · 기준 |
 |---|---|
-| 서버 소스·이미지 | `ba6eb109` · Flyway V103 · `ExitRuleFormula.BACKTEST_RULESET_VERSION = 6` · 서버 compose `SHA-256: 0c098dbe…c5c8` (5개 이미지 digest 고정 + FD03·FD06 활성, FD05 워치독 ON, FD05 롤백 백업 `.stagec-56283f2b`) |
-| 최신 실제 확인 | 2026-12-22 08:16 KST(읽기 전용 헬스): HEAD `ba6eb109`(서버 운영 기준, 로컬 `0c2ec610` 미배포), UP, Flyway V103, `LIVE #217`/`DYNAMIC #96` `RUNNING`, 미결·정산대기 0. 직전 배포 검증 2026-12-21 13:54 KST: HEAD `ba6eb109`, HTTP 307, `LIVE #217`/`DYNAMIC #96` `RUNNING`, `paper_running=107`, 릴리즈 게이트 G1~G9 PASS. [게이트 증적](evidence/release-gate-final-20261221.json) |
+| 서버 소스·이미지 | `a6da645a` (FE 단독 무중단 반영, backend `ba6eb109` 무중단 유지) · Flyway V103 · `ExitRuleFormula.BACKTEST_RULESET_VERSION = 6` · 서버 compose `SHA-256: 0c098dbe…c5c8` (5개 이미지 digest 고정 + FD03·FD06 활성, FD05 워치독 ON, FD05 롤백 백업 `.stagec-56283f2b`) |
+| 최신 실제 확인 | 2026-12-22 08:30 KST: HEAD `a6da645a`, `FRONTEND_HTTP=307`, `backend Up 18h`, `LIVE #217`/`DYNAMIC #96` `RUNNING`, 미결·불일치·원장오차 `0`, 50,000원 한도 잔여 `~2,400원`(`KRW-CFG` `ENTRY_REJECTED` 정상 보호). [알림·정산 실측](evidence/december-reconciliation-alerts-20261222.txt) |
 | 실거래 세션 | **LIVE #217** (`DAILY_SMA20`/KRW-BTC/20,200원) **`RUNNING`** · **DYNAMIC #96** (`CMI_V2`/H1/10,000원) **`RUNNING`** · (`#216/#95`·`#203`·`#94` 기록 보존) |
 | 전향 모의 A/B/C | **A/B 9쌍 (`#607..615` ON vs `#616..624` OFF)** `T0 = 2026-12-15 08:29:00 KST` ([A/B 사전등록](F1F2_FORWARD_AB_PREREG_20261215.md)) · **Arm C (`#625..633`, `F1+F2 + VT 2.5%` 9세션)** `T0_VT = 2026-12-15 12:58:00 KST`, `RUNNING` ([Arm C 사전등록](F1F2_VT_FORWARD_ARM_C_PREREG_20261215.md)) |
 | 안전 한도·감시 | `TRIAL_COST_CAP_MEMBERS=LIVE:203,LIVE:215,DYNAMIC:94,DYNAMIC:95,LIVE:216,LIVE:217,DYNAMIC:96` (누적 50,000원 유지) · `SUPERVISION_LEASE` 비활성화(`.env.bak-20261210` 백업) · `EXCHANGE_DOWN` 시 무노출 세션 신규 진입 보류, 노출 세션 비상 정지·청산 · FD01 신규 진입 일시중지/월 한도(기본 0 비활성) 가드 탑재 |

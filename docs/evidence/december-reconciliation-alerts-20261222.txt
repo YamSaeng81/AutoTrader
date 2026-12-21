@@ -1,0 +1,93 @@
+Permission denied, please try again.
+========================================================================
+  12월 알림 전달·실거래 정산 대조 통합 점검 (1-SSH, 100% READ ONLY)
+  조회 시각 (KST): 2026-12-22 08:20:17 KST
+  누적 기준 (KST): 2026-12-01 00:00:00 이후 / 상세 구간: 최근 72시간
+========================================================================
+BEGIN
+
+=== [1/5-A] 12월 텔레그램 알림(telegram_notification_log) 유형별 전달률 (보호 세션 라벨 제외) ===
+             type              | total_cnt | ok_cnt | fail_cnt |  first_kst  | latest_kst  
+-------------------------------+-----------+--------+----------+-------------+-------------
+ WF_BATCH_COMPLETE             |        26 |     24 |        2 | 12-11 16:59 | 12-15 11:35
+ BACKTEST_COMPLETE             |        26 |     26 |        0 | 12-11 16:57 | 12-15 11:34
+ BRIEFING_DAILY                |        18 |     18 |        0 | 12-17 05:00 | 12-22 05:00
+ CANDLE_REFRESH_REPORT         |        23 |     23 |        0 | 12-01 04:19 | 12-22 04:31
+ CLEANUP_INCOMPLETE            |         1 |      1 |        0 | 12-01 16:34 | 12-01 16:34
+ DYN_EMERGENCY                 |         2 |      2 |        0 | 12-17 05:50 | 12-21 03:45
+ EXCHANGE_DOWN                 |         3 |      3 |        0 | 12-08 02:10 | 12-21 03:45
+ EXCHANGE_OUTAGE_HOLD          |         2 |      2 |        0 | 12-21 03:45 | 12-21 03:45
+ EXCHANGE_OUTAGE_HOLD_RELEASED |         4 |      4 |        0 | 12-19 00:01 | 12-22 00:02
+ EXCHANGE_RECOVERED            |         2 |      2 |        0 | 12-08 02:12 | 12-17 05:52
+ HEALTH_CHECK_ALERT            |         3 |      3 |        0 | 12-16 10:01 | 12-16 10:02
+ SESSION_START                 |        10 |     10 |        0 | 12-01 08:50 | 12-21 09:38
+ SESSION_STOP                  |         2 |      2 |        0 | 12-08 02:10 | 12-17 05:50
+ STOP_LOSS                     |         2 |      2 |        0 | 12-12 17:00 | 12-13 08:15
+ TEST                          |         1 |      1 |        0 | 12-01 08:30 | 12-01 08:30
+ TIME_STOP                     |         1 |      1 |        0 | 12-20 17:05 | 12-20 17:05
+ TRADE_SUMMARY                 |        43 |     43 |        0 | 12-01 00:00 | 12-22 00:00
+(17 rows)
+
+
+=== [1/5-B] 12월 텔레그램 전송 실패 최근 15건 (본문 길이·라벨만, 보호 세션 제외) ===
+   id   |    sent_kst    |       type        | session_label | msg_len 
+--------+----------------+-------------------+---------------+---------
+ 100220 | 12-14 09:04:58 | WF_BATCH_COMPLETE | WF배치#73     |    4450
+ 100208 | 12-11 16:59:44 | WF_BATCH_COMPLETE | WF배치#71     |    4121
+(2 rows)
+
+
+=== [2/5] 최근 실거래 포지션 상세 (열림/청산중 전체 + 최근 LookbackHours 종료, exit_reason 확인) ===
+  id  |  kind   | sid | coin_pair | status |  exit_reason   |    size    | invested_krw | realized_pnl | fee_krw |   opened_kst   |   closed_kst   
+------+---------+-----+-----------+--------+----------------+------------+--------------+--------------+---------+----------------+----------------
+ 4456 | DYNAMIC |  96 | KRW-CFG   | CLOSED | ENTRY_REJECTED | 0.00000000 |      8054.03 |         0.00 |    0.00 | 12-22 07:05:04 | 12-22 07:05:04
+ 4452 | DYNAMIC |  96 | KRW-SOL   | CLOSED | FORCED_STOP    | 0.09881681 |      8111.97 |       -63.31 |    8.07 | 12-20 23:05:05 | 12-21 03:45:22
+ 4428 | DYNAMIC |  96 | KRW-LIT   | CLOSED | TIME_STOP      | 2.30614009 |      8004.00 |       138.91 |    8.07 | 12-19 17:05:01 | 12-20 17:05:29
+(3 rows)
+
+
+=== [3/5-A] 실거래(RUNNING) 수량·잔액·FD02 원장 통합 정산 대조 ===
+  kind   | sid | status  | init_krw | avail_krw | ledger_after_krw | avail_vs_ledger | open_pos | net_ord_qty | held_pos_qty |  qty_diff  | last_ledger_kst 
+---------+-----+---------+----------+-----------+------------------+-----------------+----------+-------------+--------------+------------+-----------------
+ DYNAMIC |  96 | RUNNING | 10000.00 |  10067.54 |         10067.54 |            0.00 |        0 |  0.00000000 |   0.00000000 | 0.00000000 | 12-21 03:45
+ LIVE    | 217 | RUNNING | 20200.00 |  20200.00 |                  |                 |        0 |  0.00000000 |   0.00000000 | 0.00000000 | -
+(2 rows)
+
+
+=== [3/5-B] 미해결 정산 불일치 · 미완료 정리 · 미결 주문 전역 건수 ===
+ open_discrepancies | pending_cleanups | unresolved_real_orders | accounting_pending_orders | reported_ne_applied 
+--------------------+------------------+------------------------+---------------------------+---------------------
+                  0 |                0 |                      0 |                         0 |                   0
+(1 row)
+
+
+=== [4/5] 12월 실거래 누적 매수 원가+수수료 (50,000원 시험 한도 참고 — prior 별도) ===
+  kind   | sid | buy_fills | dec_buy_cost_krw 
+---------+-----+-----------+------------------
+ DYNAMIC |  94 |         1 |          5502.75
+ DYNAMIC |  95 |         3 |         16025.42
+ DYNAMIC |  96 |         2 |         16115.97
+(3 rows)
+
+
+=== [5/5] 최근 LookbackHours 운영 건전성 및 장애/비상 알림 타임라인 ===
+ checked_kst | status | trigger_source | bal_mis | seq_gap | ghost | stuck | error_type 
+-------------+--------+----------------+---------+---------+-------+-------+------------
+ 12-21 09:38 | OK     | MANUAL         |       0 |       0 |     0 |     0 | -
+ 12-21 08:30 | OK     | SCHEDULED      |       0 |       0 |     0 |     0 | -
+ 12-20 08:30 | OK     | SCHEDULED      |       0 |       0 |     0 |     0 | -
+ 12-19 08:30 | OK     | SCHEDULED      |       0 |       0 |     0 |     0 | -
+(4 rows)
+
+    sent_kst    |             type              | success |  session_label   
+----------------+-------------------------------+---------+------------------
+ 12-22 00:02:02 | EXCHANGE_OUTAGE_HOLD_RELEASED | t       | 시세장애진입보류
+ 12-21 03:47:47 | EXCHANGE_OUTAGE_HOLD_RELEASED | t       | 시세장애진입보류
+ 12-21 03:45:22 | DYN_EMERGENCY                 | t       | 동적비상
+ 12-21 03:45:21 | EXCHANGE_OUTAGE_HOLD          | t       | 시세장애진입보류
+ 12-21 03:45:21 | EXCHANGE_OUTAGE_HOLD          | t       | 시세장애진입보류
+ 12-21 03:45:20 | EXCHANGE_DOWN                 | t       | -
+ 12-21 00:01:36 | EXCHANGE_OUTAGE_HOLD_RELEASED | t       | 시세장애진입보류
+(7 rows)
+
+ROLLBACK

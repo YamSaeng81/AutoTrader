@@ -1,6 +1,6 @@
 # 12월 제한 실거래 시험 — 현재 계획
 
-**12-21 현재 (마지막 실제 운영 읽기 `2026-12-21 13:54 KST`, 증분 배포 `be4701d5 → ba6eb109` 완료):** 운영 `ba6eb109`/Flyway V103/Stage-C compose `0c098dbe…c5c8`(FD05 워치독 ON). **실거래 2세션 가동** — `LIVE #217`(`DAILY_SMA20`, started 12-18 10:42:50)·`DYNAMIC #96`(started 12-21 09:38:50) `RUNNING`, `paper_running=107`. 오전 헬스 오탐 교차 확인(`be4701d5`)에 이어 오후 FD07(`ExitReason` 미래값 방어)·FD08·FD09·FD12·FD13 3·4차(`DecisionEvidenceCard`)·FD17 1·2차(`STRICT` 퇴역·`TEST_TIMED` 죽은 버튼 제거)까지 운영 반영 완료. [오탐 판정·구현](evidence/exchange-health-false-positive-20261221/README.md) · [릴리즈 게이트 G1~G9](evidence/release-gate-final-20261221.json)
+**12-22 현재 (마지막 실제 운영 확인 `2026-12-22 08:30 KST`, FE 단독 무중단 증분 배포 `ba6eb109 → a6da645a` 완료):** 운영 `a6da645a`(FE만 재기동, backend 무중단)/Flyway V103/Stage-C compose `0c098dbe…c5c8`(FD05 워치독 ON). **실거래 2세션 가동** — `LIVE #217`(`DAILY_SMA20`, started 12-18 10:42:50)·`DYNAMIC #96`(started 12-21 09:38:50) `RUNNING`, 미결·불일치·원장오차 `0`, 50,000원 누적 매수 한도 잔여 `~2,400원`(`07:05 KRW-CFG ENTRY_REJECTED` 정상 차단). [알림·정산 실측](evidence/december-reconciliation-alerts-20261222.txt) · [야간 인계](evidence/overnight-summary-20261222/README.md)
 
 **12-18 결정·진행:** 사용자 지시로 ① 비상정지 판정 개선(시세 장애와 주문 불가 구분, 포지션 없는 세션은 정지 대신 신규 진입 보류) + B2(`emergencyStopAll` 격리·알림) 구현, ② FD05 활성화 스크립트 보완(활성화 자체는 compose 예외 승인 후), ③ 실거래는 개선 배포 뒤 같은 파라미터의 **새 LIVE·DYNAMIC 세션**으로 재개(한 번의 backend 재기동에 묶음, 실행 전 단계별 승인). 전향 모의: H1 A/B `#607..624`(T0 12-15 08:29)·Arm C `#625..633`(12-15 12:58)·**Alpha #6 `#634..637`(T0 `2026-12-16 22:52:33 KST`, H4 900봉 4/4 PASS)** `RUNNING`. [현재 인계](CURRENT_HANDOFF.md)
 
@@ -27,9 +27,9 @@
 
 ## 1. 운영과 후보를 구분한다
 
-| 구분 | 확인된 상태 (12-21 13:54 KST 기준) | 다음 조건 / 비고 |
+| 구분 | 확인된 상태 (12-22 08:30 KST 기준) | 다음 조건 / 비고 |
 |---|---|---|
-| 운영 backend·DB | **`ba6eb109` / Flyway V103 / Stage-C compose `0c098dbe…c5c8`** | FD05 워치독 ON(12-18 10:40, 롤백은 `.stagec-56283f2b`). 12-21 13:54 `be4701d5 → ba6eb109` 증분 배포 완료(FD07·FD08·FD09·FD12·FD13 3·4차·FD17 1·2차). 12-07 기준(`581994e6`/V97)은 [12-08 보존본](LIMITED_LIVE_TEST_PLAN_ARCHIVE_20261208.md) |
+| 운영 backend·DB | **`a6da645a` (FE 단독 무중단 반영) / Flyway V103 / Stage-C compose `0c098dbe…c5c8`** | FD05 워치독 ON(12-18 10:40, 롤백은 `.stagec-56283f2b`). 12-22 08:28 `ba6eb109 → a6da645a` `-FrontendOnly` 무중단 배포 완료(`FRONTEND_HTTP=307`, `backend Up 18h`). 12-07 기준(`581994e6`/V97)은 [12-08 보존본](LIMITED_LIVE_TEST_PLAN_ARCHIVE_20261208.md) |
 | 실거래 세션 | **2 RUNNING** — `LIVE #217`(`DAILY_SMA20`/BTC/H1/20,200원, started 12-18 10:42:50, 56일 끝 2027-02-12) · `DYNAMIC #96`(`CMI_V2`/H1/10,000원/REAL, 12-21 03:45 오탐 정지 → 09:38:50 재개) | `#216/#95`·#203·#94 기록 보존. 비용 한도 회원 `LIVE:217,DYNAMIC:96`. 헬스 오탐 개선 `be4701d5` 배포 |
 | 누적 비용 한도 | **누적 매수+수수료 50,000원** (매도 비복원, 기존 #94 회원·사용액 유지) | 12월 총예산 100,000원·허용손실 40,000원과 구분 |
 | 감시·경보 | FD05 워치독 ON, 12-18~21 08:30 무경보 확인(현재 인계 참조) | WLFI/BSV 캔들 결측 입력경보·N03🔴 원문 유지 |

@@ -26,7 +26,7 @@ param(
     [string]$SshHost = "yhpapa.iptime.org",
     [int]$SshPort = 1822,
     [string]$SshUser = "manicstr",
-    [string]$BaseCommit = "ba6eb109",
+    [string]$BaseCommit = "a6da645a",
     [string]$ExpectedComposeSha = "0c098dbed11fe5a7083a791a3e344358c3a5f7f3af3ebb285811b7019f05c5c8",
     [switch]$FrontendOnly,
     [switch]$SkipUpload
@@ -307,7 +307,22 @@ echo "NEW_HEAD=$(git rev-parse --short HEAD)"
 echo "BACKEND_PID1=$(docker compose -f docker-compose.prod.yml exec -T backend cat /proc/1/comm 2>/dev/null | tr -d '\r\n' || echo unknown)"
 sha256sum docker-compose.prod.yml
 docker compose -f docker-compose.prod.yml ps --format "table {{.Service}}\t{{.Status}}\t{{.Ports}}"
-curl -fsS -o /dev/null -w "FRONTEND_HTTP=%{http_code}\n" http://127.0.0.1:3000/
+FRONTEND_OK=0
+FRONTEND_CODE="000"
+for i in $(seq 1 15); do
+  FRONTEND_CODE=$(curl -sS -o /dev/null -w "%{http_code}" http://127.0.0.1:3000/ 2>/dev/null || echo "000")
+  if [[ "$FRONTEND_CODE" =~ ^(200|301|302|307|308)$ ]]; then
+    FRONTEND_OK=1
+    echo "FRONTEND_HTTP=$FRONTEND_CODE (${i}회차 확인)"
+    break
+  fi
+  sleep 2
+done
+if [[ "$FRONTEND_OK" != "1" ]]; then
+  echo "ERROR: Frontend가 30초 내 정상 응답하지 않았습니다 (last=$FRONTEND_CODE)." >&2
+  docker compose -f docker-compose.prod.yml logs --tail=40 frontend >&2
+  exit 24
+fi
 
 docker compose -f docker-compose.prod.yml exec -T db psql -U trader -d crypto_auto_trader <<'SQL'
 BEGIN TRANSACTION READ ONLY;

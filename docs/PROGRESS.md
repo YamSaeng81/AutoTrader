@@ -1,5 +1,9 @@
 # 최근 작업 이력
 
+**12-22 08:30 아침 건전성·알림/정산 실측 PASS & FE 단독 무중단 증분 배포 완료 (`ba6eb109 → a6da645a`, 사용자 실행, 수용):**
+- **알림·정산 대조 실측 (`verify_december_reconciliation_and_alerts_readonly.ps1`):** `DYNAMIC #96` `07:05` `CLOSED(0원)`은 `KRW-CFG`(8,054원)의 `ENTRY_REJECTED`(12월 누적 매수 원가+수수료 `37,644원` + prior `~9,954원` ≈ `47,598원` 도달로 50,000원 한도 잔여 `~2,400원` 정상 보호). 운영·위험·브리핑 알림 100% 전달, FD02 원장 오차 `0.00`, 미해결 불일치/정리/미결 주문 전부 `0`. 근거: [실측 원문](evidence/december-reconciliation-alerts-20261222.txt)
+- **무중단 FE 배포 (`-FrontendOnly`, `a6da645a`):** `backend Up 18h` 무중단 유지, `FRONTEND_HTTP=307`, compose `0c098dbe…c5c8`·Flyway V103 불변(FD13 `DecisionEvidenceCard` 차단 사유 한국어 라벨 반영). `deploy_incremental_to_prod.ps1`에 Frontend 30초 대기 루프 추가 및 `BaseCommit=a6da645a` 동기화.
+
 **12-21 야간 자율 작업 완결 (B-1 FD14 사전 설계·시뮬레이터 + B-2 FD10 격리 스케줄러 실측 + B-3 FD13 FE 라벨·FD08 3종 통일·분해 설계, 운영 접속·매매 변경 0회):**
 - **FD14 사전 설계 & Dev 전환 시뮬레이터:** `scripts/fd14_selector_study/` (`pytest 9/9 PASS`, Codex 감사 시계 역전 지적 즉시 수정·회귀 테스트 추가) 및 [설계서](FD14_STRATEGY_SELECTOR_DESIGN_20261221.md) 완료(Holdout 봉인 유지, `FORCE_ROTATE` 폐기 확정, `SELECTOR_TREND_OR_CASH` 20bps 거래 -34%·비용 -38%·샤프 `1.430`).
 - **FD10 격리 스케줄러 실측 (Claude #1):** `Fd10SchedulerIsolationRecoveryTest` 포함 15/15 PASS(일반 풀 8/8 포화 중 `criticalTaskScheduler` 최대 지터 `11ms`, 지연/예외 회복 `61ms`, 누수 0).
