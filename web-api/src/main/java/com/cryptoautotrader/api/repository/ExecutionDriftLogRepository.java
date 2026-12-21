@@ -42,4 +42,7 @@ public interface ExecutionDriftLogRepository extends JpaRepository<ExecutionDrif
 
     /** 세션별 최근 N건 drift 조회 */
     List<ExecutionDriftLogEntity> findTop20BySessionIdOrderByExecutedAtDesc(Long sessionId);
+
+    /** FD13 3차 판단 근거 요약 — 세션 종류·번호·기간 내 drift(읽기 전용). */
+    List<ExecutionDriftLogEntity> findAllBySessionKindAndSessionIdAndExecutedAtGreaterThanEqual(String sessionKind, Long sessionId, Instant from);
 }

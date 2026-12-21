@@ -22,6 +22,9 @@ public interface StrategyLogRepository extends JpaRepository<StrategyLogEntity, 
     List<StrategyLogEntity> findAllBySessionTypeOrderByCreatedAtDesc(String sessionType);
     List<StrategyLogEntity> findAllBySessionTypeAndSessionIdOrderByCreatedAtDesc(String sessionType, Long sessionId);
 
+    /** FD13 3차 판단 근거 요약 — 세션·기간 내 로그(읽기 전용). */
+    List<StrategyLogEntity> findAllBySessionTypeAndSessionIdAndCreatedAtGreaterThanEqual(String sessionType, Long sessionId, Instant from);
+
     /** 세션 인덱스용 — 로그에 존재하는 세션(번호·구분·전략·코인) distinct 조회 (삭제/모의 세션 포함) */
     @Query("SELECT DISTINCT l.sessionId, l.sessionType, l.strategyName, l.coinPair " +
            "FROM StrategyLogEntity l WHERE l.sessionId IS NOT NULL")
