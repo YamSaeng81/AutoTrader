@@ -1,5 +1,8 @@
 # 최근 작업 이력
 
+**12-21 13:54 운영 증분 배포 완료 (`be4701d5 → ba6eb109`, 사용자 실행, 수용):**
+- FD07(`ExitReasonAttributeConverter`·V103 롤백 게이트)·FD08(공용 실행 경계 가드)·FD09(G8/G9/G4 릴리즈 게이트 11/11 PASS)·FD12(엔진 계약 명세·패리티 39/39)·FD13 3·4차(`DecisionEvidenceCard` 3화면·보호 `#522..587` 0요청 차단)·FD17 1·2차(`COMPOSITE_MTF_BTC_STRICT` 퇴역·죽은 `TEST_TIMED` 버튼 제거) 운영 반영 완료. Flyway V103·compose `0c098dbe…c5c8` 불변, `LIVE #217`·`DYNAMIC #96` `RUNNING`, `paper_running=107`, HTTP 307. 증분 배포 `BaseCommit=ba6eb109` 동기화. 근거: [릴리즈 게이트](evidence/release-gate-final-20261221.json) · [FD17 2차](evidence/fd17-phase2-retirement-20261221/README.md)
+
 **12-21 13:44 FD17 2차 퇴역 완료 & Codex 교차 감사 반영 (로컬 제출·미배포):**
 - `COMPOSITE_MTF_BTC_STRICT` 실행 레지스트리 퇴역(`122ca266`, 과거 DB 키 호환 보존) + `trading/page.tsx` 죽은 `TEST_TIMED` 실전 버튼 제거(`2fa0e05f`). Codex 경량 교차 감사(`be4701d5..HEAD`)에서 운영 매매 무오염·FD07·FD17 호환성 GO, FD13 FE `sessionType` 소문자/공백 정규화 갭 지적 즉시 보완. 근거: [FD17 2차](evidence/fd17-phase2-retirement-20261221/README.md)
 

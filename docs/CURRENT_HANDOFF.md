@@ -1,10 +1,12 @@
 # 현재 인계
 
-**12-21 13:44 KST 후속 개발 Wave 1~4(FD08·FD17 1·2차·FD07·FD13 3·4차·FD09·FD12) 로컬 완결 & Codex 교차 감사 반영 (미배포·운영 변경 0):**
-- **FD17 2차 퇴역 완료 (`122ca266`·`2fa0e05f`·`b1dc55c7`):** 운영 DB 실측(`usage-readonly.txt`) 근거로 `COMPOSITE_MTF_BTC_STRICT` 실행 등록(`CompositePresets`·`RangeRegimeGate`) 제거(과거 DB 키 조회 호환성은 `StrategyCatalog` `implemented=false`로 보존), `trading/page.tsx`의 죽은 `TEST_TIMED` 실전 생성 버튼 제거. `COMPOSITE_MOMENTUM_ICHIMOKU`(RUNNING 2)·`MTF_MOMENTUM_CLOSED`(보호 66)·`H4_SQUEEZE_BREAKOUT`(재현용) 보존. [FD17 2차 증적](evidence/fd17-phase2-retirement-20261221/README.md)
-- **Codex 경량 교차 감사 (`be4701d5..HEAD`):** 운영 매매 경로 무오염·FD07·FD17 2차 과거 DB 호환성 **GO**; FD13 FE `sessionType` 정규화(`trim().toUpperCase()`) 갭 지적 즉시 보완(소문자/공백 `paper` 포함 0요청 차단·회귀 테스트 추가).
-- **운영 DB 실측 2건 (13:20 KST, 읽기 전용):** ① FD17 전략 키 사용 현황(`usage-readonly.txt`): 보호 66세션=`CMI_V2`(22)·`MTF_MOMENTUM`(22)·`MTF_MOMENTUM_CLOSED`(22) 확정. ② FD07 V103 롤백 호환성(`compat-readonly.txt`): `V103`/실패 0, `exit_reason` 비호환 0, 미결·불일치·잔액오차 0, 활성 세션(`real_running=2`, `running=31`, `open=3`)·구버전 `applied_missing=1517`로 정상 `STOP_ACTIVE_STATE`.
-- **Wave 1~3 (`aaf08bcf`·`81ccacae`·`382cad95`·`1430ac9b`·`13d4398a`·`d7778130`·`29fd0ab8`):** FD08 공용 실행 경계 가드(`ops_exec_guard.ps1`/`.sh`, 23/23), FD07(`ExitReasonAttributeConverter`·V103 롤백 게이트), FD13 3·4차 풀스택(`GET /api/v1/logs/decision-evidence` + `DecisionEvidenceCard` 3화면 지연 로드, 보호 `#522..587` 0요청 차단), FD09 G8(1.3s)/G9(2.6s, 36,547파일) 릴리즈 게이트 강화, FD12 계약 명세([ENGINE_CONTRACT_SPEC_FD12.md](ENGINE_CONTRACT_SPEC_FD12.md)) + 패리티 39/39 PASS. 운영 서버(`be4701d5`, `LIVE #217`·`DYNAMIC #96`) 미변경 유지.
+**12-21 13:54 KST 운영 증분 배포 완료 (`be4701d5 → ba6eb109`, 사용자 승인·실행, Flyway V103 · compose `0c098dbe…c5c8` 불변):**
+- **사후 검증 PASS:** Frontend HTTP 307, `LIVE #217`(`DAILY_SMA20`/BTC/H1) · `DYNAMIC #96`(`CMI_V2`/H1) `RUNNING`, `paper_running = 107`, 릴리즈 게이트 `G1~G9` 11/11 PASS([증적](evidence/release-gate-final-20261221.json)). 증분 배포 기본 `BaseCommit=ba6eb109` 동기화 완료.
+- **반영 내용 (매매 판단/실행 로직 0변경, Flyway 0건):**
+  - **FD17 1·2차 (`aaf08bcf`·`122ca266`·`2fa0e05f`·`b1dc55c7`):** 운영 DB 실측(`usage-readonly.txt`) 근거로 `COMPOSITE_MTF_BTC_STRICT` 실행 등록(`CompositePresets`·`RangeRegimeGate`) 제거(과거 DB 키 조회 호환성은 `StrategyCatalog` `implemented=false`로 보존), `trading/page.tsx`의 죽은 `TEST_TIMED` 실전 생성 버튼 제거. `COMPOSITE_MOMENTUM_ICHIMOKU`(RUNNING 2)·`MTF_MOMENTUM_CLOSED`(보호 66)·`H4_SQUEEZE_BREAKOUT`(재현용) 보존. [FD17 2차 증적](evidence/fd17-phase2-retirement-20261221/README.md)
+  - **FD07 (`81ccacae`):** `ExitReasonAttributeConverter` 미래값 `UNKNOWN` 폴백(DB 원시값 미변조) + V103 롤백 호환성 게이트 실측(`compat-readonly.txt`: V103/실패 0, enum 비호환 0, 미결·불일치·잔액오차 0, 활성 세션·구버전 `applied_missing=1517`로 정상 `STOP_ACTIVE_STATE`).
+  - **FD13 3·4차 (`382cad95`·`d7778130`·`477bcca4`):** `GET /api/v1/logs/decision-evidence` + `DecisionEvidenceCard` 3화면 지연 로드(보호 `#522..587` FE 소문자/공백 포함 0요청·BE 403 DB 0조회, 출처 4종 배지, `NO_SAMPLES` 0 위장 금지). Codex 교차 감사 지적 보완 완료.
+  - **FD08·FD09·FD12 (`aaf08bcf`·`13d4398a`·`29fd0ab8`·`9b687d4f`):** 공용 실행 경계 가드(`ops_exec_guard.ps1`/`.sh`, 23/23), G8(49 PS1 BOM/파서/금지대입)·G9(36,550파일 2.5s)·G4(`0c098dbe`/`56283f2b` 분리) 릴리즈 게이트 강화, `ENGINE_CONTRACT_SPEC_FD12.md` + 패리티 39/39 PASS.
 
 **12-21 12:43 KST 전향 모의 1주 차 통합 리포트 확인 (1-SSH 읽기 전용 `report_forward_weekly_prod.ps1`, `ROLLBACK`):**
 - **H1 A/B 9쌍 (`#607..624`, T0 12-15 08:29):** 18/18 `RUNNING`. `KRW-SOL × MTF_BTC` 양 군 동일 1건 청산(`+2.007%`, `+160,595원`). `KRW-SOL` 3전략 모두 ON 군은 `ENTRY_FILTER` 각 1회 차단(`ef_blocks=1`), OFF 군은 3세션 매수 보유(미실현 손실) → 합산 에쿼티 ON `+160,595원(+0.18%)` vs OFF `-521,153원(-0.58%)`(표본 극소, 판정은 12주·60건 이후).
@@ -99,12 +101,12 @@
 - **`DYNAMIC REAL` `EXCHANGE_DOWN` 패치 운영 배포 (`12-10 14:51`):** `LiveTradingService(@Order(10))` · `DynamicTradingService(@Order(20), 비트랜잭션 코디네이터 + closeOpenPositionsInTx + 정리 대기 안전망)` 패치 적용. [설계·리뷰 기록](EXCHANGE_DOWN_DYNAMIC_FIX_DESIGN_20261210.md)
 - **인프라 정비 완료 (`12-10 14:17`):** Stage-C `docker-compose.prod.yml` 적용(5개 이미지 digest 고정 + `db`/`backend`/`grafana`/`prometheus` `127.0.0.1` 격리). [단계 C 완료 기록](INFRA_HARDENING_PLAN_20261208.md)
 
-## 현재 접점 (2026-12-21 10:13 KST 운영 배포 `be4701d5` 기준)
+## 현재 접점 (2026-12-21 13:54 KST 운영 배포 `ba6eb109` 기준)
 
 | 접점 | 확인된 상태 · 기준 |
 |---|---|
-| 서버 소스·이미지 | `be4701d5` · Flyway V103 · `ExitRuleFormula.BACKTEST_RULESET_VERSION = 6` · 서버 compose `SHA-256: 0c098dbe…c5c8` (5개 이미지 digest 고정 + FD03·FD06 활성, FD05 워치독 ON, FD05 롤백 백업 `.stagec-56283f2b`) |
-| 최신 실제 확인 | 2026-12-21 10:13 KST: HEAD `be4701d5`, UP, #217/#96 RUNNING, 보유·미결·정산대기 0. [근거](evidence/exchange-health-false-positive-20261221/README.md) |
+| 서버 소스·이미지 | `ba6eb109` · Flyway V103 · `ExitRuleFormula.BACKTEST_RULESET_VERSION = 6` · 서버 compose `SHA-256: 0c098dbe…c5c8` (5개 이미지 digest 고정 + FD03·FD06 활성, FD05 워치독 ON, FD05 롤백 백업 `.stagec-56283f2b`) |
+| 최신 실제 확인 | 2026-12-21 13:54 KST: HEAD `ba6eb109`, HTTP 307, `LIVE #217`/`DYNAMIC #96` `RUNNING`, `paper_running=107`, 릴리즈 게이트 G1~G9 PASS. [게이트 증적](evidence/release-gate-final-20261221.json) |
 | 실거래 세션 | **LIVE #217** (`DAILY_SMA20`/KRW-BTC/20,200원) **`RUNNING`** · **DYNAMIC #96** (`CMI_V2`/H1/10,000원) **`RUNNING`** · (`#216/#95`·`#203`·`#94` 기록 보존) |
 | 전향 모의 A/B/C | **A/B 9쌍 (`#607..615` ON vs `#616..624` OFF)** `T0 = 2026-12-15 08:29:00 KST` ([A/B 사전등록](F1F2_FORWARD_AB_PREREG_20261215.md)) · **Arm C (`#625..633`, `F1+F2 + VT 2.5%` 9세션)** `T0_VT = 2026-12-15 12:58:00 KST`, `RUNNING` ([Arm C 사전등록](F1F2_VT_FORWARD_ARM_C_PREREG_20261215.md)) |
 | 안전 한도·감시 | `TRIAL_COST_CAP_MEMBERS=LIVE:203,LIVE:215,DYNAMIC:94,DYNAMIC:95,LIVE:216,LIVE:217,DYNAMIC:96` (누적 50,000원 유지) · `SUPERVISION_LEASE` 비활성화(`.env.bak-20261210` 백업) · `EXCHANGE_DOWN` 시 무노출 세션 신규 진입 보류, 노출 세션 비상 정지·청산 · FD01 신규 진입 일시중지/월 한도(기본 0 비활성) 가드 탑재 |
