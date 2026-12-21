@@ -28,88 +28,88 @@
           "avg_exposure_pct": 100.0
         },
         "BASELINE_SINGLE_TREND": {
-          "avg_total_return_pct": 895.25,
-          "avg_cagr_pct": 79.21,
-          "avg_mdd_pct": 43.68,
-          "max_mdd_pct": 59.33,
-          "avg_sharpe": 1.372,
-          "avg_2022_mdd_pct": 32.96,
-          "total_trades": 323,
-          "total_exec_cost_krw": 3425328.03,
+          "avg_total_return_pct": 1245.59,
+          "avg_cagr_pct": 92.75,
+          "avg_mdd_pct": 39.18,
+          "max_mdd_pct": 48.41,
+          "avg_sharpe": 1.51,
+          "avg_2022_mdd_pct": 30.57,
+          "total_trades": 311,
+          "total_exec_cost_krw": 4177525.34,
           "total_forced_rotations": 0,
           "total_forced_rotation_cost_krw": 0.0,
           "total_conflict_blocked": 0,
-          "avg_exposure_pct": 41.9
+          "avg_exposure_pct": 41.8
         },
         "BASELINE_SINGLE_MR": {
-          "avg_total_return_pct": -11.25,
-          "avg_cagr_pct": -3.79,
-          "avg_mdd_pct": 29.2,
-          "max_mdd_pct": 49.86,
-          "avg_sharpe": -0.205,
-          "avg_2022_mdd_pct": 8.46,
-          "total_trades": 118,
-          "total_exec_cost_krw": 306824.75,
+          "avg_total_return_pct": -8.41,
+          "avg_cagr_pct": -2.84,
+          "avg_mdd_pct": 25.48,
+          "max_mdd_pct": 37.68,
+          "avg_sharpe": -0.164,
+          "avg_2022_mdd_pct": 6.8,
+          "total_trades": 109,
+          "total_exec_cost_krw": 302624.41,
           "total_forced_rotations": 0,
           "total_forced_rotation_cost_krw": 0.0,
           "total_conflict_blocked": 0,
-          "avg_exposure_pct": 2.3
+          "avg_exposure_pct": 2.2
         },
         "SELECTOR_HOLD_EXISTING": {
-          "avg_total_return_pct": 694.69,
-          "avg_cagr_pct": 71.28,
-          "avg_mdd_pct": 43.13,
-          "max_mdd_pct": 52.13,
-          "avg_sharpe": 1.337,
-          "avg_2022_mdd_pct": 32.24,
-          "total_trades": 244,
-          "total_exec_cost_krw": 2580544.04,
+          "avg_total_return_pct": 907.79,
+          "avg_cagr_pct": 83.31,
+          "avg_mdd_pct": 38.2,
+          "max_mdd_pct": 44.5,
+          "avg_sharpe": 1.478,
+          "avg_2022_mdd_pct": 29.58,
+          "total_trades": 227,
+          "total_exec_cost_krw": 2883060.54,
           "total_forced_rotations": 0,
           "total_forced_rotation_cost_krw": 0.0,
-          "total_conflict_blocked": 50,
-          "avg_exposure_pct": 38.5
+          "total_conflict_blocked": 51,
+          "avg_exposure_pct": 38.3
         },
         "SELECTOR_FORCE_ROTATE": {
-          "avg_total_return_pct": 337.96,
-          "avg_cagr_pct": 46.1,
-          "avg_mdd_pct": 40.62,
-          "max_mdd_pct": 52.32,
-          "avg_sharpe": 1.128,
-          "avg_2022_mdd_pct": 34.35,
-          "total_trades": 354,
-          "total_exec_cost_krw": 2564794.77,
-          "total_forced_rotations": 232,
-          "total_forced_rotation_cost_krw": 885915.67,
+          "avg_total_return_pct": 506.76,
+          "avg_cagr_pct": 59.26,
+          "avg_mdd_pct": 36.05,
+          "max_mdd_pct": 47.41,
+          "avg_sharpe": 1.351,
+          "avg_2022_mdd_pct": 31.87,
+          "total_trades": 337,
+          "total_exec_cost_krw": 3136312.86,
+          "total_forced_rotations": 248,
+          "total_forced_rotation_cost_krw": 1193580.57,
           "total_conflict_blocked": 0,
-          "avg_exposure_pct": 32.3
+          "avg_exposure_pct": 32.2
         },
         "SELECTOR_TREND_OR_CASH": {
-          "avg_total_return_pct": 715.34,
-          "avg_cagr_pct": 72.06,
-          "avg_mdd_pct": 40.94,
-          "max_mdd_pct": 52.13,
-          "avg_sharpe": 1.341,
-          "avg_2022_mdd_pct": 33.62,
-          "total_trades": 220,
-          "total_exec_cost_krw": 2203002.93,
+          "avg_total_return_pct": 937.11,
+          "avg_cagr_pct": 84.0,
+          "avg_mdd_pct": 38.25,
+          "max_mdd_pct": 45.9,
+          "avg_sharpe": 1.482,
+          "avg_2022_mdd_pct": 30.76,
+          "total_trades": 206,
+          "total_exec_cost_krw": 2457733.3,
           "total_forced_rotations": 0,
           "total_forced_rotation_cost_krw": 0.0,
           "total_conflict_blocked": 0,
-          "avg_exposure_pct": 38.4
+          "avg_exposure_pct": 38.2
         },
         "SELECTOR_CONSERVATIVE_FALLBACK": {
-          "avg_total_return_pct": 630.83,
-          "avg_cagr_pct": 67.66,
-          "avg_mdd_pct": 43.6,
-          "max_mdd_pct": 53.42,
-          "avg_sharpe": 1.305,
-          "avg_2022_mdd_pct": 32.69,
-          "total_trades": 248,
-          "total_exec_cost_krw": 2547315.17,
+          "avg_total_return_pct": 845.84,
+          "avg_cagr_pct": 80.74,
+          "avg_mdd_pct": 38.96,
+          "max_mdd_pct": 46.0,
+          "avg_sharpe": 1.457,
+          "avg_2022_mdd_pct": 30.23,
+          "total_trades": 231,
+          "total_exec_cost_krw": 2831795.26,
           "total_forced_rotations": 0,
           "total_forced_rotation_cost_krw": 0.0,
-          "total_conflict_blocked": 50,
-          "avg_exposure_pct": 38.4
+          "total_conflict_blocked": 51,
+          "avg_exposure_pct": 38.1
         }
       },
       "by_coin": [
@@ -360,24 +360,24 @@
           "slippage_rate": 0.001,
           "eval_bars": 8764,
           "initial_capital_krw": 1000000.0,
-          "final_equity_krw": 6478629.28,
-          "total_return_pct": 547.86,
-          "cagr_pct": 59.51,
-          "max_drawdown_pct": 33.96,
-          "sharpe_annualized": 1.409,
-          "round_trip_trades": 81,
-          "win_rate_pct": 29.6,
-          "net_profit_factor": 2.486,
-          "total_fee_krw": 238023.83,
-          "total_slippage_krw": 476053.86,
-          "total_execution_cost_krw": 714077.69,
+          "final_equity_krw": 7267286.72,
+          "total_return_pct": 626.73,
+          "cagr_pct": 64.15,
+          "max_drawdown_pct": 29.73,
+          "sharpe_annualized": 1.5,
+          "round_trip_trades": 78,
+          "win_rate_pct": 30.8,
+          "net_profit_factor": 2.69,
+          "total_fee_krw": 253862.71,
+          "total_slippage_krw": 507732.45,
+          "total_execution_cost_krw": 761595.16,
           "regime_switches": 0,
           "forced_rotations": 0,
           "forced_rotation_cost_krw": 0.0,
           "conflict_blocked_count": 0,
           "unspecified_blocked_count": 0,
           "cooldown_suppressed_count": 0,
-          "exposure_pct": 47.4,
+          "exposure_pct": 47.3,
           "regime_bar_counts": {
             "TREND_UP": 3278,
             "RANGE_CALM": 1422,
@@ -387,14 +387,14 @@
           "yearly_metrics": [
             {
               "year": 2021,
-              "return_pct": 162.88,
-              "max_drawdown_pct": 23.92,
+              "return_pct": 174.28,
+              "max_drawdown_pct": 24.93,
               "bars": 2189
             },
             {
               "year": 2022,
-              "return_pct": -25.29,
-              "max_drawdown_pct": 31.8,
+              "return_pct": -19.68,
+              "max_drawdown_pct": 26.68,
               "bars": 2190
             },
             {
@@ -410,8 +410,8 @@
               "bars": 2196
             }
           ],
-          "bear_2022_return_pct": -25.29,
-          "bear_2022_mdd_pct": 31.8
+          "bear_2022_return_pct": -19.68,
+          "bear_2022_mdd_pct": 26.68
         },
         {
           "coin_pair": "KRW-ETH",
@@ -420,24 +420,24 @@
           "slippage_rate": 0.001,
           "eval_bars": 8764,
           "initial_capital_krw": 1000000.0,
-          "final_equity_krw": 11900702.03,
-          "total_return_pct": 1090.07,
-          "cagr_pct": 85.68,
-          "max_drawdown_pct": 34.86,
-          "sharpe_annualized": 1.521,
-          "round_trip_trades": 62,
-          "win_rate_pct": 35.5,
-          "net_profit_factor": 2.264,
-          "total_fee_krw": 415891.01,
-          "total_slippage_krw": 831794.16,
-          "total_execution_cost_krw": 1247685.17,
+          "final_equity_krw": 14800008.44,
+          "total_return_pct": 1380.0,
+          "cagr_pct": 96.08,
+          "max_drawdown_pct": 34.74,
+          "sharpe_annualized": 1.652,
+          "round_trip_trades": 60,
+          "win_rate_pct": 36.7,
+          "net_profit_factor": 2.434,
+          "total_fee_krw": 501486.66,
+          "total_slippage_krw": 1002988.63,
+          "total_execution_cost_krw": 1504475.29,
           "regime_switches": 0,
           "forced_rotations": 0,
           "forced_rotation_cost_krw": 0.0,
           "conflict_blocked_count": 0,
           "unspecified_blocked_count": 0,
           "cooldown_suppressed_count": 0,
-          "exposure_pct": 45.1,
+          "exposure_pct": 45.0,
           "regime_bar_counts": {
             "TREND_UP": 3302,
             "RANGE_CALM": 1047,
@@ -447,13 +447,13 @@
           "yearly_metrics": [
             {
               "year": 2021,
-              "return_pct": 307.47,
-              "max_drawdown_pct": 34.86,
+              "return_pct": 400.7,
+              "max_drawdown_pct": 34.74,
               "bars": 2189
             },
             {
               "year": 2022,
-              "return_pct": 37.97,
+              "return_pct": 39.63,
               "max_drawdown_pct": 19.03,
               "bars": 2190
             },
@@ -470,7 +470,7 @@
               "bars": 2196
             }
           ],
-          "bear_2022_return_pct": 37.97,
+          "bear_2022_return_pct": 39.63,
           "bear_2022_mdd_pct": 19.03
         },
         {
@@ -480,24 +480,24 @@
           "slippage_rate": 0.001,
           "eval_bars": 6861,
           "initial_capital_krw": 1000000.0,
-          "final_equity_krw": 5442689.96,
-          "total_return_pct": 444.27,
-          "cagr_pct": 71.74,
-          "max_drawdown_pct": 46.57,
-          "sharpe_annualized": 1.22,
-          "round_trip_trades": 81,
-          "win_rate_pct": 17.3,
-          "net_profit_factor": 2.261,
-          "total_fee_krw": 148135.61,
-          "total_slippage_krw": 296276.11,
-          "total_execution_cost_krw": 444411.73,
+          "final_equity_krw": 7277152.04,
+          "total_return_pct": 627.72,
+          "cagr_pct": 88.42,
+          "max_drawdown_pct": 43.83,
+          "sharpe_annualized": 1.388,
+          "round_trip_trades": 77,
+          "win_rate_pct": 18.2,
+          "net_profit_factor": 2.481,
+          "total_fee_krw": 186938.32,
+          "total_slippage_krw": 373883.48,
+          "total_execution_cost_krw": 560821.81,
           "regime_switches": 0,
           "forced_rotations": 0,
           "forced_rotation_cost_krw": 0.0,
           "conflict_blocked_count": 0,
           "unspecified_blocked_count": 0,
           "cooldown_suppressed_count": 0,
-          "exposure_pct": 37.7,
+          "exposure_pct": 37.6,
           "regime_bar_counts": {
             "TREND_UP": 2133,
             "RANGE_CALM": 845,
@@ -507,20 +507,20 @@
           "yearly_metrics": [
             {
               "year": 2021,
-              "return_pct": -20.65,
-              "max_drawdown_pct": 22.64,
+              "return_pct": -16.31,
+              "max_drawdown_pct": 18.4,
               "bars": 286
             },
             {
               "year": 2022,
-              "return_pct": -28.59,
-              "max_drawdown_pct": 45.88,
+              "return_pct": -23.0,
+              "max_drawdown_pct": 43.1,
               "bars": 2190
             },
             {
               "year": 2023,
-              "return_pct": 450.19,
-              "max_drawdown_pct": 45.61,
+              "return_pct": 546.78,
+              "max_drawdown_pct": 36.28,
               "bars": 2189
             },
             {
@@ -530,8 +530,8 @@
               "bars": 2196
             }
           ],
-          "bear_2022_return_pct": -28.59,
-          "bear_2022_mdd_pct": 45.88
+          "bear_2022_return_pct": -23.0,
+          "bear_2022_mdd_pct": 43.1
         },
         {
           "coin_pair": "KRW-XRP",
@@ -540,24 +540,24 @@
           "slippage_rate": 0.001,
           "eval_bars": 8764,
           "initial_capital_krw": 1000000.0,
-          "final_equity_krw": 15988105.29,
-          "total_return_pct": 1498.81,
-          "cagr_pct": 99.9,
-          "max_drawdown_pct": 59.33,
-          "sharpe_annualized": 1.338,
-          "round_trip_trades": 99,
-          "win_rate_pct": 19.2,
-          "net_profit_factor": 3.004,
-          "total_fee_krw": 339712.48,
-          "total_slippage_krw": 679440.97,
-          "total_execution_cost_krw": 1019153.44,
+          "final_equity_krw": 24478856.28,
+          "total_return_pct": 2347.89,
+          "cagr_pct": 122.35,
+          "max_drawdown_pct": 48.41,
+          "sharpe_annualized": 1.498,
+          "round_trip_trades": 96,
+          "win_rate_pct": 19.8,
+          "net_profit_factor": 3.846,
+          "total_fee_krw": 450202.75,
+          "total_slippage_krw": 900430.33,
+          "total_execution_cost_krw": 1350633.08,
           "regime_switches": 0,
           "forced_rotations": 0,
           "forced_rotation_cost_krw": 0.0,
           "conflict_blocked_count": 0,
           "unspecified_blocked_count": 0,
           "cooldown_suppressed_count": 0,
-          "exposure_pct": 37.5,
+          "exposure_pct": 37.4,
           "regime_bar_counts": {
             "TREND_UP": 2197,
             "RANGE_CALM": 1213,
@@ -567,14 +567,14 @@
           "yearly_metrics": [
             {
               "year": 2021,
-              "return_pct": 203.22,
-              "max_drawdown_pct": 59.33,
+              "return_pct": 303.78,
+              "max_drawdown_pct": 48.41,
               "bars": 2189
             },
             {
               "year": 2022,
-              "return_pct": -1.79,
-              "max_drawdown_pct": 35.13,
+              "return_pct": 0.71,
+              "max_drawdown_pct": 33.48,
               "bars": 2190
             },
             {
@@ -585,13 +585,13 @@
             },
             {
               "year": 2024,
-              "return_pct": 283.08,
-              "max_drawdown_pct": 34.92,
+              "return_pct": 329.52,
+              "max_drawdown_pct": 30.22,
               "bars": 2196
             }
           ],
-          "bear_2022_return_pct": -1.79,
-          "bear_2022_mdd_pct": 35.13
+          "bear_2022_return_pct": 0.71,
+          "bear_2022_mdd_pct": 33.48
         },
         {
           "coin_pair": "KRW-BTC",
@@ -600,17 +600,17 @@
           "slippage_rate": 0.001,
           "eval_bars": 8764,
           "initial_capital_krw": 1000000.0,
-          "final_equity_krw": 954473.12,
-          "total_return_pct": -4.55,
-          "cagr_pct": -1.16,
-          "max_drawdown_pct": 21.85,
-          "sharpe_annualized": -0.006,
-          "round_trip_trades": 37,
-          "win_rate_pct": 48.6,
-          "net_profit_factor": 0.916,
-          "total_fee_krw": 32455.73,
-          "total_slippage_krw": 64911.51,
-          "total_execution_cost_krw": 97367.23,
+          "final_equity_krw": 1140837.53,
+          "total_return_pct": 14.08,
+          "cagr_pct": 3.35,
+          "max_drawdown_pct": 17.42,
+          "sharpe_annualized": 0.324,
+          "round_trip_trades": 34,
+          "win_rate_pct": 52.9,
+          "net_profit_factor": 1.323,
+          "total_fee_krw": 35014.54,
+          "total_slippage_krw": 70029.33,
+          "total_execution_cost_krw": 105043.87,
           "regime_switches": 0,
           "forced_rotations": 0,
           "forced_rotation_cost_krw": 0.0,
@@ -627,14 +627,14 @@
           "yearly_metrics": [
             {
               "year": 2021,
-              "return_pct": -15.36,
-              "max_drawdown_pct": 17.39,
+              "return_pct": 0.82,
+              "max_drawdown_pct": 13.01,
               "bars": 2189
             },
             {
               "year": 2022,
-              "return_pct": -4.79,
-              "max_drawdown_pct": 7.72,
+              "return_pct": -4.46,
+              "max_drawdown_pct": 7.41,
               "bars": 2190
             },
             {
@@ -650,8 +650,8 @@
               "bars": 2196
             }
           ],
-          "bear_2022_return_pct": -4.79,
-          "bear_2022_mdd_pct": 7.72
+          "bear_2022_return_pct": -4.46,
+          "bear_2022_mdd_pct": 7.41
         },
         {
           "coin_pair": "KRW-ETH",
@@ -660,24 +660,24 @@
           "slippage_rate": 0.001,
           "eval_bars": 8764,
           "initial_capital_krw": 1000000.0,
-          "final_equity_krw": 568662.1,
-          "total_return_pct": -43.13,
-          "cagr_pct": -13.16,
-          "max_drawdown_pct": 49.86,
-          "sharpe_annualized": -0.806,
-          "round_trip_trades": 38,
-          "win_rate_pct": 36.8,
-          "net_profit_factor": 0.459,
-          "total_fee_krw": 29454.93,
-          "total_slippage_krw": 58909.51,
-          "total_execution_cost_krw": 88364.44,
+          "final_equity_krw": 676834.47,
+          "total_return_pct": -32.32,
+          "cagr_pct": -9.29,
+          "max_drawdown_pct": 37.68,
+          "sharpe_annualized": -0.584,
+          "round_trip_trades": 35,
+          "win_rate_pct": 40.0,
+          "net_profit_factor": 0.545,
+          "total_fee_krw": 29363.76,
+          "total_slippage_krw": 58727.28,
+          "total_execution_cost_krw": 88091.04,
           "regime_switches": 0,
           "forced_rotations": 0,
           "forced_rotation_cost_krw": 0.0,
           "conflict_blocked_count": 0,
           "unspecified_blocked_count": 0,
           "cooldown_suppressed_count": 0,
-          "exposure_pct": 2.7,
+          "exposure_pct": 2.6,
           "regime_bar_counts": {
             "TREND_UP": 3302,
             "RANGE_CALM": 1047,
@@ -687,14 +687,14 @@
           "yearly_metrics": [
             {
               "year": 2021,
-              "return_pct": -19.77,
-              "max_drawdown_pct": 29.26,
+              "return_pct": -16.71,
+              "max_drawdown_pct": 24.62,
               "bars": 2189
             },
             {
               "year": 2022,
-              "return_pct": -11.08,
-              "max_drawdown_pct": 15.63,
+              "return_pct": -2.58,
+              "max_drawdown_pct": 7.56,
               "bars": 2190
             },
             {
@@ -705,13 +705,13 @@
             },
             {
               "year": 2024,
-              "return_pct": -22.65,
-              "max_drawdown_pct": 22.65,
+              "return_pct": -19.06,
+              "max_drawdown_pct": 19.06,
               "bars": 2196
             }
           ],
-          "bear_2022_return_pct": -11.08,
-          "bear_2022_mdd_pct": 15.63
+          "bear_2022_return_pct": -2.58,
+          "bear_2022_mdd_pct": 7.56
         },
         {
           "coin_pair": "KRW-SOL",
@@ -720,24 +720,24 @@
           "slippage_rate": 0.001,
           "eval_bars": 6861,
           "initial_capital_krw": 1000000.0,
-          "final_equity_krw": 854417.54,
-          "total_return_pct": -14.56,
-          "cagr_pct": -4.9,
-          "max_drawdown_pct": 20.5,
-          "sharpe_annualized": -0.341,
-          "round_trip_trades": 24,
-          "win_rate_pct": 33.3,
-          "net_profit_factor": 0.727,
-          "total_fee_krw": 21822.35,
-          "total_slippage_krw": 43644.62,
-          "total_execution_cost_krw": 65466.97,
+          "final_equity_krw": 825270.02,
+          "total_return_pct": -17.47,
+          "cagr_pct": -5.95,
+          "max_drawdown_pct": 21.6,
+          "sharpe_annualized": -0.502,
+          "round_trip_trades": 22,
+          "win_rate_pct": 31.8,
+          "net_profit_factor": 0.626,
+          "total_fee_krw": 19188.28,
+          "total_slippage_krw": 38376.44,
+          "total_execution_cost_krw": 57564.72,
           "regime_switches": 0,
           "forced_rotations": 0,
           "forced_rotation_cost_krw": 0.0,
           "conflict_blocked_count": 0,
           "unspecified_blocked_count": 0,
           "cooldown_suppressed_count": 0,
-          "exposure_pct": 2.3,
+          "exposure_pct": 2.2,
           "regime_bar_counts": {
             "TREND_UP": 2133,
             "RANGE_CALM": 845,
@@ -753,14 +753,14 @@
             },
             {
               "year": 2022,
-              "return_pct": 2.53,
-              "max_drawdown_pct": 5.7,
+              "return_pct": -6.1,
+              "max_drawdown_pct": 7.44,
               "bars": 2190
             },
             {
               "year": 2023,
-              "return_pct": 0.97,
-              "max_drawdown_pct": 17.9,
+              "return_pct": 6.5,
+              "max_drawdown_pct": 13.4,
               "bars": 2189
             },
             {
@@ -770,8 +770,8 @@
               "bars": 2196
             }
           ],
-          "bear_2022_return_pct": 2.53,
-          "bear_2022_mdd_pct": 5.7
+          "bear_2022_return_pct": -6.1,
+          "bear_2022_mdd_pct": 7.44
         },
         {
           "coin_pair": "KRW-XRP",
@@ -780,24 +780,24 @@
           "slippage_rate": 0.001,
           "eval_bars": 8764,
           "initial_capital_krw": 1000000.0,
-          "final_equity_krw": 1172262.09,
-          "total_return_pct": 17.23,
-          "cagr_pct": 4.05,
-          "max_drawdown_pct": 24.6,
-          "sharpe_annualized": 0.332,
-          "round_trip_trades": 19,
-          "win_rate_pct": 47.4,
-          "net_profit_factor": 1.474,
-          "total_fee_krw": 18541.96,
-          "total_slippage_krw": 37084.15,
-          "total_execution_cost_krw": 55626.11,
+          "final_equity_krw": 1020453.46,
+          "total_return_pct": 2.05,
+          "cagr_pct": 0.51,
+          "max_drawdown_pct": 25.2,
+          "sharpe_annualized": 0.106,
+          "round_trip_trades": 18,
+          "win_rate_pct": 44.4,
+          "net_profit_factor": 1.057,
+          "total_fee_krw": 17308.23,
+          "total_slippage_krw": 34616.54,
+          "total_execution_cost_krw": 51924.78,
           "regime_switches": 0,
           "forced_rotations": 0,
           "forced_rotation_cost_krw": 0.0,
           "conflict_blocked_count": 0,
           "unspecified_blocked_count": 0,
           "cooldown_suppressed_count": 0,
-          "exposure_pct": 1.4,
+          "exposure_pct": 1.3,
           "regime_bar_counts": {
             "TREND_UP": 2197,
             "RANGE_CALM": 1213,
@@ -807,8 +807,8 @@
           "yearly_metrics": [
             {
               "year": 2021,
-              "return_pct": -8.04,
-              "max_drawdown_pct": 24.6,
+              "return_pct": -7.86,
+              "max_drawdown_pct": 24.45,
               "bars": 2189
             },
             {
@@ -825,8 +825,8 @@
             },
             {
               "year": 2024,
-              "return_pct": 24.64,
-              "max_drawdown_pct": 7.06,
+              "return_pct": 8.28,
+              "max_drawdown_pct": 8.05,
               "bars": 2196
             }
           ],
@@ -840,24 +840,24 @@
           "slippage_rate": 0.001,
           "eval_bars": 8764,
           "initial_capital_krw": 1000000.0,
-          "final_equity_krw": 6174570.79,
-          "total_return_pct": 517.46,
-          "cagr_pct": 57.6,
-          "max_drawdown_pct": 34.13,
-          "sharpe_annualized": 1.402,
-          "round_trip_trades": 61,
-          "win_rate_pct": 42.6,
-          "net_profit_factor": 2.446,
-          "total_fee_krw": 204146.1,
-          "total_slippage_krw": 408297.98,
-          "total_execution_cost_krw": 612444.08,
+          "final_equity_krw": 7318365.22,
+          "total_return_pct": 631.84,
+          "cagr_pct": 64.44,
+          "max_drawdown_pct": 30.43,
+          "sharpe_annualized": 1.527,
+          "round_trip_trades": 58,
+          "win_rate_pct": 44.8,
+          "net_profit_factor": 2.784,
+          "total_fee_krw": 224778.77,
+          "total_slippage_krw": 449564.53,
+          "total_execution_cost_krw": 674343.3,
           "regime_switches": 280,
           "forced_rotations": 0,
           "forced_rotation_cost_krw": 0.0,
-          "conflict_blocked_count": 23,
+          "conflict_blocked_count": 24,
           "unspecified_blocked_count": 0,
           "cooldown_suppressed_count": 196,
-          "exposure_pct": 44.0,
+          "exposure_pct": 43.8,
           "regime_bar_counts": {
             "TREND_UP": 3278,
             "RANGE_CALM": 1422,
@@ -867,31 +867,31 @@
           "yearly_metrics": [
             {
               "year": 2021,
-              "return_pct": 167.89,
+              "return_pct": 181.96,
               "max_drawdown_pct": 23.79,
               "bars": 2189
             },
             {
               "year": 2022,
-              "return_pct": -23.26,
-              "max_drawdown_pct": 28.03,
+              "return_pct": -15.83,
+              "max_drawdown_pct": 21.22,
               "bars": 2190
             },
             {
               "year": 2023,
-              "return_pct": 80.0,
-              "max_drawdown_pct": 13.25,
+              "return_pct": 84.44,
+              "max_drawdown_pct": 13.17,
               "bars": 2189
             },
             {
               "year": 2024,
-              "return_pct": 66.85,
+              "return_pct": 67.2,
               "max_drawdown_pct": 30.43,
               "bars": 2196
             }
           ],
-          "bear_2022_return_pct": -23.26,
-          "bear_2022_mdd_pct": 28.03
+          "bear_2022_return_pct": -15.83,
+          "bear_2022_mdd_pct": 21.22
         },
         {
           "coin_pair": "KRW-ETH",
@@ -900,24 +900,24 @@
           "slippage_rate": 0.001,
           "eval_bars": 8764,
           "initial_capital_krw": 1000000.0,
-          "final_equity_krw": 9103810.66,
-          "total_return_pct": 810.38,
-          "cagr_pct": 73.66,
-          "max_drawdown_pct": 36.64,
-          "sharpe_annualized": 1.414,
-          "round_trip_trades": 54,
-          "win_rate_pct": 33.3,
-          "net_profit_factor": 1.811,
-          "total_fee_krw": 374519.83,
-          "total_slippage_krw": 749048.88,
-          "total_execution_cost_krw": 1123568.71,
+          "final_equity_krw": 11212938.31,
+          "total_return_pct": 1021.29,
+          "cagr_pct": 82.94,
+          "max_drawdown_pct": 33.43,
+          "sharpe_annualized": 1.536,
+          "round_trip_trades": 50,
+          "win_rate_pct": 34.0,
+          "net_profit_factor": 2.051,
+          "total_fee_krw": 402207.82,
+          "total_slippage_krw": 804427.06,
+          "total_execution_cost_krw": 1206634.88,
           "regime_switches": 287,
           "forced_rotations": 0,
           "forced_rotation_cost_krw": 0.0,
           "conflict_blocked_count": 13,
           "unspecified_blocked_count": 0,
           "cooldown_suppressed_count": 187,
-          "exposure_pct": 42.4,
+          "exposure_pct": 42.0,
           "regime_bar_counts": {
             "TREND_UP": 3302,
             "RANGE_CALM": 1047,
@@ -927,31 +927,31 @@
           "yearly_metrics": [
             {
               "year": 2021,
-              "return_pct": 370.62,
+              "return_pct": 401.75,
               "max_drawdown_pct": 32.17,
               "bars": 2189
             },
             {
               "year": 2022,
-              "return_pct": 28.87,
-              "max_drawdown_pct": 20.52,
+              "return_pct": 38.37,
+              "max_drawdown_pct": 18.71,
               "bars": 2190
             },
             {
               "year": 2023,
-              "return_pct": 37.83,
-              "max_drawdown_pct": 18.42,
+              "return_pct": 41.34,
+              "max_drawdown_pct": 17.87,
               "bars": 2189
             },
             {
               "year": 2024,
-              "return_pct": 8.9,
-              "max_drawdown_pct": 35.57,
+              "return_pct": 14.27,
+              "max_drawdown_pct": 33.43,
               "bars": 2196
             }
           ],
-          "bear_2022_return_pct": 28.87,
-          "bear_2022_mdd_pct": 20.52
+          "bear_2022_return_pct": 38.37,
+          "bear_2022_mdd_pct": 18.71
         },
         {
           "coin_pair": "KRW-SOL",
@@ -960,24 +960,24 @@
           "slippage_rate": 0.001,
           "eval_bars": 6861,
           "initial_capital_krw": 1000000.0,
-          "final_equity_krw": 5408129.8,
-          "total_return_pct": 440.81,
-          "cagr_pct": 71.39,
-          "max_drawdown_pct": 49.62,
-          "sharpe_annualized": 1.227,
-          "round_trip_trades": 72,
-          "win_rate_pct": 23.6,
-          "net_profit_factor": 2.779,
-          "total_fee_krw": 118967.82,
-          "total_slippage_krw": 237940.4,
-          "total_execution_cost_krw": 356908.22,
+          "final_equity_krw": 7781368.04,
+          "total_return_pct": 678.14,
+          "cagr_pct": 92.5,
+          "max_drawdown_pct": 44.44,
+          "sharpe_annualized": 1.442,
+          "round_trip_trades": 65,
+          "win_rate_pct": 26.2,
+          "net_profit_factor": 3.406,
+          "total_fee_krw": 151210.39,
+          "total_slippage_krw": 302428.02,
+          "total_execution_cost_krw": 453638.41,
           "regime_switches": 273,
           "forced_rotations": 0,
           "forced_rotation_cost_krw": 0.0,
           "conflict_blocked_count": 5,
           "unspecified_blocked_count": 0,
           "cooldown_suppressed_count": 210,
-          "exposure_pct": 35.4,
+          "exposure_pct": 35.2,
           "regime_bar_counts": {
             "TREND_UP": 2133,
             "RANGE_CALM": 845,
@@ -987,31 +987,31 @@
           "yearly_metrics": [
             {
               "year": 2021,
-              "return_pct": -26.69,
-              "max_drawdown_pct": 27.0,
+              "return_pct": -18.44,
+              "max_drawdown_pct": 18.79,
               "bars": 286
             },
             {
               "year": 2022,
-              "return_pct": -30.09,
-              "max_drawdown_pct": 45.74,
+              "return_pct": -25.62,
+              "max_drawdown_pct": 43.71,
               "bars": 2190
             },
             {
               "year": 2023,
-              "return_pct": 475.08,
-              "max_drawdown_pct": 42.75,
+              "return_pct": 559.69,
+              "max_drawdown_pct": 34.56,
               "bars": 2189
             },
             {
               "year": 2024,
-              "return_pct": 83.47,
-              "max_drawdown_pct": 27.75,
+              "return_pct": 94.44,
+              "max_drawdown_pct": 24.25,
               "bars": 2196
             }
           ],
-          "bear_2022_return_pct": -30.09,
-          "bear_2022_mdd_pct": 45.74
+          "bear_2022_return_pct": -25.62,
+          "bear_2022_mdd_pct": 43.71
         },
         {
           "coin_pair": "KRW-XRP",
@@ -1020,24 +1020,24 @@
           "slippage_rate": 0.001,
           "eval_bars": 8764,
           "initial_capital_krw": 1000000.0,
-          "final_equity_krw": 11100949.82,
-          "total_return_pct": 1010.09,
-          "cagr_pct": 82.48,
-          "max_drawdown_pct": 52.13,
-          "sharpe_annualized": 1.304,
-          "round_trip_trades": 57,
-          "win_rate_pct": 24.6,
-          "net_profit_factor": 3.429,
-          "total_fee_krw": 162537.48,
-          "total_slippage_krw": 325085.55,
-          "total_execution_cost_krw": 487623.03,
+          "final_equity_krw": 13999034.39,
+          "total_return_pct": 1299.9,
+          "cagr_pct": 93.37,
+          "max_drawdown_pct": 44.5,
+          "sharpe_annualized": 1.409,
+          "round_trip_trades": 54,
+          "win_rate_pct": 25.9,
+          "net_profit_factor": 4.102,
+          "total_fee_krw": 182810.13,
+          "total_slippage_krw": 365633.81,
+          "total_execution_cost_krw": 548443.95,
           "regime_switches": 319,
           "forced_rotations": 0,
           "forced_rotation_cost_krw": 0.0,
           "conflict_blocked_count": 9,
           "unspecified_blocked_count": 0,
           "cooldown_suppressed_count": 233,
-          "exposure_pct": 32.2,
+          "exposure_pct": 32.1,
           "regime_bar_counts": {
             "TREND_UP": 2197,
             "RANGE_CALM": 1213,
@@ -1047,8 +1047,8 @@
           "yearly_metrics": [
             {
               "year": 2021,
-              "return_pct": 178.23,
-              "max_drawdown_pct": 52.13,
+              "return_pct": 222.6,
+              "max_drawdown_pct": 44.5,
               "bars": 2189
             },
             {
@@ -1059,14 +1059,14 @@
             },
             {
               "year": 2023,
-              "return_pct": 15.93,
-              "max_drawdown_pct": 29.82,
+              "return_pct": 18.77,
+              "max_drawdown_pct": 29.17,
               "bars": 2189
             },
             {
               "year": 2024,
-              "return_pct": 280.78,
-              "max_drawdown_pct": 31.64,
+              "return_pct": 304.28,
+              "max_drawdown_pct": 27.42,
               "bars": 2196
             }
           ],
@@ -1080,20 +1080,20 @@
           "slippage_rate": 0.001,
           "eval_bars": 8764,
           "initial_capital_krw": 1000000.0,
-          "final_equity_krw": 4136894.84,
-          "total_return_pct": 313.69,
-          "cagr_pct": 42.59,
-          "max_drawdown_pct": 41.6,
-          "sharpe_annualized": 1.246,
-          "round_trip_trades": 92,
-          "win_rate_pct": 38.0,
-          "net_profit_factor": 2.009,
-          "total_fee_krw": 186355.42,
-          "total_slippage_krw": 372714.55,
-          "total_execution_cost_krw": 559069.97,
+          "final_equity_krw": 4981594.67,
+          "total_return_pct": 398.16,
+          "cagr_pct": 49.37,
+          "max_drawdown_pct": 40.18,
+          "sharpe_annualized": 1.413,
+          "round_trip_trades": 89,
+          "win_rate_pct": 39.3,
+          "net_profit_factor": 2.204,
+          "total_fee_krw": 214642.56,
+          "total_slippage_krw": 429289.75,
+          "total_execution_cost_krw": 643932.31,
           "regime_switches": 280,
-          "forced_rotations": 68,
-          "forced_rotation_cost_krw": 211060.79,
+          "forced_rotations": 71,
+          "forced_rotation_cost_krw": 259368.89,
           "conflict_blocked_count": 0,
           "unspecified_blocked_count": 0,
           "cooldown_suppressed_count": 196,
@@ -1107,14 +1107,14 @@
           "yearly_metrics": [
             {
               "year": 2021,
-              "return_pct": 101.36,
+              "return_pct": 136.71,
               "max_drawdown_pct": 23.97,
               "bars": 2189
             },
             {
               "year": 2022,
-              "return_pct": -32.62,
-              "max_drawdown_pct": 36.8,
+              "return_pct": -30.97,
+              "max_drawdown_pct": 35.26,
               "bars": 2190
             },
             {
@@ -1130,8 +1130,8 @@
               "bars": 2196
             }
           ],
-          "bear_2022_return_pct": -32.62,
-          "bear_2022_mdd_pct": 36.8
+          "bear_2022_return_pct": -30.97,
+          "bear_2022_mdd_pct": 35.26
         },
         {
           "coin_pair": "KRW-ETH",
@@ -1140,24 +1140,24 @@
           "slippage_rate": 0.001,
           "eval_bars": 8764,
           "initial_capital_krw": 1000000.0,
-          "final_equity_krw": 7034422.83,
-          "total_return_pct": 603.44,
-          "cagr_pct": 62.82,
-          "max_drawdown_pct": 33.0,
-          "sharpe_annualized": 1.39,
-          "round_trip_trades": 81,
-          "win_rate_pct": 37.0,
-          "net_profit_factor": 1.664,
-          "total_fee_krw": 403429.5,
-          "total_slippage_krw": 806866.24,
-          "total_execution_cost_krw": 1210295.73,
+          "final_equity_krw": 10271650.08,
+          "total_return_pct": 927.17,
+          "cagr_pct": 78.98,
+          "max_drawdown_pct": 25.62,
+          "sharpe_annualized": 1.649,
+          "round_trip_trades": 77,
+          "win_rate_pct": 40.3,
+          "net_profit_factor": 1.92,
+          "total_fee_krw": 513209.78,
+          "total_slippage_krw": 1026430.36,
+          "total_execution_cost_krw": 1539640.14,
           "regime_switches": 287,
-          "forced_rotations": 56,
-          "forced_rotation_cost_krw": 437131.97,
+          "forced_rotations": 59,
+          "forced_rotation_cost_krw": 600193.76,
           "conflict_blocked_count": 0,
           "unspecified_blocked_count": 0,
           "cooldown_suppressed_count": 187,
-          "exposure_pct": 37.8,
+          "exposure_pct": 37.7,
           "regime_bar_counts": {
             "TREND_UP": 3302,
             "RANGE_CALM": 1047,
@@ -1167,14 +1167,14 @@
           "yearly_metrics": [
             {
               "year": 2021,
-              "return_pct": 284.73,
-              "max_drawdown_pct": 28.43,
+              "return_pct": 382.9,
+              "max_drawdown_pct": 24.51,
               "bars": 2189
             },
             {
               "year": 2022,
-              "return_pct": 21.94,
-              "max_drawdown_pct": 24.45,
+              "return_pct": 30.93,
+              "max_drawdown_pct": 19.63,
               "bars": 2190
             },
             {
@@ -1185,13 +1185,13 @@
             },
             {
               "year": 2024,
-              "return_pct": 22.66,
-              "max_drawdown_pct": 26.8,
+              "return_pct": 32.91,
+              "max_drawdown_pct": 21.35,
               "bars": 2196
             }
           ],
-          "bear_2022_return_pct": 21.94,
-          "bear_2022_mdd_pct": 24.45
+          "bear_2022_return_pct": 30.93,
+          "bear_2022_mdd_pct": 19.63
         },
         {
           "coin_pair": "KRW-SOL",
@@ -1200,24 +1200,24 @@
           "slippage_rate": 0.001,
           "eval_bars": 6861,
           "initial_capital_krw": 1000000.0,
-          "final_equity_krw": 3477699.19,
-          "total_return_pct": 247.77,
-          "cagr_pct": 48.86,
-          "max_drawdown_pct": 52.32,
-          "sharpe_annualized": 1.032,
-          "round_trip_trades": 91,
-          "win_rate_pct": 26.4,
-          "net_profit_factor": 1.771,
-          "total_fee_krw": 122981.03,
-          "total_slippage_krw": 245964.9,
-          "total_execution_cost_krw": 368945.93,
+          "final_equity_krw": 4994503.26,
+          "total_return_pct": 399.45,
+          "cagr_pct": 67.09,
+          "max_drawdown_pct": 47.41,
+          "sharpe_annualized": 1.276,
+          "round_trip_trades": 86,
+          "win_rate_pct": 27.9,
+          "net_profit_factor": 2.122,
+          "total_fee_krw": 157568.86,
+          "total_slippage_krw": 315142.19,
+          "total_execution_cost_krw": 472711.05,
           "regime_switches": 273,
-          "forced_rotations": 51,
-          "forced_rotation_cost_krw": 103641.44,
+          "forced_rotations": 58,
+          "forced_rotation_cost_krw": 164153.25,
           "conflict_blocked_count": 0,
           "unspecified_blocked_count": 0,
           "cooldown_suppressed_count": 210,
-          "exposure_pct": 29.9,
+          "exposure_pct": 29.7,
           "regime_bar_counts": {
             "TREND_UP": 2133,
             "RANGE_CALM": 845,
@@ -1227,31 +1227,31 @@
           "yearly_metrics": [
             {
               "year": 2021,
-              "return_pct": -26.69,
-              "max_drawdown_pct": 27.0,
+              "return_pct": -18.44,
+              "max_drawdown_pct": 18.79,
               "bars": 286
             },
             {
               "year": 2022,
-              "return_pct": -32.1,
-              "max_drawdown_pct": 47.3,
+              "return_pct": -27.76,
+              "max_drawdown_pct": 45.33,
               "bars": 2190
             },
             {
               "year": 2023,
-              "return_pct": 403.27,
-              "max_drawdown_pct": 46.06,
+              "return_pct": 481.89,
+              "max_drawdown_pct": 39.33,
               "bars": 2189
             },
             {
               "year": 2024,
-              "return_pct": 38.81,
-              "max_drawdown_pct": 21.07,
+              "return_pct": 45.68,
+              "max_drawdown_pct": 19.61,
               "bars": 2196
             }
           ],
-          "bear_2022_return_pct": -32.1,
-          "bear_2022_mdd_pct": 47.3
+          "bear_2022_return_pct": -27.76,
+          "bear_2022_mdd_pct": 45.33
         },
         {
           "coin_pair": "KRW-XRP",
@@ -1260,24 +1260,24 @@
           "slippage_rate": 0.001,
           "eval_bars": 8764,
           "initial_capital_krw": 1000000.0,
-          "final_equity_krw": 2869152.92,
-          "total_return_pct": 186.92,
-          "cagr_pct": 30.13,
-          "max_drawdown_pct": 35.55,
-          "sharpe_annualized": 0.843,
-          "round_trip_trades": 90,
-          "win_rate_pct": 31.1,
-          "net_profit_factor": 1.51,
-          "total_fee_krw": 142160.28,
-          "total_slippage_krw": 284322.86,
-          "total_execution_cost_krw": 426483.14,
+          "final_equity_krw": 4022720.04,
+          "total_return_pct": 302.27,
+          "cagr_pct": 41.6,
+          "max_drawdown_pct": 31.0,
+          "sharpe_annualized": 1.067,
+          "round_trip_trades": 85,
+          "win_rate_pct": 32.9,
+          "net_profit_factor": 1.817,
+          "total_fee_krw": 160008.62,
+          "total_slippage_krw": 320020.74,
+          "total_execution_cost_krw": 480029.36,
           "regime_switches": 319,
-          "forced_rotations": 57,
-          "forced_rotation_cost_krw": 134081.47,
+          "forced_rotations": 60,
+          "forced_rotation_cost_krw": 169864.67,
           "conflict_blocked_count": 0,
           "unspecified_blocked_count": 0,
           "cooldown_suppressed_count": 233,
-          "exposure_pct": 23.8,
+          "exposure_pct": 23.7,
           "regime_bar_counts": {
             "TREND_UP": 2197,
             "RANGE_CALM": 1213,
@@ -1287,31 +1287,31 @@
           "yearly_metrics": [
             {
               "year": 2021,
-              "return_pct": 54.69,
-              "max_drawdown_pct": 28.16,
+              "return_pct": 79.09,
+              "max_drawdown_pct": 20.68,
               "bars": 2189
             },
             {
               "year": 2022,
-              "return_pct": -12.6,
-              "max_drawdown_pct": 28.87,
+              "return_pct": -7.81,
+              "max_drawdown_pct": 27.25,
               "bars": 2190
             },
             {
               "year": 2023,
-              "return_pct": 20.13,
+              "return_pct": 21.94,
               "max_drawdown_pct": 29.49,
               "bars": 2189
             },
             {
               "year": 2024,
-              "return_pct": 76.65,
-              "max_drawdown_pct": 35.26,
+              "return_pct": 99.82,
+              "max_drawdown_pct": 30.57,
               "bars": 2196
             }
           ],
-          "bear_2022_return_pct": -12.6,
-          "bear_2022_mdd_pct": 28.87
+          "bear_2022_return_pct": -7.81,
+          "bear_2022_mdd_pct": 27.25
         },
         {
           "coin_pair": "KRW-BTC",
@@ -1320,24 +1320,24 @@
           "slippage_rate": 0.001,
           "eval_bars": 8764,
           "initial_capital_krw": 1000000.0,
-          "final_equity_krw": 6039911.16,
-          "total_return_pct": 503.99,
-          "cagr_pct": 56.74,
+          "final_equity_krw": 6680881.77,
+          "total_return_pct": 568.09,
+          "cagr_pct": 60.74,
           "max_drawdown_pct": 30.43,
-          "sharpe_annualized": 1.393,
-          "round_trip_trades": 49,
-          "win_rate_pct": 38.8,
-          "net_profit_factor": 2.548,
-          "total_fee_krw": 157002.33,
-          "total_slippage_krw": 314010.18,
-          "total_execution_cost_krw": 471012.51,
+          "sharpe_annualized": 1.469,
+          "round_trip_trades": 48,
+          "win_rate_pct": 39.6,
+          "net_profit_factor": 2.736,
+          "total_fee_krw": 168015.13,
+          "total_slippage_krw": 336036.45,
+          "total_execution_cost_krw": 504051.58,
           "regime_switches": 146,
           "forced_rotations": 0,
           "forced_rotation_cost_krw": 0.0,
           "conflict_blocked_count": 0,
           "unspecified_blocked_count": 0,
           "cooldown_suppressed_count": 50,
-          "exposure_pct": 43.6,
+          "exposure_pct": 43.5,
           "regime_bar_counts": {
             "TREND_UP": 3278,
             "RANGE_CALM": 1422,
@@ -1347,20 +1347,20 @@
           "yearly_metrics": [
             {
               "year": 2021,
-              "return_pct": 146.13,
+              "return_pct": 165.28,
               "max_drawdown_pct": 23.79,
               "bars": 2189
             },
             {
               "year": 2022,
-              "return_pct": -14.6,
-              "max_drawdown_pct": 20.63,
+              "return_pct": -13.21,
+              "max_drawdown_pct": 19.35,
               "bars": 2190
             },
             {
               "year": 2023,
-              "return_pct": 92.12,
-              "max_drawdown_pct": 12.7,
+              "return_pct": 94.01,
+              "max_drawdown_pct": 12.1,
               "bars": 2189
             },
             {
@@ -1370,8 +1370,8 @@
               "bars": 2196
             }
           ],
-          "bear_2022_return_pct": -14.6,
-          "bear_2022_mdd_pct": 20.63
+          "bear_2022_return_pct": -13.21,
+          "bear_2022_mdd_pct": 19.35
         },
         {
           "coin_pair": "KRW-ETH",
@@ -1380,24 +1380,24 @@
           "slippage_rate": 0.001,
           "eval_bars": 8764,
           "initial_capital_krw": 1000000.0,
-          "final_equity_krw": 11713958.95,
-          "total_return_pct": 1071.4,
-          "cagr_pct": 84.95,
+          "final_equity_krw": 13434618.63,
+          "total_return_pct": 1243.46,
+          "cagr_pct": 91.39,
           "max_drawdown_pct": 32.17,
-          "sharpe_annualized": 1.549,
-          "round_trip_trades": 46,
-          "win_rate_pct": 37.0,
-          "net_profit_factor": 2.259,
-          "total_fee_krw": 338754.82,
-          "total_slippage_krw": 677521.37,
-          "total_execution_cost_krw": 1016276.19,
+          "sharpe_annualized": 1.632,
+          "round_trip_trades": 44,
+          "win_rate_pct": 38.6,
+          "net_profit_factor": 2.454,
+          "total_fee_krw": 364804.43,
+          "total_slippage_krw": 729622.39,
+          "total_execution_cost_krw": 1094426.82,
           "regime_switches": 120,
           "forced_rotations": 0,
           "forced_rotation_cost_krw": 0.0,
           "conflict_blocked_count": 0,
           "unspecified_blocked_count": 0,
           "cooldown_suppressed_count": 24,
-          "exposure_pct": 42.3,
+          "exposure_pct": 42.2,
           "regime_bar_counts": {
             "TREND_UP": 3302,
             "RANGE_CALM": 1047,
@@ -1407,20 +1407,20 @@
           "yearly_metrics": [
             {
               "year": 2021,
-              "return_pct": 389.72,
+              "return_pct": 423.99,
               "max_drawdown_pct": 32.17,
               "bars": 2189
             },
             {
               "year": 2022,
-              "return_pct": 28.28,
-              "max_drawdown_pct": 24.55,
+              "return_pct": 35.3,
+              "max_drawdown_pct": 20.42,
               "bars": 2190
             },
             {
               "year": 2023,
-              "return_pct": 44.47,
-              "max_drawdown_pct": 17.67,
+              "return_pct": 46.82,
+              "max_drawdown_pct": 17.12,
               "bars": 2189
             },
             {
@@ -1430,8 +1430,8 @@
               "bars": 2196
             }
           ],
-          "bear_2022_return_pct": 28.28,
-          "bear_2022_mdd_pct": 24.55
+          "bear_2022_return_pct": 35.3,
+          "bear_2022_mdd_pct": 20.42
         },
         {
           "coin_pair": "KRW-SOL",
@@ -1440,24 +1440,24 @@
           "slippage_rate": 0.001,
           "eval_bars": 6861,
           "initial_capital_krw": 1000000.0,
-          "final_equity_krw": 5379512.01,
-          "total_return_pct": 437.95,
-          "cagr_pct": 71.1,
-          "max_drawdown_pct": 49.04,
-          "sharpe_annualized": 1.223,
-          "round_trip_trades": 64,
-          "win_rate_pct": 21.9,
-          "net_profit_factor": 2.972,
-          "total_fee_krw": 97498.23,
-          "total_slippage_krw": 195001.13,
-          "total_execution_cost_krw": 292499.36,
+          "final_equity_krw": 7652994.92,
+          "total_return_pct": 665.3,
+          "cagr_pct": 91.48,
+          "max_drawdown_pct": 45.9,
+          "sharpe_annualized": 1.433,
+          "round_trip_trades": 59,
+          "win_rate_pct": 23.7,
+          "net_profit_factor": 3.616,
+          "total_fee_krw": 125981.36,
+          "total_slippage_krw": 251969.76,
+          "total_execution_cost_krw": 377951.12,
           "regime_switches": 146,
           "forced_rotations": 0,
           "forced_rotation_cost_krw": 0.0,
           "conflict_blocked_count": 0,
           "unspecified_blocked_count": 0,
           "cooldown_suppressed_count": 52,
-          "exposure_pct": 34.9,
+          "exposure_pct": 34.8,
           "regime_bar_counts": {
             "TREND_UP": 2133,
             "RANGE_CALM": 845,
@@ -1467,31 +1467,31 @@
           "yearly_metrics": [
             {
               "year": 2021,
-              "return_pct": -22.67,
-              "max_drawdown_pct": 22.67,
+              "return_pct": -13.97,
+              "max_drawdown_pct": 13.97,
               "bars": 286
             },
             {
               "year": 2022,
-              "return_pct": -33.24,
-              "max_drawdown_pct": 48.18,
+              "return_pct": -27.59,
+              "max_drawdown_pct": 45.2,
               "bars": 2190
             },
             {
               "year": 2023,
-              "return_pct": 466.05,
-              "max_drawdown_pct": 43.33,
+              "return_pct": 562.56,
+              "max_drawdown_pct": 33.67,
               "bars": 2189
             },
             {
               "year": 2024,
-              "return_pct": 84.08,
-              "max_drawdown_pct": 30.14,
+              "return_pct": 85.42,
+              "max_drawdown_pct": 28.6,
               "bars": 2196
             }
           ],
-          "bear_2022_return_pct": -33.24,
-          "bear_2022_mdd_pct": 48.18
+          "bear_2022_return_pct": -27.59,
+          "bear_2022_mdd_pct": 45.2
         },
         {
           "coin_pair": "KRW-XRP",
@@ -1500,24 +1500,24 @@
           "slippage_rate": 0.001,
           "eval_bars": 8764,
           "initial_capital_krw": 1000000.0,
-          "final_equity_krw": 9480131.29,
-          "total_return_pct": 848.01,
-          "cagr_pct": 75.43,
-          "max_drawdown_pct": 52.13,
-          "sharpe_annualized": 1.199,
-          "round_trip_trades": 61,
-          "win_rate_pct": 23.0,
-          "net_profit_factor": 3.149,
-          "total_fee_krw": 141068.66,
-          "total_slippage_krw": 282146.22,
-          "total_execution_cost_krw": 423214.87,
+          "final_equity_krw": 13715896.98,
+          "total_return_pct": 1271.59,
+          "cagr_pct": 92.39,
+          "max_drawdown_pct": 44.5,
+          "sharpe_annualized": 1.395,
+          "round_trip_trades": 55,
+          "win_rate_pct": 25.5,
+          "net_profit_factor": 4.314,
+          "total_fee_krw": 160430.19,
+          "total_slippage_krw": 320873.58,
+          "total_execution_cost_krw": 481303.78,
           "regime_switches": 140,
           "forced_rotations": 0,
           "forced_rotation_cost_krw": 0.0,
           "conflict_blocked_count": 0,
           "unspecified_blocked_count": 0,
           "cooldown_suppressed_count": 39,
-          "exposure_pct": 32.6,
+          "exposure_pct": 32.3,
           "regime_bar_counts": {
             "TREND_UP": 2197,
             "RANGE_CALM": 1213,
@@ -1527,31 +1527,31 @@
           "yearly_metrics": [
             {
               "year": 2021,
-              "return_pct": 170.15,
-              "max_drawdown_pct": 52.13,
+              "return_pct": 213.22,
+              "max_drawdown_pct": 44.5,
               "bars": 2189
             },
             {
               "year": 2022,
-              "return_pct": -19.76,
-              "max_drawdown_pct": 41.14,
+              "return_pct": -11.92,
+              "max_drawdown_pct": 38.05,
               "bars": 2190
             },
             {
               "year": 2023,
-              "return_pct": 0.61,
-              "max_drawdown_pct": 37.96,
+              "return_pct": 7.72,
+              "max_drawdown_pct": 34.56,
               "bars": 2189
             },
             {
               "year": 2024,
-              "return_pct": 334.72,
-              "max_drawdown_pct": 30.2,
+              "return_pct": 361.55,
+              "max_drawdown_pct": 26.06,
               "bars": 2196
             }
           ],
-          "bear_2022_return_pct": -19.76,
-          "bear_2022_mdd_pct": 41.14
+          "bear_2022_return_pct": -11.92,
+          "bear_2022_mdd_pct": 38.05
         },
         {
           "coin_pair": "KRW-BTC",
@@ -1560,24 +1560,24 @@
           "slippage_rate": 0.001,
           "eval_bars": 8764,
           "initial_capital_krw": 1000000.0,
-          "final_equity_krw": 6420873.12,
-          "total_return_pct": 542.09,
-          "cagr_pct": 59.15,
-          "max_drawdown_pct": 31.3,
-          "sharpe_annualized": 1.429,
-          "round_trip_trades": 61,
-          "win_rate_pct": 42.6,
-          "net_profit_factor": 2.473,
-          "total_fee_krw": 212469.63,
-          "total_slippage_krw": 424945.31,
-          "total_execution_cost_krw": 637414.94,
+          "final_equity_krw": 7318365.22,
+          "total_return_pct": 631.84,
+          "cagr_pct": 64.44,
+          "max_drawdown_pct": 30.43,
+          "sharpe_annualized": 1.527,
+          "round_trip_trades": 58,
+          "win_rate_pct": 44.8,
+          "net_profit_factor": 2.784,
+          "total_fee_krw": 224778.77,
+          "total_slippage_krw": 449564.53,
+          "total_execution_cost_krw": 674343.3,
           "regime_switches": 280,
           "forced_rotations": 0,
           "forced_rotation_cost_krw": 0.0,
-          "conflict_blocked_count": 23,
+          "conflict_blocked_count": 24,
           "unspecified_blocked_count": 0,
           "cooldown_suppressed_count": 196,
-          "exposure_pct": 44.0,
+          "exposure_pct": 43.8,
           "regime_bar_counts": {
             "TREND_UP": 3278,
             "RANGE_CALM": 1422,
@@ -1587,31 +1587,31 @@
           "yearly_metrics": [
             {
               "year": 2021,
-              "return_pct": 173.08,
+              "return_pct": 181.96,
               "max_drawdown_pct": 23.79,
               "bars": 2189
             },
             {
               "year": 2022,
-              "return_pct": -19.8,
-              "max_drawdown_pct": 24.94,
+              "return_pct": -15.83,
+              "max_drawdown_pct": 21.22,
               "bars": 2190
             },
             {
               "year": 2023,
-              "return_pct": 78.1,
-              "max_drawdown_pct": 13.83,
+              "return_pct": 84.44,
+              "max_drawdown_pct": 13.17,
               "bars": 2189
             },
             {
               "year": 2024,
-              "return_pct": 64.62,
+              "return_pct": 67.2,
               "max_drawdown_pct": 30.43,
               "bars": 2196
             }
           ],
-          "bear_2022_return_pct": -19.8,
-          "bear_2022_mdd_pct": 24.94
+          "bear_2022_return_pct": -15.83,
+          "bear_2022_mdd_pct": 21.22
         },
         {
           "coin_pair": "KRW-ETH",
@@ -1620,24 +1620,24 @@
           "slippage_rate": 0.001,
           "eval_bars": 8764,
           "initial_capital_krw": 1000000.0,
-          "final_equity_krw": 9207704.38,
-          "total_return_pct": 820.77,
-          "cagr_pct": 74.15,
-          "max_drawdown_pct": 36.28,
-          "sharpe_annualized": 1.42,
-          "round_trip_trades": 54,
-          "win_rate_pct": 33.3,
-          "net_profit_factor": 1.808,
-          "total_fee_krw": 381425.72,
-          "total_slippage_krw": 762860.8,
-          "total_execution_cost_krw": 1144286.52,
+          "final_equity_krw": 11212938.31,
+          "total_return_pct": 1021.29,
+          "cagr_pct": 82.94,
+          "max_drawdown_pct": 33.43,
+          "sharpe_annualized": 1.536,
+          "round_trip_trades": 50,
+          "win_rate_pct": 34.0,
+          "net_profit_factor": 2.051,
+          "total_fee_krw": 402207.82,
+          "total_slippage_krw": 804427.06,
+          "total_execution_cost_krw": 1206634.88,
           "regime_switches": 287,
           "forced_rotations": 0,
           "forced_rotation_cost_krw": 0.0,
           "conflict_blocked_count": 13,
           "unspecified_blocked_count": 0,
           "cooldown_suppressed_count": 187,
-          "exposure_pct": 42.4,
+          "exposure_pct": 42.0,
           "regime_bar_counts": {
             "TREND_UP": 3302,
             "RANGE_CALM": 1047,
@@ -1647,31 +1647,31 @@
           "yearly_metrics": [
             {
               "year": 2021,
-              "return_pct": 377.59,
+              "return_pct": 401.75,
               "max_drawdown_pct": 32.17,
               "bars": 2189
             },
             {
               "year": 2022,
-              "return_pct": 30.07,
-              "max_drawdown_pct": 20.52,
+              "return_pct": 38.37,
+              "max_drawdown_pct": 18.71,
               "bars": 2190
             },
             {
               "year": 2023,
-              "return_pct": 37.62,
-              "max_drawdown_pct": 18.55,
+              "return_pct": 41.34,
+              "max_drawdown_pct": 17.87,
               "bars": 2189
             },
             {
               "year": 2024,
-              "return_pct": 7.71,
-              "max_drawdown_pct": 36.28,
+              "return_pct": 14.27,
+              "max_drawdown_pct": 33.43,
               "bars": 2196
             }
           ],
-          "bear_2022_return_pct": 30.07,
-          "bear_2022_mdd_pct": 20.52
+          "bear_2022_return_pct": 38.37,
+          "bear_2022_mdd_pct": 18.71
         },
         {
           "coin_pair": "KRW-SOL",
@@ -1680,24 +1680,24 @@
           "slippage_rate": 0.001,
           "eval_bars": 6861,
           "initial_capital_krw": 1000000.0,
-          "final_equity_krw": 4818132.34,
-          "total_return_pct": 381.81,
-          "cagr_pct": 65.19,
-          "max_drawdown_pct": 53.41,
-          "sharpe_annualized": 1.162,
-          "round_trip_trades": 73,
-          "win_rate_pct": 23.3,
-          "net_profit_factor": 2.574,
-          "total_fee_krw": 109544.09,
-          "total_slippage_krw": 219092.34,
-          "total_execution_cost_krw": 328636.43,
+          "final_equity_krw": 7508836.1,
+          "total_return_pct": 650.88,
+          "cagr_pct": 90.32,
+          "max_drawdown_pct": 45.99,
+          "sharpe_annualized": 1.422,
+          "round_trip_trades": 66,
+          "win_rate_pct": 25.8,
+          "net_profit_factor": 3.362,
+          "total_fee_krw": 147204.99,
+          "total_slippage_krw": 294416.93,
+          "total_execution_cost_krw": 441621.92,
           "regime_switches": 273,
           "forced_rotations": 0,
           "forced_rotation_cost_krw": 0.0,
           "conflict_blocked_count": 5,
           "unspecified_blocked_count": 0,
           "cooldown_suppressed_count": 210,
-          "exposure_pct": 35.3,
+          "exposure_pct": 35.1,
           "regime_bar_counts": {
             "TREND_UP": 2133,
             "RANGE_CALM": 845,
@@ -1707,31 +1707,31 @@
           "yearly_metrics": [
             {
               "year": 2021,
-              "return_pct": -27.66,
-              "max_drawdown_pct": 27.97,
+              "return_pct": -18.44,
+              "max_drawdown_pct": 18.79,
               "bars": 286
             },
             {
               "year": 2022,
-              "return_pct": -32.58,
-              "max_drawdown_pct": 46.98,
+              "return_pct": -25.62,
+              "max_drawdown_pct": 43.71,
               "bars": 2190
             },
             {
               "year": 2023,
-              "return_pct": 449.88,
-              "max_drawdown_pct": 43.17,
+              "return_pct": 536.58,
+              "max_drawdown_pct": 34.56,
               "bars": 2189
             },
             {
               "year": 2024,
-              "return_pct": 79.66,
-              "max_drawdown_pct": 26.8,
+              "return_pct": 94.44,
+              "max_drawdown_pct": 24.25,
               "bars": 2196
             }
           ],
-          "bear_2022_return_pct": -32.58,
-          "bear_2022_mdd_pct": 46.98
+          "bear_2022_return_pct": -25.62,
+          "bear_2022_mdd_pct": 43.71
         },
         {
           "coin_pair": "KRW-XRP",
@@ -1740,17 +1740,17 @@
           "slippage_rate": 0.001,
           "eval_bars": 8764,
           "initial_capital_krw": 1000000.0,
-          "final_equity_krw": 8786508.22,
-          "total_return_pct": 778.65,
-          "cagr_pct": 72.13,
-          "max_drawdown_pct": 53.42,
-          "sharpe_annualized": 1.211,
-          "round_trip_trades": 60,
-          "win_rate_pct": 23.3,
-          "net_profit_factor": 2.948,
-          "total_fee_krw": 145656.35,
-          "total_slippage_krw": 291320.93,
-          "total_execution_cost_krw": 436977.28,
+          "final_equity_krw": 11793415.06,
+          "total_return_pct": 1079.34,
+          "cagr_pct": 85.26,
+          "max_drawdown_pct": 46.0,
+          "sharpe_annualized": 1.343,
+          "round_trip_trades": 57,
+          "win_rate_pct": 24.6,
+          "net_profit_factor": 3.716,
+          "total_fee_krw": 169727.95,
+          "total_slippage_krw": 339467.21,
+          "total_execution_cost_krw": 509195.16,
           "regime_switches": 319,
           "forced_rotations": 0,
           "forced_rotation_cost_krw": 0.0,
@@ -1767,31 +1767,31 @@
           "yearly_metrics": [
             {
               "year": 2021,
-              "return_pct": 164.78,
-              "max_drawdown_pct": 53.42,
+              "return_pct": 218.62,
+              "max_drawdown_pct": 46.0,
               "bars": 2189
             },
             {
               "year": 2022,
-              "return_pct": -24.21,
-              "max_drawdown_pct": 38.3,
+              "return_pct": -22.91,
+              "max_drawdown_pct": 37.26,
               "bars": 2190
             },
             {
               "year": 2023,
-              "return_pct": 15.99,
-              "max_drawdown_pct": 30.83,
+              "return_pct": 18.77,
+              "max_drawdown_pct": 29.17,
               "bars": 2189
             },
             {
               "year": 2024,
-              "return_pct": 277.48,
-              "max_drawdown_pct": 31.43,
+              "return_pct": 304.28,
+              "max_drawdown_pct": 27.42,
               "bars": 2196
             }
           ],
-          "bear_2022_return_pct": -24.21,
-          "bear_2022_mdd_pct": 38.3
+          "bear_2022_return_pct": -22.91,
+          "bear_2022_mdd_pct": 37.26
         }
       ]
     },
@@ -1813,88 +1813,88 @@
           "avg_exposure_pct": 100.0
         },
         "BASELINE_SINGLE_TREND": {
-          "avg_total_return_pct": 721.73,
-          "avg_cagr_pct": 70.88,
-          "avg_mdd_pct": 45.22,
-          "max_mdd_pct": 60.28,
-          "avg_sharpe": 1.282,
-          "avg_2022_mdd_pct": 34.83,
-          "total_trades": 324,
-          "total_exec_cost_krw": 5099734.08,
+          "avg_total_return_pct": 1037.68,
+          "avg_cagr_pct": 84.73,
+          "avg_mdd_pct": 40.44,
+          "max_mdd_pct": 48.93,
+          "avg_sharpe": 1.427,
+          "avg_2022_mdd_pct": 32.5,
+          "total_trades": 312,
+          "total_exec_cost_krw": 6278794.55,
           "total_forced_rotations": 0,
           "total_forced_rotation_cost_krw": 0.0,
           "total_conflict_blocked": 0,
           "avg_exposure_pct": 41.9
         },
         "BASELINE_SINGLE_MR": {
-          "avg_total_return_pct": -16.73,
-          "avg_cagr_pct": -5.4,
-          "avg_mdd_pct": 32.8,
-          "max_mdd_pct": 52.87,
-          "avg_sharpe": -0.319,
-          "avg_2022_mdd_pct": 9.92,
-          "total_trades": 119,
-          "total_exec_cost_krw": 498169.36,
+          "avg_total_return_pct": -12.76,
+          "avg_cagr_pct": -4.08,
+          "avg_mdd_pct": 28.14,
+          "max_mdd_pct": 41.07,
+          "avg_sharpe": -0.261,
+          "avg_2022_mdd_pct": 7.13,
+          "total_trades": 109,
+          "total_exec_cost_krw": 491941.04,
           "total_forced_rotations": 0,
           "total_forced_rotation_cost_krw": 0.0,
           "total_conflict_blocked": 0,
-          "avg_exposure_pct": 2.3
+          "avg_exposure_pct": 2.2
         },
         "SELECTOR_HOLD_EXISTING": {
-          "avg_total_return_pct": 607.49,
-          "avg_cagr_pct": 66.03,
-          "avg_mdd_pct": 44.29,
-          "max_mdd_pct": 52.56,
-          "avg_sharpe": 1.273,
-          "avg_2022_mdd_pct": 33.27,
-          "total_trades": 244,
-          "total_exec_cost_krw": 4017739.77,
+          "avg_total_return_pct": 812.62,
+          "avg_cagr_pct": 78.35,
+          "avg_mdd_pct": 38.96,
+          "max_mdd_pct": 46.02,
+          "avg_sharpe": 1.422,
+          "avg_2022_mdd_pct": 30.66,
+          "total_trades": 227,
+          "total_exec_cost_krw": 4516185.06,
           "total_forced_rotations": 0,
           "total_forced_rotation_cost_krw": 0.0,
-          "total_conflict_blocked": 49,
-          "avg_exposure_pct": 38.5
+          "total_conflict_blocked": 50,
+          "avg_exposure_pct": 38.3
         },
         "SELECTOR_FORCE_ROTATE": {
-          "avg_total_return_pct": 261.43,
-          "avg_cagr_pct": 38.89,
-          "avg_mdd_pct": 43.43,
-          "max_mdd_pct": 54.67,
-          "avg_sharpe": 0.998,
-          "avg_2022_mdd_pct": 36.72,
-          "total_trades": 355,
-          "total_exec_cost_krw": 3810432.94,
-          "total_forced_rotations": 228,
-          "total_forced_rotation_cost_krw": 1278655.36,
+          "avg_total_return_pct": 413.44,
+          "avg_cagr_pct": 52.34,
+          "avg_mdd_pct": 38.16,
+          "max_mdd_pct": 49.17,
+          "avg_sharpe": 1.238,
+          "avg_2022_mdd_pct": 33.37,
+          "total_trades": 337,
+          "total_exec_cost_krw": 4711000.76,
+          "total_forced_rotations": 244,
+          "total_forced_rotation_cost_krw": 1764973.46,
           "total_conflict_blocked": 0,
-          "avg_exposure_pct": 32.3
+          "avg_exposure_pct": 32.2
         },
         "SELECTOR_TREND_OR_CASH": {
-          "avg_total_return_pct": 636.47,
-          "avg_cagr_pct": 67.36,
-          "avg_mdd_pct": 42.54,
-          "max_mdd_pct": 55.69,
-          "avg_sharpe": 1.287,
-          "avg_2022_mdd_pct": 34.75,
-          "total_trades": 220,
-          "total_exec_cost_krw": 3459729.67,
+          "avg_total_return_pct": 845.49,
+          "avg_cagr_pct": 79.26,
+          "avg_mdd_pct": 39.07,
+          "max_mdd_pct": 48.56,
+          "avg_sharpe": 1.43,
+          "avg_2022_mdd_pct": 32.15,
+          "total_trades": 206,
+          "total_exec_cost_krw": 3870607.03,
           "total_forced_rotations": 0,
           "total_forced_rotation_cost_krw": 0.0,
           "total_conflict_blocked": 0,
-          "avg_exposure_pct": 38.3
+          "avg_exposure_pct": 38.2
         },
         "SELECTOR_CONSERVATIVE_FALLBACK": {
-          "avg_total_return_pct": 559.17,
-          "avg_cagr_pct": 62.92,
-          "avg_mdd_pct": 45.04,
-          "max_mdd_pct": 55.28,
-          "avg_sharpe": 1.246,
-          "avg_2022_mdd_pct": 33.75,
-          "total_trades": 248,
-          "total_exec_cost_krw": 3990520.1,
+          "avg_total_return_pct": 755.06,
+          "avg_cagr_pct": 75.78,
+          "avg_mdd_pct": 39.74,
+          "max_mdd_pct": 47.59,
+          "avg_sharpe": 1.4,
+          "avg_2022_mdd_pct": 31.41,
+          "total_trades": 231,
+          "total_exec_cost_krw": 4435241.19,
           "total_forced_rotations": 0,
           "total_forced_rotation_cost_krw": 0.0,
-          "total_conflict_blocked": 49,
-          "avg_exposure_pct": 38.3
+          "total_conflict_blocked": 50,
+          "avg_exposure_pct": 38.1
         }
       },
       "by_coin": [
@@ -2145,24 +2145,24 @@
           "slippage_rate": 0.002,
           "eval_bars": 8764,
           "initial_capital_krw": 1000000.0,
-          "final_equity_krw": 5548336.18,
-          "total_return_pct": 454.83,
-          "cagr_pct": 53.45,
-          "max_drawdown_pct": 36.81,
-          "sharpe_annualized": 1.309,
-          "round_trip_trades": 81,
-          "win_rate_pct": 28.4,
-          "net_profit_factor": 2.243,
-          "total_fee_krw": 216858.46,
-          "total_slippage_krw": 867456.39,
-          "total_execution_cost_krw": 1084314.85,
+          "final_equity_krw": 6261201.87,
+          "total_return_pct": 526.12,
+          "cagr_pct": 58.15,
+          "max_drawdown_pct": 31.79,
+          "sharpe_annualized": 1.403,
+          "round_trip_trades": 78,
+          "win_rate_pct": 29.5,
+          "net_profit_factor": 2.427,
+          "total_fee_krw": 231712.17,
+          "total_slippage_krw": 926874.35,
+          "total_execution_cost_krw": 1158586.52,
           "regime_switches": 0,
           "forced_rotations": 0,
           "forced_rotation_cost_krw": 0.0,
           "conflict_blocked_count": 0,
           "unspecified_blocked_count": 0,
           "cooldown_suppressed_count": 0,
-          "exposure_pct": 47.4,
+          "exposure_pct": 47.3,
           "regime_bar_counts": {
             "TREND_UP": 3278,
             "RANGE_CALM": 1422,
@@ -2172,14 +2172,14 @@
           "yearly_metrics": [
             {
               "year": 2021,
-              "return_pct": 153.07,
-              "max_drawdown_pct": 24.75,
+              "return_pct": 164.58,
+              "max_drawdown_pct": 25.16,
               "bars": 2189
             },
             {
               "year": 2022,
-              "return_pct": -28.15,
-              "max_drawdown_pct": 34.35,
+              "return_pct": -22.44,
+              "max_drawdown_pct": 29.13,
               "bars": 2190
             },
             {
@@ -2195,8 +2195,8 @@
               "bars": 2196
             }
           ],
-          "bear_2022_return_pct": -28.15,
-          "bear_2022_mdd_pct": 34.35
+          "bear_2022_return_pct": -22.44,
+          "bear_2022_mdd_pct": 29.13
         },
         {
           "coin_pair": "KRW-ETH",
@@ -2205,17 +2205,17 @@
           "slippage_rate": 0.002,
           "eval_bars": 8764,
           "initial_capital_krw": 1000000.0,
-          "final_equity_krw": 9767340.86,
-          "total_return_pct": 876.73,
-          "cagr_pct": 76.74,
-          "max_drawdown_pct": 35.25,
-          "sharpe_annualized": 1.417,
-          "round_trip_trades": 63,
-          "win_rate_pct": 31.7,
-          "net_profit_factor": 2.023,
-          "total_fee_krw": 369876.03,
-          "total_slippage_krw": 1479546.58,
-          "total_execution_cost_krw": 1849422.61,
+          "final_equity_krw": 12595161.15,
+          "total_return_pct": 1159.52,
+          "cagr_pct": 88.33,
+          "max_drawdown_pct": 35.13,
+          "sharpe_annualized": 1.564,
+          "round_trip_trades": 61,
+          "win_rate_pct": 32.8,
+          "net_profit_factor": 2.258,
+          "total_fee_krw": 448684.84,
+          "total_slippage_krw": 1794794.72,
+          "total_execution_cost_krw": 2243479.56,
           "regime_switches": 0,
           "forced_rotations": 0,
           "forced_rotation_cost_krw": 0.0,
@@ -2232,13 +2232,13 @@
           "yearly_metrics": [
             {
               "year": 2021,
-              "return_pct": 275.28,
-              "max_drawdown_pct": 35.25,
+              "return_pct": 362.53,
+              "max_drawdown_pct": 35.13,
               "bars": 2189
             },
             {
               "year": 2022,
-              "return_pct": 34.69,
+              "return_pct": 36.18,
               "max_drawdown_pct": 19.68,
               "bars": 2190
             },
@@ -2250,12 +2250,12 @@
             },
             {
               "year": 2024,
-              "return_pct": 28.72,
+              "return_pct": 33.2,
               "max_drawdown_pct": 31.38,
               "bars": 2196
             }
           ],
-          "bear_2022_return_pct": 34.69,
+          "bear_2022_return_pct": 36.18,
           "bear_2022_mdd_pct": 19.68
         },
         {
@@ -2265,24 +2265,24 @@
           "slippage_rate": 0.002,
           "eval_bars": 6861,
           "initial_capital_krw": 1000000.0,
-          "final_equity_krw": 4722050.28,
-          "total_return_pct": 372.21,
-          "cagr_pct": 64.13,
-          "max_drawdown_pct": 48.54,
-          "sharpe_annualized": 1.142,
-          "round_trip_trades": 81,
-          "win_rate_pct": 17.3,
-          "net_profit_factor": 2.106,
-          "total_fee_krw": 134046.16,
-          "total_slippage_krw": 536202.19,
-          "total_execution_cost_krw": 670248.35,
+          "final_equity_krw": 6326317.14,
+          "total_return_pct": 532.63,
+          "cagr_pct": 80.19,
+          "max_drawdown_pct": 45.92,
+          "sharpe_annualized": 1.31,
+          "round_trip_trades": 77,
+          "win_rate_pct": 18.2,
+          "net_profit_factor": 2.317,
+          "total_fee_krw": 168804.62,
+          "total_slippage_krw": 675243.14,
+          "total_execution_cost_krw": 844047.76,
           "regime_switches": 0,
           "forced_rotations": 0,
           "forced_rotation_cost_krw": 0.0,
           "conflict_blocked_count": 0,
           "unspecified_blocked_count": 0,
           "cooldown_suppressed_count": 0,
-          "exposure_pct": 37.7,
+          "exposure_pct": 37.6,
           "regime_bar_counts": {
             "TREND_UP": 2133,
             "RANGE_CALM": 845,
@@ -2292,20 +2292,20 @@
           "yearly_metrics": [
             {
               "year": 2021,
-              "return_pct": -21.52,
-              "max_drawdown_pct": 23.41,
+              "return_pct": -17.14,
+              "max_drawdown_pct": 19.13,
               "bars": 286
             },
             {
               "year": 2022,
-              "return_pct": -31.87,
-              "max_drawdown_pct": 47.74,
+              "return_pct": -26.53,
+              "max_drawdown_pct": 45.16,
               "bars": 2190
             },
             {
               "year": 2023,
-              "return_pct": 428.62,
-              "max_drawdown_pct": 47.01,
+              "return_pct": 522.04,
+              "max_drawdown_pct": 37.8,
               "bars": 2189
             },
             {
@@ -2315,8 +2315,8 @@
               "bars": 2196
             }
           ],
-          "bear_2022_return_pct": -31.87,
-          "bear_2022_mdd_pct": 47.74
+          "bear_2022_return_pct": -26.53,
+          "bear_2022_mdd_pct": 45.16
         },
         {
           "coin_pair": "KRW-XRP",
@@ -2325,24 +2325,24 @@
           "slippage_rate": 0.002,
           "eval_bars": 8764,
           "initial_capital_krw": 1000000.0,
-          "final_equity_krw": 12831630.75,
-          "total_return_pct": 1183.16,
-          "cagr_pct": 89.21,
-          "max_drawdown_pct": 60.28,
-          "sharpe_annualized": 1.259,
-          "round_trip_trades": 99,
-          "win_rate_pct": 18.2,
-          "net_profit_factor": 2.626,
-          "total_fee_krw": 299138.99,
-          "total_slippage_krw": 1196609.28,
-          "total_execution_cost_krw": 1495748.27,
+          "final_equity_krw": 20324694.3,
+          "total_return_pct": 1932.47,
+          "cagr_pct": 112.25,
+          "max_drawdown_pct": 48.93,
+          "sharpe_annualized": 1.431,
+          "round_trip_trades": 96,
+          "win_rate_pct": 18.8,
+          "net_profit_factor": 3.363,
+          "total_fee_krw": 406519.06,
+          "total_slippage_krw": 1626161.65,
+          "total_execution_cost_krw": 2032680.71,
           "regime_switches": 0,
           "forced_rotations": 0,
           "forced_rotation_cost_krw": 0.0,
           "conflict_blocked_count": 0,
           "unspecified_blocked_count": 0,
           "cooldown_suppressed_count": 0,
-          "exposure_pct": 37.5,
+          "exposure_pct": 37.4,
           "regime_bar_counts": {
             "TREND_UP": 2197,
             "RANGE_CALM": 1213,
@@ -2352,14 +2352,14 @@
           "yearly_metrics": [
             {
               "year": 2021,
-              "return_pct": 182.16,
-              "max_drawdown_pct": 59.94,
+              "return_pct": 289.87,
+              "max_drawdown_pct": 48.93,
               "bars": 2189
             },
             {
               "year": 2022,
-              "return_pct": -6.66,
-              "max_drawdown_pct": 37.55,
+              "return_pct": -4.38,
+              "max_drawdown_pct": 36.02,
               "bars": 2190
             },
             {
@@ -2370,13 +2370,13 @@
             },
             {
               "year": 2024,
-              "return_pct": 265.49,
-              "max_drawdown_pct": 37.54,
+              "return_pct": 308.98,
+              "max_drawdown_pct": 31.99,
               "bars": 2196
             }
           ],
-          "bear_2022_return_pct": -6.66,
-          "bear_2022_mdd_pct": 37.55
+          "bear_2022_return_pct": -4.38,
+          "bear_2022_mdd_pct": 36.02
         },
         {
           "coin_pair": "KRW-BTC",
@@ -2385,17 +2385,17 @@
           "slippage_rate": 0.002,
           "eval_bars": 8764,
           "initial_capital_krw": 1000000.0,
-          "final_equity_krw": 842908.17,
-          "total_return_pct": -15.71,
-          "cagr_pct": -4.18,
-          "max_drawdown_pct": 29.02,
-          "sharpe_annualized": -0.209,
-          "round_trip_trades": 38,
-          "win_rate_pct": 44.7,
-          "net_profit_factor": 0.737,
-          "total_fee_krw": 31321.67,
-          "total_slippage_krw": 125286.67,
-          "total_execution_cost_krw": 156608.34,
+          "final_equity_krw": 1066442.13,
+          "total_return_pct": 6.64,
+          "cagr_pct": 1.62,
+          "max_drawdown_pct": 20.14,
+          "sharpe_annualized": 0.19,
+          "round_trip_trades": 34,
+          "win_rate_pct": 50.0,
+          "net_profit_factor": 1.145,
+          "total_fee_krw": 33882.47,
+          "total_slippage_krw": 135530.8,
+          "total_execution_cost_krw": 169413.27,
           "regime_switches": 0,
           "forced_rotations": 0,
           "forced_rotation_cost_krw": 0.0,
@@ -2412,14 +2412,14 @@
           "yearly_metrics": [
             {
               "year": 2021,
-              "return_pct": -17.62,
-              "max_drawdown_pct": 19.1,
+              "return_pct": -1.28,
+              "max_drawdown_pct": 13.79,
               "bars": 2189
             },
             {
               "year": 2022,
-              "return_pct": -10.27,
-              "max_drawdown_pct": 12.95,
+              "return_pct": -5.26,
+              "max_drawdown_pct": 8.09,
               "bars": 2190
             },
             {
@@ -2435,8 +2435,8 @@
               "bars": 2196
             }
           ],
-          "bear_2022_return_pct": -10.27,
-          "bear_2022_mdd_pct": 12.95
+          "bear_2022_return_pct": -5.26,
+          "bear_2022_mdd_pct": 8.09
         },
         {
           "coin_pair": "KRW-ETH",
@@ -2445,24 +2445,24 @@
           "slippage_rate": 0.002,
           "eval_bars": 8764,
           "initial_capital_krw": 1000000.0,
-          "final_equity_krw": 533981.82,
-          "total_return_pct": -46.6,
-          "cagr_pct": -14.51,
-          "max_drawdown_pct": 52.87,
-          "sharpe_annualized": -0.902,
-          "round_trip_trades": 38,
-          "win_rate_pct": 36.8,
-          "net_profit_factor": 0.42,
-          "total_fee_krw": 28677.75,
-          "total_slippage_krw": 114709.7,
-          "total_execution_cost_krw": 143387.45,
+          "final_equity_krw": 638683.23,
+          "total_return_pct": -36.13,
+          "cagr_pct": -10.6,
+          "max_drawdown_pct": 41.07,
+          "sharpe_annualized": -0.681,
+          "round_trip_trades": 35,
+          "win_rate_pct": 40.0,
+          "net_profit_factor": 0.498,
+          "total_fee_krw": 28610.39,
+          "total_slippage_krw": 114440.68,
+          "total_execution_cost_krw": 143051.06,
           "regime_switches": 0,
           "forced_rotations": 0,
           "forced_rotation_cost_krw": 0.0,
           "conflict_blocked_count": 0,
           "unspecified_blocked_count": 0,
           "cooldown_suppressed_count": 0,
-          "exposure_pct": 2.7,
+          "exposure_pct": 2.6,
           "regime_bar_counts": {
             "TREND_UP": 3302,
             "RANGE_CALM": 1047,
@@ -2472,14 +2472,14 @@
           "yearly_metrics": [
             {
               "year": 2021,
-              "return_pct": -21.12,
-              "max_drawdown_pct": 30.38,
+              "return_pct": -18.11,
+              "max_drawdown_pct": 25.52,
               "bars": 2189
             },
             {
               "year": 2022,
-              "return_pct": -11.79,
-              "max_drawdown_pct": 16.05,
+              "return_pct": -3.26,
+              "max_drawdown_pct": 7.93,
               "bars": 2190
             },
             {
@@ -2490,13 +2490,13 @@
             },
             {
               "year": 2024,
-              "return_pct": -23.95,
-              "max_drawdown_pct": 23.95,
+              "return_pct": -20.11,
+              "max_drawdown_pct": 20.11,
               "bars": 2196
             }
           ],
-          "bear_2022_return_pct": -11.79,
-          "bear_2022_mdd_pct": 16.05
+          "bear_2022_return_pct": -3.26,
+          "bear_2022_mdd_pct": 7.93
         },
         {
           "coin_pair": "KRW-SOL",
@@ -2505,24 +2505,24 @@
           "slippage_rate": 0.002,
           "eval_bars": 6861,
           "initial_capital_krw": 1000000.0,
-          "final_equity_krw": 820905.42,
-          "total_return_pct": -17.91,
-          "cagr_pct": -6.1,
-          "max_drawdown_pct": 22.78,
-          "sharpe_annualized": -0.44,
-          "round_trip_trades": 24,
-          "win_rate_pct": 33.3,
-          "net_profit_factor": 0.671,
-          "total_fee_krw": 21403.46,
-          "total_slippage_krw": 85613.54,
-          "total_execution_cost_krw": 107016.99,
+          "final_equity_krw": 795284.61,
+          "total_return_pct": -20.47,
+          "cagr_pct": -7.05,
+          "max_drawdown_pct": 24.22,
+          "sharpe_annualized": -0.604,
+          "round_trip_trades": 22,
+          "win_rate_pct": 31.8,
+          "net_profit_factor": 0.572,
+          "total_fee_krw": 18843.98,
+          "total_slippage_krw": 75375.48,
+          "total_execution_cost_krw": 94219.46,
           "regime_switches": 0,
           "forced_rotations": 0,
           "forced_rotation_cost_krw": 0.0,
           "conflict_blocked_count": 0,
           "unspecified_blocked_count": 0,
           "cooldown_suppressed_count": 0,
-          "exposure_pct": 2.3,
+          "exposure_pct": 2.2,
           "regime_bar_counts": {
             "TREND_UP": 2133,
             "RANGE_CALM": 845,
@@ -2538,14 +2538,14 @@
             },
             {
               "year": 2022,
-              "return_pct": 2.02,
-              "max_drawdown_pct": 5.79,
+              "return_pct": -6.39,
+              "max_drawdown_pct": 7.62,
               "bars": 2190
             },
             {
               "year": 2023,
-              "return_pct": -1.03,
-              "max_drawdown_pct": 18.39,
+              "return_pct": 4.49,
+              "max_drawdown_pct": 13.83,
               "bars": 2189
             },
             {
@@ -2555,8 +2555,8 @@
               "bars": 2196
             }
           ],
-          "bear_2022_return_pct": 2.02,
-          "bear_2022_mdd_pct": 5.79
+          "bear_2022_return_pct": -6.39,
+          "bear_2022_mdd_pct": 7.62
         },
         {
           "coin_pair": "KRW-XRP",
@@ -2565,24 +2565,24 @@
           "slippage_rate": 0.002,
           "eval_bars": 8764,
           "initial_capital_krw": 1000000.0,
-          "final_equity_krw": 1133068.25,
-          "total_return_pct": 13.31,
-          "cagr_pct": 3.17,
-          "max_drawdown_pct": 26.55,
-          "sharpe_annualized": 0.277,
-          "round_trip_trades": 19,
-          "win_rate_pct": 47.4,
-          "net_profit_factor": 1.356,
-          "total_fee_krw": 18231.14,
-          "total_slippage_krw": 72925.44,
-          "total_execution_cost_krw": 91156.58,
+          "final_equity_krw": 989297.21,
+          "total_return_pct": -1.07,
+          "cagr_pct": -0.27,
+          "max_drawdown_pct": 27.12,
+          "sharpe_annualized": 0.052,
+          "round_trip_trades": 18,
+          "win_rate_pct": 44.4,
+          "net_profit_factor": 0.971,
+          "total_fee_krw": 17051.39,
+          "total_slippage_krw": 68205.86,
+          "total_execution_cost_krw": 85257.25,
           "regime_switches": 0,
           "forced_rotations": 0,
           "forced_rotation_cost_krw": 0.0,
           "conflict_blocked_count": 0,
           "unspecified_blocked_count": 0,
           "cooldown_suppressed_count": 0,
-          "exposure_pct": 1.4,
+          "exposure_pct": 1.3,
           "regime_bar_counts": {
             "TREND_UP": 2197,
             "RANGE_CALM": 1213,
@@ -2592,8 +2592,8 @@
           "yearly_metrics": [
             {
               "year": 2021,
-              "return_pct": -8.77,
-              "max_drawdown_pct": 25.05,
+              "return_pct": -8.5,
+              "max_drawdown_pct": 24.83,
               "bars": 2189
             },
             {
@@ -2610,8 +2610,8 @@
             },
             {
               "year": 2024,
-              "return_pct": 23.77,
-              "max_drawdown_pct": 7.06,
+              "return_pct": 7.74,
+              "max_drawdown_pct": 8.05,
               "bars": 2196
             }
           ],
@@ -2625,24 +2625,24 @@
           "slippage_rate": 0.002,
           "eval_bars": 8764,
           "initial_capital_krw": 1000000.0,
-          "final_equity_krw": 5489611.34,
-          "total_return_pct": 448.96,
-          "cagr_pct": 53.04,
-          "max_drawdown_pct": 35.43,
-          "sharpe_annualized": 1.323,
-          "round_trip_trades": 61,
-          "win_rate_pct": 41.0,
-          "net_profit_factor": 2.271,
-          "total_fee_krw": 190493.05,
-          "total_slippage_krw": 761993.98,
-          "total_execution_cost_krw": 952487.04,
+          "final_equity_krw": 6555307.1,
+          "total_return_pct": 555.53,
+          "cagr_pct": 59.98,
+          "max_drawdown_pct": 30.5,
+          "sharpe_annualized": 1.453,
+          "round_trip_trades": 58,
+          "win_rate_pct": 41.4,
+          "net_profit_factor": 2.58,
+          "total_fee_krw": 209858.92,
+          "total_slippage_krw": 839462.09,
+          "total_execution_cost_krw": 1049321.01,
           "regime_switches": 280,
           "forced_rotations": 0,
           "forced_rotation_cost_krw": 0.0,
-          "conflict_blocked_count": 22,
+          "conflict_blocked_count": 23,
           "unspecified_blocked_count": 0,
           "cooldown_suppressed_count": 196,
-          "exposure_pct": 43.9,
+          "exposure_pct": 43.8,
           "regime_bar_counts": {
             "TREND_UP": 3278,
             "RANGE_CALM": 1422,
@@ -2652,31 +2652,31 @@
           "yearly_metrics": [
             {
               "year": 2021,
-              "return_pct": 159.72,
+              "return_pct": 174.17,
               "max_drawdown_pct": 23.79,
               "bars": 2189
             },
             {
               "year": 2022,
-              "return_pct": -24.48,
-              "max_drawdown_pct": 29.1,
+              "return_pct": -17.25,
+              "max_drawdown_pct": 22.39,
               "bars": 2190
             },
             {
               "year": 2023,
-              "return_pct": 74.68,
-              "max_drawdown_pct": 14.46,
+              "return_pct": 78.81,
+              "max_drawdown_pct": 14.38,
               "bars": 2189
             },
             {
               "year": 2024,
-              "return_pct": 60.21,
+              "return_pct": 61.59,
               "max_drawdown_pct": 30.5,
               "bars": 2196
             }
           ],
-          "bear_2022_return_pct": -24.48,
-          "bear_2022_mdd_pct": 29.1
+          "bear_2022_return_pct": -17.25,
+          "bear_2022_mdd_pct": 22.39
         },
         {
           "coin_pair": "KRW-ETH",
@@ -2685,24 +2685,24 @@
           "slippage_rate": 0.002,
           "eval_bars": 8764,
           "initial_capital_krw": 1000000.0,
-          "final_equity_krw": 8295144.66,
-          "total_return_pct": 729.51,
-          "cagr_pct": 69.67,
-          "max_drawdown_pct": 37.33,
-          "sharpe_annualized": 1.365,
-          "round_trip_trades": 54,
-          "win_rate_pct": 33.3,
-          "net_profit_factor": 1.743,
-          "total_fee_krw": 353876.0,
-          "total_slippage_krw": 1415540.24,
-          "total_execution_cost_krw": 1769416.24,
+          "final_equity_krw": 10257935.59,
+          "total_return_pct": 925.79,
+          "cagr_pct": 78.92,
+          "max_drawdown_pct": 34.55,
+          "sharpe_annualized": 1.489,
+          "round_trip_trades": 50,
+          "win_rate_pct": 34.0,
+          "net_profit_factor": 1.964,
+          "total_fee_krw": 380352.89,
+          "total_slippage_krw": 1521456.18,
+          "total_execution_cost_krw": 1901809.07,
           "regime_switches": 287,
           "forced_rotations": 0,
           "forced_rotation_cost_krw": 0.0,
           "conflict_blocked_count": 13,
           "unspecified_blocked_count": 0,
           "cooldown_suppressed_count": 187,
-          "exposure_pct": 42.4,
+          "exposure_pct": 42.0,
           "regime_bar_counts": {
             "TREND_UP": 3302,
             "RANGE_CALM": 1047,
@@ -2712,31 +2712,31 @@
           "yearly_metrics": [
             {
               "year": 2021,
-              "return_pct": 359.0,
+              "return_pct": 390.83,
               "max_drawdown_pct": 32.44,
               "bars": 2189
             },
             {
               "year": 2022,
-              "return_pct": 26.82,
-              "max_drawdown_pct": 20.99,
+              "return_pct": 36.31,
+              "max_drawdown_pct": 19.12,
               "bars": 2190
             },
             {
               "year": 2023,
-              "return_pct": 34.16,
-              "max_drawdown_pct": 19.07,
+              "return_pct": 37.3,
+              "max_drawdown_pct": 18.61,
               "bars": 2189
             },
             {
               "year": 2024,
-              "return_pct": 6.21,
-              "max_drawdown_pct": 36.78,
+              "return_pct": 11.67,
+              "max_drawdown_pct": 34.55,
               "bars": 2196
             }
           ],
-          "bear_2022_return_pct": 26.82,
-          "bear_2022_mdd_pct": 20.99
+          "bear_2022_return_pct": 36.31,
+          "bear_2022_mdd_pct": 19.12
         },
         {
           "coin_pair": "KRW-SOL",
@@ -2745,24 +2745,24 @@
           "slippage_rate": 0.002,
           "eval_bars": 6861,
           "initial_capital_krw": 1000000.0,
-          "final_equity_krw": 4786837.94,
-          "total_return_pct": 378.68,
-          "cagr_pct": 64.84,
-          "max_drawdown_pct": 51.84,
-          "sharpe_annualized": 1.158,
-          "round_trip_trades": 72,
-          "win_rate_pct": 23.6,
-          "net_profit_factor": 2.565,
-          "total_fee_krw": 109364.89,
-          "total_slippage_krw": 437476.89,
-          "total_execution_cost_krw": 546841.78,
+          "final_equity_krw": 6935890.11,
+          "total_return_pct": 593.59,
+          "cagr_pct": 85.56,
+          "max_drawdown_pct": 46.02,
+          "sharpe_annualized": 1.377,
+          "round_trip_trades": 65,
+          "win_rate_pct": 26.2,
+          "net_profit_factor": 3.149,
+          "total_fee_krw": 139208.09,
+          "total_slippage_krw": 556858.91,
+          "total_execution_cost_krw": 696067.0,
           "regime_switches": 273,
           "forced_rotations": 0,
           "forced_rotation_cost_krw": 0.0,
           "conflict_blocked_count": 5,
           "unspecified_blocked_count": 0,
           "cooldown_suppressed_count": 210,
-          "exposure_pct": 35.4,
+          "exposure_pct": 35.2,
           "regime_bar_counts": {
             "TREND_UP": 2133,
             "RANGE_CALM": 845,
@@ -2772,31 +2772,31 @@
           "yearly_metrics": [
             {
               "year": 2021,
-              "return_pct": -27.34,
-              "max_drawdown_pct": 27.58,
+              "return_pct": -19.01,
+              "max_drawdown_pct": 19.28,
               "bars": 286
             },
             {
               "year": 2022,
-              "return_pct": -32.56,
-              "max_drawdown_pct": 47.13,
+              "return_pct": -28.25,
+              "max_drawdown_pct": 45.27,
               "bars": 2190
             },
             {
               "year": 2023,
-              "return_pct": 452.53,
-              "max_drawdown_pct": 43.95,
+              "return_pct": 536.36,
+              "max_drawdown_pct": 35.6,
               "bars": 2189
             },
             {
               "year": 2024,
-              "return_pct": 76.81,
-              "max_drawdown_pct": 28.76,
+              "return_pct": 87.56,
+              "max_drawdown_pct": 25.38,
               "bars": 2196
             }
           ],
-          "bear_2022_return_pct": -32.56,
-          "bear_2022_mdd_pct": 47.13
+          "bear_2022_return_pct": -28.25,
+          "bear_2022_mdd_pct": 45.27
         },
         {
           "coin_pair": "KRW-XRP",
@@ -2805,24 +2805,24 @@
           "slippage_rate": 0.002,
           "eval_bars": 8764,
           "initial_capital_krw": 1000000.0,
-          "final_equity_krw": 9728036.96,
-          "total_return_pct": 872.8,
-          "cagr_pct": 76.56,
-          "max_drawdown_pct": 52.56,
-          "sharpe_annualized": 1.248,
-          "round_trip_trades": 57,
-          "win_rate_pct": 24.6,
-          "net_profit_factor": 3.106,
-          "total_fee_krw": 149791.36,
-          "total_slippage_krw": 599203.35,
-          "total_execution_cost_krw": 748994.71,
+          "final_equity_krw": 12755539.38,
+          "total_return_pct": 1175.55,
+          "cagr_pct": 88.93,
+          "max_drawdown_pct": 44.78,
+          "sharpe_annualized": 1.369,
+          "round_trip_trades": 54,
+          "win_rate_pct": 25.9,
+          "net_profit_factor": 3.79,
+          "total_fee_krw": 173787.5,
+          "total_slippage_krw": 695200.48,
+          "total_execution_cost_krw": 868987.98,
           "regime_switches": 319,
           "forced_rotations": 0,
           "forced_rotation_cost_krw": 0.0,
           "conflict_blocked_count": 9,
           "unspecified_blocked_count": 0,
           "cooldown_suppressed_count": 233,
-          "exposure_pct": 32.2,
+          "exposure_pct": 32.1,
           "regime_bar_counts": {
             "TREND_UP": 2197,
             "RANGE_CALM": 1213,
@@ -2832,8 +2832,8 @@
           "yearly_metrics": [
             {
               "year": 2021,
-              "return_pct": 162.56,
-              "max_drawdown_pct": 52.56,
+              "return_pct": 216.84,
+              "max_drawdown_pct": 44.78,
               "bars": 2189
             },
             {
@@ -2844,14 +2844,14 @@
             },
             {
               "year": 2023,
-              "return_pct": 12.96,
-              "max_drawdown_pct": 30.86,
+              "return_pct": 15.6,
+              "max_drawdown_pct": 30.23,
               "bars": 2189
             },
             {
               "year": 2024,
-              "return_pct": 272.12,
-              "max_drawdown_pct": 32.39,
+              "return_pct": 295.09,
+              "max_drawdown_pct": 28.21,
               "bars": 2196
             }
           ],
@@ -2865,24 +2865,24 @@
           "slippage_rate": 0.002,
           "eval_bars": 8764,
           "initial_capital_krw": 1000000.0,
-          "final_equity_krw": 3200767.32,
-          "total_return_pct": 220.08,
-          "cagr_pct": 33.74,
-          "max_drawdown_pct": 46.48,
-          "sharpe_annualized": 1.046,
-          "round_trip_trades": 93,
-          "win_rate_pct": 35.5,
-          "net_profit_factor": 1.702,
-          "total_fee_krw": 163752.4,
-          "total_slippage_krw": 655021.66,
-          "total_execution_cost_krw": 818774.05,
+          "final_equity_krw": 4053319.88,
+          "total_return_pct": 305.33,
+          "cagr_pct": 41.87,
+          "max_drawdown_pct": 42.63,
+          "sharpe_annualized": 1.25,
+          "round_trip_trades": 89,
+          "win_rate_pct": 37.1,
+          "net_profit_factor": 1.91,
+          "total_fee_krw": 192541.26,
+          "total_slippage_krw": 770181.1,
+          "total_execution_cost_krw": 962722.36,
           "regime_switches": 280,
-          "forced_rotations": 67,
-          "forced_rotation_cost_krw": 298190.33,
+          "forced_rotations": 68,
+          "forced_rotation_cost_krw": 370236.68,
           "conflict_blocked_count": 0,
           "unspecified_blocked_count": 0,
           "cooldown_suppressed_count": 196,
-          "exposure_pct": 37.8,
+          "exposure_pct": 37.7,
           "regime_bar_counts": {
             "TREND_UP": 3278,
             "RANGE_CALM": 1422,
@@ -2892,14 +2892,14 @@
           "yearly_metrics": [
             {
               "year": 2021,
-              "return_pct": 92.11,
+              "return_pct": 126.97,
               "max_drawdown_pct": 24.28,
               "bars": 2189
             },
             {
               "year": 2022,
-              "return_pct": -37.82,
-              "max_drawdown_pct": 41.62,
+              "return_pct": -33.35,
+              "max_drawdown_pct": 37.43,
               "bars": 2190
             },
             {
@@ -2915,8 +2915,8 @@
               "bars": 2196
             }
           ],
-          "bear_2022_return_pct": -37.82,
-          "bear_2022_mdd_pct": 41.62
+          "bear_2022_return_pct": -33.35,
+          "bear_2022_mdd_pct": 37.43
         },
         {
           "coin_pair": "KRW-ETH",
@@ -2925,24 +2925,24 @@
           "slippage_rate": 0.002,
           "eval_bars": 8764,
           "initial_capital_krw": 1000000.0,
-          "final_equity_krw": 5884821.48,
-          "total_return_pct": 488.48,
-          "cagr_pct": 55.72,
-          "max_drawdown_pct": 33.73,
-          "sharpe_annualized": 1.282,
-          "round_trip_trades": 81,
-          "win_rate_pct": 35.8,
-          "net_profit_factor": 1.565,
-          "total_fee_krw": 359226.62,
-          "total_slippage_krw": 1436933.19,
-          "total_execution_cost_krw": 1796159.81,
+          "final_equity_krw": 8719055.46,
+          "total_return_pct": 771.91,
+          "cagr_pct": 71.79,
+          "max_drawdown_pct": 26.43,
+          "sharpe_annualized": 1.547,
+          "round_trip_trades": 77,
+          "win_rate_pct": 39.0,
+          "net_profit_factor": 1.802,
+          "total_fee_krw": 459513.89,
+          "total_slippage_krw": 1838095.63,
+          "total_execution_cost_krw": 2297609.52,
           "regime_switches": 287,
-          "forced_rotations": 54,
-          "forced_rotation_cost_krw": 627957.1,
+          "forced_rotations": 58,
+          "forced_rotation_cost_krw": 887939.95,
           "conflict_blocked_count": 0,
           "unspecified_blocked_count": 0,
           "cooldown_suppressed_count": 187,
-          "exposure_pct": 37.7,
+          "exposure_pct": 37.6,
           "regime_bar_counts": {
             "TREND_UP": 3302,
             "RANGE_CALM": 1047,
@@ -2952,31 +2952,31 @@
           "yearly_metrics": [
             {
               "year": 2021,
-              "return_pct": 260.57,
-              "max_drawdown_pct": 28.79,
+              "return_pct": 353.02,
+              "max_drawdown_pct": 24.81,
               "bars": 2189
             },
             {
               "year": 2022,
-              "return_pct": 19.65,
-              "max_drawdown_pct": 24.98,
+              "return_pct": 28.59,
+              "max_drawdown_pct": 20.03,
               "bars": 2190
             },
             {
               "year": 2023,
-              "return_pct": 15.4,
-              "max_drawdown_pct": 20.49,
+              "return_pct": 16.74,
+              "max_drawdown_pct": 19.56,
               "bars": 2189
             },
             {
               "year": 2024,
-              "return_pct": 18.21,
-              "max_drawdown_pct": 29.03,
+              "return_pct": 28.21,
+              "max_drawdown_pct": 23.03,
               "bars": 2196
             }
           ],
-          "bear_2022_return_pct": 19.65,
-          "bear_2022_mdd_pct": 24.98
+          "bear_2022_return_pct": 28.59,
+          "bear_2022_mdd_pct": 20.03
         },
         {
           "coin_pair": "KRW-SOL",
@@ -2985,24 +2985,24 @@
           "slippage_rate": 0.002,
           "eval_bars": 6861,
           "initial_capital_krw": 1000000.0,
-          "final_equity_krw": 2999121.99,
-          "total_return_pct": 199.91,
-          "cagr_pct": 41.99,
-          "max_drawdown_pct": 54.67,
-          "sharpe_annualized": 0.939,
-          "round_trip_trades": 91,
-          "win_rate_pct": 26.4,
-          "net_profit_factor": 1.657,
-          "total_fee_krw": 111556.4,
-          "total_slippage_krw": 446235.83,
-          "total_execution_cost_krw": 557792.23,
+          "final_equity_krw": 4302959.8,
+          "total_return_pct": 330.3,
+          "cagr_pct": 59.33,
+          "max_drawdown_pct": 49.17,
+          "sharpe_annualized": 1.18,
+          "round_trip_trades": 86,
+          "win_rate_pct": 27.9,
+          "net_profit_factor": 1.973,
+          "total_fee_krw": 142460.0,
+          "total_slippage_krw": 569856.08,
+          "total_execution_cost_krw": 712316.09,
           "regime_switches": 273,
-          "forced_rotations": 51,
-          "forced_rotation_cost_krw": 156504.9,
+          "forced_rotations": 58,
+          "forced_rotation_cost_krw": 246846.03,
           "conflict_blocked_count": 0,
           "unspecified_blocked_count": 0,
           "cooldown_suppressed_count": 210,
-          "exposure_pct": 29.9,
+          "exposure_pct": 29.7,
           "regime_bar_counts": {
             "TREND_UP": 2133,
             "RANGE_CALM": 845,
@@ -3012,31 +3012,31 @@
           "yearly_metrics": [
             {
               "year": 2021,
-              "return_pct": -27.34,
-              "max_drawdown_pct": 27.58,
+              "return_pct": -19.01,
+              "max_drawdown_pct": 19.28,
               "bars": 286
             },
             {
               "year": 2022,
-              "return_pct": -34.57,
-              "max_drawdown_pct": 48.7,
+              "return_pct": -30.38,
+              "max_drawdown_pct": 46.89,
               "bars": 2190
             },
             {
               "year": 2023,
-              "return_pct": 373.95,
-              "max_drawdown_pct": 47.23,
+              "return_pct": 447.99,
+              "max_drawdown_pct": 40.47,
               "bars": 2189
             },
             {
               "year": 2024,
-              "return_pct": 33.1,
-              "max_drawdown_pct": 21.94,
+              "return_pct": 39.27,
+              "max_drawdown_pct": 19.84,
               "bars": 2196
             }
           ],
-          "bear_2022_return_pct": -34.57,
-          "bear_2022_mdd_pct": 48.7
+          "bear_2022_return_pct": -30.38,
+          "bear_2022_mdd_pct": 46.89
         },
         {
           "coin_pair": "KRW-XRP",
@@ -3045,24 +3045,24 @@
           "slippage_rate": 0.002,
           "eval_bars": 8764,
           "initial_capital_krw": 1000000.0,
-          "final_equity_krw": 2372599.41,
-          "total_return_pct": 137.26,
-          "cagr_pct": 24.1,
-          "max_drawdown_pct": 38.84,
-          "sharpe_annualized": 0.727,
-          "round_trip_trades": 90,
-          "win_rate_pct": 31.1,
-          "net_profit_factor": 1.394,
-          "total_fee_krw": 127539.76,
-          "total_slippage_krw": 510167.09,
-          "total_execution_cost_krw": 637706.85,
+          "final_equity_krw": 3462282.14,
+          "total_return_pct": 246.23,
+          "cagr_pct": 36.39,
+          "max_drawdown_pct": 34.43,
+          "sharpe_annualized": 0.973,
+          "round_trip_trades": 85,
+          "win_rate_pct": 32.9,
+          "net_profit_factor": 1.688,
+          "total_fee_krw": 147668.0,
+          "total_slippage_krw": 590684.79,
+          "total_execution_cost_krw": 738352.79,
           "regime_switches": 319,
-          "forced_rotations": 56,
-          "forced_rotation_cost_krw": 196003.03,
+          "forced_rotations": 60,
+          "forced_rotation_cost_krw": 259950.8,
           "conflict_blocked_count": 0,
           "unspecified_blocked_count": 0,
           "cooldown_suppressed_count": 233,
-          "exposure_pct": 23.8,
+          "exposure_pct": 23.7,
           "regime_bar_counts": {
             "TREND_UP": 2197,
             "RANGE_CALM": 1213,
@@ -3072,31 +3072,31 @@
           "yearly_metrics": [
             {
               "year": 2021,
-              "return_pct": 43.09,
-              "max_drawdown_pct": 28.81,
+              "return_pct": 72.41,
+              "max_drawdown_pct": 21.23,
               "bars": 2189
             },
             {
               "year": 2022,
-              "return_pct": -16.03,
-              "max_drawdown_pct": 31.57,
+              "return_pct": -11.34,
+              "max_drawdown_pct": 29.12,
               "bars": 2190
             },
             {
               "year": 2023,
-              "return_pct": 15.53,
+              "return_pct": 17.16,
               "max_drawdown_pct": 30.8,
               "bars": 2189
             },
             {
               "year": 2024,
-              "return_pct": 70.92,
-              "max_drawdown_pct": 36.16,
+              "return_pct": 93.34,
+              "max_drawdown_pct": 31.61,
               "bars": 2196
             }
           ],
-          "bear_2022_return_pct": -16.03,
-          "bear_2022_mdd_pct": 31.57
+          "bear_2022_return_pct": -11.34,
+          "bear_2022_mdd_pct": 29.12
         },
         {
           "coin_pair": "KRW-BTC",
@@ -3105,17 +3105,17 @@
           "slippage_rate": 0.002,
           "eval_bars": 8764,
           "initial_capital_krw": 1000000.0,
-          "final_equity_krw": 5536555.74,
-          "total_return_pct": 453.66,
-          "cagr_pct": 53.36,
+          "final_equity_krw": 6118015.47,
+          "total_return_pct": 511.8,
+          "cagr_pct": 57.24,
           "max_drawdown_pct": 30.5,
-          "sharpe_annualized": 1.335,
-          "round_trip_trades": 49,
-          "win_rate_pct": 36.7,
-          "net_profit_factor": 2.403,
-          "total_fee_krw": 148725.87,
-          "total_slippage_krw": 594924.61,
-          "total_execution_cost_krw": 743650.49,
+          "sharpe_annualized": 1.41,
+          "round_trip_trades": 48,
+          "win_rate_pct": 37.5,
+          "net_profit_factor": 2.571,
+          "total_fee_krw": 158924.08,
+          "total_slippage_krw": 635719.96,
+          "total_execution_cost_krw": 794644.04,
           "regime_switches": 146,
           "forced_rotations": 0,
           "forced_rotation_cost_krw": 0.0,
@@ -3132,20 +3132,20 @@
           "yearly_metrics": [
             {
               "year": 2021,
-              "return_pct": 139.57,
+              "return_pct": 158.47,
               "max_drawdown_pct": 23.79,
               "bars": 2189
             },
             {
               "year": 2022,
-              "return_pct": -15.95,
-              "max_drawdown_pct": 21.74,
+              "return_pct": -14.67,
+              "max_drawdown_pct": 20.55,
               "bars": 2190
             },
             {
               "year": 2023,
-              "return_pct": 87.94,
-              "max_drawdown_pct": 12.87,
+              "return_pct": 89.6,
+              "max_drawdown_pct": 12.54,
               "bars": 2189
             },
             {
@@ -3155,8 +3155,8 @@
               "bars": 2196
             }
           ],
-          "bear_2022_return_pct": -15.95,
-          "bear_2022_mdd_pct": 21.74
+          "bear_2022_return_pct": -14.67,
+          "bear_2022_mdd_pct": 20.55
         },
         {
           "coin_pair": "KRW-ETH",
@@ -3165,24 +3165,24 @@
           "slippage_rate": 0.002,
           "eval_bars": 8764,
           "initial_capital_krw": 1000000.0,
-          "final_equity_krw": 10834765.82,
-          "total_return_pct": 983.48,
-          "cagr_pct": 81.38,
+          "final_equity_krw": 12438769.6,
+          "total_return_pct": 1143.88,
+          "cagr_pct": 87.75,
           "max_drawdown_pct": 32.44,
-          "sharpe_annualized": 1.507,
-          "round_trip_trades": 46,
-          "win_rate_pct": 37.0,
-          "net_profit_factor": 2.169,
-          "total_fee_krw": 322425.05,
-          "total_slippage_krw": 1289745.98,
-          "total_execution_cost_krw": 1612171.02,
+          "sharpe_annualized": 1.591,
+          "round_trip_trades": 44,
+          "win_rate_pct": 38.6,
+          "net_profit_factor": 2.348,
+          "total_fee_krw": 347163.28,
+          "total_slippage_krw": 1388705.81,
+          "total_execution_cost_krw": 1735869.08,
           "regime_switches": 120,
           "forced_rotations": 0,
           "forced_rotation_cost_krw": 0.0,
           "conflict_blocked_count": 0,
           "unspecified_blocked_count": 0,
           "cooldown_suppressed_count": 24,
-          "exposure_pct": 42.3,
+          "exposure_pct": 42.2,
           "regime_bar_counts": {
             "TREND_UP": 3302,
             "RANGE_CALM": 1047,
@@ -3192,20 +3192,20 @@
           "yearly_metrics": [
             {
               "year": 2021,
-              "return_pct": 379.06,
+              "return_pct": 413.61,
               "max_drawdown_pct": 32.44,
               "bars": 2189
             },
             {
               "year": 2022,
-              "return_pct": 26.12,
-              "max_drawdown_pct": 25.0,
+              "return_pct": 33.15,
+              "max_drawdown_pct": 20.82,
               "bars": 2190
             },
             {
               "year": 2023,
-              "return_pct": 41.47,
-              "max_drawdown_pct": 18.32,
+              "return_pct": 43.48,
+              "max_drawdown_pct": 17.86,
               "bars": 2189
             },
             {
@@ -3215,8 +3215,8 @@
               "bars": 2196
             }
           ],
-          "bear_2022_return_pct": 26.12,
-          "bear_2022_mdd_pct": 25.0
+          "bear_2022_return_pct": 33.15,
+          "bear_2022_mdd_pct": 20.82
         },
         {
           "coin_pair": "KRW-SOL",
@@ -3225,24 +3225,24 @@
           "slippage_rate": 0.002,
           "eval_bars": 6861,
           "initial_capital_krw": 1000000.0,
-          "final_equity_krw": 4813013.0,
-          "total_return_pct": 381.3,
-          "cagr_pct": 65.13,
-          "max_drawdown_pct": 51.53,
-          "sharpe_annualized": 1.16,
-          "round_trip_trades": 64,
-          "win_rate_pct": 21.9,
-          "net_profit_factor": 2.752,
-          "total_fee_krw": 90401.33,
-          "total_slippage_krw": 361622.36,
-          "total_execution_cost_krw": 452023.69,
+          "final_equity_krw": 6765262.61,
+          "total_return_pct": 576.53,
+          "cagr_pct": 84.09,
+          "max_drawdown_pct": 48.56,
+          "sharpe_annualized": 1.363,
+          "round_trip_trades": 59,
+          "win_rate_pct": 23.7,
+          "net_profit_factor": 3.334,
+          "total_fee_krw": 115105.09,
+          "total_slippage_krw": 460445.72,
+          "total_execution_cost_krw": 575550.81,
           "regime_switches": 146,
           "forced_rotations": 0,
           "forced_rotation_cost_krw": 0.0,
           "conflict_blocked_count": 0,
           "unspecified_blocked_count": 0,
           "cooldown_suppressed_count": 52,
-          "exposure_pct": 34.9,
+          "exposure_pct": 34.8,
           "regime_bar_counts": {
             "TREND_UP": 2133,
             "RANGE_CALM": 845,
@@ -3252,31 +3252,31 @@
           "yearly_metrics": [
             {
               "year": 2021,
-              "return_pct": -23.29,
-              "max_drawdown_pct": 23.29,
+              "return_pct": -14.49,
+              "max_drawdown_pct": 14.49,
               "bars": 286
             },
             {
               "year": 2022,
-              "return_pct": -35.93,
-              "max_drawdown_pct": 49.77,
+              "return_pct": -31.62,
+              "max_drawdown_pct": 47.84,
               "bars": 2190
             },
             {
               "year": 2023,
-              "return_pct": 448.77,
-              "max_drawdown_pct": 44.34,
+              "return_pct": 544.26,
+              "max_drawdown_pct": 34.66,
               "bars": 2189
             },
             {
               "year": 2024,
-              "return_pct": 78.46,
-              "max_drawdown_pct": 31.04,
+              "return_pct": 79.58,
+              "max_drawdown_pct": 29.59,
               "bars": 2196
             }
           ],
-          "bear_2022_return_pct": -35.93,
-          "bear_2022_mdd_pct": 49.77
+          "bear_2022_return_pct": -31.62,
+          "bear_2022_mdd_pct": 47.84
         },
         {
           "coin_pair": "KRW-XRP",
@@ -3285,24 +3285,24 @@
           "slippage_rate": 0.002,
           "eval_bars": 8764,
           "initial_capital_krw": 1000000.0,
-          "final_equity_krw": 8274459.54,
-          "total_return_pct": 727.45,
-          "cagr_pct": 69.56,
-          "max_drawdown_pct": 55.69,
-          "sharpe_annualized": 1.146,
-          "round_trip_trades": 61,
-          "win_rate_pct": 23.0,
-          "net_profit_factor": 2.855,
-          "total_fee_krw": 130370.55,
-          "total_slippage_krw": 521513.91,
-          "total_execution_cost_krw": 651884.47,
+          "final_equity_krw": 12497514.78,
+          "total_return_pct": 1149.75,
+          "cagr_pct": 87.97,
+          "max_drawdown_pct": 44.78,
+          "sharpe_annualized": 1.356,
+          "round_trip_trades": 55,
+          "win_rate_pct": 25.5,
+          "net_profit_factor": 3.985,
+          "total_fee_krw": 152898.81,
+          "total_slippage_krw": 611644.29,
+          "total_execution_cost_krw": 764543.1,
           "regime_switches": 140,
           "forced_rotations": 0,
           "forced_rotation_cost_krw": 0.0,
           "conflict_blocked_count": 0,
           "unspecified_blocked_count": 0,
           "cooldown_suppressed_count": 39,
-          "exposure_pct": 32.6,
+          "exposure_pct": 32.3,
           "regime_bar_counts": {
             "TREND_UP": 2197,
             "RANGE_CALM": 1213,
@@ -3312,31 +3312,31 @@
           "yearly_metrics": [
             {
               "year": 2021,
-              "return_pct": 154.67,
-              "max_drawdown_pct": 52.56,
+              "return_pct": 207.33,
+              "max_drawdown_pct": 44.78,
               "bars": 2189
             },
             {
               "year": 2022,
-              "return_pct": -22.14,
-              "max_drawdown_pct": 42.48,
+              "return_pct": -14.27,
+              "max_drawdown_pct": 39.4,
               "bars": 2190
             },
             {
               "year": 2023,
-              "return_pct": -1.98,
-              "max_drawdown_pct": 38.88,
+              "return_pct": 4.95,
+              "max_drawdown_pct": 35.47,
               "bars": 2189
             },
             {
               "year": 2024,
-              "return_pct": 325.69,
-              "max_drawdown_pct": 30.96,
+              "return_pct": 351.96,
+              "max_drawdown_pct": 26.7,
               "bars": 2196
             }
           ],
-          "bear_2022_return_pct": -22.14,
-          "bear_2022_mdd_pct": 42.48
+          "bear_2022_return_pct": -14.27,
+          "bear_2022_mdd_pct": 39.4
         },
         {
           "coin_pair": "KRW-BTC",
@@ -3345,24 +3345,24 @@
           "slippage_rate": 0.002,
           "eval_bars": 8764,
           "initial_capital_krw": 1000000.0,
-          "final_equity_krw": 5676985.41,
-          "total_return_pct": 467.7,
-          "cagr_pct": 54.33,
-          "max_drawdown_pct": 32.73,
-          "sharpe_annualized": 1.346,
-          "round_trip_trades": 61,
-          "win_rate_pct": 41.0,
-          "net_profit_factor": 2.291,
-          "total_fee_krw": 197319.29,
-          "total_slippage_krw": 789299.8,
-          "total_execution_cost_krw": 986619.08,
+          "final_equity_krw": 6555307.1,
+          "total_return_pct": 555.53,
+          "cagr_pct": 59.98,
+          "max_drawdown_pct": 30.5,
+          "sharpe_annualized": 1.453,
+          "round_trip_trades": 58,
+          "win_rate_pct": 41.4,
+          "net_profit_factor": 2.58,
+          "total_fee_krw": 209858.92,
+          "total_slippage_krw": 839462.09,
+          "total_execution_cost_krw": 1049321.01,
           "regime_switches": 280,
           "forced_rotations": 0,
           "forced_rotation_cost_krw": 0.0,
-          "conflict_blocked_count": 22,
+          "conflict_blocked_count": 23,
           "unspecified_blocked_count": 0,
           "cooldown_suppressed_count": 196,
-          "exposure_pct": 43.9,
+          "exposure_pct": 43.8,
           "regime_bar_counts": {
             "TREND_UP": 3278,
             "RANGE_CALM": 1422,
@@ -3372,31 +3372,31 @@
           "yearly_metrics": [
             {
               "year": 2021,
-              "return_pct": 164.48,
+              "return_pct": 174.17,
               "max_drawdown_pct": 23.79,
               "bars": 2189
             },
             {
               "year": 2022,
-              "return_pct": -21.23,
-              "max_drawdown_pct": 26.13,
+              "return_pct": -17.25,
+              "max_drawdown_pct": 22.39,
               "bars": 2190
             },
             {
               "year": 2023,
-              "return_pct": 72.22,
-              "max_drawdown_pct": 15.67,
+              "return_pct": 78.81,
+              "max_drawdown_pct": 14.38,
               "bars": 2189
             },
             {
               "year": 2024,
-              "return_pct": 58.23,
+              "return_pct": 61.59,
               "max_drawdown_pct": 30.5,
               "bars": 2196
             }
           ],
-          "bear_2022_return_pct": -21.23,
-          "bear_2022_mdd_pct": 26.13
+          "bear_2022_return_pct": -17.25,
+          "bear_2022_mdd_pct": 22.39
         },
         {
           "coin_pair": "KRW-ETH",
@@ -3405,24 +3405,24 @@
           "slippage_rate": 0.002,
           "eval_bars": 8764,
           "initial_capital_krw": 1000000.0,
-          "final_equity_krw": 8406581.02,
-          "total_return_pct": 740.66,
-          "cagr_pct": 70.24,
-          "max_drawdown_pct": 37.41,
-          "sharpe_annualized": 1.372,
-          "round_trip_trades": 54,
-          "win_rate_pct": 33.3,
-          "net_profit_factor": 1.742,
-          "total_fee_krw": 360646.93,
-          "total_slippage_krw": 1442624.58,
-          "total_execution_cost_krw": 1803271.51,
+          "final_equity_krw": 10257935.59,
+          "total_return_pct": 925.79,
+          "cagr_pct": 78.92,
+          "max_drawdown_pct": 34.55,
+          "sharpe_annualized": 1.489,
+          "round_trip_trades": 50,
+          "win_rate_pct": 34.0,
+          "net_profit_factor": 1.964,
+          "total_fee_krw": 380352.89,
+          "total_slippage_krw": 1521456.18,
+          "total_execution_cost_krw": 1901809.07,
           "regime_switches": 287,
           "forced_rotations": 0,
           "forced_rotation_cost_krw": 0.0,
           "conflict_blocked_count": 13,
           "unspecified_blocked_count": 0,
           "cooldown_suppressed_count": 187,
-          "exposure_pct": 42.4,
+          "exposure_pct": 42.0,
           "regime_bar_counts": {
             "TREND_UP": 3302,
             "RANGE_CALM": 1047,
@@ -3432,31 +3432,31 @@
           "yearly_metrics": [
             {
               "year": 2021,
-              "return_pct": 366.26,
+              "return_pct": 390.83,
               "max_drawdown_pct": 32.44,
               "bars": 2189
             },
             {
               "year": 2022,
-              "return_pct": 27.87,
-              "max_drawdown_pct": 20.99,
+              "return_pct": 36.31,
+              "max_drawdown_pct": 19.12,
               "bars": 2190
             },
             {
               "year": 2023,
-              "return_pct": 34.08,
-              "max_drawdown_pct": 19.12,
+              "return_pct": 37.3,
+              "max_drawdown_pct": 18.61,
               "bars": 2189
             },
             {
               "year": 2024,
-              "return_pct": 5.16,
-              "max_drawdown_pct": 37.41,
+              "return_pct": 11.67,
+              "max_drawdown_pct": 34.55,
               "bars": 2196
             }
           ],
-          "bear_2022_return_pct": 27.87,
-          "bear_2022_mdd_pct": 20.99
+          "bear_2022_return_pct": 36.31,
+          "bear_2022_mdd_pct": 19.12
         },
         {
           "coin_pair": "KRW-SOL",
@@ -3465,24 +3465,24 @@
           "slippage_rate": 0.002,
           "eval_bars": 6861,
           "initial_capital_krw": 1000000.0,
-          "final_equity_krw": 4267474.6,
-          "total_return_pct": 326.75,
-          "cagr_pct": 58.91,
-          "max_drawdown_pct": 55.28,
-          "sharpe_annualized": 1.094,
-          "round_trip_trades": 73,
-          "win_rate_pct": 23.3,
-          "net_profit_factor": 2.371,
-          "total_fee_krw": 101181.77,
-          "total_slippage_krw": 404742.18,
-          "total_execution_cost_krw": 505923.96,
+          "final_equity_krw": 6686270.22,
+          "total_return_pct": 568.63,
+          "cagr_pct": 83.4,
+          "max_drawdown_pct": 47.59,
+          "sharpe_annualized": 1.356,
+          "round_trip_trades": 66,
+          "win_rate_pct": 25.8,
+          "net_profit_factor": 3.105,
+          "total_fee_krw": 135468.44,
+          "total_slippage_krw": 541899.23,
+          "total_execution_cost_krw": 677367.67,
           "regime_switches": 273,
           "forced_rotations": 0,
           "forced_rotation_cost_krw": 0.0,
           "conflict_blocked_count": 5,
           "unspecified_blocked_count": 0,
           "cooldown_suppressed_count": 210,
-          "exposure_pct": 35.3,
+          "exposure_pct": 35.1,
           "regime_bar_counts": {
             "TREND_UP": 2133,
             "RANGE_CALM": 845,
@@ -3492,31 +3492,31 @@
           "yearly_metrics": [
             {
               "year": 2021,
-              "return_pct": -28.23,
-              "max_drawdown_pct": 28.47,
+              "return_pct": -19.01,
+              "max_drawdown_pct": 19.28,
               "bars": 286
             },
             {
               "year": 2022,
-              "return_pct": -34.71,
-              "max_drawdown_pct": 48.14,
+              "return_pct": -28.25,
+              "max_drawdown_pct": 45.27,
               "bars": 2190
             },
             {
               "year": 2023,
-              "return_pct": 428.31,
-              "max_drawdown_pct": 44.35,
+              "return_pct": 513.46,
+              "max_drawdown_pct": 35.6,
               "bars": 2189
             },
             {
               "year": 2024,
-              "return_pct": 72.39,
-              "max_drawdown_pct": 27.82,
+              "return_pct": 87.56,
+              "max_drawdown_pct": 25.38,
               "bars": 2196
             }
           ],
-          "bear_2022_return_pct": -34.71,
-          "bear_2022_mdd_pct": 48.14
+          "bear_2022_return_pct": -28.25,
+          "bear_2022_mdd_pct": 45.27
         },
         {
           "coin_pair": "KRW-XRP",
@@ -3525,17 +3525,17 @@
           "slippage_rate": 0.002,
           "eval_bars": 8764,
           "initial_capital_krw": 1000000.0,
-          "final_equity_krw": 8015650.39,
-          "total_return_pct": 701.57,
-          "cagr_pct": 68.22,
-          "max_drawdown_pct": 54.73,
-          "sharpe_annualized": 1.172,
-          "round_trip_trades": 60,
-          "win_rate_pct": 23.3,
-          "net_profit_factor": 2.765,
-          "total_fee_krw": 138934.94,
-          "total_slippage_krw": 555770.61,
-          "total_execution_cost_krw": 694705.55,
+          "final_equity_krw": 10702909.32,
+          "total_return_pct": 970.29,
+          "cagr_pct": 80.82,
+          "max_drawdown_pct": 46.32,
+          "sharpe_annualized": 1.301,
+          "round_trip_trades": 57,
+          "win_rate_pct": 24.6,
+          "net_profit_factor": 3.432,
+          "total_fee_krw": 161340.28,
+          "total_slippage_krw": 645403.16,
+          "total_execution_cost_krw": 806743.44,
           "regime_switches": 319,
           "forced_rotations": 0,
           "forced_rotation_cost_krw": 0.0,
@@ -3552,31 +3552,31 @@
           "yearly_metrics": [
             {
               "year": 2021,
-              "return_pct": 159.27,
-              "max_drawdown_pct": 53.89,
+              "return_pct": 212.31,
+              "max_drawdown_pct": 46.32,
               "bars": 2189
             },
             {
               "year": 2022,
-              "return_pct": -26.06,
-              "max_drawdown_pct": 39.75,
+              "return_pct": -24.97,
+              "max_drawdown_pct": 38.86,
               "bars": 2190
             },
             {
               "year": 2023,
-              "return_pct": 13.12,
-              "max_drawdown_pct": 31.72,
+              "return_pct": 15.6,
+              "max_drawdown_pct": 30.23,
               "bars": 2189
             },
             {
               "year": 2024,
-              "return_pct": 269.63,
-              "max_drawdown_pct": 32.18,
+              "return_pct": 295.09,
+              "max_drawdown_pct": 28.21,
               "bars": 2196
             }
           ],
-          "bear_2022_return_pct": -26.06,
-          "bear_2022_mdd_pct": 39.75
+          "bear_2022_return_pct": -24.97,
+          "bear_2022_mdd_pct": 38.86
         }
       ]
     }

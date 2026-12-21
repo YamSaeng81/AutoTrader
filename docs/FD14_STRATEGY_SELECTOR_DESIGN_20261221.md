@@ -60,7 +60,7 @@
 
 ## 4. 오프라인 Dev 구간 정량 비교 실측 (2021-01-01 ~ 2024-12-31, Holdout 봉인)
 
-- **도구:** [simulator.py](../scripts/fd14_selector_study/simulator.py) · [run_dev_study.py](../scripts/fd14_selector_study/run_dev_study.py) · [test_simulator.py](../scripts/fd14_selector_study/test_simulator.py) (`pytest 8/8 PASS`, lookahead-free 불변식 검증 포함).
+- **도구:** [simulator.py](../scripts/fd14_selector_study/simulator.py) · [run_dev_study.py](../scripts/fd14_selector_study/run_dev_study.py) · [test_simulator.py](../scripts/fd14_selector_study/test_simulator.py) (`pytest 9/9 PASS`, lookahead-free 불변식 + 장중 손절 동봉 시가 재진입 차단 검증 포함).
 - **데이터:** 로컬 `scripts/alpha6_h4_trend/cache/KRW-{BTC,ETH,SOL,XRP}_dev.json.gz` (4시간봉, 외부 네트워크 0회, **2025~2026 Holdout 봉인 미개방**).
 - **근거 JSON:** [dev_simulation_results.json](evidence/fd14-selector-design-20261221/dev_simulation_results.json)
 
@@ -69,27 +69,27 @@
 | 정책 | 4종목 평균 누적수익 | 평균 CAGR | 평균 MDD | 2022 평균 MDD | 평균 Sharpe | 총 거래 | 총 실행비용(원) | 강제교체 | 평균 노출 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | `BASELINE_BUY_HOLD` | +492.25% | +46.92% | 83.41% | 74.02% | 0.883 | 0 | 5,993 | 0 | 100.0% |
-| `BASELINE_SINGLE_TREND` | **+895.25%** | **+79.21%** | 43.68% | 32.96% | **1.372** | 323 | 3,425,328 | 0 | 41.9% |
-| `BASELINE_SINGLE_MR` | -11.25% | -3.79% | 29.20% | 8.46% | -0.205 | 118 | 306,825 | 0 | 2.3% |
-| `SELECTOR_HOLD_EXISTING` | +694.69% | +71.28% | 43.13% | **32.24%** | 1.337 | 244 | 2,580,544 | 0 | 38.5% |
-| `SELECTOR_FORCE_ROTATE` | +337.96% | +46.10% | **40.62%** | 34.35% | 1.128 | 354 | 2,564,795 | **232** | 32.3% |
-| **`SELECTOR_TREND_OR_CASH`** | +715.34% | +72.06% | 40.94% | 33.62% | 1.341 | **220** | **2,203,003** | 0 | 38.4% |
-| `SELECTOR_CONSERVATIVE_FALLBACK` | +630.83% | +67.66% | 43.60% | 32.69% | 1.305 | 248 | 2,547,315 | 0 | 38.4% |
+| `BASELINE_SINGLE_TREND` | **+1,245.59%** | **+92.75%** | 39.18% | 30.57% | **1.510** | 311 | 4,177,525 | 0 | 41.8% |
+| `BASELINE_SINGLE_MR` | -8.41% | -2.84% | 25.48% | 6.80% | -0.164 | 109 | 302,624 | 0 | 2.2% |
+| `SELECTOR_HOLD_EXISTING` | +907.79% | +83.31% | 38.20% | **29.58%** | 1.478 | 227 | 2,883,061 | 0 | 38.3% |
+| `SELECTOR_FORCE_ROTATE` | +506.76% | +59.26% | **36.05%** | 31.87% | 1.351 | 337 | 3,136,313 | **248** | 32.2% |
+| **`SELECTOR_TREND_OR_CASH`** | +937.11% | +84.00% | 38.25% | 30.76% | 1.482 | **206** | **2,457,733** | 0 | 38.2% |
+| `SELECTOR_CONSERVATIVE_FALLBACK` | +845.84% | +80.74% | 38.96% | 30.23% | 1.457 | 231 | 2,831,795 | 0 | 38.1% |
 
 ### 4.2 스트레스 비용 시나리오 (편도 수수료 0.05% + 편도 슬리피지 0.20%)
 
 | 정책 | 4종목 평균 누적수익 | 평균 CAGR | 평균 MDD | 2022 평균 MDD | 평균 Sharpe | 총 거래 | 총 실행비용(원) | 강제교체 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| `BASELINE_SINGLE_TREND` | +721.73% | +70.88% | 45.22% | 34.83% | 1.282 | 324 | 5,099,734 | 0 |
-| **`SELECTOR_TREND_OR_CASH`** | +636.47% | +67.36% | **42.54%** | **34.75%** | **1.287** | **220** | **3,459,730** | 0 |
-| `SELECTOR_HOLD_EXISTING` | +607.49% | +66.03% | 44.29% | 33.27% | 1.273 | 244 | 4,017,740 | 0 |
-| `SELECTOR_CONSERVATIVE_FALLBACK` | +559.17% | +62.92% | 45.04% | 33.75% | 1.246 | 248 | 3,990,520 | 0 |
-| `SELECTOR_FORCE_ROTATE` | +261.43% | +38.89% | 43.43% | 36.72% | 0.998 | 355 | 3,810,433 | **228** |
+| `BASELINE_SINGLE_TREND` | +1,037.68% | +84.73% | 40.44% | 32.50% | 1.427 | 312 | 6,278,795 | 0 |
+| **`SELECTOR_TREND_OR_CASH`** | +845.49% | +79.26% | **39.07%** | **32.15%** | **1.430** | **206** | **3,870,607** | 0 |
+| `SELECTOR_HOLD_EXISTING` | +812.62% | +78.35% | 38.96% | 30.66% | 1.422 | 227 | 4,516,185 | 0 |
+| `SELECTOR_CONSERVATIVE_FALLBACK` | +755.06% | +75.78% | 39.74% | 31.41% | 1.400 | 231 | 4,435,241 | 0 |
+| `SELECTOR_FORCE_ROTATE` | +413.44% | +52.34% | 38.16% | 33.37% | 1.238 | 337 | 4,711,001 | **244** |
 
 ### 4.3 실측에서 도출된 핵심 설계 결론
-1. **강제 교체(`FORCE_ROTATE`) 폐기 확정:** 228~232회 강제 교체로 수익률이 `HOLD_EXISTING` 대비 절반 이하로 급감하며 2022년 MDD도 악화한다.
-2. **검증되지 않은 약한 하위 전략 편입 금지:** 단독 기대값이 음수인 평균회귀(`BASELINE_SINGLE_MR`, -11.25%)를 `RANGE_CALM`에 넣으면 `SELECTOR_TREND_OR_CASH`보다 수익·MDD·샤프가 모두 떨어진다.
-3. **고비용 환경에서의 국면 게이트 효용:** `SELECTOR_TREND_OR_CASH`는 `BASELINE_SINGLE_TREND` 대비 **거래 수 -32%(324→220)·실행 비용 -32%·MDD -2.68%p 개선**을 달성했고, 20bps 스트레스 샤프(`1.287`)에서 단일 추세(`1.282`)를 소폭 상회했다.
+1. **강제 교체(`FORCE_ROTATE`) 폐기 확정:** 244~248회 강제 교체로 수익률이 `HOLD_EXISTING` 대비 절반 가까이 급감(`907.8% → 506.8%`, 10bps)하며 2022년 MDD도 악화한다.
+2. **검증되지 않은 약한 하위 전략 편입 금지:** 단독 기대값이 음수인 평균회귀(`BASELINE_SINGLE_MR`, -8.41%)를 `RANGE_CALM`에 넣으면 `SELECTOR_TREND_OR_CASH`보다 수익·샤프가 모두 떨어진다.
+3. **고비용 환경에서의 국면 게이트 효용:** `SELECTOR_TREND_OR_CASH`는 `BASELINE_SINGLE_TREND` 대비 **거래 수 -34%(312→206)·실행 비용 -38%·MDD -1.37%p 개선**을 달성했고, 20bps 스트레스 샤프(`1.430`)에서 단일 추세(`1.427`)를 소폭 상회했다.
 4. **방어 국면 손절 급축소(`CONSERVATIVE_FALLBACK`) 비채택:** 손절을 5%→2.5%로 급축소하면 정상 변동에 조기 손절(whipsaw)되어 `HOLD_EXISTING`보다 전 지표가 악화한다.
 
 ---

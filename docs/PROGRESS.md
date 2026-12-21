@@ -1,5 +1,10 @@
 # 최근 작업 이력
 
+**12-21 야간 자율 작업 완결 (B-1 FD14 사전 설계·시뮬레이터 + B-2 FD10 격리 스케줄러 실측 + B-3 FD13 FE 라벨·FD08 3종 통일·분해 설계, 운영 접속·매매 변경 0회):**
+- **FD14 사전 설계 & Dev 전환 시뮬레이터:** `scripts/fd14_selector_study/` (`pytest 9/9 PASS`, Codex 감사 시계 역전 지적 즉시 수정·회귀 테스트 추가) 및 [설계서](FD14_STRATEGY_SELECTOR_DESIGN_20261221.md) 완료(Holdout 봉인 유지, `FORCE_ROTATE` 폐기 확정, `SELECTOR_TREND_OR_CASH` 20bps 거래 -34%·비용 -38%·샤프 `1.430`).
+- **FD10 격리 스케줄러 실측 (Claude #1):** `Fd10SchedulerIsolationRecoveryTest` 포함 15/15 PASS(일반 풀 8/8 포화 중 `criticalTaskScheduler` 최대 지터 `11ms`, 지연/예외 회복 `61ms`, 누수 0).
+- **B-3 마감 (Claude #2):** FD13 FE 차단 사유 한국어 라벨(`npm test 202/202`·`tsc`·`next build`), 잔여 운영 3종 스크립트 FD08 통일(원격 SQL SHA-256 100% 불변, `23/23 PASS`), [PaperTradingService 분해 설계서](PAPER_TRADING_SERVICE_DECOMPOSITION_DESIGN_20261221.md), G6/G8 통합 및 Graphify AST 증분 갱신 완료. 근거: [야간 인계 보고서](evidence/overnight-summary-20261222/README.md) · [최종 게이트](evidence/overnight-summary-20261222/release-gate-20261222.json)
+
 **12-21 14:36 코드 전용 AST Graphify 갱신 · FD16 3차 실제 운영 백업 격리 복원 실측 PASS (`0defc159` · `7dc18ada`, 사용자 실측·로컬 도구):**
 - `.graphifyignore` 추가(프로덕션 544파일 전용 AST Fast Path, LLM 0토큰, 4,527노드·13,839엣지·175커뮤니티, 쿼리당 292.5x 절감).
 - FD16 3차(`verify_backup_integrity.ps1` FD08 연동 + `run_isolated_restore_drill.ps1` V103 확장 + `test_fd16_restore_drill.ps1` 66/66 PASS + G8 통합): 운영 최신 백업 `backup_20261221_051637.sql.gz`(175.6 MB, 원본 1.46 GB, `SHA-256 803f37c4…8274`)을 `--network none` 격리 `timescaledb@sha256:b2618032…` (`PG 15.13` / `TSDB 2.25.2`)에 오류 0건 복원 실측 완료(V103 14테이블·3컬럼·Flyway V103 실패 0·FD07 exit_reason 미지값 0·보호 66세션 66/66 일치·행 수 12항목 확인, 성과 0조회). 근거: [FD16 복원 훈련](evidence/fd16-restore-drill-20261221/README.md) · [백업 무결성](evidence/fd16-restore-drill-20261221/backup-integrity.json) · [복원 실측](evidence/fd16-restore-drill-20261221/restore-drill-result.json)

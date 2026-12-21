@@ -541,24 +541,9 @@ def run_simulation(
         regime = classify_regime_at(candles, cache, t)
         regime_counts[regime.value] = regime_counts.get(regime.value, 0) + 1
 
-        # 2) 보유 중 고정 손절 체크 (BUY_HOLD 제외, 다음 봉 장중 저가 기준)
-        # CONSERVATIVE_FALLBACK은 방어/미판정 국면에서 손절폭을 절반(최소 2.5%)으로 타이트하게 적용
-        if pos is not None and policy != SwitchPolicy.BASELINE_BUY_HOLD and cfg.stop_loss_pct > 0.0:
-            effective_sl = cfg.stop_loss_pct
-            if policy == SwitchPolicy.SELECTOR_CONSERVATIVE_FALLBACK and regime in (
-                Regime.HIGH_VOL_BEAR,
-                Regime.UNSPECIFIED,
-            ):
-                effective_sl = min(cfg.stop_loss_pct, max(0.025, cfg.stop_loss_pct * 0.5))
-            stop_price = pos.entry_price * (1.0 - effective_sl)
-            if next_candle.low <= stop_price:
-                exec_px = min(next_candle.open, stop_price)
-                reason = "CONSERVATIVE_STOP_LOSS" if effective_sl < cfg.stop_loss_pct else "STOP_LOSS"
-                execute_sell(next_idx, exec_px, reason)
-
         desired_strategy = _target_strategy_for_regime(policy, regime)
 
-        # 3) 전략 선택기 전환 처리 (쿨다운 적용)
+        # 2) 전략 선택기 전환 처리 (쿨다운 적용)
         is_selector = policy in (
             SwitchPolicy.SELECTOR_HOLD_EXISTING,
             SwitchPolicy.SELECTOR_FORCE_ROTATE,
@@ -577,34 +562,51 @@ def run_simulation(
         else:
             active_strategy = desired_strategy
 
-        # 4) 포지션 보유 중인 경우 처리 (단일 소유자 계약)
+        # 3) t+1 시가(Open) 이벤트 먼저 실행 — 시점 t 확정 신호만 사용(미래 장중 저가 미참조)
+        exited_at_open = False
         if pos is not None:
             if policy == SwitchPolicy.BASELINE_BUY_HOLD:
                 pass
             elif policy == SwitchPolicy.SELECTOR_FORCE_ROTATE and active_strategy != pos.owner_strategy:
-                # 강제 교체 정책: 기존 보유 즉시 시장가 청산 후 전환 비용 별도 계상
+                # 강제 교체 정책: 기존 보유 즉시 시가 청산 후 전환 비용 별도 계상
                 rot_cost = execute_sell(next_idx, next_candle.open, "FORCE_ROTATE")
                 forced_rotations += 1
                 forced_rotation_cost_krw += rot_cost
+                exited_at_open = True
             else:
-                # HOLD_EXISTING / CONSERVATIVE_FALLBACK / 단일 전략:
+                # HOLD_EXISTING / TREND_OR_CASH / CONSERVATIVE_FALLBACK / 단일 전략:
                 # 기존 보유는 소유 전략의 청산 신호로만 청산 (다른 전략의 중복 매수 충돌 차단)
                 owner_sig = _evaluate_named_strategy(pos.owner_strategy, candles, cache, t)
                 if owner_sig == Signal.SELL:
                     execute_sell(next_idx, next_candle.open, "STRATEGY_SIGNAL")
+                    exited_at_open = True
                 elif is_selector and active_strategy is not None and active_strategy != pos.owner_strategy:
                     alt_sig = _evaluate_named_strategy(active_strategy, candles, cache, t)
                     if alt_sig == Signal.BUY:
                         conflict_blocked_count += 1
 
-        # 5) 미보유 시 신규 진입 평가
-        if pos is None:
+        # 4) t+1 시가 신규 진입 평가 (시가 시점에 미보유인 경우; 단, FORCE_ROTATE 교체 시에만 동봉 시가 재진입 허용)
+        if pos is None and (not exited_at_open or policy == SwitchPolicy.SELECTOR_FORCE_ROTATE):
             if is_selector and regime == Regime.UNSPECIFIED:
                 unspecified_blocked_count += 1
             elif active_strategy is not None:
                 sig = _evaluate_named_strategy(active_strategy, candles, cache, t)
                 if sig == Signal.BUY:
                     execute_buy(active_strategy, next_idx)
+
+        # 5) t+1 장중(Intraday) 손절 체크 — 시가 체결 이후 실행하므로 장중 손절 후 동봉 시가 재진입 원천 불가
+        if pos is not None and policy != SwitchPolicy.BASELINE_BUY_HOLD and cfg.stop_loss_pct > 0.0:
+            effective_sl = cfg.stop_loss_pct
+            if policy == SwitchPolicy.SELECTOR_CONSERVATIVE_FALLBACK and regime in (
+                Regime.HIGH_VOL_BEAR,
+                Regime.UNSPECIFIED,
+            ):
+                effective_sl = min(cfg.stop_loss_pct, max(0.025, cfg.stop_loss_pct * 0.5))
+            stop_price = pos.entry_price * (1.0 - effective_sl)
+            if next_candle.low <= stop_price:
+                exec_px = min(next_candle.open, stop_price)
+                reason = "CONSERVATIVE_STOP_LOSS" if effective_sl < cfg.stop_loss_pct else "STOP_LOSS"
+                execute_sell(next_idx, exec_px, reason)
 
         # 6) 시점 next_idx 종가 기준 평가자산 기록
         mark_equity = cash_krw + (pos.quantity * next_candle.close if pos is not None else 0.0)

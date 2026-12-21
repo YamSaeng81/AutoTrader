@@ -158,6 +158,29 @@ def test_holdout_path_blocked_by_default() -> None:
     assert_dev_only_path(Path("scripts/alpha6_h4_trend/cache/KRW-BTC_dev.json.gz"))
 
 
+def test_intraday_stoploss_never_reenters_same_bar_open() -> None:
+    """보유 중 t+1 장중 저가에서 손절이 발생해도 같은 t+1 봉 시가로 절대 재진입하지 않아야 한다."""
+
+    candles = _make_synthetic_candles(260)
+    # 상승 추세 보유 중 210번 봉에 장중 급락 저가(-15%)를 주입하되 시가·종가는 상승 추세 유지
+    c_target = candles[210]
+    candles[210] = Candle(
+        timestamp=c_target.timestamp,
+        open=c_target.open,
+        high=c_target.high,
+        low=candles[181].open * 0.50,
+        close=c_target.close,
+    )
+    cfg = SimulationConfig(stop_loss_pct=0.05, eval_end_ts="2025-01-01T00:00:00+00:00")
+    res = run_simulation("KRW-TEST", candles, SwitchPolicy.BASELINE_SINGLE_TREND, cfg)
+    stop_trades = [tr for tr in res.trades if tr.exit_reason == "STOP_LOSS"]
+    assert len(stop_trades) >= 1
+    for st in stop_trades:
+        # 손절 청산된 타임스탬프와 같은 타임스탬프에 신규 진입한 거래가 없어야 한다
+        same_bar_entries = [tr for tr in res.trades if tr.entry_timestamp == st.exit_timestamp]
+        assert same_bar_entries == []
+
+
 def test_trend_or_cash_never_enters_mr_strategy() -> None:
     """SELECTOR_TREND_OR_CASH 정책은 MR 전략으로 단 한 건도 진입하지 않아야 한다."""
 
