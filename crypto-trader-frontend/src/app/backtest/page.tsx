@@ -139,8 +139,8 @@ export default function BacktestListPage() {
         <div className="space-y-6 animate-in fade-in duration-500">
             <div className="flex items-center justify-between flex-wrap gap-3">
                 <div>
-                    <h1 ref={headingRef} tabIndex={-1} className="text-2xl font-bold text-slate-800 dark:text-slate-100 tracking-tight">백테스트 이력</h1>
-                    <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">과거 시뮬레이션 결과 목록입니다.</p>
+                    <h1 ref={headingRef} tabIndex={-1} className="text-xl sm:text-2xl font-extrabold tracking-tight text-[#191f28] dark:text-[#f3f5f8] focus:outline-none">백테스트 이력</h1>
+                    <p className="mt-1 text-xs sm:text-[13px] text-[#8b95a1]">과거 시뮬레이션 결과 목록입니다.</p>
                 </div>
                 <div className="flex flex-wrap items-center gap-3">
                     {isSomeSelected && (
@@ -189,12 +189,12 @@ export default function BacktestListPage() {
 
             {/* 필터 바 */}
             {!isLoading && !isError && backtests.length > 0 && (
-                <div className="flex flex-wrap items-center gap-3">
+                <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-[#e5e8eb]/80 bg-white p-3 dark:border-[#282c38] dark:bg-[#181a21]">
                     <select
                         aria-label="전략 필터"
                         value={filterStrategy}
                         onChange={e => setFilterStrategy(e.target.value)}
-                        className="max-w-full px-3 py-2 text-sm bg-white dark:bg-slate-800 border border-slate-500 rounded-lg text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+                        className="max-w-full px-3 py-2 text-sm bg-[#f9fafb] dark:bg-[#101115] border border-[#e5e8eb] dark:border-[#282c38] rounded-xl text-[#191f28] dark:text-[#f3f5f8] focus:outline-none focus:ring-2 focus:ring-[#3182f6]/40"
                     >
                         <option value="">전체 전략</option>
                         {strategies.map(s => <option key={s} value={s}>{s}</option>)}
@@ -204,7 +204,7 @@ export default function BacktestListPage() {
                         aria-label="코인 필터"
                         value={filterCoin}
                         onChange={e => setFilterCoin(e.target.value)}
-                        className="max-w-full px-3 py-2 text-sm bg-white dark:bg-slate-800 border border-slate-500 rounded-lg text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+                        className="max-w-full px-3 py-2 text-sm bg-[#f9fafb] dark:bg-[#101115] border border-[#e5e8eb] dark:border-[#282c38] rounded-xl text-[#191f28] dark:text-[#f3f5f8] focus:outline-none focus:ring-2 focus:ring-[#3182f6]/40"
                     >
                         <option value="">전체 코인</option>
                         {coins.map(c => <option key={c} value={c}>{c}</option>)}
@@ -220,7 +220,7 @@ export default function BacktestListPage() {
                         onChange={e => setFilterRunId(e.target.value)}
                         placeholder="ID 검색"
                         aria-label="백테스트 ID 검색"
-                        className="w-24 placeholder:text-slate-600 dark:placeholder:text-slate-300 px-3 py-2 text-sm bg-white dark:bg-slate-800 border border-slate-500 rounded-lg text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+                        className="w-24 placeholder:text-slate-600 dark:placeholder:text-slate-300 px-3 py-2 text-sm bg-[#f9fafb] dark:bg-[#101115] border border-[#e5e8eb] dark:border-[#282c38] rounded-xl text-[#191f28] dark:text-[#f3f5f8] focus:outline-none focus:ring-2 focus:ring-[#3182f6]/40"
                     />
                     {(filterStrategy || filterCoin || filterRunId || experimentFilter !== 'ALL') && (
                         <button
@@ -241,7 +241,7 @@ export default function BacktestListPage() {
                 </div>
             )}
 
-            <div className="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden">
+            <div className="bg-white dark:bg-[#181a21] rounded-2xl shadow-[0_2px_12px_rgba(15,23,42,0.03)] border border-[#e5e8eb]/80 dark:border-[#282c38] overflow-hidden">
                 {isError ? (
                     <InlineQueryError message="백테스트 이력을 불러오지 못했습니다." retry={() => refetch()} fetching={isFetching} />
                 ) : isLoading ? (

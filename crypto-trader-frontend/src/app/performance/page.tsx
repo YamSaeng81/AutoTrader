@@ -1,5 +1,6 @@
 'use client';
 
+import { PageHeader } from '@/components/ui/MinimalLayout';
 import { useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { EntryPauseNotice } from '@/components/trading/EntryPauseNotice';
@@ -27,7 +28,7 @@ function ratioClass(n: number | null | undefined): string {
 
 function SummaryCard({ label, value, sub }: { label: string; value: ReactNode; sub?: ReactNode }) {
     return (
-        <div className="bg-white dark:bg-slate-800 rounded-xl p-4 border border-slate-300 dark:border-slate-600">
+        <div className="bg-white dark:bg-[#181a21] rounded-2xl p-4 border border-[#e5e8eb]/80 dark:border-[#282c38]">
             <p className="text-xs text-slate-600 dark:text-slate-300 mb-1">{label}</p>
             <div className="text-lg font-bold text-foreground">{value}</div>
             {sub && <div className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">{sub}</div>}
@@ -50,7 +51,7 @@ function RegimeBreakdownSection({ data }: { data: Record<string, RegimeStat> }) 
     const entries = Object.entries(data).filter(([, v]) => v.trades > 0);
     if (entries.length === 0) return null;
     return (
-        <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-300 dark:border-slate-600">
+        <div className="bg-white dark:bg-[#181a21] rounded-2xl border border-[#e5e8eb]/80 dark:border-[#282c38]">
             <div className="px-5 py-4 border-b border-slate-300 dark:border-slate-600">
                 <h2 className="text-sm font-semibold text-foreground">레짐별 성과</h2>
                 <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">포지션 진입 시점 시장 상태별 승률·손익 분리</p>
@@ -103,7 +104,7 @@ function ExitReasonBreakdownSection({ data }: { data: Record<string, RegimeStat>
     if (entries.length === 0) return null;
     const totalTrades = entries.reduce((sum, [, v]) => sum + v.trades, 0);
     return (
-        <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-300 dark:border-slate-600">
+        <div className="bg-white dark:bg-[#181a21] rounded-2xl border border-[#e5e8eb]/80 dark:border-[#282c38]">
             <div className="px-5 py-4 border-b border-slate-300 dark:border-slate-600">
                 <h2 className="text-sm font-semibold text-foreground">청산 경로 분포</h2>
                 <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">실제 청산이 손절/익절/전략신호/강제청산 중 무엇으로 이뤄졌는지</p>
@@ -143,7 +144,7 @@ const REGIME_ARROW: Record<string, string> = {
 function RegimeHistorySection({ history }: { history: RegimeChangeLog[] }) {
     if (history.length === 0) return null;
     return (
-        <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-300 dark:border-slate-600">
+        <div className="bg-white dark:bg-[#181a21] rounded-2xl border border-[#e5e8eb]/80 dark:border-[#282c38]">
             <div className="px-5 py-4 border-b border-slate-300 dark:border-slate-600">
                 <h2 className="text-sm font-semibold text-foreground">레짐 전환 이력</h2>
                 <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">KRW-BTC H1 기준 시장 상태 변화 기록 (최근 {history.length}건)</p>
@@ -205,7 +206,7 @@ function MonthlyReturnsTable({ data }: { data: Record<string, number> }) {
     if (entries.length === 0) return null;
 
     return (
-        <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-300 dark:border-slate-600">
+        <div className="bg-white dark:bg-[#181a21] rounded-2xl border border-[#e5e8eb]/80 dark:border-[#282c38]">
             <div className="px-5 py-4 border-b border-slate-300 dark:border-slate-600">
                 <h2 className="text-sm font-semibold text-foreground">월별 수익률</h2>
             </div>
@@ -494,10 +495,7 @@ export default function PerformancePage() {
     return (
         <div className="space-y-6 max-w-screen-xl min-w-0 scheme-light dark:scheme-dark [&_:is(button,a,input,[tabindex]):focus-visible]:outline-2 [&_:is(button,a,input,[tabindex]):focus-visible]:outline-indigo-700 dark:[&_:is(button,a,input,[tabindex]):focus-visible]:outline-indigo-300">
             <div className="flex items-center justify-between flex-wrap gap-3">
-                <div>
-                    <h1 className="text-2xl font-bold text-foreground">손익 대시보드</h1>
-                    <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">실전매매 집계 및 세션별 성과</p>
-                </div>
+                <PageHeader title="손익 대시보드" subtitle="실전매매 집계 및 세션별 성과" />
                 {liveEnabled && (
                     <button
                         type="button"
@@ -506,7 +504,7 @@ export default function PerformancePage() {
                             void regime.refetch();
                         }}
                         disabled={fetching}
-                        className="px-4 py-2 text-sm bg-indigo-700 hover:bg-indigo-800 disabled:cursor-wait text-white rounded-lg transition-colors"
+                        className="px-4 py-2 text-sm bg-[#3182f6] hover:bg-[#1b64da] disabled:cursor-wait text-white font-semibold rounded-xl transition-colors"
                     >
                         {fetching ? '조회 중…' : '새로고침'}
                     </button>
@@ -578,7 +576,7 @@ export default function PerformancePage() {
                             <LivePerformanceSummary data={data} />
 
                             {/* 세션별 테이블 */}
-                            <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-300 dark:border-slate-600">
+                            <div className="bg-white dark:bg-[#181a21] rounded-2xl border border-[#e5e8eb]/80 dark:border-[#282c38]">
                                 <div className="px-5 py-4 border-b border-slate-300 dark:border-slate-600 flex flex-wrap items-center justify-between gap-3">
                                     <div>
                                         <h2 className="text-sm font-semibold text-foreground">

@@ -1,5 +1,6 @@
 'use client';
 
+import { PageHeader } from '@/components/ui/MinimalLayout';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { adminHealthCheckApi } from '@/lib/api';
 import { DataQualityObservation } from './DataQualityObservation';
@@ -122,17 +123,7 @@ export default function HealthCheckPage() {
         <div className="min-w-0 max-w-4xl space-y-4">
             {/* 헤더 */}
             <div className="flex items-center justify-between flex-wrap gap-3">
-                <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-lg bg-rose-50 dark:bg-rose-950 flex items-center justify-center">
-                        <HeartPulse className="w-5 h-5 text-rose-800 dark:text-rose-200" />
-                    </div>
-                    <div>
-                        <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100">운영 건전성 점검</h1>
-                        <p className="text-xs text-slate-700 dark:text-slate-300 mt-0.5">
-                            세션 잔고 정합성 · 주문 시퀀스 갭 · 유령 포지션 · 무출구 고착 포지션. 매일 08:30 KST 자동 실행.
-                        </p>
-                    </div>
-                </div>
+                <PageHeader title="운영 건전성 점검" subtitle="세션 잔고 정합성 · 주문 시퀀스 갭 · 유령 포지션 · 무출구 고착 포지션. 매일 08:30 KST 자동 실행." />
                 <div className="flex items-center gap-2">
                     <button
                         onClick={handleTrigger}

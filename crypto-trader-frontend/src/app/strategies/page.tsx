@@ -1,5 +1,6 @@
 'use client';
 
+import { PageHeader } from '@/components/ui/MinimalLayout';
 import { useStrategies, useToggleStrategyActive } from '@/hooks';
 import { getStrategyAvailability } from '@/lib/strategyAvailability';
 import { strategyApi } from '@/lib/api';
@@ -93,16 +94,11 @@ export default function StrategiesPage() {
 
     return (
         <div className="space-y-6 animate-in fade-in duration-500 max-w-6xl mx-auto">
-            <div>
-                <h1 className="text-2xl font-bold text-slate-800 dark:text-slate-100 tracking-tight">전략 관리</h1>
-                <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-                    핵심 운용 전략의 실전 등급·허용 타임프레임·Walk Forward 검증 현황을 관리합니다.
-                    매매·백테스트 화면에는 <strong>핵심 전략</strong> 중 활성화된 항목만 표시됩니다.
-                </p>
-            </div>
+            <PageHeader title="전략 관리" subtitle="핵심 운용 전략의 실전 등급·허용 타임프레임·Walk Forward 검증 현황을 관리합니다." />
+            <p className="-mt-3 text-xs text-[#8b95a1]">매매·백테스트 화면에는 <strong>핵심 전략</strong> 중 활성화된 항목만 표시됩니다.</p>
 
             {/* 승격 파이프라인 안내 배너 */}
-            <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 rounded-xl text-xs text-indigo-800 dark:text-indigo-200">
+            <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-[#f2f7ff] dark:bg-[#1a2233] border border-[#dbe8fd] dark:border-[#26344d] rounded-2xl text-xs text-indigo-800 dark:text-indigo-200">
                 <div className="flex items-center gap-2">
                     <ShieldCheck className="w-4 h-4 shrink-0" />
                     <span>
@@ -184,12 +180,12 @@ export default function StrategiesPage() {
                             <button type="button" onClick={() => strategiesQuery.refetch()} disabled={strategiesQuery.isFetching} className="underline">재시도</button>
                         </div>
                     ) : listState === 'loading' ? (
-                        <div className="p-12 text-center text-slate-500 dark:text-slate-400 flex flex-col items-center gap-3 bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700">
+                        <div className="p-12 text-center text-slate-500 dark:text-slate-400 flex flex-col items-center gap-3 bg-white dark:bg-[#181a21] rounded-2xl shadow-[0_2px_12px_rgba(15,23,42,0.03)] border border-[#e5e8eb]/80 dark:border-[#282c38]">
                             <Loader2 className="w-6 h-6 animate-spin text-indigo-500" />
                             <span>전략 목록을 불러오는 중...</span>
                         </div>
                     ) : listState === 'empty' ? (
-                        <div className="p-12 text-center text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700">
+                        <div className="p-12 text-center text-slate-500 dark:text-slate-400 bg-white dark:bg-[#181a21] rounded-2xl shadow-[0_2px_12px_rgba(15,23,42,0.03)] border border-[#e5e8eb]/80 dark:border-[#282c38]">
                             표시할 전략이 없습니다.
                         </div>
                     ) : (
@@ -214,7 +210,7 @@ export default function StrategiesPage() {
                                         <div
                                             key={s.name}
                                             onClick={() => setSelectedStrategyName(s.name)}
-                                            className={`group bg-white dark:bg-slate-900 rounded-xl shadow-sm border transition-all cursor-pointer p-5 flex flex-col justify-between ${
+                                            className={`group bg-white dark:bg-[#181a21] rounded-2xl shadow-sm border transition-all cursor-pointer p-5 flex flex-col justify-between ${
                                                 selectedStrategy?.name === s.name
                                                     ? 'border-indigo-500 ring-1 ring-indigo-500 shadow-md'
                                                     : 'border-slate-200 dark:border-slate-700 hover:border-indigo-300 hover:shadow-md'
@@ -314,7 +310,7 @@ export default function StrategiesPage() {
                 </div>
 
                 {/* 우측 상세·파라미터 패널 */}
-                <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden sticky top-6">
+                <div className="bg-white dark:bg-[#181a21] rounded-2xl shadow-[0_2px_12px_rgba(15,23,42,0.03)] border border-[#e5e8eb]/80 dark:border-[#282c38] overflow-hidden sticky top-6">
                     <div className="p-5 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/50 flex items-center justify-between">
                         <h2 className="font-semibold text-slate-800 dark:text-slate-100 flex items-center gap-2">
                             <Settings className="w-4 h-4 text-slate-500" /> 전략 상세 · 파라미터

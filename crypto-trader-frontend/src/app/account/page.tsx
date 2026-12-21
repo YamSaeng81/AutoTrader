@@ -1,5 +1,6 @@
 'use client';
 
+import { PageHeader } from '@/components/ui/MinimalLayout';
 import React, { useEffect, useState, useCallback } from 'react';
 import { EntryPauseNotice } from '@/components/trading/EntryPauseNotice';
 import { AccountReconciliationCard } from '@/components/account/AccountReconciliationCard';
@@ -15,7 +16,7 @@ const COLORS = ['#6366f1', '#22c55e', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4'
 
 function StatCard({ label, value, sub, color }: { label: string; value: string; sub?: string; color?: string }) {
     return (
-        <div className="bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-xl p-5">
+        <div className="bg-white dark:bg-[#181a21] border border-[#e5e8eb]/80 dark:border-[#282c38] rounded-2xl p-5">
             <p className="text-xs text-slate-700 dark:text-slate-200 mb-1">{label}</p>
             <p className={`text-2xl font-bold ${color ?? 'text-slate-950 dark:text-slate-100'}`}>{value}</p>
             {sub && <p className="text-xs text-slate-700 dark:text-slate-200 mt-1">{sub}</p>}
@@ -177,23 +178,11 @@ function AccountSummaryContent() {
         <div className="space-y-6">
             {/* 헤더 */}
             <div className="flex items-center justify-between flex-wrap gap-3">
-                <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-lg bg-indigo-100 dark:bg-indigo-950 flex items-center justify-center">
-                        <Wallet className="w-5 h-5 text-indigo-800 dark:text-indigo-200" />
-                    </div>
-                    <div>
-                        <h1 className="text-xl font-bold text-slate-950 dark:text-slate-100">Upbit 계좌 현황</h1>
-                        {lastFetch && (
-                            <p className="text-xs text-slate-700 dark:text-slate-200">
-                                마지막 업데이트: {lastFetch.toLocaleTimeString('ko-KR')}
-                            </p>
-                        )}
-                    </div>
-                </div>
+                <PageHeader title="Upbit 계좌 현황" subtitle={lastFetch ? `마지막 업데이트: ${lastFetch.toLocaleTimeString('ko-KR')}` : undefined} />
                 <button
                     onClick={() => load(true)}
                     disabled={refreshing}
-                    className="flex items-center gap-2 px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-950 dark:bg-slate-700 dark:hover:bg-slate-600 dark:text-slate-100 rounded-lg text-sm transition-colors disabled:cursor-wait"
+                    className="flex items-center gap-2 px-4 py-2 bg-white border border-[#e5e8eb] hover:bg-[#f2f4f6] text-[#191f28] dark:bg-[#181a21] dark:border-[#282c38] dark:hover:bg-[#20232d] dark:text-[#f3f5f8] rounded-xl text-sm font-semibold transition-colors disabled:cursor-wait"
                 >
                     <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
                     새로고침
@@ -228,7 +217,7 @@ function AccountSummaryContent() {
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 {/* 자산 구성 파이 차트 */}
                 {pieData.length > 0 && (
-                    <div className="bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-xl p-5">
+                    <div className="bg-white dark:bg-[#181a21] border border-[#e5e8eb]/80 dark:border-[#282c38] rounded-2xl p-5">
                         <div className="flex items-center gap-2 mb-4">
                             <Coins className="w-4 h-4 text-indigo-800 dark:text-indigo-200" />
                             <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">자산 구성</h2>
@@ -277,7 +266,7 @@ function AccountSummaryContent() {
                 )}
 
                 {/* 빠른 현황 요약 */}
-                <div className="lg:col-span-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-xl p-5">
+                <div className="lg:col-span-2 bg-white dark:bg-[#181a21] border border-[#e5e8eb]/80 dark:border-[#282c38] rounded-2xl p-5">
                     <div className="flex items-center gap-2 mb-4">
                         <TrendingUp className="w-4 h-4 text-indigo-800 dark:text-indigo-200" />
                         <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">보유 현황 요약</h2>
@@ -322,7 +311,7 @@ function AccountSummaryContent() {
 
             {/* 보유 코인 상세 테이블 */}
             {(summary.holdings ?? []).length > 0 ? (
-                <div className="bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-xl overflow-hidden">
+                <div className="bg-white dark:bg-[#181a21] border border-[#e5e8eb]/80 dark:border-[#282c38] rounded-2xl overflow-hidden">
                     <div className="px-5 py-4 border-b border-slate-300 dark:border-slate-600 flex items-center gap-2">
                         <Coins className="w-4 h-4 text-indigo-800 dark:text-indigo-200" />
                         <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">보유 코인 상세</h2>
@@ -349,7 +338,7 @@ function AccountSummaryContent() {
                     </div>
                 </div>
             ) : (
-                <div className="bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-xl p-10 text-center">
+                <div className="bg-white dark:bg-[#181a21] border border-[#e5e8eb]/80 dark:border-[#282c38] rounded-2xl p-10 text-center">
                     <Coins className="w-8 h-8 text-slate-700 dark:text-slate-200 mx-auto mb-2" />
                     <p className="text-slate-700 dark:text-slate-200">보유 중인 코인이 없습니다.</p>
                     <p className="text-xs text-slate-700 dark:text-slate-200 mt-1">KRW 잔고: {fmt(summary.totalKrwBalance ?? 0)} KRW</p>

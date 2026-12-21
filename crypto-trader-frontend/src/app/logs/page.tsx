@@ -1,5 +1,6 @@
 'use client';
 
+import { PageHeader } from '@/components/ui/MinimalLayout';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { logApi, tradingApi, csvExportApi } from '@/lib/api';
@@ -176,17 +177,20 @@ export default function LogsPage() {
         <div className="min-w-0 space-y-6 [overflow-wrap:anywhere] animate-in fade-in duration-500">
             {/* 헤더 */}
             <div className="flex items-center justify-between flex-wrap gap-3">
-                <div>
-                    <h1 className="text-2xl font-bold text-slate-800 dark:text-slate-100 tracking-tight">전략 로그</h1>
-                    <p className="text-sm text-slate-700 dark:text-slate-300 mt-1">전략 분석 신호 및 판단 이유를 확인합니다.</p>
-                </div>
+                <PageHeader title="전략 로그" subtitle="전략 분석 신호 및 판단 이유를 확인합니다." />
                 <div className="flex items-center gap-3 flex-wrap">
+                    <details className="group w-full sm:w-auto">
+                    <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 rounded-xl border border-[#e5e8eb] bg-white px-3 py-1.5 text-xs font-semibold text-[#4e5968] hover:bg-[#f2f4f6] dark:border-[#282c38] dark:bg-[#181a21] dark:text-[#b0b8c1] dark:hover:bg-[#20232d]">
+                        <ChevronDown className="w-3.5 h-3.5 transition-transform group-open:rotate-180" />
+                        세션 필터·LLM 분석
+                    </summary>
+                    <div className="mt-2 flex flex-wrap items-center gap-2 rounded-2xl border border-[#e5e8eb]/80 bg-white p-3 dark:border-[#282c38] dark:bg-[#181a21]">
                     {/* 세션 콤보박스 (삭제·모의 세션 포함) */}
                     <select
                         aria-label="세션 선택"
                         value={sessionSel}
                         onChange={e => { setSessionSel(e.target.value); setPage(0); setOpenGroups(new Set()); }}
-                        className="w-full min-w-0 sm:w-auto sm:max-w-[320px] px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-700 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-300"
+                        className="w-full min-w-0 sm:w-auto sm:max-w-[320px] px-3 py-1.5 rounded-xl border border-[#e5e8eb] dark:border-[#282c38] bg-white dark:bg-[#181a21] text-xs text-slate-700 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-300"
                     >
                         <option value="">세션 전체</option>
                         {sessionOptions.map(s => (
@@ -203,7 +207,7 @@ export default function LogsPage() {
                             onChange={e => setAnalyzeHours(Number(e.target.value))}
                             disabled={!selectedSession}
                             title="로그 집계 구간 (포지션은 세션 전체 기간을 봅니다)"
-                            className="px-2 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-700 dark:text-slate-300 disabled:opacity-40"
+                            className="px-2 py-1.5 rounded-xl border border-[#e5e8eb] dark:border-[#282c38] bg-white dark:bg-[#181a21] text-xs text-slate-700 dark:text-slate-300 disabled:opacity-40"
                         >
                             <option value={6}>6시간</option>
                             <option value={24}>24시간</option>
@@ -222,6 +226,8 @@ export default function LogsPage() {
                             LLM 분석
                         </button>
                     </div>
+                    </div>
+                    </details>
                     <button
                         onClick={handleExport}
                         disabled={exporting}
@@ -279,7 +285,7 @@ export default function LogsPage() {
             )}
 
             {/* 본문 */}
-            <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden">
+            <div className="bg-white dark:bg-[#181a21] rounded-2xl shadow-[0_2px_12px_rgba(15,23,42,0.03)] border border-[#e5e8eb]/80 dark:border-[#282c38] overflow-hidden">
                 {state === 'error' ? (
                     <ObservationQueryError message="전략 로그를 불러오지 못했습니다." retry={() => void logsQuery.refetch()} fetching={logsQuery.isFetching} />
                 ) : state === 'loading' ? (

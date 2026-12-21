@@ -9,6 +9,7 @@ import {
   driftView, formatBlockedReasonLabel, formatSettingValue, hasBlockedReasonLabel, isDecisionEvidenceProtected, resolveDecisionEvidenceSessionType,
   splitDistribution, type DecisionEvidenceDays,
 } from '@/lib/decisionEvidence';
+import { ExpandableRow } from '@/components/ui/MinimalLayout';
 import type { DecisionEvidence, DecisionEvidenceSessionType, DecisionEvidenceSettingSource } from '@/lib/types';
 
 interface Props {
@@ -18,8 +19,8 @@ interface Props {
   tradingMode?: string | null;
 }
 
-const muted = 'text-[#475569] dark:text-[#cbd5e1]';
-const btn = 'rounded-md border border-current px-3 py-1.5 text-sm font-semibold text-[#1d4ed8] focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60 dark:text-[#93c5fd]';
+const muted = 'text-[#8b95a1] dark:text-[#8b95a1]';
+const btn = 'rounded-xl border border-[#e5e8eb] bg-white px-3 py-1.5 text-sm font-semibold text-[#3182f6] transition-colors hover:bg-[#f2f4f6] focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60 dark:border-[#282c38] dark:bg-[#181a21] dark:text-[#4b94ff] dark:hover:bg-[#20232d]';
 const num = new Intl.NumberFormat('ko-KR');
 
 const SOURCE_STYLE: Record<DecisionEvidenceSettingSource, string> = {
@@ -32,7 +33,7 @@ const SOURCE_STYLE: Record<DecisionEvidenceSettingSource, string> = {
 function Card({ children, action }: { children: ReactNode; action?: ReactNode }) {
   const heading = useId();
   return (
-    <section aria-labelledby={heading} className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 text-[#0f172a] dark:border-slate-700 dark:bg-[#0f172a] dark:text-[#f1f5f9] sm:p-6">
+    <section aria-labelledby={heading} className="min-w-0 rounded-2xl border border-[#e5e8eb]/80 bg-white p-5 text-[#191f28] shadow-[0_2px_12px_rgba(15,23,42,0.03)] dark:border-[#282c38] dark:bg-[#181a21] dark:text-[#f3f5f8] sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 id={heading} className="text-base font-semibold">판단 근거 · 설정 출처 · 실행 비용</h2>
         {action}
@@ -99,7 +100,7 @@ function EvidenceBody({ sessionType, sessionId }: { sessionType: DecisionEvidenc
       <div className="flex flex-wrap items-center gap-2" role="group" aria-label="조회 기간">
         {DECISION_EVIDENCE_DAYS.map(d => (
           <button key={d} type="button" aria-pressed={days === d} onClick={() => setDays(d)}
-            className={`${btn} ${days === d ? 'bg-[#1d4ed8] !text-white dark:bg-[#93c5fd] dark:!text-[#0f172a]' : ''}`}>
+            className={`${btn} ${days === d ? '!border-[#3182f6] bg-[#3182f6] !text-white dark:bg-[#4b94ff] dark:!text-[#0f172a]' : ''}`}>
             {d}일
           </button>
         ))}
@@ -152,8 +153,20 @@ function Evidence({ ev }: { ev: DecisionEvidence }) {
         {d.blockedReasons.length > 0 && (
           <div className="mt-3">
             <h4 className={`text-xs ${muted}`}>차단 사유 상위</h4>
-            <ul className="mt-1 space-y-0.5 text-sm">
-              {d.blockedReasons.map(r => <li key={r.key} className="tabular-nums">{hasBlockedReasonLabel(r.key) && <span>{formatBlockedReasonLabel(r.key)} </span>}<code title={formatBlockedReasonLabel(r.key)}>{r.key}</code> · {num.format(r.count)}건</li>)}
+            <ul className="mt-2 space-y-2 text-sm">
+              {d.blockedReasons.map(r => (
+                <li key={r.key} className="tabular-nums">
+                  <ExpandableRow
+                    summary={<span className="block truncate font-semibold">{formatBlockedReasonLabel(r.key)}</span>}
+                    right={<span className={`text-xs tabular-nums ${muted}`}>{num.format(r.count)}건</span>}>
+                    <dl className="space-y-1.5">
+                      <div><dt className={muted}>원문 차단 코드</dt><dd className="break-all">{hasBlockedReasonLabel(r.key) && <span>{formatBlockedReasonLabel(r.key)} </span>}<code title={formatBlockedReasonLabel(r.key)}>{r.key}</code> · {num.format(r.count)}건</dd></div>
+                      <div><dt className={muted}>기간 내 시장 국면</dt><dd>{regimes.known.length > 0 ? regimes.known.map(i => i.key).join(', ') : '국면 미기록(UNSPECIFIED)'}</dd></div>
+                      <div><dt className={muted}>규칙 지문(rulesetHash)</dt><dd className="break-all font-mono">{hashes.known.length > 0 ? hashes.known.map(i => i.key).join(', ') : '지문 미기록(UNKNOWN)'}</dd></div>
+                    </dl>
+                  </ExpandableRow>
+                </li>
+              ))}
             </ul>
           </div>
         )}
@@ -184,7 +197,7 @@ function Evidence({ ev }: { ev: DecisionEvidence }) {
             <thead><tr className={`text-xs ${muted}`}><th className="py-1 pr-3 font-medium">키</th><th className="py-1 pr-3 font-medium">값</th><th className="py-1 font-medium">출처</th></tr></thead>
             <tbody>
               {ev.effectiveSettings.map(s => (
-                <tr key={s.key} className="border-t border-slate-200 dark:border-slate-700">
+                <tr key={s.key} className="border-t border-[#f2f4f6] dark:border-[#222632]">
                   <td className="py-1 pr-3"><code className="break-all">{s.key}</code></td>
                   <td className="py-1 pr-3 tabular-nums">{formatSettingValue(s.value, s.source)}</td>
                   <td className="py-1"><SourceBadge source={s.source} /></td>
