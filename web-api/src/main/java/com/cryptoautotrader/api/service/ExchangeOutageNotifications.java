@@ -16,6 +16,11 @@ public class ExchangeOutageNotifications {
     public void outcome(String kind, List<String> stopped, List<String> held, List<String> failed) {
         send(kind + " 시세 장애 처리\n정지: " + stopped + "\n신규 진입 보류로 RUNNING 유지: " + held + "\n실패(수동 확인): " + failed, false);
     }
+    /** 점검 요청만 실패하고 다른 시세 경로는 정상 — 장애 선언(정지·청산) 보류, 신규 진입만 보류. 실패 구간당 1회. */
+    public void probeOnlyFailure(int failures, String evidence) {
+        send("업비트 상태 점검(market/all)만 연속 " + failures + "회 실패 — 다른 시세 경로 정상(" + evidence
+                + ")\n장애 선언·비상정지 보류, 신규 진입만 보류(점검 성공 시 해제)", false);
+    }
     public void released() { send("업비트 시세 API(market/all) UP 복구 — 신규 진입 보류 해제", true); }
     private void send(String message, boolean released) {
         String type = released ? "EXCHANGE_OUTAGE_HOLD_RELEASED" : "EXCHANGE_OUTAGE_HOLD";

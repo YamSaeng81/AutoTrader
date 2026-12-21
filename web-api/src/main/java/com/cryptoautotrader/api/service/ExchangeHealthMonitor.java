@@ -23,6 +23,10 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * - 30초마다 Upbit API latency 측정
  * - 상태: UP (< 3초), DEGRADED (3~10초), DOWN (응답 없음)
  * - DOWN 감지 시 ExchangeDownEvent 발행 → 노출 실자금 세션 정지, 무노출 세션 신규 진입 보류
+ * - 2026-12-21 오탐 대응: 점검 요청만 연속 실패하고 최근 {@value #QUOTATION_EVIDENCE_SECONDS}초 안에 다른 시세 경로
+ *   (공개 REST 200 또는 실제 WS 틱)가 살아 있으면 DOWN 을 선언하지 않는다(DEGRADED + 신규 진입 보류만).
+ *   실패할 때마다 점검 전용 연결을 새로 만들어 멈춘 연결 재사용을 끊는다.
+ *   근거: docs/evidence/exchange-health-false-positive-20261221/README.md
  * - 최근 5분 latency 이력 유지 (최대 10건)
  */
 @Service
@@ -44,7 +48,18 @@ public class ExchangeHealthMonitor {
     private static final long DEGRADED_THRESHOLD_MS = 3000;
     private static final int MAX_LATENCY_HISTORY = 10;
 
-    private final HttpClient httpClient;
+    /** 시세 생존 교차 확인 창 — 캔들 수집이 1분 주기라 한 주기를 놓쳐도 근거가 남도록 90초. */
+    static final long QUOTATION_EVIDENCE_SECONDS = 90;
+
+    /** 실패 시 새 연결로 바꾸기 위해 가변이다(점검 스레드에서만 교체). */
+    private volatile HttpClient httpClient;
+    /** 공개 시세 REST 마지막 성공 시각 공급자 — 기본은 프로세스 공용 기록, 시험만 바꾼다. */
+    private volatile java.util.function.Supplier<Instant> restQuotationSuccess =
+            com.cryptoautotrader.exchange.upbit.UpbitQuotationLiveness::lastSuccessAt;
+    /** 마지막 실제 WS 틱 시각 — {@link #lastWsTickAt}와 달리 연결 성립·부팅 때 리셋하지 않는다(교차 확인 근거). */
+    private volatile Instant lastRealWsTickAt;
+    /** 이번 실패 구간에 "점검 경로만 실패" 알림을 이미 보냈는가 — UP 에서 초기화. */
+    private volatile boolean probeOnlyNotified = false;
     private final ApplicationEventPublisher eventPublisher;
     private final List<Long> recentLatencies = new CopyOnWriteArrayList<>();
 
@@ -55,6 +70,12 @@ public class ExchangeHealthMonitor {
 
     void healthCheckUriForTest(URI uri) {
         this.healthCheckUri = uri == null ? URI.create(HEALTH_CHECK_URL) : uri;
+    }
+
+    /** 시험 전용 — 교차 확인 근거(공개 REST 마지막 성공·실제 WS 틱)를 고정한다. {@code null}은 근거 없음. */
+    void quotationEvidenceForTest(Instant restSuccessAt, Instant realWsTickAt) {
+        this.restQuotationSuccess = () -> restSuccessAt;
+        this.lastRealWsTickAt = realWsTickAt;
     }
 
     private volatile String status = "UP";
@@ -78,9 +99,7 @@ public class ExchangeHealthMonitor {
 
     public ExchangeHealthMonitor(ApplicationEventPublisher eventPublisher) {
         this.eventPublisher = eventPublisher;
-        this.httpClient = HttpClient.newBuilder()
-                .connectTimeout(Duration.ofSeconds(10))
-                .build();
+        this.httpClient = newProbeClient();
         // 부팅 시각을 틱 기준으로 초기화 — WS가 한 번도 연결되지 않아도(never-connected)
         // 임계 시간 후 stale로 판정돼 REST 폴백이 켜지도록.
         this.lastWsTickAt = Instant.now();
@@ -119,11 +138,7 @@ public class ExchangeHealthMonitor {
                 consecutiveFailCount++;
                 log.warn("거래소 비정상 응답: status={}, latency={}ms (연속 실패 {}/{}회)",
                         response.statusCode(), elapsed, consecutiveFailCount, DOWN_THRESHOLD);
-                if (consecutiveFailCount >= DOWN_THRESHOLD) {
-                    updateStatus("DOWN");
-                } else {
-                    updateStatus("DEGRADED");
-                }
+                escalateAfterFailure();
             }
 
         } catch (Exception e) {
@@ -134,13 +149,67 @@ public class ExchangeHealthMonitor {
             consecutiveFailCount++;
             log.warn("거래소 연결 실패 ({}/{}회): {} ({}ms)",
                     consecutiveFailCount, DOWN_THRESHOLD, e.getMessage(), elapsed);
-            if (consecutiveFailCount >= DOWN_THRESHOLD) {
-                updateStatus("DOWN");
-                log.error("거래소 연속 {}회 실패 — DOWN 선언", consecutiveFailCount);
-            } else {
-                updateStatus("DEGRADED");
+            // 멈춘 연결(응답 없는 HTTP/2 연결 등)을 다음 점검에서 재사용하지 않도록 점검 전용 연결을 새로 만든다.
+            httpClient = newProbeClient();
+            escalateAfterFailure();
+        }
+    }
+
+    private static HttpClient newProbeClient() {
+        return HttpClient.newBuilder()
+                .connectTimeout(Duration.ofSeconds(10))
+                .build();
+    }
+
+    /**
+     * 점검 실패 뒤 상태 결정. 임계 미만은 DEGRADED. 임계 이상이어도 다른 시세 경로가 최근
+     * {@value #QUOTATION_EVIDENCE_SECONDS}초 안에 살아 있으면 DOWN 대신 DEGRADED(신규 진입 보류는 유지)로 둔다.
+     * 12-17 처럼 모든 시세 경로가 함께 멈추면 근거가 없어 종전대로 DOWN 이다.
+     */
+    private void escalateAfterFailure() {
+        if (consecutiveFailCount < DOWN_THRESHOLD) {
+            updateStatus("DEGRADED");
+            return;
+        }
+        String evidence = quotationAliveEvidence();
+        if (evidence != null) {
+            updateStatus("DEGRADED");
+            log.warn("상태 점검 요청만 연속 {}회 실패 — 다른 시세 경로 정상({}) → DOWN 선언 보류, 신규 진입 보류 유지",
+                    consecutiveFailCount, evidence);
+            if (!probeOnlyNotified) {
+                probeOnlyNotified = true;
+                if (exchangeOutageNotifications != null) {
+                    try {
+                        exchangeOutageNotifications.probeOnlyFailure(consecutiveFailCount, evidence);
+                    } catch (Exception ne) {
+                        log.warn("점검 경로 단독 실패 알림 실패: {}", ne.getMessage());
+                    }
+                }
+            }
+            return;
+        }
+        updateStatus("DOWN");
+        log.error("거래소 연속 {}회 실패 — DOWN 선언", consecutiveFailCount);
+    }
+
+    /** 최근 창 안의 독립 시세 생존 근거 설명, 없으면 {@code null}. */
+    String quotationAliveEvidence() {
+        Instant now = Instant.now();
+        StringBuilder sb = new StringBuilder();
+        Instant rest = restQuotationSuccess.get();
+        if (rest != null) {
+            long age = Duration.between(rest, now).getSeconds();
+            if (age >= 0 && age <= QUOTATION_EVIDENCE_SECONDS) sb.append("공개 REST ").append(age).append("초 전 성공");
+        }
+        Instant ws = lastRealWsTickAt;
+        if (ws != null) {
+            long age = Duration.between(ws, now).getSeconds();
+            if (age >= 0 && age <= QUOTATION_EVIDENCE_SECONDS) {
+                if (sb.length() > 0) sb.append(", ");
+                sb.append("WS 틱 ").append(age).append("초 전");
             }
         }
+        return sb.length() == 0 ? null : sb.toString();
     }
 
     /**
@@ -218,7 +287,9 @@ public class ExchangeHealthMonitor {
      * WS 리스너에서만 호출(REST 폴백 이벤트는 제외)해야 "조용히 멎은 WS"를 구분할 수 있다.
      */
     public void markWsTick() {
-        this.lastWsTickAt = Instant.now();
+        Instant now = Instant.now();
+        this.lastWsTickAt = now;
+        this.lastRealWsTickAt = now;
     }
 
     /**
@@ -258,6 +329,7 @@ public class ExchangeHealthMonitor {
         if (released && exchangeOutageNotifications != null) exchangeOutageNotifications.released();
         String oldStatus = this.status;
         this.status = newStatus;
+        if ("UP".equals(newStatus)) probeOnlyNotified = false;
 
         if (!oldStatus.equals(newStatus)) {
             log.info("거래소 상태 변경: {} → {}", oldStatus, newStatus);

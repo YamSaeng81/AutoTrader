@@ -141,6 +141,7 @@ public class UpbitRestClient {
                         buildGetRequest(BASE_URL + "/ticker?markets=" + encoded),
                         HttpResponse.BodyHandlers.ofString());
                 if (res.statusCode() == 200) {
+                    UpbitQuotationLiveness.markSuccess();
                     List<Map<String, Object>> parsed = objectMapper.readValue(res.body(), new TypeReference<>() {});
                     result.addAll(parsed);
                 } else {
@@ -196,6 +197,7 @@ public class UpbitRestClient {
             throttle();
             response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
             int status = response.statusCode();
+            if (status == 200) UpbitQuotationLiveness.markSuccess();
             if (!isRetryableStatus(status) || attempt == MAX_TRANSIENT_RETRIES) {
                 return response;
             }

@@ -73,6 +73,7 @@ class ExchangeHealthRecoveryEventTest {
         server.start();
         try {
             monitor.healthCheckUriForTest(java.net.URI.create("http://127.0.0.1:" + server.getAddress().getPort() + "/"));
+            monitor.quotationEvidenceForTest(null, null); // 다른 시세 경로 근거 없음 — 종전 DOWN 경로 고정
             monitor.checkHealth();
             assertThat(monitor.getStatus()).isEqualTo("DEGRADED");
             assertThat(hold.preCheckBlockReason()).isNull();

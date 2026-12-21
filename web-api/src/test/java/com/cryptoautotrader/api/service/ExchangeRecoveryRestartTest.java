@@ -180,6 +180,7 @@ class ExchangeRecoveryRestartTest extends IntegrationTestBase {
         try {
             healthMonitor.healthCheckUriForTest(java.net.URI.create(
                     "http://127.0.0.1:" + server.getAddress().getPort() + "/v1/market/all"));
+            healthMonitor.quotationEvidenceForTest(null, null); // 다른 시세 경로 근거 없음 — 종전 DOWN 경로 고정
             healthMonitor.updateStatus("UP");
             Long id = runningSession("KRW-DOGE");
 
