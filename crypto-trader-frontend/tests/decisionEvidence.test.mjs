@@ -95,3 +95,25 @@ test('카드는 펼치기 전 조회하지 않고, 3개 상세 화면에 올바�
   assert.match(source('../src/app/trading/dynamic/[id]/page.tsx'), /<DecisionEvidenceCard detailKind="DYNAMIC" sessionId=\{sid\} tradingMode=\{mode\.mode\}/);
   assert.match(source('../src/app/paper-trading/[sessionId]/page.tsx'), /<DecisionEvidenceCard detailKind="PAPER"/);
 });
+
+test('차단 사유 한국어 라벨: 등록 코드는 라벨, 긴 접두어 우선, 미등록은 원문 보존', async () => {
+  const { formatBlockedReasonLabel, hasBlockedReasonLabel } = await import('../src/lib/decisionEvidence.ts');
+  assert.equal(formatBlockedReasonLabel('EMA200 레짐 필터 — 현재가 EMA200 이하'), 'EMA200 하락 국면 필터');
+  assert.equal(formatBlockedReasonLabel('BLACK_SWAN_GUARD 발동 — 1시간 내 급락'), '급락 방어(블랙스완) 발동');
+  assert.equal(formatBlockedReasonLabel('BLACK_SWAN 쿨다운 — 3분 전'), '급락 차단 종목 대기 시간');
+  assert.equal(formatBlockedReasonLabel('EXCHANGE_OUTAGE_HOLD_RELEASED'), '거래소 시세 장애 보류 해제');
+  assert.equal(formatBlockedReasonLabel('EXCHANGE_OUTAGE_HOLD'), '거래소 시세 장애로 진입 보류');
+  assert.equal(formatBlockedReasonLabel('TRIAL_COST_CAP_REACHED'), '시험 비용 한도 도달');
+  assert.equal(formatBlockedReasonLabel('TRIAL_COST_CAP_ROW_INVALID'), '시험 비용 한도 설정 오류');
+  assert.equal(formatBlockedReasonLabel('SUPERVISION_LEASE_EXPIRED'), '감독 임대 만료');
+  assert.equal(formatBlockedReasonLabel('SUPERVISION_LEASE_PIN_MISMATCH'), '감독 임대 검증 실패');
+  assert.equal(formatBlockedReasonLabel(' ENTRY_PAUSED '), '신규 진입 일시 중지');
+  assert.equal(formatBlockedReasonLabel('ENTRY_FILTER_GATE 차단'), '진입 필터 게이트 차단');
+  assert.equal(formatBlockedReasonLabel('이미 포지션 보유 중'), '이미 포지션 보유 중');
+  assert.equal(formatBlockedReasonLabel('CIRCUIT_BREAKER'), 'CIRCUIT_BREAKER');
+  for (const v of [null, undefined, '', '   ']) assert.equal(formatBlockedReasonLabel(v), '사유 미기록');
+  assert.equal(hasBlockedReasonLabel('UNKNOWN_X'), false);
+  assert.equal(hasBlockedReasonLabel('EMA200'), true);
+  const card = source('../src/components/DecisionEvidenceCard.tsx');
+  assert.match(card, /<code title=\{formatBlockedReasonLabel\(r\.key\)\}>\{r\.key\}<\/code>/);
+});

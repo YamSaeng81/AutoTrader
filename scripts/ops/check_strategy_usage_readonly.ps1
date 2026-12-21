@@ -12,7 +12,7 @@
       [5] backtest_run          전략별 백테스트 이력 건수·최근 시각
 
     단일 트랜잭션 BEGIN TRANSACTION READ ONLY; ... ROLLBACK; 과 psql -v ON_ERROR_STOP=1 로 실행한다.
-    SSH 접속은 원격 임시 스크립트 1회 실행(Invoke-RemoteBashCapture)으로 끝난다.
+    SSH 접속은 원격 임시 스크립트 1회 실행(FD08 Invoke-OpsRemoteBashReadOnly)으로 끝난다.
 
 .EXAMPLE
     .\scripts\ops\check_strategy_usage_readonly.ps1 -SavePath docs\evidence\fd17-strategy-review-20261221\usage-readonly.txt
@@ -22,40 +22,17 @@ param(
     [string]$SshHost = "yhpapa.iptime.org",
     [int]$SshPort = 1822,
     [string]$SshUser = "manicstr",
-    [string]$SavePath = ""
+    [string]$SavePath = "",
+    [switch]$DryRun,
+    [switch]$TestMode
 )
 
 $ErrorActionPreference = "Stop"
-[Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false)
-$OutputEncoding = New-Object System.Text.UTF8Encoding($false)
 
-function Invoke-RemoteBashCapture {
-    param(
-        [Parameter(Mandatory = $true)][string]$ScriptText,
-        [Parameter(Mandatory = $true)][string]$RemoteTempPath
-    )
-    $lf = $ScriptText -replace "`r`n", "`n"
-    if (-not $lf.EndsWith("`n")) { $lf += "`n" }
-    $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
-    $b64 = [Convert]::ToBase64String($utf8NoBom.GetBytes($lf))
-    $remoteCmd = "tr -d '\r\n' | base64 -d > $RemoteTempPath && bash $RemoteTempPath; rc=`$?; rm -f $RemoteTempPath; exit `$rc"
-    $prevEap = $ErrorActionPreference
-    $ErrorActionPreference = "Continue"
-    try {
-        $output = $b64 | & ssh -p $SshPort "${SshUser}@${SshHost}" $remoteCmd 2>&1
-        $exitCode = $LASTEXITCODE
-    } finally {
-        $ErrorActionPreference = $prevEap
-    }
-    $textLines = $output | ForEach-Object { $_.ToString() }
-    return @{ ExitCode = $exitCode; Output = ($textLines -join "`n") }
-}
-
-# 저장 경로는 SSH 전에 해석한다(상대경로는 현재 PowerShell 위치 기준).
-$resolvedSavePath = ""
-if ($SavePath) {
-    $resolvedSavePath = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($SavePath)
-}
+# FD08 공용 실행 경계: 입력 검증·시험 중 운영 대상 차단은 DryRun 에서도 먼저 수행한다.
+. (Join-Path $PSScriptRoot "lib/ops_exec_guard.ps1")
+Initialize-OpsUtf8Console
+Assert-OpsTargetSafe -SshHost $SshHost -SshUser $SshUser -SshPort $SshPort -TestMode:$TestMode
 
 $remoteScript = @'
 set -euo pipefail
@@ -141,18 +118,21 @@ echo "=== FD17 전략 키 사용 현황 집계 완료 ==="
 '@
 
 $tmpRemote = "/tmp/fd17_strategy_usage_" + [Guid]::NewGuid().ToString("N") + ".sh"
-$res = Invoke-RemoteBashCapture -ScriptText $remoteScript -RemoteTempPath $tmpRemote
-Write-Output $res.Output
-if ($res.ExitCode -ne 0) {
-    throw "전략 사용 현황 조회 실패 (exit=$($res.ExitCode))"
+if (-not $DryRun) { Write-Host "※ OpenSSH가 비밀번호를 직접 요청할 수 있습니다 (비밀번호는 저장되지 않습니다)." -ForegroundColor Yellow }
+$res = Invoke-OpsRemoteBashReadOnly -ScriptText $remoteScript -RemoteTempPath $tmpRemote -SshHost $SshHost -SshUser $SshUser -SshPort $SshPort -DryRun:$DryRun -TestMode:$TestMode
+$text = if ($DryRun) { $res.ScriptText } else { $res.Output }
+if (-not $DryRun) { Write-Host $text }
+
+if (-not [string]::IsNullOrWhiteSpace($SavePath)) {
+    $saved = Save-OpsReportUtf8 -Path $SavePath -Text $text
+    Write-Host "[INFO] 집계 결과 저장 완료: $saved" -ForegroundColor Gray
 }
 
-if ($resolvedSavePath) {
-    $parentDir = Split-Path -Parent $resolvedSavePath
-    if ($parentDir -and -not (Test-Path -LiteralPath $parentDir)) {
-        New-Item -ItemType Directory -Path $parentDir -Force | Out-Null
-    }
-    $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
-    [System.IO.File]::WriteAllText($resolvedSavePath, $res.Output, $utf8NoBom)
-    Write-Host "집계 결과 저장 완료: $resolvedSavePath" -ForegroundColor Green
+if ($DryRun) {
+    Write-Host "[PASS] DryRun 완료 (SSH 호출 0회, 원격 본문 $($res.ScriptText.Length)자)" -ForegroundColor Green
+    exit 0
+}
+if ($res.ExitCode -ne 0) {
+    Write-Host "[FAIL] 전략 사용 현황 조회 실패 (exit=$($res.ExitCode))" -ForegroundColor Red
+    exit $res.ExitCode
 }

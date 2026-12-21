@@ -6,7 +6,7 @@ import { isAxiosError } from 'axios';
 import { getDecisionEvidence } from '@/lib/api';
 import {
   DECISION_EVIDENCE_DAYS, DECISION_EVIDENCE_PROTECTED_MESSAGE, SETTING_SOURCE_LABEL,
-  driftView, formatSettingValue, isDecisionEvidenceProtected, resolveDecisionEvidenceSessionType,
+  driftView, formatBlockedReasonLabel, formatSettingValue, hasBlockedReasonLabel, isDecisionEvidenceProtected, resolveDecisionEvidenceSessionType,
   splitDistribution, type DecisionEvidenceDays,
 } from '@/lib/decisionEvidence';
 import type { DecisionEvidence, DecisionEvidenceSessionType, DecisionEvidenceSettingSource } from '@/lib/types';
@@ -153,7 +153,7 @@ function Evidence({ ev }: { ev: DecisionEvidence }) {
           <div className="mt-3">
             <h4 className={`text-xs ${muted}`}>차단 사유 상위</h4>
             <ul className="mt-1 space-y-0.5 text-sm">
-              {d.blockedReasons.map(r => <li key={r.key} className="tabular-nums"><code>{r.key}</code> · {num.format(r.count)}건</li>)}
+              {d.blockedReasons.map(r => <li key={r.key} className="tabular-nums">{hasBlockedReasonLabel(r.key) && <span>{formatBlockedReasonLabel(r.key)} </span>}<code title={formatBlockedReasonLabel(r.key)}>{r.key}</code> · {num.format(r.count)}건</li>)}
             </ul>
           </div>
         )}

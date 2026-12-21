@@ -80,3 +80,46 @@ export function splitDistribution(map: Record<string, number>, unknownKey: 'UNSP
     .map(([key, count]) => ({ key, count }));
   return { known, unknownCount: map[unknownKey] ?? 0 };
 }
+
+/**
+ * FD13 — 차단 사유 코드/접두어 → 한국어 설명 라벨.
+ * 백엔드(web-api, 2026-12-21 기준)에서 실제 grep 으로 확인한 코드만 등록한다.
+ * 긴 접두어가 먼저 매칭되도록 정렬해 둔다(EXCHANGE_OUTAGE_HOLD_RELEASED > EXCHANGE_OUTAGE_HOLD 등).
+ */
+export const BLOCKED_REASON_LABELS: ReadonlyArray<readonly [prefix: string, label: string]> = [
+  ['TRIAL_COST_CAP_REACHED', '시험 비용 한도 도달'],
+  ['TRIAL_COST_CAP_READ_FAILED', '시험 비용 한도 조회 실패'],
+  ['TRIAL_COST_CAP_NON_MEMBER', '시험 비용 한도 대상 아님'],
+  ['TRIAL_COST_CAP_', '시험 비용 한도 설정 오류'],
+  ['SUPERVISION_LEASE_EXPIRED', '감독 임대 만료'],
+  ['SUPERVISION_LEASE_ABSENT', '감독 임대 없음'],
+  ['SUPERVISION_LEASE_DISABLED', '감독 임대 꺼짐'],
+  ['SUPERVISION_LEASE_HELD_BY_OTHER', '다른 감독자가 임대 보유'],
+  ['SUPERVISION_LEASE_', '감독 임대 검증 실패'],
+  ['EXCHANGE_OUTAGE_HOLD_RELEASED', '거래소 시세 장애 보류 해제'],
+  ['EXCHANGE_OUTAGE_HOLD', '거래소 시세 장애로 진입 보류'],
+  ['ENTRY_FILTER_GATE', '진입 필터 게이트 차단'],
+  ['ENTRY_PAUSED', '신규 진입 일시 중지'],
+  ['BLACK_SWAN_GUARD', '급락 방어(블랙스완) 발동'],
+  ['BLACK_SWAN 쿨다운', '급락 차단 종목 대기 시간'],
+  ['BLACK_SWAN 진입가 가드', '급락 차단 시점가 초과 진입 방지'],
+  ['EMA200', 'EMA200 하락 국면 필터'],
+];
+
+/**
+ * 차단 사유 원문을 읽기 쉬운 한국어 라벨로 바꾼다.
+ * 미등록 코드는 원문(trim)을 그대로 돌려주고, 비어 있으면 '사유 미기록'.
+ * 원문 자체는 화면에서 함께 보이므로 정보가 사라지지 않는다.
+ */
+export function formatBlockedReasonLabel(reason: string | null | undefined): string {
+  const raw = typeof reason === 'string' ? reason.trim() : '';
+  if (raw === '') return '사유 미기록';
+  const hit = BLOCKED_REASON_LABELS.find(([prefix]) => raw.startsWith(prefix));
+  return hit ? hit[1] : raw;
+}
+
+/** 등록된 한국어 라벨이 있는지(미등록이면 원문만 표시). */
+export function hasBlockedReasonLabel(reason: string | null | undefined): boolean {
+  const raw = typeof reason === 'string' ? reason.trim() : '';
+  return raw !== '' && BLOCKED_REASON_LABELS.some(([prefix]) => raw.startsWith(prefix));
+}

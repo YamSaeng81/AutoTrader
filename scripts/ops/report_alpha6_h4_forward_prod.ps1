@@ -18,17 +18,17 @@ param(
     [string]$SshHost = $(if ($env:PROD_SSH_HOST) { $env:PROD_SSH_HOST } else { "yhpapa.iptime.org" }),
     [int]$SshPort = $(if ($env:PROD_SSH_PORT) { [int]$env:PROD_SSH_PORT } else { 1822 }),
     [string]$SshUser = $(if ($env:PROD_SSH_USER) { $env:PROD_SSH_USER } else { "manicstr" }),
-    [string]$SavePath = ""
+    [string]$SavePath = "",
+    [switch]$DryRun,
+    [switch]$TestMode
 )
 
 $ErrorActionPreference = "Stop"
 
-if ($SshHost -notmatch '^[a-zA-Z0-9._-]+$' -or $SshUser -notmatch '^[a-zA-Z0-9._-]+$') {
-    throw "유효하지 않은 SSH 호스트 또는 사용자 형식입니다."
-}
-if ($SshPort -lt 1 -or $SshPort -gt 65535) {
-    throw "유효하지 않은 SSH 포트입니다: $SshPort"
-}
+# FD08 공용 실행 경계: 입력 검증·시험 중 운영 대상 차단은 DryRun 에서도 먼저 수행한다.
+. (Join-Path $PSScriptRoot "lib/ops_exec_guard.ps1")
+Initialize-OpsUtf8Console
+Assert-OpsTargetSafe -SshHost $SshHost -SshUser $SshUser -SshPort $SshPort -TestMode:$TestMode
 
 $remoteScript = @'
 set -euo pipefail
@@ -132,38 +132,23 @@ ROLLBACK;
 SQL
 '@
 
-$lf = ($remoteScript -replace "`r`n", "`n")
-if (-not $lf.EndsWith("`n")) { $lf += "`n" }
-$b64 = [Convert]::ToBase64String([System.Text.UTF8Encoding]::new($false).GetBytes($lf))
-$remoteTempPath = "/tmp/report_alpha6_h4_forward.sh"
-$remoteCmd = "tr -d '\r\n' | base64 -d > $remoteTempPath && bash $remoteTempPath; rc=`$?; rm -f $remoteTempPath; exit `$rc"
-
-Write-Host "※ OpenSSH가 비밀번호를 직접 요청할 수 있습니다 (비밀번호는 저장되지 않습니다)." -ForegroundColor Yellow
-
-$prevPref = $ErrorActionPreference
-$ErrorActionPreference = "Continue"
-try {
-    $lines = $b64 | & ssh -p $SshPort -o ConnectTimeout=15 "${SshUser}@${SshHost}" $remoteCmd 2>&1
-    $exitCode = $LASTEXITCODE
-} finally {
-    $ErrorActionPreference = $prevPref
-}
-
-$text = ($lines | ForEach-Object { "$_" }) -join "`n"
-Write-Host $text
+$tmpRemote = "/tmp/report_alpha6_h4_forward_" + [Guid]::NewGuid().ToString("N") + ".sh"
+if (-not $DryRun) { Write-Host "※ OpenSSH가 비밀번호를 직접 요청할 수 있습니다 (비밀번호는 저장되지 않습니다)." -ForegroundColor Yellow }
+$res = Invoke-OpsRemoteBashReadOnly -ScriptText $remoteScript -RemoteTempPath $tmpRemote -SshHost $SshHost -SshUser $SshUser -SshPort $SshPort -DryRun:$DryRun -TestMode:$TestMode
+$text = if ($DryRun) { $res.ScriptText } else { $res.Output }
+if (-not $DryRun) { Write-Host $text }
 
 if (-not [string]::IsNullOrWhiteSpace($SavePath)) {
-    $dir = Split-Path -Parent $SavePath
-    if (-not [string]::IsNullOrWhiteSpace($dir) -and -not (Test-Path $dir)) {
-        New-Item -ItemType Directory -Path $dir -Force | Out-Null
-    }
-    [System.IO.File]::WriteAllText($SavePath, $text, [System.Text.UTF8Encoding]::new($false))
-    Write-Host "[INFO] 리포트 저장 완료: $SavePath" -ForegroundColor Gray
+    $saved = Save-OpsReportUtf8 -Path $SavePath -Text $text
+    Write-Host "[INFO] 리포트 저장 완료: $saved" -ForegroundColor Gray
 }
 
-if ($exitCode -ne 0) {
-    Write-Host "[FAIL] Alpha #6 전향 모의 점검 실패 (exit=$exitCode)" -ForegroundColor Red
-    exit $exitCode
+if ($DryRun) {
+    Write-Host "[PASS] DryRun 완료 (SSH 호출 0회, 원격 본문 $($res.ScriptText.Length)자)" -ForegroundColor Green
+    exit 0
 }
-
+if ($res.ExitCode -ne 0) {
+    Write-Host "[FAIL] Alpha #6 전향 모의 점검 실패 (exit=$($res.ExitCode))" -ForegroundColor Red
+    exit $res.ExitCode
+}
 exit 0
