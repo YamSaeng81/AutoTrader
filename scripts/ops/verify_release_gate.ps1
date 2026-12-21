@@ -236,7 +236,7 @@ print(f'files={len(files)}, panels={total_panels}, overlaps=0')
     # G6: Python 오프라인 연구 테스트
     if (-not $SkipPython) {
         $sw = [System.Diagnostics.Stopwatch]::StartNew()
-        $pyDirs = @("scripts/d1_trend_study", "scripts/alpha4_tsmom_study", "scripts/alpha5_panic_reversal", "scripts/alpha6_h4_trend", "scripts/alpha7_h4_rs", "scripts/alpha8_h4_pullback", "scripts/alpha9_h4_breadth", "scripts/alpha10_h4_breadth_trail") | Where-Object { Test-Path $_ }
+        $pyDirs = @("scripts/d1_trend_study", "scripts/alpha4_tsmom_study", "scripts/alpha5_panic_reversal", "scripts/alpha6_h4_trend", "scripts/alpha7_h4_rs", "scripts/alpha8_h4_pullback", "scripts/alpha9_h4_breadth", "scripts/alpha10_h4_breadth_trail", "scripts/fd14_selector_study") | Where-Object { Test-Path $_ }
         if ($pyDirs.Count -gt 0) {
             $pyOut = & python -B -m pytest -p no:cacheprovider $pyDirs -q 2>&1
             $g6Ok = ($LASTEXITCODE -eq 0)
@@ -344,7 +344,7 @@ print(f'files={len(files)}, panels={total_panels}, overlaps=0')
             $opsIssues += "$($file.Name): prohibited OutputEncoding assignment"
         }
     }
-    foreach ($test in @('test_ops_exec_guard.ps1', 'test_fd07_rollback_compat.ps1', 'test_fd16_restore_drill.ps1', 'test_december_evaluation_report.ps1')) {
+    foreach ($test in @('test_ops_exec_guard.ps1', 'test_fd07_rollback_compat.ps1', 'test_fd16_restore_drill.ps1', 'test_december_evaluation_report.ps1', 'test_ops_readonly_scripts_fd08.ps1')) {
         & $ps51 -NoProfile -NonInteractive -ExecutionPolicy Bypass -File (Join-Path $RepoRoot "scripts/ops/$test") | Out-Host
         if ($LASTEXITCODE -ne 0) { $opsIssues += "${test}: exit=$LASTEXITCODE" }
     }
