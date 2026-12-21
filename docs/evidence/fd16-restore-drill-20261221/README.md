@@ -1,6 +1,19 @@
 # FD16 3차 — V103 격리 복구 훈련 + FD08 백업 무결성 연동 (2026-12-21)
 
-상태: **오프라인 자체 시험 66/66 PASS (제출)**. 실제 SSH 0회, 실제 Docker 0회. 실제 컨테이너 복원은 아직 운영자가 수행해야 한다.
+상태: **실제 운영 백업 격리 복원 실측 PASS 완료 (`2026-12-21 14:36 KST`)** + 오프라인 자체 시험 66/66 PASS.
+
+## 0. 실제 운영 백업 격리 복원 실측 결과 (2026-12-21)
+
+- **1단계 운영 백업 무결성 + DB 메타 ([backup-integrity.json](backup-integrity.json), 14:27 KST):**
+  - `backup_20261221_051637.sql.gz` (`175,600,713` 바이트, 10분 전 생성, 보존 8개, 디스크 `51%` / `432G` 여유)
+  - `SHA-256`: `803f37c44140b10e05991f689813f7b41e97abdc18e0f37eba86c6f177638274` · `gzip -t` OK · 덤프 종료 마커 OK
+  - 운영 DB 메타: `PostgreSQL 15.13` · `TimescaleDB 2.25.2` · `Flyway V103` (실패 `0`) · 이미지 다이제스트 `timescale/timescaledb@sha256:b26180320dea45a27190318903f63cc2839f190315663a53b6429a937dd02196`
+- **2~4단계 서버 밖 PC 격리 복원 훈련 ([restore-drill-result.json](restore-drill-result.json), 14:36 KST, 소요 3분 13초):**
+  - `--network none` · 포트 비공개 · 일회용 비밀번호 컨테이너 복원 **오류 0건** (`ON_ERROR_STOP=1`, 압축 해제 `1,459,612,346` 바이트)
+  - V103 필수 테이블 14종 & 핵심 컬럼 3종(`exit_decided_at`, `order_id`, `status`) **전원 존재**
+  - Flyway `V103` (실패 `0`) · FD07 `exit_reason` 미지값 `0` · 보호 66세션(`#522..587` `id|coin_pair`) **66/66 일치** (성과·금액 열 0조회)
+  - 주요 테이블 행 수: `vb66=66`, `pos66=139`, `ord66=278`, `vb_all=469`, `fwd31=31`, `market_data_cache=942,513`, `live_sessions=62`, `dynamic_sessions=96`, `session_equity_snapshot=17,760`, `capital_ledger_event=9`, `execution_drift_log=68`, `daily_health_snapshot=147`
+  - 종료 후 임시 컨테이너 잔존 `0`건 확인.
 
 ## 1. 변경 요약
 
@@ -36,11 +49,11 @@
    `.\scripts\ops\run_isolated_restore_drill.ps1 -BackupFile <사본.sql.gz> -ExpectedSha256 <latest_sha256> -Image <db_image_digest> -ExpectedTimescaleVersion <timescaledb_version> -ReportPath <저장소 밖 경로>\restore-drill.json`
    먼저 `-DryRun`으로 해시·마커를 확인한 뒤 본 실행한다. 마지막 줄 `[OK] FD16 V103 격리 복원 훈련 성공`이 나와야 하고, `docker ps -a | findstr fd16-restore-drill` 결과가 0건이어야 한다.
 
-## 4. 남은 한계
+## 4. 남은 참고 사항
 
-- 로컬 Docker 데몬이 기동되어 있지 않아 실제 TimescaleDB 컨테이너 실행과 실제 운영 백업 사본 복원은 검증하지 않았다. 운영자가 위 3단계를 직접 수행해야 한다.
-- 가짜 docker는 출력 계약(행 접두사 형식)만 재현한다. 실제 psql 출력 형식, `timescaledb_pre_restore()` 동작, 덤프에 포함된 역할·소유자 참조는 실제 실행으로만 확인할 수 있다.
-- verify의 원격 Bash 본문은 정적 문자열 계약만 확인했고, 원격 셸에서 실행하지는 않았다.
+- 2026-12-21 실제 운영 최신 백업(`backup_20261221_051637.sql.gz`)의 서버 밖 격리 복원 실측을 완료했다.
+- 향후 월 1회 또는 스키마 마이그레이션(`V104+`) 직후 위 3단계 절차로 정기 복원 훈련을 반복한다.
+- 로컬 사본(`%USERPROFILE%\backup_drill\backup_20261221_051637.sql.gz`)은 저장소 밖에 위치하며 필요 시 운영자가 보관·삭제한다.
 
 ## 5. 구현 코드 정적 리뷰 소견 및 후속 반영
 

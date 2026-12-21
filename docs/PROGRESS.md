@@ -1,5 +1,9 @@
 # 최근 작업 이력
 
+**12-21 14:36 코드 전용 AST Graphify 갱신 · FD16 3차 실제 운영 백업 격리 복원 실측 PASS (`0defc159` · `7dc18ada`, 사용자 실측·로컬 도구):**
+- `.graphifyignore` 추가(프로덕션 544파일 전용 AST Fast Path, LLM 0토큰, 4,527노드·13,839엣지·175커뮤니티, 쿼리당 292.5x 절감).
+- FD16 3차(`verify_backup_integrity.ps1` FD08 연동 + `run_isolated_restore_drill.ps1` V103 확장 + `test_fd16_restore_drill.ps1` 66/66 PASS + G8 통합): 운영 최신 백업 `backup_20261221_051637.sql.gz`(175.6 MB, 원본 1.46 GB, `SHA-256 803f37c4…8274`)을 `--network none` 격리 `timescaledb@sha256:b2618032…` (`PG 15.13` / `TSDB 2.25.2`)에 오류 0건 복원 실측 완료(V103 14테이블·3컬럼·Flyway V103 실패 0·FD07 exit_reason 미지값 0·보호 66세션 66/66 일치·행 수 12항목 확인, 성과 0조회). 근거: [FD16 복원 훈련](evidence/fd16-restore-drill-20261221/README.md) · [백업 무결성](evidence/fd16-restore-drill-20261221/backup-integrity.json) · [복원 실측](evidence/fd16-restore-drill-20261221/restore-drill-result.json)
+
 **12-21 13:54 운영 증분 배포 완료 (`be4701d5 → ba6eb109`, 사용자 실행, 수용):**
 - FD07(`ExitReasonAttributeConverter`·V103 롤백 게이트)·FD08(공용 실행 경계 가드)·FD09(G8/G9/G4 릴리즈 게이트 11/11 PASS)·FD12(엔진 계약 명세·패리티 39/39)·FD13 3·4차(`DecisionEvidenceCard` 3화면·보호 `#522..587` 0요청 차단)·FD17 1·2차(`COMPOSITE_MTF_BTC_STRICT` 퇴역·죽은 `TEST_TIMED` 버튼 제거) 운영 반영 완료. Flyway V103·compose `0c098dbe…c5c8` 불변, `LIVE #217`·`DYNAMIC #96` `RUNNING`, `paper_running=107`, HTTP 307. 증분 배포 `BaseCommit=ba6eb109` 동기화. 근거: [릴리즈 게이트](evidence/release-gate-final-20261221.json) · [FD17 2차](evidence/fd17-phase2-retirement-20261221/README.md)
 

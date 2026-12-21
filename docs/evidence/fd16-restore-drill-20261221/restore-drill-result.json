@@ -1,0 +1,30 @@
+{
+    "executedAtKst":  "2026-12-21 14:36:02 +09:00",
+    "dryRun":  false,
+    "passed":  true,
+    "backupFile":  "C:\\Users\\SangJoon_Lee\\backup_drill\\backup_20261221_051637.sql.gz",
+    "backupBytes":  175600713,
+    "uncompressedBytes":  1459612346,
+    "sha256":  "803f37c44140b10e05991f689813f7b41e97abdc18e0f37eba86c6f177638274",
+    "image":  "timescale/timescaledb@sha256:b26180320dea45a27190318903f63cc2839f190315663a53b6429a937dd02196",
+    "postgresVersion":  "15.13",
+    "timescaleVersion":  "2.25.2",
+    "flywayLatestVersion":  "103",
+    "flywayFailedMigrations":  0,
+    "unknownExitReasonsV103":  0,
+    "protected66Verified":  true,
+    "rowCounts":  {
+                      "vb66":  66,
+                      "pos66":  139,
+                      "ord66":  278,
+                      "vb_all":  469,
+                      "fwd31":  31,
+                      "mdc":  942513,
+                      "live_sessions":  62,
+                      "dynamic_sessions":  96,
+                      "equity_snaps":  17760,
+                      "ledger_events":  9,
+                      "drift_logs":  68,
+                      "health_snaps":  147
+                  }
+}
