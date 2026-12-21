@@ -91,16 +91,16 @@ class StrategyStrictDeprecatedAndListStatusTest extends IntegrationTestBase {
     }
 
     @Test
-    @DisplayName("DYNAMIC REAL 신규 생성 — STRICT 거절, 세션 행 0")
+    @DisplayName("DYNAMIC REAL 신규 생성 — 퇴역 STRICT 거절, 세션 행 0")
     void dynamicRealCreateRejected() {
         assertThatThrownBy(() -> dynamicTradingService.createSession(dyn("REAL")))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining(STRICT).hasMessageContaining("DEPRECATED");
+                .hasMessageContaining(STRICT);
         assertThat(dynamicSessionRepository.count()).isZero();
     }
 
     @Test
-    @DisplayName("LIVE 신규 생성 — STRICT 거절, 세션 행 0")
+    @DisplayName("LIVE 신규 생성 — 퇴역 STRICT 거절, 세션 행 0")
     void liveCreateRejected() {
         LiveTradingStartRequest req = new LiveTradingStartRequest();
         req.setStrategyType(STRICT);
@@ -108,28 +108,47 @@ class StrategyStrictDeprecatedAndListStatusTest extends IntegrationTestBase {
         req.setTimeframe("H1");
         req.setInitialCapital(new BigDecimal("10000"));
         assertThatThrownBy(() -> liveTradingService.createSession(req))
-                .isInstanceOf(SessionStateException.class)
-                .hasMessageContaining(STRICT).hasMessageContaining("DEPRECATED");
+                .hasMessageContaining(STRICT);
         assertThat(liveSessionRepository.count()).isZero();
     }
 
     @Test
-    @DisplayName("DYNAMIC PAPER 생성 — 모의 검증 도구 계약 그대로(준비도로 막지 않음)")
-    void dynamicPaperCreateStillAllowed() {
-        DynamicSessionEntity s = dynamicTradingService.createSession(dyn("PAPER"));
-        assertThat(s.getId()).isNotNull();
-        assertThat(s.getStrategyType()).isEqualTo(STRICT);
+    @DisplayName("FD17 2차 — 퇴역 STRICT 는 DYNAMIC PAPER 신규 생성도 차단")
+    void dynamicPaperCreateRejectedAfterRetirement() {
+        assertThatThrownBy(() -> dynamicTradingService.createSession(dyn("PAPER")))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining(STRICT);
+        assertThat(dynamicSessionRepository.count()).isZero();
     }
 
     @Test
-    @DisplayName("기존 STRICT 세션 조회 — 과거 키 읽기 계약 그대로")
+    @DisplayName("기존 STRICT DB 세션 조회 — 실행 구현 퇴역 후에도 과거 행 읽기 계약 유지")
     void existingStrictSessionReadable() {
-        DynamicSessionEntity saved = dynamicTradingService.createSession(dyn("PAPER"));
-        assertThat(dynamicTradingService.getSession(saved.getId()).getStrategyType()).isEqualTo(STRICT);
+        DynamicSessionEntity legacyRow = dynamicSessionRepository.save(DynamicSessionEntity.builder()
+                .strategyType(STRICT)
+                .timeframe("H1")
+                .initialCapital(new BigDecimal("10000"))
+                .availableKrw(new BigDecimal("10000"))
+                .totalAssetKrw(new BigDecimal("10000"))
+                .investRatio(new BigDecimal("0.8000"))
+                .stopLossPct(new BigDecimal("5.00"))
+                .tradingMode("PAPER")
+                .status("STOPPED")
+                .scanState("SCANNING")
+                .maxCandidateSize(20)
+                .targetWatchSize(10)
+                .minAtrPct(new BigDecimal("0.0050"))
+                .maxSpreadPct(new BigDecimal("0.0030"))
+                .watchlistRefreshMin(30)
+                .circuitBreakerTripCount(0)
+                .build());
+        assertThat(dynamicTradingService.getSession(legacyRow.getId()).getStrategyType()).isEqualTo(STRICT);
+        assertThat(StrategyCatalog.find(STRICT)).isPresent();
+        assertThat(StrategyCatalog.find(STRICT).orElseThrow().implemented()).isFalse();
     }
 
     @Test
-    @DisplayName("목록 API — DAILY_SMA20 LIMITED_TEST·TEST_TIMED TEST_TOOL(구현됨), STRICT AVAILABLE+DEPRECATED, 일반 전략 AVAILABLE")
+    @DisplayName("목록 API — DAILY_SMA20 LIMITED_TEST·TEST_TIMED TEST_TOOL(구현됨), 퇴역 STRICT 미노출, 일반 전략 AVAILABLE")
     void listStatusSeparatesImplementationFromGeneralCreation() throws Exception {
         String body = mockMvc.perform(get("/api/v1/strategies")).andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
@@ -141,8 +160,7 @@ class StrategyStrictDeprecatedAndListStatusTest extends IntegrationTestBase {
         assertThat(byName.get("DAILY_SMA20").get("implemented").asBoolean()).isTrue();
         assertThat(byName.get("TEST_TIMED").get("status").asText()).isEqualTo("TEST_TOOL");
         assertThat(byName.get("TEST_TIMED").get("implemented").asBoolean()).isTrue();
-        assertThat(byName.get(STRICT).get("status").asText()).isEqualTo("AVAILABLE");
-        assertThat(byName.get(STRICT).get("liveReadiness").asText()).isEqualTo("DEPRECATED");
+        assertThat(byName).doesNotContainKey(STRICT);
         assertThat(byName.get("COMPOSITE_MOMENTUM_ICHIMOKU_V2").get("status").asText()).isEqualTo("AVAILABLE");
         assertThat(byName.get("COMPOSITE_MOMENTUM_ICHIMOKU_V2").get("implemented").asBoolean()).isTrue();
         // 일반 생성 화면은 status==='AVAILABLE' 만 고른다 — 제한 시험·시험 도구는 거기에 나오지 않는다

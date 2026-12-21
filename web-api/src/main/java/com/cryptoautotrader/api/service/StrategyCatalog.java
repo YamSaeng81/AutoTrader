@@ -247,11 +247,11 @@ public final class StrategyCatalog {
                     ANY_TF, List.of(),
                     "[보존·숨김] MTF 모멘텀 완결 상위봉 검증 팔 A. 실행 중인 기존 모의세션 호환용."),
 
-            e("COMPOSITE_MTF_BTC_STRICT", Visibility.LEGACY_HIDDEN, true, true,
+            e("COMPOSITE_MTF_BTC_STRICT", Visibility.LEGACY_HIDDEN, true, false,
                     LiveReadiness.DEPRECATED,
-                    "strictHtf 분기 도달 불가로 COMPOSITE_MTF_BTC와 구조적 동일(No-op). 과거 이력 호환용, 신규 실전/동적 차단.",
+                    "2026-12-21 FD17 2차 실행 구현 퇴역 완료(COMPOSITE_MTF_BTC와 No-op 중복, 운영 DB RUNNING 0·4개월 정지 확인). 과거 DB 키 조회 호환용 보존.",
                     ANY_TF, List.of(),
-                    "[보존·숨김] COMPOSITE_MTF_BTC와 동작이 동일한 구버전 A/B 비교 변형(신규 실전/동적 생성 차단)."),
+                    "[퇴역·호환 보존] COMPOSITE_MTF_BTC와 동일하여 실행 등록이 제거된 구버전 키(과거 이력 조회 호환용)."),
 
             e("TEST_TIMED", Visibility.LEGACY_HIDDEN, false, true,
                     LiveReadiness.DEPRECATED,

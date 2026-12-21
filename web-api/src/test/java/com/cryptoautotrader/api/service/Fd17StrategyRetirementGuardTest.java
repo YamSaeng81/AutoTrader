@@ -176,18 +176,26 @@ class Fd17StrategyRetirementGuardTest extends IntegrationTestBase {
     }
 
     @Test
-    @DisplayName("과거 DB 키 호환 — 27키 모두 카탈로그·레지스트리 조회, 복합 LEGACY 키는 CompositePresets 에 존속")
+    @DisplayName("과거 DB 키 호환 및 FD17 2차 퇴역 — 27키 카탈로그 보존, COMPOSITE_MTF_BTC_STRICT 실행 레지스트리 제거")
     void legacyKeysStillResolvable() {
         Set<String> all = new java.util.HashSet<>();
         all.addAll(TRADABLE);
         all.addAll(COMPONENT_ONLY);
         all.addAll(LEGACY_HIDDEN);
+        Set<String> retiredFromRegistry = Set.of("COMPOSITE_MTF_BTC_STRICT");
         for (String k : all) {
             assertThat(StrategyCatalog.find(k)).as(k).isPresent();
-            assertThat(StrategyRegistry.get(k)).as(k).isNotNull();
+            if (retiredFromRegistry.contains(k)) {
+                assertThat(StrategyCatalog.find(k).orElseThrow().implemented()).as(k).isFalse();
+                assertThatThrownBy(() -> StrategyRegistry.get(k))
+                        .isInstanceOf(IllegalArgumentException.class);
+            } else {
+                assertThat(StrategyRegistry.get(k)).as(k).isNotNull();
+            }
         }
         Set<String> presets = CompositePresets.factories().keySet();
         assertThat(presets).contains("COMPOSITE_MOMENTUM", "COMPOSITE_MOMENTUM_ICHIMOKU",
-                "COMPOSITE_MTF_MOMENTUM_CLOSED", "COMPOSITE_MTF_BTC_STRICT", "H4_SQUEEZE_BREAKOUT");
+                "COMPOSITE_MTF_MOMENTUM_CLOSED", "H4_SQUEEZE_BREAKOUT");
+        assertThat(presets).doesNotContain("COMPOSITE_MTF_BTC_STRICT");
     }
 }

@@ -32,8 +32,8 @@ public final class RangeRegimeGate {
             // V2(SUPERTREND 기반)는 RANGE에서 42.6% WR, -0.203% — 차단 유지
             // V1(VWAP 기반) COMPOSITE_MOMENTUM·COMPOSITE_MOMENTUM_ICHIMOKU는 RANGE에서 우수 → 차단 해제
             "COMPOSITE_MOMENTUM_ICHIMOKU_V2",
-            // 멀티타임프레임
-            "COMPOSITE_MTF_BTC", "COMPOSITE_MTF_BTC_STRICT",
+            // 멀티타임프레임 (COMPOSITE_MTF_BTC_STRICT는 2026-12-21 FD17 2차로 실행 등록 제거)
+            "COMPOSITE_MTF_BTC",
             "COMPOSITE_MTF_MOMENTUM", "COMPOSITE_MTF_CONFIRMED",
             // COMPOSITE_MTF_MOMENTUM_CLOSED 는 MTF_MOMENTUM 과 **HTF 완결 여부만** 다른
             // 전향 검증 팔 A 다(2026-09-25). 여기서 빠지면 A 만 RANGE 에서 BUY 가 허용돼

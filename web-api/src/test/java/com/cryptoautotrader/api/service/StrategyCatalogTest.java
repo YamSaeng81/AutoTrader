@@ -25,7 +25,7 @@ class StrategyCatalogTest {
     }
 
     @Test
-    @DisplayName("StrategyRegistry 운영 등록 전체(26종)와 StrategyCatalog 키가 정확히 1:1 일치한다")
+    @DisplayName("StrategyRegistry 운영 등록 전체(26종)와 StrategyCatalog 구현(implemented=true) 키가 정확히 1:1 일치한다")
     void registryAndCatalogKeysMatchExactly() {
         // 동일 JVM의 다른 테스트가 등록하고 해제하지 않은 테스트 전용 프로브 전략을 제외한다.
         Set<String> registered = new java.util.TreeSet<>();
@@ -39,12 +39,20 @@ class StrategyCatalogTest {
                 registered.add(name);
             }
         });
-        Set<String> cataloged = StrategyCatalog.all().keySet();
+        Set<String> implementedInCatalog = StrategyCatalog.all().values().stream()
+                .filter(StrategyCatalog.Entry::implemented)
+                .map(StrategyCatalog.Entry::name)
+                .collect(java.util.stream.Collectors.toSet());
+        Set<String> retiredCompatOnly = StrategyCatalog.all().values().stream()
+                .filter(e -> !e.implemented())
+                .map(StrategyCatalog.Entry::name)
+                .collect(java.util.stream.Collectors.toSet());
 
-        assertThat(cataloged)
-                .as("StrategyRegistry(운영 전략)와 StrategyCatalog의 전략 집합이 일치해야 한다")
+        assertThat(implementedInCatalog)
+                .as("StrategyRegistry(운영 전략)와 StrategyCatalog(implemented=true) 집합이 일치해야 한다")
                 .containsExactlyInAnyOrderElementsOf(registered);
-        assertThat(registered).hasSize(27);
+        assertThat(registered).hasSize(26);
+        assertThat(retiredCompatOnly).containsExactly("COMPOSITE_MTF_BTC_STRICT");
     }
 
     @Test

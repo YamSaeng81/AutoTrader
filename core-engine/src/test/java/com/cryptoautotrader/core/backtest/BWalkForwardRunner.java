@@ -77,18 +77,19 @@ class BWalkForwardRunner {
             "COMPOSITE_MOMENTUM_ICHIMOKU", "COMPOSITE_MTF_CONFIRMED",
             "COMPOSITE_MTF_BTC", "COMPOSITE_PULLBACK_MTF", "COMPOSITE_MEANREV_BB");
 
-    /** §2-2 제외 규칙 — 현행 등록 전략 25개 = 풀 18 + 제외 7 (2026-12-11 Phase 1: COMPOSITE 폐기 제거). */
+    /** §2-2 제외 규칙 — 현행 등록 전략 26개 = 풀 18 + 제외 8 (2026-12-21 FD17 2차: COMPOSITE_MTF_BTC_STRICT 퇴역 제거, H4_TREND_EXPANSION 제외 반영). */
     static final Map<String, String> EXCLUDED = Map.of(
             "TEST_TIMED", "시험용",
             "ORDERBOOK_IMBALANCE", "백테스트 ≠ 운영(실호가)",
             "COMPOSITE_MOMENTUM_ICHIMOKU_V2", "66세션·B 와 같은 계열",
             "COMPOSITE_MTF_MOMENTUM", "66세션·B 와 같은 계열",
             "COMPOSITE_MTF_MOMENTUM_CLOSED", "66세션·B 와 같은 계열",
-            "COMPOSITE_MTF_BTC_STRICT", "폐기(DEPRECATED)",
             // 2026-10-29 — 풀 확정(리뷰 12차) 뒤 등록. 종료한 풀은 그대로 두고 여기 넣는다.
             "DAILY_SMA20", "풀 확정 뒤 등록 — 제한 실거래 시험 후보",
             // 2026-12-14 — 풀 확정 뒤 등록. H4 변동성 수축 후 돌파 신규 알파 후보.
-            "H4_SQUEEZE_BREAKOUT", "풀 확정 뒤 등록 — H4 수축 돌파 신규 알파 후보");
+            "H4_SQUEEZE_BREAKOUT", "풀 확정 뒤 등록 — H4 수축 돌파 신규 알파 후보",
+            // 2026-12-16 — 풀 확정 뒤 등록. Next Alpha #6 H4 추세 확장(PAPER 전향 모의 전용).
+            "H4_TREND_EXPANSION", "풀 확정 뒤 등록 — Next Alpha #6 H4 전용");
 
     /** B_VALIDATION_PREREG.md §2 의 21코인 — 개수가 아니라 이 목록과 정확히 같아야 실행한다(리뷰 4차). */
     static final List<String> COINS = List.of(

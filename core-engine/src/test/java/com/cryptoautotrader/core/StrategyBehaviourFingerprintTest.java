@@ -102,7 +102,7 @@ class StrategyBehaviourFingerprintTest {
             Map.entry("COMPOSITE_MOMENTUM_ICHIMOKU", "e6e31f1d28c1a7be"),
             Map.entry("COMPOSITE_MOMENTUM_ICHIMOKU_V2", "243001c860725068"),
             Map.entry("COMPOSITE_MTF_BTC", "b116e94ce262c8ab"),
-            Map.entry("COMPOSITE_MTF_BTC_STRICT", "b116e94ce262c8ab"),
+            // COMPOSITE_MTF_BTC_STRICT는 2026-12-21 FD17 2차로 실행 레지스트리 퇴역 완료(No-op 중복).
             Map.entry("COMPOSITE_MTF_CONFIRMED", "6123e8904316362f"),
             Map.entry("COMPOSITE_MTF_MOMENTUM", "243001c860725068"),
             // 2026-09-25 추가 — 전향 검증 팔 A. 이 합성 트레이스에서는 Supertrend 필터가
@@ -223,7 +223,7 @@ class StrategyBehaviourFingerprintTest {
                 .forEach(g -> groups.add(String.join(" == ", g)));
 
         java.util.SortedSet<String> known = new java.util.TreeSet<>(List.of(
-                "COMPOSITE_BREAKOUT == COMPOSITE_MTF_BTC == COMPOSITE_MTF_BTC_STRICT",
+                "COMPOSITE_BREAKOUT == COMPOSITE_MTF_BTC",
                 "COMPOSITE_MOMENTUM_ICHIMOKU_V2 == COMPOSITE_MTF_MOMENTUM == COMPOSITE_MTF_MOMENTUM_CLOSED",
                 "COMPOSITE_MTF_CONFIRMED == COMPOSITE_REGIME_ROUTER"
         ));

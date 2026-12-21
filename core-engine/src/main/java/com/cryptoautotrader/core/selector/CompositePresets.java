@@ -172,19 +172,11 @@ public final class CompositePresets {
                         new SupertrendStrategy(),
                         4, false, true));   // strictHtf=false, htfClosedOnly=true
 
-        // ⚠️ DEPRECATED (2026-08-24) — strictHtf가 구조적으로 무효라 COMPOSITE_MTF_BTC와 동일하다.
-        //    HTF 확인자 SupertrendStrategy는 데이터만 있으면 절대 HOLD를 내지 않고(추세선 위=BUY /
-        //    아래=SELL 이분법), getMinimumCandleCount()=max(ltf, 4×12)라 호출 시점에 HTF 캔들 12개가
-        //    보장된다 → strictHtf가 갈리는 두 분기가 모두 도달 불가.
-        //    운영 실측: 두 전략의 청산 43건이 코인·진입시각·손익까지 전부 동일(진입 차 30ms).
-        //    증명: core-engine SupertrendStrictHtfNoOpTest.
-        //    등록은 남긴다 — 과거 세션 조회와 재활성화 경로를 깨지 않기 위해서다.
-        //    되살리려면 HTF 확인자를 HOLD를 낼 수 있는 전략으로 교체할 것.
-        m.put("COMPOSITE_MTF_BTC_STRICT", () ->
-                new MtfConfirmedStrategy("COMPOSITE_MTF_BTC_STRICT",
-                        breakoutCore("COMPOSITE_MTF_BTC_STRICT_CB"),
-                        new SupertrendStrategy(),
-                        4, true));  // strictHtf=ON
+        // [FD17 2차 퇴역 완료, 2026-12-21] COMPOSITE_MTF_BTC_STRICT 실행 등록 제거:
+        //   - 구조 증명: SupertrendStrictHtfNoOpTest(strictHtf 분기 도달 불가 → COMPOSITE_MTF_BTC와 100% 동일)
+        //   - 운영 DB 실측(docs/evidence/fd17-strategy-review-20261221/usage-readonly.txt):
+        //     LIVE/DYNAMIC/PAPER RUNNING 0, 보유 0, 보호 66세션 미포함, 마지막 로그 2026-08-24(4개월 정지).
+        //   - 과거 DB 세션·로그 표시 호환성은 web-api StrategyCatalog(LEGACY_HIDDEN, implemented=false)에서 보존한다.
 
         // COMPOSITE_PULLBACK_MTF: "강한 추세 중 눌림목 회복" — 기존 돌파/모멘텀 쏠림과 직교.
         //   진입: H4 Supertrend 상승 + H1 종가>EMA200 + RSI 40~55 + EMA20/VWAP 눌림 후 회복 + ADX≥18
