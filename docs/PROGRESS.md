@@ -1,7 +1,7 @@
 # 최근 작업 이력
 
 **12-21 09:34 주말 점검 (사용자 읽기 전용, 수용):**
-- 12-21 03:45 시세 장애 재발에 새 판정이 처음 실동작: #217 무노출 보류·RUNNING 유지, #96 노출 정지·청산(주말 실현 +76 KRW). FD05 4일 무경보로 활성화 확인 종료. 근거: [현재 인계](CURRENT_HANDOFF.md)
+- 12-21 03:45 시세 장애 재발에 새 판정이 처음 실동작: #217 무노출 보류·RUNNING 유지, #96 노출 정지·청산(주말 실현 +76 KRW). FD05 4일 무경보로 활성화 확인 종료. 03:45 DOWN은 상태 점검 단독 실패(오탐) 판정, #96 사용자 재개. 근거: [현재 인계](CURRENT_HANDOFF.md) · [오탐 판정](evidence/exchange-health-false-positive-20261221/README.md)
 
 **12-18 11:07 실거래 재개·FD05 활성화 (사용자 실행, 수용):**
 - `2c6ec2ce → 4a1f090e` 배포, `LIVE #217`·`DYNAMIC #96` `RUNNING`, FD05 워치독 ON(compose `0c098dbe…c5c8`). FD05 스크립트 bash 정규식 회귀 `8ab7b899` 수정. 근거: [유지보수 창 기록](evidence/maintenance-window-20261218/README.md)
