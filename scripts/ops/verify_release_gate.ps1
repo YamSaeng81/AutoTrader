@@ -3,7 +3,7 @@
     FD09 원커맨드 릴리즈 게이트 자동 검증 스크립트 (읽기 전용 검증, 운영 접속·환경 변경 없음)
 
 .DESCRIPTION
-    운영 증분 배포 또는 커밋 전 아래 7개 릴리즈 게이트를 자동으로 점검하고 요약(선택 시 JSON 리포트)을 출력한다.
+    운영 증분 배포 또는 커밋 전 아래 릴리즈 게이트를 자동으로 점검하고 요약(선택 시 JSON 리포트)을 출력한다.
       G1. Git 작업 트리 · 금지 산출물(.env/백업/키/번들/캐시 노출) 점검
       G2. 변경 텍스트 민감정보(시크릿·개인키·실제 토큰) 정적 스캔
       G3. 서버 쉘 스크립트(scripts/ops/*.sh) 순수 LF 줄바꿈 + PowerShell(*.ps1) AST 구문 검증
@@ -11,6 +11,9 @@
       G5. Grafana 대시보드 JSON 유효성 · 패널 ID 유일성 · gridPos 비겹침 검증
       G6. Python 오프라인 연구 테스트(pytest, 외부 네트워크 0건)
       G7. Backend 핵심 회귀 스위트(Gradle) + Frontend(vitest · tsc · build)
+      G8. 운영 실행 경계·전체 PS1 BOM·PS5.1 파서·롤백 계약 (실제 SSH 0회)
+      G9. Git 전체 추적 파일 금지 산출물·민감정보·운영 셸 LF
+    -OnlyOpsGate는 G8/G9만 실행한다. 기존 SkipGradle/SkipFrontend/SkipPython은 유지한다.
 #>
 [CmdletBinding()]
 param(
@@ -19,6 +22,7 @@ param(
     [switch]$SkipGradle,
     [switch]$SkipFrontend,
     [switch]$SkipPython,
+    [switch]$OnlyOpsGate,
     [string]$ReportPath = ""
 )
 
@@ -58,6 +62,7 @@ try {
     $branch = (git rev-parse --abbrev-ref HEAD).Trim()
     Write-Host "=== FD09 릴리즈 게이트 검증 시작 (HEAD=$headSha, branch=$branch) ===" -ForegroundColor Cyan
 
+    if (-not $OnlyOpsGate) {
     # G1: 금지 산출물 점검
     $sw = [System.Diagnostics.Stopwatch]::StartNew()
     $statusLines = @(git status --porcelain)
@@ -266,6 +271,7 @@ print(f'files={len(files)}, panels={total_panels}, overlaps=0')
             "--tests", "com.cryptoautotrader.api.service.Fd13ExecutionDriftAndApiTest",
             "--tests", "com.cryptoautotrader.api.service.EngineParityTest",
             "--tests", "com.cryptoautotrader.api.service.EngineBehaviorParityTest",
+            "--tests", "com.cryptoautotrader.api.service.Fd12EngineContractParityTest",
             "--tests", "com.cryptoautotrader.api.service.StrategyStrictDeprecatedAndListStatusTest",
             "--tests", "com.cryptoautotrader.api.service.H4TrendExpansionPaperIsolationTest",
             "--tests", "com.cryptoautotrader.api.service.H4TrendExpansionEndToEndFlowTest",
@@ -310,6 +316,87 @@ print(f'files={len(files)}, panels={total_panels}, overlaps=0')
             -Detail "unit=$rcUnit, tsc=$rcTsc, build=$rcBuild" `
             -DurationSec $sw.Elapsed.TotalSeconds
     }
+
+    } # Existing G1-G7B remain unchanged in the default mode.
+
+    # G8: Run only local self-tests in a fresh Windows PowerShell 5.1 process.
+    $sw = [System.Diagnostics.Stopwatch]::StartNew()
+    $opsIssues = @()
+    $ps51 = Join-Path $env:SystemRoot 'System32/WindowsPowerShell/v1.0/powershell.exe'
+    if (-not (Test-Path $ps51)) { throw 'G8 requires Windows PowerShell 5.1' }
+    if ($PSVersionTable.PSVersion.Major -ne 5 -or $PSVersionTable.PSVersion.Minor -ne 1) {
+        throw 'Run this gate with Windows PowerShell 5.1 to validate its parser contract'
+    }
+    $strictUtf8 = New-Object System.Text.UTF8Encoding($false, $true)
+    $opsFiles = @(Get-ChildItem scripts/ops -Filter '*.ps1' -File -Recurse)
+    foreach ($file in $opsFiles) {
+        $bytes = [IO.File]::ReadAllBytes($file.FullName)
+        if ($bytes.Length -lt 3 -or $bytes[0] -ne 239 -or $bytes[1] -ne 187 -or $bytes[2] -ne 191) {
+            $opsIssues += "$($file.Name): missing BOM"
+        }
+        try { $text = $strictUtf8.GetString($bytes) } catch { $opsIssues += "$($file.Name): invalid UTF8"; continue }
+        $tokens = $null; $errors = $null
+        $null = [Management.Automation.Language.Parser]::ParseFile($file.FullName, [ref]$tokens, [ref]$errors)
+        if ($errors.Count) { $opsIssues += "$($file.Name): parser errors=$($errors.Count)" }
+        if ($text -match '(?im)^\s*\$OutputEncoding\s*=\s*\[System\.Text\.Encoding\]\s*::\s*UTF8\b') {
+            $opsIssues += "$($file.Name): prohibited OutputEncoding assignment"
+        }
+    }
+    foreach ($test in @('test_ops_exec_guard.ps1', 'test_fd07_rollback_compat.ps1')) {
+        & $ps51 -NoProfile -NonInteractive -ExecutionPolicy Bypass -File (Join-Path $RepoRoot "scripts/ops/$test") | Out-Host
+        if ($LASTEXITCODE -ne 0) { $opsIssues += "${test}: exit=$LASTEXITCODE" }
+    }
+    $sw.Stop()
+    Add-GateResult 'G8' '운영 실행 경계·BOM·PS5.1 파서·롤백 계약' ($opsIssues.Count -eq 0) `
+        $(if ($opsIssues.Count) { $opsIssues -join '; ' } else { "$($opsFiles.Count) ps1 BOM/parser/encoding PASS; local self-tests PASS (real SSH=0)" }) $sw.Elapsed.TotalSeconds
+
+    # G9: Scan every tracked file, including unchanged files. Never print secret values.
+    $sw = [System.Diagnostics.Stopwatch]::StartNew()
+    $trackedIssues = @()
+    $workingShellCr = 0
+    $trackedPaths = @(git -c core.quotepath=false ls-files)
+    if ($LASTEXITCODE -ne 0) { throw 'git ls-files failed' }
+    foreach ($path in $trackedPaths) {
+        if ($path -match '(^|/)\.env($|\.)' -and $path -notmatch '\.(example|sample|template)$' -or
+            $path -match '\.(pem|key|p12|pfx)$' -or $path -match '(^|/)(id_rsa|id_ed25519)$') {
+            $trackedIssues += "${path}: forbidden artifact"
+        }
+        if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { $trackedIssues += "${path}: missing tracked file"; continue }
+        $bytes = [IO.File]::ReadAllBytes((Join-Path $RepoRoot $path))
+        $text = [Text.Encoding]::UTF8.GetString($bytes)
+        if ($path -match '^scripts/ops/.*\.sh$' -and $text.IndexOf([char]13) -ge 0) {
+            $workingShellCr++ # Git input is checked below; do not rewrite Windows checkouts.
+        }
+        if ($path -match '\.bundle$') {
+            # Existing SHA256SUMS.bundle files are text manifests, not Git bundles.
+            $isChecksumManifest = (Split-Path -Leaf $path) -eq 'SHA256SUMS.bundle' -and
+                $text.Trim() -match '\A[0-9a-fA-F]{64} [ *][^\r\n]+(?:\r?\n[0-9a-fA-F]{64} [ *][^\r\n]+)*\z'
+            if (-not $isChecksumManifest) { $trackedIssues += "${path}: forbidden bundle" }
+        }
+        if ($text.IndexOf([char]0) -ge 0) { continue } # binary
+        if ($text -match '-----BEGIN (RSA |EC |OPENSSH |ENCRYPTED )?PRIVATE KEY-----' -or
+            $text -match '(gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{60,}|sk-[A-Za-z0-9]{32,}|AIza[0-9A-Za-z_-]{35})') {
+            $trackedIssues += "${path}: private key/token pattern"
+        }
+        foreach ($match in [regex]::Matches($text, '(?im)\b(?:UPBIT|BITHUMB|BINANCE)_(?:ACCESS_KEY|SECRET_KEY|API_KEY|API_SECRET)\s*=\s*(?:"([^"\r\n]*)"|''([^''\r\n]*)''|([^\s,#;''"]+))')) {
+            $value = ($match.Groups[1].Value + $match.Groups[2].Value + $match.Groups[3].Value).Trim()
+            $knownFixture = $value -cin @('rt-access-key', 'rt-secret-key-0123456789abcdef0123456789abcdef',
+                'ob-access-key', 'ob-secret-key-0123456789abcdef0123456789abcdef')
+            $knownFixture = $knownFixture -or ($path -eq 'docs/evidence/broker-smoke-now2-20261128/test_boundaries.py' -and $value -ceq 'OTHER')
+            $scannerExpression = $path -eq 'scripts/security-check.sh' -and $value -ceq '[A-Za-z0-9+/]{20'
+            if ($value -and -not $knownFixture -and -not $scannerExpression -and $value -notmatch '^(#|\$|<|\{|your[_ -]|replace|example|sample|dummy|test|fake|changeme|placeholder|xxx)' ) {
+                $trackedIssues += "${path}: exchange credential assignment"
+            }
+        }
+    }
+    $indexEol = @(git ls-files --eol -- 'scripts/ops/*.sh')
+    if ($LASTEXITCODE -ne 0) { throw 'git EOL scan failed' }
+    foreach ($line in $indexEol) {
+        if ($line -match 'i/(crlf|mixed)') { $trackedIssues += "$(($line -split "`t")[-1]): index CRLF/mixed" }
+    }
+    $sw.Stop()
+    Add-GateResult 'G9' '추적 파일 금지 산출물·민감정보·셸 Git LF' ($trackedIssues.Count -eq 0) `
+        $(if ($trackedIssues.Count) { $trackedIssues -join '; ' } else { "$($trackedPaths.Count) tracked files scanned; violations=0; index shell LF; checkout CR=$workingShellCr" }) $sw.Elapsed.TotalSeconds
 
     $allPassed = ($gates | Where-Object { -not $_.passed }).Count -eq 0
     $report = [PSCustomObject]@{
