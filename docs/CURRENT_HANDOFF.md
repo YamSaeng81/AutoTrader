@@ -1,5 +1,15 @@
 # 현재 인계
 
+**12-22 08:16 KST 아침 운영 건전성 점검 (사용자 `verify_prod_health_readonly.ps1 -Hours 24`, 읽기 전용, `ba6eb109` 유지):**
+- `HEAD=ba6eb109`, `COMPOSE_SHA=0c098dbe…c5c8`, Backend `UP`, Flyway `V103`.
+- 실거래 `LIVE #217`(20,200원) · `DYNAMIC #96`(10,067.54원) 모두 `RUNNING`, 활성 포지션·미결/UNKNOWN 주문·정산대기 `0`.
+- `2026-12-22 00:02 KST` `EXCHANGE_OUTAGE_HOLD_RELEASED` 1건 성공(야간 일시 시세 장애 시 무노출 진입 보류→자동 복구 정상 동작, 비상정지 0건).
+- `BRIEFING_DAILY` 05:00 정상 전송(`3/3 success=t`), 전향 3트랙(A/B `9+9`·Arm C `9`·Alpha #6 `4`) `RUNNING`, 보호 66세션 `63R/3S`, 백업 8개(`168M`)·디스크 `51%`.
+- 특이 관측: 최근 24h 주문 0건이나 `DYNAMIC #96` `12-22 07:05 KST` `CLOSED` 1건(`realized_krw=0`) 기록 → 후속 알림·정산 대조 스크립트로 `exit_reason`(`ENTRY_REJECTED` 여부) 확인 예정.
+
+**12-21 오후~야간 로컬 완결 (운영 재배포 미실행, 백엔드 `src/main`·Flyway·compose 0변경, `origin` push 완료 `0c2ec610`):**
+- 코드 전용 AST Graphify 갱신(`.graphifyignore`, 544파일, LLM 0토큰), FD16 3차 실제 운영 백업(`backup_20261221_051637.sql.gz`, 1.46GB) 격리 복원 실측 PASS([증적](evidence/fd16-restore-drill-20261221/README.md)), 12월 말 종합 평가 1-SSH 리허설 PASS([사전점검](evidence/december-evaluation-preflight-20261221/README.md)), FD14 사전 설계서 + Dev 전환 시뮬레이터([설계서](FD14_STRATEGY_SELECTOR_DESIGN_20261221.md), `pytest 9/9`), FD10 격리 스케줄러 지연/회복 실측([증적](evidence/fd10-scheduler-recovery-20261221/README.md)), FD13 FE 차단 사유 한국어 라벨 + 잔여 운영 3종 FD08 통일 + [PaperTradingService 분해 설계서](PAPER_TRADING_SERVICE_DECOMPOSITION_DESIGN_20261221.md), 전체 릴리즈 게이트 `G1~G9` PASS([야간 인계](evidence/overnight-summary-20261222/README.md)).
+
 **12-21 13:54 KST 운영 증분 배포 완료 (`be4701d5 → ba6eb109`, 사용자 승인·실행, Flyway V103 · compose `0c098dbe…c5c8` 불변):**
 - **사후 검증 PASS:** Frontend HTTP 307, `LIVE #217`(`DAILY_SMA20`/BTC/H1) · `DYNAMIC #96`(`CMI_V2`/H1) `RUNNING`, `paper_running = 107`, 릴리즈 게이트 `G1~G9` 11/11 PASS([증적](evidence/release-gate-final-20261221.json)). 증분 배포 기본 `BaseCommit=ba6eb109` 동기화 완료.
 - **반영 내용 (매매 판단/실행 로직 0변경, Flyway 0건):**
@@ -101,12 +111,12 @@
 - **`DYNAMIC REAL` `EXCHANGE_DOWN` 패치 운영 배포 (`12-10 14:51`):** `LiveTradingService(@Order(10))` · `DynamicTradingService(@Order(20), 비트랜잭션 코디네이터 + closeOpenPositionsInTx + 정리 대기 안전망)` 패치 적용. [설계·리뷰 기록](EXCHANGE_DOWN_DYNAMIC_FIX_DESIGN_20261210.md)
 - **인프라 정비 완료 (`12-10 14:17`):** Stage-C `docker-compose.prod.yml` 적용(5개 이미지 digest 고정 + `db`/`backend`/`grafana`/`prometheus` `127.0.0.1` 격리). [단계 C 완료 기록](INFRA_HARDENING_PLAN_20261208.md)
 
-## 현재 접점 (2026-12-21 13:54 KST 운영 배포 `ba6eb109` 기준)
+## 현재 접점 (2026-12-22 08:16 KST 확인 · 서버 운영 기준 `ba6eb109` 유지)
 
 | 접점 | 확인된 상태 · 기준 |
 |---|---|
 | 서버 소스·이미지 | `ba6eb109` · Flyway V103 · `ExitRuleFormula.BACKTEST_RULESET_VERSION = 6` · 서버 compose `SHA-256: 0c098dbe…c5c8` (5개 이미지 digest 고정 + FD03·FD06 활성, FD05 워치독 ON, FD05 롤백 백업 `.stagec-56283f2b`) |
-| 최신 실제 확인 | 2026-12-21 13:54 KST: HEAD `ba6eb109`, HTTP 307, `LIVE #217`/`DYNAMIC #96` `RUNNING`, `paper_running=107`, 릴리즈 게이트 G1~G9 PASS. [게이트 증적](evidence/release-gate-final-20261221.json) |
+| 최신 실제 확인 | 2026-12-22 08:16 KST(읽기 전용 헬스): HEAD `ba6eb109`(서버 운영 기준, 로컬 `0c2ec610` 미배포), UP, Flyway V103, `LIVE #217`/`DYNAMIC #96` `RUNNING`, 미결·정산대기 0. 직전 배포 검증 2026-12-21 13:54 KST: HEAD `ba6eb109`, HTTP 307, `LIVE #217`/`DYNAMIC #96` `RUNNING`, `paper_running=107`, 릴리즈 게이트 G1~G9 PASS. [게이트 증적](evidence/release-gate-final-20261221.json) |
 | 실거래 세션 | **LIVE #217** (`DAILY_SMA20`/KRW-BTC/20,200원) **`RUNNING`** · **DYNAMIC #96** (`CMI_V2`/H1/10,000원) **`RUNNING`** · (`#216/#95`·`#203`·`#94` 기록 보존) |
 | 전향 모의 A/B/C | **A/B 9쌍 (`#607..615` ON vs `#616..624` OFF)** `T0 = 2026-12-15 08:29:00 KST` ([A/B 사전등록](F1F2_FORWARD_AB_PREREG_20261215.md)) · **Arm C (`#625..633`, `F1+F2 + VT 2.5%` 9세션)** `T0_VT = 2026-12-15 12:58:00 KST`, `RUNNING` ([Arm C 사전등록](F1F2_VT_FORWARD_ARM_C_PREREG_20261215.md)) |
 | 안전 한도·감시 | `TRIAL_COST_CAP_MEMBERS=LIVE:203,LIVE:215,DYNAMIC:94,DYNAMIC:95,LIVE:216,LIVE:217,DYNAMIC:96` (누적 50,000원 유지) · `SUPERVISION_LEASE` 비활성화(`.env.bak-20261210` 백업) · `EXCHANGE_DOWN` 시 무노출 세션 신규 진입 보류, 노출 세션 비상 정지·청산 · FD01 신규 진입 일시중지/월 한도(기본 0 비활성) 가드 탑재 |

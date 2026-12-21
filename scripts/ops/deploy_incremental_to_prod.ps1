@@ -28,6 +28,7 @@ param(
     [string]$SshUser = "manicstr",
     [string]$BaseCommit = "ba6eb109",
     [string]$ExpectedComposeSha = "0c098dbed11fe5a7083a791a3e344358c3a5f7f3af3ebb285811b7019f05c5c8",
+    [switch]$FrontendOnly,
     [switch]$SkipUpload
 )
 
@@ -66,6 +67,18 @@ try {
 
     if ($headSha.StartsWith($BaseCommit)) {
         throw "로컬 HEAD($headShort)가 이미 운영 기준($BaseCommit)과 동일합니다. 배포할 새 커밋이 없습니다."
+    }
+
+    if ($FrontendOnly) {
+        $backendChanged = @(git diff --name-only "${BaseCommit}..HEAD" | Where-Object {
+            $_ -match '^(web-api|core-engine|strategy-lib|exchange-adapter)/src/main/' -or
+            $_ -match '^web-api/Dockerfile$' -or
+            $_ -match '^(build\.gradle|settings\.gradle)$'
+        })
+        if ($backendChanged.Count -gt 0) {
+            throw "-FrontendOnly 모드는 백엔드 프로덕션 변경이 0건일 때만 허용됩니다. 변경된 백엔드 파일:`n$($backendChanged -join "`n")"
+        }
+        Write-Host "[안전 확인] -FrontendOnly: 백엔드 프로덕션(src/main·Dockerfile·gradle) 변경 0건 확인 → backend 무중단, frontend만 빌드·재기동합니다." -ForegroundColor Green
     }
 
     Write-Host "=== [1/4] 로컬 git bundle 생성 ($BaseCommit..$headShort) ===" -ForegroundColor Cyan
@@ -212,7 +225,8 @@ if ($rcPre -ne 0) {
 
 Write-Host ""
 Write-Host "사전 안전 점검(포지션 0 / 미결 0 / Stage-C SHA 일치 / 충돌 0) 통과!" -ForegroundColor Green
-$confirm = Read-Host "운영 서버를 $BaseCommit -> $headShort 으로 전환하고 backend/frontend를 재빌드·재기동할까요? (진행하려면 YES 입력)"
+$confirmTarget = if ($FrontendOnly) { "frontend만 재빌드·재기동(backend 무중단)" } else { "backend/frontend를 재빌드·재기동" }
+$confirm = Read-Host "운영 서버를 $BaseCommit -> $headShort 으로 전환하고 $confirmTarget 할까요? (진행하려면 YES 입력)"
 if ($confirm -ne "YES") {
     Write-Host "사용자가 배포를 취소했습니다. 서버 상태는 변경되지 않았습니다." -ForegroundColor Yellow
     exit 0
@@ -226,12 +240,14 @@ Write-Host "=== [3/4] 운영 서버 코드 전환 + Stage-C compose 보존 + bac
 Write-Host "※ 빌드(backend Gradle + frontend Next.js)에 약 3~5분 걸릴 수 있습니다." -ForegroundColor Yellow
 Write-Host "※ OpenSSH가 비밀번호를 직접 요청합니다." -ForegroundColor Yellow
 
+$deployServices = if ($FrontendOnly) { "frontend" } else { "backend frontend" }
 $deployScript = @"
 set -euo pipefail
 cd "`$HOME/crypto_trader/AutoTrader"
 TARGET_SHA="$headSha"
 EXPECTED_COMPOSE_SHA="$ExpectedComposeSha"
 BUNDLE_PATH="$remoteBundle"
+DEPLOY_SERVICES="$deployServices"
 "@ + @'
 
 echo "=== 1. 직전 실자금 포지션/미결 최종 재확인 ==="
@@ -264,11 +280,11 @@ if [[ "$RESTORED_SHA" != "$EXPECTED_COMPOSE_SHA" ]]; then
   exit 22
 fi
 
-echo "=== 4. backend & frontend Docker 이미지 빌드 ==="
-docker compose -f docker-compose.prod.yml build backend frontend
+echo "=== 4. Docker 이미지 빌드 ($DEPLOY_SERVICES) ==="
+docker compose -f docker-compose.prod.yml build $DEPLOY_SERVICES
 
-echo "=== 5. backend & frontend 재기동 (db/db-backup/redis/prometheus/grafana 무중단, graceful 90s) ==="
-docker compose -f docker-compose.prod.yml up -d --no-deps -t 90 backend frontend
+echo "=== 5. 재기동 ($DEPLOY_SERVICES — 나머지 컨테이너 무중단, graceful 90s) ==="
+docker compose -f docker-compose.prod.yml up -d --no-deps -t 90 $DEPLOY_SERVICES
 
 echo "=== 6. backend /actuator/health 기동 대기 (최대 120초) ==="
 HEALTH_OK=0
