@@ -1,5 +1,9 @@
 # 현재 인계
 
+**12-21 10:13 KST 헬스 오탐 개선 배포 완료 (`4a1f090e → be4701d5`, 사용자 승인·실행, compose `0c098dbe…c5c8` 불변):**
+- 상태 점검만 3회 실패하고 최근 90초 안에 공개 시세 REST 200 또는 실제 WS 틱이 있으면 DOWN 선언 보류(DEGRADED + 신규 진입 보류, 구간당 알림 1회), 실패 시 점검 연결 재생성. 모든 시세 경로가 멈추면 종전대로 DOWN. web-api 1,973건 실패 1(기존 날짜 의존). [판정·구현](evidence/exchange-health-false-positive-20261221/README.md)
+- 사후 10:13 점검: HEAD `be4701d5`, UP, `LIVE #217`·`DYNAMIC #96` `RUNNING`(**#96 새 started_at `2026-12-21 09:38:50 KST`**), 보유·미결·정산대기 0, 장애 알림 0건. 증분 배포 기본 `BaseCommit=be4701d5`.
+
 **12-21 09:34 KST 주말 점검 (사용자 `verify_prod_health_readonly.ps1 -Hours 80`, 읽기 전용):**
 - **12-21 03:45 업비트 시세 장애 재발 → 새 판정 첫 실동작:** `EXCHANGE_DOWN` 03:45 → `LIVE #217`(무노출) **보류로 `RUNNING` 유지** · `DYNAMIC #96`(12-20 23:05 매수 보유, 노출) **비상정지·청산**(03:45:17, SELL FILLED) → 03:47 UP·보류 해제. 알림 `EXCHANGE_OUTAGE_HOLD` 2(LIVE/DYNAMIC 처리 결과)·`_RELEASED` 3·`DYN_EMERGENCY` 1. 실자금 보유·미결·정산대기 0. **09:38 로그 판정: 시세 계열 장애가 아닌 상태 점검 단독 실패(오탐)** — 같은 구간 캔들 REST 수집·주문 API 정상. [오탐 판정](evidence/exchange-health-false-positive-20261221/README.md)
 - **#96 주말 성과:** 매수·매도 각 2건 체결, 청산 2건 실현 +76 KRW, 가용 10,067.54원. **사용자가 12-21 오전 재개**(새 started_at은 다음 읽기에서 기록). 개선 후보(DOWN 전 교차 확인 등)는 사용자 결정 대기.

@@ -37,3 +37,7 @@
 - 실제 장애 시 지연: 마지막 시세 성공이 첫 점검 실패와 거의 같은 시각이면 3회째(약 90초 뒤)에 근거가 경계에 걸려 DOWN이 한 주기(약 40초) 늦어질 수 있다. 12-17은 3회째 시점에 시세 정지가 약 125초째라 그대로 DOWN이었다.
 - 남는 한계: 점검 요청만 장시간 계속 실패하면(시세는 정상) 그동안 신규 진입 보류가 이어진다. 알림·30초마다 WARN 로그로 드러나며, 연결 재생성으로 멈춘 연결 원인은 다음 점검에서 끊긴다.
 - 시험: 신규 `ExchangeHealthProbeOnlyFailureTest` 6건(12-21 재현·WS 근거·12-17 형태 DOWN 유지·근거 소멸 시 DOWN·WS 연결은 근거 아님·구간당 알림 1회), `UpbitQuotationLivenessTest` 1건. 기존 DOWN 경로 시험 2개는 근거 없음으로 고정해 종전 계약 유지. 전체 `:exchange-adapter:test :web-api:test --offline --continue`(12-21): exchange-adapter 19건 실패 0, web-api **1,973건 · 실패 1 · 건너뜀 166**(실패는 기존 날짜 의존 `EntryPriorityRoundsTest`).
+
+## 운영 반영
+
+- 12-21 사용자 배포 `4a1f090e → be4701d5`(compose `0c098dbe…c5c8` 불변). 10:13 KST 사후 점검: HEAD `be4701d5`, UP, `#217`·`#96` RUNNING(`#96` started 09:38:50), 보유·미결·정산대기 0, 장애 알림 0건.

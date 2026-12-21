@@ -1,5 +1,8 @@
 # 최근 작업 이력
 
+**12-21 10:13 헬스 오탐 개선 배포 (사용자 실행, 수용):**
+- `4a1f090e → be4701d5`: 상태 점검 단독 실패는 DOWN 선언 보류(시세 REST·WS 교차 확인), 점검 연결 재생성. #217·#96 RUNNING 유지. 근거: [판정·구현](evidence/exchange-health-false-positive-20261221/README.md)
+
 **12-21 09:34 주말 점검 (사용자 읽기 전용, 수용):**
 - 12-21 03:45 시세 장애 재발에 새 판정이 처음 실동작: #217 무노출 보류·RUNNING 유지, #96 노출 정지·청산(주말 실현 +76 KRW). FD05 4일 무경보로 활성화 확인 종료. 03:45 DOWN은 상태 점검 단독 실패(오탐) 판정, #96 사용자 재개. 근거: [현재 인계](CURRENT_HANDOFF.md) · [오탐 판정](evidence/exchange-health-false-positive-20261221/README.md)
 
