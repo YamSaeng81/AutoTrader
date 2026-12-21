@@ -53,6 +53,7 @@ class EntryPriorityRoundsTest extends IntegrationTestBase {
     private static final List<String> EXPECTED = List.of("KRW-IOTA", "KRW-CRO", "KRW-NEAR");
 
     @Autowired private EntryPriorityRounds rounds;
+    @Autowired private EntryClock entryClock;
     @Autowired private OrderExecutionEngine orderExecutionEngine;
     @Autowired private CapitalPoolLimits limits;
     @Autowired private PoolLossGuard poolLossGuard;
@@ -92,6 +93,7 @@ class EntryPriorityRoundsTest extends IntegrationTestBase {
 
     @AfterEach
     void tearDown() {
+        entryClock.setForTest(null);
         rounds.setForcedForTest(false);
         cleanSessions();
         jdbc.update("DELETE FROM capital_stage_baseline WHERE stage = ?", limits.getStage());
@@ -194,6 +196,7 @@ class EntryPriorityRoundsTest extends IntegrationTestBase {
         assertThat(calls).isEmpty();
 
         Instant after = EntryPriorityRounds.deadline(round);
+        entryClock.setForTest(java.time.Clock.fixed(after, java.time.ZoneOffset.UTC));
         List<EntryPriorityRounds.Outcome> outcomes = Collections.synchronizedList(new ArrayList<>());
         CountDownLatch go2 = new CountDownLatch(1);
         var a = pool.submit(() -> { go2.await(); outcomes.addAll(rounds.processDue(after)); return null; });
@@ -322,6 +325,7 @@ class EntryPriorityRoundsTest extends IntegrationTestBase {
             go.countDown();
             for (var f : fs) assertThat(f.get(10, TimeUnit.SECONDS)).isNull();
             pool.shutdown();
+            entryClock.setForTest(java.time.Clock.fixed(EntryPriorityRounds.deadline(round), java.time.ZoneOffset.UTC));
             List<EntryPriorityRounds.Outcome> out = rounds.processDue(EntryPriorityRounds.deadline(round));
             List<Long> approved = out.stream().filter(o -> o.reason() == null).map(o -> o.candidate().sessionId()).toList();
             System.out.println("[동순위] 접수순서=" + arrival + " → 승인=" + approved);
@@ -465,6 +469,7 @@ class EntryPriorityRoundsTest extends IntegrationTestBase {
         assertThat(rounds.submit(c, EntryPriorityRounds.deadline(round).plusSeconds(1))).contains("회차 마감 뒤 도착");
         assertThat(rounds.submit(c, round.candleOpenTime().plus(61, ChronoUnit.MINUTES))).isNull();
         assertThat(rounds.submit(c, round.candleOpenTime().plus(62, ChronoUnit.MINUTES))).contains("이미 있다");
+        entryClock.setForTest(java.time.Clock.fixed(EntryPriorityRounds.deadline(round), java.time.ZoneOffset.UTC));
         assertThat(rounds.processDue(EntryPriorityRounds.deadline(round))).hasSize(1);
         // 처리된 회차에는 다시 넣을 수 없다(시각이 마감 전이라도).
         assertThat(rounds.submit(c, round.candleOpenTime().plus(61, ChronoUnit.MINUTES))).contains("회차 마감 뒤 도착");

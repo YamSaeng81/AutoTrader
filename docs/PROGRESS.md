@@ -1,5 +1,8 @@
 # 최근 작업 이력
 
+**12-21 12:43 전향 모의 1주 차 통합 리포트 · 상태 문서/테스트 정리 (사용자 읽기 실행, 수용):**
+- 1-SSH 통합 리포트(`report_forward_weekly_prod.ps1`, UTF-8 BOM 보정)로 H1 A/B(18/18 RUNNING, ON `+0.18%` vs OFF `-0.58%`, 필터 첫 분기 확인)·Arm C(VT 2.5% 축소 `800만→656만` 최초 실증, G8 0/0)·Alpha #6(4/4 RUNNING, H4 `927봉` PASS, BTC EMA180 차단 정상)·실거래 `#217/#96` RUNNING 확인. `EntryPriorityRoundsTest` 시계 고정 10/10 PASS(프로덕션 0변경), `CURRENT_HANDOFF` 접점 최신화. 근거: [리포트 원문](evidence/forward-weekly-report-20261221.txt) · [사전검증](evidence/forward-weekly-preflight-20261221/README.md)
+
 **12-21 10:13 헬스 오탐 개선 배포 (사용자 실행, 수용):**
 - `4a1f090e → be4701d5`: 상태 점검 단독 실패는 DOWN 선언 보류(시세 REST·WS 교차 확인), 점검 연결 재생성. #217·#96 RUNNING 유지. 근거: [판정·구현](evidence/exchange-health-false-positive-20261221/README.md)
 

@@ -1,0 +1,146 @@
+Permission denied, please try again.
+========================================================================
+  ?꾪뼢 紐⑥쓽 ?듯빀 二쇨컙 由ы룷??(1-SSH, 100% READ ONLY)
+  議고쉶 ?쒓컖 (KST): 2026-12-21 12:43:19 KST
+========================================================================
+BEGIN
+[A]
+
+=== [1/3] 援곕퀎 ?⑹궛 ?붿빟 (ON #607..615 vs OFF #616..624, T0 ?댄썑 吏꾩엯 泥?궛 湲곗?) ===
+    arm     | running_cnt | closed_trades | strats | coins | win_pct | net_pf | exp_pct_per_trade | closed_pnl_krw | total_eq_pnl_krw | eq_ret_pct 
+------------+-------------+---------------+--------+-------+---------+--------+-------------------+----------------+------------------+------------
+ 1_ON_F1F2  |           9 |             1 |      1 |     1 |   100.0 |        |             2.007 |         160595 |           160595 |       0.18
+ 2_OFF_CTRL |           9 |             1 |      1 |     1 |   100.0 |        |             2.007 |         160595 |          -521153 |      -0.58
+(2 rows)
+
+
+=== [2/3] 9?띾퀎 ?곸꽭 鍮꾧탳 (ON vs OFF, ?꾪꽣 李⑤떒 嫄댁닔 ?ы븿) ===
+ coin_pair |         strategy_name          | arm | id  | status  | open_cnt | closed_cnt | eq_pnl_krw | ef_blocks 
+-----------+--------------------------------+-----+-----+---------+----------+------------+------------+-----------
+ KRW-BTC   | COMPOSITE_MOMENTUM_ICHIMOKU_V2 | ON  | 609 | RUNNING |        0 |          0 |          0 |         0
+ KRW-BTC   | COMPOSITE_MOMENTUM_ICHIMOKU_V2 | OFF | 618 | RUNNING |        0 |          0 |          0 |         0
+ KRW-BTC   | COMPOSITE_MTF_BTC              | ON  | 607 | RUNNING |        0 |          0 |          0 |         0
+ KRW-BTC   | COMPOSITE_MTF_BTC              | OFF | 616 | RUNNING |        0 |          0 |          0 |         0
+ KRW-BTC   | COMPOSITE_MTF_MOMENTUM         | ON  | 608 | RUNNING |        0 |          0 |          0 |         0
+ KRW-BTC   | COMPOSITE_MTF_MOMENTUM         | OFF | 617 | RUNNING |        0 |          0 |          0 |         0
+ KRW-ETH   | COMPOSITE_MOMENTUM_ICHIMOKU_V2 | ON  | 612 | RUNNING |        0 |          0 |          0 |         0
+ KRW-ETH   | COMPOSITE_MOMENTUM_ICHIMOKU_V2 | OFF | 621 | RUNNING |        0 |          0 |          0 |         0
+ KRW-ETH   | COMPOSITE_MTF_BTC              | ON  | 610 | RUNNING |        0 |          0 |          0 |         0
+ KRW-ETH   | COMPOSITE_MTF_BTC              | OFF | 619 | RUNNING |        0 |          0 |          0 |         0
+ KRW-ETH   | COMPOSITE_MTF_MOMENTUM         | ON  | 611 | RUNNING |        0 |          0 |          0 |         0
+ KRW-ETH   | COMPOSITE_MTF_MOMENTUM         | OFF | 620 | RUNNING |        0 |          0 |          0 |         0
+ KRW-SOL   | COMPOSITE_MOMENTUM_ICHIMOKU_V2 | ON  | 615 | RUNNING |        0 |          0 |          0 |         1
+ KRW-SOL   | COMPOSITE_MOMENTUM_ICHIMOKU_V2 | OFF | 624 | RUNNING |        1 |          0 |    -226039 |         0
+ KRW-SOL   | COMPOSITE_MTF_BTC              | ON  | 613 | RUNNING |        0 |          1 |     160595 |         1
+ KRW-SOL   | COMPOSITE_MTF_BTC              | OFF | 622 | RUNNING |        1 |          1 |     -69074 |         0
+ KRW-SOL   | COMPOSITE_MTF_MOMENTUM         | ON  | 614 | RUNNING |        0 |          0 |          0 |         1
+ KRW-SOL   | COMPOSITE_MTF_MOMENTUM         | OFF | 623 | RUNNING |        1 |          0 |    -226039 |         0
+(18 rows)
+
+[B]
+
+=== [1/4] 援곕퀎 ?⑹궛 ?붿빟 (Arm B #607..615 vs Arm C VT 2.5%, T0_VT ?댄썑 吏꾩엯 泥?궛 湲곗?, G5/G6) ===
+       arm       | running | closed_trades | strats | coins | win_pct | krw_net_pf | avg_ret_pct | closed_pnl_krw | entries_t0 | scaled_down_entries | avg_invested_krw 
+-----------------+---------+---------------+--------+-------+---------+------------+-------------+----------------+------------+---------------------+------------------
+ 1_ARM_B_F1F2    | 9/9     |             1 |      1 |     1 |   100.0 |            |       2.007 |         160595 |          1 |                   0 |          8000000
+ 2_ARM_C_F1F2_VT | 9/9     |             1 |      1 |     1 |   100.0 |            |       2.007 |         131736 |          1 |                   1 |          6562400
+(2 rows)
+
+
+=== [2/4] 9?띾퀎 ?곸꽭 鍮꾧탳 (Arm B vs Arm C, T0_VT ?댄썑 吏꾩엯/泥?궛쨌?됯퇏 ?ъ옄湲댟룻븘??李⑤떒) ===
+ coin_pair |         strategy_name          |  arm   | id  | status  | open_cnt | closed_cnt | t0_closed_pnl_krw | avg_inv_krw | ef_blocks 
+-----------+--------------------------------+--------+-----+---------+----------+------------+-------------------+-------------+-----------
+ KRW-BTC   | COMPOSITE_MOMENTUM_ICHIMOKU_V2 | B_F1F2 | 609 | RUNNING |        0 |          0 |                 0 |             |         0
+ KRW-BTC   | COMPOSITE_MOMENTUM_ICHIMOKU_V2 | C_VT25 | 627 | RUNNING |        0 |          0 |                 0 |             |         0
+ KRW-BTC   | COMPOSITE_MTF_BTC              | B_F1F2 | 607 | RUNNING |        0 |          0 |                 0 |             |         0
+ KRW-BTC   | COMPOSITE_MTF_BTC              | C_VT25 | 625 | RUNNING |        0 |          0 |                 0 |             |         0
+ KRW-BTC   | COMPOSITE_MTF_MOMENTUM         | B_F1F2 | 608 | RUNNING |        0 |          0 |                 0 |             |         0
+ KRW-BTC   | COMPOSITE_MTF_MOMENTUM         | C_VT25 | 626 | RUNNING |        0 |          0 |                 0 |             |         0
+ KRW-ETH   | COMPOSITE_MOMENTUM_ICHIMOKU_V2 | B_F1F2 | 612 | RUNNING |        0 |          0 |                 0 |             |         0
+ KRW-ETH   | COMPOSITE_MOMENTUM_ICHIMOKU_V2 | C_VT25 | 630 | RUNNING |        0 |          0 |                 0 |             |         0
+ KRW-ETH   | COMPOSITE_MTF_BTC              | B_F1F2 | 610 | RUNNING |        0 |          0 |                 0 |             |         0
+ KRW-ETH   | COMPOSITE_MTF_BTC              | C_VT25 | 628 | RUNNING |        0 |          0 |                 0 |             |         0
+ KRW-ETH   | COMPOSITE_MTF_MOMENTUM         | B_F1F2 | 611 | RUNNING |        0 |          0 |                 0 |             |         0
+ KRW-ETH   | COMPOSITE_MTF_MOMENTUM         | C_VT25 | 629 | RUNNING |        0 |          0 |                 0 |             |         0
+ KRW-SOL   | COMPOSITE_MOMENTUM_ICHIMOKU_V2 | B_F1F2 | 615 | RUNNING |        0 |          0 |                 0 |             |         1
+ KRW-SOL   | COMPOSITE_MOMENTUM_ICHIMOKU_V2 | C_VT25 | 633 | RUNNING |        0 |          0 |                 0 |             |         1
+ KRW-SOL   | COMPOSITE_MTF_BTC              | B_F1F2 | 613 | RUNNING |        0 |          1 |            160595 |     8000000 |         1
+ KRW-SOL   | COMPOSITE_MTF_BTC              | C_VT25 | 631 | RUNNING |        0 |          1 |            131736 |     6562400 |         1
+ KRW-SOL   | COMPOSITE_MTF_MOMENTUM         | B_F1F2 | 614 | RUNNING |        0 |          0 |                 0 |             |         1
+ KRW-SOL   | COMPOSITE_MTF_MOMENTUM         | C_VT25 | 632 | RUNNING |        0 |          0 |                 0 |             |         1
+(18 rows)
+
+
+=== [3/4] 媛??G8 ??strategy_log 吏??留뚮즺 ?먭? (T0_VT ?댄썑 Arm B vs Arm C) ===
+       arm       | total_logs | deadline_late_cnt | expired_cnt | executed_cnt 
+-----------------+------------+-------------------+-------------+--------------
+ 1_ARM_B_F1F2    |       1296 |                 0 |           0 |            1
+ 2_ARM_C_F1F2_VT |       1305 |                 0 |           0 |            1
+(2 rows)
+
+[C]
+
+--- [1] H4_TREND_EXPANSION PAPER ?몄뀡 ?꾪솴 (蹂댄샇 522..587 ?쒖쇅) ---
+ id  | coin_pair | timeframe | status  | init_krw | avail_krw | asset_krw |   started_kst    
+-----+-----------+-----------+---------+----------+-----------+-----------+------------------
+ 634 | KRW-BTC   | H4        | RUNNING |  1000000 |   1000000 |   1000000 | 2026-12-16 22:52
+ 635 | KRW-ETH   | H4        | RUNNING |  1000000 |   1000000 |   1000000 | 2026-12-16 22:52
+ 636 | KRW-SOL   | H4        | RUNNING |  1000000 |   1000000 |   1000000 | 2026-12-16 22:52
+ 637 | KRW-XRP   | H4        | RUNNING |  1000000 |   1000000 |   1000000 | 2026-12-16 22:52
+(4 rows)
+
+
+--- [2] 醫낅즺 ?ъ????깃낵 吏묎퀎 (H4_TREND_EXPANSION ?꾩슜) ---
+ coin_pair | closed_trades | wins | sum_pnl_krw | net_pf 
+-----------+---------------+------+-------------+--------
+ KRW-BTC   |             0 |    0 |           0 |       
+ KRW-ETH   |             0 |    0 |           0 |       
+ KRW-SOL   |             0 |    0 |           0 |       
+ KRW-XRP   |             0 |    0 |           0 |       
+(4 rows)
+
+
+--- [3] ?대┛ ?ъ????꾪솴 (stop_loss/take_profit NULL ?뺤씤) ---
+ session_id | coin_pair | status | entry_price | invested_krw | stop_loss_price | take_profit_price | opened_kst 
+------------+-----------+--------+-------------+--------------+-----------------+-------------------+------------
+(0 rows)
+
+
+--- [4] H4 罹붾뱾 ?숆린???꾪솴 (900遊??뚮컢??異⑹” ?뺤씤) ---
+ coin_pair | timeframe | bar_count | bars_900 |    oldest_kst    |    latest_kst    
+-----------+-----------+-----------+----------+------------------+------------------
+ KRW-BTC   | H4        |       927 | PASS     | 2026-07-20 01:00 | 2026-12-21 09:00
+ KRW-ETH   | H4        |       927 | PASS     | 2026-07-20 01:00 | 2026-12-21 09:00
+ KRW-SOL   | H4        |       927 | PASS     | 2026-07-20 01:00 | 2026-12-21 09:00
+ KRW-XRP   | H4        |       927 | PASS     | 2026-07-20 01:00 | 2026-12-21 09:00
+(4 rows)
+
+
+--- [5] 理쒓렐 H4_TREND_EXPANSION ?좏샇 濡쒓렇 15嫄?---
+     kst     | session_id | coin_pair | signal | was_executed |              summary              
+-------------+------------+-----------+--------+--------------+-----------------------------------
+ 12-21 09:00 |        637 | KRW-XRP   | HOLD   | f            | BTC H4 EMA180 하락 레짐 진입 차단
+ 12-21 09:00 |        636 | KRW-SOL   | HOLD   | f            | BTC H4 EMA180 하락 레짐 진입 차단
+ 12-21 09:00 |        635 | KRW-ETH   | HOLD   | f            | BTC H4 EMA180 하락 레짐 진입 차단
+ 12-21 09:00 |        634 | KRW-BTC   | HOLD   | f            | BTC H4 EMA180 하락 레짐 진입 차단
+ 12-21 05:00 |        637 | KRW-XRP   | HOLD   | f            | BTC H4 EMA180 하락 레짐 진입 차단
+ 12-21 05:00 |        636 | KRW-SOL   | HOLD   | f            | BTC H4 EMA180 하락 레짐 진입 차단
+ 12-21 05:00 |        635 | KRW-ETH   | HOLD   | f            | BTC H4 EMA180 하락 레짐 진입 차단
+ 12-21 05:00 |        634 | KRW-BTC   | HOLD   | f            | BTC H4 EMA180 하락 레짐 진입 차단
+ 12-21 01:00 |        637 | KRW-XRP   | HOLD   | f            | BTC H4 EMA180 하락 레짐 진입 차단
+ 12-21 01:00 |        636 | KRW-SOL   | HOLD   | f            | BTC H4 EMA180 하락 레짐 진입 차단
+ 12-21 01:00 |        635 | KRW-ETH   | HOLD   | f            | BTC H4 EMA180 하락 레짐 진입 차단
+ 12-21 01:00 |        634 | KRW-BTC   | HOLD   | f            | BTC H4 EMA180 하락 레짐 진입 차단
+ 12-20 21:00 |        637 | KRW-XRP   | HOLD   | f            | BTC H4 EMA180 하락 레짐 진입 차단
+ 12-20 21:00 |        636 | KRW-SOL   | HOLD   | f            | BTC H4 EMA180 하락 레짐 진입 차단
+ 12-20 21:00 |        635 | KRW-ETH   | HOLD   | f            | BTC H4 EMA180 하락 레짐 진입 차단
+(15 rows)
+
+[D]
+  kind   | id  | status  |         strategy_type          | coin_pair | timeframe 
+---------+-----+---------+--------------------------------+-----------+-----------
+ DYNAMIC |  96 | RUNNING | COMPOSITE_MOMENTUM_ICHIMOKU_V2 | -         | H1
+ LIVE    | 217 | RUNNING | DAILY_SMA20                    | KRW-BTC   | H1
+(2 rows)
+
+ROLLBACK

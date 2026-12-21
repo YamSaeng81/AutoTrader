@@ -1,5 +1,11 @@
 # 현재 인계
 
+**12-21 12:43 KST 전향 모의 1주 차 통합 리포트 확인 (1-SSH 읽기 전용 `report_forward_weekly_prod.ps1`, `ROLLBACK`):**
+- **H1 A/B 9쌍 (`#607..624`, T0 12-15 08:29):** 18/18 `RUNNING`. `KRW-SOL × MTF_BTC` 양 군 동일 1건 청산(`+2.007%`, `+160,595원`). `KRW-SOL` 3전략 모두 ON 군은 `ENTRY_FILTER` 각 1회 차단(`ef_blocks=1`), OFF 군은 3세션 매수 보유(미실현 손실) → 합산 에쿼티 ON `+160,595원(+0.18%)` vs OFF `-521,153원(-0.58%)`(표본 극소, 판정은 12주·60건 이후).
+- **Arm B vs Arm C (`#625..633`, T0_VT 12-15 12:58):** 9/9 vs 9/9 `RUNNING`. `KRW-SOL × MTF_BTC` 수익률 `+2.007%` 일치, VT 2.5% 비중 축소 최초 실증(Arm B `8,000,000원` vs Arm C `6,562,400원`, `scaled_down_entries=1`). 가드 G8 `deadline_late=0`, `expired=0`(총 1,296/1,305 로그).
+- **Alpha #6 (`#634..637`, T0 12-16 22:52):** 4/4 `RUNNING`, H4 `927봉` 4/4 PASS(`~12-21 09:00 KST`). 거래·열린포지션 0, 최근 15건 전원 `HOLD`(`BTC H4 EMA180 하락 레짐 진입 차단`). 실거래 `LIVE #217`·`DYNAMIC #96` `RUNNING`. [원문](evidence/forward-weekly-report-20261221.txt) · [사전검증](evidence/forward-weekly-preflight-20261221/README.md)
+- **로컬 정리:** `EntryPriorityRoundsTest` 날짜 의존 실패 1건을 테스트 시계 고정(`Clock.fixed`, 프로덕션 0변경)으로 해소(10/10 PASS), `report_forward_weekly_prod.ps1` UTF-8 BOM 보정 완료.
+
 **12-21 10:13 KST 헬스 오탐 개선 배포 완료 (`4a1f090e → be4701d5`, 사용자 승인·실행, compose `0c098dbe…c5c8` 불변):**
 - 상태 점검만 3회 실패하고 최근 90초 안에 공개 시세 REST 200 또는 실제 WS 틱이 있으면 DOWN 선언 보류(DEGRADED + 신규 진입 보류, 구간당 알림 1회), 실패 시 점검 연결 재생성. 모든 시세 경로가 멈추면 종전대로 DOWN. web-api 1,973건 실패 1(기존 날짜 의존). [판정·구현](evidence/exchange-health-false-positive-20261221/README.md)
 - 사후 10:13 점검: HEAD `be4701d5`, UP, `LIVE #217`·`DYNAMIC #96` `RUNNING`(**#96 새 started_at `2026-12-21 09:38:50 KST`**), 보유·미결·정산대기 0, 장애 알림 0건. 증분 배포 기본 `BaseCommit=be4701d5`.
@@ -87,24 +93,25 @@
 - **`DYNAMIC REAL` `EXCHANGE_DOWN` 패치 운영 배포 (`12-10 14:51`):** `LiveTradingService(@Order(10))` · `DynamicTradingService(@Order(20), 비트랜잭션 코디네이터 + closeOpenPositionsInTx + 정리 대기 안전망)` 패치 적용. [설계·리뷰 기록](EXCHANGE_DOWN_DYNAMIC_FIX_DESIGN_20261210.md)
 - **인프라 정비 완료 (`12-10 14:17`):** Stage-C `docker-compose.prod.yml` 적용(5개 이미지 digest 고정 + `db`/`backend`/`grafana`/`prometheus` `127.0.0.1` 격리). [단계 C 완료 기록](INFRA_HARDENING_PLAN_20261208.md)
 
-## 현재 접점 (2026-12-16 22:15 KST 운영 배포 `99e88db3` 기준)
+## 현재 접점 (2026-12-21 10:13 KST 운영 배포 `be4701d5` 기준)
 
 | 접점 | 확인된 상태 · 기준 |
 |---|---|
-| 서버 소스·이미지 | `99e88db3` · Flyway V103 · `ExitRuleFormula.BACKTEST_RULESET_VERSION = 6` · 서버 compose `SHA-256: 56283f2b…896a` (5개 이미지 digest 고정 + FD03·FD06 활성, FD05 워치독 기본 OFF, 이전 백업 `.stagec-f4c40a97`) |
-| 최신 실제 확인 | 2026-12-16 22:15 KST 운영 배포 `99e88db3` 및 `verify_prod_health_readonly.ps1` PASS · 백업 9개(`backup_20261216_051130.sql.gz`, `166M`, 디스크 `49%`/`447G` 여유) · Alpha #6 2단계 PAPER 격리·FD16 2차 HMAC 세션·보호 66세션 정지 방어·어댑터/백테스트/CSV 안정성 하드닝 반영 완료 |
-| 실거래 세션 | **LIVE #216** (`DAILY_SMA20`/KRW-BTC/20,200원) **`RUNNING`** · **DYNAMIC #95** (`CMI_V2`/H1/10,000원) **`RUNNING`** · (#203 `EMERGENCY_STOPPED` 기록 보존) |
+| 서버 소스·이미지 | `be4701d5` · Flyway V103 · `ExitRuleFormula.BACKTEST_RULESET_VERSION = 6` · 서버 compose `SHA-256: 0c098dbe…c5c8` (5개 이미지 digest 고정 + FD03·FD06 활성, FD05 워치독 ON, FD05 롤백 백업 `.stagec-56283f2b`) |
+| 최신 실제 확인 | 2026-12-21 10:13 KST: HEAD `be4701d5`, UP, #217/#96 RUNNING, 보유·미결·정산대기 0. [근거](evidence/exchange-health-false-positive-20261221/README.md) |
+| 실거래 세션 | **LIVE #217** (`DAILY_SMA20`/KRW-BTC/20,200원) **`RUNNING`** · **DYNAMIC #96** (`CMI_V2`/H1/10,000원) **`RUNNING`** · (`#216/#95`·`#203`·`#94` 기록 보존) |
 | 전향 모의 A/B/C | **A/B 9쌍 (`#607..615` ON vs `#616..624` OFF)** `T0 = 2026-12-15 08:29:00 KST` ([A/B 사전등록](F1F2_FORWARD_AB_PREREG_20261215.md)) · **Arm C (`#625..633`, `F1+F2 + VT 2.5%` 9세션)** `T0_VT = 2026-12-15 12:58:00 KST`, `RUNNING` ([Arm C 사전등록](F1F2_VT_FORWARD_ARM_C_PREREG_20261215.md)) |
-| 안전 한도·감시 | `TRIAL_COST_CAP_MEMBERS=LIVE:203,LIVE:215,DYNAMIC:94,DYNAMIC:95,LIVE:216` (누적 50,000원 유지) · `SUPERVISION_LEASE` 비활성화(`.env.bak-20261210` 백업) · `EXCHANGE_DOWN` 시 LIVE+DYNAMIC 모두 자동 비상 정지 · FD01 신규 진입 일시중지/월 한도(기본 0 비활성) 가드 탑재 |
+| 안전 한도·감시 | `TRIAL_COST_CAP_MEMBERS=LIVE:203,LIVE:215,DYNAMIC:94,DYNAMIC:95,LIVE:216,LIVE:217,DYNAMIC:96` (누적 50,000원 유지) · `SUPERVISION_LEASE` 비활성화(`.env.bak-20261210` 백업) · `EXCHANGE_DOWN` 시 무노출 세션 신규 진입 보류, 노출 세션 비상 정지·청산 · FD01 신규 진입 일시중지/월 한도(기본 0 비활성) 가드 탑재 |
 | 기존 66세션 (`522~587`) | 63 RUNNING / 3 STOPPED(`576~578` BLAST). **중간 성과 비열람 유지** (FD03 수집 제외·API 403·FE 마스킹 적용) |
 | 인프라·노출 | `db(5432)`/`backend(8080)`/`grafana(3001)`/`prometheus(9091)` 전부 `127.0.0.1` 축소 완료 (`frontend :3000`만 외부 개방). SSH 터널로 접속 |
 | 종합 검토 기록 | [PROJECT_REVIEW_20261208.md](PROJECT_REVIEW_20261208.md) (검토 기록이며 운영 승인·작업 규칙 변경 아님) |
+| Alpha #6 | `#634..637`, `H4_TREND_EXPANSION`, `T0=2026-12-16 22:52:33 KST`, H4 900봉 4/4 PASS |
 
 ## 계속 남기는 한계
 
 - 현재 한계·제품 보완은 [현재 계획](LIMITED_LIVE_TEST_PLAN.md)의 미완료 목록을 따른다. 개발 완료 주장과 총괄 수용을 구분한다.
 - 휴대폰 실제 수신, 옛 컨테이너 약 12:42~13:48 로그, 11-09 장애/관측 공백 원인은 해소로 바꾸지 않는다.
-- 기존 66세션의 중간 성과 비열람과 T0·판정 기준을 유지한다. 새 전향 모의·A/B의 T0는 아직 없다.
+- 기존 66세션의 중간 성과 비열람과 T0·판정 기준을 유지한다. T0는 위 접점 및 각 사전등록서를 따른다.
 - 세션587 중간 성과 출력은 비열람 편차다. 판단에 쓰지 않으며 후속 요청·출력에서 522~587을 제외한다.
 - 세션 안 대기만으로 다음 회차 자동 실행을 보장하지 않는다. 미관측 구간을 감시로 기록하지 않는다.
 
