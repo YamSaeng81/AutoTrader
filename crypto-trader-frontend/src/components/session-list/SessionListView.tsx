@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * LIVE·DYNAMIC 세션 목록 공용 보기 — FE03 목록 정리.
+ * LIVE·DYNAMIC 세션 목록 공용 보기 — FE03 목록 정리 + 모던 미니멀 리디자인.
  *
  * 🔴 규칙(상세 화면과 같다)
  *  - 목록 조회 실패·형식 불일치는 '세션 0개' 가 아니라 조회 실패다. 마지막 성공 뒤 실패는 오래된 자료로 표시한다.
@@ -24,6 +24,7 @@ import {
   sessionStatusView, fundModeView, scanStateView, parseWatchlist, statusGroup, lifecycleOf, sessionDeleteBlock, type Lifecycle,
 } from '@/lib/sessionDetail/model';
 import { Badge, Val, Time, Unknown, QueryState, DataTable, RefreshState, ControlButton, type Col } from '@/components/session-detail/ui';
+import { SurfaceCard } from '@/components/ui/MinimalLayout';
 
 export type Row = Record<string, unknown>;
 export type ListKind = 'LIVE' | 'DYNAMIC';
@@ -125,7 +126,7 @@ export function SessionListView({ kind, list, now, defaultFilter, controls, onCr
   const cols: Col<Row>[] = [
     {
       key: 'id', head: '세션', cell: r => (
-        <Link href={detailHref(r.id)} className="whitespace-nowrap rounded font-semibold text-sky-700 underline-offset-2 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-sky-500 dark:text-sky-300">
+        <Link href={detailHref(r.id)} className="whitespace-nowrap rounded font-bold text-[#3182f6] underline-offset-2 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-[#3182f6] dark:text-[#4b94ff]">
           {label} #{String(r.id)}
         </Link>
       ),
@@ -149,7 +150,7 @@ export function SessionListView({ kind, list, now, defaultFilter, controls, onCr
         const { entryFilterLabels, volTarget } = parseSessionStrategyBadges(r.strategyParams);
         return (
           <>
-            <span className="break-all">{str(r.strategyType) ?? <Unknown />} <span className="text-slate-500">· {str(r.timeframe) ?? '?'}</span></span>
+            <span className="break-all font-medium">{str(r.strategyType) ?? <Unknown />} <span className="font-normal text-[#8b95a1]">· {str(r.timeframe) ?? '?'}</span></span>
             {(entryFilterLabels.length > 0 || volTarget) && (
               <span className="mt-1 flex flex-wrap gap-1">
                 {entryFilterLabels.length > 0 && <Badge tone="info" title="진입 품질 필터">{entryFilterLabels.join('+')}</Badge>}
@@ -162,12 +163,12 @@ export function SessionListView({ kind, list, now, defaultFilter, controls, onCr
     },
     {
       key: 'coin', head: kind === 'LIVE' ? '코인' : '감시', cell: r => {
-        if (kind === 'LIVE') return <>{coinLabel(r.coinPair) ?? <Unknown />} <span className="text-xs text-slate-500">(고정)</span></>;
+        if (kind === 'LIVE') return <><span className="font-medium">{coinLabel(r.coinPair) ?? <Unknown />}</span> <span className="text-xs text-[#8b95a1]">(고정)</span></>;
         const w = parseWatchlist(r.watchlistJson);
         return (
           <span className="text-sm">
             동적 · 최대 {num(r.targetWatchSize).ok ? String(r.targetWatchSize) : '?'}
-            <span className="block text-xs text-slate-500">
+            <span className="block text-xs text-[#8b95a1]">
               {w.state === 'ok' ? `저장 목록 ${w.coins.length}종목` : w.state === 'missing' ? '목록 미수신' : '목록 형식 오류'}
               {str(r.currentCoinPair) && ` · 현재 필드 ${coinLabel(r.currentCoinPair)}`}
             </span>
@@ -182,7 +183,7 @@ export function SessionListView({ kind, list, now, defaultFilter, controls, onCr
         return (
           <span>
             <Val raw={r.totalAssetKrw} />
-            <span className="block text-xs text-slate-500">
+            <span className="block text-xs text-[#8b95a1]">
               장부 기준 {i.ok && t.ok && i.v > 0 ? fmtPctValue(((t.v - i.v) / i.v) * 100) : '미확인'}
             </span>
           </span>
@@ -193,7 +194,7 @@ export function SessionListView({ kind, list, now, defaultFilter, controls, onCr
       key: 'tm', head: '시작 / 정지', mobileHide: true, cell: r => (
         <span className="text-xs">
           <Time raw={r.startedAt} empty="시작 전" />
-          {r.stoppedAt != null && <span className="block text-slate-500">정지 <Time raw={r.stoppedAt} /></span>}
+          {r.stoppedAt != null && <span className="block text-[#8b95a1]">정지 <Time raw={r.stoppedAt} /></span>}
         </span>
       ),
     },
@@ -201,68 +202,70 @@ export function SessionListView({ kind, list, now, defaultFilter, controls, onCr
   ];
 
   return (
-    <section aria-label={`${label} 세션 목록`} className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div role="group" aria-label="상태 필터" className="flex flex-wrap gap-1">
-          {FILTERS.map(f => (
-            <button key={f.key} type="button" aria-pressed={st.filter === f.key} onClick={() => update({ filter: f.key })}
-              className={`rounded-full border px-2.5 py-1 text-xs outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${st.filter === f.key
-                ? 'border-sky-600 bg-sky-600 text-white dark:border-sky-500 dark:bg-sky-600'
-                : 'border-slate-300 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800'}`}>
-              {f.label} <span className="tabular-nums opacity-80">{list.state === 'ok' ? counts[f.key] : '–'}</span>
-            </button>
-          ))}
+    <SurfaceCard padding="md" className="space-y-4">
+      <div aria-label={`${label} 세션 목록`} className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div role="group" aria-label="상태 필터" className="inline-flex flex-wrap gap-1 rounded-xl bg-[#f2f4f6] p-1 dark:bg-[#20232d]">
+            {FILTERS.map(f => (
+              <button key={f.key} type="button" aria-pressed={st.filter === f.key} onClick={() => update({ filter: f.key })}
+                className={`rounded-lg px-3 py-1.5 text-xs font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[#3182f6] cursor-pointer ${st.filter === f.key
+                  ? 'bg-white text-[#191f28] shadow-xs dark:bg-[#181a21] dark:text-[#f3f5f8]'
+                  : 'text-[#8b95a1] hover:text-[#4e5968] dark:hover:text-[#d1d6db]'}`}>
+                {f.label} <span className="ml-0.5 tabular-nums opacity-75">{list.state === 'ok' ? counts[f.key] : '–'}</span>
+              </button>
+            ))}
+          </div>
+          <div className="flex w-full items-center gap-2 sm:w-auto">
+            <label className="sr-only" htmlFor={`q-${kind}`}>ID·전략 검색</label>
+            <input id={`q-${kind}`} type="search" value={st.q} maxLength={60} placeholder="ID(#215) 또는 전략·코인"
+              onChange={e => update({ q: e.target.value })}
+              className="min-w-0 flex-1 rounded-xl border border-[#e5e8eb] bg-[#f9fafb] px-3 py-1.5 text-sm text-[#191f28] outline-none transition-colors focus:border-[#3182f6] focus:bg-white sm:w-56 dark:border-[#282c38] dark:bg-[#14161c] dark:text-[#f3f5f8] dark:focus:bg-[#181a21]" />
+            <label className="sr-only" htmlFor={`sort-${kind}`}>정렬</label>
+            <select id={`sort-${kind}`} value={st.sort} onChange={e => update({ sort: e.target.value as SortKey })}
+              className="rounded-xl border border-[#e5e8eb] bg-[#f9fafb] px-2.5 py-1.5 text-sm text-[#4e5968] outline-none focus:border-[#3182f6] dark:border-[#282c38] dark:bg-[#14161c] dark:text-[#d1d6db]">
+              <option value="id-desc">최신 ID</option>
+              <option value="id-asc">오래된 ID</option>
+              <option value="status">상태순</option>
+            </select>
+          </div>
         </div>
-        <div className="flex w-full items-center gap-2 sm:w-auto">
-          <label className="sr-only" htmlFor={`q-${kind}`}>ID·전략 검색</label>
-          <input id={`q-${kind}`} type="search" value={st.q} maxLength={60} placeholder="ID(#215) 또는 전략·코인"
-            onChange={e => update({ q: e.target.value })}
-            className="min-w-0 flex-1 rounded border border-slate-300 bg-white px-2 py-1 text-sm text-slate-800 outline-none focus-visible:ring-2 focus-visible:ring-sky-500 sm:w-56 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100" />
-          <label className="sr-only" htmlFor={`sort-${kind}`}>정렬</label>
-          <select id={`sort-${kind}`} value={st.sort} onChange={e => update({ sort: e.target.value as SortKey })}
-            className="rounded border border-slate-300 bg-white px-1.5 py-1 text-sm text-slate-700 outline-none focus-visible:ring-2 focus-visible:ring-sky-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
-            <option value="id-desc">최신 ID</option>
-            <option value="id-asc">오래된 ID</option>
-            <option value="status">상태순</option>
-          </select>
+
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#8b95a1]">
+          <span>
+            {list.state === 'ok' ? <>표시 <b className="tabular-nums text-[#4e5968] dark:text-[#d1d6db]">{shown.length}</b> / 응답 {rows.length}개</> : '목록'}
+            {' · '}금액은 세션 장부값(저장값) — 목록 합계는 만들지 않음
+          </span>
+          <span>갱신 <RefreshState d={list} now={now} /></span>
         </div>
+
+        <QueryState d={list} what={`${label} 세션 목록`} now={now} />
+
+        {list.state === 'ok' && counts.unknown > 0 && st.filter !== 'unknown' && st.filter !== 'all' && (
+          <div role="status" className="flex flex-wrap items-center gap-2 rounded-xl border border-amber-500/30 bg-amber-500/8 px-3.5 py-2 text-xs text-amber-800 dark:text-amber-200">
+            상태 불명 {counts.unknown}개 — 운용 중·종료 이력 어느 쪽으로도 분류하지 않았습니다.
+            <button type="button" onClick={() => update({ filter: 'unknown' })} className="rounded font-semibold underline underline-offset-2 outline-none focus-visible:ring-2 focus-visible:ring-[#3182f6] cursor-pointer">보기</button>
+          </div>
+        )}
+
+        {st.filter === 'ended' && <EndedNote kind={kind} />}
+
+        {list.state === 'ok' && (rows.length === 0 ? (
+          <div className="py-10 text-center text-sm text-[#8b95a1]">
+            {list.stale ? '마지막 확인 시 세션 0개 — 현재 미확인.' : '정상 응답 — 등록된 세션 0개.'}
+            {onCreateFirst && !list.stale && (
+              <button type="button" onClick={onCreateFirst} className="ml-2 rounded font-semibold text-[#3182f6] underline-offset-2 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-[#3182f6] dark:text-[#4b94ff] cursor-pointer">첫 세션 만들기</button>
+            )}
+          </div>
+        ) : shown.length === 0 ? (
+          <div className="py-10 text-center text-sm text-[#8b95a1]">
+            조건에 맞는 세션 없음(응답 {rows.length}개 중).
+            <button type="button" onClick={() => update({ filter: 'all', q: '' })} className="ml-2 rounded font-semibold text-[#3182f6] underline-offset-2 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-[#3182f6] dark:text-[#4b94ff] cursor-pointer">필터 해제</button>
+          </div>
+        ) : (
+          <DataTable rows={shown} cols={cols} rowKey={r => String(r.id)} caption={`${label} 세션`} empty="" />
+        ))}
       </div>
-
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
-        <span>
-          {list.state === 'ok' ? <>표시 <b className="tabular-nums text-slate-700 dark:text-slate-200">{shown.length}</b> / 응답 {rows.length}개</> : '목록'}
-          {' · '}금액은 세션 장부값(저장값) — 목록 합계는 만들지 않음
-        </span>
-        <span>갱신 <RefreshState d={list} now={now} /></span>
-      </div>
-
-      <QueryState d={list} what={`${label} 세션 목록`} now={now} />
-
-      {list.state === 'ok' && counts.unknown > 0 && st.filter !== 'unknown' && st.filter !== 'all' && (
-        <div role="status" className="flex flex-wrap items-center gap-2 rounded border border-amber-400/60 bg-amber-50 px-3 py-1.5 text-xs text-amber-800 dark:border-amber-500/40 dark:bg-amber-950/40 dark:text-amber-200">
-          상태 불명 {counts.unknown}개 — 운용 중·종료 이력 어느 쪽으로도 분류하지 않았습니다.
-          <button type="button" onClick={() => update({ filter: 'unknown' })} className="rounded underline underline-offset-2 outline-none focus-visible:ring-2 focus-visible:ring-sky-500">보기</button>
-        </div>
-      )}
-
-      {st.filter === 'ended' && <EndedNote kind={kind} />}
-
-      {list.state === 'ok' && (rows.length === 0 ? (
-        <div className="py-8 text-center text-sm text-slate-500">
-          {list.stale ? '마지막 확인 시 세션 0개 — 현재 미확인.' : '정상 응답 — 등록된 세션 0개.'}
-          {onCreateFirst && !list.stale && (
-            <button type="button" onClick={onCreateFirst} className="ml-2 rounded text-sky-700 underline-offset-2 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-sky-500 dark:text-sky-300">첫 세션 만들기</button>
-          )}
-        </div>
-      ) : shown.length === 0 ? (
-        <div className="py-8 text-center text-sm text-slate-500">
-          조건에 맞는 세션 없음(응답 {rows.length}개 중).
-          <button type="button" onClick={() => update({ filter: 'all', q: '' })} className="ml-2 rounded text-sky-700 underline-offset-2 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-sky-500 dark:text-sky-300">필터 해제</button>
-        </div>
-      ) : (
-        <DataTable rows={shown} cols={cols} rowKey={r => String(r.id)} caption={`${label} 세션`} empty="" />
-      ))}
-    </section>
+    </SurfaceCard>
   );
 }
 
@@ -274,17 +277,17 @@ function EndedNote({ kind }: { kind: ListKind }) {
   const valid = /^[1-9]\d{0,9}$/.test(id);
   const href = kind === 'LIVE' ? `/trading/${id}` : `/trading/dynamic/${id}`;
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 rounded border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-600 dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-300">
+    <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#e5e8eb] bg-[#f9fafb] px-3.5 py-2.5 text-xs text-[#4e5968] dark:border-[#282c38] dark:bg-[#14161c] dark:text-[#b0b8c5]">
       <span>
         종료 이력 — 정지·비상 정지·삭제됨(기록 보존) 세션. 기록은 지우지 않으며 행을 눌러 과거 상세를 봅니다.
         {kind === 'DYNAMIC' && ' 삭제(보존) 처리된 DYNAMIC 세션은 서버 목록 응답에서 빠지므로 번호로 엽니다.'}
       </span>
       <form className="flex items-center gap-1.5" onSubmit={e => { e.preventDefault(); if (valid) router.push(href); }}>
-        <label htmlFor={`open-${kind}`} className="whitespace-nowrap">번호로 상세</label>
+        <label htmlFor={`open-${kind}`} className="whitespace-nowrap font-medium">번호로 상세</label>
         <input id={`open-${kind}`} inputMode="numeric" value={v} maxLength={11} placeholder="#94" onChange={e => setV(e.target.value)}
-          className="w-20 rounded border border-slate-300 bg-white px-1.5 py-0.5 text-sm text-slate-800 outline-none focus-visible:ring-2 focus-visible:ring-sky-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100" />
+          className="w-20 rounded-lg border border-[#e5e8eb] bg-white px-2 py-1 text-sm text-[#191f28] outline-none focus:border-[#3182f6] dark:border-[#282c38] dark:bg-[#181a21] dark:text-[#f3f5f8]" />
         <button type="submit" disabled={!valid}
-          className="rounded border border-slate-300 px-2 py-0.5 outline-none hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-sky-500 disabled:opacity-40 dark:border-slate-600 dark:hover:bg-slate-800">열기</button>
+          className="rounded-lg border border-[#e5e8eb] bg-white px-2.5 py-1 font-semibold outline-none hover:bg-[#f2f4f6] focus-visible:ring-2 focus-visible:ring-[#3182f6] disabled:opacity-40 dark:border-[#282c38] dark:bg-[#20232d] dark:hover:bg-[#282c38] cursor-pointer">열기</button>
       </form>
     </div>
   );
@@ -292,7 +295,7 @@ function EndedNote({ kind }: { kind: ListKind }) {
 
 function RowControls({ kind, r, controls }: { kind: ListKind; r: Row; controls: Controls }) {
   const id = Number(r.id);
-  if (!Number.isInteger(id)) return <span className="text-xs text-slate-500">ID 오류 — 제어 없음</span>;
+  if (!Number.isInteger(id)) return <span className="text-xs text-[#8b95a1]">ID 오류 — 제어 없음</span>;
   const g = statusGroup(r.status);
   const mode = fundModeView(kind === 'LIVE' ? r.sessionType : r.tradingMode);
   const target = `${kind} #${id} (${mode.label}${kind === 'LIVE' && str(r.coinPair) ? ` · ${coinLabel(r.coinPair)}` : ''})`;
@@ -319,8 +322,8 @@ function RowControls({ kind, r, controls }: { kind: ListKind; r: Row; controls: 
           return (
             <span className="flex flex-wrap items-center gap-1.5">
               <button type="button" disabled aria-describedby={why} title={block}
-                className="cursor-not-allowed rounded border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-400 opacity-60 dark:border-slate-700 dark:text-slate-500">삭제</button>
-              <span id={why} className="text-xs text-slate-500">{block}</span>
+                className="cursor-not-allowed rounded-xl border border-[#e5e8eb] px-3 py-1.5 text-xs font-semibold text-[#8b95a1] opacity-60 dark:border-[#282c38]">삭제</button>
+              <span id={why} className="text-xs text-[#8b95a1]">{block}</span>
             </span>
           );
         }
@@ -329,8 +332,8 @@ function RowControls({ kind, r, controls }: { kind: ListKind; r: Row; controls: 
             confirmText={`${target} 세션을 삭제(기록 보존) 처리합니다. 종료 이력에 '삭제됨'으로 남고 주문·전략 로그는 보존됩니다.\n남은 포지션·진행 중 주문·정산·정리 대기가 있으면 서버가 거절합니다(삭제는 청산하지 않습니다).\n계속할까요?`} />
         );
       })()}
-      {g === 'deleted' && <span className="text-xs text-slate-500">삭제됨(기록 보존) — 제어 없음. 청산·잔고 대조 완료를 뜻하지 않음</span>}
-      {g === 'unknown' && <span className="text-xs text-slate-500">상태 불명 — 제어 없음</span>}
+      {g === 'deleted' && <span className="text-xs text-[#8b95a1]">삭제됨(기록 보존) — 제어 없음. 청산·잔고 대조 완료를 뜻하지 않음</span>}
+      {g === 'unknown' && <span className="text-xs text-[#8b95a1]">상태 불명 — 제어 없음</span>}
     </div>
   );
 }

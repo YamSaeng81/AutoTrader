@@ -3,13 +3,12 @@
 import { ExitReason } from '@/components/ExitReason';
 
 /**
- * LIVE(고정 코인) 세션 상세 — FE03 1차.
+ * LIVE(고정 코인) 세션 상세 — FE03 1차 + Depth 2/3 모던 미니멀 리디자인.
  * 원천: GET /api/v1/trading/sessions/{id} · /positions · /orders(허용 필드 OrderView 페이지) · /chart, /logs/strategy(LIVE),
  *       /account/summary·/trading/trial-cost-cap(설정 탭).
  * 화면 이동·탭 변경·새로고침은 GET 만 보낸다. 정지/비상정지는 기존 API 그대로, 확인창을 거친다(정지에 포지션 청산 포함 — 기존 계약).
  */
 import { use, useState } from 'react';
-import Link from 'next/link';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { tradingApi, logApi, accountApi } from '@/lib/api';
 import type { StrategyLogEntry, SessionChartResponse, PageResponse, AccountSummary, SessionOrderView, TrialCostCapView, SupervisionLeaseView } from '@/lib/types';
@@ -23,6 +22,7 @@ import {
   Badge, Val, Time, Unknown, Panel, Metric, MetricRow, KV, Notice, QueryState, WithData, Tabs, TabPanel,
   DataTable, HeaderFacts, RefreshState, ControlButton, RawJson, type Col,
 } from '@/components/session-detail/ui';
+import { PageHeader } from '@/components/ui/MinimalLayout';
 import { SessionPriceChart } from '@/components/session-detail/SessionPriceChart';
 import { SessionConfigSummary } from '@/components/session-detail/SessionConfigSummary';
 import { SessionEquityCurveCard } from '@/components/session-detail/SessionEquityCurveCard';
@@ -139,41 +139,43 @@ export default function LiveSessionDetailPage({ params }: { params: Promise<{ se
   const latest = logs.state === 'ok' ? latestDecisionLine(logList, running) : null;
 
   return (
-    <Shell>
-      {/* ── 상단 ── */}
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-lg font-semibold text-slate-900 dark:text-slate-50">LIVE #{String(s.id)}</h1>
+    <div className="space-y-5">
+      {/* ── Depth 2 깔끔한 상단 헤더 ── */}
+      <PageHeader
+        backHref="/trading"
+        backLabel="실전 매매 목록"
+        title={`LIVE #${String(s.id)}`}
+        badge={
+          <div className="flex flex-wrap items-center gap-1.5">
             <Badge tone={mode.tone}>{mode.label}</Badge>
             <Badge tone={st.tone}>{st.label}</Badge>
           </div>
-          <HeaderFacts items={[
-            { k: '전략', v: str(s.strategyType) ?? <Unknown /> },
-            { k: '코인', v: <>{coinLabel(s.coinPair) ?? <Unknown />} <span className="text-slate-500">(고정)</span></> },
-            { k: '주기', v: str(s.timeframe) ?? <Unknown /> },
-            { k: '시작', v: <Time raw={s.startedAt} empty="시작 전" meaning="세션 시작 시각" /> },
-            { k: '갱신', v: <RefreshState d={session} now={now} /> },
-          ]} />
-        </div>
-        {running && (
-          <div role="group" aria-label="운영 제어" className="flex items-center gap-2 rounded-lg border border-dashed border-slate-300 p-2 dark:border-slate-700">
-            <span className="px-1 text-xs text-slate-500">운영 제어</span>
-            <ControlButton label="정지" pendingLabel="정지 요청 중…" pending={stopM.isPending} onConfirm={() => stopM.mutate()}
-              confirmText={`LIVE #${sid} (${coinLabel(s.coinPair) ?? '?'}) 세션을 정지합니다.\n\n정지에는 미체결 매수 취소와 보유 포지션 시장가 청산이 포함됩니다(기존 계약).\n계속할까요?`} />
-            <ControlButton danger label="비상정지" pendingLabel="처리 중…" pending={emergencyM.isPending} onConfirm={() => emergencyM.mutate()}
-              confirmText={`LIVE #${sid} 비상 정지 — 모든 포지션을 시장가로 청산합니다.\n계속할까요?`} />
-          </div>
-        )}
-      </header>
+        }
+        actions={
+          running ? (
+            <div role="group" aria-label="운영 제어" className="flex items-center gap-2 rounded-2xl border border-dashed border-[#e5e8eb] dark:border-[#282c38] bg-white/70 dark:bg-[#181a21] px-3 py-1.5">
+              <span className="text-xs font-medium text-[#8b95a1]">운영 제어</span>
+              <ControlButton label="정지" pendingLabel="정지 요청 중…" pending={stopM.isPending} onConfirm={() => stopM.mutate()}
+                confirmText={`LIVE #${sid} (${coinLabel(s.coinPair) ?? '?'}) 세션을 정지합니다.\n\n정지에는 미체결 매수 취소와 보유 포지션 시장가 청산이 포함됩니다(기존 계약).\n계속할까요?`} />
+              <ControlButton danger label="비상정지" pendingLabel="처리 중…" pending={emergencyM.isPending} onConfirm={() => emergencyM.mutate()}
+                confirmText={`LIVE #${sid} 비상 정지 — 모든 포지션을 시장가로 청산합니다.\n계속할까요?`} />
+            </div>
+          ) : undefined
+        }
+      />
+
+      <HeaderFacts items={[
+        { k: '전략', v: str(s.strategyType) ?? <Unknown /> },
+        { k: '코인', v: <>{coinLabel(s.coinPair) ?? <Unknown />} <span className="text-[#8b95a1]">(고정)</span></> },
+        { k: '주기', v: str(s.timeframe) ?? <Unknown /> },
+        { k: '시작', v: <Time raw={s.startedAt} empty="시작 전" meaning="세션 시작 시각" /> },
+        { k: '갱신', v: <RefreshState d={session} now={now} /> },
+      ]} />
+
       <EntryPauseNotice />
       {(stopM.isError || emergencyM.isError) && <Notice tone="danger">정지 요청이 실패했습니다. 세션 상태를 다시 확인하세요.</Notice>}
 
-      <SessionConfigSummary session={s} kind="LIVE" />
-      <SessionEquityCurveCard detailKind="LIVE" sessionId={sid} fundMode={mode.mode} />
-      <DecisionEvidenceCard detailKind="LIVE" sessionId={sid} tradingMode={mode.mode} />
-
-      {/* ── 핵심 요약 ── */}
+      {/* ── 핵심 요약 (감시 임대 + 4 KPI만 상단에 배치 — 세부 카드들은 탭으로 분리) ── */}
       <SupervisionLeaseStatus d={lease} now={now} who={{ kind: 'LIVE', id: sid, mode: mode.mode, status: s.status }} />
 
       <MetricRow>
@@ -210,8 +212,9 @@ export default function LiveSessionDetailPage({ params }: { params: Promise<{ se
         )}
         <Panel title="최근 판단" aside="신호 ≠ 주문 승인 ≠ 체결">
           <QueryState d={logs} what="판단 기록" now={now} />
-          {latest && <p className={latest.tone === 'warn' ? 'text-sm text-amber-800 dark:text-amber-300' : 'text-sm text-slate-700 dark:text-slate-200'}>{latest.text}</p>}
+          {latest && <p className={latest.tone === 'warn' ? 'text-sm text-amber-800 dark:text-amber-300' : 'text-sm text-[#4e5968] dark:text-[#d1d6db]'}>{latest.text}</p>}
         </Panel>
+        <SessionEquityCurveCard detailKind="LIVE" sessionId={sid} fundMode={mode.mode} />
         <Panel title="가격 차트" aside="GET /chart · 60초 갱신">
           <WithData d={chart} what="차트" now={now}>{c => <SessionPriceChart chart={c} />}</WithData>
         </Panel>
@@ -238,8 +241,9 @@ export default function LiveSessionDetailPage({ params }: { params: Promise<{ se
       </TabPanel>
 
       <TabPanel k="decisions" active={tab}>
+        <DecisionEvidenceCard detailKind="LIVE" sessionId={sid} tradingMode={mode.mode} />
         <Panel title="판단 기록" aside="최근 20건 · LIVE 구분 · 10초 갱신">
-          <p className="mb-2 text-xs text-slate-500 dark:text-slate-400">
+          <p className="mb-2 text-xs text-[#8b95a1]">
             신호는 전략 판단, &lsquo;주문 진행&rsquo;은 주문을 냈는지(was_executed), 차단은 한도·위험 거절 사유(blocked_reason)입니다. 체결은 주문 탭에서 확인합니다.
           </p>
           <WithData d={logs} what="판단 기록" now={now}>{l => <DecisionTable logs={l.content} showCoin={false} />}</WithData>
@@ -247,6 +251,7 @@ export default function LiveSessionDetailPage({ params }: { params: Promise<{ se
       </TabPanel>
 
       <TabPanel k="settings" active={tab}>
+        <SessionConfigSummary session={s} kind="LIVE" />
         <div className="grid gap-4 lg:grid-cols-2">
           <Panel title="자본·위험 설정">
             <KV rows={[
@@ -274,7 +279,7 @@ export default function LiveSessionDetailPage({ params }: { params: Promise<{ se
                 { k: '주문 묶인 KRW', v: <Val raw={a.lockedKrw} /> },
                 { k: '조회 시각', v: <Time raw={a.fetchedAt} meaning="서버가 거래소 잔고를 조회한 시각" /> },
               ]} />
-            ) : <p className="text-sm text-slate-500">API 키 미설정 — 계좌 값 없음.</p>
+            ) : <p className="text-sm text-[#8b95a1]">API 키 미설정 — 계좌 값 없음.</p>
           )}</WithData>
         </Panel>
         <TrialCostCapPanel d={cap} now={now} who={{ kind: 'LIVE', id: sid, mode: mode.mode }} />
@@ -285,14 +290,14 @@ export default function LiveSessionDetailPage({ params }: { params: Promise<{ se
           {tab === 'ledger' && <SessionCapitalLedgerCard detailKind="LIVE" sessionId={sid} fundMode={mode.mode} />}
         </TabPanel>
       )}
-    </Shell>
+    </div>
   );
 }
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="mx-auto max-w-6xl space-y-4">
-      <Link href="/trading" className="inline-block rounded text-sm text-slate-500 outline-none hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-sky-500 dark:hover:text-slate-100">← 실전 매매 목록</Link>
+    <div className="space-y-4">
+      <PageHeader title="LIVE 세션 상세" backHref="/trading" backLabel="실전 매매 목록" />
       {children}
     </div>
   );
@@ -338,7 +343,7 @@ function ClosedTable({ rows }: { rows: Row[] }) {
   ];
   return (
     <>
-      {rows.length > 0 && <p className="mb-1 text-xs text-slate-500">저장 실현값이 있는 청산 {valid}건 중 이익 {wins}건 (실현값 누락·무거래 확정 제외 · 화면 계산)</p>}
+      {rows.length > 0 && <p className="mb-2 text-xs text-[#8b95a1]">저장 실현값이 있는 청산 {valid}건 중 이익 {wins}건 (실현값 누락·무거래 확정 제외 · 화면 계산)</p>}
       <DataTable rows={rows} cols={cols} rowKey={p => String(p.id)} caption="청산 이력" empty="정상 응답 — 청산 이력 0건." />
     </>
   );
