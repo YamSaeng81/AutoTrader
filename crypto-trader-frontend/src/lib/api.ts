@@ -252,6 +252,8 @@ export type DecisionEvidenceGetter = (
   config: { params: { sessionType: DecisionEvidenceSessionType; sessionId: number; days: number }; signal?: AbortSignal },
 ) => Promise<{ data: ApiResponse<DecisionEvidence> }>;
 
+const VALID_DECISION_EVIDENCE_SESSION_TYPES = new Set<DecisionEvidenceSessionType>(['LIVE', 'DYNAMIC', 'DYN_PAPER', 'PAPER']);
+
 /**
  * 보호 세션·잘못된 입력은 네트워크 요청 전에 거절한다. 응답의 세션 종류·번호·기간이 요청과 어긋나면 오류로 본다.
  */
@@ -262,14 +264,19 @@ export async function fetchDecisionEvidence(
   days: number,
   signal?: AbortSignal,
 ): Promise<DecisionEvidence> {
-  if (sessionType === 'PAPER' && isProtectedPaper(sessionId)) throw new DecisionEvidenceProtectedError();
+  const normalizedType = String(sessionType ?? '').trim().toUpperCase();
+  if (!VALID_DECISION_EVIDENCE_SESSION_TYPES.has(normalizedType as DecisionEvidenceSessionType)) {
+    throw new Error('유효하지 않은 세션 종류입니다.');
+  }
+  const safeType = normalizedType as DecisionEvidenceSessionType;
+  if (safeType === 'PAPER' && isProtectedPaper(sessionId)) throw new DecisionEvidenceProtectedError();
   if (!Number.isSafeInteger(sessionId) || sessionId <= 0) throw new Error('세션 번호가 올바르지 않습니다.');
   if (!Number.isInteger(days) || days < 1 || days > 90) throw new Error('조회 기간은 1~90일이어야 합니다.');
   const { data: body } = await get('/api/v1/logs/decision-evidence', {
-    params: { sessionType, sessionId, days }, signal,
+    params: { sessionType: safeType, sessionId, days }, signal,
   });
   const ev = body?.data;
-  if (!body?.success || !ev || !ev.session || ev.session.sessionType !== sessionType ||
+  if (!body?.success || !ev || !ev.session || ev.session.sessionType !== safeType ||
       ev.session.sessionId !== sessionId || ev.session.windowDays !== days ||
       !Array.isArray(ev.effectiveSettings) || !ev.decisions || !ev.executionDrift) {
     throw new Error('판단 근거 응답이 유효하지 않습니다.');

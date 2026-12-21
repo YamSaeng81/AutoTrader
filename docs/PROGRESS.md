@@ -1,5 +1,8 @@
 # 최근 작업 이력
 
+**12-21 13:44 FD17 2차 퇴역 완료 & Codex 교차 감사 반영 (로컬 제출·미배포):**
+- `COMPOSITE_MTF_BTC_STRICT` 실행 레지스트리 퇴역(`122ca266`, 과거 DB 키 호환 보존) + `trading/page.tsx` 죽은 `TEST_TIMED` 실전 버튼 제거(`2fa0e05f`). Codex 경량 교차 감사(`be4701d5..HEAD`)에서 운영 매매 무오염·FD07·FD17 호환성 GO, FD13 FE `sessionType` 소문자/공백 정규화 갭 지적 즉시 보완. 근거: [FD17 2차](evidence/fd17-phase2-retirement-20261221/README.md)
+
 **12-21 13:34 후속 개발 Wave 3(FD09·FD12·FD13 4차 FE) 및 운영 DB 실측 2건 완료 (로컬 제출·미배포):**
 - 운영 DB 실측(`cccf1e86`): FD17 2차 삭제 가능 후보(`COMPOSITE_MTF_BTC_STRICT`·`H4_SQUEEZE_BREAKOUT`) vs 유지 대상(`COMPOSITE_MOMENTUM_ICHIMOKU`·보호 66세션 `MTF_MOMENTUM_CLOSED`) 확정, FD07 V103/enum 비호환 0건·정상 `STOP_ACTIVE_STATE` 확인.
 - Wave 3(`13d4398a`·`d7778130`): FD09 G8(1.3s)/G9(2.6s, 36,547파일 위반 0) 릴리즈 게이트 강화, FD12 계약 명세([ENGINE_CONTRACT_SPEC_FD12.md](ENGINE_CONTRACT_SPEC_FD12.md)) + Java 패리티 39/39 PASS, FD13 4차 FE `DecisionEvidenceCard` 3화면 연동(`npm test` 198/198 · `tsc` 0 · `next build` PASS). 근거: [FD09·FD12](evidence/fd09-fd12-gate-contract-20261221/README.md) · [FD13 FE](evidence/fd13-fe-decision-evidence-20261221/README.md)

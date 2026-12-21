@@ -28,18 +28,22 @@ function recorder() {
   return { calls, get };
 }
 
-test('보호 PAPER #522·#587 은 네트워크 호출 0건으로 즉시 거절, #521·#588 은 허용', async () => {
+test('보호 PAPER #522·#587 은 네트워크 호출 0건으로 즉시 거절(소문자·공백 포함), #521·#588 은 허용', async () => {
   const { calls, get } = recorder();
   for (const id of [522, 550, 587]) {
-    assert.equal(isDecisionEvidenceProtected('PAPER', id), true);
-    await assert.rejects(fetchDecisionEvidence(get, 'PAPER', id, 30), DecisionEvidenceProtectedError);
+    for (const rawType of ['PAPER', 'paper', ' PAPER ', 'Paper']) {
+      assert.equal(isDecisionEvidenceProtected(rawType, id), true);
+      await assert.rejects(fetchDecisionEvidence(get, rawType, id, 30), DecisionEvidenceProtectedError);
+    }
   }
+  await assert.rejects(fetchDecisionEvidence(get, 'INVALID', 10, 30), /유효하지 않은 세션 종류/);
   assert.equal(calls.length, 0);
-  for (const id of [521, 588]) await fetchDecisionEvidence(get, 'PAPER', id, 30);
+  for (const id of [521, 588]) await fetchDecisionEvidence(get, ' paper ', id, 30);
   assert.deepEqual(calls.map(c => c.sessionId), [521, 588]);
+  assert.deepEqual(calls.map(c => c.sessionType), ['PAPER', 'PAPER']);
   assert.equal(calls[0].url, '/api/v1/logs/decision-evidence');
   // 보호 범위는 PAPER 에만 적용
-  for (const t of ['LIVE', 'DYNAMIC', 'DYN_PAPER']) assert.equal(isDecisionEvidenceProtected(t, 550), false);
+  for (const t of ['LIVE', 'DYNAMIC', 'DYN_PAPER', 'live']) assert.equal(isDecisionEvidenceProtected(t, 550), false);
 });
 
 test('응답의 세션/기간이 요청과 다르면 오류(0건 위장 금지)', async () => {

@@ -11,9 +11,19 @@ export type DecisionEvidenceDays = (typeof DECISION_EVIDENCE_DAYS)[number];
 export const DECISION_EVIDENCE_PROTECTED_MESSAGE =
   '보호 검증 세션(522~587)은 중간 성과/판단 근거를 열람하지 않습니다';
 
-/** 보호 66세션(PAPER #522..587)은 일반 모의거래 세션에만 적용한다. */
-export function isDecisionEvidenceProtected(sessionType: DecisionEvidenceSessionType, sessionId: number): boolean {
-  return sessionType === 'PAPER' && isProtectedPaper(sessionId);
+const VALID_DECISION_EVIDENCE_TYPES = new Set<DecisionEvidenceSessionType>(['LIVE', 'DYNAMIC', 'DYN_PAPER', 'PAPER']);
+
+/** 런타임 문자열을 trim/대문자 정규화해 허용 4종 세션 타입으로 검증한다. */
+export function normalizeDecisionEvidenceSessionType(sessionType: string): DecisionEvidenceSessionType | null {
+  const normalized = String(sessionType ?? '').trim().toUpperCase();
+  return VALID_DECISION_EVIDENCE_TYPES.has(normalized as DecisionEvidenceSessionType)
+    ? (normalized as DecisionEvidenceSessionType)
+    : null;
+}
+
+/** 보호 66세션(PAPER #522..587)은 일반 모의거래 세션에만 적용한다(소문자·공백 입력 포함 정규화). */
+export function isDecisionEvidenceProtected(sessionType: string, sessionId: number): boolean {
+  return String(sessionType ?? '').trim().toUpperCase() === 'PAPER' && isProtectedPaper(sessionId);
 }
 
 /** 상세 화면 종류·자금 모드를 백엔드 sessionType 으로 정확히 매핑한다. 모드를 모르면 null(조회 안 함). */
