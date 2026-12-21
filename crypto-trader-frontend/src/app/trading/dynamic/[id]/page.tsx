@@ -22,7 +22,7 @@ import { strict, isArr, isObj, isPage, hasIdStatus, useDetailQuery, useNow, data
 import { checkDynamicPage, dynamicOrderKind, ORDER_PAGE_SIZE, type OrderSort } from '@/lib/sessionDetail/orders';
 import { sessionStatusView, fundModeView, positionGroup, positionStatusView, closedTradeKind, scanStateView, parseWatchlist, closedPointerReference } from '@/lib/sessionDetail/model';
 import {
-  Badge, Val, Time, Unknown, Panel, Metric, MetricRow, KV, Notice, QueryState, WithData, Tabs, TabPanel,
+  Badge, Val, Time, Unknown, Panel, KV, Notice, QueryState, WithData,
   DataTable, HeaderFacts, RefreshState, ControlButton, type Col,
 } from '@/components/session-detail/ui';
 import { DecisionTable, latestDecisionLine } from '@/components/session-detail/DecisionLog';
@@ -35,9 +35,10 @@ import { DecisionEvidenceCard } from '@/components/DecisionEvidenceCard';
 import { SessionCapitalLedgerCard } from '@/components/session-detail/SessionCapitalLedgerCard';
 import { EntryPauseNotice } from '@/components/trading/EntryPauseNotice';
 import { isLeaseView } from '@/lib/sessionDetail/lease';
+import { PageHeader, KpiMetricCard, SegmentTabs } from '@/components/ui/MinimalLayout';
 
 type Row = Record<string, unknown>;
-type TabKey = 'summary' | 'positions' | 'decisions' | 'ledger' | 'settings';
+type TabKey = 'summary' | 'positions' | 'decisions' | 'settings';
 const KEY = (id: number, ...rest: unknown[]) => ['session-detail', 'DYNAMIC', id, ...rest] as const;
 
 const EXIT_REASON: Record<string, string> = {
@@ -156,23 +157,17 @@ export default function DynamicSessionDetailPage({ params }: { params: Promise<{
   const confirmBase = `DYNAMIC #${sid} (${mode.label})`;
 
   return (
-    <Shell>
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-lg font-semibold text-slate-900 dark:text-slate-50">DYNAMIC #{String(s.id)}</h1>
-            <Badge tone={mode.tone}>{mode.label}</Badge>
-            <Badge tone={st.tone}>{st.label}</Badge>
-            {running && <Badge tone={scan.tone}>{scan.label}</Badge>}
-          </div>
-          <HeaderFacts items={[
-            { k: '전략', v: str(s.strategyType) ?? <Unknown /> },
-            { k: '코인', v: <>동적 감시 {num(s.targetWatchSize).ok ? `최대 ${String(s.targetWatchSize)}종목` : ''}</> },
-            { k: '주기', v: str(s.timeframe) ?? <Unknown /> },
-            { k: '시작', v: <Time raw={s.startedAt} empty="시작 전" /> },
-            { k: '갱신', v: <RefreshState d={session} now={now} /> },
-          ]} />
-        </div>
+    <Shell bare>
+      <PageHeader
+        title={`DYNAMIC #${String(s.id)}`}
+        backHref="/trading/dynamic"
+        backLabel="DYNAMIC 세션 목록"
+        badge={<span className="flex flex-wrap items-center gap-1.5">
+          <Badge tone={mode.tone}>{mode.label}</Badge>
+          <Badge tone={st.tone}>{st.label}</Badge>
+          {running && <Badge tone={scan.tone}>{scan.label}</Badge>}
+        </span>}
+        actions={<>
         {(s.status === 'CREATED' || running || stopped) && (
           <div role="group" aria-label="운영 제어" className="flex items-center gap-2 rounded-lg border border-dashed border-slate-300 p-2 dark:border-slate-700">
             <span className="px-1 text-xs text-slate-500">운영 제어</span>
@@ -191,43 +186,45 @@ export default function DynamicSessionDetailPage({ params }: { params: Promise<{
             )}
           </div>
         )}
-      </header>
+        </>}
+      />
+      <HeaderFacts items={[
+            { k: '전략', v: str(s.strategyType) ?? <Unknown /> },
+            { k: '코인', v: <>동적 감시 {num(s.targetWatchSize).ok ? `최대 ${String(s.targetWatchSize)}종목` : ''}</> },
+            { k: '주기', v: str(s.timeframe) ?? <Unknown /> },
+            { k: '시작', v: <Time raw={s.startedAt} empty="시작 전" /> },
+            { k: '갱신', v: <RefreshState d={session} now={now} /> },
+          ]} />
       {mode.mode === 'REAL' && <EntryPauseNotice />}
-      <SessionConfigSummary session={s} kind="DYNAMIC" />
-      <SessionEquityCurveCard detailKind="DYNAMIC" sessionId={sid} fundMode={mode.mode} />
-      <DecisionEvidenceCard detailKind="DYNAMIC" sessionId={sid} tradingMode={mode.mode} />
       {(startM.isError || stopM.isError || emergencyM.isError) && <Notice tone="danger">운영 요청이 실패했습니다. 세션 상태를 다시 확인하세요.</Notice>}
 
       <SupervisionLeaseStatus d={lease} now={now} who={{ kind: 'DYNAMIC', id: sid, mode: mode.mode, status: s.status }} />
 
-      <MetricRow>
-        <Metric label="세션 장부 자산" value={<Val raw={s.totalAssetKrw} />}
-          sub={<>초기 <Val raw={s.initialCapital} /> · 장부 기준 {bookReturn === null ? <Unknown /> : <span className="whitespace-nowrap tabular-nums">{fmtPctValue(bookReturn)}</span>}</>}
-          note="매수 시 취득원가로 갱신되는 앱 장부값. 보유 중 시세 변동 미반영. (원천: totalAssetKrw)" />
-        <Metric label="세션 가용 KRW" value={<Val raw={s.availableKrw} />} note="이 세션 장부의 주문 가능 잔액. 계좌 전체 아님. (원천: availableKrw)" />
-        <Metric label="저장 실현손익" value={<Val raw={s.realizedPnl} pnl />}
-          sub={<>미실현(저장) <Val raw={s.unrealizedPnl} pnl /> · 합 <Val raw={s.totalPnl} pnl /></>}
-          note="포지션 저장값 집계. 수수료 반영 범위는 원천에서 보장되지 않아 순손익으로 단정하지 않으며, 화면에서 수수료를 다시 빼거나 더하지 않음. (원천: realizedPnl)" />
-        <Metric label="현재 보유(OPEN/CLOSING)"
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <KpiMetricCard label="세션 장부 자산" value={<Val raw={s.totalAssetKrw} />}
+          sub={<>초기 <Val raw={s.initialCapital} /> · 장부 기준 {bookReturn === null ? <Unknown /> : <span className="whitespace-nowrap tabular-nums">{fmtPctValue(bookReturn)}</span>} · 가용 <Val raw={s.availableKrw} /></>} />
+        <KpiMetricCard label="저장 실현손익" value={<Val raw={s.realizedPnl} pnl />}
+          sub={<>미실현(저장) <Val raw={s.unrealizedPnl} pnl /> · 합 <Val raw={s.totalPnl} pnl /></>} />
+        <KpiMetricCard label="현재 보유(OPEN/CLOSING)"
           value={history.state !== 'ok' ? <Unknown label={history.state === 'error' ? '조회 실패' : '불러오는 중'} />
             : current.length > 0 ? current.map(p => coinLabel(p.coinPair) ?? '?').join(', ')
             : zeroConfirmed ? '보유 없음' : <Unknown label="현재 미확인" />}
-          sub={history.state === 'ok' && (current.length > 0
+          sub={history.state === 'ok' ? (current.length > 0
             ? `${current.length}건${isFresh(history) ? '' : ' · 마지막 확인 기준'}`
-            : zeroConfirmed ? (pastRef ? `현재 0건 — 세션의 #${pastRef.id} 는 CLOSED 과거 포지션 참조` : '현재 0건 — 신선한 정상 응답·상태 불명 0·세션 필드 일치') : zeroReason)}
-          note="CLOSED 이력의 수량은 현재 보유로 합산하지 않음. 보유 0은 신선한 정상 응답이고 상태 불명·세션 포인터 모순이 없을 때만 확정." />
-      </MetricRow>
+            : zeroConfirmed ? (pastRef ? `현재 0건 — 세션의 #${pastRef.id} 는 CLOSED 과거 포지션 참조` : '현재 0건 — 신선한 정상 응답·상태 불명 0·세션 필드 일치') : zeroReason) : undefined} />
+      </div>
+      <p className="text-[11px] text-[#8b95a1]">장부 자산은 매수 시 취득원가로 갱신되는 앱 장부값(시세 미반영), 가용 KRW 는 이 세션 장부의 주문 가능 잔액(계좌 전체 아님). 실현손익은 포지션 저장값 집계로 순손익으로 단정하지 않으며 화면에서 수수료를 다시 빼거나 더하지 않음. CLOSED 이력 수량은 현재 보유로 합산하지 않음.</p>
       <QueryState d={history} what="보유 이력" now={now} />
 
-      <Tabs label="세션 상세 구분" active={tab} onChange={setTab} tabs={[
-        { key: 'summary', label: '요약' },
-        { key: 'positions', label: '포지션·이력', count: history.state === 'ok' ? hist?.length : undefined },
-        { key: 'decisions', label: '판단 기록' },
-        ...(mode.mode === 'REAL' ? [{ key: 'ledger' as const, label: '자금 원장' }] : []),
-        { key: 'settings', label: '설정·위험' },
+      <SegmentTabs<TabKey> active={tab} onChange={setTab} tabs={[
+        { id: 'summary', label: '요약' },
+        { id: 'positions', label: '포지션·주문', count: history.state === 'ok' ? hist?.length : undefined },
+        { id: 'decisions', label: '판단 근거' },
+        { id: 'settings', label: '설정·위험' },
       ]} />
 
-      <TabPanel k="summary" active={tab}>
+      {tab === 'summary' && (<div className="space-y-4">
+        <SessionEquityCurveCard detailKind="DYNAMIC" sessionId={sid} fundMode={mode.mode} />
         {cautions.length > 0 && <div className="space-y-2">{cautions.map((c, i) => <Notice key={i} tone={c.tone}>{c.text}</Notice>)}</div>}
         {pastNote && <Notice tone="info">{pastNote}</Notice>}
 
@@ -286,9 +283,9 @@ export default function DynamicSessionDetailPage({ params }: { params: Promise<{
             </>
           )}
         </Panel>
-      </TabPanel>
+      </div>)}
 
-      <TabPanel k="positions" active={tab}>
+      {tab === 'positions' && (<div className="space-y-4">
         <Panel title="현재 보유" aside="OPEN · CLOSING">
           <WithData d={history} what="보유 이력" now={now}>{() => <HoldTable rows={current} empty={zeroConfirmed ? '정상 응답 — 현재 보유 0건.' : `OPEN/CLOSING 행 없음 — ${zeroReason ?? '현재 미확인'}.`} />}</WithData>
         </Panel>
@@ -315,9 +312,10 @@ export default function DynamicSessionDetailPage({ params }: { params: Promise<{
             </>
           )}
         </Panel>
-      </TabPanel>
+      </div>)}
 
-      <TabPanel k="decisions" active={tab}>
+      {tab === 'decisions' && (<div className="space-y-4">
+        <DecisionEvidenceCard detailKind="DYNAMIC" sessionId={sid} tradingMode={mode.mode} />
         <Panel title="판단 기록" aside={`최근 20건 · ${logKind ?? '구분 미확인'} · 10초 갱신`}>
           <p className="mb-2 text-xs text-slate-500 dark:text-slate-400">
             신호는 전략 판단, &lsquo;주문 진행&rsquo;은 주문을 냈는지(was_executed), 차단은 필터·한도·위험 거절 사유(blocked_reason)입니다.
@@ -325,9 +323,10 @@ export default function DynamicSessionDetailPage({ params }: { params: Promise<{
           {!logKind ? <p className="text-sm text-slate-500">자금 모드 미확인 — 조회하지 않음.</p>
             : <WithData d={logs} what="판단 기록" now={now}>{l => <DecisionTable logs={l.content} showCoin />}</WithData>}
         </Panel>
-      </TabPanel>
+      </div>)}
 
-      <TabPanel k="settings" active={tab}>
+      {tab === 'settings' && (<div className="space-y-4">
+        <SessionConfigSummary session={s} kind="DYNAMIC" />
         <div className="grid gap-4 lg:grid-cols-2">
           <Panel title="자본·위험 설정">
             <KV rows={[
@@ -346,18 +345,14 @@ export default function DynamicSessionDetailPage({ params }: { params: Promise<{
           </Panel>
         </div>
         <TrialCostCapPanel d={cap} now={now} who={{ kind: 'DYNAMIC', id: sid, mode: mode.mode }} />
-      </TabPanel>
-
-      {mode.mode === 'REAL' && (
-        <TabPanel k="ledger" active={tab}>
-          {tab === 'ledger' && <SessionCapitalLedgerCard detailKind="DYNAMIC" sessionId={sid} fundMode={mode.mode} />}
-        </TabPanel>
-      )}
+        {mode.mode === 'REAL' && <SessionCapitalLedgerCard detailKind="DYNAMIC" sessionId={sid} fundMode={mode.mode} />}
+      </div>)}
     </Shell>
   );
 }
 
-function Shell({ children }: { children: React.ReactNode }) {
+function Shell({ children, bare = false }: { children: React.ReactNode; bare?: boolean }) {
+  if (bare) return <div className="mx-auto max-w-6xl space-y-5">{children}</div>;
   return (
     <div className="mx-auto max-w-6xl space-y-4">
       <Link href="/trading/dynamic" className="inline-block rounded text-sm text-slate-500 outline-none hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-sky-500 dark:hover:text-slate-100">← DYNAMIC 세션 목록</Link>

@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
+import { PageHeader, KpiMetricCard, SlideModal } from '@/components/ui/MinimalLayout';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   useCreateDynamicSession,
@@ -21,7 +22,7 @@ import { EntryFilterFields } from '@/components/backtest/EntryFilterFields';
 import { MaxHoldHoursField } from '@/components/session-create/MaxHoldHoursField';
 import { VolTargetFields } from '@/components/session-create/VolTargetFields';
 import { strict, isArr, useDetailQuery, useNow, dataOf } from '@/lib/sessionDetail/query';
-import { Metric, MetricRow, Unknown } from '@/components/session-detail/ui';
+import { Unknown } from '@/components/session-detail/ui';
 import { SessionListView, type Row } from '@/components/session-list/SessionListView';
 import { EntryPauseBanner } from '@/components/trading/EntryPauseBanner';
 
@@ -163,38 +164,39 @@ export default function DynamicTradingPage() {
     setShowForm(true);
   };
 
+  const closeCreate = useCallback(() => { setShowForm(false); setCreateError(null); }, []);
+
   return (
     <div className="space-y-6">
-      {/* 헤더 */}
-      <div className="flex items-center justify-between flex-wrap gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">동적 멀티코인</h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-            거래량 상위 코인을 실시간 필터링해 선택한 전략으로 자동 매매
-          </p>
-        </div>
-        <button
-          onClick={openCreate}
-          className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors"
-        >
-          + 새 세션
-        </button>
-      </div>
+      <PageHeader
+        title="동적 멀티코인"
+        subtitle="거래량 상위 코인을 실시간 필터링해 선택한 전략으로 자동 매매"
+        actions={
+          <button
+            onClick={openCreate}
+            className="px-4 py-2.5 rounded-xl bg-[#3182f6] hover:bg-[#1b64da] text-white text-sm font-bold transition-colors cursor-pointer"
+          >
+            + 새 세션
+          </button>
+        }
+      />
 
       <EntryPauseBanner />
 
       {/* 요약 — 목록 응답의 세션 수만 센다(금액 합계는 만들지 않음). 보유 여부는 세션 단계 필드이지 보유 확정이 아니다. */}
-      <MetricRow>
-        <Metric label="응답 세션" value={listRows ? `${listRows.length}개` : <Unknown label={sessions.state === 'error' ? '조회 실패' : '불러오는 중'} />}
-          sub={sessions.state === 'ok' && sessions.stale ? '마지막 확인 기준' : undefined}
-          note="DYNAMIC 목록 응답의 세션 수(삭제된 세션 제외). (원천: GET /dynamic-sessions)" />
-        <Metric label="운영 중" value={listRows ? `${listRows.filter(r => r.status === 'RUNNING').length}개` : <Unknown />}
-          note="status=RUNNING 세션 수." />
-        <Metric label="보유 감시 단계" value={listRows ? `${listRows.filter(r => r.status === 'RUNNING' && r.scanState === 'POSITION_MONITORING').length}개` : <Unknown />}
-          note="운영 중이고 scanState=POSITION_MONITORING 인 세션 수 — 세션 단계 필드이며 실제 보유 확정은 상세의 보유 이력으로 확인." />
-        <Metric label="자금 모드 미확인" value={listRows ? `${listRows.filter(r => r.tradingMode !== 'REAL' && r.tradingMode !== 'PAPER').length}개` : <Unknown />}
-          note="tradingMode 가 없거나 알 수 없는 세션 수 — REAL 로 간주하지 않음." />
-      </MetricRow>
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <KpiMetricCard label="운영 중"
+          value={listRows ? `${listRows.filter(r => r.status === 'RUNNING').length}개` : <Unknown label={sessions.state === 'error' ? '조회 실패' : '불러오는 중'} />}
+          tone="active"
+          sub={listRows ? `응답 세션 ${listRows.length}개 (원천: GET /dynamic-sessions)${sessions.state === 'ok' && sessions.stale ? ' · 마지막 확인 기준' : ''}` : undefined} />
+        <KpiMetricCard label="보유 감시 단계"
+          value={listRows ? `${listRows.filter(r => r.status === 'RUNNING' && r.scanState === 'POSITION_MONITORING').length}개` : <Unknown />}
+          sub="scanState=POSITION_MONITORING — 실제 보유 확정은 상세 보유 이력" />
+        <KpiMetricCard label="자금 모드 미확인"
+          value={listRows ? `${listRows.filter(r => r.tradingMode !== 'REAL' && r.tradingMode !== 'PAPER').length}개` : <Unknown />}
+          tone={listRows && listRows.some(r => r.tradingMode !== 'REAL' && r.tradingMode !== 'PAPER') ? 'warning' : 'neutral'}
+          sub="tradingMode 없음/알 수 없음 — REAL 로 간주하지 않음" />
+      </div>
 
       <SessionListView kind="DYNAMIC" list={sessions} now={now} defaultFilter="running"
         onCreateFirst={openCreate}
@@ -207,10 +209,9 @@ export default function DynamicTradingPage() {
         }} />
 
       {/* 세션 생성 모달 */}
-      {showForm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 py-8">
-          <div className="bg-slate-800 border border-slate-600/50 rounded-xl p-8 max-w-lg max-h-full w-full mx-4 overflow-y-auto shadow-2xl">
-            <h2 className="text-xl font-bold text-white mb-6">동적 멀티코인 세션 생성</h2>
+      <SlideModal open={showForm} onClose={closeCreate} title="동적 멀티코인 세션 생성"
+        subtitle="필드·유효성 검증은 기존과 동일합니다">
+          <div>
 
             <div className="space-y-4">
               {/* 매매 모드 */}
@@ -440,7 +441,7 @@ export default function DynamicTradingPage() {
 
             <div className="flex gap-3 mt-6">
               <button
-                onClick={() => { setShowForm(false); setCreateError(null); }}
+                onClick={closeCreate}
                 className="flex-1 px-4 py-2 bg-slate-700 hover:bg-slate-600 text-slate-300 rounded-lg transition-colors"
               >
                 취소
@@ -454,8 +455,7 @@ export default function DynamicTradingPage() {
               </button>
             </div>
           </div>
-        </div>
-      )}
+      </SlideModal>
     </div>
   );
 }

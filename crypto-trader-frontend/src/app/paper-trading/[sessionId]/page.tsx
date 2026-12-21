@@ -20,10 +20,11 @@ import {
 } from '@/lib/types';
 import Link from 'next/link';
 import { useRouter, useParams } from 'next/navigation';
-import { Loader2, Square, TrendingUp, TrendingDown, Clock, Briefcase, ArrowLeft, Activity, ShoppingCart, DollarSign, Receipt, Trophy, ChevronDown, ChevronRight } from 'lucide-react';
+import { Loader2, Square, TrendingUp, TrendingDown, Clock, Briefcase, ShoppingCart, DollarSign, Receipt, Trophy, ChevronDown, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { isPendingValuation, krwOrDash, pctOrNull, positionStatusLabel, PENDING_VALUATION_LABEL, stopResultText, PaperStopResult } from '@/lib/paperValuation';
 import { format } from 'date-fns';
+import { PageHeader, KpiMetricCard, SegmentTabs } from '@/components/ui/MinimalLayout';
 import {
     ComposedChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid,
 } from 'recharts';
@@ -174,6 +175,8 @@ function StrategyLogAccordion({ logs }: { logs: StrategyLogEntry[] | undefined }
     );
 }
 
+type DetailTab = 'summary' | 'positions' | 'evidence' | 'settings';
+
 export default function SessionDetailPage() {
     const { sessionId: routeId } = useParams<{ sessionId: string }>();
     const id = Number(routeId);
@@ -184,6 +187,7 @@ export default function SessionDetailPage() {
     const [confirmStop, setConfirmStop] = useState(false);
     const [stopError, setStopError] = useState('');
     const [stopNotice, setStopNotice] = useState<string | null>(null);
+    const [tab, setTab] = useState<DetailTab>('summary');
 
     const { data: balanceRes, isLoading: balanceLoading, isError: balanceError, refetch: retryBalance } = useQuery({
         enabled,
@@ -351,61 +355,54 @@ export default function SessionDetailPage() {
                     {stopNotice}
                 </div>
             )}
-            {/* Header */}
-            <div className="flex items-center justify-between flex-wrap gap-3">
-                <div className="flex items-center gap-3">
-                    <Link
-                        href="/paper-trading"
-                        className="p-2 rounded-lg text-slate-600 hover:text-slate-800 dark:text-slate-300 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-                    >
-                        <ArrowLeft className="w-5 h-5" />
-                    </Link>
-                    <div>
-                        <div className="flex items-center gap-2">
-                            <Activity className="w-5 h-5 text-indigo-500" />
-                            <h1 className="text-xl font-bold text-slate-800 dark:text-slate-100">
-                                {balance.strategyName} · {balance.coinPair}
-                            </h1>
-                            <span className={cn(
-                                'px-2 py-0.5 text-xs font-bold rounded-full border',
-                                isRunning
-                                    ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200 border-emerald-200'
-                                    : 'bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-200 border-slate-200'
-                            )}>
-                                {isRunning ? '● 실행 중' : '○ 종료'}
-                            </span>
-                        </div>
-                        <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5 ml-7">
-                            세션 #{sessionId} · {balance.timeframe || '-'} ·{' '}
-                            {balance.startedAt ? format(new Date(balance.startedAt), 'yyyy.MM.dd HH:mm') + ' 시작' : ''}
-                        </p>
-                    </div>
-                </div>
-                {isRunning && (
+            <PageHeader
+                title={`${balance.strategyName} · ${balance.coinPair}`}
+                subtitle={`세션 #${sessionId} · ${balance.timeframe || '-'} · ${balance.startedAt ? format(new Date(balance.startedAt), 'yyyy.MM.dd HH:mm') + ' 시작' : ''}`}
+                backHref="/paper-trading"
+                backLabel="모의투자 목록"
+                badge={<span className={cn(
+                    'px-2 py-0.5 text-xs font-bold rounded-full',
+                    isRunning
+                        ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200'
+                        : 'bg-[#f2f4f6] text-[#4e5968] dark:bg-[#20232d] dark:text-[#b0b8c5]'
+                )}>
+                    {isRunning ? '● 실행 중' : '○ 종료'}
+                </span>}
+                actions={isRunning ? (
                     <button
                         onClick={() => { if (!stopMutation.isPending) setConfirmStop(true); }}
                         aria-disabled={stopMutation.isPending}
-                        className="flex items-center gap-2 px-4 py-2 bg-rose-700 hover:bg-rose-800 text-white text-sm font-semibold rounded-xl shadow-sm transition-colors disabled:cursor-not-allowed"
+                        className="flex items-center gap-2 px-4 py-2.5 bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold rounded-xl transition-colors disabled:cursor-not-allowed"
                     >
                         {stopMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Square className="w-4 h-4" fill="currentColor" />}
                         세션 중단
                     </button>
-                )}
-            </div>
-
-            <SessionConfigSummary
-                kind="PAPER"
-                session={{
-                    strategyParams: balance.strategyParams,
-                    maxHoldHours: balance.maxHoldHours,
-                    stopLossPct: balance.stopLossPct,
-                    investRatio: balance.investRatio,
-                }}
+                ) : undefined}
             />
 
-            <SessionEquityCurveCard detailKind="PAPER" sessionId={Number(sessionId)} />
-            <DecisionEvidenceCard detailKind="PAPER" sessionId={Number(sessionId)} />
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <KpiMetricCard label="총 평가 자산"
+                    value={pending || balance.totalAssetKrw === null ? PENDING_VALUATION_LABEL : `${krwOrDash(balance.totalAssetKrw)} KRW`}
+                    tone={pending ? 'warning' : 'neutral'}
+                    sub={returnPct === null ? '수익률 평가 불가' : `${isPositive ? '+' : ''}${returnPct.toFixed(2)}% · 초기 ${Number(balance.initialCapital).toLocaleString()} KRW`} />
+                <KpiMetricCard label="실현 손익"
+                    value={`${Number(balance.realizedPnl) >= 0 ? '+' : ''}${Number(balance.realizedPnl).toLocaleString()} KRW`}
+                    tone={Number(balance.realizedPnl) > 0 ? 'positive' : Number(balance.realizedPnl) < 0 ? 'negative' : 'neutral'}
+                    sub={`누적 수수료 ${Number(balance.totalFee).toLocaleString()} KRW`} />
+                <KpiMetricCard label="가용 현금"
+                    value={`${Number(balance.availableKrw).toLocaleString()} KRW`}
+                    sub={`보유 자산 가치 ${krwOrDash(balance.positionValueKrw)}${balance.positionValueKrw !== null ? ' KRW' : ''}`} />
+            </div>
 
+            <SegmentTabs<DetailTab> active={tab} onChange={setTab} tabs={[
+                { id: 'summary', label: '요약' },
+                { id: 'positions', label: '포지션·주문', count: positions.length },
+                { id: 'evidence', label: '판단 근거' },
+                { id: 'settings', label: '설정·위험' },
+            ]} />
+
+            {tab === 'summary' && (<div className="space-y-6">
+                <SessionEquityCurveCard detailKind="PAPER" sessionId={Number(sessionId)} />
             {/* Balance cards */}
             <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden">
                 <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-slate-100 dark:divide-slate-800">
@@ -694,6 +691,9 @@ export default function SessionDetailPage() {
                 );
             })()}
 
+            </div>)}
+
+            {tab === 'positions' && (<div className="space-y-6">
             {positionsError || positionsLoading ? (
                 <QueryFeedback label="포지션" retry={positionsError ? retryPositions : undefined} />
             ) : (<>
@@ -884,6 +884,10 @@ export default function SessionDetailPage() {
 
             </>)}
 
+            </div>)}
+
+            {tab === 'evidence' && (<div className="space-y-6">
+                <DecisionEvidenceCard detailKind="PAPER" sessionId={Number(sessionId)} />
             {/* Strategy Logs */}
             {strategyLogsError || strategyLogsLoading ? (
                 <QueryFeedback label="전략 로그" retry={strategyLogsError ? retryStrategyLogs : undefined} />
@@ -892,6 +896,21 @@ export default function SessionDetailPage() {
                     logs={(strategyLogsRes?.data as unknown as PageResponse<StrategyLogEntry> | undefined)?.content}
                 />
             )}
+            </div>)}
+
+            {tab === 'settings' && (<div className="space-y-6">
+            <SessionConfigSummary
+                kind="PAPER"
+                session={{
+                    strategyParams: balance.strategyParams,
+                    maxHoldHours: balance.maxHoldHours,
+                    stopLossPct: balance.stopLossPct,
+                    investRatio: balance.investRatio,
+                }}
+            />
+
+
+            </div>)}
         </div>
     );
 }

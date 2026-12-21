@@ -6,7 +6,7 @@ import { strategyApi, systemApi, paperTradingApi } from '@/lib/api';
 import { useState, useEffect } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
-import { Loader2, Play, Square, Plus, TrendingUp, TrendingDown, Activity, Settings, History, Bell } from 'lucide-react';
+import { Loader2, Play, Square, Plus, TrendingUp, TrendingDown, Activity, History, Bell } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { ALPHA6_H4_TREND_BADGE_LABEL, isAlpha6H4TrendSession, parsePaperSessionBadges } from '@/lib/paperSessionBadges';
 import { isPaperExperimentSummaryCandidate, summarizePaperExperiment, type PaperExperimentMetrics } from '@/lib/paperExperimentSummary';
@@ -21,6 +21,7 @@ import { apiErrorMessage, requireApiSuccess } from '@/lib/apiFeedback';
 import { runningUnprotectedPaperSessions } from '@/lib/paperSessionProtection.mjs';
 import { paperKeys } from '@/hooks/usePaperTrading';
 import { format } from 'date-fns';
+import { PageHeader, KpiMetricCard, SlideModal } from '@/components/ui/MinimalLayout';
 
 const TIMEFRAMES = [
     { value: 'M1', label: '1분' },
@@ -65,6 +66,7 @@ export default function PaperTradingPage() {
     const [volTarget, setVolTarget] = useState<VolTargetInput | null>(null);
     const [maxHoldHours, setMaxHoldHours] = useState('');
     const [sessionFilter, setSessionFilter] = useState<SessionFilter>('all');
+    const [showFilters, setShowFilters] = useState(false);
     // v1.153 G: 정지 응답의 청산 대기 수를 그대로 보인다(대기가 있으면 정산 완료가 아니다).
     const [stopNotice, setStopNotice] = useState<{ text: string; pending: boolean } | null>(null);
     const showStop = (r: PaperStopResult | undefined, kind: 'single' | 'all') =>
@@ -264,19 +266,13 @@ export default function PaperTradingPage() {
                     {stopNotice.text}
                 </div>
             )}
-            {/* Header */}
-            <div className="flex items-center justify-between flex-wrap gap-3">
-                <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                        <Activity className="w-6 h-6 text-indigo-500" />
-                        <h1 className="text-2xl font-bold text-slate-800 dark:text-slate-100 tracking-tight">모의투자</h1>
-                        {!sessionsError && <span className="ml-1 px-2.5 py-0.5 text-xs font-bold rounded-full bg-indigo-50 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-200 border border-indigo-100">
-                            전체 슬롯 {occupiedSlots}/{MAX_SESSIONS} (보호 세션 포함)
-                        </span>}
-                    </div>
-                    <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">최대 {MAX_SESSIONS}개 세션을 동시에 운영할 수 있습니다.</p>
-                </div>
-                <div className="flex flex-wrap gap-2">
+            <PageHeader
+                title="모의투자"
+                subtitle={`최대 ${MAX_SESSIONS}개 세션을 동시에 운영할 수 있습니다.`}
+                badge={!sessionsError ? <span className="px-2.5 py-0.5 text-xs font-bold rounded-full bg-[#e8f3ff] text-[#3182f6] dark:bg-[#4b94ff]/15 dark:text-[#4b94ff] tabular-nums">
+                    전체 슬롯 {occupiedSlots}/{MAX_SESSIONS} (보호 세션 포함)
+                </span> : undefined}
+                actions={<>
                     <Link
                         href="/paper-trading/history"
                         className="flex items-center gap-2 px-4 py-2 text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 text-sm font-semibold rounded-xl transition-colors"
@@ -299,13 +295,26 @@ export default function PaperTradingPage() {
                     {canAddMore && (
                         <button
                             onClick={() => showNewForm ? closeNewForm() : setShowNewForm(true)}
-                            className="flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-xl shadow-sm transition-colors"
+                            className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#3182f6] hover:bg-[#1b64da] text-white text-sm font-bold transition-colors cursor-pointer"
                         >
                             <Plus className="w-4 h-4" />
                             새 세션
                         </button>
                     )}
-                </div>
+                </>}
+            />
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <KpiMetricCard label="실행 중(비보호)" tone="active"
+                    value={sessionsError ? '조회 실패' : `${runningSessions.length}개`}
+                    sub="보호 세션은 목록·집계에서 제외" />
+                <KpiMetricCard label="전체 슬롯"
+                    value={sessionsError ? '—' : `${occupiedSlots}/${MAX_SESSIONS}`}
+                    sub={canAddMore ? '새 세션 추가 가능' : '추가 불가'} />
+                <KpiMetricCard label="평가 미확정"
+                    value={sessionsError ? '—' : `${runningSessions.filter(isPendingValuation).length}개`}
+                    tone={!sessionsError && runningSessions.some(isPendingValuation) ? 'warning' : 'neutral'}
+                    sub="시세 평가가 확정되지 않은 실행 세션" />
             </div>
 
             <p className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
@@ -315,18 +324,9 @@ export default function PaperTradingPage() {
             {coinsError && <p role="alert" className="text-sm text-amber-800 dark:text-amber-200">코인 조회 실패 · {coinsError}</p>}
 
             {/* New session form */}
-            {showNewForm && (
-                <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-indigo-100 dark:border-slate-700 p-6 space-y-5">
-                    <div className="flex items-center justify-between flex-wrap gap-2">
-                        <div className="flex items-center gap-2">
-                            <Settings className="w-5 h-5 text-slate-600 dark:text-slate-300" />
-                            <h2 className="text-lg font-bold text-slate-800 dark:text-slate-100">새 모의투자 세션</h2>
-                        </div>
-                        <span className="px-2.5 py-1 text-[11px] font-semibold rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800">
-                            실전·백테스트 정합 모드 (LIVE_ALIGNED)
-                        </span>
-                    </div>
-
+            <SlideModal open={showNewForm} onClose={closeNewForm} title="새 모의투자 세션"
+                subtitle="실전·백테스트 정합 모드 (LIVE_ALIGNED)" maxWidthClass="max-w-3xl">
+                <div className="space-y-5">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                         {/* 전략 선택 — 멀티 체크박스 */}
                         <div className="md:col-span-2 space-y-2">
@@ -546,9 +546,17 @@ export default function PaperTradingPage() {
                         )}
                     </div>
                 </div>
-            )}
+            </SlideModal>
 
             {/* Running sessions */}
+            <div className="flex items-center justify-between gap-2">
+                <h2 className="text-[15px] font-bold text-[#191f28] dark:text-[#f3f5f8]">실행 중인 세션</h2>
+                <button type="button" aria-expanded={showFilters} onClick={() => setShowFilters(v => !v)}
+                    className="text-xs font-semibold text-[#4e5968] dark:text-[#8b95a1] hover:text-[#3182f6] cursor-pointer">
+                    {showFilters ? '필터 접기' : `필터${sessionFilter !== 'all' ? ' · ' + (SESSION_FILTERS.find(f => f.value === sessionFilter)?.label ?? '') : ''} 펼치기`}
+                </button>
+            </div>
+            {showFilters && (<>
             <div role="group" aria-label="실행 중인 세션 필터" className="flex flex-wrap gap-2">
                 {SESSION_FILTERS.map(({ value, label }) => {
                     const selected = sessionFilter === value;
@@ -595,6 +603,7 @@ export default function PaperTradingPage() {
                     </p>
                 </section>
             )}
+            </>)}
             {sessionsError ? (
                 <div className="rounded-xl border border-slate-200 p-4 dark:border-slate-700">
                     <p role="alert" className="text-rose-800 dark:text-rose-200">세션 목록을 불러오지 못했습니다.</p>
@@ -611,7 +620,7 @@ export default function PaperTradingPage() {
                     선택한 필터에 해당하는 실행 중인 세션이 없습니다.
                 </p>
             ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                <div className="space-y-2">
                     {visibleCards.map(({ session, badges }) => (
                         <SessionCard
                             key={session.id}
@@ -663,118 +672,89 @@ function SessionCard({ session, badges, onStop, isStopping }: {
     const isPositive = (returnPct ?? 0) >= 0;
 
     return (
-        <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden flex flex-col">
-            {/* Card header */}
-            <div className="px-5 py-4 bg-slate-50/80 dark:bg-slate-800/50 border-b border-slate-100 dark:border-slate-800">
-                <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                        <div className="break-words font-bold text-slate-800 dark:text-slate-100 text-sm">{session.strategyName}</div>
-                        <div className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
-                            {session.coinPair} · {session.timeframe}
-                        </div>
-                    </div>
-                    <span className="shrink-0 px-2 py-0.5 text-[10px] font-bold tracking-wider uppercase rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950 dark:text-emerald-300 dark:border-emerald-800">
+        <div className="rounded-2xl bg-white dark:bg-[#181a21] border border-[#e5e8eb]/80 dark:border-[#282c38] hover:bg-[#f9fafb] dark:hover:bg-[#20232d] transition-colors px-4 py-3.5 flex flex-wrap items-center gap-x-5 gap-y-2">
+            <div className="min-w-0 flex-1 basis-60">
+                <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="break-words font-bold text-[#191f28] dark:text-[#f3f5f8] text-sm">{session.strategyName}</span>
+                    <span className="shrink-0 px-2 py-0.5 text-[10px] font-bold rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
                         ● 실행 중
                     </span>
+                    {isAlpha6H4TrendSession(session.strategyName) && (
+                        <span className="rounded-full bg-sky-50 px-2 py-0.5 text-[11px] font-semibold text-sky-900 dark:bg-sky-950/50 dark:text-sky-200">
+                            {ALPHA6_H4_TREND_BADGE_LABEL}
+                        </span>
+                    )}
+                    {badges.entryFilterLabel ? (
+                        <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-800 dark:bg-indigo-950 dark:text-indigo-200">
+                            {badges.entryFilterLabel}
+                        </span>
+                    ) : badges.abGroup && (
+                        <span
+                            title={`A/B 대조군 (OFF) · ${badges.abGroup}`}
+                            className="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-900 dark:bg-amber-950 dark:text-amber-200"
+                        >
+                            A/B 대조군
+                        </span>
+                    )}
+                    {badges.volTargetLabel && (
+                        <span className="rounded-full bg-teal-50 px-2 py-0.5 text-[11px] font-semibold text-teal-800 dark:bg-teal-950 dark:text-teal-200">
+                            {badges.volTargetLabel}
+                        </span>
+                    )}
+                    {badges.isLiveAligned && (
+                        <span className="rounded-full bg-[#f2f4f6] px-2 py-0.5 text-[10px] font-semibold text-[#4e5968] dark:bg-[#20232d] dark:text-[#b0b8c5]">
+                            LIVE_ALIGNED
+                        </span>
+                    )}
                 </div>
-                {(isAlpha6H4TrendSession(session.strategyName) || badges.entryFilterLabel || badges.abGroup || badges.isLiveAligned || badges.volTargetLabel) && (
-                    <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                        {isAlpha6H4TrendSession(session.strategyName) && (
-                            <span className="rounded-full border border-sky-200 bg-sky-50 px-2 py-0.5 text-xs font-semibold text-sky-900 dark:border-sky-800 dark:bg-sky-950/50 dark:text-sky-200">
-                                {ALPHA6_H4_TREND_BADGE_LABEL}
-                            </span>
-                        )}
-                        {badges.entryFilterLabel ? (
-                            <span className="rounded-full border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-800 dark:border-indigo-800 dark:bg-indigo-950 dark:text-indigo-200">
-                                {badges.entryFilterLabel}
-                            </span>
-                        ) : badges.abGroup && (
-                            <span
-                                title={`A/B 대조군 (OFF) · ${badges.abGroup}`}
-                                className="rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200"
-                            >
-                                A/B 대조군
-                            </span>
-                        )}
-                        {badges.volTargetLabel && (
-                            <span className="rounded-full border border-teal-200 bg-teal-50 px-2 py-0.5 text-xs font-semibold text-teal-800 dark:border-teal-800 dark:bg-teal-950 dark:text-teal-200">
-                                {badges.volTargetLabel}
-                            </span>
-                        )}
-                        {badges.isLiveAligned && (
-                            <span className="rounded-full border border-slate-300 bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-700 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200">
-                                LIVE_ALIGNED
-                            </span>
-                        )}
-                    </div>
-                )}
+                <div className="text-xs text-[#8b95a1] mt-0.5 tabular-nums">
+                    #{session.id} · {session.coinPair} · {session.timeframe}
+                    {session.startedAt && <> · 시작 {format(new Date(session.startedAt), 'yyyy.MM.dd HH:mm')}</>}
+                </div>
             </div>
 
-            {/* Metrics */}
-            <div className="p-5 flex-1 space-y-3">
-                <div>
-                    <div className="text-xs text-slate-600 dark:text-slate-300 mb-0.5">총 평가 자산</div>
-                    <div className="text-xl font-extrabold text-slate-800 dark:text-slate-100">
-                        {pending || session.totalAssetKrw === null ? PENDING_VALUATION_LABEL : krwOrDash(session.totalAssetKrw)}
-                        {!pending && session.totalAssetKrw !== null && <span className="text-sm font-bold text-slate-600 dark:text-slate-300 ml-1">KRW</span>}
-                    </div>
+            <div className="text-right tabular-nums">
+                <div className="text-[11px] text-[#8b95a1]">총 평가 자산</div>
+                <div className="text-sm font-bold text-[#191f28] dark:text-[#f3f5f8]">
+                    {pending || session.totalAssetKrw === null ? PENDING_VALUATION_LABEL : <>{krwOrDash(session.totalAssetKrw)}<span className="text-[11px] font-normal text-[#8b95a1] ml-0.5">KRW</span></>}
                 </div>
-                <div className="flex items-center gap-2">
-                    <span className={cn(
-                        'flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold',
-                        isPositive ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200' : 'bg-rose-50 text-rose-800 dark:bg-rose-950 dark:text-rose-200'
-                    )}>
-                        {returnPct === null ? '수익률 평가 불가' : <>
-                            {isPositive ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />}
-                            {isPositive ? '+' : ''}{returnPct.toFixed(2)}%
-                        </>}
+                <div className="text-[11px] text-[#8b95a1]">초기 {Number(session.initialCapital).toLocaleString()}원</div>
+            </div>
+            <div className="text-right tabular-nums">
+                <div className="text-[11px] text-[#8b95a1]">수익률</div>
+                <div className={cn('text-sm font-bold inline-flex items-center gap-1',
+                    returnPct === null ? 'text-[#8b95a1]' : isPositive ? 'text-[#f04452] dark:text-[#ff5c69]' : 'text-[#3182f6] dark:text-[#4b94ff]')}>
+                    {returnPct === null ? '수익률 평가 불가' : <>
+                        {isPositive ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />}
+                        {isPositive ? '+' : ''}{returnPct.toFixed(2)}%
+                    </>}
+                </div>
+            </div>
+            <div className="text-right tabular-nums">
+                <div className="text-[11px] text-[#8b95a1]">실현 손익 · 누적 수수료</div>
+                <div className="text-sm font-bold">
+                    <span className={Number(session.realizedPnl) >= 0 ? 'text-[#f04452] dark:text-[#ff5c69]' : 'text-[#3182f6] dark:text-[#4b94ff]'}>
+                        {Number(session.realizedPnl) >= 0 ? '+' : ''}{Number(session.realizedPnl).toLocaleString()}
                     </span>
-                    <span className="text-xs text-slate-600 dark:text-slate-300">
-                        초기 {Number(session.initialCapital).toLocaleString()}원
-                    </span>
+                    <span className="text-[#8b95a1] font-normal"> · {Number(session.totalFee).toLocaleString()} KRW</span>
                 </div>
-                <div className="grid grid-cols-2 gap-2 pt-1">
-                    <div>
-                        <div className="text-[10px] text-slate-600 dark:text-slate-300">실현 손익</div>
-                        <div className={cn(
-                            'text-sm font-bold',
-                            Number(session.realizedPnl) >= 0 ? 'text-emerald-800 dark:text-emerald-200' : 'text-rose-800 dark:text-rose-200'
-                        )}>
-                            {Number(session.realizedPnl) >= 0 ? '+' : ''}{Number(session.realizedPnl).toLocaleString()}
-                            <span className="text-[10px] font-normal text-slate-600 dark:text-slate-300 ml-0.5">KRW</span>
-                        </div>
-                    </div>
-                    <div>
-                        <div className="text-[10px] text-slate-600 dark:text-slate-300">누적 수수료</div>
-                        <div className="text-sm font-bold text-slate-600 dark:text-slate-300">
-                            {Number(session.totalFee).toLocaleString()}
-                            <span className="text-[10px] font-normal text-slate-600 dark:text-slate-300 ml-0.5">KRW</span>
-                        </div>
-                    </div>
-                </div>
-                {session.startedAt && (
-                    <div className="text-xs text-slate-600 dark:text-slate-300">
-                        시작: {format(new Date(session.startedAt), 'yyyy.MM.dd HH:mm')}
-                    </div>
-                )}
             </div>
 
-            {/* Actions */}
-            <div className="px-5 py-4 border-t border-slate-100 dark:border-slate-800 flex gap-2">
-                <Link
-                    href={`/paper-trading/${session.id}`}
-                    className="flex-1 text-center py-2 text-sm font-semibold text-indigo-800 bg-indigo-50 hover:bg-indigo-100 dark:text-indigo-200 dark:bg-indigo-950 dark:hover:bg-indigo-900 rounded-lg transition-colors"
-                >
-                    상세보기
-                </Link>
+            <div className="flex items-center gap-2 shrink-0">
                 <button
                     onClick={onStop}
                     aria-disabled={isStopping}
-                    className="flex items-center justify-center gap-1.5 px-3 py-2 text-sm font-semibold text-rose-800 bg-rose-50 hover:bg-rose-100 dark:text-rose-200 dark:bg-rose-950 dark:hover:bg-rose-900 rounded-lg transition-colors aria-disabled:cursor-not-allowed"
+                    className="flex items-center justify-center gap-1 px-3 py-1.5 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 dark:text-rose-200 dark:bg-rose-950 dark:hover:bg-rose-900 rounded-lg transition-colors aria-disabled:cursor-not-allowed"
                 >
-                    {isStopping ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Square className="w-3.5 h-3.5" fill="currentColor" />}
+                    {isStopping ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Square className="w-3 h-3" fill="currentColor" />}
                     중단
                 </button>
+                <Link
+                    href={`/paper-trading/${session.id}`}
+                    className="px-2 py-1.5 text-xs font-bold text-[#3182f6] dark:text-[#4b94ff] hover:underline"
+                >
+                    상세보기 ›
+                </Link>
             </div>
         </div>
     );
