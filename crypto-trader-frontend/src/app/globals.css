@@ -1,40 +1,65 @@
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
+  --background: #f2f4f6;
+  --foreground: #191f28;
+  --surface: #ffffff;
+  --surface-subtle: #f9fafb;
+  --border-subtle: #e5e8eb;
+  --muted-text: #4e5968;
+  --subtle-text: #8b95a1;
+  --brand: #3182f6;
+  --brand-soft: #e8f3ff;
   --dashboard-chart-surface: #ffffff;
-  --dashboard-chart-grid: #cbd5e1;
-  --dashboard-chart-text: #475569;
+  --dashboard-chart-grid: #e5e8eb;
+  --dashboard-chart-text: #4e5968;
 }
 
 .dark {
-  --background: #0f172a;
-  --foreground: #e2e8f0;
-  --dashboard-chart-surface: #1e293b;
-  --dashboard-chart-grid: #475569;
-  --dashboard-chart-text: #e2e8f0;
+  --background: #101116;
+  --foreground: #f3f5f8;
+  --surface: #181a21;
+  --surface-subtle: #20232d;
+  --border-subtle: #282c38;
+  --muted-text: #b0b8c5;
+  --subtle-text: #6e7787;
+  --brand: #4b94ff;
+  --brand-soft: rgba(75, 148, 255, 0.14);
+  --dashboard-chart-surface: #181a21;
+  --dashboard-chart-grid: #282c38;
+  --dashboard-chart-text: #b0b8c5;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
-  /* 모바일에서 넓은 표/차트가 페이지 전체를 가로로 밀지 않도록 */
+  font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
+}
+
+.num,
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
 /* 모바일 하단 시트 등장 */
 @keyframes slideUp {
   from { transform: translateY(100%); }
   to   { transform: translateY(0); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
 }

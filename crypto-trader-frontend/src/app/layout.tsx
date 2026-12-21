@@ -10,9 +10,7 @@ import './globals.css';
 
 /**
  * 첫 페인트 전에 <html> 의 dark 클래스를 확정하는 블로킹 스크립트.
- * React 가 마운트된 뒤에 테마를 적용하면 라이트 모드 사용자에게 다크 화면이
- * 한 프레임 보인다. 파싱을 막는 인라인 스크립트라야 그 깜빡임이 사라진다.
- * 기본값은 ThemeProvider 와 동일하게 dark 다.
+ * 라이트/다크 전환 시 첫 프레임 깜빡임을 방지한다.
  */
 const THEME_INIT_SCRIPT = `
 (function () {
@@ -53,23 +51,23 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
   return (
     <html lang="ko" suppressHydrationWarning>
-      <body className="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans antialiased transition-colors">
+      <body className="bg-[#f2f4f6] dark:bg-[#101116] text-[#191f28] dark:text-[#f3f5f8] font-sans antialiased transition-colors">
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <ThemeProvider>
         <QueryClientProvider client={queryClient}>
           {mockReady ? (
             isLoginPage ? children : (
-              <div className="flex min-h-screen">
+              <div className="min-h-screen flex flex-col">
                 <Sidebar />
                 <MobileNav />
                 <MainContent>{children}</MainContent>
               </div>
             )
           ) : (
-            <div className="flex h-screen w-full items-center justify-center bg-slate-50">
+            <div className="flex h-screen w-full items-center justify-center bg-[#f2f4f6] dark:bg-[#101116]">
               <div className="flex flex-col items-center gap-4">
-                <div className="w-8 h-8 rounded-full border-4 border-indigo-500 border-t-transparent animate-spin"></div>
-                <div className="text-slate-500 font-medium">Initializing MSW...</div>
+                <div className="w-8 h-8 rounded-full border-4 border-[#3182f6] border-t-transparent animate-spin" />
+                <div className="text-slate-500 text-sm font-medium">초기화 중...</div>
               </div>
             </div>
           )}
