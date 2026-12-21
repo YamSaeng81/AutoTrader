@@ -66,11 +66,11 @@ public final class StrategyCatalog {
     private static final Map<String, Entry> CATALOG = Map.ofEntries(
 
             // ══════════════════════════════════════════════════════════════════════
-            // ① TRADABLE — 핵심 운용·검증 후보 (10종, UI 전면 노출)
+            // ① TRADABLE — 핵심 운용·검증 후보 (11종, UI 전면 노출)
             // ══════════════════════════════════════════════════════════════════════
             e("DAILY_SMA20", Visibility.TRADABLE, false, true,
                     LiveReadiness.ENABLED,
-                    "일봉 20일 SMA 추세 추종 (H1 전용). 제한 실거래(LIVE #216) 운용 중.",
+                    "일봉 20일 SMA 추세 추종 (H1 전용). 제한 실거래(LIMITED_TEST) 운용 전략 — 세션 번호는 운영 문서 기준.",
                     H1_ONLY, List.of("BTC"),
                     "[일봉 20일 SMA 추세 추종 — H1 전용] H1 23:00 마감 봉으로 일봉 종가를 집계해 "
                             + "종가 > 20일 SMA이면 보유(BUY), 종가 ≤ 20일 SMA이면 현금화(SELL). H1 타임프레임에서만 동작."),
@@ -253,9 +253,9 @@ public final class StrategyCatalog {
                     ANY_TF, List.of(),
                     "[보존·숨김] COMPOSITE_MTF_BTC와 동작이 동일한 구버전 A/B 비교 변형(신규 실전/동적 생성 차단)."),
 
-            e("TEST_TIMED", Visibility.LEGACY_HIDDEN, false, false,
+            e("TEST_TIMED", Visibility.LEGACY_HIDDEN, false, true,
                     LiveReadiness.DEPRECATED,
-                    "실전매매 동작 검증용 테스트 전략. 실제 시장 신호 없음.",
+                    "실전매매 동작 검증용 시험 도구(TEST_TOOL). 실제 시장 신호 없음 — 수익 전략 아님, 신규 실전/동적 차단.",
                     ANY_TF, List.of(),
                     "[보존·숨김] 실전매매 주문 경로 동작 검증용 테스트 전략 (M1·KRW-ETH 고정).")
     );

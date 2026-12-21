@@ -4,34 +4,13 @@ param(
     [string]$SshHost = "yhpapa.iptime.org",
     [int]$SshPort = 1822,
     [string]$SshUser = "manicstr",
-    [string]$SavePath = ""
+    [string]$SavePath = "",
+    [switch]$DryRun
 )
 
 $ErrorActionPreference = "Stop"
-[Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false)
-if ($SshHost -notmatch '^[a-zA-Z0-9._-]+$' -or $SshUser -notmatch '^[a-zA-Z0-9._-]+$' -or $SshPort -lt 1 -or $SshPort -gt 65535) { throw "Invalid SSH target" }
-
-function Invoke-RemoteBashCapture {
-    param(
-        [Parameter(Mandatory = $true)][string]$ScriptText,
-        [Parameter(Mandatory = $true)][string]$RemoteTempPath
-    )
-    $lf = $ScriptText -replace "`r`n", "`n"
-    if (-not $lf.EndsWith("`n")) { $lf += "`n" }
-    $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
-    $b64 = [Convert]::ToBase64String($utf8NoBom.GetBytes($lf))
-    $remoteCmd = "tr -d '\r\n' | base64 -d > $RemoteTempPath && bash $RemoteTempPath; rc=`$?; rm -f $RemoteTempPath; exit `$rc"
-    $prevEap = $ErrorActionPreference
-    $ErrorActionPreference = "Continue"
-    try {
-        $output = $b64 | & ssh -p $SshPort "${SshUser}@${SshHost}" $remoteCmd 2>&1
-        $exitCode = $LASTEXITCODE
-    } finally {
-        $ErrorActionPreference = $prevEap
-    }
-    $textLines = $output | ForEach-Object { $_.ToString() }
-    return @{ ExitCode = $exitCode; Output = ($textLines -join "`n") }
-}
+. (Join-Path $PSScriptRoot "lib/ops_exec_guard.ps1")
+Initialize-OpsUtf8Console
 
 $remoteScript = @'
 set -euo pipefail
@@ -363,19 +342,14 @@ ROLLBACK;
 SQL
 '@
 $tmpRemote = "/tmp/report_forward_weekly_" + [Guid]::NewGuid().ToString("N") + ".sh"
-$res = Invoke-RemoteBashCapture -ScriptText $remoteScript -RemoteTempPath $tmpRemote
+$res = Invoke-OpsRemoteBashReadOnly -ScriptText $remoteScript -RemoteTempPath $tmpRemote -SshHost $SshHost -SshUser $SshUser -SshPort $SshPort -DryRun:$DryRun
+if ($DryRun) { return $res }
 Write-Output $res.Output
 if ($res.ExitCode -ne 0) {
     throw "전향 모의 통합 리포트 조회 실패 (exit=$($res.ExitCode))"
 }
 
 if ($SavePath) {
-    $resolvedSavePath = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($SavePath)
-    $parentDir = Split-Path -Parent $resolvedSavePath
-    if ($parentDir -and -not (Test-Path $parentDir)) {
-        New-Item -ItemType Directory -Path $parentDir -Force | Out-Null
-    }
-    $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
-    [System.IO.File]::WriteAllText($resolvedSavePath, $res.Output, $utf8NoBom)
+    $resolvedSavePath = Save-OpsReportUtf8 -Path $SavePath -Text $res.Output
     Write-Host "리포트 저장 완료: $resolvedSavePath" -ForegroundColor Green
 }
