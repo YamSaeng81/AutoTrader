@@ -180,6 +180,9 @@ try {
         $d = & $target -DryRun -TestMode -SshHost $fakeHost 6> $null
         ($d.ScriptText.Contains("-v p_start_kst='2026-12-01 00:00:00'") -and $d.ScriptText.Contains("-v p_end_kst='2027-01-01 00:00:00'"))
     }
+    Test-Case '3h) [1/7] 과거 STOPPED+stopped_at NULL 세션 제외 가드(LIVE·DYNAMIC 2곳)' {
+        ([regex]::Matches($text, "NOT \(status <> 'RUNNING' AND stopped_at IS NULL AND COALESCE\(started_at, created_at\) < \(:'p_start_kst'").Count -eq 2)
+    }
     Test-Case '3) 원격 명령은 /tmp 임시 파일 실행 후 삭제' {
         ($script:res.RemoteCommand -match '^tr -d .* base64 -d > /tmp/ops_report_[0-9a-f]{32}\.sh && bash .*rm -f /tmp/')
     }

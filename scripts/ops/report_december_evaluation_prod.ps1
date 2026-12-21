@@ -88,6 +88,7 @@ WITH real_sessions AS (
   FROM live_trading_session
   WHERE COALESCE(started_at, created_at) < (:'p_end_kst'::timestamp AT TIME ZONE 'Asia/Seoul')
     AND (stopped_at IS NULL OR stopped_at >= (:'p_start_kst'::timestamp AT TIME ZONE 'Asia/Seoul'))
+    AND NOT (status <> 'RUNNING' AND stopped_at IS NULL AND COALESCE(started_at, created_at) < (:'p_start_kst'::timestamp AT TIME ZONE 'Asia/Seoul'))
   UNION ALL
   SELECT 'DYNAMIC'::text AS kind, id, status, strategy_type, COALESCE(current_coin_pair, '-') AS coin_pair, timeframe,
          initial_capital, available_krw, total_asset_krw, started_at, stopped_at, created_at
@@ -95,6 +96,7 @@ WITH real_sessions AS (
   WHERE trading_mode <> 'PAPER'
     AND COALESCE(started_at, created_at) < (:'p_end_kst'::timestamp AT TIME ZONE 'Asia/Seoul')
     AND (stopped_at IS NULL OR stopped_at >= (:'p_start_kst'::timestamp AT TIME ZONE 'Asia/Seoul'))
+    AND NOT (status <> 'RUNNING' AND stopped_at IS NULL AND COALESCE(started_at, created_at) < (:'p_start_kst'::timestamp AT TIME ZONE 'Asia/Seoul'))
 )
 SELECT s.kind, s.id, s.status, s.strategy_type, s.coin_pair, s.timeframe,
        round(s.initial_capital::numeric, 0) AS init_krw,
