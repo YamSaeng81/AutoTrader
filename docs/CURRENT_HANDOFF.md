@@ -1,5 +1,12 @@
 # 현재 인계
 
+**12-21 13:01 KST 후속 개발 Wave 1·2 로컬 구현 및 통합 검증 완료 (`73b23680 → 382cad95`, 로컬 커밋·미배포·운영 변경 0):**
+- **FD08 운영 도구 실행 경계 (`aaf08bcf`):** `scripts/ops/lib/ops_exec_guard.ps1`·`.sh`(11-23 SSH 오접속 방지, 경로 변환·가짜 바이너리 검증·테스트 모드 운영 호스트 차단·UTF-8 저장), `report_forward_weekly_prod.ps1` 연동(원격 SQL SHA-256 불변), `test_ops_exec_guard.ps1` **23/23 PASS**(전체 PS1 49개 파서 오류 0·BOM 누락 0). [증적](evidence/fd08-ops-exec-boundary-20261221/README.md)
+- **FD17 1차 전략 정리 (`aaf08bcf`):** `StrategyCatalog` 27키 메타 정리(`LIVE #216` 하드코딩 제거, `TEST_TIMED` `implemented=true` 통일, 코드 삭제 0건), 운영 DB 최소 식별 확인 스크립트 `scripts/ops/check_strategy_usage_readonly.ps1`(UTF-8 BOM·READ ONLY+ROLLBACK·금액/66세션 성과 미조회), `Fd17StrategyRetirementGuardTest` 포함 28/28 PASS. [증적](evidence/fd17-strategy-review-20261221/README.md)
+- **FD07 호환 가능한 복구 경로 (`81ccacae`):** `ExitReasonAttributeConverter` 도입(`PositionEntity`·`PaperPositionEntity`, 미래 enum 값 `UNKNOWN` 안전 폴백·원시 DB 값 미변조, Flyway 0건), V103 롤백 호환성 게이트 `scripts/ops/check_rollback_compat_readonly.ps1` + `test_fd07_rollback_compat.ps1` PASS. [증적](evidence/fd07-rollback-compat-20261221/README.md)
+- **FD13 3차 판단 근거·설정 출처 통합 읽기 API (`382cad95`):** `GET /api/v1/logs/decision-evidence`(`DecisionEvidenceService`/`Controller`, 보호 `#522..587` 403·DB 0조회, 설정 출처 4종·국면 `UNSPECIFIED`·해시 `UNKNOWN`·드리프트 0건 `null`+`NO_SAMPLES`). [증적](evidence/fd13-decision-evidence-20261221/README.md)
+- **통합 교차 검증:** 7개 Java 테스트 스위트 전원 PASS + FD08/FD07 PowerShell 테스트 전원 PASS. 운영 서버(`be4701d5`, `LIVE #217`·`DYNAMIC #96`)는 미변경 유지(배포는 별도 승인 후 진행).
+
 **12-21 12:43 KST 전향 모의 1주 차 통합 리포트 확인 (1-SSH 읽기 전용 `report_forward_weekly_prod.ps1`, `ROLLBACK`):**
 - **H1 A/B 9쌍 (`#607..624`, T0 12-15 08:29):** 18/18 `RUNNING`. `KRW-SOL × MTF_BTC` 양 군 동일 1건 청산(`+2.007%`, `+160,595원`). `KRW-SOL` 3전략 모두 ON 군은 `ENTRY_FILTER` 각 1회 차단(`ef_blocks=1`), OFF 군은 3세션 매수 보유(미실현 손실) → 합산 에쿼티 ON `+160,595원(+0.18%)` vs OFF `-521,153원(-0.58%)`(표본 극소, 판정은 12주·60건 이후).
 - **Arm B vs Arm C (`#625..633`, T0_VT 12-15 12:58):** 9/9 vs 9/9 `RUNNING`. `KRW-SOL × MTF_BTC` 수익률 `+2.007%` 일치, VT 2.5% 비중 축소 최초 실증(Arm B `8,000,000원` vs Arm C `6,562,400원`, `scaled_down_entries=1`). 가드 G8 `deadline_late=0`, `expired=0`(총 1,296/1,305 로그).

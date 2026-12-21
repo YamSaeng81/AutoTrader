@@ -1,5 +1,8 @@
 # 최근 작업 이력
 
+**12-21 13:01 후속 개발 Wave 1·2 로컬 구현·통합 검증 완료 (`aaf08bcf`·`81ccacae`·`382cad95`, 로컬 제출·미배포):**
+- Codex+Claude 병렬로 FD08(실행 경계 공용 가드 PS/Bash·23/23 PASS·PS1 49개 BOM/파서 0오류), FD17 1차(27키 분류 정비·운영 DB 최소 식별 스크립트·코드 삭제 0건), FD07(`ExitReasonAttributeConverter` 미래값 폴백·V103 롤백 호환성 게이트), FD13 3차(`GET /api/v1/logs/decision-evidence` 설정 출처/국면/차단/드리프트 요약·보호 66세션 403 차단) 구현. Flyway 0건·매매 로직 0변경, 통합 Java 7스위트 + PS1 테스트 전원 PASS. 근거: [FD08](evidence/fd08-ops-exec-boundary-20261221/README.md) · [FD17](evidence/fd17-strategy-review-20261221/README.md) · [FD07](evidence/fd07-rollback-compat-20261221/README.md) · [FD13](evidence/fd13-decision-evidence-20261221/README.md)
+
 **12-21 12:43 전향 모의 1주 차 통합 리포트 · 상태 문서/테스트 정리 (사용자 읽기 실행, 수용):**
 - 1-SSH 통합 리포트(`report_forward_weekly_prod.ps1`, UTF-8 BOM 보정)로 H1 A/B(18/18 RUNNING, ON `+0.18%` vs OFF `-0.58%`, 필터 첫 분기 확인)·Arm C(VT 2.5% 축소 `800만→656만` 최초 실증, G8 0/0)·Alpha #6(4/4 RUNNING, H4 `927봉` PASS, BTC EMA180 차단 정상)·실거래 `#217/#96` RUNNING 확인. `EntryPriorityRoundsTest` 시계 고정 10/10 PASS(프로덕션 0변경), `CURRENT_HANDOFF` 접점 최신화. 근거: [리포트 원문](evidence/forward-weekly-report-20261221.txt) · [사전검증](evidence/forward-weekly-preflight-20261221/README.md)
 
