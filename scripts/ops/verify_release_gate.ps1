@@ -182,13 +182,15 @@ try {
     $wdSha = if ($wdContent -match 'ExpectedComposeSha\s*=\s*"([0-9a-f]{64})"') { $Matches[1] } else { "" }
     $n03ShHash = if (Test-Path "scripts\ops\daily_check.sh") { (Get-FileHash "scripts\ops\daily_check.sh" -Algorithm SHA256).Hash.Substring(0, 12).ToLower() } else { "missing" }
     $n03SqlHash = if (Test-Path "scripts\ops\daily_checks.sql") { (Get-FileHash "scripts\ops\daily_checks.sql" -Algorithm SHA256).Hash.Substring(0, 12).ToLower() } else { "missing" }
-    $g4Ok = ($deploySha.Length -eq 64) -and ($wdSha.Length -eq 64) -and ($deploySha -eq $wdSha)
+    # 12-18 FD05 활성화 완료 이후 운영 Stage-C compose(0c098dbe...)와 활성화 직전 백업 기준(56283f2b...)을 각각 고정 검증한다.
+    $expectedActiveComposeSha = "0c098dbed11fe5a7083a791a3e344358c3a5f7f3af3ebb285811b7019f05c5c8"
+    $expectedPreFd05ComposeSha = "56283f2b32fb13401ebd9b620057802888870d0fac66c3cbe2e4effc7ab9896a"
+    $g4Ok = ($deploySha -eq $expectedActiveComposeSha) -and ($wdSha -eq $expectedPreFd05ComposeSha) -and ($n03ShHash -ne "missing") -and ($n03SqlHash -ne "missing")
     $sw.Stop()
     Add-GateResult -Id "G4" -Name "Stage-C Compose SHA 일관성 및 N03 해시" `
         -Passed $g4Ok `
-        -Detail "composeSha=$($deploySha.Substring(0, [Math]::Min(8, $deploySha.Length)))..., N03(sh=$n03ShHash, sql=$n03SqlHash)" `
+        -Detail "active=$($deploySha.Substring(0, [Math]::Min(8, $deploySha.Length)))..., preFd05=$($wdSha.Substring(0, [Math]::Min(8, $wdSha.Length)))..., N03(sh=$n03ShHash, sql=$n03SqlHash)" `
         -DurationSec $sw.Elapsed.TotalSeconds
-
     # G5: Grafana 대시보드 JSON 및 gridPos 비겹침 검증
     $sw = [System.Diagnostics.Stopwatch]::StartNew()
     $pyGrafana = @'
