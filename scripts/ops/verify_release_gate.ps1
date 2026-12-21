@@ -344,7 +344,7 @@ print(f'files={len(files)}, panels={total_panels}, overlaps=0')
             $opsIssues += "$($file.Name): prohibited OutputEncoding assignment"
         }
     }
-    foreach ($test in @('test_ops_exec_guard.ps1', 'test_fd07_rollback_compat.ps1')) {
+    foreach ($test in @('test_ops_exec_guard.ps1', 'test_fd07_rollback_compat.ps1', 'test_fd16_restore_drill.ps1')) {
         & $ps51 -NoProfile -NonInteractive -ExecutionPolicy Bypass -File (Join-Path $RepoRoot "scripts/ops/$test") | Out-Host
         if ($LASTEXITCODE -ne 0) { $opsIssues += "${test}: exit=$LASTEXITCODE" }
     }
