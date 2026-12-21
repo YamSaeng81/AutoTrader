@@ -1,0 +1,62 @@
+# 코드 전용 AST Fast Path Graphify 제외 규칙
+# - docs/(특히 docs/evidence/ 35,000+ 파일), 문서, 이미지, 연구/운영 스크립트, 테스트를 제외해
+#   LLM 호출 없이(토큰 0) 핵심 프로덕션 코드(Java 4모듈 + Next.js 프런트엔드)만 고속 인덱싱한다.
+
+# 문서·증적·산출물·인프라
+docs/
+graphify-out/
+scripts/
+monitoring/
+gradle/
+.github/
+.claude/
+.gradle/
+.pytest_cache/
+restart-test-work/
+
+# 테스트 및 프런트엔드 설정/정적 파일
+*/src/test
+*/src/restartHarness
+crypto-trader-frontend/tests
+crypto-trader-frontend/e2e
+crypto-trader-frontend/public
+crypto-trader-frontend/node_modules
+crypto-trader-frontend/.next
+crypto-trader-frontend/playwright-report
+crypto-trader-frontend/test-results
+next.config.*
+playwright*.config.*
+tailwind.config.*
+postcss.config.*
+eslint.config.*
+vitest.config.*
+jest.config.*
+next-env.d.ts
+
+# 빌드·캐시
+build/
+out/
+target/
+__pycache__/
+
+# 비코드 파일 전역 제외 (AST Fast Path 보장)
+*.md
+*.mdx
+*.txt
+*.rst
+*.log
+*.html
+*.pdf
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.webp
+*.svg
+*.docx
+*.xlsx
+*.mp4
+*.mov
+*.webm
+*.mp3
+*.wav

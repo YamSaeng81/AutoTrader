@@ -1,1500 +1,1098 @@
-> ## ⚠️ 2026-04-21 스냅샷입니다
->
-> 이 지식그래프는 **2026-04-21 시점의 코드**를 분석한 결과입니다. 이후 5개월간
-> 구조·전략·스키마가 크게 바뀌었으므로 **현재 구조의 근거로 쓰지 마십시오.**
->
-> 현재 구조는 [`PROJECT_STRUCTURE_ANALYSIS.md`](../PROJECT_STRUCTURE_ANALYSIS.md) 에
-> 코드 실측 기준으로 정리되어 있습니다.
->
-> 이 폴더의 나머지 산출물(`obsidian/`, `cache/`, `graph.json`, `manifest.json`)은
-> 2026-09-15 에 git 추적에서 제외했습니다 — 생성물이고 `/graphify` 재실행으로 다시 만들 수
-> 있기 때문입니다. 사람이 여는 이 파일과 `graph.html` 만 추적합니다.
->
-> 또한 이 파일은 원래 **cp949 로 저장되어** UTF-8 도구에서 깨져 읽혔습니다.
-> 같은 정리에서 UTF-8 로 변환했습니다.
-
----
-
-# Graph Report - D:/Claude Code/projects/crypto-auto-trader  (2026-04-21)
+# Graph Report - .  (2026-12-21)
 
 ## Corpus Check
-- Large corpus: 414 files · ~283,501 words. Semantic extraction will be expensive (many Claude tokens). Consider running on a subfolder, or use --no-semantic to run AST-only.
+- Large corpus: 544 files · ~441,537 words. Semantic extraction will be expensive (many Claude tokens). Consider running on a subfolder, or use --no-semantic to run AST-only.
 
 ## Summary
-- 2518 nodes · 5700 edges · 228 communities detected
-- Extraction: 50% EXTRACTED · 50% INFERRED · 0% AMBIGUOUS · INFERRED: 2873 edges (avg confidence: 0.8)
+- 4527 nodes · 13839 edges · 175 communities detected
+- Extraction: 44% EXTRACTED · 56% INFERRED · 0% AMBIGUOUS · INFERRED: 7711 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Community Hubs (Navigation)
-- [[_COMMUNITY_Backtest Runner & Orchestration|Backtest Runner & Orchestration]]
-- [[_COMMUNITY_Strategy Config & Parameters|Strategy Config & Parameters]]
-- [[_COMMUNITY_Strategy Unit Tests|Strategy Unit Tests]]
-- [[_COMMUNITY_Backtest Engine Core|Backtest Engine Core]]
-- [[_COMMUNITY_Web API Controllers|Web API Controllers]]
-- [[_COMMUNITY_LLM Task Router & AI Tests|LLM Task Router & AI Tests]]
-- [[_COMMUNITY_Infrastructure Config|Infrastructure Config]]
-- [[_COMMUNITY_Circuit Breaker & Risk|Circuit Breaker & Risk]]
-- [[_COMMUNITY_AI Pipeline & News Feed|AI Pipeline & News Feed]]
-- [[_COMMUNITY_Strategy Selector & Voting|Strategy Selector & Voting]]
-- [[_COMMUNITY_Market Regime Detection|Market Regime Detection]]
-- [[_COMMUNITY_Backtest Configuration|Backtest Configuration]]
-- [[_COMMUNITY_Backtest Scheduler & UI|Backtest Scheduler & UI]]
-- [[_COMMUNITY_Portfolio & WebSocket Client|Portfolio & WebSocket Client]]
-- [[_COMMUNITY_Backtest Performance Results|Backtest Performance Results]]
-- [[_COMMUNITY_Discord & Morning Briefing|Discord & Morning Briefing]]
-- [[_COMMUNITY_Indicator Configs|Indicator Configs]]
-- [[_COMMUNITY_Frontend Pages|Frontend Pages]]
-- [[_COMMUNITY_Risk Config & Trading Hooks|Risk Config & Trading Hooks]]
-- [[_COMMUNITY_Order Execution & Repository|Order Execution & Repository]]
-- [[_COMMUNITY_Upbit Exchange Adapter|Upbit Exchange Adapter]]
-- [[_COMMUNITY_Execution Drift Tracking|Execution Drift Tracking]]
-- [[_COMMUNITY_Candle Data Entities|Candle Data Entities]]
-- [[_COMMUNITY_Session Lifecycle & Promotion|Session Lifecycle & Promotion]]
-- [[_COMMUNITY_Exchange Health Monitor|Exchange Health Monitor]]
-- [[_COMMUNITY_Exit Rule Checker|Exit Rule Checker]]
-- [[_COMMUNITY_LLM Call Logging|LLM Call Logging]]
-- [[_COMMUNITY_Paper Trading Frontend Hooks|Paper Trading Frontend Hooks]]
-- [[_COMMUNITY_Composite Preset Registry|Composite Preset Registry]]
-- [[_COMMUNITY_Trading Analysis Reports|Trading Analysis Reports]]
-- [[_COMMUNITY_Module Group 30|Module Group 30]]
-- [[_COMMUNITY_Module Group 31|Module Group 31]]
-- [[_COMMUNITY_Module Group 32|Module Group 32]]
-- [[_COMMUNITY_Module Group 33|Module Group 33]]
-- [[_COMMUNITY_Module Group 34|Module Group 34]]
-- [[_COMMUNITY_Module Group 35|Module Group 35]]
-- [[_COMMUNITY_Module Group 36|Module Group 36]]
-- [[_COMMUNITY_Module Group 37|Module Group 37]]
-- [[_COMMUNITY_Module Group 38|Module Group 38]]
-- [[_COMMUNITY_Module Group 39|Module Group 39]]
-- [[_COMMUNITY_Module Group 40|Module Group 40]]
-- [[_COMMUNITY_Module Group 41|Module Group 41]]
-- [[_COMMUNITY_Module Group 42|Module Group 42]]
-- [[_COMMUNITY_Module Group 43|Module Group 43]]
-- [[_COMMUNITY_Module Group 44|Module Group 44]]
-- [[_COMMUNITY_Module Group 45|Module Group 45]]
-- [[_COMMUNITY_Module Group 46|Module Group 46]]
-- [[_COMMUNITY_Module Group 47|Module Group 47]]
-- [[_COMMUNITY_Module Group 48|Module Group 48]]
-- [[_COMMUNITY_Module Group 49|Module Group 49]]
-- [[_COMMUNITY_Module Group 50|Module Group 50]]
-- [[_COMMUNITY_Module Group 51|Module Group 51]]
-- [[_COMMUNITY_Module Group 52|Module Group 52]]
-- [[_COMMUNITY_Module Group 53|Module Group 53]]
-- [[_COMMUNITY_Module Group 54|Module Group 54]]
-- [[_COMMUNITY_Module Group 55|Module Group 55]]
-- [[_COMMUNITY_Module Group 56|Module Group 56]]
-- [[_COMMUNITY_Module Group 57|Module Group 57]]
-- [[_COMMUNITY_Module Group 58|Module Group 58]]
-- [[_COMMUNITY_Module Group 59|Module Group 59]]
-- [[_COMMUNITY_Module Group 60|Module Group 60]]
-- [[_COMMUNITY_Module Group 61|Module Group 61]]
-- [[_COMMUNITY_Module Group 62|Module Group 62]]
-- [[_COMMUNITY_Module Group 63|Module Group 63]]
-- [[_COMMUNITY_Module Group 64|Module Group 64]]
-- [[_COMMUNITY_Module Group 65|Module Group 65]]
-- [[_COMMUNITY_Module Group 66|Module Group 66]]
-- [[_COMMUNITY_Module Group 67|Module Group 67]]
-- [[_COMMUNITY_Module Group 68|Module Group 68]]
-- [[_COMMUNITY_Module Group 69|Module Group 69]]
-- [[_COMMUNITY_Module Group 70|Module Group 70]]
-- [[_COMMUNITY_Module Group 71|Module Group 71]]
-- [[_COMMUNITY_Module Group 72|Module Group 72]]
-- [[_COMMUNITY_Module Group 73|Module Group 73]]
-- [[_COMMUNITY_Module Group 74|Module Group 74]]
-- [[_COMMUNITY_Module Group 75|Module Group 75]]
-- [[_COMMUNITY_Module Group 76|Module Group 76]]
-- [[_COMMUNITY_Module Group 77|Module Group 77]]
-- [[_COMMUNITY_Module Group 78|Module Group 78]]
-- [[_COMMUNITY_Module Group 79|Module Group 79]]
-- [[_COMMUNITY_Module Group 80|Module Group 80]]
-- [[_COMMUNITY_Module Group 81|Module Group 81]]
-- [[_COMMUNITY_Module Group 82|Module Group 82]]
-- [[_COMMUNITY_Module Group 83|Module Group 83]]
-- [[_COMMUNITY_Module Group 84|Module Group 84]]
-- [[_COMMUNITY_Module Group 85|Module Group 85]]
-- [[_COMMUNITY_Module Group 86|Module Group 86]]
-- [[_COMMUNITY_Module Group 87|Module Group 87]]
-- [[_COMMUNITY_Module Group 88|Module Group 88]]
-- [[_COMMUNITY_Module Group 89|Module Group 89]]
-- [[_COMMUNITY_Module Group 90|Module Group 90]]
-- [[_COMMUNITY_Module Group 91|Module Group 91]]
-- [[_COMMUNITY_Module Group 92|Module Group 92]]
-- [[_COMMUNITY_Module Group 93|Module Group 93]]
-- [[_COMMUNITY_Module Group 94|Module Group 94]]
-- [[_COMMUNITY_Module Group 95|Module Group 95]]
-- [[_COMMUNITY_Module Group 96|Module Group 96]]
-- [[_COMMUNITY_Module Group 97|Module Group 97]]
-- [[_COMMUNITY_Module Group 98|Module Group 98]]
-- [[_COMMUNITY_Module Group 99|Module Group 99]]
-- [[_COMMUNITY_Module Group 100|Module Group 100]]
-- [[_COMMUNITY_Module Group 101|Module Group 101]]
-- [[_COMMUNITY_Module Group 102|Module Group 102]]
-- [[_COMMUNITY_Module Group 103|Module Group 103]]
-- [[_COMMUNITY_Module Group 104|Module Group 104]]
-- [[_COMMUNITY_Module Group 105|Module Group 105]]
-- [[_COMMUNITY_Module Group 106|Module Group 106]]
-- [[_COMMUNITY_Module Group 107|Module Group 107]]
-- [[_COMMUNITY_Module Group 108|Module Group 108]]
-- [[_COMMUNITY_Module Group 109|Module Group 109]]
-- [[_COMMUNITY_Module Group 110|Module Group 110]]
-- [[_COMMUNITY_Module Group 111|Module Group 111]]
-- [[_COMMUNITY_Module Group 112|Module Group 112]]
-- [[_COMMUNITY_Module Group 113|Module Group 113]]
-- [[_COMMUNITY_Module Group 114|Module Group 114]]
-- [[_COMMUNITY_Module Group 115|Module Group 115]]
-- [[_COMMUNITY_Module Group 116|Module Group 116]]
-- [[_COMMUNITY_Module Group 117|Module Group 117]]
-- [[_COMMUNITY_Module Group 118|Module Group 118]]
-- [[_COMMUNITY_Module Group 119|Module Group 119]]
-- [[_COMMUNITY_Module Group 120|Module Group 120]]
-- [[_COMMUNITY_Module Group 121|Module Group 121]]
-- [[_COMMUNITY_Module Group 122|Module Group 122]]
-- [[_COMMUNITY_Module Group 123|Module Group 123]]
-- [[_COMMUNITY_Module Group 124|Module Group 124]]
-- [[_COMMUNITY_Module Group 125|Module Group 125]]
-- [[_COMMUNITY_Module Group 126|Module Group 126]]
-- [[_COMMUNITY_Module Group 127|Module Group 127]]
-- [[_COMMUNITY_Module Group 128|Module Group 128]]
-- [[_COMMUNITY_Module Group 129|Module Group 129]]
-- [[_COMMUNITY_Module Group 130|Module Group 130]]
-- [[_COMMUNITY_Module Group 131|Module Group 131]]
-- [[_COMMUNITY_Module Group 132|Module Group 132]]
-- [[_COMMUNITY_Module Group 133|Module Group 133]]
-- [[_COMMUNITY_Module Group 134|Module Group 134]]
-- [[_COMMUNITY_Module Group 135|Module Group 135]]
-- [[_COMMUNITY_Module Group 136|Module Group 136]]
-- [[_COMMUNITY_Module Group 137|Module Group 137]]
-- [[_COMMUNITY_Module Group 138|Module Group 138]]
-- [[_COMMUNITY_Module Group 139|Module Group 139]]
-- [[_COMMUNITY_Module Group 140|Module Group 140]]
-- [[_COMMUNITY_Module Group 141|Module Group 141]]
-- [[_COMMUNITY_Module Group 142|Module Group 142]]
-- [[_COMMUNITY_Module Group 143|Module Group 143]]
-- [[_COMMUNITY_Module Group 144|Module Group 144]]
-- [[_COMMUNITY_Module Group 145|Module Group 145]]
-- [[_COMMUNITY_Module Group 146|Module Group 146]]
-- [[_COMMUNITY_Module Group 147|Module Group 147]]
-- [[_COMMUNITY_Module Group 148|Module Group 148]]
-- [[_COMMUNITY_Module Group 149|Module Group 149]]
-- [[_COMMUNITY_Module Group 150|Module Group 150]]
-- [[_COMMUNITY_Module Group 151|Module Group 151]]
-- [[_COMMUNITY_Module Group 152|Module Group 152]]
-- [[_COMMUNITY_Module Group 153|Module Group 153]]
-- [[_COMMUNITY_Module Group 154|Module Group 154]]
-- [[_COMMUNITY_Module Group 155|Module Group 155]]
-- [[_COMMUNITY_Module Group 156|Module Group 156]]
-- [[_COMMUNITY_Module Group 157|Module Group 157]]
-- [[_COMMUNITY_Module Group 158|Module Group 158]]
-- [[_COMMUNITY_Module Group 159|Module Group 159]]
-- [[_COMMUNITY_Module Group 160|Module Group 160]]
-- [[_COMMUNITY_Module Group 161|Module Group 161]]
-- [[_COMMUNITY_Module Group 162|Module Group 162]]
-- [[_COMMUNITY_Module Group 163|Module Group 163]]
-- [[_COMMUNITY_Module Group 164|Module Group 164]]
-- [[_COMMUNITY_Module Group 165|Module Group 165]]
-- [[_COMMUNITY_Module Group 166|Module Group 166]]
-- [[_COMMUNITY_Module Group 167|Module Group 167]]
-- [[_COMMUNITY_Module Group 168|Module Group 168]]
-- [[_COMMUNITY_Module Group 169|Module Group 169]]
-- [[_COMMUNITY_Module Group 170|Module Group 170]]
-- [[_COMMUNITY_Module Group 171|Module Group 171]]
-- [[_COMMUNITY_Module Group 172|Module Group 172]]
-- [[_COMMUNITY_Module Group 173|Module Group 173]]
-- [[_COMMUNITY_Module Group 174|Module Group 174]]
-- [[_COMMUNITY_Module Group 175|Module Group 175]]
-- [[_COMMUNITY_Module Group 176|Module Group 176]]
-- [[_COMMUNITY_Module Group 177|Module Group 177]]
-- [[_COMMUNITY_Module Group 178|Module Group 178]]
-- [[_COMMUNITY_Module Group 179|Module Group 179]]
-- [[_COMMUNITY_Module Group 180|Module Group 180]]
-- [[_COMMUNITY_Module Group 181|Module Group 181]]
-- [[_COMMUNITY_Module Group 182|Module Group 182]]
-- [[_COMMUNITY_Module Group 183|Module Group 183]]
-- [[_COMMUNITY_Module Group 184|Module Group 184]]
-- [[_COMMUNITY_Module Group 185|Module Group 185]]
-- [[_COMMUNITY_Module Group 186|Module Group 186]]
-- [[_COMMUNITY_Module Group 187|Module Group 187]]
-- [[_COMMUNITY_Module Group 188|Module Group 188]]
-- [[_COMMUNITY_Module Group 189|Module Group 189]]
-- [[_COMMUNITY_Module Group 190|Module Group 190]]
-- [[_COMMUNITY_Module Group 191|Module Group 191]]
-- [[_COMMUNITY_Module Group 192|Module Group 192]]
-- [[_COMMUNITY_Module Group 193|Module Group 193]]
-- [[_COMMUNITY_Module Group 194|Module Group 194]]
-- [[_COMMUNITY_Module Group 195|Module Group 195]]
-- [[_COMMUNITY_Module Group 196|Module Group 196]]
-- [[_COMMUNITY_Module Group 197|Module Group 197]]
-- [[_COMMUNITY_Module Group 198|Module Group 198]]
-- [[_COMMUNITY_Module Group 199|Module Group 199]]
-- [[_COMMUNITY_Module Group 200|Module Group 200]]
-- [[_COMMUNITY_Module Group 201|Module Group 201]]
-- [[_COMMUNITY_Module Group 202|Module Group 202]]
-- [[_COMMUNITY_Module Group 203|Module Group 203]]
-- [[_COMMUNITY_Module Group 204|Module Group 204]]
-- [[_COMMUNITY_Module Group 205|Module Group 205]]
-- [[_COMMUNITY_Module Group 206|Module Group 206]]
-- [[_COMMUNITY_Module Group 207|Module Group 207]]
-- [[_COMMUNITY_Module Group 208|Module Group 208]]
-- [[_COMMUNITY_Module Group 209|Module Group 209]]
-- [[_COMMUNITY_Module Group 210|Module Group 210]]
-- [[_COMMUNITY_Module Group 211|Module Group 211]]
-- [[_COMMUNITY_Module Group 212|Module Group 212]]
-- [[_COMMUNITY_Module Group 213|Module Group 213]]
-- [[_COMMUNITY_Module Group 214|Module Group 214]]
-- [[_COMMUNITY_Module Group 215|Module Group 215]]
-- [[_COMMUNITY_Module Group 216|Module Group 216]]
-- [[_COMMUNITY_Module Group 217|Module Group 217]]
-- [[_COMMUNITY_Module Group 218|Module Group 218]]
-- [[_COMMUNITY_Module Group 219|Module Group 219]]
-- [[_COMMUNITY_Module Group 220|Module Group 220]]
-- [[_COMMUNITY_Module Group 221|Module Group 221]]
-- [[_COMMUNITY_Module Group 222|Module Group 222]]
-- [[_COMMUNITY_Module Group 223|Module Group 223]]
-- [[_COMMUNITY_Module Group 224|Module Group 224]]
-- [[_COMMUNITY_Module Group 225|Module Group 225]]
-- [[_COMMUNITY_Module Group 226|Module Group 226]]
-- [[_COMMUNITY_Module Group 227|Module Group 227]]
+- [[_COMMUNITY_Order Execution & LivePaper Core|Order Execution & Live/Paper Core]]
+- [[_COMMUNITY_Dynamic & Live Session Orchestration|Dynamic & Live Session Orchestration]]
+- [[_COMMUNITY_Indicators, Strategies & Watchlist|Indicators, Strategies & Watchlist]]
+- [[_COMMUNITY_Trading & Backtest REST Controllers|Trading & Backtest REST Controllers]]
+- [[_COMMUNITY_Risk Config & Pool Loss Guard|Risk Config & Pool Loss Guard]]
+- [[_COMMUNITY_Upbit Client & Exchange Health|Upbit Client & Exchange Health]]
+- [[_COMMUNITY_CSV Export, Telegram & Ops Health|CSV Export, Telegram & Ops Health]]
+- [[_COMMUNITY_Health Dashboard UI & Snapshots|Health Dashboard UI & Snapshots]]
+- [[_COMMUNITY_Backtest, Walk-Forward & Kill Criteria|Backtest, Walk-Forward & Kill Criteria]]
+- [[_COMMUNITY_Frontend Formatters & Reconciliation Lib|Frontend Formatters & Reconciliation Lib]]
+- [[_COMMUNITY_Runtime Metrics & Scheduler Observability|Runtime Metrics & Scheduler Observability]]
+- [[_COMMUNITY_AI Report Composer & NotionNews|AI Report Composer & Notion/News]]
+- [[_COMMUNITY_Equity Snapshot, Lease & Trial Cost Cap|Equity Snapshot, Lease & Trial Cost Cap]]
+- [[_COMMUNITY_Position Repo, Entry Pause & Weight Optimizer|Position Repo, Entry Pause & Weight Optimizer]]
+- [[_COMMUNITY_Telegram Notifications & Job Watchdog|Telegram Notifications & Job Watchdog]]
+- [[_COMMUNITY_Upbit WebSocket & Realtime Protection|Upbit WebSocket & Realtime Protection]]
+- [[_COMMUNITY_Dynamic Session API & Trading Hooks|Dynamic Session API & Trading Hooks]]
+- [[_COMMUNITY_Signal Quality & Degradation Watchdog|Signal Quality & Degradation Watchdog]]
+- [[_COMMUNITY_Mark Price Book & Held Mark Refresher|Mark Price Book & Held Mark Refresher]]
+- [[_COMMUNITY_HeikinAshi & FairValueGap Configs|HeikinAshi & FairValueGap Configs]]
+- [[_COMMUNITY_Next.js API Proxy & Paper Position Repo|Next.js API Proxy & Paper Position Repo]]
+- [[_COMMUNITY_RSI, MACD & StochasticRSI Configs|RSI, MACD & StochasticRSI Configs]]
+- [[_COMMUNITY_Frontend Reconciliation & App Pages|Frontend Reconciliation & App Pages]]
+- [[_COMMUNITY_Candle Data Entity|Candle Data Entity]]
+- [[_COMMUNITY_Strategy Catalog & Enablement Gate|Strategy Catalog & Enablement Gate]]
+- [[_COMMUNITY_Analysis Report Models|Analysis Report Models]]
+- [[_COMMUNITY_Backtest Frontend Hooks|Backtest Frontend Hooks]]
+- [[_COMMUNITY_Dashboard Summary Helpers|Dashboard Summary Helpers]]
+- [[_COMMUNITY_Upbit Request Rate Limiter|Upbit Request Rate Limiter]]
+- [[_COMMUNITY_Trade Log Entity|Trade Log Entity]]
+- [[_COMMUNITY_Session Capital Ledger Card|Session Capital Ledger Card]]
+- [[_COMMUNITY_Async Executor Config|Async Executor Config]]
+- [[_COMMUNITY_API Response Envelope|API Response Envelope]]
+- [[_COMMUNITY_Position Entity|Position Entity]]
+- [[_COMMUNITY_Ruleset Snapshot Entity|Ruleset Snapshot Entity]]
+- [[_COMMUNITY_Paper Order Repository|Paper Order Repository]]
+- [[_COMMUNITY_Sell Quarantine Release Service|Sell Quarantine Release Service]]
+- [[_COMMUNITY_Core Engine Bean Config|Core Engine Bean Config]]
+- [[_COMMUNITY_Strategy Config Repository|Strategy Config Repository]]
+- [[_COMMUNITY_Balance Amounts Accounting|Balance Amounts Accounting]]
+- [[_COMMUNITY_Live Entry Limit Validator|Live Entry Limit Validator]]
+- [[_COMMUNITY_Strategy Admin Page UI|Strategy Admin Page UI]]
+- [[_COMMUNITY_Exchange Adapter Interface|Exchange Adapter Interface]]
+- [[_COMMUNITY_Strategy Log Entity|Strategy Log Entity]]
+- [[_COMMUNITY_Execution Changed Exception|Execution Changed Exception]]
+- [[_COMMUNITY_LlmProvider Module|LlmProvider Module]]
+- [[_COMMUNITY_PositionCleanupRegistrar Module|PositionCleanupRegistrar Module]]
+- [[_COMMUNITY_PaperTradingService Module|PaperTradingService Module]]
+- [[_COMMUNITY_SessionDeletionGuard Module|SessionDeletionGuard Module]]
+- [[_COMMUNITY_RiskCheckResult Module|RiskCheckResult Module]]
+- [[_COMMUNITY_RangeRegimeGate Module|RangeRegimeGate Module]]
+- [[_COMMUNITY_page Module|page Module]]
+- [[_COMMUNITY_useDataCollection Module|useDataCollection Module]]
+- [[_COMMUNITY_StrategyConfig Module|StrategyConfig Module]]
+- [[_COMMUNITY_PerformanceSummaryResponse Module|PerformanceSummaryResponse Module]]
+- [[_COMMUNITY_ProfitTrailingRequest Module|ProfitTrailingRequest Module]]
+- [[_COMMUNITY_NewsSource Module|NewsSource Module]]
+- [[_COMMUNITY_KillCriteriaJudgmentRepository Module|KillCriteriaJudgmentRepository Module]]
+- [[_COMMUNITY_OrderSettlementDiscrepancyRepository Module|OrderSettlementDiscrepancyRepository Module]]
+- [[_COMMUNITY_ExchangeRecoveredEvent Module|ExchangeRecoveredEvent Module]]
+- [[_COMMUNITY_UpbitApiRateLimiter Module|UpbitApiRateLimiter Module]]
+- [[_COMMUNITY_CoinPair Module|CoinPair Module]]
+- [[_COMMUNITY_ThemeProvider Module|ThemeProvider Module]]
+- [[_COMMUNITY_SessionEquityCurveCard Module|SessionEquityCurveCard Module]]
+- [[_COMMUNITY_EntryPauseBanner Module|EntryPauseBanner Module]]
+- [[_COMMUNITY_useStrategies Module|useStrategies Module]]
+- [[_COMMUNITY_backtestViewState Module|backtestViewState Module]]
+- [[_COMMUNITY_operationsViewState Module|operationsViewState Module]]
+- [[_COMMUNITY_deleteGuardScenarios Module|deleteGuardScenarios Module]]
+- [[_COMMUNITY_OrderResponse Module|OrderResponse Module]]
+- [[_COMMUNITY_StatefulStrategy Module|StatefulStrategy Module]]
+- [[_COMMUNITY_MacdStochBbConfig Module|MacdStochBbConfig Module]]
+- [[_COMMUNITY_BacktestRequest Module|BacktestRequest Module]]
+- [[_COMMUNITY_BacktestRunEntity Module|BacktestRunEntity Module]]
+- [[_COMMUNITY_DiscordSendLogEntity Module|DiscordSendLogEntity Module]]
+- [[_COMMUNITY_DynamicSellSettlementEntity Module|DynamicSellSettlementEntity Module]]
+- [[_COMMUNITY_LlmTaskConfigEntity Module|LlmTaskConfigEntity Module]]
+- [[_COMMUNITY_NewsItemCacheEntity Module|NewsItemCacheEntity Module]]
+- [[_COMMUNITY_NotionReportConfigEntity Module|NotionReportConfigEntity Module]]
+- [[_COMMUNITY_NotionReportLogEntity Module|NotionReportLogEntity Module]]
+- [[_COMMUNITY_OrderSettlementDiscrepancyEntity Module|OrderSettlementDiscrepancyEntity Module]]
+- [[_COMMUNITY_RegimeChangeLogEntity Module|RegimeChangeLogEntity Module]]
+- [[_COMMUNITY_StrategyTypeEnabledEntity Module|StrategyTypeEnabledEntity Module]]
+- [[_COMMUNITY_WeightOptimizerSnapshotEntity Module|WeightOptimizerSnapshotEntity Module]]
+- [[_COMMUNITY_PaperOrderEntity Module|PaperOrderEntity Module]]
+- [[_COMMUNITY_ExecutionCheckUnavailableException Module|ExecutionCheckUnavailableException Module]]
+- [[_COMMUNITY_SessionNotFoundException Module|SessionNotFoundException Module]]
+- [[_COMMUNITY_SessionStateException Module|SessionStateException Module]]
+- [[_COMMUNITY_DiscordSendLogRepository Module|DiscordSendLogRepository Module]]
+- [[_COMMUNITY_DynamicSellSettlementRepository Module|DynamicSellSettlementRepository Module]]
+- [[_COMMUNITY_NotionReportLogRepository Module|NotionReportLogRepository Module]]
+- [[_COMMUNITY_LiveTradingService Module|LiveTradingService Module]]
+- [[_COMMUNITY_OptimisticRetry Module|OptimisticRetry Module]]
+- [[_COMMUNITY_BacktestResult Module|BacktestResult Module]]
+- [[_COMMUNITY_PerformanceReport Module|PerformanceReport Module]]
+- [[_COMMUNITY_TimeFrame Module|TimeFrame Module]]
+- [[_COMMUNITY_TradeRecord Module|TradeRecord Module]]
+- [[_COMMUNITY_ObservationStrip Module|ObservationStrip Module]]
+- [[_COMMUNITY_page Module|page Module]]
+- [[_COMMUNITY_AdminFeedback Module|AdminFeedback Module]]
+- [[_COMMUNITY_DecisionEvidenceCard Module|DecisionEvidenceCard Module]]
+- [[_COMMUNITY_InlineQueryError Module|InlineQueryError Module]]
+- [[_COMMUNITY_ObservationQueryError Module|ObservationQueryError Module]]
+- [[_COMMUNITY_BacktestExperimentFilterSelect Module|BacktestExperimentFilterSelect Module]]
+- [[_COMMUNITY_DeleteBacktestDialog Module|DeleteBacktestDialog Module]]
+- [[_COMMUNITY_MonthlyReturnsHeatmap Module|MonthlyReturnsHeatmap Module]]
+- [[_COMMUNITY_StrategyConfigForm Module|StrategyConfigForm Module]]
+- [[_COMMUNITY_MainContent Module|MainContent Module]]
+- [[_COMMUNITY_MaxHoldHoursField Module|MaxHoldHoursField Module]]
+- [[_COMMUNITY_SessionConfigSummary Module|SessionConfigSummary Module]]
+- [[_COMMUNITY_SupervisionLeaseStatus Module|SupervisionLeaseStatus Module]]
+- [[_COMMUNITY_BlockedStrategyList Module|BlockedStrategyList Module]]
+- [[_COMMUNITY_listViewState Module|listViewState Module]]
+- [[_COMMUNITY_upbitStatusView Module|upbitStatusView Module]]
+- [[_COMMUNITY_AccountResponse Module|AccountResponse Module]]
+- [[_COMMUNITY_TickerData Module|TickerData Module]]
+- [[_COMMUNITY_TradeData Module|TradeData Module]]
+- [[_COMMUNITY_UpbitCandleResponse Module|UpbitCandleResponse Module]]
+- [[_COMMUNITY_Candle Module|Candle Module]]
+- [[_COMMUNITY_WebConfig Module|WebConfig Module]]
+- [[_COMMUNITY_BatchBacktestRequest Module|BatchBacktestRequest Module]]
+- [[_COMMUNITY_BulkBacktestRequest Module|BulkBacktestRequest Module]]
+- [[_COMMUNITY_BulkDeleteRequest Module|BulkDeleteRequest Module]]
+- [[_COMMUNITY_CoinCollectResult Module|CoinCollectResult Module]]
+- [[_COMMUNITY_DataBatchCollectRequest Module|DataBatchCollectRequest Module]]
+- [[_COMMUNITY_DataCollectRequest Module|DataCollectRequest Module]]
+- [[_COMMUNITY_DynamicSessionRequest Module|DynamicSessionRequest Module]]
+- [[_COMMUNITY_ExchangeHealthResponse Module|ExchangeHealthResponse Module]]
+- [[_COMMUNITY_LiveTradingStartRequest Module|LiveTradingStartRequest Module]]
+- [[_COMMUNITY_MacdGridSearchRequest Module|MacdGridSearchRequest Module]]
+- [[_COMMUNITY_MultiStrategyBacktestRequest Module|MultiStrategyBacktestRequest Module]]
+- [[_COMMUNITY_MultiStrategyLiveTradingRequest Module|MultiStrategyLiveTradingRequest Module]]
+- [[_COMMUNITY_MultiStrategyPaperRequest Module|MultiStrategyPaperRequest Module]]
+- [[_COMMUNITY_MultiTimeframeBatchRequest Module|MultiTimeframeBatchRequest Module]]
+- [[_COMMUNITY_NightlySchedulerConfigDto Module|NightlySchedulerConfigDto Module]]
+- [[_COMMUNITY_OrderRequest Module|OrderRequest Module]]
+- [[_COMMUNITY_SessionOrderPageView Module|SessionOrderPageView Module]]
+- [[_COMMUNITY_StrategyConfigCreateRequest Module|StrategyConfigCreateRequest Module]]
+- [[_COMMUNITY_StrategyConfigUpdateRequest Module|StrategyConfigUpdateRequest Module]]
+- [[_COMMUNITY_TradingStatusResponse Module|TradingStatusResponse Module]]
+- [[_COMMUNITY_WalkForwardBatchRequest Module|WalkForwardBatchRequest Module]]
+- [[_COMMUNITY_WalkForwardRequest Module|WalkForwardRequest Module]]
+- [[_COMMUNITY_BacktestMetricsEntity Module|BacktestMetricsEntity Module]]
+- [[_COMMUNITY_BacktestTradeEntity Module|BacktestTradeEntity Module]]
+- [[_COMMUNITY_CandleDataId Module|CandleDataId Module]]
+- [[_COMMUNITY_ExecutionDriftLogEntity Module|ExecutionDriftLogEntity Module]]
+- [[_COMMUNITY_PositionCleanupEntity Module|PositionCleanupEntity Module]]
+- [[_COMMUNITY_LlmRequest Module|LlmRequest Module]]
+- [[_COMMUNITY_NewsItem Module|NewsItem Module]]
+- [[_COMMUNITY_NightlySchedulerConfigRepository Module|NightlySchedulerConfigRepository Module]]
+- [[_COMMUNITY_RulesetSnapshotRepository Module|RulesetSnapshotRepository Module]]
+- [[_COMMUNITY_StrategyTimeframeEnabledRepository Module|StrategyTimeframeEnabledRepository Module]]
+- [[_COMMUNITY_StrategyTypeEnabledRepository Module|StrategyTypeEnabledRepository Module]]
+- [[_COMMUNITY_OrderSide Module|OrderSide Module]]
+- [[_COMMUNITY_MarketRegime Module|MarketRegime Module]]
+- [[_COMMUNITY_layout Module|layout Module]]
+- [[_COMMUNITY_DataQualityObservation Module|DataQualityObservation Module]]
+- [[_COMMUNITY_AccessibleDialog Module|AccessibleDialog Module]]
+- [[_COMMUNITY_EntryFilterFields Module|EntryFilterFields Module]]
+- [[_COMMUNITY_MetricsCard Module|MetricsCard Module]]
+- [[_COMMUNITY_TradesTable Module|TradesTable Module]]
+- [[_COMMUNITY_CumulativePnlChart Module|CumulativePnlChart Module]]
+- [[_COMMUNITY_VolTargetFields Module|VolTargetFields Module]]
+- [[_COMMUNITY_DecisionLog Module|DecisionLog Module]]
+- [[_COMMUNITY_index Module|index Module]]
+- [[_COMMUNITY_backtestChartTheme Module|backtestChartTheme Module]]
+- [[_COMMUNITY_types Module|types Module]]
+- [[_COMMUNITY_browser Module|browser Module]]
+- [[_COMMUNITY_data Module|data Module]]
+- [[_COMMUNITY_handlers Module|handlers Module]]
+- [[_COMMUNITY_index Module|index Module]]
+- [[_COMMUNITY_uiStore Module|uiStore Module]]
+- [[_COMMUNITY_TrialCostCapView Module|TrialCostCapView Module]]
+- [[_COMMUNITY_LlmTask Module|LlmTask Module]]
+- [[_COMMUNITY_PositionExposureChangedEvent Module|PositionExposureChangedEvent Module]]
 
 ## God Nodes (most connected - your core abstractions)
-1. `of()` - 206 edges
-2. `PUT()` - 110 edges
-3. `toString()` - 52 edges
-4. `LiveTradingService` - 48 edges
-5. `LiveTradingSessionEntity` - 42 edges
-6. `OrderEntity` - 38 edges
-7. `RiskConfigEntity` - 37 edges
-8. `ReportComposer` - 30 edges
-9. `UpbitWebSocketClient` - 27 edges
-10. `TradingController` - 27 edges
+1. `ok()` - 151 edges
+2. `DynamicTradingService` - 96 edges
+3. `LiveTradingService` - 96 edges
+4. `OrderEntity` - 95 edges
+5. `contains()` - 85 edges
+6. `PaperTradingService` - 80 edges
+7. `DynamicSessionEntity` - 63 edges
+8. `OrderExecutionEngine` - 63 edges
+9. `RiskConfigEntity` - 62 edges
+10. `TelegramNotificationService` - 57 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `CompositeStrategy` --implements--> `Weighted Voting Engine`  [EXTRACTED]
-  D:\Claude Code\projects\crypto-auto-trader\core-engine\src\main\java\com\cryptoautotrader\core\selector\CompositeStrategy.java → docs/old/CompositeStrategy.md
-- `CompositeStrategy` --calls--> `StrategySelector`  [EXTRACTED]
-  D:\Claude Code\projects\crypto-auto-trader\core-engine\src\main\java\com\cryptoautotrader\core\selector\CompositeStrategy.java → docs/old/CompositeStrategy.md
-- `Next.js Wordmark Logo SVG` --conceptually_related_to--> `Next.js 14 (App Router)`  [INFERRED]
-  crypto-trader-frontend/public/next.svg → docs/old/PHASE_PROCESS/FRONTEND_GUIDE.md
-- `BacktestEngineTest` --calls--> `of()`  [INFERRED]
-  D:\Claude Code\projects\crypto-auto-trader\core-engine\src\test\java\com\cryptoautotrader\core\backtest\BacktestEngineTest.java → D:\Claude Code\projects\crypto-auto-trader\core-engine\src\main\java\com\cryptoautotrader\core\model\CoinPair.java
-- `PortfolioManagerTest` --calls--> `of()`  [INFERRED]
-  D:\Claude Code\projects\crypto-auto-trader\core-engine\src\test\java\com\cryptoautotrader\core\portfolio\PortfolioManagerTest.java → D:\Claude Code\projects\crypto-auto-trader\core-engine\src\main\java\com\cryptoautotrader\core\model\CoinPair.java
+- `handler()` --calls--> `contains()`  [INFERRED]
+  crypto-trader-frontend\src\components\backtest\BacktestForm.tsx → web-api\src\main\java\com\cryptoautotrader\api\service\ExchangeMaintenanceWindows.java
+- `proxyRequest()` --calls--> `validateProxyPath()`  [INFERRED]
+  crypto-trader-frontend\src\app\api\proxy\[...path]\route.ts → crypto-trader-frontend\src\lib\proxyGuard.ts
+- `confirmDelete()` --calls--> `requireTradingSessions()`  [INFERRED]
+  crypto-trader-frontend\src\app\trading\history\page.tsx → crypto-trader-frontend\src\lib\tradingHistory.ts
+- `LogsPage()` --calls--> `observationState()`  [INFERRED]
+  crypto-trader-frontend\src\app\logs\page.tsx → crypto-trader-frontend\src\lib\observationState.ts
+- `DynamicTradingPage()` --calls--> `Boolean()`  [INFERRED]
+  crypto-trader-frontend\src\app\trading\dynamic\page.tsx → crypto-trader-frontend\src\app\settings\db-reset\page.tsx
 
 ## Communities
 
-### Community 0 - "Backtest Runner & Orchestration"
-Cohesion: 0.02
-Nodes (15): BacktestJobService, GlobalExceptionHandler, LiveTradingService, LiveTradingSessionEntity, LlmResponse, OrderEntity, OrderExecutionEngine, PaperPositionRepository (+7 more)
-
-### Community 1 - "Strategy Config & Parameters"
+### Community 0 - "Order Execution & Live/Paper Core"
 Cohesion: 0.01
-Nodes (57): AtrBreakoutConfig, AtrBreakoutStrategy, BacktestControllerIntegrationTest, BollingerConfig, BollingerStrategy, CoinGeckoTrendingSource, ADX (Average Directional Index), ATR (Average True Range) (+49 more)
+Nodes (37): BacktestJobEntity, BacktestJobRepository, BacktestJobService, withOrderAndPosition(), CrashPoint, getDecisionTags(), DiscordChannelConfigEntity, ExchangeExposureService (+29 more)
 
-### Community 2 - "Strategy Unit Tests"
-Cohesion: 0.03
-Nodes (25): AtrBreakoutStrategyTest, BollingerStrategyTest, CandleDownsampler, of(), CompositeStrategyTest, ConflictingSignalTest, EmaCrossStrategyTest, ExchangeDownEvent (+17 more)
+### Community 1 - "Dynamic & Live Session Orchestration"
+Cohesion: 0.01
+Nodes (52): BacktestConfig, BacktestEngine, BacktestRunRepository, blocked(), reduced(), blocksEntry(), CircuitBreakerResult, DecisionEvidenceController (+44 more)
 
-### Community 3 - "Backtest Engine Core"
-Cohesion: 0.03
-Nodes (24): BacktestEngine, BacktestEngineTest, handleSubmit(), BacktestService, BacktestTradeRepository, CryptoAutoTraderApplication, DataCollectionService, ExitRuleConfig (+16 more)
+### Community 2 - "Indicators, Strategies & Watchlist"
+Cohesion: 0.01
+Nodes (63): AtrBreakoutStrategy, BenchmarkAlphaService, BlackSwanGuard, none(), triggered(), BollingerStrategy, BtcMarketGuard, none() (+55 more)
 
-### Community 4 - "Web API Controllers"
+### Community 3 - "Trading & Backtest REST Controllers"
+Cohesion: 0.01
+Nodes (46): AccountController, AtrBreakoutConfig, BacktestAutoSchedulerService, BacktestController, BollingerConfig, BriefingController, CandleDataRepository, CompositePresetRegistrar (+38 more)
+
+### Community 4 - "Risk Config & Pool Loss Guard"
+Cohesion: 0.01
+Nodes (21): withOrder(), withPosition(), withSettlement(), CapitalPoolLimits, approve(), CapitalReservationService, reject(), DynamicSessionRepository (+13 more)
+
+### Community 5 - "Upbit Client & Exchange Health"
 Cohesion: 0.02
-Nodes (18): AccountController, ApiResponse, ErrorInfo, BacktestController, CandleDataRepository, DataController, MarketDataCacheRepository, NightlySchedulerController (+10 more)
+Nodes (35): AccountReconciliationController, ClaudeProvider, CoinGeckoTrendingSource, CryptoPanicSource, DiscordChannelConfigRepository, DiscordWebhookClient, ExchangeHealthMonitor, ExchangeOutageNotifications (+27 more)
 
-### Community 5 - "LLM Task Router & AI Tests"
+### Community 6 - "CSV Export, Telegram & Ops Health"
+Cohesion: 0.02
+Nodes (65): BacktestMetricsRepository, CapitalLedgerController, CapitalLedgerService, CsvExportService, bps(), driftView(), isDecisionEvidenceProtected(), normalizeDecisionEvidenceSessionType() (+57 more)
+
+### Community 7 - "Health Dashboard UI & Snapshots"
+Cohesion: 0.01
+Nodes (114): DecisionEvidenceProtectedError, downloadCsv(), fetchDecisionEvidence(), apiErrorMessage(), requireApiSuccess(), changeStrategies(), changeTimeframe(), handler() (+106 more)
+
+### Community 8 - "Backtest, Walk-Forward & Kill Criteria"
+Cohesion: 0.02
+Nodes (32): BacktestService, BacktestTradeRepository, CompositeRegimeRouter, EvaluationAttemptLedger, ExecutionDriftLogRepository, ExecutionDriftTracker, ExitRuleConfig, KillCriteriaConfig (+24 more)
+
+### Community 9 - "Frontend Formatters & Reconciliation Lib"
+Cohesion: 0.02
+Nodes (116): classifyReconciliationError(), countExcludedExternalCoins(), countReconciliationWarnings(), formatReconcileKrw(), formatReconcileKst(), formatReconcileQty(), formatSignedReconcileKrw(), formatSignedReconcileQty() (+108 more)
+
+### Community 10 - "Runtime Metrics & Scheduler Observability"
+Cohesion: 0.02
+Nodes (25): DynamicSessionBalanceUpdater, EntryClock, ExchangeMaintenanceWindows, FilterTagClassifier, closeAll(), handleLogout(), onKey(), useCurrentTitle() (+17 more)
+
+### Community 11 - "AI Report Composer & Notion/News"
 Cohesion: 0.03
-Nodes (19): LlmTaskRouterTest, ReportComposerTest, AnalysisReportScheduler, ClaudeProvider, toString(), CryptoPanicSource, DiscordCommandHandler, InMemoryLogAppender (+11 more)
+Nodes (19): AnalysisReportScheduler, DiscordCommandHandler, DynamicEntryLimits, LlmCallLogEntity, LlmConfigController, LlmTaskConfigRepository, LlmTaskRouter, NewsAggregatorService (+11 more)
 
-### Community 6 - "Infrastructure Config"
+### Community 12 - "Equity Snapshot, Lease & Trial Cost Cap"
 Cohesion: 0.03
-Nodes (16): DbResetService, LogAnalyzerService, PositionStats, RegimeStats, SignalStats, LogController, PositionRepository, RedisConfig (+8 more)
+Nodes (25): BlockedReasonNormalizer, CandleDataFreshnessScheduler, CandleFreshnessGuard, CryptoAutoTraderApplication, describe(), IntentExpired, ReservationRejected, SecurityConfig (+17 more)
 
-### Community 7 - "Circuit Breaker & Risk"
+### Community 13 - "Position Repo, Entry Pause & Weight Optimizer"
+Cohesion: 0.03
+Nodes (10): EntryPauseService, toStatus(), PositionRepository, PositionService, StrategySelector, PerfStats, StrategyWeightOptimizer, WeightedStrategy (+2 more)
+
+### Community 14 - "Telegram Notifications & Job Watchdog"
 Cohesion: 0.04
-Nodes (8): CircuitBreakerResult, LiveTradingReliabilityTest, RiskCheckResult, RiskConfigEntity, RiskConfigRepository, RiskManagementService, RiskManagementServiceTest, TradeLogRepository
+Nodes (8): DailyHealthSnapshotRepository, ScheduledJobWatchdogService, TelegramNotificationLogEntity, TelegramNotificationLogRepository, noResponse(), rateLimited(), sent(), TelegramNotificationService
 
-### Community 8 - "AI Pipeline & News Feed"
+### Community 15 - "Upbit WebSocket & Realtime Protection"
 Cohesion: 0.04
-Nodes (21): AiPipelineTest, NewsAggregatorServiceTest, NewsAggregatorService, NewsItemCacheRepository, NewsSourceConfigRepository, NewsSourceController, NewsSourceRegistry, handleBulkDelete() (+13 more)
+Nodes (8): DiscordBotService, PortfolioManager, PortfolioSyncService, CoinLane, Engine, RealtimeProtectionDispatcher, UpbitWebSocketClient, WsSubscriptionManager
 
-### Community 9 - "Strategy Selector & Voting"
-Cohesion: 0.06
-Nodes (5): StrategyConfigEntity, StrategyController, StrategySelector, StrategySelectorTest, WeightedStrategy
-
-### Community 10 - "Market Regime Detection"
+### Community 16 - "Dynamic Session API & Trading Hooks"
 Cohesion: 0.05
-Nodes (8): MarketRegimeAwareScheduler, MarketRegimeDetector, MarketRegimeDetectorTest, MarketRegimeFilter, MarketRegimeFilterTest, RegimeAdaptiveStrategy, RegimeChangeLogRepository, StrategyConfigRepository
+Nodes (12): DynamicSessionController, countsTowardStrategyPerformance(), isTrade(), RiskConfigPage(), PaperPositionEntity, getRegisteredRiskMismatches(), getRiskConfigLoadState(), RiskConfig (+4 more)
 
-### Community 11 - "Backtest Configuration"
-Cohesion: 0.04
-Nodes (10): BacktestConfig, CalculateInvestAmount, CalculateStopLevels, CheckCandleExit, CheckPriceExit, ExitRuleCheckerTest, UpdateTrailingStops, TelegramNotificationLogEntity (+2 more)
+### Community 17 - "Signal Quality & Degradation Watchdog"
+Cohesion: 0.08
+Nodes (4): SignalQualityService, emoji(), StrategyDegradationWatchdog, StrategyLogRepository
 
-### Community 12 - "Backtest Scheduler & UI"
-Cohesion: 0.06
-Nodes (17): BacktestAutoSchedulerService, NightlySchedulerConfigEntity, NightlySchedulerConfigService, addCustomCoin(), elapsed(), handleCancel(), handleSave(), handleSaveConfig() (+9 more)
-
-### Community 13 - "Portfolio & WebSocket Client"
-Cohesion: 0.06
-Nodes (6): DiscordBotService, PortfolioManager, PortfolioManagerTest, RateLimiterEmergencyStopTest, UpbitApiRateLimiter, UpbitWebSocketClient
-
-### Community 14 - "Backtest Performance Results"
-Cohesion: 0.05
-Nodes (54): Backtest Result: COMPOSITE_BREAKOUT KRW-BTC +256.82%, Backtest Result: COMPOSITE_MOMENTUM KRW-BTC +115.72%, Backtest Result: COMPOSITE_MOMENTUM_ICHIMOKU KRW-BTC +121.75%, Backtest Result: COMPOSITE_BREAKOUT KRW-ETH +165.87%, AtrBreakoutStrategy.java, BacktestEngine.java, BollingerStrategy.java, CompositeStrategy.java (+46 more)
-
-### Community 15 - "Discord & Morning Briefing"
+### Community 18 - "Mark Price Book & Held Mark Refresher"
 Cohesion: 0.11
-Nodes (5): DiscordChannelConfigRepository, DiscordController, DiscordWebhookClient, MorningBriefingComposer, MorningBriefingScheduler
+Nodes (5): HeldMarkRefresher, isBook(), MarkPriceBook, priceFor(), handleLogout()
 
-### Community 16 - "Indicator Configs"
+### Community 19 - "HeikinAshi & FairValueGap Configs"
+Cohesion: 0.08
+Nodes (2): FairValueGapConfig, HeikinAshiStochConfig
+
+### Community 20 - "Next.js API Proxy & Paper Position Repo"
+Cohesion: 0.09
+Nodes (12): PaperPositionRepository, validateProxyPath(), clientKey(), DELETE(), GET(), isRateLimited(), PATCH(), POST() (+4 more)
+
+### Community 21 - "RSI, MACD & StochasticRSI Configs"
 Cohesion: 0.1
 Nodes (3): MacdConfig, RsiConfig, StochasticRsiConfig
 
-### Community 17 - "Frontend Pages"
+### Community 22 - "Frontend Reconciliation & App Pages"
 Cohesion: 0.1
-Nodes (7): fmt(), fmtPct(), handleFilterChange(), ret(), retClass(), StatCard(), SummaryCard()
+Nodes (4): 건(), fmt(), StatCard(), SummaryCard()
 
-### Community 18 - "Risk Config & Trading Hooks"
-Cohesion: 0.1
-Nodes (2): RiskConfig, useRiskConfig()
-
-### Community 19 - "Order Execution & Repository"
-Cohesion: 0.12
-Nodes (2): OrderExecutionEngineTest, OrderRepository
-
-### Community 20 - "Upbit Exchange Adapter"
-Cohesion: 0.18
-Nodes (2): UpbitCandleCollector, UpbitRestClient
-
-### Community 21 - "Execution Drift Tracking"
-Cohesion: 0.15
-Nodes (3): ExecutionDriftLogRepository, ExecutionDriftTracker, ExecutionDriftTrackerTest
-
-### Community 22 - "Candle Data Entities"
+### Community 23 - "Candle Data Entity"
 Cohesion: 0.11
 Nodes (1): CandleDataEntity
 
-### Community 23 - "Session Lifecycle & Promotion"
-Cohesion: 0.19
-Nodes (4): LiveTradingSessionRepository, eligible(), notEligible(), PaperSessionPromotionService
+### Community 24 - "Strategy Catalog & Enablement Gate"
+Cohesion: 0.15
+Nodes (3): refresh(), StrategyCatalog, StrategyEnablementGate
 
-### Community 24 - "Exchange Health Monitor"
-Cohesion: 0.2
-Nodes (2): ExchangeHealthMonitor, WsFallbackTest
-
-### Community 25 - "Exit Rule Checker"
-Cohesion: 0.26
-Nodes (3): ExitCheck, ExitRuleChecker, StopLevels
-
-### Community 26 - "LLM Call Logging"
-Cohesion: 0.24
-Nodes (1): LlmCallLogRepository
-
-### Community 27 - "Paper Trading Frontend Hooks"
-Cohesion: 0.18
-Nodes (0): 
-
-### Community 28 - "Composite Preset Registry"
-Cohesion: 0.22
-Nodes (2): CompositePresetRegistrar, StrategyRegistry
-
-### Community 29 - "Trading Analysis Reports"
+### Community 25 - "Analysis Report Models"
 Cohesion: 0.22
 Nodes (8): ActiveSessionInfo, AnalysisReport, CoinPositionStat, HourlySignalQuality, RegimeSignalQuality, RegimeTransition, StrategyCorrelationStats, StrategySignalStat
 
-### Community 30 - "Module Group 30"
+### Community 26 - "Backtest Frontend Hooks"
 Cohesion: 0.25
-Nodes (1): getDateRange()
+Nodes (1): useCompareBacktests()
 
-### Community 31 - "Module Group 31"
+### Community 27 - "Dashboard Summary Helpers"
+Cohesion: 0.54
+Nodes (7): accountSummary(), activeSummary(), formatKrwAmount(), formatPct(), getDashboardSummary(), healthSummary(), livePnlSummary()
+
+### Community 28 - "Upbit Request Rate Limiter"
+Cohesion: 0.32
+Nodes (2): Sleeper, UpbitRequestLimiter
+
+### Community 29 - "Trade Log Entity"
 Cohesion: 0.25
 Nodes (1): TradeLogEntity
 
-### Community 32 - "Module Group 32"
+### Community 30 - "Session Capital Ledger Card"
 Cohesion: 0.29
-Nodes (0): 
+Nodes (1): handleLoadMore()
 
-### Community 33 - "Module Group 33"
+### Community 31 - "Async Executor Config"
 Cohesion: 0.29
 Nodes (1): AsyncConfig
 
-### Community 34 - "Module Group 34"
+### Community 32 - "API Response Envelope"
+Cohesion: 0.29
+Nodes (2): ApiResponse, ErrorInfo
+
+### Community 33 - "Position Entity"
+Cohesion: 0.29
+Nodes (1): PositionEntity
+
+### Community 34 - "Ruleset Snapshot Entity"
+Cohesion: 0.29
+Nodes (1): RulesetSnapshotEntity
+
+### Community 35 - "Paper Order Repository"
+Cohesion: 0.29
+Nodes (1): PaperOrderRepository
+
+### Community 36 - "Sell Quarantine Release Service"
+Cohesion: 0.38
+Nodes (1): SellQuarantineReleaseService
+
+### Community 37 - "Core Engine Bean Config"
 Cohesion: 0.33
 Nodes (1): EngineConfig
 
-### Community 35 - "Module Group 35"
-Cohesion: 0.5
-Nodes (2): closeModal(), handleReset()
+### Community 38 - "Strategy Config Repository"
+Cohesion: 0.33
+Nodes (1): StrategyConfigRepository
 
-### Community 36 - "Module Group 36"
+### Community 39 - "Balance Amounts Accounting"
+Cohesion: 0.47
+Nodes (1): BalanceAmounts
+
+### Community 40 - "Live Entry Limit Validator"
+Cohesion: 0.47
+Nodes (1): LiveEntryLimit
+
+### Community 41 - "Strategy Admin Page UI"
+Cohesion: 0.4
+Nodes (0): 
+
+### Community 42 - "Exchange Adapter Interface"
 Cohesion: 0.4
 Nodes (1): ExchangeAdapter
 
-### Community 37 - "Module Group 37"
+### Community 43 - "Strategy Log Entity"
 Cohesion: 0.4
-Nodes (1): Strategy
+Nodes (1): StrategyLogEntity
 
-### Community 38 - "Module Group 38"
-Cohesion: 0.5
-Nodes (1): SecurityConfig
+### Community 44 - "Execution Changed Exception"
+Cohesion: 0.4
+Nodes (1): ExecutionChangedException
 
-### Community 39 - "Module Group 39"
+### Community 45 - "LlmProvider Module"
 Cohesion: 0.4
 Nodes (1): LlmProvider
 
-### Community 40 - "Module Group 40"
+### Community 46 - "PositionCleanupRegistrar Module"
 Cohesion: 0.4
-Nodes (1): LlmProviderRegistry
+Nodes (1): PositionCleanupRegistrar
 
-### Community 41 - "Module Group 41"
+### Community 47 - "PaperTradingService Module"
+Cohesion: 0.4
+Nodes (2): AlignedEntryExpired, RiskMetrics
+
+### Community 48 - "SessionDeletionGuard Module"
+Cohesion: 0.4
+Nodes (2): DeletionBlockedException, PaperSessionNotFoundException
+
+### Community 49 - "RiskCheckResult Module"
 Cohesion: 0.5
-Nodes (1): MockProvider
+Nodes (1): RiskCheckResult
 
-### Community 42 - "Module Group 42"
-Cohesion: 0.4
-Nodes (1): TestRedisConfig
-
-### Community 43 - "Module Group 43"
-Cohesion: 0.4
-Nodes (5): Circuit Breaker (세션별 자동 비상정지), 실전/백테스트 체결가 Drift 트래커, 모의→실전 자동 승격 파이프라인, UpbitApiRateLimiter (Semaphore 기반), PROGRESS.md (현재 작업 상태)
-
-### Community 44 - "Module Group 44"
-Cohesion: 0.4
-Nodes (5): Gradle Multi-Module Structure, Plan Phase 1 - Backtesting Engine, TimescaleDB (PostgreSQL + TimescaleDB), Walk Forward Test (Overfitting Prevention), Database Schema (TimescaleDB + paper_trading schema)
-
-### Community 45 - "Module Group 45"
+### Community 50 - "RangeRegimeGate Module"
 Cohesion: 0.5
-Nodes (0): 
+Nodes (1): RangeRegimeGate
 
-### Community 46 - "Module Group 46"
+### Community 51 - "page Module"
 Cohesion: 0.5
-Nodes (0): 
+Nodes (2): DiscordPage(), useAdminAction()
 
-### Community 47 - "Module Group 47"
+### Community 52 - "useDataCollection Module"
 Cohesion: 0.5
 Nodes (0): 
 
-### Community 48 - "Module Group 48"
+### Community 53 - "StrategyConfig Module"
 Cohesion: 0.5
 Nodes (1): StrategyConfig
 
-### Community 49 - "Module Group 49"
+### Community 54 - "PerformanceSummaryResponse Module"
 Cohesion: 0.5
 Nodes (3): PerformanceSummaryResponse, RegimeStat, SessionPerformance
 
-### Community 50 - "Module Group 50"
-Cohesion: 0.5
-Nodes (1): BacktestJobEntity
+### Community 55 - "ProfitTrailingRequest Module"
+Cohesion: 0.67
+Nodes (1): ProfitTrailingRequest
 
-### Community 51 - "Module Group 51"
-Cohesion: 0.5
-Nodes (1): DiscordChannelConfigEntity
-
-### Community 52 - "Module Group 52"
-Cohesion: 0.5
-Nodes (1): LlmProviderConfigEntity
-
-### Community 53 - "Module Group 53"
-Cohesion: 0.5
-Nodes (1): NewsSourceConfigEntity
-
-### Community 54 - "Module Group 54"
+### Community 56 - "NewsSource Module"
 Cohesion: 0.5
 Nodes (1): NewsSource
 
-### Community 55 - "Module Group 55"
+### Community 57 - "KillCriteriaJudgmentRepository Module"
 Cohesion: 0.5
-Nodes (1): BacktestMetricsRepository
+Nodes (1): KillCriteriaJudgmentRepository
 
-### Community 56 - "Module Group 56"
+### Community 58 - "OrderSettlementDiscrepancyRepository Module"
 Cohesion: 0.5
-Nodes (1): BacktestRunRepository
+Nodes (1): OrderSettlementDiscrepancyRepository
 
-### Community 57 - "Module Group 57"
-Cohesion: 0.5
-Nodes (1): PaperOrderRepository
-
-### Community 58 - "Module Group 58"
+### Community 59 - "ExchangeRecoveredEvent Module"
 Cohesion: 0.5
 Nodes (1): ExchangeRecoveredEvent
 
-### Community 59 - "Module Group 59"
-Cohesion: 0.5
-Nodes (4): Event Bus (Redis Pub/Sub), Order Execution Engine (6-state machine), Phase 4 - Live Auto Trading, Telegram Notification System
+### Community 60 - "UpbitApiRateLimiter Module"
+Cohesion: 0.67
+Nodes (1): UpbitApiRateLimiter
 
-### Community 60 - "Module Group 60"
-Cohesion: 0.5
-Nodes (4): Frontend Guide (Phase 2 Backtesting Dashboard), MSW (Mock Service Worker) v2, Next.js 14 (App Router), Next.js Wordmark Logo SVG
-
-### Community 61 - "Module Group 61"
+### Community 61 - "CoinPair Module"
 Cohesion: 0.67
 Nodes (0): 
 
-### Community 62 - "Module Group 62"
+### Community 62 - "ThemeProvider Module"
+Cohesion: 0.67
+Nodes (0): 
+
+### Community 63 - "SessionEquityCurveCard Module"
+Cohesion: 0.67
+Nodes (0): 
+
+### Community 64 - "EntryPauseBanner Module"
+Cohesion: 0.67
+Nodes (0): 
+
+### Community 65 - "useStrategies Module"
+Cohesion: 0.67
+Nodes (0): 
+
+### Community 66 - "backtestViewState Module"
+Cohesion: 0.67
+Nodes (0): 
+
+### Community 67 - "operationsViewState Module"
+Cohesion: 0.67
+Nodes (0): 
+
+### Community 68 - "deleteGuardScenarios Module"
+Cohesion: 0.67
+Nodes (0): 
+
+### Community 69 - "OrderResponse Module"
+Cohesion: 0.67
+Nodes (2): OrderResponse, Trade
+
+### Community 70 - "StatefulStrategy Module"
 Cohesion: 0.67
 Nodes (1): StatefulStrategy
 
-### Community 63 - "Module Group 63"
+### Community 71 - "MacdStochBbConfig Module"
 Cohesion: 0.67
 Nodes (1): MacdStochBbConfig
 
-### Community 64 - "Module Group 64"
+### Community 72 - "BacktestRequest Module"
 Cohesion: 0.67
 Nodes (2): BacktestRequest, FillSimulationConfig
 
-### Community 65 - "Module Group 65"
+### Community 73 - "BacktestRunEntity Module"
 Cohesion: 0.67
 Nodes (1): BacktestRunEntity
 
-### Community 66 - "Module Group 66"
+### Community 74 - "DiscordSendLogEntity Module"
 Cohesion: 0.67
 Nodes (1): DiscordSendLogEntity
 
-### Community 67 - "Module Group 67"
+### Community 75 - "DynamicSellSettlementEntity Module"
+Cohesion: 0.67
+Nodes (1): DynamicSellSettlementEntity
+
+### Community 76 - "LlmTaskConfigEntity Module"
 Cohesion: 0.67
 Nodes (1): LlmTaskConfigEntity
 
-### Community 68 - "Module Group 68"
+### Community 77 - "NewsItemCacheEntity Module"
 Cohesion: 0.67
 Nodes (1): NewsItemCacheEntity
 
-### Community 69 - "Module Group 69"
+### Community 78 - "NotionReportConfigEntity Module"
 Cohesion: 0.67
 Nodes (1): NotionReportConfigEntity
 
-### Community 70 - "Module Group 70"
+### Community 79 - "NotionReportLogEntity Module"
 Cohesion: 0.67
 Nodes (1): NotionReportLogEntity
 
-### Community 71 - "Module Group 71"
+### Community 80 - "OrderSettlementDiscrepancyEntity Module"
 Cohesion: 0.67
-Nodes (1): PositionEntity
+Nodes (1): OrderSettlementDiscrepancyEntity
 
-### Community 72 - "Module Group 72"
+### Community 81 - "RegimeChangeLogEntity Module"
 Cohesion: 0.67
 Nodes (1): RegimeChangeLogEntity
 
-### Community 73 - "Module Group 73"
-Cohesion: 0.67
-Nodes (1): StrategyLogEntity
-
-### Community 74 - "Module Group 74"
+### Community 82 - "StrategyTypeEnabledEntity Module"
 Cohesion: 0.67
 Nodes (1): StrategyTypeEnabledEntity
 
-### Community 75 - "Module Group 75"
+### Community 83 - "WeightOptimizerSnapshotEntity Module"
+Cohesion: 0.67
+Nodes (1): WeightOptimizerSnapshotEntity
+
+### Community 84 - "PaperOrderEntity Module"
 Cohesion: 0.67
 Nodes (1): PaperOrderEntity
 
-### Community 76 - "Module Group 76"
+### Community 85 - "ExecutionCheckUnavailableException Module"
 Cohesion: 0.67
-Nodes (1): PaperPositionEntity
+Nodes (1): ExecutionCheckUnavailableException
 
-### Community 77 - "Module Group 77"
-Cohesion: 0.67
-Nodes (1): VirtualBalanceEntity
-
-### Community 78 - "Module Group 78"
+### Community 86 - "SessionNotFoundException Module"
 Cohesion: 0.67
 Nodes (1): SessionNotFoundException
 
-### Community 79 - "Module Group 79"
+### Community 87 - "SessionStateException Module"
 Cohesion: 0.67
 Nodes (1): SessionStateException
 
-### Community 80 - "Module Group 80"
-Cohesion: 0.67
-Nodes (1): BacktestJobRepository
-
-### Community 81 - "Module Group 81"
+### Community 88 - "DiscordSendLogRepository Module"
 Cohesion: 0.67
 Nodes (1): DiscordSendLogRepository
 
-### Community 82 - "Module Group 82"
+### Community 89 - "DynamicSellSettlementRepository Module"
+Cohesion: 0.67
+Nodes (1): DynamicSellSettlementRepository
+
+### Community 90 - "NotionReportLogRepository Module"
 Cohesion: 0.67
 Nodes (1): NotionReportLogRepository
 
-### Community 83 - "Module Group 83"
+### Community 91 - "LiveTradingService Module"
 Cohesion: 0.67
 Nodes (1): PriceSnapshot
 
-### Community 84 - "Module Group 84"
+### Community 92 - "OptimisticRetry Module"
 Cohesion: 0.67
-Nodes (1): TradingConstants
+Nodes (1): OptimisticRetry
 
-### Community 85 - "Module Group 85"
-Cohesion: 0.67
-Nodes (3): Look-Ahead Bias Prevention, Walk Forward Test (In-Sample / Out-of-Sample), Phase 1 Backend Implementation Report
-
-### Community 86 - "Module Group 86"
+### Community 93 - "BacktestResult Module"
 Cohesion: 1.0
 Nodes (1): BacktestResult
 
-### Community 87 - "Module Group 87"
+### Community 94 - "PerformanceReport Module"
 Cohesion: 1.0
 Nodes (1): PerformanceReport
 
-### Community 88 - "Module Group 88"
+### Community 95 - "TimeFrame Module"
 Cohesion: 1.0
 Nodes (0): 
 
-### Community 89 - "Module Group 89"
+### Community 96 - "TradeRecord Module"
 Cohesion: 1.0
 Nodes (1): TradeRecord
 
-### Community 90 - "Module Group 90"
+### Community 97 - "ObservationStrip Module"
 Cohesion: 1.0
 Nodes (0): 
 
-### Community 91 - "Module Group 91"
+### Community 98 - "page Module"
 Cohesion: 1.0
 Nodes (0): 
 
-### Community 92 - "Module Group 92"
+### Community 99 - "AdminFeedback Module"
 Cohesion: 1.0
 Nodes (0): 
 
-### Community 93 - "Module Group 93"
+### Community 100 - "DecisionEvidenceCard Module"
 Cohesion: 1.0
 Nodes (0): 
 
-### Community 94 - "Module Group 94"
+### Community 101 - "InlineQueryError Module"
 Cohesion: 1.0
 Nodes (0): 
 
-### Community 95 - "Module Group 95"
+### Community 102 - "ObservationQueryError Module"
 Cohesion: 1.0
 Nodes (0): 
 
-### Community 96 - "Module Group 96"
+### Community 103 - "BacktestExperimentFilterSelect Module"
 Cohesion: 1.0
 Nodes (0): 
 
-### Community 97 - "Module Group 97"
+### Community 104 - "DeleteBacktestDialog Module"
 Cohesion: 1.0
 Nodes (0): 
 
-### Community 98 - "Module Group 98"
+### Community 105 - "MonthlyReturnsHeatmap Module"
+Cohesion: 1.0
+Nodes (0): 
+
+### Community 106 - "StrategyConfigForm Module"
+Cohesion: 1.0
+Nodes (0): 
+
+### Community 107 - "MainContent Module"
+Cohesion: 1.0
+Nodes (0): 
+
+### Community 108 - "MaxHoldHoursField Module"
+Cohesion: 1.0
+Nodes (0): 
+
+### Community 109 - "SessionConfigSummary Module"
+Cohesion: 1.0
+Nodes (0): 
+
+### Community 110 - "SupervisionLeaseStatus Module"
+Cohesion: 1.0
+Nodes (0): 
+
+### Community 111 - "BlockedStrategyList Module"
+Cohesion: 1.0
+Nodes (0): 
+
+### Community 112 - "listViewState Module"
+Cohesion: 1.0
+Nodes (0): 
+
+### Community 113 - "upbitStatusView Module"
+Cohesion: 1.0
+Nodes (0): 
+
+### Community 114 - "AccountResponse Module"
 Cohesion: 1.0
 Nodes (1): AccountResponse
 
-### Community 99 - "Module Group 99"
-Cohesion: 1.0
-Nodes (1): OrderResponse
-
-### Community 100 - "Module Group 100"
+### Community 115 - "TickerData Module"
 Cohesion: 1.0
 Nodes (1): TickerData
 
-### Community 101 - "Module Group 101"
+### Community 116 - "TradeData Module"
 Cohesion: 1.0
 Nodes (1): TradeData
 
-### Community 102 - "Module Group 102"
+### Community 117 - "UpbitCandleResponse Module"
 Cohesion: 1.0
 Nodes (1): UpbitCandleResponse
 
-### Community 103 - "Module Group 103"
+### Community 118 - "Candle Module"
 Cohesion: 1.0
 Nodes (1): Candle
 
-### Community 104 - "Module Group 104"
+### Community 119 - "WebConfig Module"
 Cohesion: 1.0
 Nodes (1): WebConfig
 
-### Community 105 - "Module Group 105"
+### Community 120 - "BatchBacktestRequest Module"
 Cohesion: 1.0
 Nodes (1): BatchBacktestRequest
 
-### Community 106 - "Module Group 106"
+### Community 121 - "BulkBacktestRequest Module"
 Cohesion: 1.0
 Nodes (1): BulkBacktestRequest
 
-### Community 107 - "Module Group 107"
+### Community 122 - "BulkDeleteRequest Module"
 Cohesion: 1.0
 Nodes (1): BulkDeleteRequest
 
-### Community 108 - "Module Group 108"
+### Community 123 - "CoinCollectResult Module"
+Cohesion: 1.0
+Nodes (1): CoinCollectResult
+
+### Community 124 - "DataBatchCollectRequest Module"
+Cohesion: 1.0
+Nodes (1): DataBatchCollectRequest
+
+### Community 125 - "DataCollectRequest Module"
 Cohesion: 1.0
 Nodes (1): DataCollectRequest
 
-### Community 109 - "Module Group 109"
+### Community 126 - "DynamicSessionRequest Module"
+Cohesion: 1.0
+Nodes (1): DynamicSessionRequest
+
+### Community 127 - "ExchangeHealthResponse Module"
 Cohesion: 1.0
 Nodes (1): ExchangeHealthResponse
 
-### Community 110 - "Module Group 110"
+### Community 128 - "LiveTradingStartRequest Module"
 Cohesion: 1.0
 Nodes (1): LiveTradingStartRequest
 
-### Community 111 - "Module Group 111"
+### Community 129 - "MacdGridSearchRequest Module"
 Cohesion: 1.0
 Nodes (1): MacdGridSearchRequest
 
-### Community 112 - "Module Group 112"
+### Community 130 - "MultiStrategyBacktestRequest Module"
 Cohesion: 1.0
 Nodes (1): MultiStrategyBacktestRequest
 
-### Community 113 - "Module Group 113"
+### Community 131 - "MultiStrategyLiveTradingRequest Module"
 Cohesion: 1.0
 Nodes (1): MultiStrategyLiveTradingRequest
 
-### Community 114 - "Module Group 114"
+### Community 132 - "MultiStrategyPaperRequest Module"
 Cohesion: 1.0
 Nodes (1): MultiStrategyPaperRequest
 
-### Community 115 - "Module Group 115"
+### Community 133 - "MultiTimeframeBatchRequest Module"
+Cohesion: 1.0
+Nodes (1): MultiTimeframeBatchRequest
+
+### Community 134 - "NightlySchedulerConfigDto Module"
 Cohesion: 1.0
 Nodes (1): NightlySchedulerConfigDto
 
-### Community 116 - "Module Group 116"
+### Community 135 - "OrderRequest Module"
 Cohesion: 1.0
 Nodes (1): OrderRequest
 
-### Community 117 - "Module Group 117"
+### Community 136 - "SessionOrderPageView Module"
 Cohesion: 1.0
-Nodes (1): PaperTradingStartRequest
+Nodes (0): 
 
-### Community 118 - "Module Group 118"
+### Community 137 - "StrategyConfigCreateRequest Module"
 Cohesion: 1.0
 Nodes (1): StrategyConfigCreateRequest
 
-### Community 119 - "Module Group 119"
+### Community 138 - "StrategyConfigUpdateRequest Module"
 Cohesion: 1.0
 Nodes (1): StrategyConfigUpdateRequest
 
-### Community 120 - "Module Group 120"
+### Community 139 - "TradingStatusResponse Module"
 Cohesion: 1.0
 Nodes (1): TradingStatusResponse
 
-### Community 121 - "Module Group 121"
+### Community 140 - "WalkForwardBatchRequest Module"
 Cohesion: 1.0
 Nodes (1): WalkForwardBatchRequest
 
-### Community 122 - "Module Group 122"
+### Community 141 - "WalkForwardRequest Module"
 Cohesion: 1.0
 Nodes (1): WalkForwardRequest
 
-### Community 123 - "Module Group 123"
+### Community 142 - "BacktestMetricsEntity Module"
 Cohesion: 1.0
 Nodes (1): BacktestMetricsEntity
 
-### Community 124 - "Module Group 124"
+### Community 143 - "BacktestTradeEntity Module"
 Cohesion: 1.0
 Nodes (1): BacktestTradeEntity
 
-### Community 125 - "Module Group 125"
+### Community 144 - "CandleDataId Module"
 Cohesion: 1.0
 Nodes (1): CandleDataId
 
-### Community 126 - "Module Group 126"
+### Community 145 - "ExecutionDriftLogEntity Module"
 Cohesion: 1.0
 Nodes (1): ExecutionDriftLogEntity
 
-### Community 127 - "Module Group 127"
+### Community 146 - "PositionCleanupEntity Module"
+Cohesion: 1.0
+Nodes (1): PositionCleanupEntity
+
+### Community 147 - "LlmRequest Module"
 Cohesion: 1.0
 Nodes (1): LlmRequest
 
-### Community 128 - "Module Group 128"
+### Community 148 - "NewsItem Module"
 Cohesion: 1.0
 Nodes (1): NewsItem
 
-### Community 129 - "Module Group 129"
+### Community 149 - "NightlySchedulerConfigRepository Module"
 Cohesion: 1.0
 Nodes (1): NightlySchedulerConfigRepository
 
-### Community 130 - "Module Group 130"
+### Community 150 - "RulesetSnapshotRepository Module"
+Cohesion: 1.0
+Nodes (1): RulesetSnapshotRepository
+
+### Community 151 - "StrategyTimeframeEnabledRepository Module"
+Cohesion: 1.0
+Nodes (1): StrategyTimeframeEnabledRepository
+
+### Community 152 - "StrategyTypeEnabledRepository Module"
 Cohesion: 1.0
 Nodes (1): StrategyTypeEnabledRepository
 
-### Community 131 - "Module Group 131"
-Cohesion: 1.0
-Nodes (2): RegimeAdaptiveStrategy.java, 시장 국면 (Market Regime) 감지
-
-### Community 132 - "Module Group 132"
-Cohesion: 1.0
-Nodes (2): RiskEngine (Hardcoded Correlations), Risk Engine Absence - Critical Gap (v2 analysis)
-
-### Community 133 - "Module Group 133"
-Cohesion: 1.0
-Nodes (2): Project Analysis v2 - 9 Bug Fixes Verified, Project Analysis v3 - 4/5 Issues Fixed
-
-### Community 134 - "Module Group 134"
-Cohesion: 1.0
-Nodes (2): Spring Security API Token Auth (2026-03-17), Spring Security - Missing Implementation (P0)
-
-### Community 135 - "Module Group 135"
+### Community 153 - "OrderSide Module"
 Cohesion: 1.0
 Nodes (0): 
 
-### Community 136 - "Module Group 136"
+### Community 154 - "MarketRegime Module"
 Cohesion: 1.0
 Nodes (0): 
 
-### Community 137 - "Module Group 137"
+### Community 155 - "layout Module"
 Cohesion: 1.0
 Nodes (0): 
 
-### Community 138 - "Module Group 138"
+### Community 156 - "DataQualityObservation Module"
 Cohesion: 1.0
 Nodes (0): 
 
-### Community 139 - "Module Group 139"
+### Community 157 - "AccessibleDialog Module"
 Cohesion: 1.0
 Nodes (0): 
 
-### Community 140 - "Module Group 140"
+### Community 158 - "EntryFilterFields Module"
 Cohesion: 1.0
 Nodes (0): 
 
-### Community 141 - "Module Group 141"
+### Community 159 - "MetricsCard Module"
 Cohesion: 1.0
 Nodes (0): 
 
-### Community 142 - "Module Group 142"
+### Community 160 - "TradesTable Module"
 Cohesion: 1.0
 Nodes (0): 
 
-### Community 143 - "Module Group 143"
+### Community 161 - "CumulativePnlChart Module"
 Cohesion: 1.0
 Nodes (0): 
 
-### Community 144 - "Module Group 144"
+### Community 162 - "VolTargetFields Module"
 Cohesion: 1.0
 Nodes (0): 
 
-### Community 145 - "Module Group 145"
+### Community 163 - "DecisionLog Module"
 Cohesion: 1.0
 Nodes (0): 
 
-### Community 146 - "Module Group 146"
+### Community 164 - "index Module"
 Cohesion: 1.0
 Nodes (0): 
 
-### Community 147 - "Module Group 147"
+### Community 165 - "backtestChartTheme Module"
 Cohesion: 1.0
 Nodes (0): 
 
-### Community 148 - "Module Group 148"
+### Community 166 - "types Module"
 Cohesion: 1.0
 Nodes (0): 
 
-### Community 149 - "Module Group 149"
+### Community 167 - "browser Module"
 Cohesion: 1.0
 Nodes (0): 
 
-### Community 150 - "Module Group 150"
+### Community 168 - "data Module"
 Cohesion: 1.0
 Nodes (0): 
 
-### Community 151 - "Module Group 151"
+### Community 169 - "handlers Module"
 Cohesion: 1.0
 Nodes (0): 
 
-### Community 152 - "Module Group 152"
+### Community 170 - "index Module"
 Cohesion: 1.0
 Nodes (0): 
 
-### Community 153 - "Module Group 153"
+### Community 171 - "uiStore Module"
 Cohesion: 1.0
 Nodes (0): 
 
-### Community 154 - "Module Group 154"
+### Community 172 - "TrialCostCapView Module"
 Cohesion: 1.0
 Nodes (0): 
 
-### Community 155 - "Module Group 155"
+### Community 173 - "LlmTask Module"
 Cohesion: 1.0
 Nodes (0): 
 
-### Community 156 - "Module Group 156"
+### Community 174 - "PositionExposureChangedEvent Module"
 Cohesion: 1.0
 Nodes (0): 
-
-### Community 157 - "Module Group 157"
-Cohesion: 1.0
-Nodes (0): 
-
-### Community 158 - "Module Group 158"
-Cohesion: 1.0
-Nodes (0): 
-
-### Community 159 - "Module Group 159"
-Cohesion: 1.0
-Nodes (0): 
-
-### Community 160 - "Module Group 160"
-Cohesion: 1.0
-Nodes (0): 
-
-### Community 161 - "Module Group 161"
-Cohesion: 1.0
-Nodes (0): 
-
-### Community 162 - "Module Group 162"
-Cohesion: 1.0
-Nodes (0): 
-
-### Community 163 - "Module Group 163"
-Cohesion: 1.0
-Nodes (0): 
-
-### Community 164 - "Module Group 164"
-Cohesion: 1.0
-Nodes (0): 
-
-### Community 165 - "Module Group 165"
-Cohesion: 1.0
-Nodes (1): AutoTrader (Project Root README)
-
-### Community 166 - "Module Group 166"
-Cohesion: 1.0
-Nodes (1): crypto-trader-frontend README (Next.js)
-
-### Community 167 - "Module Group 167"
-Cohesion: 1.0
-Nodes (0): 
-
-### Community 168 - "Module Group 168"
-Cohesion: 1.0
-Nodes (1): 검증 결과 보고서 v6.0 (CHECK_RESULT.md)
-
-### Community 169 - "Module Group 169"
-Cohesion: 1.0
-Nodes (1): 복합 전략 사용자 가이드
-
-### Community 170 - "Module Group 170"
-Cohesion: 1.0
-Nodes (1): Ubuntu 운영서버 배포 가이드
-
-### Community 171 - "Module Group 171"
-Cohesion: 1.0
-Nodes (1): 개발 상태 검증 DEV_STATUS_REVIEW_v3.md
-
-### Community 172 - "Module Group 172"
-Cohesion: 1.0
-Nodes (1): PROGRESS_A.md (운영 이슈 로그)
-
-### Community 173 - "Module Group 173"
-Cohesion: 1.0
-Nodes (1): 경영진 보고서 v3.0
-
-### Community 174 - "Module Group 174"
-Cohesion: 1.0
-Nodes (1): 기술 상세 보고서 v3.0
-
-### Community 175 - "Module Group 175"
-Cohesion: 1.0
-Nodes (1): 단일 전략 사용자 가이드
-
-### Community 176 - "Module Group 176"
-Cohesion: 1.0
-Nodes (1): 암호화폐 자동매매 전략 분석 & 개선 로드맵 v4
-
-### Community 177 - "Module Group 177"
-Cohesion: 1.0
-Nodes (1): 백테스트 결과 기록 (old)
-
-### Community 178 - "Module Group 178"
-Cohesion: 1.0
-Nodes (1): 검증 결과 보고서 v4.1 (old)
-
-### Community 179 - "Module Group 179"
-Cohesion: 1.0
-Nodes (1): CryptoAutoTrader 시스템
-
-### Community 180 - "Module Group 180"
-Cohesion: 1.0
-Nodes (1): StrategyWeightOptimizer.java
-
-### Community 181 - "Module Group 181"
-Cohesion: 1.0
-Nodes (1): CompositePresetRegistrar.java
-
-### Community 182 - "Module Group 182"
-Cohesion: 1.0
-Nodes (1): StrategyRegistry.java
-
-### Community 183 - "Module Group 183"
-Cohesion: 1.0
-Nodes (1): OrderbookImbalanceStrategy.java
-
-### Community 184 - "Module Group 184"
-Cohesion: 1.0
-Nodes (1): MacdStochBbStrategy.java
-
-### Community 185 - "Module Group 185"
-Cohesion: 1.0
-Nodes (1): VwapStrategy.java
-
-### Community 186 - "Module Group 186"
-Cohesion: 1.0
-Nodes (1): MacdStrategy.java
-
-### Community 187 - "Module Group 187"
-Cohesion: 1.0
-Nodes (1): SupertrendStrategy.java
-
-### Community 188 - "Module Group 188"
-Cohesion: 1.0
-Nodes (1): StochasticRsiStrategy.java
-
-### Community 189 - "Module Group 189"
-Cohesion: 1.0
-Nodes (1): LiveTradingSessionEntity.java
-
-### Community 190 - "Module Group 190"
-Cohesion: 1.0
-Nodes (1): ExchangeHealthMonitor.java
-
-### Community 191 - "Module Group 191"
-Cohesion: 1.0
-Nodes (1): StrategyParamUtils.java
-
-### Community 192 - "Module Group 192"
-Cohesion: 1.0
-Nodes (1): IndicatorUtils.java
-
-### Community 193 - "Module Group 193"
-Cohesion: 1.0
-Nodes (1): COMPOSITE_MOMENTUM 전략
-
-### Community 194 - "Module Group 194"
-Cohesion: 1.0
-Nodes (1): COMPOSITE_ETH 전략
-
-### Community 195 - "Module Group 195"
-Cohesion: 1.0
-Nodes (1): COMPOSITE 전략 (시장 국면 자동 감지)
-
-### Community 196 - "Module Group 196"
-Cohesion: 1.0
-Nodes (1): MACD_STOCH_BB 전략
-
-### Community 197 - "Module Group 197"
-Cohesion: 1.0
-Nodes (1): EMA 방향 필터
-
-### Community 198 - "Module Group 198"
-Cohesion: 1.0
-Nodes (1): Partial Fill 이월 로직 모순
-
-### Community 199 - "Module Group 199"
-Cohesion: 1.0
-Nodes (1): 리스크 체크 실제 자본 오류
-
-### Community 200 - "Module Group 200"
-Cohesion: 1.0
-Nodes (1): 4h 신호 적중률 기반 가중치 오류
-
-### Community 201 - "Module Group 201"
-Cohesion: 1.0
-Nodes (1): GitHub Actions CI/CD
-
-### Community 202 - "Module Group 202"
-Cohesion: 1.0
-Nodes (1): Prometheus + Grafana 모니터링
-
-### Community 203 - "Module Group 203"
-Cohesion: 1.0
-Nodes (1): ADX 필터 (횡보장 신호 억제)
-
-### Community 204 - "Module Group 204"
-Cohesion: 1.0
-Nodes (1): ATR 변동성 돌파 로직
-
-### Community 205 - "Module Group 205"
-Cohesion: 1.0
-Nodes (1): 누적 볼륨 델타 로직
-
-### Community 206 - "Module Group 206"
-Cohesion: 1.0
-Nodes (1): 일별 Equity Curve 기반 Sharpe 재계산
-
-### Community 207 - "Module Group 207"
-Cohesion: 1.0
-Nodes (1): OOS 독립성 (Walk-Forward)
-
-### Community 208 - "Module Group 208"
-Cohesion: 1.0
-Nodes (1): 전략 운영 가능 여부 매트릭스
-
-### Community 209 - "Module Group 209"
-Cohesion: 1.0
-Nodes (1): SessionBalanceUpdater (낙관적 락 헬퍼)
-
-### Community 210 - "Module Group 210"
-Cohesion: 1.0
-Nodes (1): KRW-BTC 2025 백테스트 결과
-
-### Community 211 - "Module Group 211"
-Cohesion: 1.0
-Nodes (1): KRW-ETH 2025 백테스트 결과
-
-### Community 212 - "Module Group 212"
-Cohesion: 1.0
-Nodes (1): MarketRegime Enum (TREND/RANGE/VOLATILITY/TRANSITIONAL)
-
-### Community 213 - "Module Group 213"
-Cohesion: 1.0
-Nodes (1): PortfolioManager (Race Condition Bug)
-
-### Community 214 - "Module Group 214"
-Cohesion: 1.0
-Nodes (1): Stop-Loss / Take-Profit (Missing)
-
-### Community 215 - "Module Group 215"
-Cohesion: 1.0
-Nodes (1): Agent Pipeline (SparkAI→PLAN→Design→Do→Check→Report)
-
-### Community 216 - "Module Group 216"
-Cohesion: 1.0
-Nodes (1): CryptoAutoTrader Project Idea
-
-### Community 217 - "Module Group 217"
-Cohesion: 1.0
-Nodes (1): Upbit OpenAPI (REST + WebSocket)
-
-### Community 218 - "Module Group 218"
-Cohesion: 1.0
-Nodes (1): VwapStrategy Analysis
-
-### Community 219 - "Module Group 219"
-Cohesion: 1.0
-Nodes (1): IndicatorUtils (Common Technical Indicators)
-
-### Community 220 - "Module Group 220"
-Cohesion: 1.0
-Nodes (1): StochasticRSI Structural Flaw (-70% loss)
-
-### Community 221 - "Module Group 221"
-Cohesion: 1.0
-Nodes (1): Frontend Phase 3 & 3.5 Development Guide
-
-### Community 222 - "Module Group 222"
-Cohesion: 1.0
-Nodes (1): Frontend Real Server Transition Guide
-
-### Community 223 - "Module Group 223"
-Cohesion: 1.0
-Nodes (1): Phase 3 Strategy Enhancement Backend Report
-
-### Community 224 - "Module Group 224"
-Cohesion: 1.0
-Nodes (1): Phase 3.5 Paper Trading Backend Report
-
-### Community 225 - "Module Group 225"
-Cohesion: 1.0
-Nodes (1): Phase 3.5 Paper Trading Frontend Report
-
-### Community 226 - "Module Group 226"
-Cohesion: 1.0
-Nodes (1): MSW Mock to Real Server Transition Pattern
-
-### Community 227 - "Module Group 227"
-Cohesion: 1.0
-Nodes (1): TimescaleDB (PostgreSQL Extension)
 
 ## Knowledge Gaps
-- **168 isolated node(s):** `BacktestResult`, `WalkForwardResult`, `WindowResult`, `PerformanceReport`, `TradeRecord` (+163 more)
+- **63 isolated node(s):** `BacktestResult`, `WalkForwardResult`, `WindowResult`, `PerformanceReport`, `TradeRecord` (+58 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **Thin community `Module Group 86`** (2 nodes): `BacktestResult`, `BacktestResult.java`
+- **Thin community `BacktestResult Module`** (2 nodes): `BacktestResult`, `BacktestResult.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 87`** (2 nodes): `PerformanceReport.java`, `PerformanceReport`
+- **Thin community `PerformanceReport Module`** (2 nodes): `PerformanceReport.java`, `PerformanceReport`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 88`** (2 nodes): `TimeFrame.java`, `fromCode()`
+- **Thin community `TimeFrame Module`** (2 nodes): `TimeFrame.java`, `fromCode()`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 89`** (2 nodes): `TradeRecord.java`, `TradeRecord`
+- **Thin community `TradeRecord Module`** (2 nodes): `TradeRecord.java`, `TradeRecord`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 90`** (2 nodes): `page.tsx`, `DiscordPage()`
+- **Thin community `ObservationStrip Module`** (2 nodes): `ObservationStrip.tsx`, `update()`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 91`** (2 nodes): `page.tsx`, `NewBacktestPage()`
+- **Thin community `page Module`** (2 nodes): `page.tsx`, `NewBacktestPage()`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 92`** (2 nodes): `page.tsx`, `handleTest()`
+- **Thin community `AdminFeedback Module`** (2 nodes): `AdminFeedback()`, `AdminFeedback.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 93`** (2 nodes): `MonthlyReturnsHeatmap.tsx`, `MonthlyReturnsHeatmap()`
+- **Thin community `DecisionEvidenceCard Module`** (2 nodes): `DecisionEvidenceCard.tsx`, `Card()`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 94`** (2 nodes): `StrategyConfigForm.tsx`, `StrategyConfigForm()`
+- **Thin community `InlineQueryError Module`** (2 nodes): `InlineQueryError.tsx`, `InlineQueryError()`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 95`** (2 nodes): `MainContent.tsx`, `MainContent()`
+- **Thin community `ObservationQueryError Module`** (2 nodes): `ObservationQueryError.tsx`, `ObservationQueryError()`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 96`** (2 nodes): `Badge()`, `Badge.tsx`
+- **Thin community `BacktestExperimentFilterSelect Module`** (2 nodes): `BacktestExperimentFilterSelect()`, `BacktestExperimentFilterSelect.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 97`** (2 nodes): `Spinner.tsx`, `Spinner()`
+- **Thin community `DeleteBacktestDialog Module`** (2 nodes): `DeleteBacktestDialog.tsx`, `DeleteBacktestDialog()`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 98`** (2 nodes): `AccountResponse`, `AccountResponse.java`
+- **Thin community `MonthlyReturnsHeatmap Module`** (2 nodes): `MonthlyReturnsHeatmap.tsx`, `MonthlyReturnsHeatmap()`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 99`** (2 nodes): `OrderResponse.java`, `OrderResponse`
+- **Thin community `StrategyConfigForm Module`** (2 nodes): `StrategyConfigForm.tsx`, `StrategyConfigForm()`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 100`** (2 nodes): `TickerData.java`, `TickerData`
+- **Thin community `MainContent Module`** (2 nodes): `MainContent.tsx`, `MainContent()`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 101`** (2 nodes): `TradeData.java`, `TradeData`
+- **Thin community `MaxHoldHoursField Module`** (2 nodes): `MaxHoldHoursField.tsx`, `MaxHoldHoursField()`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 102`** (2 nodes): `UpbitCandleResponse.java`, `UpbitCandleResponse`
+- **Thin community `SessionConfigSummary Module`** (2 nodes): `SessionConfigSummary.tsx`, `SummaryItem()`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 103`** (2 nodes): `Candle`, `Candle.java`
+- **Thin community `SupervisionLeaseStatus Module`** (2 nodes): `SupervisionLeaseStatus.tsx`, `useObservedClock()`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 104`** (2 nodes): `WebConfig.java`, `WebConfig`
+- **Thin community `BlockedStrategyList Module`** (2 nodes): `BlockedStrategyList()`, `BlockedStrategyList.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 105`** (2 nodes): `BatchBacktestRequest`, `BatchBacktestRequest.java`
+- **Thin community `listViewState Module`** (2 nodes): `listViewState.ts`, `getListViewState()`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 106`** (2 nodes): `BulkBacktestRequest`, `BulkBacktestRequest.java`
+- **Thin community `upbitStatusView Module`** (2 nodes): `upbitStatusView.ts`, `classifyUpbitQuery()`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 107`** (2 nodes): `BulkDeleteRequest`, `BulkDeleteRequest.java`
+- **Thin community `AccountResponse Module`** (2 nodes): `AccountResponse`, `AccountResponse.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 108`** (2 nodes): `DataCollectRequest.java`, `DataCollectRequest`
+- **Thin community `TickerData Module`** (2 nodes): `TickerData.java`, `TickerData`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 109`** (2 nodes): `ExchangeHealthResponse.java`, `ExchangeHealthResponse`
+- **Thin community `TradeData Module`** (2 nodes): `TradeData.java`, `TradeData`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 110`** (2 nodes): `LiveTradingStartRequest.java`, `LiveTradingStartRequest`
+- **Thin community `UpbitCandleResponse Module`** (2 nodes): `UpbitCandleResponse.java`, `UpbitCandleResponse`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 111`** (2 nodes): `MacdGridSearchRequest.java`, `MacdGridSearchRequest`
+- **Thin community `Candle Module`** (2 nodes): `Candle`, `Candle.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 112`** (2 nodes): `MultiStrategyBacktestRequest.java`, `MultiStrategyBacktestRequest`
+- **Thin community `WebConfig Module`** (2 nodes): `WebConfig.java`, `WebConfig`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 113`** (2 nodes): `MultiStrategyLiveTradingRequest.java`, `MultiStrategyLiveTradingRequest`
+- **Thin community `BatchBacktestRequest Module`** (2 nodes): `BatchBacktestRequest`, `BatchBacktestRequest.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 114`** (2 nodes): `MultiStrategyPaperRequest.java`, `MultiStrategyPaperRequest`
+- **Thin community `BulkBacktestRequest Module`** (2 nodes): `BulkBacktestRequest`, `BulkBacktestRequest.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 115`** (2 nodes): `NightlySchedulerConfigDto.java`, `NightlySchedulerConfigDto`
+- **Thin community `BulkDeleteRequest Module`** (2 nodes): `BulkDeleteRequest`, `BulkDeleteRequest.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 116`** (2 nodes): `OrderRequest.java`, `OrderRequest`
+- **Thin community `CoinCollectResult Module`** (2 nodes): `CoinCollectResult`, `CoinCollectResult.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 117`** (2 nodes): `PaperTradingStartRequest.java`, `PaperTradingStartRequest`
+- **Thin community `DataBatchCollectRequest Module`** (2 nodes): `DataBatchCollectRequest`, `DataBatchCollectRequest.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 118`** (2 nodes): `StrategyConfigCreateRequest.java`, `StrategyConfigCreateRequest`
+- **Thin community `DataCollectRequest Module`** (2 nodes): `DataCollectRequest`, `DataCollectRequest.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 119`** (2 nodes): `StrategyConfigUpdateRequest.java`, `StrategyConfigUpdateRequest`
+- **Thin community `DynamicSessionRequest Module`** (2 nodes): `DynamicSessionRequest`, `DynamicSessionRequest.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 120`** (2 nodes): `TradingStatusResponse.java`, `TradingStatusResponse`
+- **Thin community `ExchangeHealthResponse Module`** (2 nodes): `ExchangeHealthResponse`, `ExchangeHealthResponse.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 121`** (2 nodes): `WalkForwardBatchRequest.java`, `WalkForwardBatchRequest`
+- **Thin community `LiveTradingStartRequest Module`** (2 nodes): `LiveTradingStartRequest`, `LiveTradingStartRequest.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 122`** (2 nodes): `WalkForwardRequest.java`, `WalkForwardRequest`
+- **Thin community `MacdGridSearchRequest Module`** (2 nodes): `MacdGridSearchRequest`, `MacdGridSearchRequest.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 123`** (2 nodes): `BacktestMetricsEntity`, `BacktestMetricsEntity.java`
+- **Thin community `MultiStrategyBacktestRequest Module`** (2 nodes): `MultiStrategyBacktestRequest`, `MultiStrategyBacktestRequest.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 124`** (2 nodes): `BacktestTradeEntity`, `BacktestTradeEntity.java`
+- **Thin community `MultiStrategyLiveTradingRequest Module`** (2 nodes): `MultiStrategyLiveTradingRequest`, `MultiStrategyLiveTradingRequest.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 125`** (2 nodes): `CandleDataId`, `CandleDataId.java`
+- **Thin community `MultiStrategyPaperRequest Module`** (2 nodes): `MultiStrategyPaperRequest`, `MultiStrategyPaperRequest.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 126`** (2 nodes): `ExecutionDriftLogEntity.java`, `ExecutionDriftLogEntity`
+- **Thin community `MultiTimeframeBatchRequest Module`** (2 nodes): `MultiTimeframeBatchRequest`, `MultiTimeframeBatchRequest.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 127`** (2 nodes): `LlmRequest.java`, `LlmRequest`
+- **Thin community `NightlySchedulerConfigDto Module`** (2 nodes): `NightlySchedulerConfigDto`, `NightlySchedulerConfigDto.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 128`** (2 nodes): `NewsItem.java`, `NewsItem`
+- **Thin community `OrderRequest Module`** (2 nodes): `OrderRequest`, `OrderRequest.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 129`** (2 nodes): `NightlySchedulerConfigRepository.java`, `NightlySchedulerConfigRepository`
+- **Thin community `SessionOrderPageView Module`** (2 nodes): `of()`, `SessionOrderPageView.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 130`** (2 nodes): `StrategyTypeEnabledRepository.java`, `StrategyTypeEnabledRepository`
+- **Thin community `StrategyConfigCreateRequest Module`** (2 nodes): `StrategyConfigCreateRequest`, `StrategyConfigCreateRequest.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 131`** (2 nodes): `RegimeAdaptiveStrategy.java`, `시장 국면 (Market Regime) 감지`
+- **Thin community `StrategyConfigUpdateRequest Module`** (2 nodes): `StrategyConfigUpdateRequest`, `StrategyConfigUpdateRequest.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 132`** (2 nodes): `RiskEngine (Hardcoded Correlations)`, `Risk Engine Absence - Critical Gap (v2 analysis)`
+- **Thin community `TradingStatusResponse Module`** (2 nodes): `TradingStatusResponse`, `TradingStatusResponse.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 133`** (2 nodes): `Project Analysis v2 - 9 Bug Fixes Verified`, `Project Analysis v3 - 4/5 Issues Fixed`
+- **Thin community `WalkForwardBatchRequest Module`** (2 nodes): `WalkForwardBatchRequest`, `WalkForwardBatchRequest.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 134`** (2 nodes): `Spring Security API Token Auth (2026-03-17)`, `Spring Security - Missing Implementation (P0)`
+- **Thin community `WalkForwardRequest Module`** (2 nodes): `WalkForwardRequest`, `WalkForwardRequest.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 135`** (1 nodes): `OrderSide.java`
+- **Thin community `BacktestMetricsEntity Module`** (2 nodes): `BacktestMetricsEntity`, `BacktestMetricsEntity.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 136`** (1 nodes): `MarketRegime.java`
+- **Thin community `BacktestTradeEntity Module`** (2 nodes): `BacktestTradeEntity`, `BacktestTradeEntity.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 137`** (1 nodes): `eslint.config.mjs`
+- **Thin community `CandleDataId Module`** (2 nodes): `CandleDataId`, `CandleDataId.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 138`** (1 nodes): `next-env.d.ts`
+- **Thin community `ExecutionDriftLogEntity Module`** (2 nodes): `ExecutionDriftLogEntity`, `ExecutionDriftLogEntity.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 139`** (1 nodes): `next.config.ts`
+- **Thin community `PositionCleanupEntity Module`** (2 nodes): `PositionCleanupEntity`, `PositionCleanupEntity.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 140`** (1 nodes): `playwright.config.ts`
+- **Thin community `LlmRequest Module`** (2 nodes): `LlmRequest`, `LlmRequest.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 141`** (1 nodes): `postcss.config.mjs`
+- **Thin community `NewsItem Module`** (2 nodes): `NewsItem`, `NewsItem.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 142`** (1 nodes): `backtest.spec.ts`
+- **Thin community `NightlySchedulerConfigRepository Module`** (2 nodes): `NightlySchedulerConfigRepository`, `NightlySchedulerConfigRepository.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 143`** (1 nodes): `navigation.spec.ts`
+- **Thin community `RulesetSnapshotRepository Module`** (2 nodes): `RulesetSnapshotRepository`, `RulesetSnapshotRepository.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 144`** (1 nodes): `strategies.spec.ts`
+- **Thin community `StrategyTimeframeEnabledRepository Module`** (2 nodes): `StrategyTimeframeEnabledRepository`, `StrategyTimeframeEnabledRepository.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 145`** (1 nodes): `theme.spec.ts`
+- **Thin community `StrategyTypeEnabledRepository Module`** (2 nodes): `StrategyTypeEnabledRepository`, `StrategyTypeEnabledRepository.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 146`** (1 nodes): `layout.tsx`
+- **Thin community `OrderSide Module`** (1 nodes): `OrderSide.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 147`** (1 nodes): `page.tsx`
+- **Thin community `MarketRegime Module`** (1 nodes): `MarketRegime.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 148`** (1 nodes): `MetricsCard.tsx`
+- **Thin community `layout Module`** (1 nodes): `layout.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 149`** (1 nodes): `TradesTable.tsx`
+- **Thin community `DataQualityObservation Module`** (1 nodes): `DataQualityObservation.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 150`** (1 nodes): `CumulativePnlChart.tsx`
+- **Thin community `AccessibleDialog Module`** (1 nodes): `AccessibleDialog.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 151`** (1 nodes): `Header.tsx`
+- **Thin community `EntryFilterFields Module`** (1 nodes): `EntryFilterFields.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 152`** (1 nodes): `Button.tsx`
+- **Thin community `MetricsCard Module`** (1 nodes): `MetricsCard.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 153`** (1 nodes): `Card.tsx`
+- **Thin community `TradesTable Module`** (1 nodes): `TradesTable.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 154`** (1 nodes): `index.ts`
+- **Thin community `CumulativePnlChart Module`** (1 nodes): `CumulativePnlChart.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 155`** (1 nodes): `index.ts`
+- **Thin community `VolTargetFields Module`** (1 nodes): `VolTargetFields.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 156`** (1 nodes): `api.ts`
+- **Thin community `DecisionLog Module`** (1 nodes): `DecisionLog.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 157`** (1 nodes): `types.ts`
+- **Thin community `index Module`** (1 nodes): `index.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 158`** (1 nodes): `browser.ts`
+- **Thin community `backtestChartTheme Module`** (1 nodes): `backtestChartTheme.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 159`** (1 nodes): `data.ts`
+- **Thin community `types Module`** (1 nodes): `types.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 160`** (1 nodes): `handlers.ts`
+- **Thin community `browser Module`** (1 nodes): `browser.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 161`** (1 nodes): `index.ts`
+- **Thin community `data Module`** (1 nodes): `data.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 162`** (1 nodes): `uiStore.ts`
+- **Thin community `handlers Module`** (1 nodes): `handlers.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 163`** (1 nodes): `index.ts`
+- **Thin community `index Module`** (1 nodes): `index.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 164`** (1 nodes): `LlmTask.java`
+- **Thin community `uiStore Module`** (1 nodes): `uiStore.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 165`** (1 nodes): `AutoTrader (Project Root README)`
+- **Thin community `TrialCostCapView Module`** (1 nodes): `TrialCostCapView.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 166`** (1 nodes): `crypto-trader-frontend README (Next.js)`
+- **Thin community `LlmTask Module`** (1 nodes): `LlmTask.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 167`** (1 nodes): `CHANGELOG.md`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 168`** (1 nodes): `검증 결과 보고서 v6.0 (CHECK_RESULT.md)`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 169`** (1 nodes): `복합 전략 사용자 가이드`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 170`** (1 nodes): `Ubuntu 운영서버 배포 가이드`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 171`** (1 nodes): `개발 상태 검증 DEV_STATUS_REVIEW_v3.md`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 172`** (1 nodes): `PROGRESS_A.md (운영 이슈 로그)`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 173`** (1 nodes): `경영진 보고서 v3.0`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 174`** (1 nodes): `기술 상세 보고서 v3.0`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 175`** (1 nodes): `단일 전략 사용자 가이드`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 176`** (1 nodes): `암호화폐 자동매매 전략 분석 & 개선 로드맵 v4`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 177`** (1 nodes): `백테스트 결과 기록 (old)`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 178`** (1 nodes): `검증 결과 보고서 v4.1 (old)`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 179`** (1 nodes): `CryptoAutoTrader 시스템`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 180`** (1 nodes): `StrategyWeightOptimizer.java`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 181`** (1 nodes): `CompositePresetRegistrar.java`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 182`** (1 nodes): `StrategyRegistry.java`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 183`** (1 nodes): `OrderbookImbalanceStrategy.java`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 184`** (1 nodes): `MacdStochBbStrategy.java`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 185`** (1 nodes): `VwapStrategy.java`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 186`** (1 nodes): `MacdStrategy.java`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 187`** (1 nodes): `SupertrendStrategy.java`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 188`** (1 nodes): `StochasticRsiStrategy.java`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 189`** (1 nodes): `LiveTradingSessionEntity.java`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 190`** (1 nodes): `ExchangeHealthMonitor.java`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 191`** (1 nodes): `StrategyParamUtils.java`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 192`** (1 nodes): `IndicatorUtils.java`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 193`** (1 nodes): `COMPOSITE_MOMENTUM 전략`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 194`** (1 nodes): `COMPOSITE_ETH 전략`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 195`** (1 nodes): `COMPOSITE 전략 (시장 국면 자동 감지)`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 196`** (1 nodes): `MACD_STOCH_BB 전략`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 197`** (1 nodes): `EMA 방향 필터`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 198`** (1 nodes): `Partial Fill 이월 로직 모순`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 199`** (1 nodes): `리스크 체크 실제 자본 오류`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 200`** (1 nodes): `4h 신호 적중률 기반 가중치 오류`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 201`** (1 nodes): `GitHub Actions CI/CD`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 202`** (1 nodes): `Prometheus + Grafana 모니터링`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 203`** (1 nodes): `ADX 필터 (횡보장 신호 억제)`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 204`** (1 nodes): `ATR 변동성 돌파 로직`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 205`** (1 nodes): `누적 볼륨 델타 로직`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 206`** (1 nodes): `일별 Equity Curve 기반 Sharpe 재계산`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 207`** (1 nodes): `OOS 독립성 (Walk-Forward)`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 208`** (1 nodes): `전략 운영 가능 여부 매트릭스`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 209`** (1 nodes): `SessionBalanceUpdater (낙관적 락 헬퍼)`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 210`** (1 nodes): `KRW-BTC 2025 백테스트 결과`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 211`** (1 nodes): `KRW-ETH 2025 백테스트 결과`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 212`** (1 nodes): `MarketRegime Enum (TREND/RANGE/VOLATILITY/TRANSITIONAL)`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 213`** (1 nodes): `PortfolioManager (Race Condition Bug)`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 214`** (1 nodes): `Stop-Loss / Take-Profit (Missing)`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 215`** (1 nodes): `Agent Pipeline (SparkAI→PLAN→Design→Do→Check→Report)`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 216`** (1 nodes): `CryptoAutoTrader Project Idea`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 217`** (1 nodes): `Upbit OpenAPI (REST + WebSocket)`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 218`** (1 nodes): `VwapStrategy Analysis`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 219`** (1 nodes): `IndicatorUtils (Common Technical Indicators)`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 220`** (1 nodes): `StochasticRSI Structural Flaw (-70% loss)`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 221`** (1 nodes): `Frontend Phase 3 & 3.5 Development Guide`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 222`** (1 nodes): `Frontend Real Server Transition Guide`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 223`** (1 nodes): `Phase 3 Strategy Enhancement Backend Report`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 224`** (1 nodes): `Phase 3.5 Paper Trading Backend Report`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 225`** (1 nodes): `Phase 3.5 Paper Trading Frontend Report`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 226`** (1 nodes): `MSW Mock to Real Server Transition Pattern`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Module Group 227`** (1 nodes): `TimescaleDB (PostgreSQL Extension)`
+- **Thin community `PositionExposureChangedEvent Module`** (1 nodes): `PositionExposureChangedEvent.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `of()` connect `Strategy Unit Tests` to `Backtest Runner & Orchestration`, `Strategy Config & Parameters`, `Backtest Engine Core`, `Web API Controllers`, `LLM Task Router & AI Tests`, `Infrastructure Config`, `Circuit Breaker & Risk`, `AI Pipeline & News Feed`, `Strategy Selector & Voting`, `Market Regime Detection`, `Backtest Configuration`, `Backtest Scheduler & UI`, `Portfolio & WebSocket Client`, `Discord & Morning Briefing`, `Indicator Configs`, `Order Execution & Repository`, `Upbit Exchange Adapter`, `LLM Call Logging`, `Composite Preset Registry`, `Module Group 38`?**
-  _High betweenness centrality (0.121) - this node is a cross-community bridge._
-- **Why does `PUT()` connect `Infrastructure Config` to `Backtest Runner & Orchestration`, `Strategy Config & Parameters`, `Backtest Engine Core`, `Web API Controllers`, `LLM Task Router & AI Tests`, `AI Pipeline & News Feed`, `Strategy Selector & Voting`, `Portfolio & WebSocket Client`, `Discord & Morning Briefing`, `LLM Call Logging`, `Composite Preset Registry`?**
-  _High betweenness centrality (0.035) - this node is a cross-community bridge._
-- **Are the 205 inferred relationships involving `of()` (e.g. with `.runRolling()` and `.runAnchored()`) actually correct?**
-  _`of()` has 205 INFERRED edges - model-reasoned connections that need verification._
-- **Are the 108 inferred relationships involving `PUT()` (e.g. with `.runWithStrategy()` and `.setDirection()`) actually correct?**
-  _`PUT()` has 108 INFERRED edges - model-reasoned connections that need verification._
-- **Are the 51 inferred relationships involving `toString()` (e.g. with `.evaluate()` and `.toDouble()`) actually correct?**
-  _`toString()` has 51 INFERRED edges - model-reasoned connections that need verification._
+- **Why does `OrderEntity` connect `Order Execution & Live/Paper Core` to `Signal Quality & Degradation Watchdog`?**
+  _High betweenness centrality (0.019) - this node is a cross-community bridge._
+- **Why does `PaperTradingService` connect `Order Execution & Live/Paper Core` to `Dynamic & Live Session Orchestration`, `Indicators, Strategies & Watchlist`, `Trading & Backtest REST Controllers`, `Paper Order Repository`, `Health Dashboard UI & Snapshots`, `Equity Snapshot, Lease & Trial Cost Cap`, `PaperTradingService Module`, `Dynamic Session API & Trading Hooks`, `Next.js API Proxy & Paper Position Repo`?**
+  _High betweenness centrality (0.018) - this node is a cross-community bridge._
+- **Are the 148 inferred relationships involving `ok()` (e.g. with `.getAccountSummary()` and `.getAccountReconciliation()`) actually correct?**
+  _`ok()` has 148 INFERRED edges - model-reasoned connections that need verification._
+- **Are the 83 inferred relationships involving `contains()` (e.g. with `.isSuitable()` and `.isUnsuitable()`) actually correct?**
+  _`contains()` has 83 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `BacktestResult`, `WalkForwardResult`, `WindowResult` to the rest of the system?**
-  _168 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `Backtest Runner & Orchestration` be split into smaller, more focused modules?**
-  _Cohesion score 0.02 - nodes in this community are weakly interconnected._
+  _63 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Should `Order Execution & Live/Paper Core` be split into smaller, more focused modules?**
+  _Cohesion score 0.01 - nodes in this community are weakly interconnected._
+- **Should `Dynamic & Live Session Orchestration` be split into smaller, more focused modules?**
+  _Cohesion score 0.01 - nodes in this community are weakly interconnected._
