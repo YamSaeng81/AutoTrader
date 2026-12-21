@@ -1,0 +1,96 @@
+{
+    "checkedAt":  "2026-12-21T13:46:14.6671307+09:00",
+    "head":  "9b687d4f",
+    "branch":  "YamSaeng81/project-review-architecture-strategy",
+    "allPassed":  true,
+    "gates":  [
+                  {
+                      "id":  "G1",
+                      "name":  "금지 산출물·시크릿 파일 노출 차단",
+                      "status":  "PASS",
+                      "passed":  true,
+                      "durationSec":  0.15,
+                      "detail":  "위반 0건 (변경 항목 0건)"
+                  },
+                  {
+                      "id":  "G2",
+                      "name":  "민감정보(개인키·API 토큰) 정적 스캔",
+                      "status":  "PASS",
+                      "passed":  true,
+                      "durationSec":  0.39,
+                      "detail":  "민감 패턴 0건"
+                  },
+                  {
+                      "id":  "G2B",
+                      "name":  "소스·문서 한글 인코딩 손상(깨짐) 차단",
+                      "status":  "PASS",
+                      "passed":  true,
+                      "durationSec":  0.41,
+                      "detail":  "인코딩 손상 0건 (점검 0파일)"
+                  },
+                  {
+                      "id":  "G3",
+                      "name":  "운영 스크립트 Git LF·PowerShell 구문 검증",
+                      "status":  "PASS",
+                      "passed":  true,
+                      "durationSec":  0.07,
+                      "detail":  "*.sh 인덱스 LF 및 *.ps1 구문 오류 0건"
+                  },
+                  {
+                      "id":  "G4",
+                      "name":  "Stage-C Compose SHA 일관성 및 N03 해시",
+                      "status":  "PASS",
+                      "passed":  true,
+                      "durationSec":  0.04,
+                      "detail":  "active=0c098dbe..., preFd05=56283f2b..., N03(sh=bfc715356f31, sql=102ab36359b8)"
+                  },
+                  {
+                      "id":  "G5",
+                      "name":  "Grafana JSON·ID·gridPos 비겹침 검증",
+                      "status":  "PASS",
+                      "passed":  true,
+                      "durationSec":  0.1,
+                      "detail":  "files=1, panels=30, overlaps=0"
+                  },
+                  {
+                      "id":  "G6",
+                      "name":  "Python 오프라인 연구 pytest",
+                      "status":  "PASS",
+                      "passed":  true,
+                      "durationSec":  0.93,
+                      "detail":  "179 passed in 0.45s"
+                  },
+                  {
+                      "id":  "G7A",
+                      "name":  "Backend 핵심 관측·안전·동등성 Gradle 테스트",
+                      "status":  "PASS",
+                      "passed":  true,
+                      "durationSec":  1.96,
+                      "detail":  "BUILD SUCCESSFUL"
+                  },
+                  {
+                      "id":  "G7B",
+                      "name":  "Frontend node --test·tsc·build",
+                      "status":  "PASS",
+                      "passed":  true,
+                      "durationSec":  18.08,
+                      "detail":  "unit=0, tsc=0, build=0"
+                  },
+                  {
+                      "id":  "G8",
+                      "name":  "운영 실행 경계·BOM·PS5.1 파서·롤백 계약",
+                      "status":  "PASS",
+                      "passed":  true,
+                      "durationSec":  1.39,
+                      "detail":  "49 ps1 BOM/parser/encoding PASS; local self-tests PASS (real SSH=0)"
+                  },
+                  {
+                      "id":  "G9",
+                      "name":  "추적 파일 금지 산출물·민감정보·셸 Git LF",
+                      "status":  "PASS",
+                      "passed":  true,
+                      "durationSec":  2.49,
+                      "detail":  "36550 tracked files scanned; violations=0; index shell LF; checkout CR=4"
+                  }
+              ]
+}
