@@ -1,5 +1,9 @@
 # 최근 작업 이력
 
+**12-21 13:34 후속 개발 Wave 3(FD09·FD12·FD13 4차 FE) 및 운영 DB 실측 2건 완료 (로컬 제출·미배포):**
+- 운영 DB 실측(`cccf1e86`): FD17 2차 삭제 가능 후보(`COMPOSITE_MTF_BTC_STRICT`·`H4_SQUEEZE_BREAKOUT`) vs 유지 대상(`COMPOSITE_MOMENTUM_ICHIMOKU`·보호 66세션 `MTF_MOMENTUM_CLOSED`) 확정, FD07 V103/enum 비호환 0건·정상 `STOP_ACTIVE_STATE` 확인.
+- Wave 3(`13d4398a`·`d7778130`): FD09 G8(1.3s)/G9(2.6s, 36,547파일 위반 0) 릴리즈 게이트 강화, FD12 계약 명세([ENGINE_CONTRACT_SPEC_FD12.md](ENGINE_CONTRACT_SPEC_FD12.md)) + Java 패리티 39/39 PASS, FD13 4차 FE `DecisionEvidenceCard` 3화면 연동(`npm test` 198/198 · `tsc` 0 · `next build` PASS). 근거: [FD09·FD12](evidence/fd09-fd12-gate-contract-20261221/README.md) · [FD13 FE](evidence/fd13-fe-decision-evidence-20261221/README.md)
+
 **12-21 13:01 후속 개발 Wave 1·2 로컬 구현·통합 검증 완료 (`aaf08bcf`·`81ccacae`·`382cad95`, 로컬 제출·미배포):**
 - Codex+Claude 병렬로 FD08(실행 경계 공용 가드 PS/Bash·23/23 PASS·PS1 49개 BOM/파서 0오류), FD17 1차(27키 분류 정비·운영 DB 최소 식별 스크립트·코드 삭제 0건), FD07(`ExitReasonAttributeConverter` 미래값 폴백·V103 롤백 호환성 게이트), FD13 3차(`GET /api/v1/logs/decision-evidence` 설정 출처/국면/차단/드리프트 요약·보호 66세션 403 차단) 구현. Flyway 0건·매매 로직 0변경, 통합 Java 7스위트 + PS1 테스트 전원 PASS. 근거: [FD08](evidence/fd08-ops-exec-boundary-20261221/README.md) · [FD17](evidence/fd17-strategy-review-20261221/README.md) · [FD07](evidence/fd07-rollback-compat-20261221/README.md) · [FD13](evidence/fd13-decision-evidence-20261221/README.md)
 

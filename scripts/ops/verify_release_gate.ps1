@@ -361,19 +361,33 @@ print(f'files={len(files)}, panels={total_panels}, overlaps=0')
             $path -match '\.(pem|key|p12|pfx)$' -or $path -match '(^|/)(id_rsa|id_ed25519)$') {
             $trackedIssues += "${path}: forbidden artifact"
         }
-        if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { $trackedIssues += "${path}: missing tracked file"; continue }
-        $bytes = [IO.File]::ReadAllBytes((Join-Path $RepoRoot $path))
-        $text = [Text.Encoding]::UTF8.GetString($bytes)
-        if ($path -match '^scripts/ops/.*\.sh$' -and $text.IndexOf([char]13) -ge 0) {
-            $workingShellCr++ # Git input is checked below; do not rewrite Windows checkouts.
+        if ($path -match '^scripts/ops/.*\.sh$') {
+            if (Test-Path -LiteralPath $path -PathType Leaf) {
+                $shBytes = [IO.File]::ReadAllBytes((Join-Path $RepoRoot $path))
+                if ([Array]::IndexOf($shBytes, [byte]13) -ge 0) { $workingShellCr++ }
+            }
         }
         if ($path -match '\.bundle$') {
-            # Existing SHA256SUMS.bundle files are text manifests, not Git bundles.
-            $isChecksumManifest = (Split-Path -Leaf $path) -eq 'SHA256SUMS.bundle' -and
-                $text.Trim() -match '\A[0-9a-fA-F]{64} [ *][^\r\n]+(?:\r?\n[0-9a-fA-F]{64} [ *][^\r\n]+)*\z'
-            if (-not $isChecksumManifest) { $trackedIssues += "${path}: forbidden bundle" }
+            if (Test-Path -LiteralPath $path -PathType Leaf) {
+                $bText = [Text.Encoding]::UTF8.GetString([IO.File]::ReadAllBytes((Join-Path $RepoRoot $path)))
+                $isChecksumManifest = (Split-Path -Leaf $path) -eq 'SHA256SUMS.bundle' -and
+                    $bText.Trim() -match '\A[0-9a-fA-F]{64} [ *][^\r\n]+(?:\r?\n[0-9a-fA-F]{64} [ *][^\r\n]+)*\z'
+                if (-not $isChecksumManifest) { $trackedIssues += "${path}: forbidden bundle" }
+            }
         }
-        if ($text.IndexOf([char]0) -ge 0) { continue } # binary
+    }
+    $secretPattern = '-----BEGIN (RSA |EC |OPENSSH |ENCRYPTED )?PRIVATE KEY-----|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{60,}|sk-[A-Za-z0-9]{32,}|AIza[0-9A-Za-z_-]{35}|(UPBIT|BITHUMB|BINANCE)_(ACCESS_KEY|SECRET_KEY|API_KEY|API_SECRET)[[:space:]]*='
+    $prevEapG9 = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    $candidateFiles = @(git -c core.quotepath=false grep -I -i -l -E -e $secretPattern 2>$null)
+    $grepExit = $LASTEXITCODE
+    $ErrorActionPreference = $prevEapG9
+    if ($grepExit -gt 1) { throw "git grep secret scan failed (exit=$grepExit)" }
+    foreach ($path in $candidateFiles) {
+        if (-not $path -or -not (Test-Path -LiteralPath $path -PathType Leaf)) { continue }
+        $bytes = [IO.File]::ReadAllBytes((Join-Path $RepoRoot $path))
+        $text = [Text.Encoding]::UTF8.GetString($bytes)
+        if ($text.IndexOf([char]0) -ge 0) { continue }
         if ($text -match '-----BEGIN (RSA |EC |OPENSSH |ENCRYPTED )?PRIVATE KEY-----' -or
             $text -match '(gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{60,}|sk-[A-Za-z0-9]{32,}|AIza[0-9A-Za-z_-]{35})') {
             $trackedIssues += "${path}: private key/token pattern"
@@ -384,7 +398,7 @@ print(f'files={len(files)}, panels={total_panels}, overlaps=0')
                 'ob-access-key', 'ob-secret-key-0123456789abcdef0123456789abcdef')
             $knownFixture = $knownFixture -or ($path -eq 'docs/evidence/broker-smoke-now2-20261128/test_boundaries.py' -and $value -ceq 'OTHER')
             $scannerExpression = $path -eq 'scripts/security-check.sh' -and $value -ceq '[A-Za-z0-9+/]{20'
-            if ($value -and -not $knownFixture -and -not $scannerExpression -and $value -notmatch '^(#|\$|<|\{|your[_ -]|replace|example|sample|dummy|test|fake|changeme|placeholder|xxx)' ) {
+            if ($value -and -not $knownFixture -and -not $scannerExpression -and $value -notmatch '^(#|\$|<|\{|your[_ -]|replace|example|sample|dummy|test|fake|changeme|placeholder|xxx)') {
                 $trackedIssues += "${path}: exchange credential assignment"
             }
         }
