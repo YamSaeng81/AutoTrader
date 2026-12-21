@@ -95,7 +95,7 @@ public class PaperPositionEntity {
     // closing_at 은 넣지 않는다 — closePosition 이 동기라 CLOSING 중간 상태가 없다.
 
     /** 청산 사유. {@link com.cryptoautotrader.api.entity.ExitReason} 참조. */
-    @Enumerated(EnumType.STRING)
+    @Convert(converter = com.cryptoautotrader.api.entity.ExitReasonAttributeConverter.class)
     @Column(name = "exit_reason", length = 20)
     private com.cryptoautotrader.api.entity.ExitReason exitReason;
 

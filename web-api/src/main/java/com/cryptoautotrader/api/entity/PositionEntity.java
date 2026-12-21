@@ -139,7 +139,7 @@ public class PositionEntity {
      * <p>{@code order.signal_reason} 자유 텍스트는 사람이 읽을 정보(구체적 가격·지표값)를,
      * 이 컬럼은 집계 가능한 축을 담당한다. NULL 은 V73 이전 데이터이거나 아직 미청산이다.</p>
      */
-    @Enumerated(EnumType.STRING)
+    @Convert(converter = ExitReasonAttributeConverter.class)
     @Column(name = "exit_reason", length = 20)
     private ExitReason exitReason;
 
