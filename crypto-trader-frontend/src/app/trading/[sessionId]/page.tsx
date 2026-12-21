@@ -26,6 +26,7 @@ import {
 import { SessionPriceChart } from '@/components/session-detail/SessionPriceChart';
 import { SessionConfigSummary } from '@/components/session-detail/SessionConfigSummary';
 import { SessionEquityCurveCard } from '@/components/session-detail/SessionEquityCurveCard';
+import { DecisionEvidenceCard } from '@/components/DecisionEvidenceCard';
 import { SessionCapitalLedgerCard } from '@/components/session-detail/SessionCapitalLedgerCard';
 import { EntryPauseNotice } from '@/components/trading/EntryPauseNotice';
 import { DecisionTable, latestDecisionLine } from '@/components/session-detail/DecisionLog';
@@ -170,6 +171,7 @@ export default function LiveSessionDetailPage({ params }: { params: Promise<{ se
 
       <SessionConfigSummary session={s} kind="LIVE" />
       <SessionEquityCurveCard detailKind="LIVE" sessionId={sid} fundMode={mode.mode} />
+      <DecisionEvidenceCard detailKind="LIVE" sessionId={sid} tradingMode={mode.mode} />
 
       {/* ── 핵심 요약 ── */}
       <SupervisionLeaseStatus d={lease} now={now} who={{ kind: 'LIVE', id: sid, mode: mode.mode, status: s.status }} />

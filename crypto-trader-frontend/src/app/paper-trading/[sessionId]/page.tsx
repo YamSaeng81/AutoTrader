@@ -3,6 +3,7 @@
 import { ExitReason, isTrailingExit } from '@/components/ExitReason';
 import { SessionConfigSummary } from '@/components/session-detail/SessionConfigSummary';
 import { SessionEquityCurveCard } from '@/components/session-detail/SessionEquityCurveCard';
+import { DecisionEvidenceCard } from '@/components/DecisionEvidenceCard';
 
 import { useState } from 'react';
 import { isAxiosError } from 'axios';
@@ -403,6 +404,7 @@ export default function SessionDetailPage() {
             />
 
             <SessionEquityCurveCard detailKind="PAPER" sessionId={Number(sessionId)} />
+            <DecisionEvidenceCard detailKind="PAPER" sessionId={Number(sessionId)} />
 
             {/* Balance cards */}
             <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden">

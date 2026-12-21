@@ -1,4 +1,6 @@
 import axios from 'axios';
+import { isProtectedPaper } from './paperSessionProtection.mjs';
+import type { DecisionEvidence, DecisionEvidenceSessionType } from './types';
 import type { HealthCheckExecution, HealthSnapshot } from './healthCheckView';
 import type {
     ApiResponse, BacktestRequest, BacktestResult, TradeRecord, PageResponse, StrategyType,
@@ -236,6 +238,52 @@ export const tradingApi = {
     getBenchmarkAlpha: () =>
         api.get<ApiResponse<BenchmarkAlpha>>('/api/v1/trading/benchmark-alpha').then(r => r.data),
 };
+
+/* FD13 4차 — 판단 근거 조회(보호 세션 사전 차단 + 응답 일치 검증). */
+export class DecisionEvidenceProtectedError extends Error {
+  constructor() {
+    super('보호 검증 세션(522~587)은 중간 성과/판단 근거를 열람하지 않습니다');
+    this.name = 'DecisionEvidenceProtectedError';
+  }
+}
+
+export type DecisionEvidenceGetter = (
+  url: string,
+  config: { params: { sessionType: DecisionEvidenceSessionType; sessionId: number; days: number }; signal?: AbortSignal },
+) => Promise<{ data: ApiResponse<DecisionEvidence> }>;
+
+/**
+ * 보호 세션·잘못된 입력은 네트워크 요청 전에 거절한다. 응답의 세션 종류·번호·기간이 요청과 어긋나면 오류로 본다.
+ */
+export async function fetchDecisionEvidence(
+  get: DecisionEvidenceGetter,
+  sessionType: DecisionEvidenceSessionType,
+  sessionId: number,
+  days: number,
+  signal?: AbortSignal,
+): Promise<DecisionEvidence> {
+  if (sessionType === 'PAPER' && isProtectedPaper(sessionId)) throw new DecisionEvidenceProtectedError();
+  if (!Number.isSafeInteger(sessionId) || sessionId <= 0) throw new Error('세션 번호가 올바르지 않습니다.');
+  if (!Number.isInteger(days) || days < 1 || days > 90) throw new Error('조회 기간은 1~90일이어야 합니다.');
+  const { data: body } = await get('/api/v1/logs/decision-evidence', {
+    params: { sessionType, sessionId, days }, signal,
+  });
+  const ev = body?.data;
+  if (!body?.success || !ev || !ev.session || ev.session.sessionType !== sessionType ||
+      ev.session.sessionId !== sessionId || ev.session.windowDays !== days ||
+      !Array.isArray(ev.effectiveSettings) || !ev.decisions || !ev.executionDrift) {
+    throw new Error('판단 근거 응답이 유효하지 않습니다.');
+  }
+  return ev;
+}
+
+/** FD13 — 세션 판단 근거 요약. 보호 66세션(PAPER #522..587)은 요청을 보내지 않고 즉시 거절한다. */
+export const decisionEvidenceApi = {
+    get: (sessionType: DecisionEvidenceSessionType, sessionId: number, days: number, signal?: AbortSignal) =>
+        fetchDecisionEvidence((url, config) => api.get<ApiResponse<DecisionEvidence>>(url, config),
+            sessionType, sessionId, days, signal),
+};
+export const getDecisionEvidence = decisionEvidenceApi.get;
 
 /** FD02 — 실자금(LIVE · DYNAMIC REAL) 단건 세션 자금 변동 원장 조회 API. */
 export const capitalLedgerApi = {

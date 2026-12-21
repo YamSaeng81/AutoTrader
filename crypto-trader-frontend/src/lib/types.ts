@@ -1257,3 +1257,59 @@ export interface DataQuality {
  tradingInput: { impact: "DIRECT_TRADING_EVALUATION"; candleIssues: { key: string; category: string; detail: string }[]; delistedMarkets404: string[]; backtestStaleH1Gaps: { coinPair: string; timeframe: string; latestCandleAt: string | null; gapDays: number; barCount: number }[] };
  auxiliarySources: { impact: "AUXILIARY_REPORTING_ONLY"; newsSources: { sourceId: number; displayName: string; sourceType: string; category: string; enabled: boolean; fetchIntervalMin: number; status: string; failureKind: string | null; consecutiveFailures: number; lastAttemptAt: string | null; lastSuccessAt: string | null; last24hCount?: number | null; lastFetchedCount: number; lastSavedCount: number }[] };
 }
+
+// ── FD13 판단 근거·설정 출처·국면/차단/실행비용 요약 (GET /api/v1/logs/decision-evidence) ──
+export type DecisionEvidenceSessionType = 'LIVE' | 'DYNAMIC' | 'DYN_PAPER' | 'PAPER';
+export type DecisionEvidenceSettingSource = 'SESSION_OVERRIDE' | 'GLOBAL_DB' | 'CODE_DEFAULT' | 'UNSET';
+
+export interface DecisionEvidenceSession {
+  sessionType: DecisionEvidenceSessionType;
+  sessionId: number;
+  strategyName: string | null;
+  coinPair: string | null;
+  timeframe: string | null;
+  status: string | null;
+  windowDays: number;
+  fromUtc: string;
+  toUtc: string;
+}
+
+export interface DecisionEvidenceSetting {
+  key: string;
+  /** 서버 Object 값(숫자·문자열·불리언·객체). UNSET 이면 null. */
+  value: unknown;
+  source: DecisionEvidenceSettingSource;
+}
+
+export interface DecisionEvidenceCount {
+  key: string;
+  count: number;
+}
+
+export interface DecisionEvidenceDecisions {
+  totalEvaluations: number;
+  /** BUY/SELL/HOLD/OTHER 고정 키. */
+  signalCounts: Record<'BUY' | 'SELL' | 'HOLD' | 'OTHER', number>;
+  executedCount: number;
+  blockedCount: number;
+  blockedReasons: DecisionEvidenceCount[];
+  /** 공란은 UNSPECIFIED. */
+  regimeDistribution: Record<string, number>;
+  /** 공란은 UNKNOWN. */
+  rulesetHashes: Record<string, number>;
+}
+
+export interface DecisionEvidenceDrift {
+  status: 'NO_SAMPLES' | 'OK';
+  sampleCount: number;
+  avgSlippageBps: number | null;
+  maxAbsSlippageBps: number | null;
+  avgLatencyMs: number | null;
+}
+
+export interface DecisionEvidence {
+  session: DecisionEvidenceSession;
+  effectiveSettings: DecisionEvidenceSetting[];
+  decisions: DecisionEvidenceDecisions;
+  executionDrift: DecisionEvidenceDrift;
+}
