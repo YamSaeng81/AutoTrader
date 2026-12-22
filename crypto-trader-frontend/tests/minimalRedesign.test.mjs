@@ -52,3 +52,18 @@ test('DecisionEvidenceCard 선택 기간 버튼은 hover 시에도 대비가 깨
     assert.ok(src.includes('hover:bg-[#1b64da]'), '라이트 선택 버튼 hover 배경 누락');
     assert.ok(src.includes('days === d ? btnSelected : btn'), '선택 버튼 분기 누락');
 });
+
+test('홈·이력·손익 대시보드에 DYNAMIC 실전 세션 통합 및 공용 손익 색상 규칙이 적용된다', () => {
+    const home = read('src/app/page.tsx');
+    for (const token of ['useDynamicSessions', 'TrialCostCapStrip', 'getTrialCostCap', 'pnlTextClass', 'formatSignedPct']) {
+        assert.ok(home.includes(token), `홈(page.tsx)에 ${token} 누락`);
+    }
+    const history = read('src/app/trading/history/page.tsx');
+    for (const token of ['useDynamicSessions', '/trading/dynamic/', 'pnlBadgeClass', 'formatSignedPct', 'PageHeader']) {
+        assert.ok(history.includes(token), `이력(trading/history/page.tsx)에 ${token} 누락`);
+    }
+    const perf = read('src/app/performance/page.tsx');
+    for (const token of ['DynamicRealPerformanceSection', 'useDynamicSessions', '/trading/dynamic/', 'pnlTextClass']) {
+        assert.ok(perf.includes(token), `손익(performance/page.tsx)에 ${token} 누락`);
+    }
+});

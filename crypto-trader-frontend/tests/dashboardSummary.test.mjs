@@ -38,10 +38,29 @@ test('successful queries show account, live profit, active counts, and exchange 
     assert.deepEqual(summary.health, { value: 'Normal', sub: '거래소 응답 45ms · WS 연결됨', tone: 'positive' });
 });
 
-test('a running live session displays a verified zero return and zero profit', () => {
+test('a running live session displays a verified zero return and zero profit with neutral tone (no plus sign)', () => {
     const { livePnl } = getDashboardSummary({ ...input, trading: success({ totalPnl: 0 }), performance: success({ returnRatePct: 0 }) });
-    assert.equal(livePnl.value, '+0 KRW');
-    assert.equal(livePnl.sub, '수익률 +0.00%');
+    assert.equal(livePnl.value, '0 KRW');
+    assert.equal(livePnl.sub, '수익률 0.00%');
+    assert.equal(livePnl.tone, undefined);
+});
+
+test('positive profit keeps plus sign and positive tone', () => {
+    const { livePnl } = getDashboardSummary({ ...input, trading: success({ totalPnl: 1200 }), performance: success({ returnRatePct: 1.25 }) });
+    assert.equal(livePnl.value, '+1,200 KRW');
+    assert.equal(livePnl.sub, '수익률 +1.25%');
+    assert.equal(livePnl.tone, 'positive');
+});
+
+test('dynamic sessions are counted accurately in active summary when provided', () => {
+    const dynamic = success([
+        { status: 'RUNNING', tradingMode: 'REAL' },
+        { status: 'RUNNING', tradingMode: 'PAPER' },
+        { status: 'STOPPED', tradingMode: 'REAL' },
+    ]);
+    const { active } = getDashboardSummary({ ...input, dynamic });
+    assert.equal(active.value, '5개 구동 중');
+    assert.equal(active.sub, '실전(고정 1 · 동적 1) · 모의 3 · 전략 1종 활성');
 });
 
 test('running live sessions distinguish unavailable and pending performance', () => {

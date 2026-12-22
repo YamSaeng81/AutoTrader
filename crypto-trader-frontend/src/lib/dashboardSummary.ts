@@ -12,13 +12,19 @@ type Summary = {
 };
 
 type Session = { status: string };
+type DynamicSessionLike = { status?: unknown; tradingMode?: unknown };
 type Strategy = { isActive: boolean };
 
 const loading: Summary = { value: '조회 중' };
 const failed: Summary = { value: '조회 실패' };
 
 export const formatKrwAmount = (n: number) => new Intl.NumberFormat('ko-KR').format(Math.round(n));
-const formatPct = (n: number) => `${n >= 0 ? '+' : ''}${n.toFixed(2)}%`;
+
+/** 퍼센트 포맷: 양수만 '+', 0은 부호 없이 '0.00%', 음수는 '-'. */
+const formatPct = (n: number) => {
+    const v = Object.is(n, -0) || n === 0 ? 0 : n;
+    return `${v > 0 ? '+' : ''}${v.toFixed(2)}%`;
+};
 
 function accountSummary(account: QuerySnapshot<AccountSummary>): Summary {
     if (account.status === 'pending') return loading;
@@ -50,10 +56,11 @@ function livePnlSummary(
     else if (performance.status === 'error' || performance.data?.returnRatePct == null) sub = '수익률 조회 실패';
     else sub = `수익률 ${formatPct(performance.data.returnRatePct)}`;
 
+    const normalized = Object.is(pnl, -0) || pnl === 0 ? 0 : pnl;
     return {
-        value: `${pnl >= 0 ? '+' : ''}${formatKrwAmount(pnl)} KRW`,
+        value: `${normalized > 0 ? '+' : ''}${formatKrwAmount(normalized)} KRW`,
         sub,
-        tone: pnl >= 0 ? 'positive' : 'negative',
+        ...(normalized > 0 ? { tone: 'positive' as const } : normalized < 0 ? { tone: 'negative' as const } : {}),
     };
 }
 
@@ -62,6 +69,7 @@ function activeSummary(
     paper: QuerySnapshot<readonly Session[]>,
     strategies: QuerySnapshot<readonly Strategy[]>,
     runningLive: number,
+    dynamic?: QuerySnapshot<readonly DynamicSessionLike[]>,
 ): Summary {
     const queries = [live, paper, strategies];
     if (queries.some(query => query.status === 'error')) return failed;
@@ -69,10 +77,27 @@ function activeSummary(
     if (!live.data || !paper.data || !strategies.data) return failed;
 
     const runningPaper = paper.data.filter(session => session.status === 'RUNNING').length;
+    const activeStrategies = strategies.data.filter(strategy => strategy.isActive).length;
+
+    if (dynamic && dynamic.status === 'success' && Array.isArray(dynamic.data)) {
+        const runningDynamicReal = dynamic.data.filter(
+            s => s.status === 'RUNNING' && s.tradingMode === 'REAL',
+        ).length;
+        const runningDynamicPaper = dynamic.data.filter(
+            s => s.status === 'RUNNING' && s.tradingMode === 'PAPER',
+        ).length;
+        const activeCount = runningLive + runningDynamicReal + runningDynamicPaper + runningPaper;
+        return {
+            value: `${activeCount}개 구동 중`,
+            sub: `실전(고정 ${runningLive} · 동적 ${runningDynamicReal}) · 모의 ${runningPaper + runningDynamicPaper} · 전략 ${activeStrategies}종 활성`,
+            tone: activeCount > 0 ? 'active' : undefined,
+        };
+    }
+
     const activeCount = runningLive + runningPaper;
     return {
         value: `${activeCount}개 구동 중`,
-        sub: `실전 ${runningLive} · 모의 ${runningPaper} · 전략 ${strategies.data.filter(strategy => strategy.isActive).length}종 활성`,
+        sub: `실전 ${runningLive} · 모의 ${runningPaper} · 전략 ${activeStrategies}종 활성`,
         tone: activeCount > 0 ? 'active' : undefined,
     };
 }
@@ -88,10 +113,11 @@ function healthSummary(health: QuerySnapshot<ExchangeHealth>): Summary {
     };
 }
 
-export function getDashboardSummary({ account, trading, live, performance, paper, strategies, health }: {
+export function getDashboardSummary({ account, trading, live, dynamic, performance, paper, strategies, health }: {
     account: QuerySnapshot<AccountSummary>;
     trading: QuerySnapshot<Pick<TradingStatus, 'totalPnl'>>;
     live: QuerySnapshot<readonly Session[]>;
+    dynamic?: QuerySnapshot<readonly DynamicSessionLike[]>;
     performance: QuerySnapshot<Pick<PerformanceSummary, 'returnRatePct'>>;
     paper: QuerySnapshot<readonly Session[]>;
     strategies: QuerySnapshot<readonly Strategy[]>;
@@ -101,7 +127,7 @@ export function getDashboardSummary({ account, trading, live, performance, paper
     return {
         account: accountSummary(account),
         livePnl: livePnlSummary(trading, live, performance, runningLive),
-        active: activeSummary(live, paper, strategies, runningLive),
+        active: activeSummary(live, paper, strategies, runningLive, dynamic),
         health: healthSummary(health),
     };
 }
