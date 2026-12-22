@@ -216,15 +216,15 @@ export default function DynamicTradingPage() {
             <div className="space-y-4">
               {/* 매매 모드 */}
               <div>
-                <label className="block text-sm text-slate-400 mb-1">매매 모드</label>
+                <label className="block text-xs font-semibold text-[#4e5968] dark:text-[#b0b8c5] mb-1.5">매매 모드</label>
                 <div className="grid grid-cols-2 gap-2">
                   <button
                     type="button"
                     onClick={() => setForm({ ...form, tradingMode: 'REAL' })}
-                    className={`px-3 py-2 rounded-lg border text-sm font-medium transition-colors ${
+                    className={`px-3 py-2.5 rounded-xl border text-sm font-semibold transition-colors cursor-pointer ${
                       form.tradingMode === 'REAL'
-                        ? 'bg-red-600/20 border-red-500 text-red-300'
-                        : 'bg-slate-700 border-slate-600 text-slate-400 hover:text-white'
+                        ? 'bg-rose-500/12 border-rose-500 text-rose-700 dark:text-rose-300'
+                        : 'bg-[#f9fafb] border-[#e5e8eb] text-[#4e5968] hover:bg-[#f2f4f6] dark:bg-[#14161c] dark:border-[#282c38] dark:text-[#b0b8c5] dark:hover:bg-[#20232d]'
                     }`}
                   >
                     실전 (REAL)
@@ -232,16 +232,16 @@ export default function DynamicTradingPage() {
                   <button
                     type="button"
                     onClick={() => setForm({ ...form, tradingMode: 'PAPER' })}
-                    className={`px-3 py-2 rounded-lg border text-sm font-medium transition-colors ${
+                    className={`px-3 py-2.5 rounded-xl border text-sm font-semibold transition-colors cursor-pointer ${
                       form.tradingMode === 'PAPER'
-                        ? 'bg-blue-600/20 border-blue-500 text-blue-300'
-                        : 'bg-slate-700 border-slate-600 text-slate-400 hover:text-white'
+                        ? 'bg-[#e8f3ff] border-[#3182f6] text-[#3182f6] dark:bg-[#4b94ff]/15 dark:border-[#4b94ff] dark:text-[#7db3ff]'
+                        : 'bg-[#f9fafb] border-[#e5e8eb] text-[#4e5968] hover:bg-[#f2f4f6] dark:bg-[#14161c] dark:border-[#282c38] dark:text-[#b0b8c5] dark:hover:bg-[#20232d]'
                     }`}
                   >
                     모의 (PAPER)
                   </button>
                 </div>
-                <p className="text-xs text-slate-500 mt-1">
+                <p className="text-xs text-[#8b95a1] mt-1.5">
                   {form.tradingMode === 'REAL'
                     ? '실제 자본으로 거래소에 주문을 제출합니다.'
                     : '동일한 전략·게이트·SL/TP 로직으로 체결만 시뮬레이션합니다. 실제 자본은 사용되지 않습니다.'}
@@ -250,7 +250,7 @@ export default function DynamicTradingPage() {
 
               {/* 전략 */}
               <div>
-                <label className="block text-sm text-slate-400 mb-1">전략</label>
+                <label className="block text-xs font-semibold text-[#4e5968] dark:text-[#b0b8c5] mb-1.5">전략</label>
                 <select
                   value={form.strategyType}
                   onChange={e => {
@@ -259,7 +259,7 @@ export default function DynamicTradingPage() {
                       ? { ...prev, strategyType: nextStrategy, timeframe: 'H1', watchlistRefreshMin: WATCHLIST_REFRESH_DEFAULTS['H1'] ?? prev.watchlistRefreshMin }
                       : { ...prev, strategyType: nextStrategy });
                   }}
-                  className="w-full bg-slate-700 border border-slate-600 text-white rounded-lg px-3 py-2 focus:outline-none focus:border-blue-500"
+                  className="w-full rounded-xl border border-[#e5e8eb] bg-[#f9fafb] px-3.5 py-2.5 text-sm text-[#191f28] outline-none transition-colors focus:border-[#3182f6] focus:bg-white dark:border-[#282c38] dark:bg-[#14161c] dark:text-[#f3f5f8] dark:focus:bg-[#181a21]"
                 >
                   <option value="" disabled>
                     {selectable.length === 0 ? '선택 가능한 전략 없음' : '전략을 선택하세요'}
@@ -272,14 +272,14 @@ export default function DynamicTradingPage() {
                   )}
                 </select>
                 {selectedStrategy && !selectedStrategy.selectable && (
-                  <p className="mt-1 text-xs text-amber-200">{selectedStrategy.blockReasons.join(' · ')}</p>
+                  <p className="mt-1 text-xs text-amber-700 dark:text-amber-300">{selectedStrategy.blockReasons.join(' · ')}</p>
                 )}
                 <BlockedStrategyList strategies={blocked.filter(s => s.name !== form.strategyType)} />
               </div>
 
               {/* 타임프레임 */}
               <div>
-                <label className="block text-sm text-slate-400 mb-1">타임프레임</label>
+                <label className="block text-xs font-semibold text-[#4e5968] dark:text-[#b0b8c5] mb-1.5">타임프레임</label>
                 <select
                   value={form.timeframe}
                   disabled={form.strategyType === 'DAILY_SMA20'}
@@ -291,14 +291,14 @@ export default function DynamicTradingPage() {
                       watchlistRefreshMin: WATCHLIST_REFRESH_DEFAULTS[tf] ?? prev.watchlistRefreshMin,
                     }));
                   }}
-                  className="w-full bg-slate-700 border border-slate-600 text-white rounded-lg px-3 py-2 focus:outline-none focus:border-blue-500 disabled:opacity-60 disabled:cursor-not-allowed"
+                  className="w-full rounded-xl border border-[#e5e8eb] bg-[#f9fafb] px-3.5 py-2.5 text-sm text-[#191f28] outline-none transition-colors focus:border-[#3182f6] focus:bg-white disabled:opacity-60 disabled:cursor-not-allowed dark:border-[#282c38] dark:bg-[#14161c] dark:text-[#f3f5f8] dark:focus:bg-[#181a21]"
                 >
                   {TIMEFRAME_OPTIONS.map(t => (
                     <option key={t.value} value={t.value}>{t.label}</option>
                   ))}
                 </select>
                 {form.strategyType === 'DAILY_SMA20' && (
-                  <p className="text-xs text-amber-400 mt-1">
+                  <p className="text-xs text-amber-700 dark:text-amber-400 mt-1">
                     DAILY_SMA20 전략은 H1(1시간) 전용으로 자동 고정됩니다.
                   </p>
                 )}
@@ -306,89 +306,89 @@ export default function DynamicTradingPage() {
 
               {/* 투자금 */}
               <div>
-                <label className="block text-sm text-slate-400 mb-1">투자 원금 (KRW)</label>
+                <label className="block text-xs font-semibold text-[#4e5968] dark:text-[#b0b8c5] mb-1.5">투자 원금 (KRW)</label>
                 <input
                   type="number"
                   value={form.initialCapital}
                   onChange={e => setForm({ ...form, initialCapital: Number(e.target.value) })}
                   min={10000}
                   step={10000}
-                  className="w-full bg-slate-700 border border-slate-600 text-white rounded-lg px-3 py-2 focus:outline-none focus:border-blue-500"
+                  className="w-full rounded-xl border border-[#e5e8eb] bg-[#f9fafb] px-3.5 py-2.5 text-sm text-[#191f28] outline-none transition-colors focus:border-[#3182f6] focus:bg-white dark:border-[#282c38] dark:bg-[#14161c] dark:text-[#f3f5f8] dark:focus:bg-[#181a21]"
                 />
               </div>
 
               {/* 손절률 / 투자비율 */}
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-sm text-slate-400 mb-1">손절률 (%)</label>
+                  <label className="block text-xs font-semibold text-[#4e5968] dark:text-[#b0b8c5] mb-1.5">손절률 (%)</label>
                   <input
                     type="number"
                     value={form.stopLossPct}
                     onChange={e => setForm({ ...form, stopLossPct: Number(e.target.value) })}
                     min={1} max={50} step={0.5}
-                    className="w-full bg-slate-700 border border-slate-600 text-white rounded-lg px-3 py-2 focus:outline-none focus:border-blue-500"
+                    className="w-full rounded-xl border border-[#e5e8eb] bg-[#f9fafb] px-3.5 py-2.5 text-sm text-[#191f28] outline-none transition-colors focus:border-[#3182f6] focus:bg-white dark:border-[#282c38] dark:bg-[#14161c] dark:text-[#f3f5f8] dark:focus:bg-[#181a21]"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm text-slate-400 mb-1">투자 비율 (%)</label>
+                  <label className="block text-xs font-semibold text-[#4e5968] dark:text-[#b0b8c5] mb-1.5">투자 비율 (%)</label>
                   <input
                     type="number"
                     value={form.investRatio}
                     onChange={e => setForm({ ...form, investRatio: Number(e.target.value) })}
                     min={1} max={100} step={1}
-                    className="w-full bg-slate-700 border border-slate-600 text-white rounded-lg px-3 py-2 focus:outline-none focus:border-blue-500"
+                    className="w-full rounded-xl border border-[#e5e8eb] bg-[#f9fafb] px-3.5 py-2.5 text-sm text-[#191f28] outline-none transition-colors focus:border-[#3182f6] focus:bg-white dark:border-[#282c38] dark:bg-[#14161c] dark:text-[#f3f5f8] dark:focus:bg-[#181a21]"
                   />
                 </div>
               </div>
 
               {/* 워치리스트 필터 설정 */}
-              <div className="border border-slate-600/50 rounded-lg p-4 space-y-3">
-                <p className="text-xs font-semibold text-slate-300 uppercase tracking-wider">워치리스트 필터</p>
+              <div className="rounded-2xl border border-[#e5e8eb] bg-[#f9fafb] p-4 space-y-3 dark:border-[#282c38] dark:bg-[#14161c]">
+                <p className="text-xs font-bold text-[#4e5968] dark:text-[#d1d6db] tracking-wide">워치리스트 필터</p>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs text-slate-400 mb-1">후보 수 (거래량 상위)</label>
+                    <label className="block text-xs text-[#8b95a1] mb-1">후보 수 (거래량 상위)</label>
                     <input
                       type="number"
                       value={form.maxCandidateSize}
                       onChange={e => setForm({ ...form, maxCandidateSize: Number(e.target.value) })}
                       min={10} max={100} step={5}
-                      className="w-full bg-slate-700 border border-slate-600 text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500"
+                      className="w-full rounded-xl border border-[#e5e8eb] bg-white px-3 py-2 text-sm text-[#191f28] outline-none focus:border-[#3182f6] dark:border-[#282c38] dark:bg-[#181a21] dark:text-[#f3f5f8]"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs text-slate-400 mb-1">최종 감시 종목 수</label>
+                    <label className="block text-xs text-[#8b95a1] mb-1">최종 감시 종목 수</label>
                     <input
                       type="number"
                       value={form.targetWatchSize}
                       onChange={e => setForm({ ...form, targetWatchSize: Number(e.target.value) })}
                       min={3} max={30} step={1}
-                      className="w-full bg-slate-700 border border-slate-600 text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500"
+                      className="w-full rounded-xl border border-[#e5e8eb] bg-white px-3 py-2 text-sm text-[#191f28] outline-none focus:border-[#3182f6] dark:border-[#282c38] dark:bg-[#181a21] dark:text-[#f3f5f8]"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs text-slate-400 mb-1">최소 ATR% (변동성)</label>
+                    <label className="block text-xs text-[#8b95a1] mb-1">최소 ATR% (변동성)</label>
                     <input
                       type="number"
                       value={form.minAtrPct}
                       onChange={e => setForm({ ...form, minAtrPct: Number(e.target.value) })}
                       min={0.1} max={10} step={0.1}
-                      className="w-full bg-slate-700 border border-slate-600 text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500"
+                      className="w-full rounded-xl border border-[#e5e8eb] bg-white px-3 py-2 text-sm text-[#191f28] outline-none focus:border-[#3182f6] dark:border-[#282c38] dark:bg-[#181a21] dark:text-[#f3f5f8]"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs text-slate-400 mb-1">최대 스프레드%</label>
+                    <label className="block text-xs text-[#8b95a1] mb-1">최대 스프레드%</label>
                     <input
                       type="number"
                       value={form.maxSpreadPct}
                       onChange={e => setForm({ ...form, maxSpreadPct: Number(e.target.value) })}
                       min={0.01} max={1} step={0.01}
-                      className="w-full bg-slate-700 border border-slate-600 text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500"
+                      className="w-full rounded-xl border border-[#e5e8eb] bg-white px-3 py-2 text-sm text-[#191f28] outline-none focus:border-[#3182f6] dark:border-[#282c38] dark:bg-[#181a21] dark:text-[#f3f5f8]"
                     />
                   </div>
                   <div className="col-span-2">
-                    <label className="block text-xs text-slate-400 mb-1">
+                    <label className="block text-xs text-[#8b95a1] mb-1">
                       감시목록 갱신 주기 (분)
-                      <span className="ml-2 text-slate-500">
+                      <span className="ml-2 text-[#8b95a1]">
                         — {form.timeframe} 추천: {WATCHLIST_REFRESH_DEFAULTS[form.timeframe] ?? '—'}분
                       </span>
                     </label>
@@ -397,16 +397,16 @@ export default function DynamicTradingPage() {
                       value={form.watchlistRefreshMin}
                       onChange={e => setForm({ ...form, watchlistRefreshMin: Number(e.target.value) })}
                       min={5} max={1440} step={5}
-                      className="w-full bg-slate-700 border border-slate-600 text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500"
+                      className="w-full rounded-xl border border-[#e5e8eb] bg-white px-3 py-2 text-sm text-[#191f28] outline-none focus:border-[#3182f6] dark:border-[#282c38] dark:bg-[#181a21] dark:text-[#f3f5f8]"
                     />
-                    <p className="text-xs text-slate-600 mt-1">
+                    <p className="text-xs text-[#8b95a1] mt-1">
                       짧을수록 시장 변화에 빠르게 반응하지만 API 호출 증가
                     </p>
                   </div>
                 </div>
               </div>
 
-              <div className="space-y-4 rounded-xl bg-slate-50 p-4 dark:bg-slate-900/50">
+              <div className="space-y-4 rounded-2xl border border-[#e5e8eb] bg-[#f9fafb] p-4 dark:border-[#282c38] dark:bg-[#14161c]">
                 <MaxHoldHoursField value={maxHoldHours} onChange={setMaxHoldHours} error={holdHoursResult.error} />
                 <EntryFilterFields
                   values={entryFilter}
@@ -419,14 +419,14 @@ export default function DynamicTradingPage() {
               </div>
 
               {requiresExperimentalConsent && (
-                <label className="flex items-start gap-2.5 p-3 rounded-lg bg-amber-500/10 border border-amber-500/30 cursor-pointer">
+                <label className="flex items-start gap-2.5 p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={form.allowExperimentalLive}
                     onChange={e => setForm({ ...form, allowExperimentalLive: e.target.checked })}
                     className="accent-amber-500 mt-0.5 flex-shrink-0"
                   />
-                  <span className="text-xs text-amber-300 leading-relaxed">
+                  <span className="text-xs text-amber-800 dark:text-amber-300 leading-relaxed">
                     <strong>EXPERIMENTAL(실험) 전략 실자본 투입 동의:</strong> 모의투자(PAPER)로 먼저 장기 검증하는 것을 권장합니다.
                   </span>
                 </label>
@@ -434,22 +434,24 @@ export default function DynamicTradingPage() {
             </div>
 
             {createError && (
-              <div className="mt-4 px-4 py-3 bg-red-500/10 border border-red-500/40 rounded-lg text-sm text-red-400">
+              <div className="mt-4 px-4 py-3 bg-rose-500/10 border border-rose-500/30 rounded-xl text-sm text-rose-700 dark:text-rose-300">
                 {createError}
               </div>
             )}
 
-            <div className="flex gap-3 mt-6">
+            <div className="flex gap-2.5 mt-6">
               <button
+                type="button"
                 onClick={closeCreate}
-                className="flex-1 px-4 py-2 bg-slate-700 hover:bg-slate-600 text-slate-300 rounded-lg transition-colors"
+                className="flex-1 px-4 py-2.5 rounded-xl border border-[#e5e8eb] dark:border-[#282c38] bg-[#f2f4f6] dark:bg-[#20232d] text-[#4e5968] dark:text-[#d1d6db] hover:bg-[#e5e8eb] dark:hover:bg-[#282c38] text-sm font-semibold transition-colors cursor-pointer"
               >
                 취소
               </button>
               <button
+                type="button"
                 onClick={handleCreate}
                 disabled={cannotCreate}
-                className="flex-1 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg transition-colors disabled:opacity-50"
+                className="flex-1 px-4 py-2.5 rounded-xl bg-[#3182f6] hover:bg-[#1b64da] text-white text-sm font-bold transition-colors disabled:opacity-50 cursor-pointer"
               >
                 {createSession.isPending ? '생성 중...' : '세션 생성'}
               </button>

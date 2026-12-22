@@ -386,7 +386,7 @@ export default function TradingPage() {
           </div>
 
           {/* 고급 옵션 (기존 필드 보존) */}
-          <div className="rounded-2xl bg-[#14161c] p-4 space-y-3 text-slate-200 dark:border dark:border-[#282c38]">
+          <div className="rounded-2xl border border-[#e5e8eb] bg-[#f9fafb] p-4 space-y-3 dark:border-[#282c38] dark:bg-[#14161c]">
             <MaxHoldHoursField value={maxHoldHours} onChange={setMaxHoldHours} error={holdHoursResult.error} />
             <EntryFilterFields
               values={entryFilter}
