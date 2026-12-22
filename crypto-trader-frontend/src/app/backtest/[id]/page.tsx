@@ -9,7 +9,9 @@ import { MetricsCard } from '@/components/backtest/MetricsCard';
 import { CumulativePnlChart } from '@/components/charts/CumulativePnlChart';
 import { MonthlyReturnsHeatmap } from '@/components/charts/MonthlyReturnsHeatmap';
 import { TradesTable } from '@/components/backtest/TradesTable';
-import { ArrowLeft, RefreshCw, Clock, Calendar, Target, TrendingUp, AlertTriangle } from 'lucide-react';
+import { PageHeader } from '@/components/ui/MinimalLayout';
+import { formatSignedPct, pnlKpiTone } from '@/lib/pnlColor';
+import { RefreshCw, Clock, Calendar, Target, TrendingUp, AlertTriangle } from 'lucide-react';
 import Link from 'next/link';
 import { format } from 'date-fns';
 
@@ -33,7 +35,7 @@ export default function BacktestDetailPage({ params }: { params: Promise<{ id: s
         return (
             <div className="flex h-[80vh] items-center justify-center">
                 <div className="flex flex-col items-center gap-5 text-slate-600 dark:text-slate-300">
-                    <div className="w-10 h-10 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin"></div>
+                    <div className="w-10 h-10 border-4 border-[#3182f6] border-t-transparent rounded-full animate-spin"></div>
                     <p className="font-semibold text-lg tracking-tight">결과 데이터를 불러오는 중...</p>
                 </div>
             </div>
@@ -48,55 +50,51 @@ export default function BacktestDetailPage({ params }: { params: Promise<{ id: s
 
     if (state === 'missing' || !result) {
         return (
-            <div className="text-center py-24 bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700">
-                <AlertTriangle className="w-16 h-16 text-rose-500 mx-auto mb-5" />
-                <h2 className="text-2xl font-bold text-slate-800 dark:text-slate-100 tracking-tight">백테스트 결과를 찾을 수 없습니다</h2>
+            <div className="text-center py-24 rounded-2xl bg-white dark:bg-[#181a21] border border-[#e5e8eb]/80 dark:border-[#282c38] shadow-[0_2px_12px_rgba(15,23,42,0.03)]">
+                <AlertTriangle className="w-16 h-16 text-[#8b95a1] mx-auto mb-5" />
+                <h2 className="text-2xl font-bold text-[#191f28] dark:text-[#f3f5f8] tracking-tight">백테스트 결과를 찾을 수 없습니다</h2>
                 <p className="text-slate-600 dark:text-slate-300 mt-2">삭제되었거나 유효하지 않은 ID입니다.</p>
-                <Link href="/backtest" className="mt-8 inline-block font-semibold bg-indigo-700 text-white px-8 py-3 rounded-xl shadow-md hover:bg-indigo-800 hover:-translate-y-0.5 transition-all">목록으로 돌아가기</Link>
+                <Link href="/backtest" className="mt-8 inline-block font-semibold bg-[#3182f6] hover:bg-[#1b64da] text-white px-8 py-3 rounded-xl transition-colors">목록으로 돌아가기</Link>
             </div>
         );
     }
 
     return (
-        <div className="space-y-8 animate-in fade-in duration-500 pb-12">
+        <div className="space-y-6 animate-in fade-in duration-500 pb-12">
             {/* Header */}
-            <div className="flex items-center justify-between flex-wrap gap-3">
-                <div className="flex items-center gap-4">
-                    <Link href="/backtest" className="p-2.5 -ml-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-900/20 hover:shadow-sm rounded-xl transition-all">
-                        <ArrowLeft className="w-6 h-6" />
-                    </Link>
-                    <div>
-                        <div className="flex items-center gap-3">
-                            <h1 className="text-2xl font-bold text-slate-800 dark:text-slate-100 tracking-tight">{result.strategyType}</h1>
-                            <span className={`px-3 py-1 text-[11px] font-bold tracking-widest uppercase rounded-md border ${result.status === 'COMPLETED' ? 'border-emerald-600 bg-emerald-50 text-emerald-800 dark:border-emerald-400 dark:bg-emerald-950 dark:text-emerald-200' :
-                                    result.status === 'RUNNING' ? 'border-blue-600 bg-blue-50 text-blue-800 dark:border-blue-400 dark:bg-blue-950 dark:text-blue-200' : 'border-rose-600 bg-rose-50 text-rose-800 dark:border-rose-400 dark:bg-rose-950 dark:text-rose-200'
-                                }`}>
-                                {result.status}
-                            </span>
-                        </div>
-                        <p className="text-sm font-medium text-slate-600 dark:text-slate-300 mt-2 flex flex-wrap items-center gap-3">
-                            <span className="flex items-center gap-1.5"><Target className="w-3.5 h-3.5" /> {result.coinPair}</span>
-                            <span className="w-1.5 h-1.5 rounded-full bg-slate-300"></span>
-                            <span className="flex items-center gap-1.5"><Clock className="w-3.5 h-3.5" /> {result.timeframe}</span>
-                            <span className="w-1.5 h-1.5 rounded-full bg-slate-300"></span>
-                            <span className="flex items-center gap-1.5"><Calendar className="w-3.5 h-3.5" /> {format(new Date(result.startDate), 'yyyy.MM.dd')} ~ {format(new Date(result.endDate), 'yyyy.MM.dd')}</span>
-                            <span className="w-1.5 h-1.5 rounded-full bg-slate-300"></span>
-                            {result.initialCapital != null && <span className="font-semibold text-indigo-900 bg-indigo-50 px-2 py-0.5 rounded-md border border-indigo-600 dark:border-indigo-400 dark:bg-indigo-950 dark:text-indigo-200">초기 {result.initialCapital.toLocaleString()}원</span>}
-                        </p>
-                        <BacktestExperimentBadges result={result} />
-                    </div>
-                </div>
-                <div className="flex gap-2">
-                    <button className="p-2.5 text-slate-600 dark:text-slate-300 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-900/20 rounded-xl transition-all border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:shadow-sm shadow-sm" title="새로고침" aria-label="새로고침" onClick={refresh} disabled={fetching}>
+            <PageHeader
+                title={result.strategyType}
+                backHref="/backtest"
+                backLabel="백테스트 목록"
+                badge={
+                    <span className={`px-2.5 py-1 text-[11px] font-bold tracking-wide uppercase rounded-lg ${result.status === 'COMPLETED' ? 'bg-[#e8f8ef] text-[#0d8a4f] dark:bg-emerald-500/15 dark:text-emerald-300' :
+                        result.status === 'RUNNING' ? 'bg-[#e8f3ff] text-[#3182f6] dark:bg-[#4b94ff]/15 dark:text-[#4b94ff]' : 'bg-rose-50 text-[#f04452] dark:bg-[#ff5c69]/15 dark:text-[#ff5c69]'
+                    }`}>
+                        {result.status}
+                    </span>
+                }
+                actions={
+                    <button className="p-2.5 text-[#4e5968] dark:text-[#c9ced6] hover:text-[#3182f6] dark:hover:text-[#4b94ff] hover:bg-[#f2f4f6] dark:hover:bg-[#20232d] rounded-xl transition-colors border border-[#e5e8eb] dark:border-[#282c38] bg-white dark:bg-[#181a21] disabled:opacity-50" title="새로고침" aria-label="새로고침" onClick={refresh} disabled={fetching}>
                         <RefreshCw className={`w-5 h-5 ${fetching ? 'animate-spin' : ''}`} />
                     </button>
-                </div>
+                }
+            />
+            <div className="-mt-4">
+                <p className="text-sm font-medium text-[#4e5968] dark:text-[#c9ced6] flex flex-wrap items-center gap-3">
+                    <span className="flex items-center gap-1.5"><Target className="w-3.5 h-3.5" /> {result.coinPair}</span>
+                    <span className="w-1 h-1 rounded-full bg-[#d1d6db] dark:bg-[#3a3f4b]"></span>
+                    <span className="flex items-center gap-1.5"><Clock className="w-3.5 h-3.5" /> {result.timeframe}</span>
+                    <span className="w-1 h-1 rounded-full bg-[#d1d6db] dark:bg-[#3a3f4b]"></span>
+                    <span className="flex items-center gap-1.5"><Calendar className="w-3.5 h-3.5" /> {format(new Date(result.startDate), 'yyyy.MM.dd')} ~ {format(new Date(result.endDate), 'yyyy.MM.dd')}</span>
+                    {result.initialCapital != null && <span className="font-semibold text-[#191f28] dark:text-white bg-[#f2f4f6] dark:bg-[#20232d] px-2 py-0.5 rounded-lg">초기 {result.initialCapital.toLocaleString()}원</span>}
+                </p>
+                <BacktestExperimentBadges result={result} />
             </div>
 
             {/* Metrics Row */}
             {result.metrics ? (
                 <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-7 gap-4">
-                    <MetricsCard title="총 수익률" value={`${result.metrics.totalReturn > 0 ? '+' : ''}${result.metrics.totalReturn.toFixed(2)}%`} trend={result.metrics.totalReturn > 0 ? 'up' : 'down'} icon={<TrendingUp className="w-4 h-4" />} />
+                    <MetricsCard title="총 수익률" value={formatSignedPct(result.metrics.totalReturn, 2)} trend={({ positive: 'up', negative: 'down', neutral: 'neutral' } as const)[pnlKpiTone(result.metrics.totalReturn, 2)]} icon={<TrendingUp className="w-4 h-4" />} />
                     <MetricsCard title="총 매매횟수" value={`${result.metrics.totalTrades}회`} subtitle={tradesQuery.isSuccess ? `실제 거래: ${trades.length}건` : undefined} />
                     <MetricsCard title="승률" value={`${result.metrics.winRate.toFixed(1)}%`} subtitle={`승 ${Math.round(result.metrics.totalTrades * result.metrics.winRate / 100)}회 / 패 ${result.metrics.totalTrades - Math.round(result.metrics.totalTrades * result.metrics.winRate / 100)}회`} />
                     <MetricsCard title="MDD" value={`${result.metrics.maxDrawdown.toFixed(2)}%`} trend="down" subtitle={`최대연속손실 ${result.metrics.maxConsecutiveLoss}회`} />
@@ -115,7 +113,7 @@ export default function BacktestDetailPage({ params }: { params: Promise<{ id: s
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <div className="lg:col-span-2 flex flex-col min-h-0 h-[400px]">
                     {tradesQuery.isError ? tradesError() : tradesQuery.isPending ? (
-                        <div className="h-full bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300">
+                        <div className="h-full rounded-2xl bg-white dark:bg-[#181a21] border border-[#e5e8eb]/80 dark:border-[#282c38] shadow-[0_2px_12px_rgba(15,23,42,0.03)] flex items-center justify-center text-slate-600 dark:text-slate-300">
                             <div className="flex flex-col items-center gap-3">
                                 <div className="w-6 h-6 border-2 border-slate-300 border-t-slate-600 rounded-full animate-spin"></div>
                                 차트 데이터 로딩...

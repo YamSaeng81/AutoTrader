@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
+import { PageHeader } from '@/components/ui/MinimalLayout';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { AccessibleDialog } from '@/components/AccessibleDialog';
 import { InlineQueryError } from '@/components/InlineQueryError';
@@ -51,7 +52,7 @@ const JOB_TYPE_LABEL: Record<string, string> = {
 
 function Section({ title, icon, children }: { title: string; icon: React.ReactNode; children: React.ReactNode }) {
     return (
-        <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-500">
+        <div className="rounded-2xl bg-white dark:bg-[#181a21] border border-[#e5e8eb]/80 dark:border-[#282c38] shadow-[0_2px_12px_rgba(15,23,42,0.03)]">
             <div className="px-5 py-4 border-b border-slate-500 flex items-center gap-2">
                 {icon}
                 <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">{title}</h2>
@@ -65,7 +66,7 @@ function Toggle({ checked, onChange, label }: { checked: boolean; onChange: (v: 
     return (
         <button
             onClick={() => onChange(!checked)}
-            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${checked ? 'bg-indigo-600' : 'bg-slate-600'}`}
+            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${checked ? 'bg-[#3182f6]' : 'bg-[#b0b8c1] dark:bg-[#4e5968]'}`}
             aria-label={label}
             role="switch"
             aria-checked={checked}
@@ -308,7 +309,7 @@ export default function SchedulerPage() {
     if (configState === 'error' || !config) {
         return (
             <div className="max-w-3xl space-y-4">
-                <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">자동 백테스트 스케줄</h1>
+                <PageHeader title="자동 백테스트 스케줄" backHref="/backtest" backLabel="백테스트 목록" />
                 <InlineQueryError message="스케줄 설정을 불러오지 못했습니다." retry={() => configQuery.refetch()} fetching={configQuery.isFetching} />
             </div>
         );
@@ -394,7 +395,7 @@ export default function SchedulerPage() {
                         <button type="button" disabled={busy} onClick={() => setConfirmation(null)} className="rounded-lg border border-slate-500 px-4 py-2">닫기</button>
                         <button type="button" disabled={busy}
                             onClick={() => confirmation.kind === 'trigger' ? runAction('trigger') : runAction('cancel', confirmation.job.id)}
-                            className="rounded-lg bg-indigo-700 px-4 py-2 text-white hover:bg-indigo-800 disabled:opacity-60">
+                            className="rounded-xl bg-[#3182f6] px-4 py-2 font-semibold text-white hover:bg-[#1b64da] disabled:opacity-60">
                             {busy ? '처리 중…' : confirmation.kind === 'trigger' ? '실행' : 'Job 취소'}
                         </button>
                     </div>
@@ -402,43 +403,43 @@ export default function SchedulerPage() {
             )}
 
             {/* 헤더 */}
-            <div className="flex items-start justify-between flex-wrap gap-3">
-                <div>
-                    <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">자동 백테스트 스케줄</h1>
-                    <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">
-                        매일 지정 시각에 자동으로 백테스트 + Walk-Forward를 실행합니다
-                    </p>
-                </div>
-                <div className="flex gap-2">
-                    <button
-                        onClick={() => { if (!actionLock.current && canTrigger && !configQuery.isFetching) setConfirmation({ kind: 'trigger' }); }}
-                        disabled={!canTrigger}
-                        aria-disabled={!canTrigger || busy || configQuery.isFetching}
-                        className="flex items-center gap-2 px-4 py-2 text-sm bg-emerald-700 hover:bg-emerald-800 disabled:opacity-40 aria-disabled:opacity-40 text-white rounded-lg transition-colors"
-                        title="현재 설정을 저장하고 즉시 실행"
-                    >
-                        <Play size={14} />
-                        {action === 'trigger' ? '실행 중...' : '지금 실행'}
-                    </button>
-                    <button
-                        onClick={() => runAction('save')}
-                        disabled={busy || configQuery.isFetching}
-                        className="flex items-center gap-2 px-4 py-2 text-sm bg-indigo-700 hover:bg-indigo-800 disabled:opacity-40 aria-disabled:opacity-40 text-white rounded-lg transition-colors"
-                        title="실행 없이 설정만 저장"
-                    >
-                        <Save size={14} />
-                        {action === 'save' ? '저장 중...' : '저장'}
-                    </button>
-                </div>
-            </div>
+            <PageHeader
+                title="자동 백테스트 스케줄"
+                subtitle="매일 지정 시각에 자동으로 백테스트 + Walk-Forward를 실행합니다"
+                backHref="/backtest"
+                backLabel="백테스트 목록"
+                actions={
+                        <div className="flex gap-2">
+                            <button
+                                onClick={() => { if (!actionLock.current && canTrigger && !configQuery.isFetching) setConfirmation({ kind: 'trigger' }); }}
+                                disabled={!canTrigger}
+                                aria-disabled={!canTrigger || busy || configQuery.isFetching}
+                                className="flex items-center gap-2 px-4 py-2 text-sm bg-[#f2f4f6] hover:bg-[#e5e8eb] dark:bg-[#20232d] dark:hover:bg-[#2c303c] text-[#191f28] dark:text-white font-semibold disabled:opacity-40 aria-disabled:opacity-40 rounded-xl transition-colors"
+                                title="현재 설정을 저장하고 즉시 실행"
+                            >
+                                <Play size={14} />
+                                {action === 'trigger' ? '실행 중...' : '지금 실행'}
+                            </button>
+                            <button
+                                onClick={() => runAction('save')}
+                                disabled={busy || configQuery.isFetching}
+                                className="flex items-center gap-2 px-4 py-2 text-sm bg-[#3182f6] hover:bg-[#1b64da] text-white font-semibold disabled:opacity-40 aria-disabled:opacity-40 rounded-xl transition-colors"
+                                title="실행 없이 설정만 저장"
+                            >
+                                <Save size={14} />
+                                {action === 'save' ? '저장 중...' : '저장'}
+                            </button>
+                        </div>
+                }
+            />
 
             {/* 버튼 안내 */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-600 dark:text-slate-300">
-                <div className="bg-slate-50 dark:bg-slate-800 rounded-lg px-3 py-2 border border-slate-500">
+                <div className="bg-[#f9fafb] dark:bg-[#20232d] rounded-xl px-3 py-2 border border-[#e5e8eb] dark:border-[#282c38]">
                     <span className="text-emerald-800 dark:text-emerald-200 font-medium">지금 실행</span> — 현재 폼 설정을 저장한 뒤 즉시 백테스트/WF 실행
                 </div>
-                <div className="bg-slate-50 dark:bg-slate-800 rounded-lg px-3 py-2 border border-slate-500">
-                    <span className="text-indigo-800 dark:text-indigo-200 font-medium">저장</span> — 실행 없이 설정만 저장 (다음 예약 시각에 자동 실행)
+                <div className="bg-[#f9fafb] dark:bg-[#20232d] rounded-xl px-3 py-2 border border-[#e5e8eb] dark:border-[#282c38]">
+                    <span className="text-[#3182f6] dark:text-[#4b94ff] font-medium">저장</span> — 실행 없이 설정만 저장 (다음 예약 시각에 자동 실행)
                 </div>
             </div>
 
@@ -451,7 +452,7 @@ export default function SchedulerPage() {
 
             {/* 마지막 / 다음 실행 */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="bg-white dark:bg-slate-800 rounded-xl p-4 border border-slate-500">
+                <div className="p-4 rounded-2xl bg-white dark:bg-[#181a21] border border-[#e5e8eb]/80 dark:border-[#282c38] shadow-[0_2px_12px_rgba(15,23,42,0.03)]">
                     <p className="text-xs text-slate-600 dark:text-slate-300 mb-1">마지막 실행</p>
                     <p className="text-sm font-medium text-slate-900 dark:text-slate-100">{config.lastTriggeredAt ? fmtDateTime(config.lastTriggeredAt) : '없음'}</p>
                     {(config.lastBatchJobId || config.lastWfJobId) && (
@@ -462,7 +463,7 @@ export default function SchedulerPage() {
                         </p>
                     )}
                 </div>
-                <div className="bg-white dark:bg-slate-800 rounded-xl p-4 border border-slate-500">
+                <div className="p-4 rounded-2xl bg-white dark:bg-[#181a21] border border-[#e5e8eb]/80 dark:border-[#282c38] shadow-[0_2px_12px_rgba(15,23,42,0.03)]">
                     <p className="text-xs text-slate-600 dark:text-slate-300 mb-1">다음 실행 예정</p>
                     <p className="text-sm font-medium text-slate-900 dark:text-slate-100">
                         {config.enabled ? (config.nextRunAt ? fmtDateTime(config.nextRunAt) : '-') : '비활성화됨'}

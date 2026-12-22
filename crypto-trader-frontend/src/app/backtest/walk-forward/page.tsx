@@ -20,6 +20,8 @@ import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { BacktestExperimentBadges } from '@/components/backtest/BacktestExperimentBadges';
 import { BacktestExperimentFilterSelect } from '@/components/backtest/BacktestExperimentFilterSelect';
+import { PageHeader } from '@/components/ui/MinimalLayout';
+import { formatSignedPct, pnlTextClass } from '@/lib/pnlColor';
 import { matchesBacktestExperimentFilter, type BacktestExperimentFilter } from '@/lib/backtestExperimentBadges';
 import {
     BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Legend,
@@ -105,7 +107,7 @@ function EligibilityBadge({ result }: { result: WalkForwardResult }) {
 
 function formatOosPercent(value?: number, digits = 2): string {
     if (value === undefined || !Number.isFinite(value)) return '—';
-    return `${value > 0 ? '+' : ''}${value.toFixed(digits)}%`;
+    return formatSignedPct(value, digits);
 }
 
 export default function WalkForwardPage() {
@@ -267,16 +269,22 @@ export default function WalkForwardPage() {
 
     return (
         <div className="max-w-4xl mx-auto space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+            <PageHeader
+                title="워크포워드 검증"
+                subtitle="구간별 인샘플·아웃오브샘플 성과로 과적합 여부를 확인합니다."
+                backHref="/backtest"
+                backLabel="백테스트 목록"
+            />
             {/* 탭 */}
-            <div className="flex gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl w-fit">
+            <div className="flex gap-1 bg-[#f2f4f6] dark:bg-[#20232d] p-1 rounded-xl w-fit">
                 <button aria-pressed={tab === 'run'} onClick={() => { setTab('run'); setSelectedHistory(null); }}
                     className={cn('px-5 py-2 rounded-lg text-sm font-semibold transition-all',
-                        tab === 'run' ? 'bg-white dark:bg-slate-700 shadow-sm text-slate-800 dark:text-slate-100' : 'text-slate-600 dark:text-slate-300 hover:text-slate-700 dark:hover:text-slate-300')}>
+                        tab === 'run' ? 'bg-white dark:bg-[#2c303c] shadow-sm text-[#191f28] dark:text-white' : 'text-[#4e5968] dark:text-[#c9ced6] hover:text-[#191f28] dark:hover:text-white')}>
                     <span className="flex items-center gap-1.5"><Play className="w-3.5 h-3.5" /> 실행</span>
                 </button>
                 <button aria-pressed={tab === 'history'} onClick={() => setTab('history')}
                     className={cn('px-5 py-2 rounded-lg text-sm font-semibold transition-all',
-                        tab === 'history' ? 'bg-white dark:bg-slate-700 shadow-sm text-slate-800 dark:text-slate-100' : 'text-slate-600 dark:text-slate-300 hover:text-slate-700 dark:hover:text-slate-300')}>
+                        tab === 'history' ? 'bg-white dark:bg-[#2c303c] shadow-sm text-[#191f28] dark:text-white' : 'text-[#4e5968] dark:text-[#c9ced6] hover:text-[#191f28] dark:hover:text-white')}>
                     <span className="flex items-center gap-1.5"><History className="w-3.5 h-3.5" /> 이력</span>
                 </button>
             </div>
@@ -289,7 +297,7 @@ export default function WalkForwardPage() {
 
             {/* 이력 탭 */}
             {tab === 'history' && (
-                <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden">
+                <div className="rounded-2xl bg-white dark:bg-[#181a21] border border-[#e5e8eb]/80 dark:border-[#282c38] shadow-[0_2px_12px_rgba(15,23,42,0.03)] overflow-hidden">
                     <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/50">
                         <h2 ref={historyHeadingRef} tabIndex={-1} className="text-sm font-bold text-slate-700 dark:text-slate-200">Walk Forward 실행 이력</h2>
                     </div>
@@ -297,7 +305,7 @@ export default function WalkForwardPage() {
                         <InlineQueryError message="Walk Forward 실행 이력을 불러오지 못했습니다."
                             retry={() => historyQuery.refetch()} fetching={historyQuery.isFetching} />
                     ) : historyQuery.isPending ? (
-                        <div className="p-10 flex justify-center"><Loader2 className="w-6 h-6 animate-spin text-indigo-800 dark:text-indigo-200" /></div>
+                        <div className="p-10 flex justify-center"><Loader2 className="w-6 h-6 animate-spin text-[#3182f6] dark:text-[#4b94ff]" /></div>
                     ) : history.length === 0 ? (
                         <div className="p-10 text-center text-slate-600 dark:text-slate-300 text-sm">이력이 없습니다.</div>
                     ) : (
@@ -307,7 +315,7 @@ export default function WalkForwardPage() {
                             <select
                                 value={filterStrategy}
                                 onChange={e => setFilterStrategy(e.target.value)}
-                                className="max-w-full px-3 py-1.5 text-xs bg-white dark:bg-slate-800 border border-slate-500 rounded-lg text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+                                className="max-w-full px-3 py-1.5 text-xs bg-white dark:bg-slate-800 border border-slate-500 rounded-lg text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-[#3182f6]/40"
                             >
                                 <option value="">전체 전략</option>
                                 {historyStrategies.map(s => <option key={s} value={s}>{s}</option>)}
@@ -315,7 +323,7 @@ export default function WalkForwardPage() {
                             <select
                                 value={filterCoin}
                                 onChange={e => setFilterCoin(e.target.value)}
-                                className="max-w-full px-3 py-1.5 text-xs bg-white dark:bg-slate-800 border border-slate-500 rounded-lg text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+                                className="max-w-full px-3 py-1.5 text-xs bg-white dark:bg-slate-800 border border-slate-500 rounded-lg text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-[#3182f6]/40"
                             >
                                 <option value="">전체 코인</option>
                                 {historyCoins.map(c => <option key={c} value={c}>{c}</option>)}
@@ -323,7 +331,7 @@ export default function WalkForwardPage() {
                             <select
                                 value={filterVerdict}
                                 onChange={e => setFilterVerdict(e.target.value)}
-                                className="max-w-full px-3 py-1.5 text-xs bg-white dark:bg-slate-800 border border-slate-500 rounded-lg text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+                                className="max-w-full px-3 py-1.5 text-xs bg-white dark:bg-slate-800 border border-slate-500 rounded-lg text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-[#3182f6]/40"
                             >
                                 <option value="">전체 판정</option>
                                 {Object.entries(VERDICT_CONFIG).map(([verdict, cfg]) => (
@@ -349,7 +357,7 @@ export default function WalkForwardPage() {
                                 value={filterRunId}
                                 onChange={e => setFilterRunId(e.target.value)}
                                 placeholder="ID 검색"
-                                className="w-24 px-3 py-1.5 text-xs bg-white dark:bg-slate-800 border border-slate-500 rounded-lg text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+                                className="w-24 px-3 py-1.5 text-xs bg-white dark:bg-slate-800 border border-slate-500 rounded-lg text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-[#3182f6]/40"
                             />
                             {(filterStrategy || filterCoin || filterVerdict || filterRunId || eligibleOnly || experimentFilter !== 'ALL') && (
                                 <button
@@ -426,7 +434,7 @@ export default function WalkForwardPage() {
                                                         <Icon className="w-3.5 h-3.5" />{cfg.label}
                                                     </span>
                                                 </td>
-                                                <td className="px-5 py-3 text-right font-mono text-slate-700 dark:text-slate-200">
+                                                <td className={cn('px-5 py-3 text-right font-mono', pnlTextClass(metrics?.totalReturn, 2))}>
                                                     {formatOosPercent(metrics?.totalReturn)}
                                                 </td>
                                                 <td className="px-5 py-3 text-right font-mono text-slate-700 dark:text-slate-200">
@@ -444,7 +452,7 @@ export default function WalkForwardPage() {
                                                 <td className="px-5 py-3">
                                                     <div className="flex items-center gap-3">
                                                         <button onClick={() => { setSelectedHistory(h); setTab('run'); }}
-                                                            className="text-xs text-indigo-800 dark:text-indigo-200 hover:text-indigo-700 font-semibold">
+                                                            className="text-xs text-[#3182f6] dark:text-[#4b94ff] hover:text-indigo-700 font-semibold">
                                                             상세보기
                                                         </button>
                                                         <button
@@ -471,7 +479,7 @@ export default function WalkForwardPage() {
             )}
 
             {/* Form */}
-            {tab === 'run' && <form onSubmit={handleSubmit} className="bg-white dark:bg-slate-900 p-4 sm:p-8 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 space-y-8">
+            {tab === 'run' && <form onSubmit={handleSubmit} className="p-4 sm:p-8 rounded-2xl bg-white dark:bg-[#181a21] border border-[#e5e8eb]/80 dark:border-[#282c38] shadow-[0_2px_12px_rgba(15,23,42,0.03)] space-y-8">
                 <div>
                     <h2 className="text-xl font-bold text-slate-800 dark:text-slate-100 tracking-tight">Walk Forward Test</h2>
                     <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">데이터를 학습/검증 구간으로 분할하여 과적합 여부를 검증합니다.</p>
@@ -487,7 +495,7 @@ export default function WalkForwardPage() {
                     <div className="space-y-2">
                         <label htmlFor="wf-strategyType" className="text-sm font-semibold text-slate-700 dark:text-slate-200 ml-1">전략 유형</label>
                         <select
-                            className="w-full p-3 bg-slate-50 dark:bg-slate-800 border border-slate-500 rounded-xl text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+                            className="w-full p-3 bg-slate-50 dark:bg-slate-800 border border-slate-500 rounded-xl text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#3182f6]/40"
                             id="wf-strategyType"
                             value={form.strategyType}
                             onChange={(e) => {
@@ -510,7 +518,7 @@ export default function WalkForwardPage() {
                     <div className="space-y-2">
                         <label htmlFor="wf-coinPair" className="text-sm font-semibold text-slate-700 dark:text-slate-200 ml-1">코인 페어</label>
                         <select
-                            className="w-full p-3 bg-slate-50 dark:bg-slate-800 border border-slate-500 rounded-xl text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+                            className="w-full p-3 bg-slate-50 dark:bg-slate-800 border border-slate-500 rounded-xl text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#3182f6]/40"
                             id="wf-coinPair"
                             value={form.coinPair}
                             onChange={(e) => setForm({ ...form, coinPair: e.target.value })}
@@ -522,7 +530,7 @@ export default function WalkForwardPage() {
                     <div className="space-y-2">
                         <label htmlFor="wf-timeframe" className="text-sm font-semibold text-slate-700 dark:text-slate-200 ml-1">타임프레임</label>
                         <select
-                            className="w-full p-3 bg-slate-50 dark:bg-slate-800 border border-slate-500 rounded-xl text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 disabled:opacity-70 disabled:cursor-not-allowed"
+                            className="w-full p-3 bg-slate-50 dark:bg-slate-800 border border-slate-500 rounded-xl text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#3182f6]/40 disabled:opacity-70 disabled:cursor-not-allowed"
                             id="wf-timeframe"
                             value={form.timeframe}
                             disabled={form.strategyType === 'DAILY_SMA20'}
@@ -549,7 +557,7 @@ export default function WalkForwardPage() {
                             type="number"
                             min={2}
                             max={10}
-                            className="w-full p-3 bg-white dark:bg-slate-800 border border-slate-500 rounded-xl text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+                            className="w-full p-3 bg-white dark:bg-slate-800 border border-slate-500 rounded-xl text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#3182f6]/40"
                             id="wf-windowCount"
                             value={form.windowCount}
                             onChange={(e) => setForm({ ...form, windowCount: Number(e.target.value) })}
@@ -563,7 +571,7 @@ export default function WalkForwardPage() {
                             step={0.05}
                             min={0.5}
                             max={0.9}
-                            className="w-full p-3 bg-white dark:bg-slate-800 border border-slate-500 rounded-xl text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+                            className="w-full p-3 bg-white dark:bg-slate-800 border border-slate-500 rounded-xl text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#3182f6]/40"
                             id="wf-inSampleRatio"
                             value={form.inSampleRatio}
                             onChange={(e) => setForm({ ...form, inSampleRatio: Number(e.target.value) })}
@@ -574,7 +582,7 @@ export default function WalkForwardPage() {
                         <label htmlFor="wf-startDate" className="text-sm font-semibold text-slate-700 dark:text-slate-200 ml-1">시작일</label>
                         <input
                             type="date"
-                            className="w-full p-3 bg-white dark:bg-slate-800 border border-slate-500 rounded-xl text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+                            className="w-full p-3 bg-white dark:bg-slate-800 border border-slate-500 rounded-xl text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#3182f6]/40"
                             id="wf-startDate"
                             value={form.startDate}
                             onChange={(e) => setForm({ ...form, startDate: e.target.value })}
@@ -585,7 +593,7 @@ export default function WalkForwardPage() {
                         <label htmlFor="wf-endDate" className="text-sm font-semibold text-slate-700 dark:text-slate-200 ml-1">종료일</label>
                         <input
                             type="date"
-                            className="w-full p-3 bg-white dark:bg-slate-800 border border-slate-500 rounded-xl text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+                            className="w-full p-3 bg-white dark:bg-slate-800 border border-slate-500 rounded-xl text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#3182f6]/40"
                             id="wf-endDate"
                             value={form.endDate}
                             onChange={(e) => setForm({ ...form, endDate: e.target.value })}
@@ -611,7 +619,7 @@ export default function WalkForwardPage() {
                     <button
                         type="submit"
                         disabled={loading || strategyQuery.isPending || coinQuery.isPending || hasOptionError}
-                        className="flex items-center gap-2 bg-indigo-700 hover:bg-indigo-800 text-white font-semibold py-3 px-8 rounded-xl shadow-md shadow-indigo-600/20 transition-all active:scale-[0.98] disabled:opacity-70 disabled:pointer-events-none"
+                        className="flex items-center gap-2 bg-[#3182f6] hover:bg-[#1b64da] text-white font-semibold py-3 px-8 rounded-xl transition-colors active:scale-[0.98] disabled:opacity-70 disabled:pointer-events-none"
                     >
                         {loading ? (
                             <><Loader2 className="w-5 h-5 animate-spin" /> 분석 중...</>
@@ -626,7 +634,7 @@ export default function WalkForwardPage() {
             {tab === 'run' && displayResult && (
                 <>
                     {selectedHistory && (
-                        <div className="flex items-center gap-2 text-sm text-indigo-800 dark:text-indigo-200 font-medium">
+                        <div className="flex items-center gap-2 text-sm text-[#3182f6] dark:text-[#4b94ff] font-medium">
                             <History className="w-4 h-4" />
                             이력에서 불러온 결과 — {selectedHistory.strategyType} / {selectedHistory.coinPair}
                             <button onClick={() => setSelectedHistory(null)} className="ml-2 text-xs text-slate-600 dark:text-slate-300 hover:text-slate-600">✕ 닫기</button>
@@ -652,7 +660,7 @@ export default function WalkForwardPage() {
                         <dl className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-3">
                             <div>
                                 <dt className="text-slate-600 dark:text-slate-300">OOS 수익률</dt>
-                                <dd className="font-mono font-bold text-slate-900 dark:text-slate-100">{formatOosPercent(oos?.totalReturn)}</dd>
+                                <dd className={cn('font-mono font-bold', pnlTextClass(oos?.totalReturn, 2))}>{formatOosPercent(oos?.totalReturn)}</dd>
                             </div>
                             <div>
                                 <dt className="text-slate-600 dark:text-slate-300">OOS 기대값</dt>
@@ -666,7 +674,7 @@ export default function WalkForwardPage() {
                     </div>
 
                     {/* Chart */}
-                    <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden">
+                    <div className="rounded-2xl bg-white dark:bg-[#181a21] border border-[#e5e8eb]/80 dark:border-[#282c38] shadow-[0_2px_12px_rgba(15,23,42,0.03)] overflow-hidden">
                         <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/50">
                             <h2 className="text-sm font-bold text-slate-700 dark:text-slate-200">In-Sample vs Out-Sample 수익률</h2>
                         </div>
@@ -687,7 +695,7 @@ export default function WalkForwardPage() {
                     </div>
 
                     {/* Window Details */}
-                    <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden">
+                    <div className="rounded-2xl bg-white dark:bg-[#181a21] border border-[#e5e8eb]/80 dark:border-[#282c38] shadow-[0_2px_12px_rgba(15,23,42,0.03)] overflow-hidden">
                         <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/50">
                             <h2 className="text-sm font-bold text-slate-700 dark:text-slate-200">윈도우 상세</h2>
                         </div>
@@ -715,12 +723,12 @@ export default function WalkForwardPage() {
                                             <tr key={i} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/50">
                                                 <td className="px-5 py-3 font-medium text-slate-700 dark:text-slate-200">Window {i + 1}</td>
                                                 <td className="px-5 py-3 text-slate-600 dark:text-slate-300 text-xs">{fmtDate(w.inSample?.start)} ~ {fmtDate(w.inSample?.end)}</td>
-                                                <td className={cn('px-5 py-3 text-right font-mono font-bold', inPct >= 0 ? 'text-emerald-800 dark:text-emerald-200' : 'text-rose-800 dark:text-rose-200')}>
-                                                    {inPct >= 0 ? '+' : ''}{inPct.toFixed(2)}%
+                                                <td className={cn('px-5 py-3 text-right font-mono font-bold', pnlTextClass(inPct, 2))}>
+                                                    {formatSignedPct(inPct, 2)}
                                                 </td>
                                                 <td className="px-5 py-3 text-slate-600 dark:text-slate-300 text-xs">{fmtDate(w.outSample?.start)} ~ {fmtDate(w.outSample?.end)}</td>
-                                                <td className={cn('px-5 py-3 text-right font-mono font-bold', outPct >= 0 ? 'text-emerald-800 dark:text-emerald-200' : 'text-rose-800 dark:text-rose-200')}>
-                                                    {outPct >= 0 ? '+' : ''}{outPct.toFixed(2)}%
+                                                <td className={cn('px-5 py-3 text-right font-mono font-bold', pnlTextClass(outPct, 2))}>
+                                                    {formatSignedPct(outPct, 2)}
                                                 </td>
                                                 <td className={cn('px-5 py-3 text-right font-mono text-sm', dropoff > 50 ? 'text-rose-800 dark:text-rose-200 font-bold' : dropoff > 30 ? 'text-amber-800 dark:text-amber-200' : 'text-slate-600 dark:text-slate-300')}>
                                                     {dropoff.toFixed(1)}%

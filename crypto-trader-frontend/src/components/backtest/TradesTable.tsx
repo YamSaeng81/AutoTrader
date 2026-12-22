@@ -5,6 +5,7 @@ import { ExitReason } from '@/components/ExitReason';
 import { TradeRecord } from '@/lib/types';
 import { cn, parseUtc } from '@/lib/utils';
 import { format } from 'date-fns';
+import { formatSignedKrw, formatSignedPct, pnlTextClass } from '@/lib/pnlColor';
 
 interface TradesTableProps {
     trades: TradeRecord[];
@@ -13,7 +14,7 @@ interface TradesTableProps {
 export function TradesTable({ trades }: TradesTableProps) {
     if (!trades || trades.length === 0) {
         return (
-            <div className="w-full bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 p-8 text-center text-slate-500 dark:text-slate-400">
+            <div className="w-full rounded-2xl bg-white dark:bg-[#181a21] border border-[#e5e8eb]/80 dark:border-[#282c38] shadow-[0_2px_12px_rgba(15,23,42,0.03)] p-8 text-center text-slate-500 dark:text-slate-400">
                 <p className="font-medium">매매 기록이 없습니다.</p>
                 <p className="text-sm mt-1 text-slate-400 dark:text-slate-500">백테스트 기간 동안 발생한 매매 신호가 없습니다.</p>
             </div>
@@ -21,8 +22,8 @@ export function TradesTable({ trades }: TradesTableProps) {
     }
 
     return (
-        <div className="w-full bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden">
-            <div className="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-slate-800/50">
+        <div className="w-full rounded-2xl bg-white dark:bg-[#181a21] border border-[#e5e8eb]/80 dark:border-[#282c38] shadow-[0_2px_12px_rgba(15,23,42,0.03)] overflow-hidden">
+            <div className="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between ">
                 <h3 className="font-semibold text-slate-800 dark:text-slate-100">상세 매매 기록</h3>
                 <span className="text-xs font-medium text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-700 px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-600 shadow-sm">{trades.length}건의 거래</span>
             </div>
@@ -50,8 +51,8 @@ export function TradesTable({ trades }: TradesTableProps) {
                                     <span className={cn(
                                         "px-2.5 py-1 rounded-md text-[11px] font-bold tracking-wide",
                                         trade.side === 'BUY'
-                                            ? "bg-rose-50 text-rose-600 border border-rose-100/50"
-                                            : "bg-blue-50 text-blue-600 border border-blue-100/50"
+                                            ? "bg-rose-50 text-[#f04452] dark:bg-[#ff5c69]/15 dark:text-[#ff5c69]"
+                                            : "bg-[#e8f3ff] text-[#3182f6] dark:bg-[#4b94ff]/15 dark:text-[#4b94ff]"
                                     )}>
                                         {trade.side === 'BUY' ? '매수' : '매도'}
                                     </span>
@@ -65,9 +66,9 @@ export function TradesTable({ trades }: TradesTableProps) {
                                 <td className="px-5 py-4 text-right">
                                     <span className={cn(
                                         "font-bold",
-                                        trade.pnl > 0 ? "text-rose-600" : trade.pnl < 0 ? "text-blue-600" : "text-slate-400"
+                                        pnlTextClass(trade.pnl, 0)
                                     )}>
-                                        {trade.pnl > 0 ? '+' : ''}{trade.pnl.toLocaleString()}
+                                        {formatSignedKrw(trade.pnl, '')}
                                     </span>
                                 </td>
                                 <td className="px-5 py-4 text-right">
@@ -75,14 +76,14 @@ export function TradesTable({ trades }: TradesTableProps) {
                                         const cost = trade.price * trade.quantity - trade.pnl;
                                         const pct = cost !== 0 ? (trade.pnl / cost) * 100 : 0;
                                         return (
-                                            <span className={cn("font-bold text-xs", pct > 0 ? "text-rose-600" : pct < 0 ? "text-blue-600" : "text-slate-400")}>
-                                                {pct > 0 ? '+' : ''}{pct.toFixed(2)}%
+                                            <span className={cn("font-bold text-xs", pnlTextClass(pct, 2))}>
+                                                {formatSignedPct(pct, 2)}
                                             </span>
                                         );
                                     })() : <span className="text-slate-300 dark:text-slate-600">—</span>}
                                 </td>
                                 <td className="px-5 py-4 text-right font-semibold text-slate-900 dark:text-slate-100">
-                                    {trade.cumulativePnl.toLocaleString()}
+                                    <span className={pnlTextClass(trade.cumulativePnl, 0)}>{formatSignedKrw(trade.cumulativePnl, '')}</span>
                                 </td>
                                 <td className="px-5 py-4 text-slate-500 dark:text-slate-400 max-w-[220px]">
                                     <div className="flex flex-col gap-0.5">
