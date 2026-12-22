@@ -175,6 +175,22 @@ export const handlers = [
     });
   }),
 
+  // ── 리디자인 스모크(e2e/redesign-smoke.spec.ts)용 읽기 전용 GET 목 ─────────────
+  // 보호 66세션(PAPER #522)을 일부러 섞어 화면의 제외 동작이 실제 E2E 로 검증되게 한다.
+  http.get('/api/proxy/api/v1/paper-trading/sessions', () => {
+    const base = {
+      coinPair: 'KRW-BTC', timeframe: 'H1', status: 'RUNNING' as const,
+      totalAssetKrw: 1_000_000, availableKrw: 1_000_000, initialCapital: 1_000_000,
+      totalReturnPct: 0, realizedPnl: 0, totalFee: 0,
+      startedAt: '2026-12-01T00:00:00Z', stoppedAt: null,
+    };
+    return HttpResponse.json({ success: true, data: [
+      { ...base, id: 522, strategyName: 'COMPOSITE_BREAKOUT' },
+      { ...base, id: 610, strategyName: 'COMPOSITE_BREAKOUT' },
+      { ...base, id: 701, strategyName: 'GRID' },
+    ] });
+  }),
+
   // 전체 상태
   http.get('/api/proxy/api/v1/trading/status', () => {
     return HttpResponse.json({

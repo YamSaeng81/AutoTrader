@@ -18,7 +18,7 @@ test.describe('다크모드 테마 토글', () => {
     await expect(page.locator('html')).toHaveClass(/dark/);
 
     // Sidebar 하단의 테마 토글 버튼 클릭 (title: '라이트 모드')
-    const toggleBtn = page.getByTitle('라이트 모드');
+    const toggleBtn = page.getByRole('button', { name: '라이트 모드로 전환' });
     await toggleBtn.click();
 
     // dark 클래스 제거 확인
@@ -27,18 +27,18 @@ test.describe('다크모드 테마 토글', () => {
 
   test('라이트 모드에서 재클릭 → dark 클래스 복귀', async ({ page }) => {
     // 라이트 모드로 전환
-    await page.getByTitle('라이트 모드').click();
+    await page.getByRole('button', { name: '라이트 모드로 전환' }).click();
     await expect(page.locator('html')).not.toHaveClass(/dark/);
 
     // 다크 모드로 재전환
-    const darkToggleBtn = page.getByTitle('다크 모드');
+    const darkToggleBtn = page.getByRole('button', { name: '다크 모드로 전환' });
     await darkToggleBtn.click();
     await expect(page.locator('html')).toHaveClass(/dark/);
   });
 
   test('테마 상태가 localStorage에 저장된다', async ({ page }) => {
     // 라이트 모드로 전환
-    await page.getByTitle('라이트 모드').click();
+    await page.getByRole('button', { name: '라이트 모드로 전환' }).click();
     await expect(page.locator('html')).not.toHaveClass(/dark/);
 
     // localStorage 확인
@@ -48,7 +48,7 @@ test.describe('다크모드 테마 토글', () => {
 
   test('localStorage의 테마 값이 페이지 새로고침 후에도 유지된다', async ({ page }) => {
     // 라이트 모드로 전환
-    await page.getByTitle('라이트 모드').click();
+    await page.getByRole('button', { name: '라이트 모드로 전환' }).click();
 
     // 새로고침
     await page.reload();

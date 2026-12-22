@@ -20,97 +20,79 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-test.describe('데스크톱 네비게이션', () => {
+test.describe('데스크톱 네비게이션 (상단 4탭 + 2차 서브바)', () => {
   test.use({ viewport: DESKTOP });
 
-  test('앱 진입 시 대시보드(/) 로드 확인', async ({ page }) => {
+  const mainNav = (page: import('@playwright/test').Page) =>
+    page.getByRole('navigation', { name: '주 메뉴' });
+  const hub = (page: import('@playwright/test').Page) =>
+    page.getByRole('dialog', { name: '분석 및 설정 전체 메뉴' });
+
+  test('앱 진입 시 홈(/) 로드 + 상단 4탭 표시', async ({ page }) => {
     await page.goto('/');
     await expect(page).toHaveURL('/');
-    await expect(page.getByRole('link', { name: '대시보드' })).toBeVisible();
+    const nav = mainNav(page);
+    for (const label of ['홈', '실전매매', '모의투자']) {
+      await expect(nav.getByRole('link', { name: label, exact: true })).toBeVisible();
+    }
+    await expect(nav.getByRole('button', { name: /분석 · 설정/ })).toBeVisible();
+    await expect(nav.getByRole('link', { name: '홈', exact: true })).toHaveAttribute('aria-current', 'page');
   });
 
-  test('첫 그룹(백테스트·모의투자)이 기본으로 펼쳐진다', async ({ page }) => {
+  test('분석 · 설정 허브 → 5개 대분류가 보인다', async ({ page }) => {
     await page.goto('/');
-    await expect(page.getByRole('link', { name: '백테스트 이력' })).toBeVisible();
-    await expect(page.getByRole('link', { name: '새 백테스트' })).toBeVisible();
-    await expect(page.getByRole('link', { name: '전략 비교' })).toBeVisible();
-    await expect(page.getByRole('link', { name: '데이터 수집' })).toBeVisible();
-  });
-
-  test('5개 대분류 그룹 헤더가 모두 보인다', async ({ page }) => {
-    await page.goto('/');
+    await mainNav(page).getByRole('button', { name: /분석 · 설정/ }).click();
+    const panel = hub(page);
+    await expect(panel).toBeVisible();
     for (const label of ['백테스트 · 모의투자', '실전매매', '전략관리', '분석', '설정']) {
-      await expect(page.getByRole('button', { name: new RegExp(label) })).toBeVisible();
+      await expect(panel.getByText(label, { exact: true })).toBeVisible();
     }
   });
 
-  test('그룹 헤더 클릭 → 접힌 그룹이 펼쳐진다', async ({ page }) => {
+  test('허브 패널은 Escape 로 닫힌다', async ({ page }) => {
     await page.goto('/');
-    // '전략관리'는 기본 접힘 상태
-    await expect(page.getByRole('link', { name: '전략 관리' })).toBeHidden();
-
-    await page.getByRole('button', { name: /^전략관리/ }).click();
-    await expect(page.getByRole('link', { name: '전략 관리' })).toBeVisible();
+    await mainNav(page).getByRole('button', { name: /분석 · 설정/ }).click();
+    await expect(hub(page)).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(hub(page)).toBeHidden();
   });
 
-  test('백테스트 이력 메뉴 클릭 → /backtest 이동', async ({ page }) => {
+  for (const [href, label] of [
+    ['/paper-trading/forward', '전향 검증 보드'],
+    ['/admin/briefing', '아침 안전관제'],
+    ['/backtest', '백테스트 이력'],
+    ['/logs', '전략 로그'],
+  ] as const) {
+    test(`허브 → ${label} → ${href} 이동 후 패널 닫힘`, async ({ page }) => {
+      await page.goto('/');
+      await mainNav(page).getByRole('button', { name: /분석 · 설정/ }).click();
+      await hub(page).getByRole('link', { name: label, exact: true }).click();
+      await expect(page).toHaveURL(href);
+      await expect(hub(page)).toBeHidden();
+    });
+  }
+
+  test('모의투자 탭 → 2차 서브바(전향 비교 보드 · 모의 이력 …)', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('link', { name: '백테스트 이력' }).click();
-    await expect(page).toHaveURL('/backtest');
+    await mainNav(page).getByRole('link', { name: '모의투자', exact: true }).click();
+    await expect(page).toHaveURL('/paper-trading');
+    for (const label of ['모의투자 세션', '전향 비교 보드', '모의 이력', '백테스트', '전략 비교']) {
+      await expect(page.getByRole('banner').getByRole('link', { name: label, exact: true })).toBeVisible();
+    }
+    await page.getByRole('banner').getByRole('link', { name: '전향 비교 보드', exact: true }).click();
+    await expect(page).toHaveURL('/paper-trading/forward');
   });
 
-  test('새 백테스트 메뉴 클릭 → /backtest/new 이동', async ({ page }) => {
-    await page.goto('/');
-    await page.getByRole('link', { name: '새 백테스트' }).click();
-    await expect(page).toHaveURL('/backtest/new');
+  test('실전매매 탭 → 2차 서브바(동적 멀티코인 · 실전 이력 …)', async ({ page }) => {
+    await page.goto('/trading');
+    for (const label of ['고정코인 LIVE', '동적 멀티코인', '계좌 현황', '실전 이력', '리스크 설정']) {
+      await expect(page.getByRole('banner').getByRole('link', { name: label, exact: true })).toBeVisible();
+    }
   });
 
-  test('전략 비교 메뉴 클릭 → /backtest/compare 이동', async ({ page }) => {
+  test('홈에서는 2차 서브바가 없다', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('link', { name: '전략 비교' }).click();
-    await expect(page).toHaveURL('/backtest/compare');
-    // Next의 라우트 어나운서(#__next-route-announcer__)에도 같은 문구가 들어가므로 h1으로 좁힌다
-    await expect(page.getByRole('heading', { name: '전략 비교 분석' })).toBeVisible();
-  });
-
-  test('데이터 수집 메뉴 클릭 → /data 이동', async ({ page }) => {
-    await page.goto('/');
-    await page.getByRole('link', { name: '데이터 수집' }).click();
-    await expect(page).toHaveURL('/data');
-  });
-
-  test('전략 로그는 "분석" 그룹에 있다 → /logs 이동', async ({ page }) => {
-    await page.goto('/');
-    await page.getByRole('button', { name: /^분석/ }).click();
-    await page.getByRole('link', { name: '전략 로그' }).click();
-    await expect(page).toHaveURL('/logs');
-  });
-
-  test('현재 경로가 속한 그룹은 자동으로 펼쳐진 채 진입한다', async ({ page }) => {
-    await page.goto('/trading/risk');
-    await expect(page.getByRole('link', { name: '리스크 설정' })).toBeVisible();
-  });
-
-  test('Sidebar 접기 버튼 클릭 → w-16 상태로 전환 (sidebarCollapsed)', async ({ page }) => {
-    await page.goto('/');
-
-    const sidebar = page.locator('div.bg-slate-900.border-r').first();
-    await expect(sidebar).toHaveClass(/w-64/);
-
-    await page.getByTitle('사이드바 접기').click();
-    await expect(sidebar).toHaveClass(/w-16/);
-  });
-
-  test('Sidebar 접기 후 펼치기 버튼 클릭 → w-64 상태로 복귀', async ({ page }) => {
-    await page.goto('/');
-
-    const sidebar = page.locator('div.bg-slate-900.border-r').first();
-
-    await page.getByTitle('사이드바 접기').click();
-    await expect(sidebar).toHaveClass(/w-16/);
-
-    await page.getByTitle('사이드바 펼치기').click();
-    await expect(sidebar).toHaveClass(/w-64/);
+    await expect(page.getByRole('banner').getByRole('link', { name: '전향 비교 보드' })).toHaveCount(0);
   });
 
   test('모바일 전용 UI는 데스크톱에서 보이지 않는다', async ({ page }) => {
@@ -130,8 +112,8 @@ test.describe('모바일 네비게이션', () => {
     for (const label of ['홈', '검증', '실전', '전략', '분석', '설정']) {
       await expect(tabs.getByText(label, { exact: true })).toBeVisible();
     }
-    // 데스크톱 고정 사이드바는 숨김
-    await expect(page.getByTitle('사이드바 접기')).toBeHidden();
+    // 데스크톱 상단 4탭은 숨김
+    await expect(page.getByRole('navigation', { name: '주 메뉴' })).toBeHidden();
   });
 
   test('본문이 상단바에 가리지 않는다 (main 상단 여백)', async ({ page }) => {
@@ -154,16 +136,17 @@ test.describe('모바일 네비게이션', () => {
     await expect(page.getByRole('dialog', { name: /실전매매 메뉴/ })).toBeHidden();
   });
 
-  test('햄버거 → 전체 메뉴 드로어가 열리고 백드롭 클릭으로 닫힌다', async ({ page }) => {
+  test('햄버거 → 전체 메뉴 드로어가 열리고 닫기 버튼으로 닫힌다', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: '메뉴 열기' }).click();
 
     const drawer = page.getByRole('dialog', { name: '전체 메뉴' });
     await expect(drawer).toBeVisible();
-    await expect(drawer.getByRole('link', { name: '대시보드' })).toBeVisible();
+    await expect(drawer.getByRole('link', { name: '홈', exact: true })).toBeVisible();
 
     await page.getByRole('button', { name: '메뉴 닫기' }).click();
-    await expect(drawer.getByRole('link', { name: '대시보드' })).toBeHidden();
+    // 닫힌 드로어는 aria-hidden 으로 접근성 트리에서 빠진다(화면 밖으로 이동)
+    await expect(drawer).toBeHidden();
   });
 
   test('드로어에서 그룹 펼쳐 이동 → /strategies', async ({ page }) => {
