@@ -20,7 +20,9 @@ interface Props {
 }
 
 const muted = 'text-[#8b95a1] dark:text-[#8b95a1]';
-const btn = 'rounded-xl border border-[#e5e8eb] bg-white px-3 py-1.5 text-sm font-semibold text-[#3182f6] transition-colors hover:bg-[#f2f4f6] focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60 dark:border-[#282c38] dark:bg-[#181a21] dark:text-[#4b94ff] dark:hover:bg-[#20232d]';
+const btnBase = 'rounded-xl border px-3 py-1.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60 cursor-pointer';
+const btn = `${btnBase} border-[#e5e8eb] bg-white text-[#3182f6] hover:bg-[#f2f4f6] dark:border-[#282c38] dark:bg-[#181a21] dark:text-[#4b94ff] dark:hover:bg-[#20232d]`;
+const btnSelected = `${btnBase} border-[#3182f6] bg-[#3182f6] text-white hover:bg-[#1b64da] dark:border-[#4b94ff] dark:bg-[#4b94ff] dark:text-[#0f172a] dark:hover:bg-[#6ca8ff]`;
 const num = new Intl.NumberFormat('ko-KR');
 
 const SOURCE_STYLE: Record<DecisionEvidenceSettingSource, string> = {
@@ -100,7 +102,7 @@ function EvidenceBody({ sessionType, sessionId }: { sessionType: DecisionEvidenc
       <div className="flex flex-wrap items-center gap-2" role="group" aria-label="조회 기간">
         {DECISION_EVIDENCE_DAYS.map(d => (
           <button key={d} type="button" aria-pressed={days === d} onClick={() => setDays(d)}
-            className={`${btn} ${days === d ? '!border-[#3182f6] bg-[#3182f6] !text-white dark:bg-[#4b94ff] dark:!text-[#0f172a]' : ''}`}>
+            className={days === d ? btnSelected : btn}>
             {d}일
           </button>
         ))}

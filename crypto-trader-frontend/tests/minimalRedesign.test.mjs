@@ -45,3 +45,10 @@ test('LIVE 세션 상세(trading/[sessionId]/page.tsx)는 상단 과밀 카드�
     assert.match(src, /<TabPanel k="decisions"[\s\S]*?<DecisionEvidenceCard detailKind="LIVE"/);
     assert.match(src, /<TabPanel k="settings"[\s\S]*?<SessionConfigSummary/);
 });
+
+test('DecisionEvidenceCard 선택 기간 버튼은 hover 시에도 대비가 깨지지 않는다', () => {
+    const src = read('src/components/DecisionEvidenceCard.tsx');
+    assert.ok(src.includes('const btnSelected'), 'btnSelected 상수 누락');
+    assert.ok(src.includes('hover:bg-[#1b64da]'), '라이트 선택 버튼 hover 배경 누락');
+    assert.ok(src.includes('days === d ? btnSelected : btn'), '선택 버튼 분기 누락');
+});
