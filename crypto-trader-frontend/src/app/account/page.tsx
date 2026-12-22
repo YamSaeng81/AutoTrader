@@ -7,10 +7,11 @@ import { AccountReconciliationCard } from '@/components/account/AccountReconcili
 import { accountApi } from '@/lib/api';
 import type { AccountSummary, UpbitHolding } from '@/lib/types';
 import { RefreshCw, Wallet, TrendingUp, TrendingDown, AlertCircle, Key, Lock, Coins } from 'lucide-react';
+import { pnlTextClass, formatSignedPct, signedPrefix } from '@/lib/pnlColor';
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 
 const fmt = (n: number) => new Intl.NumberFormat('ko-KR').format(Math.round(n));
-const fmtPct = (n: number) => (n >= 0 ? '+' : '') + n.toFixed(2) + '%';
+const fmtPct = (n: number) => formatSignedPct(n);
 
 const COLORS = ['#6366f1', '#22c55e', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4', '#ec4899', '#84cc16'];
 
@@ -25,10 +26,12 @@ function StatCard({ label, value, sub, color }: { label: string; value: string; 
 }
 
 function HoldingRow({ h, index }: { h: UpbitHolding; index: number }) {
-    const pnlColor = h.unrealizedPnl >= 0 ? 'text-emerald-800 dark:text-emerald-200' : 'text-red-800 dark:text-red-200';
-    const pnlIcon = h.unrealizedPnl >= 0
+    const pnlColor = pnlTextClass(h.unrealizedPnl);
+    const pnlIcon = h.unrealizedPnl > 0
         ? <TrendingUp className="w-3 h-3 inline mr-0.5" />
-        : <TrendingDown className="w-3 h-3 inline mr-0.5" />;
+        : h.unrealizedPnl < 0
+            ? <TrendingDown className="w-3 h-3 inline mr-0.5" />
+            : null;
     const dot = COLORS[index % COLORS.length];
 
     return (
@@ -166,7 +169,7 @@ function AccountSummaryContent() {
         );
     }
 
-    const pnlColor = (summary.totalUnrealizedPnl ?? 0) >= 0 ? 'text-emerald-800 dark:text-emerald-200' : 'text-red-800 dark:text-red-200';
+    const pnlColor = pnlTextClass(summary.totalUnrealizedPnl);
     const krwRatio = summary.totalAssetKrw && summary.totalAssetKrw > 0
         ? ((summary.totalKrwBalance ?? 0) / summary.totalAssetKrw * 100).toFixed(1)
         : '0';
@@ -208,7 +211,7 @@ function AccountSummaryContent() {
                 />
                 <StatCard
                     label="총 평가손익"
-                    value={`${(summary.totalUnrealizedPnl ?? 0) >= 0 ? '+' : ''}${fmt(summary.totalUnrealizedPnl ?? 0)} KRW`}
+                    value={`${signedPrefix(summary.totalUnrealizedPnl ?? 0)}${fmt(summary.totalUnrealizedPnl ?? 0)} KRW`}
                     sub={fmtPct(summary.totalUnrealizedPnlPct ?? 0)}
                     color={pnlColor}
                 />
@@ -279,9 +282,9 @@ function AccountSummaryContent() {
                         <div className="bg-slate-100 dark:bg-slate-700 rounded-lg p-3">
                             <p className="text-xs text-slate-700 dark:text-slate-200">수익 코인 / 손실 코인</p>
                             <p className="text-lg font-bold text-slate-950 dark:text-slate-100 mt-0.5">
-                                <span className="text-emerald-800 dark:text-emerald-200">{(summary.holdings ?? []).filter(h => h.unrealizedPnl >= 0).length}</span>
+                                <span className="text-[#f04452] dark:text-[#ff5c69]">{(summary.holdings ?? []).filter(h => h.unrealizedPnl >= 0).length}</span>
                                 <span className="text-slate-700 dark:text-slate-200 mx-1">/</span>
-                                <span className="text-red-800 dark:text-red-200">{(summary.holdings ?? []).filter(h => h.unrealizedPnl < 0).length}</span>
+                                <span className="text-[#3182f6] dark:text-[#4b94ff]">{(summary.holdings ?? []).filter(h => h.unrealizedPnl < 0).length}</span>
                             </p>
                         </div>
                         <div className="bg-slate-100 dark:bg-slate-700 rounded-lg p-3">
@@ -300,7 +303,7 @@ function AccountSummaryContent() {
                             </div>
                             <div className="w-full bg-slate-300 dark:bg-slate-950 rounded-full h-2">
                                 <div
-                                    className={`h-2 rounded-full transition-all ${(summary.totalUnrealizedPnl ?? 0) >= 0 ? 'bg-emerald-500' : 'bg-red-500'}`}
+                                    className={`h-2 rounded-full transition-all ${(summary.totalUnrealizedPnl ?? 0) > 0 ? 'bg-[#f04452]' : (summary.totalUnrealizedPnl ?? 0) < 0 ? 'bg-[#3182f6]' : 'bg-slate-400'}`}
                                     style={{ width: `${Math.min(100, Math.abs(summary.totalUnrealizedPnlPct ?? 0))}%` }}
                                 />
                             </div>

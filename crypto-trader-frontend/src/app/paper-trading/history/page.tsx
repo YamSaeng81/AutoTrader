@@ -6,6 +6,7 @@ import { paperTradingApi } from '@/lib/api';
 import { useDeletePaperSession, useBulkDeletePaperSessions } from '@/hooks';
 import { PaperSession } from '@/lib/types';
 import Link from 'next/link';
+import { pnlBadgeClass, formatSignedPct } from '@/lib/pnlColor';
 import { Loader2, History, TrendingUp, TrendingDown, ArrowLeft, Plus, Trash2, Lock, ShieldCheck, ChevronRight, RefreshCw, AlertTriangle, HelpCircle, Hourglass } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { isPendingValuation, krwOrDash, pctOrNull, PENDING_VALUATION_LABEL } from '@/lib/paperValuation';
@@ -120,16 +121,13 @@ function ReturnBadge({ value }: { value: number | string | null | undefined }) {
             </span>
         );
     }
-    const isPositive = pct >= 0;
     return (
         <span className={cn(
             'inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2 py-0.5 text-xs font-semibold tabular-nums',
-            isPositive
-                ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300'
-                : 'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300'
+            pnlBadgeClass(pct)
         )}>
-            {isPositive ? <TrendingUp className="h-3 w-3" aria-hidden /> : <TrendingDown className="h-3 w-3" aria-hidden />}
-            {isPositive ? '+' : ''}{pct.toFixed(2)}%
+            {pct > 0 ? <TrendingUp className="h-3 w-3" aria-hidden /> : pct < 0 ? <TrendingDown className="h-3 w-3" aria-hidden /> : null}
+            {formatSignedPct(pct)}
         </span>
     );
 }

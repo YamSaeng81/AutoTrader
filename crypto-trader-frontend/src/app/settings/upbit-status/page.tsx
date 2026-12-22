@@ -4,6 +4,7 @@ import { PageHeader } from '@/components/ui/MinimalLayout';
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { settingsApi, tradingApi, accountApi } from '@/lib/api';
+import { pnlTextClass } from '@/lib/pnlColor';
 import { classifyUpbitQuery } from '@/lib/upbitStatusView';
 import type { UpbitCandleSummary, WsTickerInfo } from '@/lib/types';
 import {
@@ -397,7 +398,7 @@ export default function UpbitStatusPage() {
                                                     <tr key={code} className="border-b border-slate-200 dark:border-slate-700">
                                                         <td className="py-2 font-semibold text-slate-900 dark:text-slate-100">{code}</td>
                                                         <td className="py-2 text-right font-mono text-slate-900 dark:text-slate-100">{Number(t.tradePrice).toLocaleString()}</td>
-                                                        <td className={`py-2 text-right font-mono font-semibold ${chg > 0 ? 'text-green-800 dark:text-green-200' : chg < 0 ? 'text-red-800 dark:text-red-200' : 'text-slate-700 dark:text-slate-300'}`}>
+                                                        <td className={`py-2 text-right font-mono font-semibold ${pnlTextClass(chg)}`}>
                                                             {chg > 0 ? '+' : ''}{chg}%
                                                         </td>
                                                         <td className={`py-2 text-right font-mono ${isStale ? 'text-red-800 dark:text-red-200' : 'text-green-800 dark:text-green-200'}`}>
@@ -479,11 +480,7 @@ export default function UpbitStatusPage() {
                             </div>
                             <div className="bg-slate-100 dark:bg-slate-800 min-w-0 break-words rounded-lg p-3">
                                 <p className="text-slate-700 dark:text-slate-300 mb-1">미실현 손익</p>
-                                <p className={`font-mono font-semibold ${
-                                    Number(account.totalUnrealizedPnl) > 0 ? 'text-green-800 dark:text-green-200'
-                                    : Number(account.totalUnrealizedPnl) < 0 ? 'text-red-800 dark:text-red-200'
-                                    : 'text-slate-700 dark:text-slate-300'
-                                }`}>
+                                <p className={`font-mono font-semibold ${pnlTextClass(account.totalUnrealizedPnl)}`}>
                                     {Number(account.totalUnrealizedPnl) > 0 ? '+' : ''}
                                     {formatKrw(account.totalUnrealizedPnl)}
                                     {account.totalUnrealizedPnlPct != null && (
@@ -518,7 +515,7 @@ export default function UpbitStatusPage() {
                                                     <td className="py-2 text-right font-mono text-slate-700 dark:text-slate-300">{Number(h.avgBuyPrice).toLocaleString()}</td>
                                                     <td className="py-2 text-right font-mono text-slate-700 dark:text-slate-300">{Number(h.currentPrice).toLocaleString()}</td>
                                                     <td className="py-2 text-right font-mono text-slate-900 dark:text-slate-100">{Number(h.evalValue).toLocaleString()}</td>
-                                                    <td className={`py-2 text-right font-mono font-semibold ${pnlPct > 0 ? 'text-green-800 dark:text-green-200' : pnlPct < 0 ? 'text-red-800 dark:text-red-200' : 'text-slate-700 dark:text-slate-300'}`}>
+                                                    <td className={`py-2 text-right font-mono font-semibold ${pnlTextClass(h.unrealizedPnlPct)}`}>
                                                         {pnlPct > 0 ? '+' : ''}{pnlPct}%
                                                     </td>
                                                 </tr>
@@ -573,10 +570,10 @@ export default function UpbitStatusPage() {
                                         <tr key={String(t['market'])} className="border-b border-slate-200 dark:border-slate-700">
                                             <td className="py-2 font-semibold text-slate-900 dark:text-slate-100">{String(t['market'])}</td>
                                             <td className="py-2 text-right font-mono text-slate-900 dark:text-slate-100">{Number(t['trade_price']).toLocaleString()}</td>
-                                            <td className={`py-2 text-right font-mono ${isUp ? 'text-green-800 dark:text-green-200' : chg < 0 ? 'text-red-800 dark:text-red-200' : 'text-slate-700 dark:text-slate-300'}`}>
+                                            <td className={`py-2 text-right font-mono ${pnlTextClass(chg)}`}>
                                                 {isUp ? '+' : ''}{Number(t['signed_change_price']).toLocaleString()}
                                             </td>
-                                            <td className={`py-2 text-right font-mono font-semibold ${isUp ? 'text-green-800 dark:text-green-200' : chg < 0 ? 'text-red-800 dark:text-red-200' : 'text-slate-700 dark:text-slate-300'}`}>
+                                            <td className={`py-2 text-right font-mono font-semibold ${pnlTextClass(chg)}`}>
                                                 {isUp ? '+' : ''}{chg.toFixed(2)}%
                                             </td>
                                             <td className="py-2 text-right font-mono text-slate-700 dark:text-slate-300">

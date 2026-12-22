@@ -1,5 +1,6 @@
 'use client';
 
+import { pnlTextClass, pnlBadgeClass, pnlKpiTone, signedPrefix, formatSignedPct } from '@/lib/pnlColor';
 import { ExitReason, isTrailingExit } from '@/components/ExitReason';
 import { SessionConfigSummary } from '@/components/session-detail/SessionConfigSummary';
 import { SessionEquityCurveCard } from '@/components/session-detail/SessionEquityCurveCard';
@@ -331,7 +332,6 @@ export default function SessionDetailPage() {
 
     const pending = isPendingValuation(balance);
     const returnPct = pctOrNull(balance.totalReturnPct);
-    const isPositive = (returnPct ?? 0) >= 0;
 
     return (
         <div className="space-y-6 animate-in fade-in duration-500">
@@ -384,10 +384,10 @@ export default function SessionDetailPage() {
                 <KpiMetricCard label="총 평가 자산"
                     value={pending || balance.totalAssetKrw === null ? PENDING_VALUATION_LABEL : `${krwOrDash(balance.totalAssetKrw)} KRW`}
                     tone={pending ? 'warning' : 'neutral'}
-                    sub={returnPct === null ? '수익률 평가 불가' : `${isPositive ? '+' : ''}${returnPct.toFixed(2)}% · 초기 ${Number(balance.initialCapital).toLocaleString()} KRW`} />
+                    sub={returnPct === null ? '수익률 평가 불가' : `${formatSignedPct(returnPct)} · 초기 ${Number(balance.initialCapital).toLocaleString()} KRW`} />
                 <KpiMetricCard label="실현 손익"
-                    value={`${Number(balance.realizedPnl) >= 0 ? '+' : ''}${Number(balance.realizedPnl).toLocaleString()} KRW`}
-                    tone={Number(balance.realizedPnl) > 0 ? 'positive' : Number(balance.realizedPnl) < 0 ? 'negative' : 'neutral'}
+                    value={`${signedPrefix(Number(balance.realizedPnl))}${Number(balance.realizedPnl).toLocaleString()} KRW`}
+                    tone={pnlKpiTone(balance.realizedPnl)}
                     sub={`누적 수수료 ${Number(balance.totalFee).toLocaleString()} KRW`} />
                 <KpiMetricCard label="가용 현금"
                     value={`${Number(balance.availableKrw).toLocaleString()} KRW`}
@@ -427,11 +427,11 @@ export default function SessionDetailPage() {
                                 <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-800 dark:bg-slate-950 dark:text-slate-200">수익률 평가 불가</span>
                             ) : (
                                 <span className={cn(
-                                    'px-2 py-0.5 rounded-full flex items-center gap-1',
-                                    isPositive ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200' : 'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-200'
+                                    'px-2 py-0.5 rounded-full border flex items-center gap-1',
+                                    pnlBadgeClass(returnPct)
                                 )}>
-                                    {isPositive ? <TrendingUp className="w-3.5 h-3.5" /> : <TrendingDown className="w-3.5 h-3.5" />}
-                                    {isPositive ? '+' : ''}{returnPct.toFixed(2)}%
+                                    {returnPct > 0 ? <TrendingUp className="w-3.5 h-3.5" /> : returnPct < 0 ? <TrendingDown className="w-3.5 h-3.5" /> : null}
+                                    {formatSignedPct(returnPct)}
                                 </span>
                             )}
                             <span className="text-slate-600 dark:text-slate-300">
@@ -467,9 +467,9 @@ export default function SessionDetailPage() {
                                 </div>
                                 <div className={cn(
                                     'text-lg font-bold leading-none',
-                                    Number(balance.realizedPnl) >= 0 ? 'text-emerald-800 dark:text-emerald-200' : 'text-rose-800 dark:text-rose-200'
+                                    pnlTextClass(balance.realizedPnl)
                                 )}>
-                                    {Number(balance.realizedPnl) >= 0 ? '+' : ''}{Number(balance.realizedPnl).toLocaleString()}
+                                    {signedPrefix(Number(balance.realizedPnl))}{Number(balance.realizedPnl).toLocaleString()}
                                     <span className="text-xs text-slate-600 dark:text-slate-300 ml-1">KRW</span>
                                 </div>
                             </div>
@@ -539,22 +539,24 @@ export default function SessionDetailPage() {
                         <div className="p-5 flex items-start gap-3">
                             <div className={cn(
                                 'mt-0.5 p-2 rounded-lg',
-                                tradeSummary.totalRealizedPnl >= 0
-                                    ? 'bg-emerald-50 dark:bg-emerald-900/30'
-                                    : 'bg-rose-50 dark:bg-rose-900/30'
+                                tradeSummary.totalRealizedPnl > 0
+                                    ? 'bg-rose-50 dark:bg-[#ff5c69]/15'
+                                    : tradeSummary.totalRealizedPnl < 0
+                                        ? 'bg-[#e8f3ff] dark:bg-[#4b94ff]/15'
+                                        : 'bg-[#f2f4f6] dark:bg-[#20232d]'
                             )}>
                                 <DollarSign className={cn(
                                     'w-4 h-4',
-                                    tradeSummary.totalRealizedPnl >= 0 ? 'text-emerald-500' : 'text-rose-500'
+                                    pnlTextClass(tradeSummary.totalRealizedPnl)
                                 )} />
                             </div>
                             <div>
                                 <div className="text-xs text-slate-600 dark:text-slate-300 mb-1">실현 손익 합계</div>
                                 <div className={cn(
                                     'text-lg font-extrabold leading-none',
-                                    tradeSummary.totalRealizedPnl >= 0 ? 'text-emerald-800 dark:text-emerald-200' : 'text-rose-800 dark:text-rose-200'
+                                    pnlTextClass(tradeSummary.totalRealizedPnl)
                                 )}>
-                                    {tradeSummary.totalRealizedPnl >= 0 ? '+' : ''}
+                                    {signedPrefix(tradeSummary.totalRealizedPnl)}
                                     {tradeSummary.totalRealizedPnl.toLocaleString('ko-KR', { maximumFractionDigits: 0 })}
                                     <span className="text-xs font-medium text-slate-600 dark:text-slate-300 ml-1">KRW</span>
                                 </div>
@@ -743,12 +745,10 @@ export default function SessionDetailPage() {
                                             <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-800 dark:bg-slate-950 dark:text-slate-200">평가 불가</span>
                                         ) : (
                                             <span className={cn(
-                                                'inline-flex items-center gap-1 font-semibold px-2 py-0.5 rounded-full text-xs',
-                                                Number(pos.unrealizedPnlPct) >= 0
-                                                    ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200 border border-emerald-100'
-                                                    : 'bg-rose-50 text-rose-800 dark:bg-rose-950 dark:text-rose-200 border border-rose-100'
+                                                'inline-flex items-center gap-1 font-semibold px-2 py-0.5 rounded-full text-xs border',
+                                                pnlBadgeClass(pos.unrealizedPnlPct)
                                             )}>
-                                                {Number(pos.unrealizedPnlPct) > 0 ? '+' : ''}{Number(pos.unrealizedPnlPct).toFixed(2)}%
+                                                {formatSignedPct(Number(pos.unrealizedPnlPct))}
                                             </span>
                                         )}
                                     </td>
@@ -791,12 +791,12 @@ export default function SessionDetailPage() {
                                             <td className="px-6 py-4 font-bold text-slate-800 dark:text-slate-100">{pos.coinPair.replace('KRW-', '')}</td>
                                             <td className="px-6 py-4 text-right font-medium">{avgPrice.toLocaleString()}</td>
                                             <td className="px-6 py-4 text-right font-medium">{qty.toFixed(8)}</td>
-                                            <td className={cn('px-6 py-4 text-right font-bold', pnl >= 0 ? 'text-emerald-800 dark:text-emerald-200' : 'text-rose-800 dark:text-rose-200')}>
-                                                {pnl >= 0 ? '+' : ''}{pnl.toLocaleString(undefined, { maximumFractionDigits: 0 })}
+                                            <td className={cn('px-6 py-4 text-right font-bold', pnlTextClass(pnl))}>
+                                                {signedPrefix(pnl)}{pnl.toLocaleString(undefined, { maximumFractionDigits: 0 })}
                                             </td>
                                             <td className="px-6 py-4 text-right">
-                                                <span className={cn('inline-flex items-center font-semibold px-2 py-0.5 rounded-full text-xs', pnlPct >= 0 ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200 border border-emerald-100' : 'bg-rose-50 text-rose-800 dark:bg-rose-950 dark:text-rose-200 border border-rose-100')}>
-                                                    {pnlPct >= 0 ? '+' : ''}{pnlPct.toFixed(2)}%
+                                                <span className={cn('inline-flex items-center font-semibold px-2 py-0.5 rounded-full text-xs', 'border', pnlBadgeClass(pnlPct))}>
+                                                    {formatSignedPct(pnlPct)}
                                                 </span>
                                             </td>
                                             <td className="px-6 py-4 text-xs text-slate-600 dark:text-slate-300">{pos.openedAt ? new Date(pos.openedAt).toLocaleString() : '-'}</td>
@@ -862,11 +862,11 @@ export default function SessionDetailPage() {
                                                 {ord.realizedPnl != null && (
                                                     <div className={cn(
                                                         'text-sm font-bold',
-                                                        Number(ord.realizedPnl) >= 0 ? 'text-emerald-800 dark:text-emerald-200' : 'text-rose-800 dark:text-rose-200'
+                                                        pnlTextClass(ord.realizedPnl)
                                                     )}>
-                                                        {Number(ord.realizedPnl) >= 0 ? '+' : ''}{Number(ord.realizedPnl).toLocaleString()} KRW
+                                                        {signedPrefix(Number(ord.realizedPnl))}{Number(ord.realizedPnl).toLocaleString()} KRW
                                                         <span className="text-xs font-semibold ml-1">
-                                                            ({Number(ord.realizedPnlPct) >= 0 ? '+' : ''}{Number(ord.realizedPnlPct ?? 0).toFixed(2)}%)
+                                                            ({formatSignedPct(Number(ord.realizedPnlPct ?? 0))})
                                                         </span>
                                                     </div>
                                                 )}

@@ -1,6 +1,7 @@
 'use client';
 
 import { usePaperSessions, useStartPaperSession, useStopPaperSession, useStopAllPaperSessions } from '@/hooks';
+import { pnlTextClass, signedPrefix, formatSignedPct } from '@/lib/pnlColor';
 import { PaperSession, PaperTradingStartRequest, MultiStrategyPaperRequest, StrategyInfo } from '@/lib/types';
 import { strategyApi, systemApi, paperTradingApi } from '@/lib/api';
 import { useState, useEffect } from 'react';
@@ -669,7 +670,6 @@ function SessionCard({ session, badges, onStop, isStopping }: {
 }) {
     const pending = isPendingValuation(session);
     const returnPct = pctOrNull(session.totalReturnPct);
-    const isPositive = (returnPct ?? 0) >= 0;
 
     return (
         <div className="rounded-2xl bg-white dark:bg-[#181a21] border border-[#e5e8eb]/80 dark:border-[#282c38] hover:bg-[#f9fafb] dark:hover:bg-[#20232d] transition-colors px-4 py-3.5 flex flex-wrap items-center gap-x-5 gap-y-2">
@@ -723,18 +723,18 @@ function SessionCard({ session, badges, onStop, isStopping }: {
             <div className="text-right tabular-nums">
                 <div className="text-[11px] text-[#8b95a1]">수익률</div>
                 <div className={cn('text-sm font-bold inline-flex items-center gap-1',
-                    returnPct === null ? 'text-[#8b95a1]' : isPositive ? 'text-[#f04452] dark:text-[#ff5c69]' : 'text-[#3182f6] dark:text-[#4b94ff]')}>
+                    returnPct === null ? 'text-[#8b95a1]' : pnlTextClass(returnPct))}>
                     {returnPct === null ? '수익률 평가 불가' : <>
-                        {isPositive ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />}
-                        {isPositive ? '+' : ''}{returnPct.toFixed(2)}%
+                        {returnPct > 0 ? <TrendingUp className="w-3 h-3" /> : returnPct < 0 ? <TrendingDown className="w-3 h-3" /> : null}
+                        {formatSignedPct(returnPct)}
                     </>}
                 </div>
             </div>
             <div className="text-right tabular-nums">
                 <div className="text-[11px] text-[#8b95a1]">실현 손익 · 누적 수수료</div>
                 <div className="text-sm font-bold">
-                    <span className={Number(session.realizedPnl) >= 0 ? 'text-[#f04452] dark:text-[#ff5c69]' : 'text-[#3182f6] dark:text-[#4b94ff]'}>
-                        {Number(session.realizedPnl) >= 0 ? '+' : ''}{Number(session.realizedPnl).toLocaleString()}
+                    <span className={pnlTextClass(session.realizedPnl)}>
+                        {signedPrefix(Number(session.realizedPnl))}{Number(session.realizedPnl).toLocaleString()}
                     </span>
                     <span className="text-[#8b95a1] font-normal"> · {Number(session.totalFee).toLocaleString()} KRW</span>
                 </div>
