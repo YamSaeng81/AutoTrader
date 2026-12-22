@@ -35,9 +35,9 @@ export function Badge({ tone = 'neutral', children, title }: { tone?: BadgeTone;
 // ── 값 표시 ───────────────────────────────────────────────────────────────────
 
 const TONE_TEXT = {
-  pos: 'text-emerald-700 dark:text-emerald-400',
-  neg: 'text-rose-600 dark:text-rose-400',
-  zero: 'text-[#4e5968] dark:text-[#b0b8c5]',
+  pos: 'text-[#f04452] dark:text-[#ff5c69]',
+  neg: 'text-[#3182f6] dark:text-[#4b94ff]',
+  zero: 'text-[#191f28] dark:text-white',
   unknown: 'text-[#8b95a1] dark:text-[#8b95a1]',
   plain: 'text-[#191f28] dark:text-[#f3f5f8]',
 } as const;

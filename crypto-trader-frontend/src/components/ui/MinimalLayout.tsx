@@ -109,7 +109,7 @@ export function KpiMetricCard({
         tone === 'negative' ? 'text-[#3182f6] dark:text-[#4b94ff]' :
         tone === 'warning' ? 'text-amber-600 dark:text-amber-400' :
         tone === 'active' ? 'text-[#3182f6] dark:text-[#4b94ff]' :
-        'text-[#191f28] dark:text-[#f3f5f8]';
+        'text-[#191f28] dark:text-white';
     return (
         <SurfaceCard padding="md" className="flex flex-col justify-between gap-2.5">
             <div className="flex items-center justify-between gap-2">
