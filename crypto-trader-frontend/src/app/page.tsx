@@ -393,13 +393,22 @@ export default function DashboardPage() {
                     </span>
                 }
                 actions={
-                    <Link
-                        href="/admin/health-check"
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-[#e5e8eb] dark:border-[#282c38] bg-white dark:bg-[#181a21] px-3.5 py-2 text-xs font-semibold text-[#4e5968] dark:text-[#d1d6db] hover:bg-[#f2f4f6] dark:hover:bg-[#20232d] transition-colors"
-                    >
-                        <Zap className="w-3.5 h-3.5 text-[#3182f6] dark:text-[#4b94ff]" />
-                        <span>운영 점검</span>
-                    </Link>
+                    <div className="flex items-center gap-2">
+                        <Link
+                            href="/admin/briefing"
+                            className="inline-flex items-center gap-1.5 rounded-xl bg-[#3182f6] hover:bg-[#1b64da] px-3.5 py-2 text-xs font-bold text-white transition-colors"
+                        >
+                            <ShieldAlert className="w-3.5 h-3.5" />
+                            <span>아침 안전관제</span>
+                        </Link>
+                        <Link
+                            href="/paper-trading/forward"
+                            className="inline-flex items-center gap-1.5 rounded-xl border border-[#e5e8eb] dark:border-[#282c38] bg-white dark:bg-[#181a21] px-3.5 py-2 text-xs font-semibold text-[#4e5968] dark:text-[#d1d6db] hover:bg-[#f2f4f6] dark:hover:bg-[#20232d] transition-colors"
+                        >
+                            <Zap className="w-3.5 h-3.5 text-[#3182f6] dark:text-[#4b94ff]" />
+                            <span>전향 비교 보드</span>
+                        </Link>
+                    </div>
                 }
             />
 

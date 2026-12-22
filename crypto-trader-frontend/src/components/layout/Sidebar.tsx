@@ -24,6 +24,7 @@ const LIVE_SUB_LINKS = [
 
 const PAPER_SUB_LINKS = [
     { href: '/paper-trading', label: '모의투자 세션' },
+    { href: '/paper-trading/forward', label: '전향 비교 보드' },
     { href: '/paper-trading/history', label: '모의 이력' },
     { href: '/backtest', label: '백테스트' },
     { href: '/backtest/compare', label: '전략 비교' },

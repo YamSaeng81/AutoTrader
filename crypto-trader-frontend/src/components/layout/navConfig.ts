@@ -36,7 +36,8 @@ export const navGroups: NavGroup[] = [
             { href: '/backtest',              label: '백테스트 이력',  icon: History, excludePrefix: '/backtest/new|/backtest/compare|/backtest/walk-forward|/backtest/scheduler' },
             { href: '/backtest/new',          label: '새 백테스트',    icon: PlusCircle },
             { href: '/backtest/compare',      label: '전략 비교',      icon: GitCompare },
-            { href: '/paper-trading',         label: '모의투자',       icon: TrendingUp, excludePrefix: '/paper-trading/history' },
+            { href: '/paper-trading',         label: '모의투자',       icon: TrendingUp, excludePrefix: '/paper-trading/history|/paper-trading/forward' },
+            { href: '/paper-trading/forward', label: '전향 검증 보드', icon: FlaskConical },
             { href: '/paper-trading/history', label: '모의투자 이력',  icon: History },
             { href: '/data',                  label: '데이터 수집',    icon: Database },
         ],
@@ -82,6 +83,7 @@ export const navGroups: NavGroup[] = [
         shortLabel: '설정',
         icon: Settings,
         items: [
+            { href: '/admin/briefing',        label: '아침 안전관제',  icon: Shield },
             { href: '/settings/upbit-status', label: 'Upbit 연동 상태', icon: Activity },
             { href: '/settings/upbit-logs',   label: 'Upbit 주문 로그', icon: Activity },
             { href: '/settings/telegram',     label: '텔레그램 이력',   icon: MessageSquare },
