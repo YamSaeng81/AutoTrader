@@ -10,7 +10,7 @@ import type { ApiResponse, DynamicSession, LiveTradingSession } from '@/lib/type
 import { getListViewState } from '@/lib/listViewState';
 import { getHistoryDeleteBlock, historyErrorMessage, requireTradingSessions, sessionDeleteBlock } from '@/lib/tradingHistory';
 import { csvExportApi } from '@/lib/api';
-import { formatSignedPct, pnlBadgeClass, pnlKpiTone, pnlSign, signedPrefix } from '@/lib/pnlColor';
+import { formatSignedKrw, formatSignedPct, pnlBadgeClass, pnlKpiTone, pnlSign } from '@/lib/pnlColor';
 import { num } from '@/lib/sessionDetail/format';
 import { parseWatchlist } from '@/lib/sessionDetail/model';
 import { KpiMetricCard, PageHeader, SurfaceCard } from '@/components/ui/MinimalLayout';
@@ -328,8 +328,8 @@ export default function TradingHistoryPage() {
         <KpiMetricCard label="종료" value={`${stoppedSessions}개`} />
         <KpiMetricCard
           label="장부 누적 손익"
-          value={`${signedPrefix(totalPnl)}${Math.round(totalPnl).toLocaleString('ko-KR')}원`}
-          tone={pnlKpiTone(totalPnl)}
+          value={formatSignedKrw(totalPnl)}
+          tone={pnlKpiTone(totalPnl, 0)}
         />
       </div>
 
@@ -427,7 +427,7 @@ export default function TradingHistoryPage() {
                   const returnPct = row.initialCapital > 0
                     ? ((row.totalAssetKrw - row.initialCapital) / row.initialCapital) * 100
                     : 0;
-                  const sign = pnlSign(returnPct);
+                  const sign = pnlSign(returnPct, 2);
                   const isRunning = row.status === 'RUNNING';
                   const isLive = row.kind === 'LIVE' && row.liveSession !== null;
                   const isDeleting = isLive && deletingId === row.id;
@@ -482,7 +482,7 @@ export default function TradingHistoryPage() {
                         {Math.round(row.totalAssetKrw).toLocaleString('ko-KR')}
                       </td>
                       <td className="px-4 py-3.5 text-right">
-                        <span className={`inline-flex items-center gap-1 font-semibold px-2.5 py-0.5 rounded-full text-xs border tabular-nums ${pnlBadgeClass(returnPct)}`}>
+                        <span className={`inline-flex items-center gap-1 font-semibold px-2.5 py-0.5 rounded-full text-xs border tabular-nums ${pnlBadgeClass(returnPct, 2)}`}>
                           {sign === 'pos' && <TrendingUp className="w-3 h-3" />}
                           {sign === 'neg' && <TrendingDown className="w-3 h-3" />}
                           {formatSignedPct(returnPct)}

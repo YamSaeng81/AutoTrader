@@ -20,9 +20,10 @@ const failed: Summary = { value: '조회 실패' };
 
 export const formatKrwAmount = (n: number) => new Intl.NumberFormat('ko-KR').format(Math.round(n));
 
-/** 퍼센트 포맷: 양수만 '+', 0은 부호 없이 '0.00%', 음수는 '-'. */
+/** 퍼센트 포맷: 표시 반올림 후 양수만 '+', 0(또는 -0.001 등 반올림 0)은 부호 없이 '0.00%'. */
 const formatPct = (n: number) => {
-    const v = Object.is(n, -0) || n === 0 ? 0 : n;
+    const rounded = Number(n.toFixed(2));
+    const v = rounded === 0 ? 0 : rounded;
     return `${v > 0 ? '+' : ''}${v.toFixed(2)}%`;
 };
 
@@ -56,7 +57,8 @@ function livePnlSummary(
     else if (performance.status === 'error' || performance.data?.returnRatePct == null) sub = '수익률 조회 실패';
     else sub = `수익률 ${formatPct(performance.data.returnRatePct)}`;
 
-    const normalized = Object.is(pnl, -0) || pnl === 0 ? 0 : pnl;
+    const rounded = Math.round(pnl);
+    const normalized = rounded === 0 ? 0 : rounded;
     return {
         value: `${normalized > 0 ? '+' : ''}${formatKrwAmount(normalized)} KRW`,
         sub,

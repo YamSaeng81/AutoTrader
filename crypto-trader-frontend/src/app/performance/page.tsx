@@ -8,7 +8,7 @@ import { EntryPauseNotice } from '@/components/trading/EntryPauseNotice';
 import { useDynamicSessions } from '@/hooks';
 import { tradingApi, logsApi } from '@/lib/api';
 import { getListViewState } from '@/lib/listViewState';
-import { formatSignedPct, pnlTextClass, signedPrefix } from '@/lib/pnlColor';
+import { formatSignedKrw, formatSignedPct, pnlTextClass } from '@/lib/pnlColor';
 import { num } from '@/lib/sessionDetail/format';
 import { parseWatchlist } from '@/lib/sessionDetail/model';
 import {
@@ -17,8 +17,8 @@ import {
 } from '@/lib/performanceView';
 import type { PerformanceSummary, SessionPerformance, RegimeStat, RegimeChangeLog } from '@/lib/types';
 
-function pnlClass(n: number | null | undefined): string {
-    return pnlTextClass(n);
+function pnlClass(n: number | null | undefined, decimals?: number): string {
+    return pnlTextClass(n, decimals);
 }
 
 function ratioClass(n: number | null | undefined): string {
@@ -300,10 +300,10 @@ function DynamicRealPerformanceSection({ showRunningOnly }: { showRunningOnly: b
                                         </td>
                                         <td className="py-3 px-4 text-right tabular-nums">{init.ok ? `${Math.round(init.v).toLocaleString('ko-KR')}원` : '—'}</td>
                                         <td className="py-3 px-4 text-right font-semibold tabular-nums">{total.ok ? `${Math.round(total.v).toLocaleString('ko-KR')}원` : '—'}</td>
-                                        <td className={`py-3 px-4 text-right font-semibold tabular-nums ${pnlClass(pnl)}`}>
-                                            {pnl === null ? '—' : `${signedPrefix(pnl)}${Math.round(pnl).toLocaleString('ko-KR')}원`}
+                                        <td className={`py-3 px-4 text-right font-semibold tabular-nums ${pnlClass(pnl, 0)}`}>
+                                            {pnl === null ? '—' : formatSignedKrw(pnl)}
                                         </td>
-                                        <td className={`py-3 px-4 text-right font-semibold tabular-nums ${pnlClass(retPct)}`}>
+                                        <td className={`py-3 px-4 text-right font-semibold tabular-nums ${pnlClass(retPct, 2)}`}>
                                             {retPct === null ? '—' : formatSignedPct(retPct)}
                                         </td>
                                         <td className="py-3 px-4 text-right">

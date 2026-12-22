@@ -11,7 +11,7 @@ import { accountApi, tradingApi, settingsApi } from '@/lib/api';
 import type { BenchmarkAlpha } from '@/lib/api';
 import type { SystemMetrics, PerformanceSummary, AccountSummary, TrialCostCapView } from '@/lib/types';
 import { formatKrwAmount as fmt, getDashboardSummary } from '@/lib/dashboardSummary';
-import { formatSignedPct, pnlSign, pnlTextClass, signedPrefix } from '@/lib/pnlColor';
+import { formatSignedKrw, formatSignedPct, pnlSign, pnlTextClass } from '@/lib/pnlColor';
 import { parseWatchlist } from '@/lib/sessionDetail/model';
 import { num } from '@/lib/sessionDetail/format';
 import { fmtOrderQuantity } from '@/lib/utils';
@@ -509,7 +509,7 @@ export default function DashboardPage() {
                                             {s.totalAssetKrw !== null ? `${fmt(s.totalAssetKrw)}원` : '미확인'}
                                         </p>
                                         {s.retPct !== null && (
-                                            <p className={`text-xs font-semibold ${pnlTextClass(s.retPct)}`}>
+                                            <p className={`text-xs font-semibold ${pnlTextClass(s.retPct, 2)}`}>
                                                 {formatSignedPct(s.retPct)}
                                             </p>
                                         )}
@@ -764,8 +764,8 @@ export default function DashboardPage() {
                                                 </span>
                                             </div>
                                             <div className="text-right tabular-nums">
-                                                <p className={`text-xs font-bold ${pnlTextClass(pos.unrealizedPnl)}`}>
-                                                    {signedPrefix(pos.unrealizedPnl)}{fmt(pos.unrealizedPnl)} KRW
+                                                <p className={`text-xs font-bold ${pnlTextClass(pos.unrealizedPnl, 0)}`}>
+                                                    {formatSignedKrw(pos.unrealizedPnl, ' KRW')}
                                                 </p>
                                                 <p className="text-[11px] text-[#8b95a1]">미실현 손익</p>
                                             </div>
