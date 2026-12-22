@@ -12,7 +12,7 @@ type Summary = {
 };
 
 type Session = { status: string };
-type DynamicSessionLike = { status?: unknown; tradingMode?: unknown };
+type DynamicSessionLike = { status?: unknown; tradingMode?: unknown; [key: string]: unknown };
 type Strategy = { isActive: boolean };
 
 const loading: Summary = { value: '조회 중' };
