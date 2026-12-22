@@ -30,3 +30,9 @@
 - [ ] 프런트가 `dynamicRealSessions`/`dynamicSummary` 를 선택적으로 읽는지 확인(없어도 기존 화면 정상)
 - [ ] FD13 latency: 승인 시 V104 번호 선점 여부 확인 후 설계서 §2~§6 대로 별도 커밋
 - [ ] 배포는 별도 승인·런북 절차로
+
+## 보강 커밋 (2026-12-22, 이전 커밋 `d70ca6ca` 위)
+- `DynamicSessionRepository.findByTradingModeAndStatusNot` 추가 — 서비스가 `("REAL","DELETED")` 로 저장소에서 바로 거른다(findAll 제거). 테스트는 이 메서드를 목으로 두고 `findAll` 미호출을 검증.
+- `splitMessage`: 상한을 `min(maxLength, 4096)` 으로 묶고 0 이하는 기본 3,900. `(i/N)\n` 머리말 길이를 청크 수가 안정될 때까지 다시 계산해 모든 청크가 상한 이하. 머리말을 못 담는 극소 상한은 머리말 없이 자른다. 테스트 추가: maxLength=5000, 1,000개 넘는 청크(max=20), 0·음수 상한.
+- Gradle(`--offline`, 지정 4종 + `*Telegram*`): BUILD SUCCESSFUL, 90건 통과·실패 0 (지정 4종 36건: Split 8, DynamicSummary 4, Fd13 19, Parity 5).
+- 이 보강 커밋 SHA는 커밋 후 `git log -1` 로 확인한다(자기 SHA는 커밋 안에 적을 수 없음).
