@@ -85,3 +85,38 @@ def test_cli_writes_json_and_markdown_files(tmp_path: Path) -> None:
     payload = json.loads(out_json.read_text(encoding="utf-8"))
     assert payload["overall_decision"] == "READY_FOR_JAN_REVIEW"
     assert "# 12월 말 종합 평가 자동 판정 요약" in out_md.read_text(encoding="utf-8")
+
+
+def test_missing_safety_sections_fails_closed(tmp_path: Path) -> None:
+    """보호 66세션 건수만 있고 [1/7]~[4/7] 필수 안전 자료가 누락되면 반드시 FAIL·종료코드 2를 반환한다."""
+    minimal_only_prot66 = (
+        "=== [7/7-C] 보호 66세션 ===\n"
+        " status  | session_cnt \n"
+        "---------+-------------\n"
+        " RUNNING |          63\n"
+        " STOPPED |           3\n"
+        "(2 rows)\n"
+    )
+    summary = evaluate_report_text(minimal_only_prot66)
+    assert summary.overall_decision == "HOLD_FOR_INVESTIGATION"
+    gate_map = {g.code: g.status for g in summary.gates}
+    assert gate_map["G_SECTIONS"] == "FAIL"
+    assert gate_map["G_SETTLE"] == "FAIL"
+    assert gate_map["G_LEDGER"] == "FAIL"
+    assert gate_map["G_EQUITY"] == "FAIL"
+    assert gate_map["G_PROT66"] == "PASS"
+
+    p = tmp_path / "partial.txt"
+    p.write_text(minimal_only_prot66, encoding="utf-8")
+    assert main([str(p)]) == 2
+
+
+def test_non_numeric_settlement_field_fails_closed() -> None:
+    """[2/7-B] 미결 주문 열이 비어 있거나 비숫자이면 0으로 통과시키지 않고 FAIL 처리한다."""
+    text = REHEARSAL_REPORT.read_text(encoding="utf-8").replace(
+        " 0 |                0", "   |                0", 1
+    )
+    summary = evaluate_report_text(text)
+    assert summary.overall_decision == "HOLD_FOR_INVESTIGATION"
+    gate_map = {g.code: g.status for g in summary.gates}
+    assert gate_map["G_SETTLE"] == "FAIL"

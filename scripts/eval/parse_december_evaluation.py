@@ -158,10 +158,38 @@ def evaluate_report_text(text: str) -> EvaluationSummary:
     gates: list[GateCheck] = []
     recommendations: list[str] = []
 
-    # Gate 1: 실거래 미결 주문 · 정산 대기 0건
-    unresolved_total = sum(_to_int(r.get("unresolved_cnt")) or 0 for r in order_settlement)
-    acct_pending_total = sum(_to_int(r.get("acct_pending_cnt")) or 0 for r in order_settlement)
-    if unresolved_total == 0 and acct_pending_total == 0:
+    # Gate 0: 필수 안전 섹션 존재 여부 (Fail-Closed)
+    required_tags = ("1/7", "2/7-B", "3/7", "4/7", "7/7-C")
+    missing_tags = [tag for tag in required_tags if not sections.get(tag) or not parse_psql_table(sections.get(tag, []))]
+    if not missing_tags:
+        gates.append(GateCheck("G_SECTIONS", "필수 안전 섹션 구비", "PASS", f"필수 {len(required_tags)}개 섹션 모두 파싱 완료"))
+    else:
+        gates.append(
+            GateCheck(
+                "G_SECTIONS",
+                "필수 안전 섹션 구비",
+                "FAIL",
+                f"필수 안전 섹션 누락 또는 빈 표: {', '.join(missing_tags)} — 불완전 리포트로 전환 불가",
+            )
+        )
+
+    # Gate 1: 실거래 미결 주문 · 정산 대기 0건 (Fail-Closed: 행 누락·숫자 파싱 불가 시 FAIL)
+    bad_settle_rows: list[str] = []
+    unresolved_total = 0
+    acct_pending_total = 0
+    for r in order_settlement:
+        u = _to_int(r.get("unresolved_cnt"))
+        a = _to_int(r.get("acct_pending_cnt"))
+        if u is None or a is None:
+            bad_settle_rows.append(f"{r.get('kind','?')}#{r.get('sid','?')}(unresolved={r.get('unresolved_cnt')},acct={r.get('acct_pending_cnt')})")
+        else:
+            unresolved_total += u
+            acct_pending_total += a
+    if not order_settlement:
+        gates.append(GateCheck("G_SETTLE", "실거래 미결 주문 · 정산 대기", "FAIL", "[2/7-B] 주문 정산 표 누락 — 확인 불가"))
+    elif bad_settle_rows:
+        gates.append(GateCheck("G_SETTLE", "실거래 미결 주문 · 정산 대기", "FAIL", "필드 해석 불가: " + ", ".join(bad_settle_rows)))
+    elif unresolved_total == 0 and acct_pending_total == 0:
         gates.append(GateCheck("G_SETTLE", "실거래 미결 주문 · 정산 대기", "PASS", "미결 0건, 정산 대기 0건"))
     else:
         gates.append(
@@ -173,28 +201,42 @@ def evaluate_report_text(text: str) -> EvaluationSummary:
             )
         )
 
-    # Gate 2: FD02 자금 원장 체인 정합성
+    # Gate 2: FD02 자금 원장 체인 정합성 (Fail-Closed: 빈 표·숫자 파싱 불가 시 FAIL)
     bad_ledger: list[str] = []
     for r in ledger_chain:
         chain_diff = _to_float(r.get("chain_diff"))
         avail_diff = _to_float(r.get("vs_session_avail"))
-        null_anchor = _to_int(r.get("null_anchor_cnt")) or 0
+        null_anchor = _to_int(r.get("null_anchor_cnt"))
         if (
             chain_diff is None
             or abs(chain_diff) > MAX_LEDGER_CHAIN_DIFF
             or avail_diff is None
             or abs(avail_diff) > MAX_SESSION_AVAIL_DIFF
+            or null_anchor is None
             or null_anchor > 0
         ):
-            bad_ledger.append(f"{r.get('kind')}#{r.get('sid')}(chain={r.get('chain_diff')},avail={r.get('vs_session_avail')},null={null_anchor})")
-    if not bad_ledger:
+            bad_ledger.append(f"{r.get('kind')}#{r.get('sid')}(chain={r.get('chain_diff')},avail={r.get('vs_session_avail')},null={r.get('null_anchor_cnt')})")
+    if not ledger_chain:
+        gates.append(GateCheck("G_LEDGER", "FD02 자금 원장 체인 정합성", "FAIL", "[3/7] 원장 체인 표 누락 — 확인 불가"))
+    elif not bad_ledger:
         gates.append(GateCheck("G_LEDGER", "FD02 자금 원장 체인 정합성", "PASS", f"검증 {len(ledger_chain)}세션 오차 0.00"))
     else:
-        gates.append(GateCheck("G_LEDGER", "FD02 자금 원장 체인 정합성", "FAIL", "불일치: " + ", ".join(bad_ledger)))
+        gates.append(GateCheck("G_LEDGER", "FD02 자금 원장 체인 정합성", "FAIL", "불일치/해석 불가: " + ", ".join(bad_ledger)))
 
-    # Gate 3: FD03 자산 곡선 미판정 공백
-    unjudged_total = sum(_to_int(r.get("unjudged_cnt")) or 0 for r in equity_snapshots)
-    if unjudged_total == 0:
+    # Gate 3: FD03 자산 곡선 미판정 공백 (Fail-Closed: 빈 표·비숫자 시 FAIL)
+    bad_equity_rows: list[str] = []
+    unjudged_total = 0
+    for r in equity_snapshots:
+        uj = _to_int(r.get("unjudged_cnt"))
+        if uj is None:
+            bad_equity_rows.append(f"{r.get('kind','?')}#{r.get('sid','?')}(unjudged={r.get('unjudged_cnt')})")
+        else:
+            unjudged_total += uj
+    if not equity_snapshots:
+        gates.append(GateCheck("G_EQUITY", "FD03 자산 곡선 미판정 공백", "FAIL", "[4/7] 자산 곡선 표 누락 — 확인 불가"))
+    elif bad_equity_rows:
+        gates.append(GateCheck("G_EQUITY", "FD03 자산 곡선 미판정 공백", "FAIL", "필드 해석 불가: " + ", ".join(bad_equity_rows)))
+    elif unjudged_total == 0:
         gates.append(GateCheck("G_EQUITY", "FD03 자산 곡선 미판정 공백", "PASS", f"미판정 0건 ({len(equity_snapshots)}세션)"))
     else:
         gates.append(GateCheck("G_EQUITY", "FD03 자산 곡선 미판정 공백", "WARN", f"미판정 스냅샷 {unjudged_total}건 확인 필요"))
