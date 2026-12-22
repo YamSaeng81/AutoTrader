@@ -1,5 +1,6 @@
 'use client';
 
+import { PageHeader } from '@/components/ui/MinimalLayout';
 import { ExitReason } from '@/components/ExitReason';
 
 import { useRef, useState } from 'react';
@@ -179,19 +180,15 @@ export default function UpbitLogsPage() {
     return (
         <div className="space-y-6 animate-in fade-in duration-500">
             {/* 헤더 */}
-            <div className="flex items-center justify-between flex-wrap gap-3">
-                <div>
-                    <h1 className="text-2xl font-bold text-slate-800 dark:text-slate-100 tracking-tight">Upbit 주문 로그</h1>
-                    <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">
-                        거래소 주문 제출 및 상태 변경 이력{!isError && orderPage && ` (총 ${totalElements.toLocaleString()}건)`}
-                    </p>
-                </div>
-                <div className="flex items-center gap-2">
+            <PageHeader
+                title="Upbit 주문 로그"
+                subtitle={`거래소 주문 제출 및 상태 변경 이력${!isError && orderPage ? ` (총 ${totalElements.toLocaleString()}건)` : ''}`}
+                actions={<>
                     <button
                         onClick={handleExport}
                         disabled={exporting}
                         title="현재 날짜·세션 필터 기준으로 주문 로그를 CSV(Excel)로 내려받습니다"
-                        className="flex items-center gap-2 px-3 py-2 rounded-lg border border-emerald-200 dark:border-emerald-700/50 bg-emerald-50 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900 text-sm transition-colors disabled:opacity-50"
+                        className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#3182f6] hover:bg-[#1b64da] text-white font-semibold text-sm transition-colors disabled:opacity-50"
                     >
                         {exporting
                             ? <Loader2 className="w-4 h-4 animate-spin" />
@@ -201,13 +198,13 @@ export default function UpbitLogsPage() {
                     <button
                         onClick={() => refetch()}
                         disabled={isFetching}
-                        className="flex items-center gap-2 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 text-sm transition-colors disabled:opacity-50"
+                        className="flex items-center gap-2 px-3 py-2 bg-[#f2f4f6] hover:bg-[#e5e8eb] dark:bg-[#20232d] dark:hover:bg-[#282c38] text-[#4e5968] dark:text-[#c9ced6] rounded-xl font-semibold text-sm transition-colors disabled:opacity-50"
                     >
                         <RefreshCw className={cn('w-4 h-4', isFetching && 'animate-spin')} />
                         새로고침
                     </button>
-                </div>
-            </div>
+                </>}
+            />
 
             {exportError && (
                 <p role="alert" className="text-sm text-rose-800 dark:text-rose-300">CSV 내보내기에 실패했습니다.</p>
@@ -226,7 +223,7 @@ export default function UpbitLogsPage() {
                                 className={cn(
                                     'px-3 py-1.5 rounded-md text-xs font-medium transition-colors',
                                     datePreset === f.value
-                                        ? 'bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 shadow-sm'
+                                        ? 'bg-white dark:bg-slate-700 text-[#191f28] dark:text-[#f3f5f8] shadow-sm'
                                         : 'text-slate-600 dark:text-slate-300 hover:text-slate-700 dark:hover:text-slate-300'
                                 )}
                             >
@@ -343,7 +340,7 @@ export default function UpbitLogsPage() {
                                 className={cn(
                                     'px-3 py-1.5 rounded-md text-xs font-medium transition-colors',
                                     stateFilter === f.value
-                                        ? 'bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 shadow-sm'
+                                        ? 'bg-white dark:bg-slate-700 text-[#191f28] dark:text-[#f3f5f8] shadow-sm'
                                         : 'text-slate-600 dark:text-slate-300 hover:text-slate-700 dark:hover:text-slate-300'
                                 )}
                             >
@@ -361,7 +358,7 @@ export default function UpbitLogsPage() {
                                 className={cn(
                                     'px-3 py-1.5 rounded-md text-xs font-medium transition-colors',
                                     sideFilter === f.value
-                                        ? 'bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 shadow-sm'
+                                        ? 'bg-white dark:bg-slate-700 text-[#191f28] dark:text-[#f3f5f8] shadow-sm'
                                         : 'text-slate-600 dark:text-slate-300 hover:text-slate-700 dark:hover:text-slate-300'
                                 )}
                             >
@@ -373,7 +370,7 @@ export default function UpbitLogsPage() {
             </div>
 
             {/* 본문 */}
-            <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden">
+            <div className="rounded-2xl bg-white dark:bg-[#181a21] border border-[#e5e8eb]/80 dark:border-[#282c38] shadow-[0_2px_12px_rgba(15,23,42,0.03)] overflow-hidden">
                 {isError ? (
                     <div role="alert" className="flex flex-wrap items-center justify-center gap-3 p-6 text-sm text-rose-800 dark:text-rose-300">
                         주문 내역을 불러오지 못했습니다.

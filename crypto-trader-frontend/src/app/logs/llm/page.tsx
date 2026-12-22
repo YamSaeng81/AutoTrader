@@ -1,5 +1,6 @@
 'use client';
 
+import { PageHeader } from '@/components/ui/MinimalLayout';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { AccessibleDialog } from '@/components/AccessibleDialog';
@@ -33,9 +34,9 @@ const PROVIDER_STYLE: Record<string, string> = {
 
 function StatCard({ label, value, sub }: { label: string; value: string | number; sub?: string }) {
     return (
-        <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-500 p-4">
+        <div className="rounded-2xl bg-white dark:bg-[#181a21] border border-[#e5e8eb]/80 dark:border-[#282c38] shadow-[0_2px_12px_rgba(15,23,42,0.03)] p-4">
             <div className="text-xs text-slate-600 dark:text-slate-300 mb-1">{label}</div>
-            <div className="text-xl font-bold text-slate-800 dark:text-slate-100">{value}</div>
+            <div className="text-xl font-bold text-[#191f28] dark:text-[#f3f5f8]">{value}</div>
             {sub && <div className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">{sub}</div>}
         </div>
     );
@@ -175,10 +176,7 @@ export default function LlmLogPage() {
             <div className="max-w-6xl mx-auto space-y-6">
 
                 {/* 헤더 */}
-                <div className="flex items-center gap-3">
-                    <Bot className="w-6 h-6 text-slate-600 dark:text-slate-300" />
-                    <h1 className="text-xl font-bold text-slate-800 dark:text-slate-100">LLM 호출 로그</h1>
-                </div>
+                <PageHeader title="LLM 호출 로그" badge={<Bot aria-hidden="true" className="w-5 h-5 text-[#8b95a1]" />} />
 
                 {/* 통계 카드 */}
                 {statsQuery.isError ? (
@@ -195,14 +193,14 @@ export default function LlmLogPage() {
                             <StatCard label="전체 호출" value={(stats.totalCallCount ?? 0).toLocaleString()} />
                         </div>
                         <div className="grid sm:grid-cols-2 gap-4">
-                            <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-500 p-4">
+                            <div className="rounded-2xl bg-white dark:bg-[#181a21] border border-[#e5e8eb]/80 dark:border-[#282c38] shadow-[0_2px_12px_rgba(15,23,42,0.03)] p-4">
                                 <div className="flex items-center gap-2 mb-3">
                                     <BarChart2 className="w-4 h-4 text-slate-600 dark:text-slate-300" />
                                     <span className="text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wide">Task별 토큰</span>
                                 </div>
                                 <TokenBreakdown rows={stats.byTask} keyLabel="task" />
                             </div>
-                            <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-500 p-4">
+                            <div className="rounded-2xl bg-white dark:bg-[#181a21] border border-[#e5e8eb]/80 dark:border-[#282c38] shadow-[0_2px_12px_rgba(15,23,42,0.03)] p-4">
                                 <div className="flex items-center gap-2 mb-3">
                                     <Coins className="w-4 h-4 text-slate-600 dark:text-slate-300" />
                                     <span className="text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wide">Provider별 토큰</span>
@@ -215,7 +213,7 @@ export default function LlmLogPage() {
 
                 {/* 필터 */}
                 <div className="flex flex-wrap gap-3">
-                    <div className="flex flex-wrap items-center gap-1 bg-white dark:bg-slate-800 rounded-xl border border-slate-500 p-1">
+                    <div className="flex flex-wrap items-center gap-1 rounded-2xl bg-white dark:bg-[#181a21] border border-[#e5e8eb]/80 dark:border-[#282c38] shadow-[0_2px_12px_rgba(15,23,42,0.03)] p-1">
                         {TASK_OPTIONS.map(t => (
                             <button
                                 key={t}
@@ -230,7 +228,7 @@ export default function LlmLogPage() {
                             >{t}</button>
                         ))}
                     </div>
-                    <div className="flex flex-wrap items-center gap-1 bg-white dark:bg-slate-800 rounded-xl border border-slate-500 p-1">
+                    <div className="flex flex-wrap items-center gap-1 rounded-2xl bg-white dark:bg-[#181a21] border border-[#e5e8eb]/80 dark:border-[#282c38] shadow-[0_2px_12px_rgba(15,23,42,0.03)] p-1">
                         {PROVIDER_OPTIONS.map(p => (
                             <button
                                 key={p}
@@ -248,7 +246,7 @@ export default function LlmLogPage() {
                 </div>
 
                 {/* 로그 테이블 */}
-                <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-500 overflow-hidden">
+                <div className="rounded-2xl bg-white dark:bg-[#181a21] border border-[#e5e8eb]/80 dark:border-[#282c38] shadow-[0_2px_12px_rgba(15,23,42,0.03)] overflow-hidden">
                     {logsQuery.isError ? (
                         <InlineQueryError message="호출 로그를 불러오지 못했습니다." retry={() => logsQuery.refetch()} fetching={logsQuery.isFetching} />
                     ) : logsQuery.isPending ? (

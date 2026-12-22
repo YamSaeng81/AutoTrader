@@ -6,6 +6,7 @@ import { settingsApi, ServerLogEntry } from '@/lib/api';
 import { requireApiSuccess } from '@/lib/apiFeedback';
 import { maskProtectedLogMessage } from '@/lib/serverLogProtection.mjs';
 import { cn } from '@/lib/utils';
+import { PageHeader } from '@/components/ui/MinimalLayout';
 import { RefreshCw, Terminal, ArrowDownToLine, Search, X } from 'lucide-react';
 
 const LEVEL_FILTERS = [
@@ -86,13 +87,12 @@ export default function ServerLogsPage() {
     return (
         <div className="space-y-4 h-full min-w-0 flex flex-col">
             {/* 헤더 */}
-            <div className="flex items-start justify-between gap-4 shrink-0 flex-wrap">
-                <div>
-                    <div className="flex items-center gap-2">
-                        <Terminal className="w-5 h-5 text-indigo-700 dark:text-indigo-300" />
-                        <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100">서버 로그</h1>
-                    </div>
-                    {!isError && res && <p className="text-sm text-slate-600 dark:text-slate-300 mt-0.5">
+            <div className="shrink-0">
+            <PageHeader
+                title="서버 로그"
+                badge={<>
+                    <Terminal aria-hidden="true" className="w-5 h-5 text-[#3182f6] dark:text-[#4b94ff]" />
+                    {!isError && res && <span className="text-[13px] font-medium text-[#8b95a1]">
                         인메모리 버퍼 최근 {returned.toLocaleString()}개
                         {filtered !== total && (
                             <span className="ml-2 text-amber-800 dark:text-amber-300">
@@ -102,9 +102,9 @@ export default function ServerLogsPage() {
                         {updatedTime && (
                             <span className="ml-2 text-slate-600 dark:text-slate-300">· {updatedTime} 기준</span>
                         )}
-                    </p>}
-                </div>
-                <div className="flex items-center gap-2">
+                    </span>}
+                </>}
+                actions={<>
                     {/* 자동 갱신 토글 */}
                     <button
                         onClick={() => setAutoRefresh(p => !p)}
@@ -121,12 +121,13 @@ export default function ServerLogsPage() {
                     <button
                         onClick={() => refetch()}
                         disabled={isFetching}
-                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white text-slate-700 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 text-xs font-medium border border-slate-300 dark:border-slate-600 transition-colors disabled:opacity-50"
+                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#f2f4f6] text-[#4e5968] hover:bg-[#e5e8eb] dark:bg-[#20232d] dark:text-[#c9ced6] dark:hover:bg-[#282c38] text-xs font-semibold transition-colors disabled:opacity-50"
                     >
                         <RefreshCw className={cn('w-3.5 h-3.5', isFetching && 'animate-spin')} />
                         새로고침
                     </button>
-                </div>
+                </>}
+            />
             </div>
 
             {/* 필터 바 */}
@@ -165,7 +166,7 @@ export default function ServerLogsPage() {
                             onChange={e => setInputVal(e.target.value)}
                             onKeyDown={e => e.key === 'Enter' && applyKeyword()}
                             placeholder="키워드 검색 (Enter 적용)"
-                            className="w-full pl-8 pr-7 py-1.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-600 dark:placeholder:text-slate-300 focus:outline-none focus:border-indigo-500"
+                            className="w-full pl-8 pr-7 py-1.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded text-xs text-[#191f28] dark:text-[#f3f5f8] placeholder:text-slate-600 dark:placeholder:text-slate-300 focus:outline-none focus:border-indigo-500"
                         />
                         {inputVal && (
                             <button
@@ -179,7 +180,7 @@ export default function ServerLogsPage() {
                     </div>
                     <button
                         onClick={applyKeyword}
-                        className="px-2.5 py-1.5 bg-indigo-700 hover:bg-indigo-800 text-white rounded text-xs font-medium transition-colors"
+                        className="px-2.5 py-1.5 rounded-xl bg-[#3182f6] hover:bg-[#1b64da] text-white font-semibold text-xs transition-colors"
                     >
                         검색
                     </button>

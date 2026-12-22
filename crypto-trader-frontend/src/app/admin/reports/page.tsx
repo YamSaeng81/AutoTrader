@@ -1,5 +1,6 @@
 'use client';
 
+import { PageHeader } from '@/components/ui/MinimalLayout';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { AdminFeedback } from '@/components/AdminFeedback';
@@ -96,22 +97,22 @@ export default function ReportsPage() {
     };
 
     return (
-        <div className="min-w-0 space-y-6 [overflow-wrap:anywhere] text-slate-900 dark:text-slate-100">
-            <div className="flex flex-wrap items-center gap-3">
-                <BookOpen className="w-6 h-6 text-indigo-800 dark:text-indigo-300" />
-                <h1 className="text-2xl font-bold">Notion 보고서</h1>
-                <a href="/admin/health-check" className="text-sm text-slate-800 underline underline-offset-2 dark:text-slate-200">운영 건전성·데이터 품질</a>
-            </div>
+        <div className="min-w-0 space-y-6 [overflow-wrap:anywhere] text-[#191f28] dark:text-[#f3f5f8]">
+            <PageHeader
+                title="Notion 보고서"
+                badge={<BookOpen aria-hidden="true" className="w-5 h-5 text-[#3182f6] dark:text-[#4b94ff]" />}
+                actions={<a href="/admin/health-check" className="rounded-xl bg-[#f2f4f6] px-3 py-2 text-sm font-semibold text-[#4e5968] underline underline-offset-2 hover:bg-[#e5e8eb] dark:bg-[#20232d] dark:text-[#c9ced6] dark:hover:bg-[#282c38]">운영 건전성·데이터 품질</a>}
+            />
 
             {/* Notion 설정 */}
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl p-5 space-y-4">
+            <div className="rounded-2xl bg-white dark:bg-[#181a21] border border-[#e5e8eb]/80 dark:border-[#282c38] shadow-[0_2px_12px_rgba(15,23,42,0.03)] p-5 space-y-4">
                 <div className="flex flex-wrap items-center justify-between">
                     <h2 className="text-lg font-semibold text-indigo-800 dark:text-indigo-300">Notion 연동 설정</h2>
                     {configDirty && (
                         <button
                             onClick={handleSaveConfig}
                             disabled={saveAction.pending || configQuery.isFetching}
-                            className="flex flex-wrap items-center gap-2 px-4 py-2 bg-indigo-700 text-white hover:bg-indigo-800 rounded-lg text-sm disabled:opacity-50 transition-colors"
+                            className="flex flex-wrap items-center gap-2 px-4 py-2 rounded-xl bg-[#3182f6] hover:bg-[#1b64da] text-white font-semibold text-sm disabled:opacity-50 transition-colors"
                         >
                             <Save className="w-4 h-4" />
                             {saveAction.pending ? '저장 중...' : '저장'}
@@ -184,7 +185,7 @@ export default function ReportsPage() {
             </div>
 
             {/* 수동 트리거 */}
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl p-5">
+            <div className="rounded-2xl bg-white dark:bg-[#181a21] border border-[#e5e8eb]/80 dark:border-[#282c38] shadow-[0_2px_12px_rgba(15,23,42,0.03)] p-5">
                 <h2 className="text-lg font-semibold text-indigo-800 dark:text-indigo-300 mb-4">보고서 즉시 생성</h2>
                 <div className="flex flex-wrap items-center gap-3">
                     <div>
@@ -213,7 +214,7 @@ export default function ReportsPage() {
             </div>
 
             {/* 보고서 이력 */}
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl p-5">
+            <div className="rounded-2xl bg-white dark:bg-[#181a21] border border-[#e5e8eb]/80 dark:border-[#282c38] shadow-[0_2px_12px_rgba(15,23,42,0.03)] p-5">
                 <div className="flex flex-wrap items-center justify-between mb-4">
                     <h2 className="text-lg font-semibold text-indigo-800 dark:text-indigo-300">보고서 이력</h2>
                     <button aria-label="보고서 이력 새로고침" onClick={() => void logsQuery.refetch()} disabled={logsQuery.isFetching} className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition-colors">

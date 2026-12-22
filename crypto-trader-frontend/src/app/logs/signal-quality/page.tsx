@@ -1,5 +1,7 @@
 'use client';
 
+import { PageHeader } from '@/components/ui/MinimalLayout';
+import { pnlTextClass } from '@/lib/pnlColor';
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { logApi, logsApi, csvExportApi } from '@/lib/api';
@@ -38,8 +40,7 @@ function ret(value: number | null, evaluated: number) {
 }
 
 function retClass(value: number | null) {
-    if (value === null || value === 0) return 'text-slate-700 dark:text-slate-300';
-    return value > 0 ? 'text-emerald-800 dark:text-emerald-300' : 'text-rose-800 dark:text-rose-300';
+    return pnlTextClass(value);
 }
 
 function rateClass(value: number | null) {
@@ -91,7 +92,7 @@ function BlockedVsExecutedSection({ data }: { data: BlockedVsExecutedStats }) {
     const blockedHigher = blockedRate !== null && executedRate !== null && blockedRate > executedRate + 0.05;
 
     return (
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 min-w-0 shadow-sm overflow-hidden">
+        <div className="rounded-2xl bg-white dark:bg-[#181a21] border border-[#e5e8eb]/80 dark:border-[#282c38] shadow-[0_2px_12px_rgba(15,23,42,0.03)] min-w-0 overflow-hidden">
             {/* 헤더 */}
             <div className="px-4 py-4 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 sm:px-6">
                 <div>
@@ -225,7 +226,7 @@ function StrategyWeightsPanel() {
     }> | undefined;
 
     return (
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 min-w-0 shadow-sm overflow-hidden">
+        <div className="rounded-2xl bg-white dark:bg-[#181a21] border border-[#e5e8eb]/80 dark:border-[#282c38] shadow-[0_2px_12px_rgba(15,23,42,0.03)] min-w-0 overflow-hidden">
             <div className="px-4 py-4 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 sm:px-6">
                 <div>
                     <h2 className="text-sm font-semibold text-slate-700 dark:text-slate-200">전략 가중치 (자동 조정)</h2>
@@ -279,8 +280,7 @@ function StrategyWeightsPanel() {
                                                 <span className="font-medium text-slate-700 dark:text-slate-300">{s.name}</span>
                                                 <div className="flex items-center gap-1.5">
                                                     {data.hasOverride && diff !== 0 && (
-                                                        <span className={cn('text-[9px] font-semibold',
-                                                            diff > 0 ? 'text-emerald-800 dark:text-emerald-300' : 'text-rose-800 dark:text-rose-300')}>
+                                                        <span className={cn('text-[9px] font-semibold', pnlTextClass(diff))}>
                                                             {diff > 0 ? '+' : ''}{diff}%p
                                                         </span>
                                                     )}
@@ -333,7 +333,7 @@ function HourlyHeatmap({ data }: { data: SignalStatsByHour[] }) {
     }).sort((a, b) => b.rate - a.rate);
 
     return (
-        <section aria-labelledby="hourly-heatmap" className="min-w-0 rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900">
+        <section aria-labelledby="hourly-heatmap" className="min-w-0 rounded-2xl bg-white dark:bg-[#181a21] border border-[#e5e8eb]/80 dark:border-[#282c38] shadow-[0_2px_12px_rgba(15,23,42,0.03)]">
             <header className="border-b border-slate-100 px-4 py-4 dark:border-slate-800 sm:px-6">
                 <h2 id="hourly-heatmap" className="text-sm font-semibold text-slate-700 dark:text-slate-200">시간대별 신호 품질 (KST)</h2>
                 <p className="mt-0.5 text-xs text-slate-700 dark:text-slate-300">4h 적중률 · 시간대를 선택하면 평가 건수와 평균 수익을 확인할 수 있습니다.</p>
@@ -448,14 +448,14 @@ function SummaryCard({ label, value, sub, icon: Icon, accent }: {
     icon: React.ComponentType<{ className?: string }>; accent: string;
 }) {
     return (
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 min-w-0 p-3 shadow-sm sm:p-5">
+        <div className="rounded-2xl bg-white dark:bg-[#181a21] border border-[#e5e8eb]/80 dark:border-[#282c38] shadow-[0_2px_12px_rgba(15,23,42,0.03)] min-w-0 p-3 sm:p-5">
             <div className="flex items-center justify-between gap-2 mb-3">
                 <span className="text-xs text-slate-700 dark:text-slate-300 font-medium">{label}</span>
                 <div className={cn('p-2 rounded-lg', accent)}>
                     <Icon className="w-4 h-4" />
                 </div>
             </div>
-            <p className="text-2xl font-bold text-slate-800 dark:text-slate-100">{value}</p>
+            <p className="text-2xl font-bold text-[#191f28] dark:text-[#f3f5f8]">{value}</p>
             {sub && <p className="text-xs text-slate-700 dark:text-slate-300 mt-1">{sub}</p>}
         </div>
     );
@@ -504,17 +504,13 @@ export default function SignalQualityPage() {
     return (
         <div className="min-w-0 space-y-6 [overflow-wrap:anywhere] animate-in fade-in duration-500">
             {/* 헤더 */}
-            <div className="flex items-center justify-between flex-wrap gap-3">
-                <div>
-                    <h1 className="text-2xl font-bold text-slate-800 dark:text-slate-100 tracking-tight">신호 품질 분석</h1>
-                    <p className="text-sm text-slate-700 dark:text-slate-300 mt-1">
-                        BUY/SELL 신호 발생 후 4h·24h 실제 수익률 기반 적중률 집계
-                    </p>
-                </div>
-                <div className="flex items-center gap-2 flex-wrap">
-                    <a href="/admin/health-check#data-quality-observation" className="rounded-lg bg-slate-100 px-3 py-2 text-sm font-medium text-slate-800 underline underline-offset-2 dark:bg-slate-800 dark:text-slate-200">데이터 품질·404 격리</a>
+            <PageHeader
+                title="신호 품질 분석"
+                subtitle="BUY/SELL 신호 발생 후 4h·24h 실제 수익률 기반 적중률 집계"
+                actions={<>
+                    <a href="/admin/health-check#data-quality-observation" className="rounded-xl bg-[#f2f4f6] px-3 py-2 text-sm font-semibold text-[#4e5968] underline underline-offset-2 hover:bg-[#e5e8eb] dark:bg-[#20232d] dark:text-[#c9ced6] dark:hover:bg-[#282c38]">데이터 품질·404 격리</a>
                     {/* 세션 필터 */}
-                    <div role="group" aria-label="세션 유형" className="flex flex-wrap items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-lg">
+                    <div role="group" aria-label="세션 유형" className="flex flex-wrap items-center gap-1 bg-[#f2f4f6] dark:bg-[#20232d] p-1 rounded-xl">
                         {SESSION_FILTERS.map(f => (
                             <button
                                 key={f.value}
@@ -523,7 +519,7 @@ export default function SignalQualityPage() {
                                 className={cn(
                                     'px-3 py-1.5 rounded-md text-xs font-medium transition-colors',
                                     sessionType === f.value
-                                        ? 'bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 shadow-sm'
+                                        ? 'bg-white dark:bg-[#282c38] text-[#191f28] dark:text-[#f3f5f8] shadow-sm'
                                         : 'text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                                 )}
                             >
@@ -532,7 +528,7 @@ export default function SignalQualityPage() {
                         ))}
                     </div>
                     {/* 기간 필터 */}
-                    <div role="group" aria-label="조회 기간" className="flex flex-wrap items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-lg">
+                    <div role="group" aria-label="조회 기간" className="flex flex-wrap items-center gap-1 bg-[#f2f4f6] dark:bg-[#20232d] p-1 rounded-xl">
                         {DAYS_OPTIONS.map(d => (
                             <button
                                 key={d.value}
@@ -541,7 +537,7 @@ export default function SignalQualityPage() {
                                 className={cn(
                                     'px-3 py-1.5 rounded-md text-xs font-medium transition-colors',
                                     days === d.value
-                                        ? 'bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 shadow-sm'
+                                        ? 'bg-white dark:bg-[#282c38] text-[#191f28] dark:text-[#f3f5f8] shadow-sm'
                                         : 'text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                                 )}
                             >
@@ -553,14 +549,14 @@ export default function SignalQualityPage() {
                     <button
                         onClick={handleCsvDownload}
                         disabled={csvLoading}
-                        className="flex items-center gap-1.5 px-3 py-2 bg-emerald-800 hover:bg-emerald-900 disabled:opacity-50 text-white text-xs font-semibold rounded-lg transition-colors"
+                        className="flex items-center gap-1.5 px-3 py-2 bg-[#3182f6] hover:bg-[#1b64da] disabled:opacity-50 text-white text-xs font-semibold rounded-xl transition-colors"
                         title="신호 품질 원본 데이터 CSV 다운로드"
                     >
                         <Download className="w-3.5 h-3.5" />
                         {csvLoading ? '다운로드 중...' : 'CSV'}
                     </button>
-                </div>
-            </div>
+                </>}
+            />
 
             {csvError && <p role="alert" className="text-sm text-rose-800 dark:text-rose-200">{csvError}</p>}
             {state === 'error' ? (
@@ -625,7 +621,7 @@ export default function SignalQualityPage() {
 
                     <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-3">
                         {/* 전략별 성과 테이블 */}
-                        <div className="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 min-w-0 shadow-sm overflow-hidden">
+                        <div className="lg:col-span-2 rounded-2xl bg-white dark:bg-[#181a21] border border-[#e5e8eb]/80 dark:border-[#282c38] shadow-[0_2px_12px_rgba(15,23,42,0.03)] min-w-0 overflow-hidden">
                             <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-800">
                                 <h2 className="text-sm font-semibold text-slate-700 dark:text-slate-200">전략별 신호 품질</h2>
                             </div>
@@ -687,7 +683,7 @@ export default function SignalQualityPage() {
                         </div>
 
                         {/* 레짐별 성과 */}
-                        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 min-w-0 shadow-sm overflow-hidden">
+                        <div className="rounded-2xl bg-white dark:bg-[#181a21] border border-[#e5e8eb]/80 dark:border-[#282c38] shadow-[0_2px_12px_rgba(15,23,42,0.03)] min-w-0 overflow-hidden">
                             <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-800">
                                 <h2 className="text-sm font-semibold text-slate-700 dark:text-slate-200">레짐별 신호 품질</h2>
                             </div>

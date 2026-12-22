@@ -1,5 +1,6 @@
 'use client';
 
+import { PageHeader } from '@/components/ui/MinimalLayout';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { AccessibleDialog } from '@/components/AccessibleDialog';
@@ -176,17 +177,15 @@ export default function NewsSourcesPage() {
     };
 
     return (
-        <div className="min-w-0 space-y-6 [overflow-wrap:anywhere] text-slate-900 dark:text-slate-100">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex flex-wrap items-center gap-3">
-                    <Newspaper className="w-6 h-6 text-indigo-800 dark:text-indigo-300" />
-                    <h1 className="text-2xl font-bold">뉴스 소스 관리</h1>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                    <a href="/admin/health-check#data-quality-observation" className="rounded-lg bg-slate-100 px-3 py-2 text-sm text-slate-800 underline underline-offset-2 dark:bg-slate-800 dark:text-slate-200">데이터 품질·수집 상태</a>
+        <div className="min-w-0 space-y-6 [overflow-wrap:anywhere] text-[#191f28] dark:text-[#f3f5f8]">
+            <PageHeader
+                title="뉴스 소스 관리"
+                badge={<Newspaper aria-hidden="true" className="w-5 h-5 text-[#3182f6] dark:text-[#4b94ff]" />}
+                actions={<>
+                    <a href="/admin/health-check#data-quality-observation" className="rounded-xl bg-[#f2f4f6] px-3 py-2 text-sm font-semibold text-[#4e5968] underline underline-offset-2 hover:bg-[#e5e8eb] dark:bg-[#20232d] dark:text-[#c9ced6] dark:hover:bg-[#282c38]">데이터 품질·수집 상태</a>
                     <button
                         onClick={() => setShowCache(!showCache)}
-                        className="flex flex-wrap items-center gap-2 px-3 py-2 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 rounded-lg text-sm transition-colors"
+                        className="flex flex-wrap items-center gap-2 px-3 py-2 bg-[#f2f4f6] hover:bg-[#e5e8eb] dark:bg-[#20232d] dark:hover:bg-[#282c38] text-[#4e5968] dark:text-[#c9ced6] rounded-xl font-semibold text-sm transition-colors"
                     >
                         <Eye className="w-4 h-4" />
                         캐시 보기
@@ -194,13 +193,13 @@ export default function NewsSourcesPage() {
                     <button
                         disabled={!sourcesQuery.isSuccess || saveAction.pending}
                         onClick={() => { saveAction.clear(); setShowAddForm(!showAddForm); }}
-                        className="flex flex-wrap items-center gap-2 px-3 py-2 bg-indigo-700 text-white hover:bg-indigo-800 rounded-lg text-sm transition-colors"
+                        className="flex flex-wrap items-center gap-2 px-3 py-2 rounded-xl bg-[#3182f6] hover:bg-[#1b64da] text-white font-semibold text-sm transition-colors"
                     >
                         <Plus className="w-4 h-4" />
                         소스 추가
                     </button>
-                </div>
-            </div>
+                </>}
+            />
 
             {saveAction.feedback && <AdminFeedback {...saveAction.feedback} />}
             {deleteAction.feedback?.ok && <AdminFeedback {...deleteAction.feedback} />}
@@ -208,7 +207,7 @@ export default function NewsSourcesPage() {
 
             {/* 추가 폼 */}
             {showAddForm && sourcesQuery.isSuccess && (
-                <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl p-5 space-y-4">
+                <div className="rounded-2xl bg-white dark:bg-[#181a21] border border-[#e5e8eb]/80 dark:border-[#282c38] shadow-[0_2px_12px_rgba(15,23,42,0.03)] p-5 space-y-4">
                     <h2 className="text-lg font-semibold text-indigo-800 dark:text-indigo-300">새 뉴스 소스</h2>
                     <fieldset disabled={saveAction.pending} className="grid min-w-0 grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
@@ -298,7 +297,7 @@ export default function NewsSourcesPage() {
                         <button
                             onClick={handleCreate}
                             disabled={saveAction.pending || sourcesQuery.isFetching}
-                            className="flex items-center gap-1 px-4 py-2 bg-indigo-700 text-white hover:bg-indigo-800 rounded-lg text-sm"
+                            className="flex items-center gap-1 px-4 py-2 rounded-xl bg-[#3182f6] hover:bg-[#1b64da] text-white font-semibold text-sm"
                         >
                             <Save className="w-3 h-3" /> 저장
                         </button>
@@ -315,7 +314,7 @@ export default function NewsSourcesPage() {
             ) : (
                 <div className="space-y-3">
                     {sources.map(src => (
-                        <div key={src.sourceId} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl p-4">
+                        <div key={src.sourceId} className="rounded-2xl bg-white dark:bg-[#181a21] border border-[#e5e8eb]/80 dark:border-[#282c38] shadow-[0_2px_12px_rgba(15,23,42,0.03)] p-4">
                             {editingId === src.sourceId ? (
                                 /* 편집 모드 */
                                 <div className="space-y-3">
@@ -457,7 +456,7 @@ export default function NewsSourcesPage() {
 
             {/* 뉴스 캐시 뷰어 */}
             {showCache && (
-                <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl p-5 space-y-4">
+                <div className="rounded-2xl bg-white dark:bg-[#181a21] border border-[#e5e8eb]/80 dark:border-[#282c38] shadow-[0_2px_12px_rgba(15,23,42,0.03)] p-5 space-y-4">
                     <div className="flex flex-wrap items-center justify-between">
                         <h2 className="text-lg font-semibold text-indigo-800 dark:text-indigo-300">뉴스 캐시</h2>
                         <div className="flex flex-wrap items-center gap-2">

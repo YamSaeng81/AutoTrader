@@ -1,5 +1,6 @@
 'use client';
 
+import { PageHeader } from '@/components/ui/MinimalLayout';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { apiErrorMessage, requireApiSuccess } from '@/lib/apiFeedback';
 import { settingsApi } from '@/lib/api';
@@ -91,19 +92,17 @@ export default function TelegramHistoryPage() {
     return (
         <div className="space-y-6">
             {/* 헤더 */}
-            <div className="flex items-center justify-between flex-wrap gap-3">
-                <div className="flex items-center gap-3">
-                    <MessageSquare className="w-6 h-6 text-indigo-700 dark:text-indigo-300" />
-                    <div>
-                        <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">텔레그램 전송 이력</h1>
-                        {!loading && !logsError && <p className="text-sm text-slate-700 dark:text-slate-200 mt-0.5">총 {totalCount.toLocaleString()}건</p>}
-                    </div>
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
+            <PageHeader
+                title="텔레그램 전송 이력"
+                badge={<>
+                    <MessageSquare aria-hidden="true" className="w-5 h-5 text-[#3182f6] dark:text-[#4b94ff]" />
+                    {!loading && !logsError && <span className="text-[13px] font-semibold text-[#8b95a1]">총 {totalCount.toLocaleString()}건</span>}
+                </>}
+                actions={<>
                     <button
                         onClick={() => fetchLogs(page)}
                         disabled={loading}
-                        className="flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-sm transition-colors"
+                        className="flex items-center gap-2 px-3 py-2 bg-[#f2f4f6] hover:bg-[#e5e8eb] dark:bg-[#20232d] dark:hover:bg-[#282c38] text-[#4e5968] dark:text-[#c9ced6] rounded-xl font-semibold text-sm transition-colors"
                     >
                         <RefreshCw className={loading ? "w-4 h-4 animate-spin" : "w-4 h-4"} />
                         새로고침
@@ -111,14 +110,14 @@ export default function TelegramHistoryPage() {
                     <button
                         onClick={handleTest}
                         disabled={testSending}
-                        className="flex items-center gap-2 px-4 py-2 rounded-lg bg-indigo-700 hover:bg-indigo-800 disabled:cursor-not-allowed text-white text-sm font-medium transition-colors"
+                        className="flex items-center gap-2 px-4 py-2 rounded-xl bg-[#3182f6] hover:bg-[#1b64da] text-white font-semibold disabled:cursor-not-allowed text-sm transition-colors"
                     >
                         <Send className="w-4 h-4" />
                         {testSending ? '전송 중...' : '테스트 전송'}
                     </button>
                     {testResult && <span role="status" className="text-sm font-medium text-green-800 dark:text-green-200">전송 성공</span>}
-                </div>
-            </div>
+                </>}
+            />
             {testError && <p role="alert" className="text-sm font-medium text-red-800 dark:text-red-200">{testError}</p>}
 
             {/* 타입 필터 */}
@@ -139,7 +138,7 @@ export default function TelegramHistoryPage() {
             </div>
 
             {/* 테이블 */}
-            <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-300 dark:border-slate-700 overflow-hidden">
+            <div className="rounded-2xl bg-white dark:bg-[#181a21] border border-[#e5e8eb]/80 dark:border-[#282c38] shadow-[0_2px_12px_rgba(15,23,42,0.03)] overflow-hidden">
                 {loading ? (
                     <div className="flex items-center justify-center h-48 text-slate-700 dark:text-slate-200">
                         <RefreshCw className="w-5 h-5 animate-spin mr-2" />

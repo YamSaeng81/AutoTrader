@@ -1,5 +1,6 @@
 'use client';
 
+import { PageHeader } from '@/components/ui/MinimalLayout';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { AdminFeedback } from '@/components/AdminFeedback';
@@ -151,14 +152,11 @@ export default function DiscordPage() {
     };
 
     return (
-        <div className="min-w-0 space-y-6 [overflow-wrap:anywhere] text-slate-900 dark:text-slate-100">
-            <div className="flex flex-wrap items-center gap-3">
-                <MessagesSquare className="w-6 h-6 text-indigo-800 dark:text-indigo-300" />
-                <h1 className="text-2xl font-bold">Discord 설정</h1>
-            </div>
+        <div className="min-w-0 space-y-6 [overflow-wrap:anywhere] text-[#191f28] dark:text-[#f3f5f8]">
+            <PageHeader title="Discord 설정" badge={<MessagesSquare aria-hidden="true" className="w-5 h-5 text-[#3182f6] dark:text-[#4b94ff]" />} />
 
             {/* 즉시 전송 패널 */}
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl p-4">
+            <div className="rounded-2xl bg-white dark:bg-[#181a21] border border-[#e5e8eb]/80 dark:border-[#282c38] shadow-[0_2px_12px_rgba(15,23,42,0.03)] p-4">
                 <p className="text-sm font-semibold text-indigo-800 dark:text-indigo-300 mb-3 flex flex-wrap items-center gap-2">
                     <Bell className="w-4 h-4" />모닝 브리핑 즉시 전송
                 </p>
@@ -178,7 +176,7 @@ export default function DiscordPage() {
                 <button
                     onClick={handleSendBriefing}
                     disabled={briefingAction.pending || selectedChannels.size === 0}
-                    className="flex flex-wrap items-center gap-2 px-4 py-2 bg-indigo-700 text-white hover:bg-indigo-800 disabled:opacity-50 rounded-lg text-sm transition-colors"
+                    className="flex flex-wrap items-center gap-2 px-4 py-2 rounded-xl bg-[#3182f6] hover:bg-[#1b64da] text-white font-semibold disabled:opacity-50 text-sm transition-colors"
                 >
                     <Send className="w-4 h-4" />
                     {briefingAction.pending ? '전송 중...' : `선택 채널 전송 (${selectedChannels.size}개)`}
@@ -209,7 +207,7 @@ export default function DiscordPage() {
                         const isShowingWebhook = showWebhook[ch.channelType];
 
                         return (
-                            <div key={ch.channelType} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl p-4 space-y-3">
+                            <div key={ch.channelType} className="rounded-2xl bg-white dark:bg-[#181a21] border border-[#e5e8eb]/80 dark:border-[#282c38] shadow-[0_2px_12px_rgba(15,23,42,0.03)] p-4 space-y-3">
                                 <div className="flex flex-wrap items-start justify-between">
                                     <div>
                                         <div className="flex flex-wrap items-center gap-2">
@@ -288,7 +286,7 @@ export default function DiscordPage() {
                                         <button
                                             onClick={() => handleSave(ch.channelType)}
                                             disabled={saveAction.pending || channelsQuery.isFetching}
-                                            className="flex-1 flex items-center justify-center gap-1 px-3 py-2 bg-indigo-700 text-white hover:bg-indigo-800 disabled:opacity-50 rounded-lg text-sm transition-colors"
+                                            className="flex-1 flex items-center justify-center gap-1 px-3 py-2 rounded-xl bg-[#3182f6] hover:bg-[#1b64da] text-white font-semibold disabled:opacity-50 text-sm transition-colors"
                                         >
                                             <Save className="w-3 h-3" />
                                             {saveAction.pending ? '저장 중...' : '저장'}
@@ -303,7 +301,7 @@ export default function DiscordPage() {
             )}
 
             {/* 전송 로그 */}
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl p-5">
+            <div className="rounded-2xl bg-white dark:bg-[#181a21] border border-[#e5e8eb]/80 dark:border-[#282c38] shadow-[0_2px_12px_rgba(15,23,42,0.03)] p-5">
                 <div className="flex flex-wrap items-center justify-between mb-4">
                     <h2 className="text-lg font-semibold text-indigo-800 dark:text-indigo-300">전송 로그</h2>
                     <button aria-label="전송 로그 새로고침" onClick={() => void logsQuery.refetch()} disabled={logsQuery.isFetching} className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition-colors">

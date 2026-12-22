@@ -1,5 +1,6 @@
 'use client';
 
+import { PageHeader } from '@/components/ui/MinimalLayout';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { AdminFeedback } from '@/components/AdminFeedback';
@@ -107,10 +108,7 @@ export default function LlmConfigPage() {
 
     return (
         <div className="min-w-0 space-y-6 max-w-4xl [overflow-wrap:anywhere]">
-            <div>
-                <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">LLM 설정</h1>
-                <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">AI 프로바이더 연결 및 작업별 라우팅 설정</p>
-            </div>
+            <PageHeader title="LLM 설정" subtitle="AI 프로바이더 연결 및 작업별 라우팅 설정" />
 
             {saveAction.feedback && <AdminFeedback {...saveAction.feedback} />}
 
@@ -129,10 +127,10 @@ export default function LlmConfigPage() {
                         const name = p.providerName as string;
                         const isEditing = editProvider === name;
                         return (
-                            <div key={name} className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 p-4">
+                            <div key={name} className="rounded-2xl bg-white dark:bg-[#181a21] border border-[#e5e8eb]/80 dark:border-[#282c38] shadow-[0_2px_12px_rgba(15,23,42,0.03)] p-4">
                                 <div className="flex flex-wrap items-center justify-between mb-2">
                                     <div className="flex flex-wrap items-center gap-3">
-                                        <span className="font-semibold text-slate-900 dark:text-slate-100">{PROVIDER_LABELS[name] ?? name}</span>
+                                        <span className="font-semibold text-[#191f28] dark:text-[#f3f5f8]">{PROVIDER_LABELS[name] ?? name}</span>
                                         <StatusBadge ok={p.enabled as boolean} />
                                         {Boolean(p.available) && <StatusBadge ok={true} label="연결됨" />}
                                         {!p.available && (p.enabled as boolean) && <StatusBadge ok={false} label="미연결" />}
@@ -149,7 +147,7 @@ export default function LlmConfigPage() {
                                                     <button
                                                         onClick={() => testProvider(name)}
                                                         disabled={testLoading}
-                                                        className="text-xs px-3 py-1.5 bg-indigo-700 hover:bg-indigo-800 disabled:opacity-50 text-white rounded-lg transition-colors"
+                                                        className="text-xs px-3 py-1.5 rounded-xl bg-[#3182f6] hover:bg-[#1b64da] text-white font-semibold disabled:opacity-50 transition-colors"
                                                     >테스트</button>
                                                 )}
                                             </>
@@ -169,7 +167,7 @@ export default function LlmConfigPage() {
                                             <div>
                                                 <label className="text-xs text-slate-600 dark:text-slate-300 block mb-1">기본 모델</label>
                                                 <input
-                                                    className="w-full min-w-0 bg-slate-50 dark:bg-slate-950 placeholder:text-slate-600 dark:placeholder:text-slate-300 text-slate-900 dark:text-slate-100 text-sm rounded-lg px-3 py-2 border border-slate-500 focus:border-indigo-500 outline-none"
+                                                    className="w-full min-w-0 bg-slate-50 dark:bg-slate-950 placeholder:text-slate-600 dark:placeholder:text-slate-300 text-[#191f28] dark:text-[#f3f5f8] text-sm rounded-lg px-3 py-2 border border-slate-500 focus:border-indigo-500 outline-none"
                                                     value={(formData.defaultModel as string) ?? ''}
                                                     onChange={e => setFormData(f => ({ ...f, defaultModel: e.target.value }))}
                                                     placeholder="gpt-4o-mini"
@@ -178,7 +176,7 @@ export default function LlmConfigPage() {
                                             <div>
                                                 <label className="text-xs text-slate-600 dark:text-slate-300 block mb-1">Base URL</label>
                                                 <input
-                                                    className="w-full min-w-0 bg-slate-50 dark:bg-slate-950 placeholder:text-slate-600 dark:placeholder:text-slate-300 text-slate-900 dark:text-slate-100 text-sm rounded-lg px-3 py-2 border border-slate-500 focus:border-indigo-500 outline-none"
+                                                    className="w-full min-w-0 bg-slate-50 dark:bg-slate-950 placeholder:text-slate-600 dark:placeholder:text-slate-300 text-[#191f28] dark:text-[#f3f5f8] text-sm rounded-lg px-3 py-2 border border-slate-500 focus:border-indigo-500 outline-none"
                                                     value={(formData.baseUrl as string) ?? ''}
                                                     onChange={e => setFormData(f => ({ ...f, baseUrl: e.target.value }))}
                                                     placeholder="https://api.openai.com/v1"
@@ -189,7 +187,7 @@ export default function LlmConfigPage() {
                                             <label className="text-xs text-slate-600 dark:text-slate-300 block mb-1">API 키 (변경 시만 입력)</label>
                                             <input
                                                 type="password"
-                                                className="w-full min-w-0 bg-slate-50 dark:bg-slate-950 placeholder:text-slate-600 dark:placeholder:text-slate-300 text-slate-900 dark:text-slate-100 text-sm rounded-lg px-3 py-2 border border-slate-500 focus:border-indigo-500 outline-none"
+                                                className="w-full min-w-0 bg-slate-50 dark:bg-slate-950 placeholder:text-slate-600 dark:placeholder:text-slate-300 text-[#191f28] dark:text-[#f3f5f8] text-sm rounded-lg px-3 py-2 border border-slate-500 focus:border-indigo-500 outline-none"
                                                 onChange={e => setFormData(f => ({ ...f, apiKey: e.target.value }))}
                                                 placeholder="sk-... / secret_..."
                                             />
@@ -208,7 +206,7 @@ export default function LlmConfigPage() {
                                             <button
                                                 onClick={() => saveProvider(name)}
                                                 disabled={saveAction.pending || providerQuery.isFetching}
-                                                className="px-4 py-2 text-sm bg-indigo-700 hover:bg-indigo-800 disabled:opacity-50 text-white rounded-lg transition-colors"
+                                                className="px-4 py-2 text-sm rounded-xl bg-[#3182f6] hover:bg-[#1b64da] text-white font-semibold disabled:opacity-50 transition-colors"
                                             >{saving === name ? '저장중...' : '저장'}</button>
                                             <button
                                                 onClick={() => setEditProvider(null)}
@@ -224,10 +222,10 @@ export default function LlmConfigPage() {
             </section>
 
             {/* 테스트 프롬프트 */}
-            <section className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 p-4">
-                <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100 mb-3">연결 테스트 프롬프트</h2>
+            <section className="rounded-2xl bg-white dark:bg-[#181a21] border border-[#e5e8eb]/80 dark:border-[#282c38] shadow-[0_2px_12px_rgba(15,23,42,0.03)] p-4">
+                <h2 className="text-sm font-semibold text-[#191f28] dark:text-[#f3f5f8] mb-3">연결 테스트 프롬프트</h2>
                 <input
-                    className="w-full min-w-0 bg-slate-50 dark:bg-slate-950 placeholder:text-slate-600 dark:placeholder:text-slate-300 text-slate-900 dark:text-slate-100 text-sm rounded-lg px-3 py-2 border border-slate-500 focus:border-indigo-500 outline-none mb-3"
+                    className="w-full min-w-0 bg-slate-50 dark:bg-slate-950 placeholder:text-slate-600 dark:placeholder:text-slate-300 text-[#191f28] dark:text-[#f3f5f8] text-sm rounded-lg px-3 py-2 border border-slate-500 focus:border-indigo-500 outline-none mb-3"
                     value={testPrompt}
                     onChange={e => setTestPrompt(e.target.value)}
                 />
@@ -261,10 +259,10 @@ export default function LlmConfigPage() {
                         const name = t.taskName as string;
                         const isEditing = canEditTask && editTask === name;
                         return (
-                            <div key={name} className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 p-4">
+                            <div key={name} className="rounded-2xl bg-white dark:bg-[#181a21] border border-[#e5e8eb]/80 dark:border-[#282c38] shadow-[0_2px_12px_rgba(15,23,42,0.03)] p-4">
                                 <div className="flex flex-wrap items-center justify-between">
                                     <div>
-                                        <span className="font-semibold text-slate-900 dark:text-slate-100">{TASK_LABELS[name] ?? name}</span>
+                                        <span className="font-semibold text-[#191f28] dark:text-[#f3f5f8]">{TASK_LABELS[name] ?? name}</span>
                                         <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">{TASK_HINTS[name]}</p>
                                     </div>
                                     <div className="flex flex-wrap items-center gap-3">
@@ -288,7 +286,7 @@ export default function LlmConfigPage() {
                                             <div>
                                                 <label className="text-xs text-slate-600 dark:text-slate-300 block mb-1">프로바이더</label>
                                                 <select
-                                                    className="w-full min-w-0 bg-slate-50 dark:bg-slate-950 placeholder:text-slate-600 dark:placeholder:text-slate-300 text-slate-900 dark:text-slate-100 text-sm rounded-lg px-3 py-2 border border-slate-500 focus:border-indigo-500 outline-none"
+                                                    className="w-full min-w-0 bg-slate-50 dark:bg-slate-950 placeholder:text-slate-600 dark:placeholder:text-slate-300 text-[#191f28] dark:text-[#f3f5f8] text-sm rounded-lg px-3 py-2 border border-slate-500 focus:border-indigo-500 outline-none"
                                                     value={(formData.providerName as string) ?? ''}
                                                     onChange={e => setFormData(f => ({ ...f, providerName: e.target.value }))}
                                                 >
@@ -302,7 +300,7 @@ export default function LlmConfigPage() {
                                             <div>
                                                 <label className="text-xs text-slate-600 dark:text-slate-300 block mb-1">모델 (빈값=기본)</label>
                                                 <input
-                                                    className="w-full min-w-0 bg-slate-50 dark:bg-slate-950 placeholder:text-slate-600 dark:placeholder:text-slate-300 text-slate-900 dark:text-slate-100 text-sm rounded-lg px-3 py-2 border border-slate-500 focus:border-indigo-500 outline-none"
+                                                    className="w-full min-w-0 bg-slate-50 dark:bg-slate-950 placeholder:text-slate-600 dark:placeholder:text-slate-300 text-[#191f28] dark:text-[#f3f5f8] text-sm rounded-lg px-3 py-2 border border-slate-500 focus:border-indigo-500 outline-none"
                                                     value={(formData.model as string) ?? ''}
                                                     onChange={e => setFormData(f => ({ ...f, model: e.target.value }))}
                                                     placeholder="기본값 사용"
@@ -311,7 +309,7 @@ export default function LlmConfigPage() {
                                             <div>
                                                 <label className="text-xs text-slate-600 dark:text-slate-300 block mb-1">Temperature (0~1)</label>
                                                 <input type="number" step="0.1" min="0" max="1"
-                                                    className="w-full min-w-0 bg-slate-50 dark:bg-slate-950 placeholder:text-slate-600 dark:placeholder:text-slate-300 text-slate-900 dark:text-slate-100 text-sm rounded-lg px-3 py-2 border border-slate-500 focus:border-indigo-500 outline-none"
+                                                    className="w-full min-w-0 bg-slate-50 dark:bg-slate-950 placeholder:text-slate-600 dark:placeholder:text-slate-300 text-[#191f28] dark:text-[#f3f5f8] text-sm rounded-lg px-3 py-2 border border-slate-500 focus:border-indigo-500 outline-none"
                                                     value={(formData.temperature as number) ?? 0.3}
                                                     onChange={e => setFormData(f => ({ ...f, temperature: parseFloat(e.target.value) }))}
                                                 />
@@ -319,7 +317,7 @@ export default function LlmConfigPage() {
                                             <div>
                                                 <label className="text-xs text-slate-600 dark:text-slate-300 block mb-1">Max Tokens</label>
                                                 <input type="number" step="100"
-                                                    className="w-full min-w-0 bg-slate-50 dark:bg-slate-950 placeholder:text-slate-600 dark:placeholder:text-slate-300 text-slate-900 dark:text-slate-100 text-sm rounded-lg px-3 py-2 border border-slate-500 focus:border-indigo-500 outline-none"
+                                                    className="w-full min-w-0 bg-slate-50 dark:bg-slate-950 placeholder:text-slate-600 dark:placeholder:text-slate-300 text-[#191f28] dark:text-[#f3f5f8] text-sm rounded-lg px-3 py-2 border border-slate-500 focus:border-indigo-500 outline-none"
                                                     value={(formData.maxTokens as number) ?? 2000}
                                                     onChange={e => setFormData(f => ({ ...f, maxTokens: parseInt(e.target.value) }))}
                                                 />
@@ -335,7 +333,7 @@ export default function LlmConfigPage() {
                                         </div>
                                         <div className="flex flex-wrap gap-2">
                                             <button onClick={() => saveTask(name)} disabled={saveAction.pending || taskQuery.isFetching || providerQuery.isFetching}
-                                                className="px-4 py-2 text-sm bg-indigo-700 hover:bg-indigo-800 disabled:opacity-50 text-white rounded-lg transition-colors">
+                                                className="px-4 py-2 text-sm rounded-xl bg-[#3182f6] hover:bg-[#1b64da] text-white font-semibold disabled:opacity-50 transition-colors">
                                                 {saving === name ? '저장중...' : '저장'}
                                             </button>
                                             <button onClick={() => setEditTask(null)}

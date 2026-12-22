@@ -1,5 +1,6 @@
 'use client';
 
+import { PageHeader } from '@/components/ui/MinimalLayout';
 import { Database, Download, CheckCircle2, AlertCircle, RefreshCw, Trash2, ChevronDown, ChevronUp } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -161,10 +162,7 @@ export default function DataCollectionPage() {
 
     return (
         <div className="space-y-8 animate-in fade-in duration-500 max-w-3xl mx-auto">
-            <div className="text-center">
-                <h1 className="text-3xl font-bold text-slate-800 dark:text-slate-100 tracking-tight">데이터 수집 관리</h1>
-                <p className="text-slate-600 dark:text-slate-300 mt-3 font-medium">백테스트에 필요한 과거 가격 데이터를 수집합니다.</p>
-            </div>
+            <PageHeader title="데이터 수집 관리" subtitle="백테스트에 필요한 과거 가격 데이터를 수집합니다." />
 
             {marketsQuery.isError && (
                 <p role="alert" className="rounded-lg bg-amber-100 px-4 py-3 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200">
@@ -173,12 +171,12 @@ export default function DataCollectionPage() {
             )}
 
             {/* 수집 설정 폼 */}
-            <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 p-4 sm:p-8 space-y-6">
+            <div className="rounded-2xl bg-white dark:bg-[#181a21] border border-[#e5e8eb]/80 dark:border-[#282c38] shadow-[0_2px_12px_rgba(15,23,42,0.03)] p-4 sm:p-8 space-y-6">
                 <div className="flex items-center gap-3 mb-2">
                     <div className="w-10 h-10 bg-blue-50 dark:bg-blue-900/30 text-blue-500 rounded-xl flex items-center justify-center">
                         <Database className="w-5 h-5" />
                     </div>
-                    <h2 className="text-lg font-bold text-slate-800 dark:text-slate-100">수집 설정</h2>
+                    <h2 className="text-lg font-bold text-[#191f28] dark:text-[#f3f5f8]">수집 설정</h2>
                 </div>
 
                 {/* 코인 멀티 선택 */}
@@ -334,9 +332,9 @@ export default function DataCollectionPage() {
             </div>
 
             {/* 수집된 데이터 현황 */}
-            <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden">
+            <div className="rounded-2xl bg-white dark:bg-[#181a21] border border-[#e5e8eb]/80 dark:border-[#282c38] shadow-[0_2px_12px_rgba(15,23,42,0.03)] overflow-hidden">
                 <div className="px-6 py-5 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/50 flex items-center justify-between">
-                    <h2 className="text-lg font-bold text-slate-800 dark:text-slate-100">수집된 데이터 현황</h2>
+                    <h2 className="text-lg font-bold text-[#191f28] dark:text-[#f3f5f8]">수집된 데이터 현황</h2>
                     <button onClick={() => summaryQuery.refetch()} disabled={summaryQuery.isFetching}
                         className="flex items-center gap-1.5 text-sm text-slate-600 dark:text-slate-300 hover:underline font-medium transition-colors">
                         <RefreshCw className={`w-4 h-4 ${summaryQuery.isFetching ? 'animate-spin' : ''}`} />
@@ -374,7 +372,7 @@ export default function DataCollectionPage() {
                                     const key = `${row.coinPair}|${row.timeframe}`;
                                     return (
                                         <tr key={key} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/50 transition-colors">
-                                            <td className="px-6 py-3 font-bold text-slate-800 dark:text-slate-100">{row.coinPair}</td>
+                                            <td className="px-6 py-3 font-bold text-[#191f28] dark:text-[#f3f5f8]">{row.coinPair}</td>
                                             <td className="px-6 py-3">
                                                 <span className="px-2 py-0.5 text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100 rounded dark:bg-indigo-900/30 dark:text-indigo-300 dark:border-indigo-800">
                                                     {TF_LABEL[row.timeframe] ?? row.timeframe}

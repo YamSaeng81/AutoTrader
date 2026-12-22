@@ -1,5 +1,6 @@
 'use client';
 
+import { PageHeader } from '@/components/ui/MinimalLayout';
 import { useState } from 'react';
 import { EntryPauseNotice } from '@/components/trading/EntryPauseNotice';
 import { getRiskConfigLoadState, getRegisteredRiskMismatches, REGISTERED_RISK_LIMITS } from '@/lib/riskConfig';
@@ -99,10 +100,7 @@ export default function RiskConfigPage() {
 
   return (
     <div className="max-w-2xl space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-950 dark:text-slate-100">리스크 설정</h1>
-        <p className="text-sm text-slate-700 dark:text-slate-300 mt-1">자동매매의 리스크 관리 파라미터를 설정합니다 — 백테스트·모의매매·실전매매 공통 적용</p>
-      </div>
+      <PageHeader title="리스크 설정" subtitle="자동매매의 리스크 관리 파라미터를 설정합니다 — 백테스트·모의매매·실전매매 공통 적용" />
 
       <EntryPauseNotice />
 
@@ -139,7 +137,7 @@ export default function RiskConfigPage() {
           <form onSubmit={handleSubmit} className="space-y-6">
 
             {/* ── 포트폴리오 수준 ── */}
-            <section className="bg-white border border-slate-300 dark:bg-slate-800 dark:border-slate-600 rounded-xl p-6 space-y-5">
+            <section className="rounded-2xl bg-white dark:bg-[#181a21] border border-[#e5e8eb]/80 dark:border-[#282c38] shadow-[0_2px_12px_rgba(15,23,42,0.03)] p-6 space-y-5">
               <h2 className="text-sm font-semibold text-slate-800 dark:text-slate-200 uppercase tracking-wide">포트폴리오 리스크</h2>
 
               {([
@@ -160,7 +158,7 @@ export default function RiskConfigPage() {
                       value={form[key] as number}
                       onChange={num(key)}
                       step={step} min={min} max={max}
-                      className="w-full px-4 py-2.5 bg-white dark:bg-slate-950 border border-slate-500 dark:border-slate-400 rounded-lg text-slate-950 dark:text-slate-100 focus:border-indigo-700 focus:ring-1 focus:ring-indigo-700 dark:focus:border-indigo-300 dark:focus:ring-indigo-300 outline-none transition-colors"
+                      className="w-full px-4 py-2.5 bg-white dark:bg-slate-950 border border-slate-500 dark:border-slate-400 rounded-lg text-[#191f28] dark:text-[#f3f5f8] focus:border-indigo-700 focus:ring-1 focus:ring-indigo-700 dark:focus:border-indigo-300 dark:focus:ring-indigo-300 outline-none transition-colors"
                     />
                   </div>
                 )
@@ -168,7 +166,7 @@ export default function RiskConfigPage() {
             </section>
 
             {/* ── 서킷 브레이커 ── */}
-            <section className="bg-white border border-slate-300 dark:bg-slate-800 dark:border-slate-600 rounded-xl p-6 space-y-5">
+            <section className="rounded-2xl bg-white dark:bg-[#181a21] border border-[#e5e8eb]/80 dark:border-[#282c38] shadow-[0_2px_12px_rgba(15,23,42,0.03)] p-6 space-y-5">
               <div className="flex items-center justify-between">
                 <h2 className="text-sm font-semibold text-slate-800 dark:text-slate-200 uppercase tracking-wide">서킷 브레이커</h2>
                 <button
@@ -196,7 +194,7 @@ export default function RiskConfigPage() {
                     <input
                       type="number" id="mddThresholdPct" value={form.mddThresholdPct} onChange={num('mddThresholdPct')}
                       step="1" min="5" max="80"
-                      className="w-full px-4 py-2.5 bg-white dark:bg-slate-950 border border-slate-500 dark:border-slate-400 rounded-lg text-slate-950 dark:text-slate-100 focus:border-indigo-700 focus:ring-1 focus:ring-indigo-700 dark:focus:border-indigo-300 dark:focus:ring-indigo-300 outline-none transition-colors"
+                      className="w-full px-4 py-2.5 bg-white dark:bg-slate-950 border border-slate-500 dark:border-slate-400 rounded-lg text-[#191f28] dark:text-[#f3f5f8] focus:border-indigo-700 focus:ring-1 focus:ring-indigo-700 dark:focus:border-indigo-300 dark:focus:ring-indigo-300 outline-none transition-colors"
                     />
                     <p className="text-xs text-slate-700 dark:text-slate-300 mt-1">초과 시 세션 강제 정지</p>
                   </div>
@@ -207,7 +205,7 @@ export default function RiskConfigPage() {
                     <input
                       type="number" id="consecutiveLossLimit" value={form.consecutiveLossLimit} onChange={num('consecutiveLossLimit')}
                       step="1" min="1" max="20"
-                      className="w-full px-4 py-2.5 bg-white dark:bg-slate-950 border border-slate-500 dark:border-slate-400 rounded-lg text-slate-950 dark:text-slate-100 focus:border-indigo-700 focus:ring-1 focus:ring-indigo-700 dark:focus:border-indigo-300 dark:focus:ring-indigo-300 outline-none transition-colors"
+                      className="w-full px-4 py-2.5 bg-white dark:bg-slate-950 border border-slate-500 dark:border-slate-400 rounded-lg text-[#191f28] dark:text-[#f3f5f8] focus:border-indigo-700 focus:ring-1 focus:ring-indigo-700 dark:focus:border-indigo-300 dark:focus:ring-indigo-300 outline-none transition-colors"
                     />
                     <p className="text-xs text-slate-700 dark:text-slate-300 mt-1">초과 시 세션 강제 정지</p>
                   </div>
@@ -216,7 +214,7 @@ export default function RiskConfigPage() {
             </section>
 
             {/* ── 포지션 수준 (ExitRuleConfig) ── */}
-            <section className="bg-white border border-slate-300 dark:bg-slate-800 dark:border-slate-600 rounded-xl p-6 space-y-5">
+            <section className="rounded-2xl bg-white dark:bg-[#181a21] border border-[#e5e8eb]/80 dark:border-[#282c38] shadow-[0_2px_12px_rgba(15,23,42,0.03)] p-6 space-y-5">
               <h2 className="text-sm font-semibold text-slate-800 dark:text-slate-200 uppercase tracking-wide">포지션 리스크 (백테스트·모의·실전 공통)</h2>
 
               <div>
@@ -226,7 +224,7 @@ export default function RiskConfigPage() {
                 <input
                   type="number" id="stopLossPct" value={form.stopLossPct} onChange={num('stopLossPct')}
                   step="0.5" min="0.5" max="30"
-                  className="w-full px-4 py-2.5 bg-white dark:bg-slate-950 border border-slate-500 dark:border-slate-400 rounded-lg text-slate-950 dark:text-slate-100 focus:border-indigo-700 focus:ring-1 focus:ring-indigo-700 dark:focus:border-indigo-300 dark:focus:ring-indigo-300 outline-none transition-colors"
+                  className="w-full px-4 py-2.5 bg-white dark:bg-slate-950 border border-slate-500 dark:border-slate-400 rounded-lg text-[#191f28] dark:text-[#f3f5f8] focus:border-indigo-700 focus:ring-1 focus:ring-indigo-700 dark:focus:border-indigo-300 dark:focus:ring-indigo-300 outline-none transition-colors"
                 />
               </div>
 
@@ -237,7 +235,7 @@ export default function RiskConfigPage() {
                 <input
                   type="number" id="takeProfitMultiplier" value={form.takeProfitMultiplier} onChange={num('takeProfitMultiplier')}
                   step="0.5" min="0.5" max="10"
-                  className="w-full px-4 py-2.5 bg-white dark:bg-slate-950 border border-slate-500 dark:border-slate-400 rounded-lg text-slate-950 dark:text-slate-100 focus:border-indigo-700 focus:ring-1 focus:ring-indigo-700 dark:focus:border-indigo-300 dark:focus:ring-indigo-300 outline-none transition-colors"
+                  className="w-full px-4 py-2.5 bg-white dark:bg-slate-950 border border-slate-500 dark:border-slate-400 rounded-lg text-[#191f28] dark:text-[#f3f5f8] focus:border-indigo-700 focus:ring-1 focus:ring-indigo-700 dark:focus:border-indigo-300 dark:focus:ring-indigo-300 outline-none transition-colors"
                 />
                 <p className="text-xs text-slate-700 dark:text-slate-300 mt-1">
                   현재: SL {form.stopLossPct}% → TP {(form.stopLossPct * form.takeProfitMultiplier).toFixed(1)}%
@@ -251,7 +249,7 @@ export default function RiskConfigPage() {
                 <input
                   type="number" id="investRatioPct" value={form.investRatioPct} onChange={num('investRatioPct')}
                   step="5" min="10" max="100"
-                  className="w-full px-4 py-2.5 bg-white dark:bg-slate-950 border border-slate-500 dark:border-slate-400 rounded-lg text-slate-950 dark:text-slate-100 focus:border-indigo-700 focus:ring-1 focus:ring-indigo-700 dark:focus:border-indigo-300 dark:focus:ring-indigo-300 outline-none transition-colors"
+                  className="w-full px-4 py-2.5 bg-white dark:bg-slate-950 border border-slate-500 dark:border-slate-400 rounded-lg text-[#191f28] dark:text-[#f3f5f8] focus:border-indigo-700 focus:ring-1 focus:ring-indigo-700 dark:focus:border-indigo-300 dark:focus:ring-indigo-300 outline-none transition-colors"
                 />
               </div>
 
@@ -283,7 +281,7 @@ export default function RiskConfigPage() {
                     <input
                       type="number" id="trailingTpMarginPct" value={form.trailingTpMarginPct} onChange={num('trailingTpMarginPct')}
                       step="0.1" min="0.1" max="5"
-                      className="w-full px-4 py-2.5 bg-white dark:bg-slate-950 border border-slate-500 dark:border-slate-400 rounded-lg text-slate-950 dark:text-slate-100 focus:border-indigo-700 focus:ring-1 focus:ring-indigo-700 dark:focus:border-indigo-300 dark:focus:ring-indigo-300 outline-none transition-colors"
+                      className="w-full px-4 py-2.5 bg-white dark:bg-slate-950 border border-slate-500 dark:border-slate-400 rounded-lg text-[#191f28] dark:text-[#f3f5f8] focus:border-indigo-700 focus:ring-1 focus:ring-indigo-700 dark:focus:border-indigo-300 dark:focus:ring-indigo-300 outline-none transition-colors"
                     />
                     <p className="text-xs text-slate-700 dark:text-slate-300 mt-1">고점에서 이 비율 하락 시 익절</p>
                   </div>
@@ -294,7 +292,7 @@ export default function RiskConfigPage() {
                     <input
                       type="number" id="trailingSlMarginPct" value={form.trailingSlMarginPct} onChange={num('trailingSlMarginPct')}
                       step="0.1" min="0.1" max="5"
-                      className="w-full px-4 py-2.5 bg-white dark:bg-slate-950 border border-slate-500 dark:border-slate-400 rounded-lg text-slate-950 dark:text-slate-100 focus:border-indigo-700 focus:ring-1 focus:ring-indigo-700 dark:focus:border-indigo-300 dark:focus:ring-indigo-300 outline-none transition-colors"
+                      className="w-full px-4 py-2.5 bg-white dark:bg-slate-950 border border-slate-500 dark:border-slate-400 rounded-lg text-[#191f28] dark:text-[#f3f5f8] focus:border-indigo-700 focus:ring-1 focus:ring-indigo-700 dark:focus:border-indigo-300 dark:focus:ring-indigo-300 outline-none transition-colors"
                     />
                     <p className="text-xs text-slate-700 dark:text-slate-300 mt-1">급락 시 손실 포지션의 손절가 자동 상향</p>
                   </div>
@@ -306,7 +304,7 @@ export default function RiskConfigPage() {
               <button
                 type="submit"
                 disabled={isFetching || updateConfig.isPending}
-                className="px-6 py-2.5 bg-indigo-700 hover:bg-indigo-800 text-white font-medium rounded-lg transition-colors disabled:bg-slate-600 disabled:cursor-not-allowed"
+                className="px-6 py-2.5 rounded-xl bg-[#3182f6] hover:bg-[#1b64da] text-white font-semibold transition-colors disabled:bg-slate-600 disabled:cursor-not-allowed"
               >
                 {updateConfig.isPending ? '저장 중...' : '설정 저장'}
               </button>
@@ -322,7 +320,7 @@ export default function RiskConfigPage() {
       )}
 
       {/* 설명 카드 */}
-      <div className="bg-white border border-slate-300 dark:bg-slate-800 dark:border-slate-600 rounded-xl p-5">
+      <div className="rounded-2xl bg-white dark:bg-[#181a21] border border-[#e5e8eb]/80 dark:border-[#282c38] shadow-[0_2px_12px_rgba(15,23,42,0.03)] p-5">
         <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200 mb-3">적용 범위</h3>
         <ul className="text-xs text-slate-700 dark:text-slate-300 space-y-2">
           <li>포트폴리오 리스크: 일일/주간/월간 손실률 초과 시 신규 주문 자동 거부.</li>
