@@ -11,6 +11,7 @@ import { BacktestExperimentBadges } from '@/components/backtest/BacktestExperime
 import { BacktestExperimentFilterSelect } from '@/components/backtest/BacktestExperimentFilterSelect';
 import { ResearchStrategyBadges } from '@/components/backtest/ResearchStrategyBadges';
 import { csvExportApi } from '@/lib/api';
+import { formatSignedPct, pnlTextClass } from '@/lib/pnlColor';
 import { matchesBacktestExperimentFilter, type BacktestExperimentFilter } from '@/lib/backtestExperimentBadges';
 
 type SortKey = 'createdAt' | 'totalReturn' | 'winRate' | 'maxDrawdown';
@@ -329,12 +330,12 @@ export default function BacktestListPage() {
                                                 {bt.timeframe}
                                             </div>
                                         </td>
-                                        <td className="px-6 py-4 text-right">
+                                        <td className="px-6 py-4 text-right tabular-nums">
                                             {bt.metrics ? (
-                                                <span className={`font-bold text-base tracking-tight ${bt.metrics.totalReturn > 0 ? "text-rose-800 dark:text-rose-200" : "text-blue-800 dark:text-blue-200"}`}>
-                                                    {bt.metrics.totalReturn > 0 ? '+' : ''}{Number(bt.metrics.totalReturn).toFixed(2)}%
+                                                <span className={`font-bold text-base tracking-tight ${pnlTextClass(bt.metrics.totalReturn, 2)}`}>
+                                                    {formatSignedPct(Number(bt.metrics.totalReturn))}
                                                 </span>
-                                            ) : <span className="text-slate-600 dark:text-slate-300 text-sm">-</span>}
+                                            ) : <span className="text-[#8b95a1] text-sm">-</span>}
                                         </td>
                                         <td className="px-6 py-4 text-right text-slate-600 dark:text-slate-300 font-semibold">
                                             {bt.metrics ? `${Number(bt.metrics.winRate).toFixed(1)}%` : '-'}
