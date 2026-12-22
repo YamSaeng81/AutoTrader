@@ -22,7 +22,7 @@
 | FD12 | 운영 반영 | [계약 명세](ENGINE_CONTRACT_SPEC_FD12.md) · 패리티 39/39 |
 | FD13 | 1~4차 운영 반영 (FE 한국어 라벨은 로컬 제출) | `V102` · `DecisionEvidenceCard` |
 | FD14 | 사전 설계·미착수 | [사전 설계서](FD14_STRATEGY_SELECTOR_DESIGN_20261221.md) + Dev 시뮬레이터, Holdout 봉인 유지, 12월 말 평가 후 착수 판정 |
-| FD15 | 운영 반영 | FE01~FE06 35화면 완결 |
+| FD15 | 운영 반영 (`2aad85db`) | FE01~FE06 + 토스·업비트 모던 미니멀 전면 리디자인 37화면(신규 `/paper-trading/forward`·`/admin/briefing`, 한국식 수익률 색상, `DYNAMIC` 통합) 완결 |
 | FD16 | 1·2차 운영 반영 / 3차 로컬 완료 | 보안·HMAC 세션·백업 무결성 · [3차 1.46GB 격리 복원 실측](evidence/fd16-restore-drill-20261221/README.md) |
 | FD17 | 운영 반영 (1·2차) | `STRICT` 퇴역 · `TEST_TIMED` 죽은 버튼 제거 · [2차 증적](evidence/fd17-phase2-retirement-20261221/README.md) |
 

@@ -1,5 +1,9 @@
 # 최근 작업 이력
 
+**12-22 09:33~15:30 프런트엔드 모던 미니멀 전면 리디자인·신규 2화면 무중단 배포(`2aad85db`) & 12/28 평가 자동화·1월 사전 준비 완결:**
+- **프런트엔드 전면 리디자인 & 신규 2화면 (`082a8fbd` → `538214f6` → `2aad85db`, 백엔드 0변경):** 토스·업비트 모던 미니멀 전역 디자인 토큰·상단 4탭/허브 네비게이션·공용 프리미티브 6종 구축, 37개 전 라우트 100% 통일, 홈 `LIVE+DYNAMIC` 통합 및 `TrialCostCap` 게이지, `/trading/history`·`/performance` 동적 멀티코인 노출, 전 화면 한국식 수익률 색상(`+빨강/-파랑/0중립·흰색`, 반올림 `+0` 차단) 통일, 신규 `/paper-trading/forward`·`/admin/briefing` 및 `DecisionLog` 판단 요약 바 추가. Codex 3차 교차 감사 반영, `npm test 218/218` · `next build 37/37` · `G1~G9` PASS.
+- **12/28 평가 준비·E2E·1월 백엔드 격리 준비:** 오프라인 평가 자동 판정 파서(`scripts/eval/parse_december_evaluation.py`) + [1월 전환 플레이북](JANUARY_2027_TRANSITION_PLAYBOOK.md), Playwright 브라우저 E2E 스모크, AST Graphify 갱신·임시 `fe-*` 워크트리 정리, 1월 백엔드 개선 3종 격리 브랜치(`YamSaeng81/january-backend-prep-20261222`) 사전 준비.
+
 **12-22 08:30 아침 건전성·알림/정산 실측 PASS & FE 단독 무중단 증분 배포 완료 (`ba6eb109 → a6da645a`, 사용자 실행, 수용):**
 - **알림·정산 대조 실측 (`verify_december_reconciliation_and_alerts_readonly.ps1`):** `DYNAMIC #96` `07:05` `CLOSED(0원)`은 `KRW-CFG`(8,054원)의 `ENTRY_REJECTED`(12월 누적 매수 원가+수수료 `37,644원` + prior `~9,954원` ≈ `47,598원` 도달로 50,000원 한도 잔여 `~2,400원` 정상 보호). 운영·위험·브리핑 알림 100% 전달, FD02 원장 오차 `0.00`, 미해결 불일치/정리/미결 주문 전부 `0`. 근거: [실측 원문](evidence/december-reconciliation-alerts-20261222.txt)
 - **무중단 FE 배포 (`-FrontendOnly`, `a6da645a`):** `backend Up 18h` 무중단 유지, `FRONTEND_HTTP=307`, compose `0c098dbe…c5c8`·Flyway V103 불변(FD13 `DecisionEvidenceCard` 차단 사유 한국어 라벨 반영). `deploy_incremental_to_prod.ps1`에 Frontend 30초 대기 루프 추가 및 `BaseCommit=a6da645a` 동기화.

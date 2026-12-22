@@ -1,5 +1,16 @@
 # 현재 인계
 
+**12-22 09:33~15:30 KST 프런트엔드 모던 미니멀 전면 리디자인·신규 2화면 무중단 배포 완료 (`a6da645a → 082a8fbd → 538214f6 → 2aad85db`, `-FrontendOnly`, 사용자 실행·정상 확인) & 12/28 평가 준비 완결:**
+- **전면 리디자인 & 신규 2화면 (`2aad85db`, 백엔드 `src/main`·Flyway V103·compose `0c098dbe…c5c8` 0변경):**
+  - 토스·업비트 스타일 모던 미니멀 전역 디자인 토큰, 상단 4탭(`홈`·`실전매매`·`모의투자`·`분석 · 설정` 허브) 네비게이션, 공용 프리미티브 6종(`MinimalLayout.tsx`) 적용 및 37개 전 라우트 디자인 100% 통일.
+  - 홈(`/`) 실전 세션 통합(`LIVE #217` + `DYNAMIC #96`)·시험 매수 한도(`TrialCostCap`) 게이지·활성 수 정확 집계, `/trading/history`·`/performance` 동적 멀티코인 노출, 전 화면 한국식 수익률 색상(`+ 빨강 / - 파랑 / 0 중립·다크 흰색`, 반올림 `+0` 차단) 통일.
+  - 신규 화면 2종 추가: `/paper-trading/forward`(전향 모의 31세션 9쌍/4종목 비교 보드, 보호 `#522..587` 원천 배제), `/admin/briefing`(아침 10초 6대 안전 지표 신호등, 읽기 전용·텔레그램 마스킹), `DecisionLog` 판단 요약 바 추가.
+  - Codex 3회 읽기 전용 교차 감사 지적(선택 기간 버튼 hover 대비, 반올림 후 `+0`/빨강 잔존, 백테스트 목록 `0%` 파란색) 전원 즉시 보완, `deploy_incremental_to_prod.ps1` `BaseCommit=538214f6` 동기화, 릴리즈 게이트 `G1~G9` PASS.
+- **12/28 평가 자동화 & 1월 사전 준비 (로컬 제출, 백엔드 메인 브랜치 0변경):**
+  - 12/28 리포트 오프라인 자동 판정 파서(`scripts/eval/parse_december_evaluation.py` + `pytest`) 및 [1월 전환 플레이북](JANUARY_2027_TRANSITION_PLAYBOOK.md) 구축.
+  - 프런트엔드 Playwright 실제 브라우저 E2E(`navigation` 현행화 + `redesign-smoke.spec.ts`), 코드 전용 AST Graphify 갱신 및 병합 완료 임시 워크트리(`fe-*`) 정리.
+  - 1월 백엔드 개선 3종(텔레그램 4,096자 분할·`DYNAMIC REAL` 성과 요약·FD13 지연 계측 설계)은 메인과 분리된 로컬 격리 브랜치 `YamSaeng81/january-backend-prep-20261222`에 사전 준비(12/28 이후 병합 예정).
+
 **12-22 08:30 KST 프런트엔드 무중단 증분 배포 완료 (`ba6eb109 → a6da645a`, `-FrontendOnly`, 사용자 실행, 수용) & 알림·정산 대조 실측 PASS (`08:20 KST`):**
 - **무중단 FE 배포 (`a6da645a`):** 백엔드 `src/main`·Flyway·compose `0c098dbe…c5c8` 불변, `backend Up 18h` 무중단(`PID1=java`), `FRONTEND_HTTP=307` 확인(FD13 `DecisionEvidenceCard` 차단 사유 한국어 라벨 반영). 증분 배포 스크립트에 Frontend 최대 30초 기동 대기 루프 보강 및 기본 `BaseCommit=a6da645a` 동기화.
 - **알림·정산 대조 실측 ([원문](evidence/december-reconciliation-alerts-20261222.txt)):** `DYNAMIC #96` `07:05` `CLOSED(0원)`은 `KRW-CFG`(8,054원)의 **`ENTRY_REJECTED`** — 12월 누적 매수 원가+수수료 `37,644.14원` + 기존 prior(`~9,954원`) ≈ `47,598원` 도달로 50,000원 시험 한도 잔여(`~2,400원`)를 보호한 정상 차단. 운영·위험·브리핑 알림 100% 전달(실패 2건은 과거 `WF_BATCH_COMPLETE` 4,096자 초과), FD02 원장 오차 `0.00`, 수량 오차 `0`, 미해결 불일치/정리/미결 주문 전부 `0`.
