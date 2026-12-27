@@ -8,7 +8,7 @@
 - **1월 전환 패키지 통합:**
   - 1월 백엔드 개선 2종 메인 병합(텔레그램 4,096자 초과 자동 분할 전송 + `/api/v1/trading/performance` `DYNAMIC REAL` 서버 요약 확장, `LiveTradingService`·매매 실행·Flyway V103·compose `0c098dbe…c5c8` 무변경).
   - [1월 실거래 한도 전환 런북](JANUARY_2027_TRIAL_COST_CAP_RUNBOOK.md)(`TrialCostCap` `EPOCH` 계약 기반 방안 A/B) 작성 및 [1월 전환 플레이북](JANUARY_2027_TRANSITION_PLAYBOOK.md) 정정 완료.
-  - FD14 전략 선택형 LIVE 봉인 Holdout(2025~2026) 공식 1회 개방 판정([증적](evidence/fd14-holdout-20261228/README.md)) 완료.
+  - FD14 전략 선택형 LIVE 봉인 Holdout(2025~2026) 공식 1회 개방 판정([증적](evidence/fd14-holdout-20261228/README.md)): **`PASS_HOLDOUT`** (`TREND_OR_CASH` vs `SINGLE_TREND` — 10bps +15.84% vs +13.37% · MDD 29.06% vs 32.72% · Sharpe 0.426 vs 0.380 · 비용 -35%; 20bps +9.62% vs +3.65% · Sharpe 0.323 vs 0.220 → Gate 2 `PAPER` 전용 프로토타입 착수 자격 획득, ETH MDD 열위·XRP 음수 한계 기록).
 
 **12-22 09:33~15:30 KST 프런트엔드 모던 미니멀 전면 리디자인·신규 2화면 무중단 배포 완료 (`a6da645a → 082a8fbd → 538214f6 → 2aad85db`, `-FrontendOnly`, 사용자 실행·정상 확인) & 12/28 평가 준비 완결:**
 - **전면 리디자인 & 신규 2화면 (`2aad85db`, 백엔드 `src/main`·Flyway V103·compose `0c098dbe…c5c8` 0변경):**

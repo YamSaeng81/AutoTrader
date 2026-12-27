@@ -2,7 +2,7 @@
 
 2026-11-23, 사용자의 **“프로젝트 전반의 추가 개발 내용을 추후 작업에 반영”** 요청을 등록했다. 이 목록은 현재까지 확인한 근거와 개선 제안을 모은 것이며 프로젝트 전체의 코드 감사를 완료했다는 뜻은 아니다. 개별 항목은 **후속 후보·미착수**다. 담당은 개발 제안 → 총괄 범위/결과 검토 → 운영자 실행/인수 확인이며 실제 담당자와 일정은 착수 때 정한다.
 
-## 0. 현재 이행 현황 요약 (2026-12-22 기준)
+## 0. 현재 이행 현황 요약 (2026-12-28 기준)
 
 `운영 반영` = 서버 `ba6eb109`까지 배포 수용. `로컬 제출·실측 완료` = `0c2ec610`까지 로컬/origin 제출, 운영 미배포. 판정 전문은 각 근거 링크에 있다.
 
@@ -21,7 +21,7 @@
 | FD11 | 운영 반영 | 데이터 품질 3축 · Grafana 30패널 |
 | FD12 | 운영 반영 | [계약 명세](ENGINE_CONTRACT_SPEC_FD12.md) · 패리티 39/39 |
 | FD13 | 1~4차 운영 반영 (FE 한국어 라벨은 로컬 제출) | `V102` · `DecisionEvidenceCard` |
-| FD14 | 사전 설계·미착수 | [사전 설계서](FD14_STRATEGY_SELECTOR_DESIGN_20261221.md) + Dev 시뮬레이터, Holdout 봉인 유지, 12월 말 평가 후 착수 판정 |
+| FD14 | Gate 1 Holdout **`PASS_HOLDOUT`** (Gate 2 PAPER 대기) | [설계서 §6](FD14_STRATEGY_SELECTOR_DESIGN_20261221.md) · [Holdout 1회 증적](evidence/fd14-holdout-20261228/README.md) (`TREND_OR_CASH` 10bps +15.84%·Sharpe 0.426 / 20bps +9.62%·Sharpe 0.323, 튜닝 0회, 실전 투입 전 Gate 2 PAPER 전향 대조 필수) |
 | FD15 | 운영 반영 (`2aad85db`) | FE01~FE06 + 토스·업비트 모던 미니멀 전면 리디자인 37화면(신규 `/paper-trading/forward`·`/admin/briefing`, 한국식 수익률 색상, `DYNAMIC` 통합) 완결 |
 | FD16 | 1·2차 운영 반영 / 3차 로컬 완료 | 보안·HMAC 세션·백업 무결성 · [3차 1.46GB 격리 복원 실측](evidence/fd16-restore-drill-20261221/README.md) |
 | FD17 | 운영 반영 (1·2차) | `STRICT` 퇴역 · `TEST_TIMED` 죽은 버튼 제거 · [2차 증적](evidence/fd17-phase2-retirement-20261221/README.md) |
