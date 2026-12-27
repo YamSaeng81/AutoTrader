@@ -195,4 +195,139 @@ class SelectorTrendOrCashStrategyTest {
         assertThat(ind.ema180()).isCloseTo(500.0, within(1e-9));
         assertThat(ind.atrPct20()).isCloseTo(0.02, within(1e-9));
     }
+
+    @Test
+    @DisplayName("6봉 전환 쿨다운: CASH 전환 직후 1~5봉 조기 TREND_UP 복귀는 억제(HOLD)되고 6봉 경과 시 BUY 복귀한다 (simulator.py 패리티)")
+    void cooldownSuppressesEarlyTrendReturnAndAllowsAfterSixBars() {
+        // 0..179: 평탄 1000, 180..209: 상승 추세(TREND_UP 진입), 210: 고변동 1봉(ATR 급등으로 즉시 CASH 전환),
+        // 이후 211..235: 저변동 상승 지속으로 다시 TREND_UP 복귀
+        int total = 240;
+        List<Candle> candles = new ArrayList<>(total);
+        Instant base = Instant.parse("2025-01-01T00:00:00Z");
+        for (int i = 0; i < total; i++) {
+            double c = (i < 160) ? 1000.0 : 1000.0 + (i - 159) * 8.0;
+            // 인덱스 205~207에서 큰 장중 변동(TR 100% 급등)으로 205에서 atrPct20 >= 0.045 -> 즉시 CASH 전환,
+            // 206~224는 평온하게 복귀(하지만 205의 큰 TR이 20봉 창에서 빠지기 전까지 atrPct20을 조절하기 위해
+            // 205 한 봉만 정확히 0.045를 살짝 넘도록 TR=0.80*c 부여하면 206에서는 바로 0.045 미만으로 내려오게 설계할 수 없다 -> 대신 19봉 0.002 + 205봉 0.87 -> 205봉 atr=(19*0.004+0.87)/20=0.0473, 206봉에도 창에 남음)
+            // 따라서 확실하고 깨끗한 시나리오:
+            //   180..204: TREND_UP 확정
+            //   205: 종가를 EMA180 바로 아래로 1봉 이탈(close < EMA180 -> 즉시 CASH 전환, lastSwitchIdx=205)
+            //   206..215: 즉시 상승 추세 복귀(close > EMA20 > EMA60, spread >= 0.8%, close >= EMA180)
+            //   -> 206..210(경과 1..5봉): desired=TREND 이지만 쿨다운 억제(active=CASH, HOLD, cooldownRemaining=5..1)
+            //   -> 211(경과 6봉): 쿨다운 만료(active=TREND, BUY!)
+            BigDecimal close;
+            BigDecimal high;
+            BigDecimal low;
+            if (i == 205) {
+                // EMA180(~1070) 아래인 1020으로 1봉 급락 후 즉시 반등 -> 205봉에서 HIGH_VOL_BEAR(CASH) 즉시 전환
+                double dip = 1020.0;
+                close = BigDecimal.valueOf(dip).setScale(4, RoundingMode.HALF_UP);
+                high = BigDecimal.valueOf(dip * 1.002).setScale(4, RoundingMode.HALF_UP);
+                low = BigDecimal.valueOf(dip * 0.998).setScale(4, RoundingMode.HALF_UP);
+            } else {
+                close = BigDecimal.valueOf(c).setScale(4, RoundingMode.HALF_UP);
+                high = BigDecimal.valueOf(c * 1.002).setScale(4, RoundingMode.HALF_UP);
+                low = BigDecimal.valueOf(c * 0.998).setScale(4, RoundingMode.HALF_UP);
+            }
+            candles.add(Candle.builder()
+                    .time(base.plus(4L * i, ChronoUnit.HOURS))
+                    .open(close)
+                    .high(high)
+                    .low(low)
+                    .close(close)
+                    .volume(BigDecimal.TEN)
+                    .build());
+        }
+
+        // 1) 인덱스 204(길이 205): TREND_UP 활성 상태 확인
+        var s204 = SelectorTrendOrCashStrategy.resolveLatestState(candles.subList(0, 205)).orElseThrow();
+        assertThat(s204.regime()).isEqualTo(Regime.TREND_UP);
+        assertThat(s204.activeStrategy()).isEqualTo("TREND");
+        assertThat(s204.cooldownSuppressed()).isFalse();
+
+        // 2) 인덱스 205(길이 206): 방어(CASH) 전환은 쿨다운 없이 즉시 반영됨
+        var s205 = SelectorTrendOrCashStrategy.resolveLatestState(candles.subList(0, 206)).orElseThrow();
+        assertThat(s205.regime()).isEqualTo(Regime.HIGH_VOL_BEAR);
+        assertThat(s205.activeStrategy()).isEqualTo("CASH");
+        assertThat(s205.cooldownSuppressed()).isFalse();
+
+        // 3) 인덱스 206..210(전환 후 1..5봉): 국면은 TREND_UP 이지만 6봉 쿨다운으로 active=CASH 유지 및 BUY 억제
+        for (int idx = 206; idx <= 210; idx++) {
+            List<Candle> slice = candles.subList(0, idx + 1);
+            var st = SelectorTrendOrCashStrategy.resolveLatestState(slice).orElseThrow();
+            assertThat(st.regime()).as("idx=%d regime", idx).isEqualTo(Regime.TREND_UP);
+            assertThat(st.desiredStrategy()).as("idx=%d desired", idx).isEqualTo("TREND");
+            assertThat(st.activeStrategy()).as("idx=%d active", idx).isEqualTo("CASH");
+            assertThat(st.cooldownSuppressed()).as("idx=%d suppressed", idx).isTrue();
+            assertThat(st.cooldownRemaining()).as("idx=%d remaining", idx).isEqualTo(6 - (idx - 205));
+
+            StrategySignal sig = strategy.evaluate(slice, Map.of("timeframe", "H4"));
+            assertThat(sig.getAction()).as("idx=%d action", idx).isEqualTo(StrategySignal.Action.HOLD);
+            assertThat(sig.getReason()).contains("쿨다운 억제");
+        }
+
+        // 4) 인덱스 211(전환 후 정확히 6봉 경과): TREND 복귀 허용 및 BUY 생성
+        List<Candle> slice211 = candles.subList(0, 212);
+        var s211 = SelectorTrendOrCashStrategy.resolveLatestState(slice211).orElseThrow();
+        assertThat(s211.regime()).isEqualTo(Regime.TREND_UP);
+        assertThat(s211.activeStrategy()).isEqualTo("TREND");
+        assertThat(s211.cooldownSuppressed()).isFalse();
+        assertThat(s211.cooldownRemaining()).isZero();
+
+        StrategySignal sig211 = strategy.evaluate(slice211, Map.of("timeframe", "H4"));
+        assertThat(sig211.getAction()).isEqualTo(StrategySignal.Action.BUY);
+        assertThat(sig211.getReason()).contains("selected=TREND").contains("cooldownRemaining=0");
+    }
+
+    @Test
+    @DisplayName("방어(CASH) 전환은 직전 TREND 진입 후 1봉 만에 발생해도 쿨다운 없이 즉시 반영된다")
+    void defenseSwitchToCashIsImmediateWithoutCooldown() {
+        List<Candle> candles = new ArrayList<>(220);
+        Instant base = Instant.parse("2025-01-01T00:00:00Z");
+        for (int i = 0; i < 210; i++) {
+            double c;
+            if (i < 185) {
+                c = 1000.0;
+            } else if (i < 200) {
+                c = 1000.0 + (i - 184) * 5.0; // 서서히 상승 -> 약 190대 후반에 첫 TREND_UP 전환
+            } else {
+                c = 900.0; // 즉시 EMA180 하회
+            }
+            BigDecimal close = BigDecimal.valueOf(c).setScale(4, RoundingMode.HALF_UP);
+            candles.add(Candle.builder()
+                    .time(base.plus(4L * i, ChronoUnit.HOURS))
+                    .open(close)
+                    .high(close.multiply(BigDecimal.valueOf(1.002)))
+                    .low(close.multiply(BigDecimal.valueOf(0.998)))
+                    .close(close)
+                    .volume(BigDecimal.TEN)
+                    .build());
+        }
+        // 첫 TREND 전환 봉을 찾은 뒤 그 다음 봉을 즉시 900으로 급락시켜 쿨다운 무관 CASH 전환 확인
+        int firstTrendIdx = -1;
+        for (int i = 185; i < 200; i++) {
+            var st = SelectorTrendOrCashStrategy.resolveLatestState(candles.subList(0, i + 1)).orElseThrow();
+            if ("TREND".equals(st.activeStrategy())) {
+                firstTrendIdx = i;
+                break;
+            }
+        }
+        assertThat(firstTrendIdx).isGreaterThan(0);
+
+        List<Candle> immediateDrop = new ArrayList<>(candles.subList(0, firstTrendIdx + 1));
+        BigDecimal dropPx = BigDecimal.valueOf(900.0);
+        immediateDrop.add(Candle.builder()
+                .time(base.plus(4L * (firstTrendIdx + 1), ChronoUnit.HOURS))
+                .open(dropPx)
+                .high(dropPx)
+                .low(dropPx)
+                .close(dropPx)
+                .volume(BigDecimal.TEN)
+                .build());
+
+        var afterDrop = SelectorTrendOrCashStrategy.resolveLatestState(immediateDrop).orElseThrow();
+        assertThat(afterDrop.regime()).isEqualTo(Regime.HIGH_VOL_BEAR);
+        assertThat(afterDrop.activeStrategy()).isEqualTo("CASH");
+        assertThat(afterDrop.cooldownSuppressed()).isFalse();
+    }
 }

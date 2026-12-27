@@ -8,10 +8,10 @@
 ## 2. 구현 요약 (매매 엔진·DB·실거래 0변경)
 | 파일 | 역할 |
 |---|---|
-| `strategy-lib/.../selector/SelectorTrendOrCashStrategy.java` | `simulator.py`와 1:1 동일한 인과적 EMA20/60/180·ATR20% 계산, 4국면(`TREND_UP`/`RANGE_CALM`/`HIGH_VOL_BEAR`/`UNSPECIFIED`) 분류, `HOLD_EXISTING`(강제 교체 금지) 청산 규약 구현 |
+| `strategy-lib/.../selector/SelectorTrendOrCashStrategy.java` | `simulator.py`와 1:1 동일한 인과적 EMA20/60/180·ATR20% 시계열 계산, 4국면(`TREND_UP`/`RANGE_CALM`/`HIGH_VOL_BEAR`/`UNSPECIFIED`) 분류, **6봉 전환 쿨다운**(방어 `CASH` 즉시 전환, `CASH→TREND` 6봉 억제, 캔들 시계열 결정론적 재구성으로 재기동 무손실), `HOLD_EXISTING`(강제 교체 금지) 청산 규약 구현 |
 | `strategy-lib/.../StrategyRegistry.java` | `SELECTOR_TREND_OR_CASH` 등록 |
 | `web-api/.../StrategyCatalog.java` | `TRADABLE`, `implemented=true`, **`LiveReadiness.BLOCKED`**, `H4_ONLY`, 추천 코인 `BTC/ETH/SOL/XRP` 등재 |
-| `strategy-lib/.../SelectorTrendOrCashStrategyTest.java` | 국면 분류 경계·`UNSPECIFIED` 차단·`H4` 전용·`HOLD_EXISTING`·수식 정합성 9건 검증 |
+| `strategy-lib/.../SelectorTrendOrCashStrategyTest.java` | 국면 분류 경계·`UNSPECIFIED` 차단·`H4` 전용·`HOLD_EXISTING`·6봉 전환 쿨다운 억제/복귀/방어 즉시전환·수식 정합성 11건 검증 |
 | `web-api/.../Fd14SelectorPaperIsolationTest.java` | 카탈로그·`StrategyEnablementGate`·`LiveTradingService`/`DynamicTradingService(REAL)` 실자금 생성 차단·`/api/v1/strategies` 메타 검증 4건 |
 | `StrategyCatalogTest.java`, `Fd17StrategyRetirementGuardTest.java`, `StrategyLiveStatusRegistryTest.java` | 등록 27종·카탈로그 28키·`BLOCKED` 9종 정합성 갱신 |
 
