@@ -21,7 +21,7 @@
 | FD11 | 운영 반영 | 데이터 품질 3축 · Grafana 30패널 |
 | FD12 | 운영 반영 | [계약 명세](ENGINE_CONTRACT_SPEC_FD12.md) · 패리티 39/39 |
 | FD13 | 1~4차 운영 반영 (FE 한국어 라벨은 로컬 제출) | `V102` · `DecisionEvidenceCard` |
-| FD14 | Gate 1 Holdout **`PASS_HOLDOUT`** (Gate 2 PAPER 대기) | [설계서 §6](FD14_STRATEGY_SELECTOR_DESIGN_20261221.md) · [Holdout 1회 증적](evidence/fd14-holdout-20261228/README.md) (`TREND_OR_CASH` 10bps +15.84%·Sharpe 0.426 / 20bps +9.62%·Sharpe 0.323, 튜닝 0회, 실전 투입 전 Gate 2 PAPER 전향 대조 필수) |
+| FD14 | Gate 2 **`PAPER` 전용 격리 프로토타입 구현 완료** (로컬 제출) | [설계서 §6](FD14_STRATEGY_SELECTOR_DESIGN_20261221.md) · [Holdout `PASS_HOLDOUT`](evidence/fd14-holdout-20261228/README.md) · [Gate 2 프로토타입](evidence/fd14-gate2-paper-prototype-20261228/README.md) (`SELECTOR_TREND_OR_CASH`, `LiveReadiness.BLOCKED`, `H4` 전용, 8~12주 전향 모의 대조 대기) |
 | FD15 | 운영 반영 (`2aad85db`) | FE01~FE06 + 토스·업비트 모던 미니멀 전면 리디자인 37화면(신규 `/paper-trading/forward`·`/admin/briefing`, 한국식 수익률 색상, `DYNAMIC` 통합) 완결 |
 | FD16 | 1·2차 운영 반영 / 3차 로컬 완료 | 보안·HMAC 세션·백업 무결성 · [3차 1.46GB 격리 복원 실측](evidence/fd16-restore-drill-20261221/README.md) |
 | FD17 | 운영 반영 (1·2차) | `STRICT` 퇴역 · `TEST_TIMED` 죽은 버튼 제거 · [2차 증적](evidence/fd17-phase2-retirement-20261221/README.md) |
