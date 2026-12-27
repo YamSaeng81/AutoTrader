@@ -12,6 +12,9 @@ public interface DynamicSessionRepository extends JpaRepository<DynamicSessionEn
 
     List<DynamicSessionEntity> findByStatus(String status);
 
+    /** 성과 요약용(2026-12-22) — 예: ("REAL", "DELETED") 로 실거래·비삭제 세션만. */
+    List<DynamicSessionEntity> findByTradingModeAndStatusNot(String tradingMode, String status);
+
     List<DynamicSessionEntity> findAllByOrderByCreatedAtDesc();
 
     @Query("SELECT COUNT(s) FROM DynamicSessionEntity s WHERE s.status = 'RUNNING'")

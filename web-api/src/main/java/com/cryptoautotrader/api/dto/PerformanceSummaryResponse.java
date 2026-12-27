@@ -51,6 +51,29 @@ public class PerformanceSummaryResponse {
     private int pendingCloseCount;
     private String valuationStatus;
 
+    /**
+     * (2026-12-22 1월 준비, 선택) DYNAMIC REAL 세션별 요약 — dynamic_session.tradingMode='REAL' 이고 DELETED 가 아닌 세션만.
+     * 위 LIVE 집계 필드(totalPnl·sessions 등)에는 합산하지 않는다. PAPER(DYN_PAPER)·paper_trading 은 포함하지 않는다.
+     */
+    private List<SessionPerformance> dynamicRealSessions;
+
+    /** (2026-12-22 1월 준비, 선택) DYNAMIC REAL 합산 요약. */
+    private DynamicSummary dynamicSummary;
+
+    @Data
+    @Builder
+    public static class DynamicSummary {
+        private int sessionCount;
+        private BigDecimal totalInitialCapital;
+        private BigDecimal totalRealizedPnl;
+        private BigDecimal totalUnrealizedPnl;
+        private BigDecimal totalPnl;
+        private BigDecimal returnRatePct;
+        private int totalTrades;
+        private int winCount;
+        private BigDecimal winRatePct;
+    }
+
     /** 레짐별 집계 통계 */
     @Data
     @Builder

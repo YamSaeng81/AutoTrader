@@ -57,6 +57,7 @@ public class TradingController {
     private final com.cryptoautotrader.api.service.SellQuarantineReleaseService sellQuarantineReleaseService;
     private final SessionOrderPages sessionOrderPages;
     private final EntryPauseService entryPauseService;
+    private final DynamicPerformanceSummaryService dynamicPerformanceSummaryService;
 
     @Autowired(required = false)
     private UpbitOrderClient upbitOrderClient;
@@ -424,7 +425,9 @@ public class TradingController {
     public ApiResponse<PerformanceSummaryResponse> getPerformance(
             @RequestParam(required = false) String closedSince) {
         Instant since = parseClosedSince(closedSince);
-        return ApiResponse.ok(liveTradingService.getPerformanceSummary(since));
+        PerformanceSummaryResponse summary = liveTradingService.getPerformanceSummary(since);
+        dynamicPerformanceSummaryService.enrich(summary, since);   // 선택 필드만 채운다 — LIVE 집계 불변
+        return ApiResponse.ok(summary);
     }
 
     /**

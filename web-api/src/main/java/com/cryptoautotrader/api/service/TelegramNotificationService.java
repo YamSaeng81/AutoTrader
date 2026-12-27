@@ -17,6 +17,7 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import java.util.List;
 import java.util.concurrent.Executor;
 import java.util.concurrent.RejectedExecutionException;
 
@@ -1048,6 +1049,81 @@ public class TelegramNotificationService {
 
     /** {@link #sendMarkdown} 의 본체 — 실패의 종류(거부·레이트리밋·응답 미수신)를 재시도에 넘긴다. */
     Attempt sendAttempt(String text) {
+        // 2026-12-22 1월 준비: 4,000자 초과는 줄바꿈 경계로 나눠 차례로 보낸다(텔레그램 4,096자 상한). 이하는 기존 경로 그대로.
+        if (enabled && text != null && text.length() > SPLIT_THRESHOLD) {
+            List<String> chunks = splitMessage(text, SPLIT_CHUNK_MAX);
+            Attempt last = Attempt.sent();
+            for (String chunk : chunks) {
+                last = sendSingleAttempt(chunk);
+                if (!last.ok()) return last;   // 앞 청크는 이미 도착 — 재시도 시 중복 가능(설계 한계, 증적 README 참조)
+            }
+            return last;
+        }
+        return sendSingleAttempt(text);
+    }
+
+    /** 텔레그램 단일 메시지 상한. */
+    static final int TELEGRAM_MAX_LENGTH = 4096;
+    /** 이 길이 이하는 나누지 않는다. */
+    static final int SPLIT_THRESHOLD = 4000;
+    /** 청크 본문 상한 — MarkdownV2 이스케이프·(i/N) 머리말 여유. */
+    static final int SPLIT_CHUNK_MAX = 3900;
+
+    /**
+     * 긴 메시지를 {@code maxLength} 이하 청크로 나눈다. 줄바꿈 경계를 우선하고, 한 줄이 너무 길면 강제로 자른다.
+     * 2개 이상이면 각 청크 앞에 {@code (i/N)\n} 머리말을 붙이며 머리말 포함 길이도 {@code maxLength} 이하다.
+     * null·빈 문자열은 빈 목록, {@code maxLength} 이하는 원문 1개.
+     */
+    static List<String> splitMessage(String text, int maxLength) {
+        if (text == null || text.isEmpty()) return List.of();
+        int max = maxLength <= 0 ? SPLIT_CHUNK_MAX : Math.min(maxLength, TELEGRAM_MAX_LENGTH);
+        if (text.length() <= max) return List.of(text);
+        // 머리말 "(N/N)\n" 길이는 N 에 따라 달라진다 — 청크 수가 안정될 때까지 다시 나눈다.
+        int n = 2;
+        for (int guard = 0; guard < 10; guard++) {
+            int prefix = prefixLength(n, n);
+            int body = max - prefix;
+            if (body < 1) break;                       // 머리말조차 못 담는 극소 상한 — 머리말 없이 나눈다
+            List<String> parts = cut(text, body);
+            if (prefixLength(parts.size(), parts.size()) == prefix) {
+                int total = parts.size();
+                List<String> out = new java.util.ArrayList<>(total);
+                for (int k = 0; k < total; k++) out.add("(" + (k + 1) + "/" + total + ")\n" + parts.get(k));
+                return out;
+            }
+            n = parts.size();
+        }
+        return cut(text, max);
+    }
+
+    private static int prefixLength(int i, int n) {
+        return String.valueOf(i).length() + String.valueOf(n).length() + 4;   // "(" "/" ")" "\n" — i<=n 이므로 i=n 이 최대
+    }
+
+    /** 줄바꿈 우선으로 {@code body} 이하 조각으로 자른다(조각 끝 개행 하나는 경계로 소비). */
+    private static List<String> cut(String text, int body) {
+        List<String> parts = new java.util.ArrayList<>();
+        int pos = 0;
+        while (pos < text.length()) {
+            int end = Math.min(text.length(), pos + body);
+            boolean nlCut = false;
+            if (end < text.length()) {
+                int nl = text.lastIndexOf('\n', end);   // 개행 자체는 본문에서 빠지므로 end 위치까지 허용
+                if (nl > pos) { end = nl; nlCut = true; }
+            }
+            parts.add(text.substring(pos, end));
+            pos = nlCut ? end + 1 : end;
+        }
+        if (!parts.isEmpty()) {
+            int last = parts.size() - 1;
+            String tail = parts.get(last);
+            if (tail.endsWith("\n")) parts.set(last, tail = tail.substring(0, tail.length() - 1));   // 원문 끝 개행 하나는 경계로 본다
+            if (tail.isEmpty()) parts.remove(last);
+        }
+        return parts;
+    }
+
+    private Attempt sendSingleAttempt(String text) {
         if (!enabled) {
             log.debug("[Telegram] 알림 비활성화 상태. 메시지 스킵: {}", text.substring(0, Math.min(50, text.length())));
             return Attempt.sent();
