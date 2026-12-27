@@ -1,11 +1,11 @@
-# Graph Report - .  (2026-12-22)
+# Graph Report - .  (2026-12-28)
 
 ## Corpus Check
-- Large corpus: 549 files · ~448,726 words. Semantic extraction will be expensive (many Claude tokens). Consider running on a subfolder, or use --no-semantic to run AST-only.
+- Large corpus: 550 files · ~449,775 words. Semantic extraction will be expensive (many Claude tokens). Consider running on a subfolder, or use --no-semantic to run AST-only.
 
 ## Summary
-- 4555 nodes · 13879 edges · 165 communities detected
-- Extraction: 44% EXTRACTED · 56% INFERRED · 0% AMBIGUOUS · INFERRED: 7719 edges (avg confidence: 0.8)
+- 4590 nodes · 14031 edges · 172 communities detected
+- Extraction: 44% EXTRACTED · 56% INFERRED · 0% AMBIGUOUS · INFERRED: 7809 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Community Hubs (Navigation)
@@ -174,276 +174,283 @@
 - [[_COMMUNITY_Community 162|Community 162]]
 - [[_COMMUNITY_Community 163|Community 163]]
 - [[_COMMUNITY_Community 164|Community 164]]
+- [[_COMMUNITY_Community 165|Community 165]]
+- [[_COMMUNITY_Community 166|Community 166]]
+- [[_COMMUNITY_Community 167|Community 167]]
+- [[_COMMUNITY_Community 168|Community 168]]
+- [[_COMMUNITY_Community 169|Community 169]]
+- [[_COMMUNITY_Community 170|Community 170]]
+- [[_COMMUNITY_Community 171|Community 171]]
 
 ## God Nodes (most connected - your core abstractions)
-1. `ok()` - 151 edges
+1. `ok()` - 152 edges
 2. `DynamicTradingService` - 96 edges
 3. `LiveTradingService` - 96 edges
 4. `OrderEntity` - 95 edges
-5. `contains()` - 86 edges
+5. `contains()` - 87 edges
 6. `PaperTradingService` - 80 edges
 7. `DynamicSessionEntity` - 63 edges
 8. `OrderExecutionEngine` - 63 edges
 9. `RiskConfigEntity` - 62 edges
-10. `TelegramNotificationService` - 57 edges
+10. `TelegramNotificationService` - 61 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `handler()` --calls--> `contains()`  [INFERRED]
   crypto-trader-frontend\src\components\backtest\BacktestForm.tsx → web-api\src\main\java\com\cryptoautotrader\api\service\ExchangeMaintenanceWindows.java
 - `onClick()` --calls--> `contains()`  [INFERRED]
   crypto-trader-frontend\src\components\layout\Sidebar.tsx → web-api\src\main\java\com\cryptoautotrader\api\service\ExchangeMaintenanceWindows.java
-- `pctStr()` --calls--> `formatSignedPct()`  [INFERRED]
-  crypto-trader-frontend\src\app\page.tsx → crypto-trader-frontend\src\lib\pnlColor.ts
 - `fmtPct()` --calls--> `formatSignedPct()`  [INFERRED]
   crypto-trader-frontend\src\app\account\page.tsx → crypto-trader-frontend\src\lib\pnlColor.ts
-- `handleTrigger()` --calls--> `healthCheckExecution()`  [INFERRED]
-  crypto-trader-frontend\src\app\admin\reports\page.tsx → crypto-trader-frontend\src\lib\healthCheckView.ts
+- `handleCreate()` --calls--> `sessionCreationOptions()`  [INFERRED]
+  crypto-trader-frontend\src\app\trading\page.tsx → crypto-trader-frontend\src\lib\tradingFormOptions.ts
+- `proxyRequest()` --calls--> `validateProxyPath()`  [INFERRED]
+  crypto-trader-frontend\src\app\api\proxy\[...path]\route.ts → crypto-trader-frontend\src\lib\proxyGuard.ts
 
 ## Communities
 
 ### Community 0 - "Community 0"
-Cohesion: 0.01
-Nodes (48): BacktestJobEntity, BacktestRunEntity, BalanceAmounts, withOrder(), withOrderAndPosition(), withPosition(), withSettlement(), CrashPoint (+40 more)
+Cohesion: 0.02
+Nodes (39): BacktestJobEntity, blocksEntry(), withOrderAndPosition(), withPosition(), DiscordChannelConfigEntity, DynamicSellSettlementEntity, DynamicTradingService, permits() (+31 more)
 
 ### Community 1 - "Community 1"
 Cohesion: 0.01
-Nodes (69): AtrBreakoutStrategy, BacktestEngine, BenchmarkAlphaService, BlackSwanGuard, blocked(), none(), reduced(), triggered() (+61 more)
+Nodes (58): AccountService, AtrBreakoutStrategy, BenchmarkAlphaService, BollingerStrategy, CapitalLedgerService, CompositePullbackMtfStrategy, CompositeStrategy, DailySmaTrendStrategy (+50 more)
 
 ### Community 2 - "Community 2"
-Cohesion: 0.01
-Nodes (168): classifyReconciliationError(), countExcludedExternalCoins(), countReconciliationWarnings(), formatReconcileKrw(), formatReconcileKst(), formatReconcileQty(), formatSignedReconcileKrw(), formatSignedReconcileQty() (+160 more)
+Cohesion: 0.02
+Nodes (23): CrashPoint, ExchangeExposureService, contains(), ExitReasonClassifier, OrderAmounts, OrderEntity, classify(), describe() (+15 more)
 
 ### Community 3 - "Community 3"
 Cohesion: 0.01
-Nodes (49): BacktestAutoSchedulerService, BacktestConfig, ClaudeProvider, CoinGeckoTrendingSource, CryptoAutoTraderApplication, CryptoPanicSource, DiscordChannelConfigRepository, DiscordCommandHandler (+41 more)
+Nodes (64): AtrBreakoutConfig, BacktestMetricsRepository, BollingerConfig, BriefingController, CsvExportService, bps(), driftView(), formatBlockedReasonLabel() (+56 more)
 
 ### Community 4 - "Community 4"
 Cohesion: 0.02
-Nodes (24): BacktestController, BacktestJobRepository, BacktestJobService, BacktestMetricsRepository, CsvExportService, DecisionEvidenceService, DynamicSessionController, permits() (+16 more)
+Nodes (42): BacktestConfig, BacktestEngine, BacktestService, BacktestTradeRepository, BlackSwanGuard, blocked(), none(), reduced() (+34 more)
 
 ### Community 5 - "Community 5"
-Cohesion: 0.01
-Nodes (69): CapitalLedgerService, bps(), driftView(), formatBlockedReasonLabel(), hasBlockedReasonLabel(), isDecisionEvidenceProtected(), normalizeDecisionEvidenceSessionType(), splitDistribution() (+61 more)
+Cohesion: 0.02
+Nodes (41): AnalysisReportScheduler, ApiTokenAuthFilter, ClaudeProvider, CoinGeckoTrendingSource, CryptoAutoTraderApplication, CryptoPanicSource, DbResetService, ResetDisabledException (+33 more)
 
 ### Community 6 - "Community 6"
-Cohesion: 0.02
-Nodes (28): blocksEntry(), CandleFreshnessGuard, CircuitBreakerResult, ExchangeMaintenanceWindows, ExitCheck, ExitRuleChecker, StopLevels, HeldMarkRefresher (+20 more)
+Cohesion: 0.01
+Nodes (32): AccountController, BacktestController, CandleDataRepository, CapitalLedgerController, DataController, EvaluationAttemptGate, LlmCallLogRepository, NewsAggregatorService (+24 more)
 
 ### Community 7 - "Community 7"
 Cohesion: 0.02
-Nodes (30): AnalysisReportScheduler, AtrBreakoutConfig, BollingerConfig, CompositePresetRegistrar, CompositePresets, CompositeRegimeRouter, DataQualityMetricsBinder, DataQualityObservabilityService (+22 more)
+Nodes (115): classifyReconciliationError(), countExcludedExternalCoins(), countReconciliationWarnings(), formatReconcileKrw(), formatReconcileKst(), formatReconcileQty(), formatSignedReconcileKrw(), formatSignedReconcileQty() (+107 more)
 
 ### Community 8 - "Community 8"
-Cohesion: 0.02
-Nodes (23): AccountController, AccountReconciliationController, BriefingController, CandleDataRepository, CapitalLedgerController, DataController, DbResetService, ResetDisabledException (+15 more)
+Cohesion: 0.03
+Nodes (22): CapitalPoolLimits, approve(), CapitalReservationService, reject(), DynamicSessionRepository, EntryPauseService, toStatus(), EntryPriorityRounds (+14 more)
 
 ### Community 9 - "Community 9"
 Cohesion: 0.03
-Nodes (21): CapitalPoolLimits, approve(), CapitalReservationService, reject(), DynamicSessionRepository, EntryPauseService, toStatus(), ExchangeOutageEntryHold (+13 more)
+Nodes (37): BacktestAutoSchedulerService, BlockedReasonNormalizer, BtcMarketGuard, none(), triggered(), unknown(), CandleDataFreshnessScheduler, accountSummary() (+29 more)
 
 ### Community 10 - "Community 10"
-Cohesion: 0.03
-Nodes (21): BacktestService, BacktestTradeRepository, EntryFilterRequest, ExitRuleConfig, LlmProviderRegistry, NewsSourceRegistry, toMap(), RulesetRegistry (+13 more)
+Cohesion: 0.02
+Nodes (77): DecisionEvidenceProtectedError, downloadCsv(), fetchDecisionEvidence(), apiErrorMessage(), requireApiSuccess(), CsvExportController, formatObservationKst(), formatRuntimeNumber() (+69 more)
 
 ### Community 11 - "Community 11"
-Cohesion: 0.02
-Nodes (11): ExitRuleCalculator, LiveTradingSessionRepository, RiskConfigEntity, RiskEngine, known(), RiskManagementService, Builder, RulesetFingerprint (+3 more)
+Cohesion: 0.03
+Nodes (9): CircuitBreakerResult, LiveTradingSessionRepository, PortfolioSyncService, RiskConfigEntity, RiskConfigRepository, RiskEngine, known(), RiskManagementService (+1 more)
 
 ### Community 12 - "Community 12"
 Cohesion: 0.03
-Nodes (43): BlockedReasonNormalizer, CandleDataFreshnessScheduler, accountSummary(), activeSummary(), formatKrwAmount(), formatPct(), getDashboardSummary(), healthSummary() (+35 more)
+Nodes (16): withOrder(), withSettlement(), DynamicSessionBalanceUpdater, ExchangeHealthMonitor, ExchangeMaintenanceWindows, MtfConfirmedStrategy, ObservingThreadPoolTaskScheduler, Builder (+8 more)
 
 ### Community 13 - "Community 13"
-Cohesion: 0.04
-Nodes (19): EvaluationAttemptGate, LegacySellPolicy, parseRegimeStrategyChanges(), RuntimeObservabilityController, formatLedgerKst(), mergeLedgerPages(), disabled(), fail() (+11 more)
+Cohesion: 0.05
+Nodes (10): BacktestJobRepository, BacktestJobService, InsufficientCandleTally, SystemController, noResponse(), rateLimited(), rejected(), sent() (+2 more)
 
 ### Community 14 - "Community 14"
-Cohesion: 0.04
-Nodes (12): EvaluationAttemptLedger, KillCriteriaJudgmentEntity, MetricsCalculator, refresh(), mode(), ok(), respond(), RegimeChangeLogRepository (+4 more)
+Cohesion: 0.03
+Nodes (10): DynamicPerformanceSummaryService, PositionRepository, PositionService, StrategyRegistry, StrategySelector, PerfStats, StrategyWeightOptimizer, WeightedStrategy (+2 more)
 
 ### Community 15 - "Community 15"
-Cohesion: 0.04
-Nodes (8): DiscordBotService, PortfolioManager, PortfolioSyncService, CoinLane, Engine, RealtimeProtectionDispatcher, UpbitWebSocketClient, WsSubscriptionManager
+Cohesion: 0.03
+Nodes (12): DecisionEvidenceController, DecisionEvidenceService, DynamicSessionController, countsTowardStrategyPerformance(), PaperPositionEntity, PositionEntity, RiskConfig, Strategy (+4 more)
 
 ### Community 16 - "Community 16"
-Cohesion: 0.03
-Nodes (18): EntryClock, FilterTagClassifier, LiveTradingSessionEntity, closeAll(), handleLogout(), onKey(), useCurrentTitle(), activeGroup() (+10 more)
+Cohesion: 0.04
+Nodes (26): AccountReconciliationController, AccountReconciliationService, asCachedCopy(), ok(), total(), totalSize(), unavailable(), weightedAvgPrice() (+18 more)
 
 ### Community 17 - "Community 17"
-Cohesion: 0.06
-Nodes (9): EntryPriorityRounds, ExecutionDriftLogRepository, ExecutionDriftTracker, PaperPositionRepository, label(), sessionKind(), StrategyKillCriteriaService, strategyType() (+1 more)
+Cohesion: 0.04
+Nodes (7): ReservationRejected, PortfolioManager, CoinLane, Engine, RealtimeProtectionDispatcher, UpbitWebSocketClient, WsSubscriptionManager
 
 ### Community 18 - "Community 18"
-Cohesion: 0.04
-Nodes (8): DailyHealthSnapshotRepository, ObservingThreadPoolTaskScheduler, ScheduledJobWatchdogService, ObservedRunnable, SchedulerObservabilityRegistry, TaskRuntimeState, TelegramNotificationLogEntity, TelegramNotificationLogRepository
+Cohesion: 0.05
+Nodes (7): MarketRegimeFilter, refresh(), StrategyCatalog, StrategyConfigEntity, StrategyConfigRepository, StrategyController, StrategyEnablementGate
 
 ### Community 19 - "Community 19"
 Cohesion: 0.05
 Nodes (43): ExitReason(), isTrailingExit(), findMe(), isLeaseView(), isNat(), isStrOrNull(), isTarget(), leaseVerdict() (+35 more)
 
 ### Community 20 - "Community 20"
+Cohesion: 0.06
+Nodes (8): ExecutionDriftLogRepository, ExecutionDriftTracker, PositionLimitMonitor, label(), sessionKind(), StrategyKillCriteriaService, strategyType(), VirtualBalanceRepository
+
+### Community 21 - "Community 21"
 Cohesion: 0.04
 Nodes (1): DynamicSessionEntity
 
-### Community 21 - "Community 21"
-Cohesion: 0.06
-Nodes (2): PositionRepository, PositionService
-
 ### Community 22 - "Community 22"
+Cohesion: 0.08
+Nodes (10): BacktestRunRepository, ExitCheck, ExitRuleChecker, StopLevels, allow(), blocked(), SignalExitGate, fail() (+2 more)
+
+### Community 23 - "Community 23"
+Cohesion: 0.07
+Nodes (4): DailyHealthSnapshotRepository, ScheduledJobWatchdogService, TelegramNotificationLogEntity, TelegramNotificationLogRepository
+
+### Community 24 - "Community 24"
+Cohesion: 0.07
+Nodes (19): PaperPositionRepository, proxy(), validateProxyPath(), clientKey(), DELETE(), GET(), isRateLimited(), PATCH() (+11 more)
+
+### Community 25 - "Community 25"
+Cohesion: 0.09
+Nodes (7): CandleFreshnessGuard, RulesetRegistry, disabled(), fail(), invalid(), SupervisionLease, SupervisionLeaseController
+
+### Community 26 - "Community 26"
 Cohesion: 0.08
 Nodes (2): FairValueGapConfig, HeikinAshiStochConfig
 
-### Community 23 - "Community 23"
-Cohesion: 0.11
-Nodes (20): applyPage(), candles(), capOk(), contractOrders(), dynBase(), hist(), iso(), liveBase() (+12 more)
+### Community 27 - "Community 27"
+Cohesion: 0.1
+Nodes (3): MacdConfig, RsiConfig, StochasticRsiConfig
 
-### Community 24 - "Community 24"
-Cohesion: 0.17
-Nodes (4): BacktestRunRepository, fail(), pass(), WalkForwardValidationGate
+### Community 28 - "Community 28"
+Cohesion: 0.13
+Nodes (3): CompositePresetRegistrar, CompositePresets, CompositeRegimeRouter
 
-### Community 25 - "Community 25"
+### Community 29 - "Community 29"
+Cohesion: 0.15
+Nodes (2): DailyHealthSnapshotEntity, HealthCheckController
+
+### Community 30 - "Community 30"
 Cohesion: 0.11
 Nodes (1): CandleDataEntity
 
-### Community 26 - "Community 26"
-Cohesion: 0.27
-Nodes (1): DynamicEntryLimits
-
-### Community 27 - "Community 27"
-Cohesion: 0.22
-Nodes (0): 
-
-### Community 28 - "Community 28"
-Cohesion: 0.22
-Nodes (8): ActiveSessionInfo, AnalysisReport, CoinPositionStat, HourlySignalQuality, RegimeSignalQuality, RegimeTransition, StrategyCorrelationStats, StrategySignalStat
-
-### Community 29 - "Community 29"
-Cohesion: 0.25
-Nodes (1): useCompareBacktests()
-
-### Community 30 - "Community 30"
-Cohesion: 0.32
-Nodes (2): Sleeper, UpbitRequestLimiter
-
 ### Community 31 - "Community 31"
-Cohesion: 0.25
-Nodes (1): TradeLogEntity
+Cohesion: 0.13
+Nodes (1): KillCriteriaJudgmentEntity
 
 ### Community 32 - "Community 32"
 Cohesion: 0.29
-Nodes (1): handleLoadMore()
+Nodes (1): DynamicEntryLimits
 
 ### Community 33 - "Community 33"
+Cohesion: 0.22
+Nodes (0): 
+
+### Community 34 - "Community 34"
+Cohesion: 0.22
+Nodes (8): ActiveSessionInfo, AnalysisReport, CoinPositionStat, HourlySignalQuality, RegimeSignalQuality, RegimeTransition, StrategyCorrelationStats, StrategySignalStat
+
+### Community 35 - "Community 35"
+Cohesion: 0.32
+Nodes (6): ResearchStrategyBadges(), getPaperStrategyAvailability(), getResearchStrategyBadges(), getStrategyAvailability(), isResearchStrategy(), isSessionStrategy()
+
+### Community 36 - "Community 36"
+Cohesion: 0.32
+Nodes (2): Sleeper, UpbitRequestLimiter
+
+### Community 37 - "Community 37"
+Cohesion: 0.29
+Nodes (1): handleLoadMore()
+
+### Community 38 - "Community 38"
 Cohesion: 0.29
 Nodes (1): AsyncConfig
 
-### Community 34 - "Community 34"
+### Community 39 - "Community 39"
 Cohesion: 0.29
 Nodes (2): ApiResponse, ErrorInfo
 
-### Community 35 - "Community 35"
-Cohesion: 0.29
-Nodes (1): PositionEntity
-
-### Community 36 - "Community 36"
+### Community 40 - "Community 40"
 Cohesion: 0.29
 Nodes (1): RulesetSnapshotEntity
 
-### Community 37 - "Community 37"
+### Community 41 - "Community 41"
+Cohesion: 0.29
+Nodes (1): PaperOrderRepository
+
+### Community 42 - "Community 42"
+Cohesion: 0.38
+Nodes (1): BalanceAmounts
+
+### Community 43 - "Community 43"
+Cohesion: 0.47
+Nodes (2): reject(), WatchlistQualityGate
+
+### Community 44 - "Community 44"
 Cohesion: 0.33
 Nodes (1): EngineConfig
 
-### Community 38 - "Community 38"
-Cohesion: 0.33
-Nodes (1): StrategyConfigRepository
-
-### Community 39 - "Community 39"
-Cohesion: 0.47
-Nodes (1): LiveEntryLimit
-
-### Community 40 - "Community 40"
-Cohesion: 0.4
-Nodes (0): 
-
-### Community 41 - "Community 41"
-Cohesion: 0.4
-Nodes (1): ExchangeAdapter
-
-### Community 42 - "Community 42"
-Cohesion: 0.4
-Nodes (1): StrategyLogEntity
-
-### Community 43 - "Community 43"
-Cohesion: 0.4
-Nodes (1): ExecutionChangedException
-
-### Community 44 - "Community 44"
-Cohesion: 0.4
-Nodes (1): LlmProvider
-
 ### Community 45 - "Community 45"
 Cohesion: 0.4
-Nodes (1): PositionCleanupRegistrar
+Nodes (0): 
 
 ### Community 46 - "Community 46"
 Cohesion: 0.4
-Nodes (2): DeletionBlockedException, PaperSessionNotFoundException
+Nodes (1): ExchangeAdapter
 
 ### Community 47 - "Community 47"
-Cohesion: 0.5
-Nodes (1): RiskCheckResult
+Cohesion: 0.4
+Nodes (4): DynamicSummary, PerformanceSummaryResponse, RegimeStat, SessionPerformance
 
 ### Community 48 - "Community 48"
-Cohesion: 0.5
-Nodes (1): RangeRegimeGate
+Cohesion: 0.4
+Nodes (1): ExecutionChangedException
 
 ### Community 49 - "Community 49"
-Cohesion: 0.5
-Nodes (2): DiscordPage(), useAdminAction()
+Cohesion: 0.4
+Nodes (1): LlmProvider
 
 ### Community 50 - "Community 50"
-Cohesion: 0.5
-Nodes (0): 
+Cohesion: 0.4
+Nodes (2): AlignedEntryExpired, RiskMetrics
 
 ### Community 51 - "Community 51"
-Cohesion: 0.5
-Nodes (1): StrategyConfig
+Cohesion: 0.4
+Nodes (1): PositionCleanupRegistrar
 
 ### Community 52 - "Community 52"
 Cohesion: 0.5
-Nodes (3): PerformanceSummaryResponse, RegimeStat, SessionPerformance
+Nodes (1): RiskCheckResult
 
 ### Community 53 - "Community 53"
-Cohesion: 0.67
-Nodes (1): ProfitTrailingRequest
+Cohesion: 0.5
+Nodes (2): DiscordPage(), useAdminAction()
 
 ### Community 54 - "Community 54"
 Cohesion: 0.5
-Nodes (1): NewsSource
+Nodes (0): 
 
 ### Community 55 - "Community 55"
 Cohesion: 0.5
-Nodes (1): KillCriteriaJudgmentRepository
+Nodes (1): StrategyConfig
 
 ### Community 56 - "Community 56"
-Cohesion: 0.5
-Nodes (1): OrderSettlementDiscrepancyRepository
+Cohesion: 0.67
+Nodes (1): ProfitTrailingRequest
 
 ### Community 57 - "Community 57"
 Cohesion: 0.5
-Nodes (1): ExchangeRecoveredEvent
+Nodes (1): NewsSource
 
 ### Community 58 - "Community 58"
-Cohesion: 0.67
-Nodes (1): UpbitApiRateLimiter
+Cohesion: 0.5
+Nodes (1): KillCriteriaJudgmentRepository
 
 ### Community 59 - "Community 59"
-Cohesion: 0.67
-Nodes (0): 
+Cohesion: 0.5
+Nodes (1): OrderSettlementDiscrepancyRepository
 
 ### Community 60 - "Community 60"
-Cohesion: 0.67
-Nodes (0): 
+Cohesion: 0.5
+Nodes (1): ExchangeRecoveredEvent
 
 ### Community 61 - "Community 61"
 Cohesion: 0.67
@@ -475,7 +482,7 @@ Nodes (0):
 
 ### Community 68 - "Community 68"
 Cohesion: 0.67
-Nodes (1): StatefulStrategy
+Nodes (0): 
 
 ### Community 69 - "Community 69"
 Cohesion: 0.67
@@ -483,95 +490,95 @@ Nodes (1): MacdStochBbConfig
 
 ### Community 70 - "Community 70"
 Cohesion: 0.67
-Nodes (2): BacktestRequest, FillSimulationConfig
+Nodes (1): StatefulStrategy
 
 ### Community 71 - "Community 71"
 Cohesion: 0.67
-Nodes (1): DynamicSellSettlementEntity
+Nodes (2): BacktestRequest, FillSimulationConfig
 
 ### Community 72 - "Community 72"
 Cohesion: 0.67
-Nodes (1): NotionReportConfigEntity
+Nodes (1): BacktestRunEntity
 
 ### Community 73 - "Community 73"
 Cohesion: 0.67
-Nodes (1): RegimeChangeLogEntity
+Nodes (1): DiscordSendLogEntity
 
 ### Community 74 - "Community 74"
 Cohesion: 0.67
-Nodes (1): WeightOptimizerSnapshotEntity
+Nodes (1): LlmTaskConfigEntity
 
 ### Community 75 - "Community 75"
 Cohesion: 0.67
-Nodes (1): PaperOrderEntity
+Nodes (1): NewsItemCacheEntity
 
 ### Community 76 - "Community 76"
 Cohesion: 0.67
-Nodes (1): ExecutionCheckUnavailableException
+Nodes (1): NotionReportLogEntity
 
 ### Community 77 - "Community 77"
 Cohesion: 0.67
-Nodes (1): SessionNotFoundException
+Nodes (1): PaperOrderEntity
 
 ### Community 78 - "Community 78"
 Cohesion: 0.67
-Nodes (1): SessionStateException
+Nodes (1): StrategyTypeEnabledEntity
 
 ### Community 79 - "Community 79"
 Cohesion: 0.67
-Nodes (1): DiscordSendLogRepository
+Nodes (1): WeightOptimizerSnapshotEntity
 
 ### Community 80 - "Community 80"
 Cohesion: 0.67
-Nodes (1): DynamicSellSettlementRepository
+Nodes (1): ExecutionCheckUnavailableException
 
 ### Community 81 - "Community 81"
 Cohesion: 0.67
-Nodes (1): NotionReportLogRepository
+Nodes (1): SessionNotFoundException
 
 ### Community 82 - "Community 82"
 Cohesion: 0.67
-Nodes (1): PriceSnapshot
+Nodes (1): SessionStateException
 
 ### Community 83 - "Community 83"
 Cohesion: 0.67
-Nodes (1): TimeframeUtils
+Nodes (1): DiscordSendLogRepository
 
 ### Community 84 - "Community 84"
-Cohesion: 1.0
-Nodes (1): BacktestResult
+Cohesion: 0.67
+Nodes (1): DynamicSellSettlementRepository
 
 ### Community 85 - "Community 85"
-Cohesion: 1.0
-Nodes (1): PerformanceReport
+Cohesion: 0.67
+Nodes (1): NotionReportLogRepository
 
 ### Community 86 - "Community 86"
-Cohesion: 1.0
-Nodes (0): 
+Cohesion: 0.67
+Nodes (1): ReservedStrategyInputs
 
 ### Community 87 - "Community 87"
-Cohesion: 1.0
-Nodes (1): TradeRecord
+Cohesion: 0.67
+Nodes (1): ExchangeDownEvent
 
 ### Community 88 - "Community 88"
-Cohesion: 1.0
-Nodes (0): 
+Cohesion: 0.67
+Nodes (1): PriceSnapshot
 
 ### Community 89 - "Community 89"
-Cohesion: 1.0
-Nodes (0): 
+Cohesion: 0.67
+Nodes (1): OptimisticRetry
 
 ### Community 90 - "Community 90"
-Cohesion: 1.0
-Nodes (0): 
+Cohesion: 0.67
+Nodes (1): TimeframeUtils
 
 ### Community 91 - "Community 91"
 Cohesion: 1.0
-Nodes (0): 
+Nodes (1): BacktestResult
 
 ### Community 92 - "Community 92"
 Cohesion: 1.0
-Nodes (0): 
+Nodes (1): PerformanceReport
 
 ### Community 93 - "Community 93"
 Cohesion: 1.0
@@ -579,7 +586,7 @@ Nodes (0):
 
 ### Community 94 - "Community 94"
 Cohesion: 1.0
-Nodes (0): 
+Nodes (1): TradeRecord
 
 ### Community 95 - "Community 95"
 Cohesion: 1.0
@@ -623,187 +630,187 @@ Nodes (0):
 
 ### Community 105 - "Community 105"
 Cohesion: 1.0
-Nodes (1): AccountResponse
+Nodes (0): 
 
 ### Community 106 - "Community 106"
 Cohesion: 1.0
-Nodes (1): TickerData
+Nodes (0): 
 
 ### Community 107 - "Community 107"
 Cohesion: 1.0
-Nodes (1): TradeData
+Nodes (0): 
 
 ### Community 108 - "Community 108"
 Cohesion: 1.0
-Nodes (1): UpbitCandleResponse
+Nodes (0): 
 
 ### Community 109 - "Community 109"
 Cohesion: 1.0
-Nodes (1): Candle
+Nodes (0): 
 
 ### Community 110 - "Community 110"
 Cohesion: 1.0
-Nodes (1): WebConfig
+Nodes (0): 
 
 ### Community 111 - "Community 111"
 Cohesion: 1.0
-Nodes (1): BatchBacktestRequest
+Nodes (0): 
 
 ### Community 112 - "Community 112"
 Cohesion: 1.0
-Nodes (1): BulkBacktestRequest
+Nodes (1): AccountResponse
 
 ### Community 113 - "Community 113"
 Cohesion: 1.0
-Nodes (1): BulkDeleteRequest
+Nodes (1): TickerData
 
 ### Community 114 - "Community 114"
 Cohesion: 1.0
-Nodes (1): CoinCollectResult
+Nodes (1): TradeData
 
 ### Community 115 - "Community 115"
 Cohesion: 1.0
-Nodes (1): DataBatchCollectRequest
+Nodes (1): UpbitCandleResponse
 
 ### Community 116 - "Community 116"
 Cohesion: 1.0
-Nodes (1): DataCollectRequest
+Nodes (1): Candle
 
 ### Community 117 - "Community 117"
 Cohesion: 1.0
-Nodes (1): DynamicSessionRequest
+Nodes (1): WebConfig
 
 ### Community 118 - "Community 118"
 Cohesion: 1.0
-Nodes (1): ExchangeHealthResponse
+Nodes (1): BatchBacktestRequest
 
 ### Community 119 - "Community 119"
 Cohesion: 1.0
-Nodes (1): LiveTradingStartRequest
+Nodes (1): BulkBacktestRequest
 
 ### Community 120 - "Community 120"
 Cohesion: 1.0
-Nodes (1): MacdGridSearchRequest
+Nodes (1): BulkDeleteRequest
 
 ### Community 121 - "Community 121"
 Cohesion: 1.0
-Nodes (1): MultiStrategyBacktestRequest
+Nodes (1): CoinCollectResult
 
 ### Community 122 - "Community 122"
 Cohesion: 1.0
-Nodes (1): MultiStrategyLiveTradingRequest
+Nodes (1): DataBatchCollectRequest
 
 ### Community 123 - "Community 123"
 Cohesion: 1.0
-Nodes (1): MultiStrategyPaperRequest
+Nodes (1): DataCollectRequest
 
 ### Community 124 - "Community 124"
 Cohesion: 1.0
-Nodes (1): MultiTimeframeBatchRequest
+Nodes (1): DynamicSessionRequest
 
 ### Community 125 - "Community 125"
 Cohesion: 1.0
-Nodes (1): NightlySchedulerConfigDto
+Nodes (1): ExchangeHealthResponse
 
 ### Community 126 - "Community 126"
 Cohesion: 1.0
-Nodes (1): OrderRequest
+Nodes (1): LiveTradingStartRequest
 
 ### Community 127 - "Community 127"
 Cohesion: 1.0
-Nodes (0): 
+Nodes (1): MacdGridSearchRequest
 
 ### Community 128 - "Community 128"
 Cohesion: 1.0
-Nodes (1): StrategyConfigCreateRequest
+Nodes (1): MultiStrategyBacktestRequest
 
 ### Community 129 - "Community 129"
 Cohesion: 1.0
-Nodes (1): StrategyConfigUpdateRequest
+Nodes (1): MultiStrategyLiveTradingRequest
 
 ### Community 130 - "Community 130"
 Cohesion: 1.0
-Nodes (1): TradingStatusResponse
+Nodes (1): MultiStrategyPaperRequest
 
 ### Community 131 - "Community 131"
 Cohesion: 1.0
-Nodes (1): WalkForwardBatchRequest
+Nodes (1): MultiTimeframeBatchRequest
 
 ### Community 132 - "Community 132"
 Cohesion: 1.0
-Nodes (1): WalkForwardRequest
+Nodes (1): NightlySchedulerConfigDto
 
 ### Community 133 - "Community 133"
 Cohesion: 1.0
-Nodes (1): BacktestMetricsEntity
+Nodes (1): OrderRequest
 
 ### Community 134 - "Community 134"
 Cohesion: 1.0
-Nodes (1): BacktestTradeEntity
+Nodes (0): 
 
 ### Community 135 - "Community 135"
 Cohesion: 1.0
-Nodes (1): CandleDataId
+Nodes (1): StrategyConfigCreateRequest
 
 ### Community 136 - "Community 136"
 Cohesion: 1.0
-Nodes (1): ExecutionDriftLogEntity
+Nodes (1): StrategyConfigUpdateRequest
 
 ### Community 137 - "Community 137"
 Cohesion: 1.0
-Nodes (1): PositionCleanupEntity
+Nodes (1): TradingStatusResponse
 
 ### Community 138 - "Community 138"
 Cohesion: 1.0
-Nodes (1): LlmRequest
+Nodes (1): WalkForwardBatchRequest
 
 ### Community 139 - "Community 139"
 Cohesion: 1.0
-Nodes (1): NewsItem
+Nodes (1): WalkForwardRequest
 
 ### Community 140 - "Community 140"
 Cohesion: 1.0
-Nodes (1): NightlySchedulerConfigRepository
+Nodes (1): BacktestMetricsEntity
 
 ### Community 141 - "Community 141"
 Cohesion: 1.0
-Nodes (1): RulesetSnapshotRepository
+Nodes (1): BacktestTradeEntity
 
 ### Community 142 - "Community 142"
 Cohesion: 1.0
-Nodes (1): StrategyTimeframeEnabledRepository
+Nodes (1): CandleDataId
 
 ### Community 143 - "Community 143"
 Cohesion: 1.0
-Nodes (1): StrategyTypeEnabledRepository
+Nodes (1): ExecutionDriftLogEntity
 
 ### Community 144 - "Community 144"
 Cohesion: 1.0
-Nodes (0): 
+Nodes (1): PositionCleanupEntity
 
 ### Community 145 - "Community 145"
 Cohesion: 1.0
-Nodes (0): 
+Nodes (1): LlmRequest
 
 ### Community 146 - "Community 146"
 Cohesion: 1.0
-Nodes (0): 
+Nodes (1): NewsItem
 
 ### Community 147 - "Community 147"
 Cohesion: 1.0
-Nodes (0): 
+Nodes (1): NightlySchedulerConfigRepository
 
 ### Community 148 - "Community 148"
 Cohesion: 1.0
-Nodes (0): 
+Nodes (1): RulesetSnapshotRepository
 
 ### Community 149 - "Community 149"
 Cohesion: 1.0
-Nodes (0): 
+Nodes (1): StrategyTimeframeEnabledRepository
 
 ### Community 150 - "Community 150"
 Cohesion: 1.0
-Nodes (0): 
+Nodes (1): StrategyTypeEnabledRepository
 
 ### Community 151 - "Community 151"
 Cohesion: 1.0
@@ -861,186 +868,214 @@ Nodes (0):
 Cohesion: 1.0
 Nodes (0): 
 
+### Community 165 - "Community 165"
+Cohesion: 1.0
+Nodes (0): 
+
+### Community 166 - "Community 166"
+Cohesion: 1.0
+Nodes (0): 
+
+### Community 167 - "Community 167"
+Cohesion: 1.0
+Nodes (0): 
+
+### Community 168 - "Community 168"
+Cohesion: 1.0
+Nodes (0): 
+
+### Community 169 - "Community 169"
+Cohesion: 1.0
+Nodes (0): 
+
+### Community 170 - "Community 170"
+Cohesion: 1.0
+Nodes (0): 
+
+### Community 171 - "Community 171"
+Cohesion: 1.0
+Nodes (0): 
+
 ## Knowledge Gaps
-- **63 isolated node(s):** `BacktestResult`, `WalkForwardResult`, `WindowResult`, `PerformanceReport`, `TradeRecord` (+58 more)
+- **64 isolated node(s):** `BacktestResult`, `WalkForwardResult`, `WindowResult`, `PerformanceReport`, `TradeRecord` (+59 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **Thin community `Community 84`** (2 nodes): `BacktestResult`, `BacktestResult.java`
+- **Thin community `Community 91`** (2 nodes): `BacktestResult`, `BacktestResult.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 85`** (2 nodes): `PerformanceReport.java`, `PerformanceReport`
+- **Thin community `Community 92`** (2 nodes): `PerformanceReport.java`, `PerformanceReport`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 86`** (2 nodes): `TimeFrame.java`, `fromCode()`
+- **Thin community `Community 93`** (2 nodes): `TimeFrame.java`, `fromCode()`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 87`** (2 nodes): `TradeRecord.java`, `TradeRecord`
+- **Thin community `Community 94`** (2 nodes): `TradeRecord.java`, `TradeRecord`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 88`** (2 nodes): `page.tsx`, `refetchAll()`
+- **Thin community `Community 95`** (2 nodes): `page.tsx`, `refetchAll()`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 89`** (2 nodes): `ObservationStrip.tsx`, `update()`
+- **Thin community `Community 96`** (2 nodes): `ObservationStrip.tsx`, `update()`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 90`** (2 nodes): `page.tsx`, `NewBacktestPage()`
+- **Thin community `Community 97`** (2 nodes): `page.tsx`, `NewBacktestPage()`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 91`** (2 nodes): `AdminFeedback()`, `AdminFeedback.tsx`
+- **Thin community `Community 98`** (2 nodes): `AdminFeedback()`, `AdminFeedback.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 92`** (2 nodes): `DecisionEvidenceCard.tsx`, `Card()`
+- **Thin community `Community 99`** (2 nodes): `BacktestExperimentFilterSelect()`, `BacktestExperimentFilterSelect.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 93`** (2 nodes): `InlineQueryError.tsx`, `InlineQueryError()`
+- **Thin community `Community 100`** (2 nodes): `DeleteBacktestDialog.tsx`, `DeleteBacktestDialog()`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 94`** (2 nodes): `ObservationQueryError.tsx`, `ObservationQueryError()`
+- **Thin community `Community 101`** (2 nodes): `DecisionEvidenceCard.tsx`, `Card()`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 95`** (2 nodes): `BacktestExperimentFilterSelect()`, `BacktestExperimentFilterSelect.tsx`
+- **Thin community `Community 102`** (2 nodes): `StrategyConfigForm.tsx`, `StrategyConfigForm()`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 96`** (2 nodes): `DeleteBacktestDialog.tsx`, `DeleteBacktestDialog()`
+- **Thin community `Community 103`** (2 nodes): `InlineQueryError.tsx`, `InlineQueryError()`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 97`** (2 nodes): `StrategyConfigForm.tsx`, `StrategyConfigForm()`
+- **Thin community `Community 104`** (2 nodes): `MainContent.tsx`, `MainContent()`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 98`** (2 nodes): `MainContent.tsx`, `MainContent()`
+- **Thin community `Community 105`** (2 nodes): `ObservationQueryError.tsx`, `ObservationQueryError()`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 99`** (2 nodes): `MaxHoldHoursField.tsx`, `MaxHoldHoursField()`
+- **Thin community `Community 106`** (2 nodes): `MaxHoldHoursField.tsx`, `MaxHoldHoursField()`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 100`** (2 nodes): `SessionConfigSummary.tsx`, `SummaryItem()`
+- **Thin community `Community 107`** (2 nodes): `SessionConfigSummary.tsx`, `SummaryItem()`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 101`** (2 nodes): `SupervisionLeaseStatus.tsx`, `useObservedClock()`
+- **Thin community `Community 108`** (2 nodes): `SupervisionLeaseStatus.tsx`, `useObservedClock()`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 102`** (2 nodes): `BlockedStrategyList()`, `BlockedStrategyList.tsx`
+- **Thin community `Community 109`** (2 nodes): `BlockedStrategyList()`, `BlockedStrategyList.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 103`** (2 nodes): `listViewState.ts`, `getListViewState()`
+- **Thin community `Community 110`** (2 nodes): `listViewState.ts`, `getListViewState()`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 104`** (2 nodes): `upbitStatusView.ts`, `classifyUpbitQuery()`
+- **Thin community `Community 111`** (2 nodes): `upbitStatusView.ts`, `classifyUpbitQuery()`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 105`** (2 nodes): `AccountResponse`, `AccountResponse.java`
+- **Thin community `Community 112`** (2 nodes): `AccountResponse`, `AccountResponse.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 106`** (2 nodes): `TickerData.java`, `TickerData`
+- **Thin community `Community 113`** (2 nodes): `TickerData.java`, `TickerData`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 107`** (2 nodes): `TradeData.java`, `TradeData`
+- **Thin community `Community 114`** (2 nodes): `TradeData.java`, `TradeData`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 108`** (2 nodes): `UpbitCandleResponse.java`, `UpbitCandleResponse`
+- **Thin community `Community 115`** (2 nodes): `UpbitCandleResponse.java`, `UpbitCandleResponse`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 109`** (2 nodes): `Candle`, `Candle.java`
+- **Thin community `Community 116`** (2 nodes): `Candle`, `Candle.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 110`** (2 nodes): `WebConfig.java`, `WebConfig`
+- **Thin community `Community 117`** (2 nodes): `WebConfig.java`, `WebConfig`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 111`** (2 nodes): `BatchBacktestRequest`, `BatchBacktestRequest.java`
+- **Thin community `Community 118`** (2 nodes): `BatchBacktestRequest`, `BatchBacktestRequest.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 112`** (2 nodes): `BulkBacktestRequest`, `BulkBacktestRequest.java`
+- **Thin community `Community 119`** (2 nodes): `BulkBacktestRequest`, `BulkBacktestRequest.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 113`** (2 nodes): `BulkDeleteRequest`, `BulkDeleteRequest.java`
+- **Thin community `Community 120`** (2 nodes): `BulkDeleteRequest`, `BulkDeleteRequest.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 114`** (2 nodes): `CoinCollectResult`, `CoinCollectResult.java`
+- **Thin community `Community 121`** (2 nodes): `CoinCollectResult`, `CoinCollectResult.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 115`** (2 nodes): `DataBatchCollectRequest`, `DataBatchCollectRequest.java`
+- **Thin community `Community 122`** (2 nodes): `DataBatchCollectRequest`, `DataBatchCollectRequest.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 116`** (2 nodes): `DataCollectRequest`, `DataCollectRequest.java`
+- **Thin community `Community 123`** (2 nodes): `DataCollectRequest`, `DataCollectRequest.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 117`** (2 nodes): `DynamicSessionRequest`, `DynamicSessionRequest.java`
+- **Thin community `Community 124`** (2 nodes): `DynamicSessionRequest`, `DynamicSessionRequest.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 118`** (2 nodes): `ExchangeHealthResponse`, `ExchangeHealthResponse.java`
+- **Thin community `Community 125`** (2 nodes): `ExchangeHealthResponse`, `ExchangeHealthResponse.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 119`** (2 nodes): `LiveTradingStartRequest`, `LiveTradingStartRequest.java`
+- **Thin community `Community 126`** (2 nodes): `LiveTradingStartRequest`, `LiveTradingStartRequest.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 120`** (2 nodes): `MacdGridSearchRequest`, `MacdGridSearchRequest.java`
+- **Thin community `Community 127`** (2 nodes): `MacdGridSearchRequest`, `MacdGridSearchRequest.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 121`** (2 nodes): `MultiStrategyBacktestRequest`, `MultiStrategyBacktestRequest.java`
+- **Thin community `Community 128`** (2 nodes): `MultiStrategyBacktestRequest`, `MultiStrategyBacktestRequest.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 122`** (2 nodes): `MultiStrategyLiveTradingRequest`, `MultiStrategyLiveTradingRequest.java`
+- **Thin community `Community 129`** (2 nodes): `MultiStrategyLiveTradingRequest`, `MultiStrategyLiveTradingRequest.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 123`** (2 nodes): `MultiStrategyPaperRequest`, `MultiStrategyPaperRequest.java`
+- **Thin community `Community 130`** (2 nodes): `MultiStrategyPaperRequest`, `MultiStrategyPaperRequest.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 124`** (2 nodes): `MultiTimeframeBatchRequest`, `MultiTimeframeBatchRequest.java`
+- **Thin community `Community 131`** (2 nodes): `MultiTimeframeBatchRequest`, `MultiTimeframeBatchRequest.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 125`** (2 nodes): `NightlySchedulerConfigDto`, `NightlySchedulerConfigDto.java`
+- **Thin community `Community 132`** (2 nodes): `NightlySchedulerConfigDto`, `NightlySchedulerConfigDto.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 126`** (2 nodes): `OrderRequest`, `OrderRequest.java`
+- **Thin community `Community 133`** (2 nodes): `OrderRequest`, `OrderRequest.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 127`** (2 nodes): `of()`, `SessionOrderPageView.java`
+- **Thin community `Community 134`** (2 nodes): `of()`, `SessionOrderPageView.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 128`** (2 nodes): `StrategyConfigCreateRequest`, `StrategyConfigCreateRequest.java`
+- **Thin community `Community 135`** (2 nodes): `StrategyConfigCreateRequest`, `StrategyConfigCreateRequest.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 129`** (2 nodes): `StrategyConfigUpdateRequest`, `StrategyConfigUpdateRequest.java`
+- **Thin community `Community 136`** (2 nodes): `StrategyConfigUpdateRequest`, `StrategyConfigUpdateRequest.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 130`** (2 nodes): `TradingStatusResponse`, `TradingStatusResponse.java`
+- **Thin community `Community 137`** (2 nodes): `TradingStatusResponse`, `TradingStatusResponse.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 131`** (2 nodes): `WalkForwardBatchRequest`, `WalkForwardBatchRequest.java`
+- **Thin community `Community 138`** (2 nodes): `WalkForwardBatchRequest`, `WalkForwardBatchRequest.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 132`** (2 nodes): `WalkForwardRequest`, `WalkForwardRequest.java`
+- **Thin community `Community 139`** (2 nodes): `WalkForwardRequest`, `WalkForwardRequest.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 133`** (2 nodes): `BacktestMetricsEntity`, `BacktestMetricsEntity.java`
+- **Thin community `Community 140`** (2 nodes): `BacktestMetricsEntity`, `BacktestMetricsEntity.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 134`** (2 nodes): `BacktestTradeEntity`, `BacktestTradeEntity.java`
+- **Thin community `Community 141`** (2 nodes): `BacktestTradeEntity`, `BacktestTradeEntity.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 135`** (2 nodes): `CandleDataId`, `CandleDataId.java`
+- **Thin community `Community 142`** (2 nodes): `CandleDataId`, `CandleDataId.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 136`** (2 nodes): `ExecutionDriftLogEntity`, `ExecutionDriftLogEntity.java`
+- **Thin community `Community 143`** (2 nodes): `ExecutionDriftLogEntity`, `ExecutionDriftLogEntity.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 137`** (2 nodes): `PositionCleanupEntity`, `PositionCleanupEntity.java`
+- **Thin community `Community 144`** (2 nodes): `PositionCleanupEntity`, `PositionCleanupEntity.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 138`** (2 nodes): `LlmRequest`, `LlmRequest.java`
+- **Thin community `Community 145`** (2 nodes): `LlmRequest`, `LlmRequest.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 139`** (2 nodes): `NewsItem`, `NewsItem.java`
+- **Thin community `Community 146`** (2 nodes): `NewsItem`, `NewsItem.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 140`** (2 nodes): `NightlySchedulerConfigRepository`, `NightlySchedulerConfigRepository.java`
+- **Thin community `Community 147`** (2 nodes): `NightlySchedulerConfigRepository`, `NightlySchedulerConfigRepository.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 141`** (2 nodes): `RulesetSnapshotRepository`, `RulesetSnapshotRepository.java`
+- **Thin community `Community 148`** (2 nodes): `RulesetSnapshotRepository`, `RulesetSnapshotRepository.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 142`** (2 nodes): `StrategyTimeframeEnabledRepository`, `StrategyTimeframeEnabledRepository.java`
+- **Thin community `Community 149`** (2 nodes): `StrategyTimeframeEnabledRepository`, `StrategyTimeframeEnabledRepository.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 143`** (2 nodes): `StrategyTypeEnabledRepository`, `StrategyTypeEnabledRepository.java`
+- **Thin community `Community 150`** (2 nodes): `StrategyTypeEnabledRepository`, `StrategyTypeEnabledRepository.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 144`** (1 nodes): `OrderSide.java`
+- **Thin community `Community 151`** (1 nodes): `OrderSide.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 145`** (1 nodes): `MarketRegime.java`
+- **Thin community `Community 152`** (1 nodes): `MarketRegime.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 146`** (1 nodes): `layout.tsx`
+- **Thin community `Community 153`** (1 nodes): `DataQualityObservation.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 147`** (1 nodes): `DataQualityObservation.tsx`
+- **Thin community `Community 154`** (1 nodes): `layout.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 148`** (1 nodes): `AccessibleDialog.tsx`
+- **Thin community `Community 155`** (1 nodes): `AccessibleDialog.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 149`** (1 nodes): `EntryFilterFields.tsx`
+- **Thin community `Community 156`** (1 nodes): `EntryFilterFields.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 150`** (1 nodes): `MetricsCard.tsx`
+- **Thin community `Community 157`** (1 nodes): `MetricsCard.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 151`** (1 nodes): `TradesTable.tsx`
+- **Thin community `Community 158`** (1 nodes): `TradesTable.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 152`** (1 nodes): `CumulativePnlChart.tsx`
+- **Thin community `Community 159`** (1 nodes): `CumulativePnlChart.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 153`** (1 nodes): `VolTargetFields.tsx`
+- **Thin community `Community 160`** (1 nodes): `VolTargetFields.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 154`** (1 nodes): `index.ts`
+- **Thin community `Community 161`** (1 nodes): `index.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 155`** (1 nodes): `backtestChartTheme.ts`
+- **Thin community `Community 162`** (1 nodes): `backtestChartTheme.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 156`** (1 nodes): `types.ts`
+- **Thin community `Community 163`** (1 nodes): `types.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 157`** (1 nodes): `browser.ts`
+- **Thin community `Community 164`** (1 nodes): `browser.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 158`** (1 nodes): `data.ts`
+- **Thin community `Community 165`** (1 nodes): `data.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 159`** (1 nodes): `handlers.ts`
+- **Thin community `Community 166`** (1 nodes): `handlers.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 160`** (1 nodes): `index.ts`
+- **Thin community `Community 167`** (1 nodes): `index.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 161`** (1 nodes): `uiStore.ts`
+- **Thin community `Community 168`** (1 nodes): `uiStore.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 162`** (1 nodes): `TrialCostCapView.java`
+- **Thin community `Community 169`** (1 nodes): `TrialCostCapView.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 163`** (1 nodes): `LlmTask.java`
+- **Thin community `Community 170`** (1 nodes): `LlmTask.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 164`** (1 nodes): `PositionExposureChangedEvent.java`
+- **Thin community `Community 171`** (1 nodes): `PositionExposureChangedEvent.java`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `contains()` connect `Community 0` to `Community 1`, `Community 2`, `Community 3`, `Community 4`, `Community 5`, `Community 6`, `Community 7`, `Community 8`, `Community 9`, `Community 12`, `Community 13`, `Community 48`, `Community 16`, `Community 26`?**
+- **Why does `ok()` connect `Community 6` to `Community 0`, `Community 1`, `Community 2`, `Community 3`, `Community 4`, `Community 5`, `Community 7`, `Community 9`, `Community 10`, `Community 12`, `Community 13`, `Community 14`, `Community 15`, `Community 16`, `Community 17`, `Community 18`, `Community 23`, `Community 24`, `Community 25`, `Community 29`?**
   _High betweenness centrality (0.023) - this node is a cross-community bridge._
-- **Why does `ok()` connect `Community 8` to `Community 0`, `Community 1`, `Community 2`, `Community 3`, `Community 4`, `Community 5`, `Community 6`, `Community 7`, `Community 9`, `Community 10`, `Community 12`, `Community 13`, `Community 14`, `Community 15`, `Community 18`?**
-  _High betweenness centrality (0.023) - this node is a cross-community bridge._
-- **Why does `DynamicSessionEntity` connect `Community 20` to `Community 0`, `Community 4`, `Community 6`?**
-  _High betweenness centrality (0.019) - this node is a cross-community bridge._
 - **Are the 148 inferred relationships involving `ok()` (e.g. with `.getAccountSummary()` and `.getAccountReconciliation()`) actually correct?**
   _`ok()` has 148 INFERRED edges - model-reasoned connections that need verification._
-- **Are the 84 inferred relationships involving `contains()` (e.g. with `.isSuitable()` and `.isUnsuitable()`) actually correct?**
-  _`contains()` has 84 INFERRED edges - model-reasoned connections that need verification._
+- **Are the 85 inferred relationships involving `contains()` (e.g. with `.isSuitable()` and `.isUnsuitable()`) actually correct?**
+  _`contains()` has 85 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `BacktestResult`, `WalkForwardResult`, `WindowResult` to the rest of the system?**
-  _63 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _64 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Community 0` be split into smaller, more focused modules?**
+  _Cohesion score 0.02 - nodes in this community are weakly interconnected._
+- **Should `Community 1` be split into smaller, more focused modules?**
   _Cohesion score 0.01 - nodes in this community are weakly interconnected._
+- **Should `Community 2` be split into smaller, more focused modules?**
+  _Cohesion score 0.02 - nodes in this community are weakly interconnected._
