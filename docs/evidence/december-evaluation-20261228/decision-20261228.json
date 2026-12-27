@@ -1,0 +1,444 @@
+{
+  "queried_at_kst": "2026-12-28 08:09:25 KST",
+  "period_kst": "2026-12-01 00:00:00 ~ 2027-01-01 00:00:00",
+  "overall_decision": "READY_FOR_JAN_REVIEW",
+  "live_real_sessions": [
+    {
+      "kind": "DYNAMIC",
+      "id": "94",
+      "status": "STOPPED",
+      "strategy_type": "COMPOSITE_MOMENTUM_ICHIMOKU_V2",
+      "coin_pair": "-",
+      "timeframe": "H1",
+      "init_krw": "10000",
+      "avail_krw": "9936",
+      "asset_krw": "9936",
+      "eq_diff_krw": "-63.72",
+      "started_kst": "12-02 12:42",
+      "stopped_kst": "12-07 15:21",
+      "open_cnt": "0",
+      "closing_cnt": "0",
+      "closed_cnt": "1"
+    },
+    {
+      "kind": "DYNAMIC",
+      "id": "95",
+      "status": "EMERGENCY_STOPPED",
+      "strategy_type": "COMPOSITE_MOMENTUM_ICHIMOKU_V2",
+      "coin_pair": "-",
+      "timeframe": "H1",
+      "init_krw": "10000",
+      "avail_krw": "9398",
+      "asset_krw": "9398",
+      "eq_diff_krw": "-601.91",
+      "started_kst": "12-17 17:10",
+      "stopped_kst": "12-18 10:19",
+      "open_cnt": "0",
+      "closing_cnt": "0",
+      "closed_cnt": "3"
+    },
+    {
+      "kind": "DYNAMIC",
+      "id": "96",
+      "status": "RUNNING",
+      "strategy_type": "COMPOSITE_MOMENTUM_ICHIMOKU_V2",
+      "coin_pair": "-",
+      "timeframe": "H1",
+      "init_krw": "10000",
+      "avail_krw": "10068",
+      "asset_krw": "10068",
+      "eq_diff_krw": "67.54",
+      "started_kst": "12-21 09:38",
+      "stopped_kst": "",
+      "open_cnt": "0",
+      "closing_cnt": "0",
+      "closed_cnt": "8"
+    },
+    {
+      "kind": "LIVE",
+      "id": "203",
+      "status": "EMERGENCY_STOPPED",
+      "strategy_type": "DAILY_SMA20",
+      "coin_pair": "KRW-BTC",
+      "timeframe": "H1",
+      "init_krw": "20200",
+      "avail_krw": "20200",
+      "asset_krw": "20200",
+      "eq_diff_krw": "0.00",
+      "started_kst": "12-01 08:50",
+      "stopped_kst": "12-08 02:10",
+      "open_cnt": "0",
+      "closing_cnt": "0",
+      "closed_cnt": "0"
+    },
+    {
+      "kind": "LIVE",
+      "id": "216",
+      "status": "EMERGENCY_STOPPED",
+      "strategy_type": "DAILY_SMA20",
+      "coin_pair": "KRW-BTC",
+      "timeframe": "H1",
+      "init_krw": "20200",
+      "avail_krw": "20200",
+      "asset_krw": "20200",
+      "eq_diff_krw": "0.00",
+      "started_kst": "12-10 15:02",
+      "stopped_kst": "12-17 05:50",
+      "open_cnt": "0",
+      "closing_cnt": "0",
+      "closed_cnt": "0"
+    },
+    {
+      "kind": "LIVE",
+      "id": "217",
+      "status": "RUNNING",
+      "strategy_type": "DAILY_SMA20",
+      "coin_pair": "KRW-BTC",
+      "timeframe": "H1",
+      "init_krw": "20200",
+      "avail_krw": "20200",
+      "asset_krw": "20200",
+      "eq_diff_krw": "0.00",
+      "started_kst": "12-18 10:42",
+      "stopped_kst": "",
+      "open_cnt": "0",
+      "closing_cnt": "0",
+      "closed_cnt": "0"
+    }
+  ],
+  "position_exits": [
+    {
+      "kind": "DYNAMIC",
+      "sid": "94",
+      "closed_cnt": "1",
+      "open_cnt": "0",
+      "closing_cnt": "0",
+      "wins": "0",
+      "realized_pnl_krw": "-60.97",
+      "closed_fee_krw": "5.47",
+      "all_fee_krw": "5.47",
+      "natural_exits": "0",
+      "forced_exits": "1",
+      "other_exits": "0",
+      "avg_hold_h": "4.49"
+    },
+    {
+      "kind": "DYNAMIC",
+      "sid": "95",
+      "closed_cnt": "3",
+      "open_cnt": "0",
+      "closing_cnt": "0",
+      "wins": "0",
+      "realized_pnl_krw": "-593.90",
+      "closed_fee_krw": "15.73",
+      "all_fee_krw": "15.73",
+      "natural_exits": "2",
+      "forced_exits": "1",
+      "other_exits": "0",
+      "avg_hold_h": "7.28"
+    },
+    {
+      "kind": "DYNAMIC",
+      "sid": "96",
+      "closed_cnt": "8",
+      "open_cnt": "0",
+      "closing_cnt": "0",
+      "wins": "1",
+      "realized_pnl_krw": "75.59",
+      "closed_fee_krw": "16.14",
+      "all_fee_krw": "16.14",
+      "natural_exits": "1",
+      "forced_exits": "1",
+      "other_exits": "6",
+      "avg_hold_h": "3.58"
+    }
+  ],
+  "order_settlement": [
+    {
+      "kind": "DYNAMIC",
+      "sid": "94",
+      "total_orders": "2",
+      "buy_fills": "1",
+      "sell_fills": "1",
+      "buy_funds_krw": "5500.00",
+      "buy_fee_krw": "2.75",
+      "sell_funds_krw": "5441.75",
+      "sell_fee_krw": "2.72",
+      "unresolved_cnt": "0",
+      "acct_pending_cnt": "0"
+    },
+    {
+      "kind": "DYNAMIC",
+      "sid": "95",
+      "total_orders": "6",
+      "buy_fills": "3",
+      "sell_fills": "3",
+      "buy_funds_krw": "16017.41",
+      "buy_fee_krw": "8.01",
+      "sell_funds_krw": "15431.22",
+      "sell_fee_krw": "7.72",
+      "unresolved_cnt": "0",
+      "acct_pending_cnt": "0"
+    },
+    {
+      "kind": "DYNAMIC",
+      "sid": "96",
+      "total_orders": "4",
+      "buy_fills": "2",
+      "sell_fills": "2",
+      "buy_funds_krw": "16107.92",
+      "buy_fee_krw": "8.05",
+      "sell_funds_krw": "16191.61",
+      "sell_fee_krw": "8.10",
+      "unresolved_cnt": "0",
+      "acct_pending_cnt": "0"
+    }
+  ],
+  "ledger_chain": [
+    {
+      "kind": "DYNAMIC",
+      "sid": "95",
+      "event_cnt": "3",
+      "null_anchor_cnt": "0",
+      "first_before": "9404.91",
+      "sum_delta": "-6.82",
+      "last_after": "9398.09",
+      "chain_diff": "0.0000",
+      "vs_session_avail": "0.00"
+    },
+    {
+      "kind": "DYNAMIC",
+      "sid": "96",
+      "event_cnt": "6",
+      "null_anchor_cnt": "0",
+      "first_before": "10000.00",
+      "sum_delta": "67.54",
+      "last_after": "10067.54",
+      "chain_diff": "0.0000",
+      "vs_session_avail": "0.00"
+    }
+  ],
+  "equity_snapshots": [
+    {
+      "kind": "DYNAMIC",
+      "sid": "95",
+      "snap_cnt": "2299",
+      "judged_cnt": "2299",
+      "unjudged_cnt": "0",
+      "min_eq_krw": "9366.79",
+      "max_eq_krw": "9431.03",
+      "latest_eq_krw": "9398.09",
+      "max_dd_pct": "0.577",
+      "first_kst": "12-16 08:37",
+      "last_kst": "12-18 10:19"
+    },
+    {
+      "kind": "DYNAMIC",
+      "sid": "96",
+      "snap_cnt": "13887",
+      "judged_cnt": "13887",
+      "unjudged_cnt": "0",
+      "min_eq_krw": "9892.89",
+      "max_eq_krw": "10282.43",
+      "latest_eq_krw": "10067.54",
+      "max_dd_pct": "2.488",
+      "first_kst": "12-18 10:43",
+      "last_kst": "12-28 08:09"
+    },
+    {
+      "kind": "LIVE",
+      "sid": "216",
+      "snap_cnt": "1270",
+      "judged_cnt": "1270",
+      "unjudged_cnt": "0",
+      "min_eq_krw": "20200.00",
+      "max_eq_krw": "20200.00",
+      "latest_eq_krw": "20200.00",
+      "max_dd_pct": "0.000",
+      "first_kst": "12-16 08:37",
+      "last_kst": "12-17 05:49"
+    },
+    {
+      "kind": "LIVE",
+      "sid": "217",
+      "snap_cnt": "14240",
+      "judged_cnt": "14240",
+      "unjudged_cnt": "0",
+      "min_eq_krw": "20200.00",
+      "max_eq_krw": "20200.00",
+      "latest_eq_krw": "20200.00",
+      "max_dd_pct": "0.000",
+      "first_kst": "12-18 10:43",
+      "last_kst": "12-28 08:09"
+    }
+  ],
+  "forward_ab": [
+    {
+      "arm": "1_ON_F1F2",
+      "running": "9/9",
+      "closed_trades": "3",
+      "win_pct": "100.0",
+      "net_pf": "",
+      "exp_pct": "1.199",
+      "closed_pnl_krw": "287697",
+      "total_eq_pnl_krw": "287697",
+      "eq_ret_pct": "0.32"
+    },
+    {
+      "arm": "2_OFF_CTRL",
+      "running": "9/9",
+      "closed_trades": "8",
+      "win_pct": "62.5",
+      "net_pf": "1.03",
+      "exp_pct": "0.099",
+      "closed_pnl_krw": "34455",
+      "total_eq_pnl_krw": "34455",
+      "eq_ret_pct": "0.04"
+    }
+  ],
+  "forward_vt": [
+    {
+      "arm": "1_ARM_B_F1F2",
+      "running": "9/9",
+      "entries_t0": "3",
+      "scaled_down_entries": "0",
+      "closed_trades": "3",
+      "avg_inv_krw": "8000000",
+      "closed_pnl_krw": "287697"
+    },
+    {
+      "arm": "2_ARM_C_F1F2_VT",
+      "running": "9/9",
+      "entries_t0": "3",
+      "scaled_down_entries": "3",
+      "closed_trades": "3",
+      "avg_inv_krw": "6521867",
+      "closed_pnl_krw": "235032"
+    }
+  ],
+  "forward_alpha6": [
+    {
+      "id": "634",
+      "coin_pair": "KRW-BTC",
+      "status": "RUNNING",
+      "open_cnt": "0",
+      "closed_cnt": "0",
+      "closed_pnl_krw": "0",
+      "h4_bars": "968"
+    },
+    {
+      "id": "635",
+      "coin_pair": "KRW-ETH",
+      "status": "RUNNING",
+      "open_cnt": "0",
+      "closed_cnt": "0",
+      "closed_pnl_krw": "0",
+      "h4_bars": "968"
+    },
+    {
+      "id": "636",
+      "coin_pair": "KRW-SOL",
+      "status": "RUNNING",
+      "open_cnt": "0",
+      "closed_cnt": "0",
+      "closed_pnl_krw": "0",
+      "h4_bars": "968"
+    },
+    {
+      "id": "637",
+      "coin_pair": "KRW-XRP",
+      "status": "RUNNING",
+      "open_cnt": "0",
+      "closed_cnt": "0",
+      "closed_pnl_krw": "0",
+      "h4_bars": "968"
+    }
+  ],
+  "health_snapshots": [
+    {
+      "status": "OK",
+      "trigger_source": "MANUAL",
+      "snap_cnt": "8",
+      "max_bal_mis": "0",
+      "max_seq_gap": "16",
+      "max_ghost": "0",
+      "max_stuck": "0"
+    },
+    {
+      "status": "OK",
+      "trigger_source": "SCHEDULED",
+      "snap_cnt": "27",
+      "max_bal_mis": "0",
+      "max_seq_gap": "96",
+      "max_ghost": "0",
+      "max_stuck": "0"
+    }
+  ],
+  "btc_benchmark": {
+    "h1_bars": "657",
+    "first_bar_kst": "2026-12-01 00:00",
+    "last_bar_kst": "2026-12-28 08:00",
+    "start_open_krw": "79953000",
+    "end_close_krw": "66550000",
+    "btc_bh_ret_pct": "-16.76"
+  },
+  "protected_66_counts": {
+    "RUNNING": 63,
+    "STOPPED": 3
+  },
+  "gates": [
+    {
+      "code": "G_SECTIONS",
+      "name": "필수 안전 섹션 구비",
+      "status": "PASS",
+      "detail": "필수 5개 섹션 모두 파싱 완료"
+    },
+    {
+      "code": "G_SETTLE",
+      "name": "실거래 미결 주문 · 정산 대기",
+      "status": "PASS",
+      "detail": "미결 0건, 정산 대기 0건"
+    },
+    {
+      "code": "G_LEDGER",
+      "name": "FD02 자금 원장 체인 정합성",
+      "status": "PASS",
+      "detail": "검증 2세션 오차 0.00"
+    },
+    {
+      "code": "G_EQUITY",
+      "name": "FD03 자산 곡선 미판정 공백",
+      "status": "PASS",
+      "detail": "미판정 0건 (4세션)"
+    },
+    {
+      "code": "G_PROT66",
+      "name": "보호 66세션(#522..587) 생존 건수",
+      "status": "PASS",
+      "detail": "합계 66/66 ({'RUNNING': 63, 'STOPPED': 3})"
+    },
+    {
+      "code": "G_FWD_AB",
+      "name": "전향 Track A (H1 A/B 9쌍)",
+      "status": "WARN",
+      "detail": "최소 청산 3건 < 판정 기준 60건 → KEEP_OBSERVING (조기 승격·퇴역 금지)"
+    },
+    {
+      "code": "G_FWD_VT",
+      "name": "전향 Track B (Arm C VolTarget 2.5%)",
+      "status": "PASS",
+      "detail": "축소 진입 실증 3건 확인"
+    },
+    {
+      "code": "G_ALPHA6",
+      "name": "전향 Track C (Alpha #6 H4 4종목)",
+      "status": "PASS",
+      "detail": "4/4 RUNNING, 최소 H4 968봉 >= 900봉"
+    }
+  ],
+  "recommendations": [
+    "실거래 정산·원장·보호 66세션 안전 게이트 전원 PASS — 12/28 보호 66세션 개봉 결과와 합쳐 1월 포트폴리오 확정 가능",
+    "Track A (F1+F2 A/B): 표본 60건 미만 — 1월에도 18세션 무변경 관찰 유지",
+    "12월 BTC 단순 보유 수익률 기준선: -16.76% (실거래 방어력 비교 참고)"
+  ]
+}

@@ -1,5 +1,9 @@
 # 최근 작업 이력
 
+**12-28 08:09 12월 최종 종합 평가 실측 PASS (`READY_FOR_JAN_REVIEW`) & 1월 전환 패키지 통합:**
+- **12월 최종 실측 (`report_december_evaluation_prod.ps1`, 1-SSH READ ONLY):** 미결/정산대기 `0`, FD02 원장 오차 `0.0000`, FD03 미판정 `0`, FD05 자동 27+수동 8 전원 OK, 보호 66세션 `63R/3S`(성과 비열람 유지). BTC `-16.76%` 하락장에서 실거래 누적 `-598원`(허용손실 40,000원의 1.5% 미만). 전향 A/B ON `+0.32%`(3건) vs OFF `+0.04%`(8건, `KEEP_OBSERVING`), Arm C VT 3/3 축소 실증, Alpha #6 968봉 하락 방어. 근거: [리포트 원문](evidence/december-evaluation-20261228/report-20261228.txt) · [자동 판정](evidence/december-evaluation-20261228/decision-20261228.md)
+- **1월 전환 패키지:** 백엔드 개선 2종(텔레그램 4,096자 분할 + `DynamicPerformanceSummaryService`) 메인 병합, [1월 실거래 한도 런북](JANUARY_2027_TRIAL_COST_CAP_RUNBOOK.md) 작성, [1월 전환 플레이북](JANUARY_2027_TRANSITION_PLAYBOOK.md) 정정, FD14 봉인 Holdout 1회 공식 개방 판정([증적](evidence/fd14-holdout-20261228/README.md)) 완료.
+
 **12-22 09:33~15:30 프런트엔드 모던 미니멀 전면 리디자인·신규 2화면 무중단 배포(`2aad85db`) & 12/28 평가 자동화·1월 사전 준비 완결:**
 - **프런트엔드 전면 리디자인 & 신규 2화면 (`082a8fbd` → `538214f6` → `2aad85db`, 백엔드 0변경):** 토스·업비트 모던 미니멀 전역 디자인 토큰·상단 4탭/허브 네비게이션·공용 프리미티브 6종 구축, 37개 전 라우트 100% 통일, 홈 `LIVE+DYNAMIC` 통합 및 `TrialCostCap` 게이지, `/trading/history`·`/performance` 동적 멀티코인 노출, 전 화면 한국식 수익률 색상(`+빨강/-파랑/0중립·흰색`, 반올림 `+0` 차단) 통일, 신규 `/paper-trading/forward`·`/admin/briefing` 및 `DecisionLog` 판단 요약 바 추가. Codex 3차 교차 감사 반영, `npm test 218/218` · `next build 37/37` · `G1~G9` PASS.
 - **12/28 평가 준비·E2E·1월 백엔드 격리 준비:** 오프라인 평가 자동 판정 파서(`scripts/eval/parse_december_evaluation.py`) + [1월 전환 플레이북](JANUARY_2027_TRANSITION_PLAYBOOK.md), Playwright 브라우저 E2E 스모크, AST Graphify 갱신·임시 `fe-*` 워크트리 정리, 1월 백엔드 개선 3종 격리 브랜치(`YamSaeng81/january-backend-prep-20261222`) 사전 준비.

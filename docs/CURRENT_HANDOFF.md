@@ -1,5 +1,15 @@
 # 현재 인계
 
+**12-28 08:09 KST 12월 최종 종합 평가 실측 PASS (`READY_FOR_JAN_REVIEW`) & 1월 전환 패키지 메인 통합:**
+- **12월 최종 평가 ([원문](evidence/december-evaluation-20261228/report-20261228.txt) · [자동 판정](evidence/december-evaluation-20261228/decision-20261228.md)):**
+  - 안전 게이트 전원 PASS: 실거래 미결·정산대기 `0`, FD02 원장 체인 오차 `0.0000`, FD03 자산곡선 미판정 `0`(`#217` 14,240건·`#96` 13,887건), FD05 12월 자동 27건+수동 8건 전원 OK, 보호 66세션 `63R/3S`(66/66 생존 · **사전등록 규율에 따라 3팔 200거래 또는 2027-04-01까지 성과 비열람 유지**).
+  - 12월 실거래 vs 시장(`BTC -16.76%`): `LIVE #203/#216/#217`(`DAILY_SMA20`) `0.00원`, `DYNAMIC #94/#95/#96`(`CMI_V2`) 합산 `-598.09원`(허용 손실 40,000원의 1.5% 미만, `#96`은 `+67.54원`·50,000원 한도 도달로 `ENTRY_REJECTED` 6건 정상 차단).
+  - 전향 3트랙(`#607..637`): Track A(A/B) ON `+0.32%`(3건·승률 100%) vs OFF `+0.04%`(8건·PF 1.03) — 표본 60건 미달로 1월 관찰 유지(`KEEP_OBSERVING`); Track B(Arm C VT 2.5%) 3/3 전 진입 비중 축소 실증(`800만→652만`); Track C(Alpha #6 H4) 4/4 RUNNING · 968봉 · 거래 0건(하락 레짐 차단).
+- **1월 전환 패키지 통합:**
+  - 1월 백엔드 개선 2종 메인 병합(텔레그램 4,096자 초과 자동 분할 전송 + `/api/v1/trading/performance` `DYNAMIC REAL` 서버 요약 확장, `LiveTradingService`·매매 실행·Flyway V103·compose `0c098dbe…c5c8` 무변경).
+  - [1월 실거래 한도 전환 런북](JANUARY_2027_TRIAL_COST_CAP_RUNBOOK.md)(`TrialCostCap` `EPOCH` 계약 기반 방안 A/B) 작성 및 [1월 전환 플레이북](JANUARY_2027_TRANSITION_PLAYBOOK.md) 정정 완료.
+  - FD14 전략 선택형 LIVE 봉인 Holdout(2025~2026) 공식 1회 개방 판정([증적](evidence/fd14-holdout-20261228/README.md)) 완료.
+
 **12-22 09:33~15:30 KST 프런트엔드 모던 미니멀 전면 리디자인·신규 2화면 무중단 배포 완료 (`a6da645a → 082a8fbd → 538214f6 → 2aad85db`, `-FrontendOnly`, 사용자 실행·정상 확인) & 12/28 평가 준비 완결:**
 - **전면 리디자인 & 신규 2화면 (`2aad85db`, 백엔드 `src/main`·Flyway V103·compose `0c098dbe…c5c8` 0변경):**
   - 토스·업비트 스타일 모던 미니멀 전역 디자인 토큰, 상단 4탭(`홈`·`실전매매`·`모의투자`·`분석 · 설정` 허브) 네비게이션, 공용 프리미티브 6종(`MinimalLayout.tsx`) 적용 및 37개 전 라우트 디자인 100% 통일.
