@@ -316,7 +316,10 @@ def evaluate_report_text(text: str) -> EvaluationSummary:
     if has_fail:
         recommendations.insert(0, "안전/정합성 FAIL 게이트 존재 — 1월 자본 확대·백엔드 배포 전 원인 조사 필수")
     else:
-        recommendations.insert(0, "실거래 정산·원장·보호 66세션 안전 게이트 전원 PASS — 12/28 보호 66세션 개봉 결과와 합쳐 1월 포트폴리오 확정 가능")
+        recommendations.insert(
+            0,
+            "실거래 정산·원장·보호 66세션 안전 게이트 전원 PASS — 1월 실전 지속 운용 검토 가능 (보호 66세션은 사전등록 규율에 따라 3팔 200거래 도달 또는 2027-04-01까지 성과 비열람 유지)",
+        )
 
     if btc_benchmark and btc_benchmark.get("btc_bh_ret_pct"):
         recommendations.append(

@@ -58,13 +58,14 @@ def merge_warmup(dev: List[Candle], holdout: List[Candle]) -> List[Candle]:
 
 
 def judge_fd14_holdout(summary: Dict[str, Any]) -> Dict[str, Any]:
-    """설계서 §5 Gate 1 사전등록 4조건으로 PASS_HOLDOUT / DROP_HOLDOUT 를 판정한다.
+    """설계서 §5 Gate 1 핵심 3지표(Sharpe·MDD·실행비용)와 12/28 평가 추가 안전 조건(평균수익>0·최소 20거래)으로 판정한다.
 
-    조건(10bps·20bps 시나리오 모두):
-      1) 후보 avg_sharpe > 기준선 avg_sharpe (엄격 초과)
-      2) 후보 avg_mdd_pct <= 기준선 avg_mdd_pct
-      3) 후보 total_exec_cost_krw < 기준선 total_exec_cost_krw
-      4) 후보 avg_total_return_pct > 0 그리고 total_trades >= 20
+    설계서 §5 원문(비용·MDD·Sharpe 우위)을 4코인 평균/합계 기준으로 구체화하고,
+    과소표본·음수수익 통과를 막기 위한 보조 조건(4번)을 추가해 10bps·20bps 모두 통과 시에만 PASS_HOLDOUT:
+      1) [설계서 §5] 후보 avg_sharpe > 기준선 avg_sharpe
+      2) [설계서 §5] 후보 avg_mdd_pct <= 기준선 avg_mdd_pct
+      3) [설계서 §5] 후보 total_exec_cost_krw < 기준선 total_exec_cost_krw
+      4) [12/28 실행 추가 보조] 후보 avg_total_return_pct > 0 그리고 total_trades >= 20
     """
 
     checks: Dict[str, Dict[str, Any]] = {}

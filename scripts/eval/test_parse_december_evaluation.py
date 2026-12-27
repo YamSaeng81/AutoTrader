@@ -49,6 +49,8 @@ def test_parse_real_rehearsal_report_passes_safety_gates_and_marks_ab_keep_obser
     assert "READY_FOR_JAN_REVIEW" in md
     assert "KEEP_OBSERVING" in md
     assert "보호 66세션 성과 비포함" in md
+    assert "12/28 보호 66세션 개봉" not in md
+    assert "2027-04-01" in md
 
 
 def test_ledger_mismatch_triggers_hold_for_investigation() -> None:

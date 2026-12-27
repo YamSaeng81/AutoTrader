@@ -39,7 +39,7 @@ python scripts/eval/parse_december_evaluation.py `
 | **전향 Track B** (`Arm C VT #625..633`) | 3/3 전 진입 비중 축소 실증 (`800만→652만`, +235,032원) | **HOLD (`KEEP_OBSERVING`)** | 표본 추가 축적 후 실전 옵션 채택 판정 |
 | **전향 Track C** (`Alpha #6 #634..637`) | 4/4 RUNNING, H4 `968봉`(≥900), 거래 `0건` (하락 레짐 차단) | **HOLD (`KEEP_OBSERVING`)** | 상승/횡보 전환 시 실모의 체결 검증 대기 |
 | **보호 66세션** (`#522..587`) | `63 RUNNING / 3 STOPPED` (66/66 생존, 성과 비열람) | **LOCKED** | 3팔 모두 200거래 도달 또는 `2027-04-01`까지 비열람 유지 |
-| **FD14 전략 선택형 LIVE** | 12/28 봉인 Holdout 1회 개방: 10bps +15.84%(Sharpe 0.426) / 20bps +9.62%(Sharpe 0.323), 4조건 전원 충족 ([증적](evidence/fd14-holdout-20261228/README.md)) | **PASS_HOLDOUT (Gate 1)** | Gate 2 `PAPER` 전용 격리 프로토타입 검토 자격 획득(실전 투입 금지, ETH MDD·XRP 음수 별도 감시) |
+| **FD14 전략 선택형 LIVE** | 12/28 봉인 Holdout 개방: 10bps +15.84%(Sharpe 0.426) / 20bps +9.62%(Sharpe 0.323), §5 3지표 우위+보조 조건 충족 ([증적](evidence/fd14-holdout-20261228/README.md)) | **PASS_HOLDOUT (Gate 1)** | Gate 2 `PAPER` 전용 격리 프로토타입 검토 자격 획득(실전 투입 금지, ETH MDD·XRP 음수 별도 감시) |
 
 ---
 
