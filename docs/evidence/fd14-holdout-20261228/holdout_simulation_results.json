@@ -1,0 +1,2827 @@
+{
+  "study": "FD14_STRATEGY_SELECTOR_HOLDOUT_ONE_SHOT",
+  "period": "2025-01-01T00:00:00+00:00 ~ 2026-12-15T20:00:00+00:00 (Holdout, 1회 개방)",
+  "warmup_method": "dev+holdout 시간순 병합, eval_start_ts 이전 봉은 지표 워밍업에만 사용",
+  "timeframe": "H4",
+  "fee_rate_one_way": 0.0005,
+  "coins": [
+    "KRW-BTC",
+    "KRW-ETH",
+    "KRW-SOL",
+    "KRW-XRP"
+  ],
+  "inputs": {
+    "KRW-BTC": {
+      "holdout_file_sha256": "e46ac403c99fd89be3d2c6edc31c902eb2d865e68c5ac608ab8ff96f7937fab2",
+      "dev_file_sha256": "e73d0c03b0d1eb733dbafba18ad524a930f23d70c414691bd6a65c4115a06ffb",
+      "holdout_first_ts": "2024-11-15T00:00:00+00:00",
+      "holdout_last_ts": "2026-12-15T20:00:00+00:00",
+      "merged_bars": 13331,
+      "warmup_bars_before_eval": 9047
+    },
+    "KRW-ETH": {
+      "holdout_file_sha256": "47d5ca2c939b3cde9ef4b69672ac379e35582ce028b77e53079ed1e229e6ad0d",
+      "dev_file_sha256": "a7d87c486c32e9366ebe384321ff2ab2ad553ea6a8696938b46b49066bf84072",
+      "holdout_first_ts": "2024-11-15T00:00:00+00:00",
+      "holdout_last_ts": "2026-12-15T20:00:00+00:00",
+      "merged_bars": 13331,
+      "warmup_bars_before_eval": 9047
+    },
+    "KRW-SOL": {
+      "holdout_file_sha256": "bab7743d69cc35213eb1f1a1acafd9e7bf8f2d295398d8df827750da0ccca415",
+      "dev_file_sha256": "c48385cc8e60ca481a2e37923ff3d7c73242d6ecf71e5cd0b0aa7e35ab20def0",
+      "holdout_first_ts": "2024-11-15T00:00:00+00:00",
+      "holdout_last_ts": "2026-12-15T20:00:00+00:00",
+      "merged_bars": 11326,
+      "warmup_bars_before_eval": 7042
+    },
+    "KRW-XRP": {
+      "holdout_file_sha256": "b2bbdefd0267cf33ea71ce4d67ed7171529c724bb2937a19123d8893c91337c5",
+      "dev_file_sha256": "dc8ac7ca638e3213ce827274c2e89fbb3cdc83cc06492b66f2f124b4af32531b",
+      "holdout_first_ts": "2024-11-15T00:00:00+00:00",
+      "holdout_last_ts": "2026-12-15T20:00:00+00:00",
+      "merged_bars": 13331,
+      "warmup_bars_before_eval": 9047
+    }
+  },
+  "scenarios": {
+    "slip_10bps": {
+      "slippage_rate_one_way": 0.001,
+      "policy_averages": {
+        "BASELINE_BUY_HOLD": {
+          "avg_total_return_pct": -65.36,
+          "avg_cagr_pct": -42.08,
+          "avg_mdd_pct": 75.98,
+          "max_mdd_pct": 82.84,
+          "avg_sharpe": -0.671,
+          "total_trades": 0,
+          "total_exec_cost_krw": 5993.0,
+          "total_forced_rotations": 0,
+          "total_conflict_blocked": 0,
+          "avg_exposure_pct": 100.0
+        },
+        "BASELINE_SINGLE_TREND": {
+          "avg_total_return_pct": 13.37,
+          "avg_cagr_pct": 6.23,
+          "avg_mdd_pct": 32.72,
+          "max_mdd_pct": 47.1,
+          "avg_sharpe": 0.38,
+          "total_trades": 187,
+          "total_exec_cost_krw": 580705.33,
+          "total_forced_rotations": 0,
+          "total_conflict_blocked": 0,
+          "avg_exposure_pct": 32.9
+        },
+        "BASELINE_SINGLE_MR": {
+          "avg_total_return_pct": 0.06,
+          "avg_cagr_pct": -0.05,
+          "avg_mdd_pct": 9.34,
+          "max_mdd_pct": 12.48,
+          "avg_sharpe": 0.091,
+          "total_trades": 36,
+          "total_exec_cost_krw": 108402.55,
+          "total_forced_rotations": 0,
+          "total_conflict_blocked": 0,
+          "avg_exposure_pct": 1.6
+        },
+        "SELECTOR_HOLD_EXISTING": {
+          "avg_total_return_pct": 8.57,
+          "avg_cagr_pct": 4.16,
+          "avg_mdd_pct": 30.21,
+          "max_mdd_pct": 41.85,
+          "avg_sharpe": 0.294,
+          "total_trades": 118,
+          "total_exec_cost_krw": 386746.52,
+          "total_forced_rotations": 0,
+          "total_conflict_blocked": 28,
+          "avg_exposure_pct": 28.6
+        },
+        "SELECTOR_FORCE_ROTATE": {
+          "avg_total_return_pct": 5.24,
+          "avg_cagr_pct": 2.41,
+          "avg_mdd_pct": 31.89,
+          "max_mdd_pct": 41.17,
+          "avg_sharpe": 0.213,
+          "total_trades": 158,
+          "total_exec_cost_krw": 504201.27,
+          "total_forced_rotations": 122,
+          "total_conflict_blocked": 0,
+          "avg_exposure_pct": 24.3
+        },
+        "SELECTOR_TREND_OR_CASH": {
+          "avg_total_return_pct": 15.84,
+          "avg_cagr_pct": 7.65,
+          "avg_mdd_pct": 29.06,
+          "max_mdd_pct": 37.2,
+          "avg_sharpe": 0.426,
+          "total_trades": 116,
+          "total_exec_cost_krw": 377361.46,
+          "total_forced_rotations": 0,
+          "total_conflict_blocked": 0,
+          "avg_exposure_pct": 28.7
+        },
+        "SELECTOR_CONSERVATIVE_FALLBACK": {
+          "avg_total_return_pct": 8.57,
+          "avg_cagr_pct": 4.16,
+          "avg_mdd_pct": 30.21,
+          "max_mdd_pct": 41.85,
+          "avg_sharpe": 0.294,
+          "total_trades": 118,
+          "total_exec_cost_krw": 386746.52,
+          "total_forced_rotations": 0,
+          "total_conflict_blocked": 28,
+          "avg_exposure_pct": 28.6
+        }
+      },
+      "by_coin": [
+        {
+          "coin_pair": "KRW-BTC",
+          "policy": "BASELINE_BUY_HOLD",
+          "fee_rate": 0.0005,
+          "slippage_rate": 0.001,
+          "eval_bars": 4283,
+          "initial_capital_krw": 1000000.0,
+          "final_equity_krw": 429171.08,
+          "total_return_pct": -57.08,
+          "cagr_pct": -35.11,
+          "max_drawdown_pct": 67.34,
+          "sharpe_annualized": -0.902,
+          "round_trip_trades": 0,
+          "win_rate_pct": 0.0,
+          "net_profit_factor": null,
+          "total_fee_krw": 499.75,
+          "total_slippage_krw": 998.5,
+          "total_execution_cost_krw": 1498.25,
+          "regime_switches": 0,
+          "forced_rotations": 0,
+          "forced_rotation_cost_krw": 0.0,
+          "conflict_blocked_count": 0,
+          "unspecified_blocked_count": 0,
+          "cooldown_suppressed_count": 0,
+          "exposure_pct": 100.0,
+          "regime_bar_counts": {
+            "TREND_UP": 981,
+            "RANGE_CALM": 883,
+            "HIGH_VOL_BEAR": 2419,
+            "UNSPECIFIED": 0
+          },
+          "yearly_metrics": [
+            {
+              "year": 2025,
+              "return_pct": -8.75,
+              "max_drawdown_pct": 30.86,
+              "bars": 2189
+            },
+            {
+              "year": 2026,
+              "return_pct": -52.97,
+              "max_drawdown_pct": 58.99,
+              "bars": 2094
+            }
+          ]
+        },
+        {
+          "coin_pair": "KRW-ETH",
+          "policy": "BASELINE_BUY_HOLD",
+          "fee_rate": 0.0005,
+          "slippage_rate": 0.001,
+          "eval_bars": 4283,
+          "initial_capital_krw": 1000000.0,
+          "final_equity_krw": 374438.16,
+          "total_return_pct": -62.56,
+          "cagr_pct": -39.49,
+          "max_drawdown_pct": 73.56,
+          "sharpe_annualized": -0.548,
+          "round_trip_trades": 0,
+          "win_rate_pct": 0.0,
+          "net_profit_factor": null,
+          "total_fee_krw": 499.75,
+          "total_slippage_krw": 998.5,
+          "total_execution_cost_krw": 1498.25,
+          "regime_switches": 0,
+          "forced_rotations": 0,
+          "forced_rotation_cost_krw": 0.0,
+          "conflict_blocked_count": 0,
+          "unspecified_blocked_count": 0,
+          "cooldown_suppressed_count": 0,
+          "exposure_pct": 100.0,
+          "regime_bar_counts": {
+            "TREND_UP": 1132,
+            "RANGE_CALM": 706,
+            "HIGH_VOL_BEAR": 2445,
+            "UNSPECIFIED": 0
+          },
+          "yearly_metrics": [
+            {
+              "year": 2025,
+              "return_pct": -13.57,
+              "max_drawdown_pct": 60.84,
+              "bars": 2189
+            },
+            {
+              "year": 2026,
+              "return_pct": -56.68,
+              "max_drawdown_pct": 64.03,
+              "bars": 2094
+            }
+          ]
+        },
+        {
+          "coin_pair": "KRW-SOL",
+          "policy": "BASELINE_BUY_HOLD",
+          "fee_rate": 0.0005,
+          "slippage_rate": 0.001,
+          "eval_bars": 4283,
+          "initial_capital_krw": 1000000.0,
+          "final_equity_krw": 262135.24,
+          "total_return_pct": -73.79,
+          "cagr_pct": -49.57,
+          "max_drawdown_pct": 82.84,
+          "sharpe_annualized": -0.677,
+          "round_trip_trades": 0,
+          "win_rate_pct": 0.0,
+          "net_profit_factor": null,
+          "total_fee_krw": 499.75,
+          "total_slippage_krw": 998.5,
+          "total_execution_cost_krw": 1498.25,
+          "regime_switches": 0,
+          "forced_rotations": 0,
+          "forced_rotation_cost_krw": 0.0,
+          "conflict_blocked_count": 0,
+          "unspecified_blocked_count": 0,
+          "cooldown_suppressed_count": 0,
+          "exposure_pct": 100.0,
+          "regime_bar_counts": {
+            "TREND_UP": 1207,
+            "RANGE_CALM": 404,
+            "HIGH_VOL_BEAR": 2672,
+            "UNSPECIFIED": 0
+          },
+          "yearly_metrics": [
+            {
+              "year": 2025,
+              "return_pct": -36.13,
+              "max_drawdown_pct": 66.39,
+              "bars": 2189
+            },
+            {
+              "year": 2026,
+              "return_pct": -58.96,
+              "max_drawdown_pct": 65.31,
+              "bars": 2094
+            }
+          ]
+        },
+        {
+          "coin_pair": "KRW-XRP",
+          "policy": "BASELINE_BUY_HOLD",
+          "fee_rate": 0.0005,
+          "slippage_rate": 0.001,
+          "eval_bars": 4283,
+          "initial_capital_krw": 1000000.0,
+          "final_equity_krw": 320130.33,
+          "total_return_pct": -67.99,
+          "cagr_pct": -44.15,
+          "max_drawdown_pct": 80.18,
+          "sharpe_annualized": -0.559,
+          "round_trip_trades": 0,
+          "win_rate_pct": 0.0,
+          "net_profit_factor": null,
+          "total_fee_krw": 499.75,
+          "total_slippage_krw": 998.5,
+          "total_execution_cost_krw": 1498.25,
+          "regime_switches": 0,
+          "forced_rotations": 0,
+          "forced_rotation_cost_krw": 0.0,
+          "conflict_blocked_count": 0,
+          "unspecified_blocked_count": 0,
+          "cooldown_suppressed_count": 0,
+          "exposure_pct": 100.0,
+          "regime_bar_counts": {
+            "TREND_UP": 926,
+            "RANGE_CALM": 489,
+            "HIGH_VOL_BEAR": 2868,
+            "UNSPECIFIED": 0
+          },
+          "yearly_metrics": [
+            {
+              "year": 2025,
+              "return_pct": -14.5,
+              "max_drawdown_pct": 48.95,
+              "bars": 2189
+            },
+            {
+              "year": 2026,
+              "return_pct": -62.56,
+              "max_drawdown_pct": 71.59,
+              "bars": 2094
+            }
+          ]
+        },
+        {
+          "coin_pair": "KRW-BTC",
+          "policy": "BASELINE_SINGLE_TREND",
+          "fee_rate": 0.0005,
+          "slippage_rate": 0.001,
+          "eval_bars": 4283,
+          "initial_capital_krw": 1000000.0,
+          "final_equity_krw": 1192332.55,
+          "total_return_pct": 19.23,
+          "cagr_pct": 9.41,
+          "max_drawdown_pct": 17.14,
+          "sharpe_annualized": 0.579,
+          "round_trip_trades": 43,
+          "win_rate_pct": 25.6,
+          "net_profit_factor": 1.455,
+          "total_fee_krw": 45065.35,
+          "total_slippage_krw": 90131.03,
+          "total_execution_cost_krw": 135196.39,
+          "regime_switches": 0,
+          "forced_rotations": 0,
+          "forced_rotation_cost_krw": 0.0,
+          "conflict_blocked_count": 0,
+          "unspecified_blocked_count": 0,
+          "cooldown_suppressed_count": 0,
+          "exposure_pct": 35.7,
+          "regime_bar_counts": {
+            "TREND_UP": 981,
+            "RANGE_CALM": 883,
+            "HIGH_VOL_BEAR": 2419,
+            "UNSPECIFIED": 0
+          },
+          "yearly_metrics": [
+            {
+              "year": 2025,
+              "return_pct": 8.28,
+              "max_drawdown_pct": 17.14,
+              "bars": 2189
+            },
+            {
+              "year": 2026,
+              "return_pct": 10.12,
+              "max_drawdown_pct": 12.24,
+              "bars": 2094
+            }
+          ]
+        },
+        {
+          "coin_pair": "KRW-ETH",
+          "policy": "BASELINE_SINGLE_TREND",
+          "fee_rate": 0.0005,
+          "slippage_rate": 0.001,
+          "eval_bars": 4283,
+          "initial_capital_krw": 1000000.0,
+          "final_equity_krw": 1272964.55,
+          "total_return_pct": 27.3,
+          "cagr_pct": 13.13,
+          "max_drawdown_pct": 29.73,
+          "sharpe_annualized": 0.552,
+          "round_trip_trades": 40,
+          "win_rate_pct": 25.0,
+          "net_profit_factor": 1.296,
+          "total_fee_krw": 46326.83,
+          "total_slippage_krw": 92654.08,
+          "total_execution_cost_krw": 138980.91,
+          "regime_switches": 0,
+          "forced_rotations": 0,
+          "forced_rotation_cost_krw": 0.0,
+          "conflict_blocked_count": 0,
+          "unspecified_blocked_count": 0,
+          "cooldown_suppressed_count": 0,
+          "exposure_pct": 35.0,
+          "regime_bar_counts": {
+            "TREND_UP": 1132,
+            "RANGE_CALM": 706,
+            "HIGH_VOL_BEAR": 2445,
+            "UNSPECIFIED": 0
+          },
+          "yearly_metrics": [
+            {
+              "year": 2025,
+              "return_pct": 27.35,
+              "max_drawdown_pct": 23.13,
+              "bars": 2189
+            },
+            {
+              "year": 2026,
+              "return_pct": -0.04,
+              "max_drawdown_pct": 18.3,
+              "bars": 2094
+            }
+          ]
+        },
+        {
+          "coin_pair": "KRW-SOL",
+          "policy": "BASELINE_SINGLE_TREND",
+          "fee_rate": 0.0005,
+          "slippage_rate": 0.001,
+          "eval_bars": 4283,
+          "initial_capital_krw": 1000000.0,
+          "final_equity_krw": 1250810.41,
+          "total_return_pct": 25.08,
+          "cagr_pct": 12.12,
+          "max_drawdown_pct": 36.9,
+          "sharpe_annualized": 0.496,
+          "round_trip_trades": 56,
+          "win_rate_pct": 21.4,
+          "net_profit_factor": 1.3,
+          "total_fee_krw": 58991.95,
+          "total_slippage_krw": 117984.34,
+          "total_execution_cost_krw": 176976.29,
+          "regime_switches": 0,
+          "forced_rotations": 0,
+          "forced_rotation_cost_krw": 0.0,
+          "conflict_blocked_count": 0,
+          "unspecified_blocked_count": 0,
+          "cooldown_suppressed_count": 0,
+          "exposure_pct": 33.5,
+          "regime_bar_counts": {
+            "TREND_UP": 1207,
+            "RANGE_CALM": 404,
+            "HIGH_VOL_BEAR": 2672,
+            "UNSPECIFIED": 0
+          },
+          "yearly_metrics": [
+            {
+              "year": 2025,
+              "return_pct": 22.3,
+              "max_drawdown_pct": 30.88,
+              "bars": 2189
+            },
+            {
+              "year": 2026,
+              "return_pct": 2.27,
+              "max_drawdown_pct": 32.59,
+              "bars": 2094
+            }
+          ]
+        },
+        {
+          "coin_pair": "KRW-XRP",
+          "policy": "BASELINE_SINGLE_TREND",
+          "fee_rate": 0.0005,
+          "slippage_rate": 0.001,
+          "eval_bars": 4283,
+          "initial_capital_krw": 1000000.0,
+          "final_equity_krw": 818721.86,
+          "total_return_pct": -18.13,
+          "cagr_pct": -9.72,
+          "max_drawdown_pct": 47.1,
+          "sharpe_annualized": -0.107,
+          "round_trip_trades": 48,
+          "win_rate_pct": 14.6,
+          "net_profit_factor": 0.812,
+          "total_fee_krw": 43183.93,
+          "total_slippage_krw": 86367.81,
+          "total_execution_cost_krw": 129551.74,
+          "regime_switches": 0,
+          "forced_rotations": 0,
+          "forced_rotation_cost_krw": 0.0,
+          "conflict_blocked_count": 0,
+          "unspecified_blocked_count": 0,
+          "cooldown_suppressed_count": 0,
+          "exposure_pct": 27.2,
+          "regime_bar_counts": {
+            "TREND_UP": 926,
+            "RANGE_CALM": 489,
+            "HIGH_VOL_BEAR": 2868,
+            "UNSPECIFIED": 0
+          },
+          "yearly_metrics": [
+            {
+              "year": 2025,
+              "return_pct": -14.63,
+              "max_drawdown_pct": 47.1,
+              "bars": 2189
+            },
+            {
+              "year": 2026,
+              "return_pct": -4.1,
+              "max_drawdown_pct": 29.3,
+              "bars": 2094
+            }
+          ]
+        },
+        {
+          "coin_pair": "KRW-BTC",
+          "policy": "BASELINE_SINGLE_MR",
+          "fee_rate": 0.0005,
+          "slippage_rate": 0.001,
+          "eval_bars": 4283,
+          "initial_capital_krw": 1000000.0,
+          "final_equity_krw": 954391.08,
+          "total_return_pct": -4.56,
+          "cagr_pct": -2.36,
+          "max_drawdown_pct": 7.92,
+          "sharpe_annualized": -0.325,
+          "round_trip_trades": 12,
+          "win_rate_pct": 41.7,
+          "net_profit_factor": 0.659,
+          "total_fee_krw": 11629.34,
+          "total_slippage_krw": 23258.67,
+          "total_execution_cost_krw": 34888.01,
+          "regime_switches": 0,
+          "forced_rotations": 0,
+          "forced_rotation_cost_krw": 0.0,
+          "conflict_blocked_count": 0,
+          "unspecified_blocked_count": 0,
+          "cooldown_suppressed_count": 0,
+          "exposure_pct": 2.7,
+          "regime_bar_counts": {
+            "TREND_UP": 981,
+            "RANGE_CALM": 883,
+            "HIGH_VOL_BEAR": 2419,
+            "UNSPECIFIED": 0
+          },
+          "yearly_metrics": [
+            {
+              "year": 2025,
+              "return_pct": -3.7,
+              "max_drawdown_pct": 7.85,
+              "bars": 2189
+            },
+            {
+              "year": 2026,
+              "return_pct": -0.89,
+              "max_drawdown_pct": 4.09,
+              "bars": 2094
+            }
+          ]
+        },
+        {
+          "coin_pair": "KRW-ETH",
+          "policy": "BASELINE_SINGLE_MR",
+          "fee_rate": 0.0005,
+          "slippage_rate": 0.001,
+          "eval_bars": 4283,
+          "initial_capital_krw": 1000000.0,
+          "final_equity_krw": 1139232.37,
+          "total_return_pct": 13.92,
+          "cagr_pct": 6.89,
+          "max_drawdown_pct": 5.61,
+          "sharpe_annualized": 1.157,
+          "round_trip_trades": 9,
+          "win_rate_pct": 66.7,
+          "net_profit_factor": 2.575,
+          "total_fee_krw": 9694.09,
+          "total_slippage_krw": 19388.34,
+          "total_execution_cost_krw": 29082.43,
+          "regime_switches": 0,
+          "forced_rotations": 0,
+          "forced_rotation_cost_krw": 0.0,
+          "conflict_blocked_count": 0,
+          "unspecified_blocked_count": 0,
+          "cooldown_suppressed_count": 0,
+          "exposure_pct": 1.1,
+          "regime_bar_counts": {
+            "TREND_UP": 1132,
+            "RANGE_CALM": 706,
+            "HIGH_VOL_BEAR": 2445,
+            "UNSPECIFIED": 0
+          },
+          "yearly_metrics": [
+            {
+              "year": 2025,
+              "return_pct": 9.88,
+              "max_drawdown_pct": 5.61,
+              "bars": 2189
+            },
+            {
+              "year": 2026,
+              "return_pct": 3.68,
+              "max_drawdown_pct": 1.91,
+              "bars": 2094
+            }
+          ]
+        },
+        {
+          "coin_pair": "KRW-SOL",
+          "policy": "BASELINE_SINGLE_MR",
+          "fee_rate": 0.0005,
+          "slippage_rate": 0.001,
+          "eval_bars": 4283,
+          "initial_capital_krw": 1000000.0,
+          "final_equity_krw": 968700.4,
+          "total_return_pct": -3.13,
+          "cagr_pct": -1.61,
+          "max_drawdown_pct": 11.35,
+          "sharpe_annualized": -0.16,
+          "round_trip_trades": 8,
+          "win_rate_pct": 50.0,
+          "net_profit_factor": 0.793,
+          "total_fee_krw": 7913.38,
+          "total_slippage_krw": 15826.74,
+          "total_execution_cost_krw": 23740.12,
+          "regime_switches": 0,
+          "forced_rotations": 0,
+          "forced_rotation_cost_krw": 0.0,
+          "conflict_blocked_count": 0,
+          "unspecified_blocked_count": 0,
+          "cooldown_suppressed_count": 0,
+          "exposure_pct": 1.4,
+          "regime_bar_counts": {
+            "TREND_UP": 1207,
+            "RANGE_CALM": 404,
+            "HIGH_VOL_BEAR": 2672,
+            "UNSPECIFIED": 0
+          },
+          "yearly_metrics": [
+            {
+              "year": 2025,
+              "return_pct": -1.6,
+              "max_drawdown_pct": 4.72,
+              "bars": 2189
+            },
+            {
+              "year": 2026,
+              "return_pct": -1.55,
+              "max_drawdown_pct": 6.95,
+              "bars": 2094
+            }
+          ]
+        },
+        {
+          "coin_pair": "KRW-XRP",
+          "policy": "BASELINE_SINGLE_MR",
+          "fee_rate": 0.0005,
+          "slippage_rate": 0.001,
+          "eval_bars": 4283,
+          "initial_capital_krw": 1000000.0,
+          "final_equity_krw": 940064.9,
+          "total_return_pct": -5.99,
+          "cagr_pct": -3.11,
+          "max_drawdown_pct": 12.48,
+          "sharpe_annualized": -0.308,
+          "round_trip_trades": 7,
+          "win_rate_pct": 42.9,
+          "net_profit_factor": 0.644,
+          "total_fee_krw": 6897.34,
+          "total_slippage_krw": 13794.65,
+          "total_execution_cost_krw": 20691.99,
+          "regime_switches": 0,
+          "forced_rotations": 0,
+          "forced_rotation_cost_krw": 0.0,
+          "conflict_blocked_count": 0,
+          "unspecified_blocked_count": 0,
+          "cooldown_suppressed_count": 0,
+          "exposure_pct": 1.0,
+          "regime_bar_counts": {
+            "TREND_UP": 926,
+            "RANGE_CALM": 489,
+            "HIGH_VOL_BEAR": 2868,
+            "UNSPECIFIED": 0
+          },
+          "yearly_metrics": [
+            {
+              "year": 2025,
+              "return_pct": -4.78,
+              "max_drawdown_pct": 10.42,
+              "bars": 2189
+            },
+            {
+              "year": 2026,
+              "return_pct": -1.27,
+              "max_drawdown_pct": 2.44,
+              "bars": 2094
+            }
+          ]
+        },
+        {
+          "coin_pair": "KRW-BTC",
+          "policy": "SELECTOR_HOLD_EXISTING",
+          "fee_rate": 0.0005,
+          "slippage_rate": 0.001,
+          "eval_bars": 4283,
+          "initial_capital_krw": 1000000.0,
+          "final_equity_krw": 1075989.34,
+          "total_return_pct": 7.6,
+          "cagr_pct": 3.82,
+          "max_drawdown_pct": 11.29,
+          "sharpe_annualized": 0.306,
+          "round_trip_trades": 26,
+          "win_rate_pct": 38.5,
+          "net_profit_factor": 1.267,
+          "total_fee_krw": 25941.84,
+          "total_slippage_krw": 51883.83,
+          "total_execution_cost_krw": 77825.66,
+          "regime_switches": 163,
+          "forced_rotations": 0,
+          "forced_rotation_cost_krw": 0.0,
+          "conflict_blocked_count": 17,
+          "unspecified_blocked_count": 0,
+          "cooldown_suppressed_count": 112,
+          "exposure_pct": 30.0,
+          "regime_bar_counts": {
+            "TREND_UP": 981,
+            "RANGE_CALM": 883,
+            "HIGH_VOL_BEAR": 2419,
+            "UNSPECIFIED": 0
+          },
+          "yearly_metrics": [
+            {
+              "year": 2025,
+              "return_pct": -0.25,
+              "max_drawdown_pct": 11.29,
+              "bars": 2189
+            },
+            {
+              "year": 2026,
+              "return_pct": 7.86,
+              "max_drawdown_pct": 8.37,
+              "bars": 2094
+            }
+          ]
+        },
+        {
+          "coin_pair": "KRW-ETH",
+          "policy": "SELECTOR_HOLD_EXISTING",
+          "fee_rate": 0.0005,
+          "slippage_rate": 0.001,
+          "eval_bars": 4283,
+          "initial_capital_krw": 1000000.0,
+          "final_equity_krw": 1162876.43,
+          "total_return_pct": 16.29,
+          "cagr_pct": 8.02,
+          "max_drawdown_pct": 35.04,
+          "sharpe_annualized": 0.416,
+          "round_trip_trades": 30,
+          "win_rate_pct": 36.7,
+          "net_profit_factor": 1.203,
+          "total_fee_krw": 35988.12,
+          "total_slippage_krw": 71976.52,
+          "total_execution_cost_krw": 107964.65,
+          "regime_switches": 140,
+          "forced_rotations": 0,
+          "forced_rotation_cost_krw": 0.0,
+          "conflict_blocked_count": 3,
+          "unspecified_blocked_count": 0,
+          "cooldown_suppressed_count": 136,
+          "exposure_pct": 30.5,
+          "regime_bar_counts": {
+            "TREND_UP": 1132,
+            "RANGE_CALM": 706,
+            "HIGH_VOL_BEAR": 2445,
+            "UNSPECIFIED": 0
+          },
+          "yearly_metrics": [
+            {
+              "year": 2025,
+              "return_pct": 24.73,
+              "max_drawdown_pct": 29.13,
+              "bars": 2189
+            },
+            {
+              "year": 2026,
+              "return_pct": -6.76,
+              "max_drawdown_pct": 18.97,
+              "bars": 2094
+            }
+          ]
+        },
+        {
+          "coin_pair": "KRW-SOL",
+          "policy": "SELECTOR_HOLD_EXISTING",
+          "fee_rate": 0.0005,
+          "slippage_rate": 0.001,
+          "eval_bars": 4283,
+          "initial_capital_krw": 1000000.0,
+          "final_equity_krw": 1191400.32,
+          "total_return_pct": 19.14,
+          "cagr_pct": 9.37,
+          "max_drawdown_pct": 32.68,
+          "sharpe_annualized": 0.431,
+          "round_trip_trades": 33,
+          "win_rate_pct": 30.3,
+          "net_profit_factor": 1.28,
+          "total_fee_krw": 37429.8,
+          "total_slippage_krw": 74859.9,
+          "total_execution_cost_krw": 112289.7,
+          "regime_switches": 139,
+          "forced_rotations": 0,
+          "forced_rotation_cost_krw": 0.0,
+          "conflict_blocked_count": 4,
+          "unspecified_blocked_count": 0,
+          "cooldown_suppressed_count": 106,
+          "exposure_pct": 30.0,
+          "regime_bar_counts": {
+            "TREND_UP": 1207,
+            "RANGE_CALM": 404,
+            "HIGH_VOL_BEAR": 2672,
+            "UNSPECIFIED": 0
+          },
+          "yearly_metrics": [
+            {
+              "year": 2025,
+              "return_pct": 23.19,
+              "max_drawdown_pct": 25.68,
+              "bars": 2189
+            },
+            {
+              "year": 2026,
+              "return_pct": -3.28,
+              "max_drawdown_pct": 28.98,
+              "bars": 2094
+            }
+          ]
+        },
+        {
+          "coin_pair": "KRW-XRP",
+          "policy": "SELECTOR_HOLD_EXISTING",
+          "fee_rate": 0.0005,
+          "slippage_rate": 0.001,
+          "eval_bars": 4283,
+          "initial_capital_krw": 1000000.0,
+          "final_equity_krw": 912558.79,
+          "total_return_pct": -8.74,
+          "cagr_pct": -4.57,
+          "max_drawdown_pct": 41.85,
+          "sharpe_annualized": 0.022,
+          "round_trip_trades": 29,
+          "win_rate_pct": 20.7,
+          "net_profit_factor": 0.881,
+          "total_fee_krw": 29555.5,
+          "total_slippage_krw": 59111.01,
+          "total_execution_cost_krw": 88666.51,
+          "regime_switches": 138,
+          "forced_rotations": 0,
+          "forced_rotation_cost_krw": 0.0,
+          "conflict_blocked_count": 4,
+          "unspecified_blocked_count": 0,
+          "cooldown_suppressed_count": 97,
+          "exposure_pct": 23.8,
+          "regime_bar_counts": {
+            "TREND_UP": 926,
+            "RANGE_CALM": 489,
+            "HIGH_VOL_BEAR": 2868,
+            "UNSPECIFIED": 0
+          },
+          "yearly_metrics": [
+            {
+              "year": 2025,
+              "return_pct": 1.78,
+              "max_drawdown_pct": 31.49,
+              "bars": 2189
+            },
+            {
+              "year": 2026,
+              "return_pct": -10.34,
+              "max_drawdown_pct": 27.07,
+              "bars": 2094
+            }
+          ]
+        },
+        {
+          "coin_pair": "KRW-BTC",
+          "policy": "SELECTOR_FORCE_ROTATE",
+          "fee_rate": 0.0005,
+          "slippage_rate": 0.001,
+          "eval_bars": 4283,
+          "initial_capital_krw": 1000000.0,
+          "final_equity_krw": 1025177.01,
+          "total_return_pct": 2.52,
+          "cagr_pct": 1.28,
+          "max_drawdown_pct": 16.92,
+          "sharpe_annualized": 0.16,
+          "round_trip_trades": 41,
+          "win_rate_pct": 36.6,
+          "net_profit_factor": 1.057,
+          "total_fee_krw": 40737.15,
+          "total_slippage_krw": 81474.45,
+          "total_execution_cost_krw": 122211.61,
+          "regime_switches": 163,
+          "forced_rotations": 33,
+          "forced_rotation_cost_krw": 49203.64,
+          "conflict_blocked_count": 0,
+          "unspecified_blocked_count": 0,
+          "cooldown_suppressed_count": 112,
+          "exposure_pct": 24.9,
+          "regime_bar_counts": {
+            "TREND_UP": 981,
+            "RANGE_CALM": 883,
+            "HIGH_VOL_BEAR": 2419,
+            "UNSPECIFIED": 0
+          },
+          "yearly_metrics": [
+            {
+              "year": 2025,
+              "return_pct": 3.5,
+              "max_drawdown_pct": 16.92,
+              "bars": 2189
+            },
+            {
+              "year": 2026,
+              "return_pct": -0.95,
+              "max_drawdown_pct": 7.92,
+              "bars": 2094
+            }
+          ]
+        },
+        {
+          "coin_pair": "KRW-ETH",
+          "policy": "SELECTOR_FORCE_ROTATE",
+          "fee_rate": 0.0005,
+          "slippage_rate": 0.001,
+          "eval_bars": 4283,
+          "initial_capital_krw": 1000000.0,
+          "final_equity_krw": 1103246.29,
+          "total_return_pct": 10.32,
+          "cagr_pct": 5.15,
+          "max_drawdown_pct": 34.87,
+          "sharpe_annualized": 0.321,
+          "round_trip_trades": 38,
+          "win_rate_pct": 36.8,
+          "net_profit_factor": 1.119,
+          "total_fee_krw": 44340.13,
+          "total_slippage_krw": 88680.49,
+          "total_execution_cost_krw": 133020.62,
+          "regime_switches": 140,
+          "forced_rotations": 29,
+          "forced_rotation_cost_krw": 49925.73,
+          "conflict_blocked_count": 0,
+          "unspecified_blocked_count": 0,
+          "cooldown_suppressed_count": 136,
+          "exposure_pct": 26.0,
+          "regime_bar_counts": {
+            "TREND_UP": 1132,
+            "RANGE_CALM": 706,
+            "HIGH_VOL_BEAR": 2445,
+            "UNSPECIFIED": 0
+          },
+          "yearly_metrics": [
+            {
+              "year": 2025,
+              "return_pct": 23.3,
+              "max_drawdown_pct": 24.12,
+              "bars": 2189
+            },
+            {
+              "year": 2026,
+              "return_pct": -10.52,
+              "max_drawdown_pct": 21.23,
+              "bars": 2094
+            }
+          ]
+        },
+        {
+          "coin_pair": "KRW-SOL",
+          "policy": "SELECTOR_FORCE_ROTATE",
+          "fee_rate": 0.0005,
+          "slippage_rate": 0.001,
+          "eval_bars": 4283,
+          "initial_capital_krw": 1000000.0,
+          "final_equity_krw": 1233436.19,
+          "total_return_pct": 23.34,
+          "cagr_pct": 11.32,
+          "max_drawdown_pct": 34.6,
+          "sharpe_annualized": 0.494,
+          "round_trip_trades": 38,
+          "win_rate_pct": 31.6,
+          "net_profit_factor": 1.293,
+          "total_fee_krw": 44056.77,
+          "total_slippage_krw": 88113.9,
+          "total_execution_cost_krw": 132170.66,
+          "regime_switches": 139,
+          "forced_rotations": 32,
+          "forced_rotation_cost_krw": 55835.16,
+          "conflict_blocked_count": 0,
+          "unspecified_blocked_count": 0,
+          "cooldown_suppressed_count": 106,
+          "exposure_pct": 26.7,
+          "regime_bar_counts": {
+            "TREND_UP": 1207,
+            "RANGE_CALM": 404,
+            "HIGH_VOL_BEAR": 2672,
+            "UNSPECIFIED": 0
+          },
+          "yearly_metrics": [
+            {
+              "year": 2025,
+              "return_pct": 18.16,
+              "max_drawdown_pct": 20.38,
+              "bars": 2189
+            },
+            {
+              "year": 2026,
+              "return_pct": 4.39,
+              "max_drawdown_pct": 26.74,
+              "bars": 2094
+            }
+          ]
+        },
+        {
+          "coin_pair": "KRW-XRP",
+          "policy": "SELECTOR_FORCE_ROTATE",
+          "fee_rate": 0.0005,
+          "slippage_rate": 0.001,
+          "eval_bars": 4283,
+          "initial_capital_krw": 1000000.0,
+          "final_equity_krw": 847711.9,
+          "total_return_pct": -15.23,
+          "cagr_pct": -8.1,
+          "max_drawdown_pct": 41.17,
+          "sharpe_annualized": -0.124,
+          "round_trip_trades": 41,
+          "win_rate_pct": 22.0,
+          "net_profit_factor": 0.856,
+          "total_fee_krw": 38932.8,
+          "total_slippage_krw": 77865.57,
+          "total_execution_cost_krw": 116798.38,
+          "regime_switches": 138,
+          "forced_rotations": 28,
+          "forced_rotation_cost_krw": 39063.63,
+          "conflict_blocked_count": 0,
+          "unspecified_blocked_count": 0,
+          "cooldown_suppressed_count": 97,
+          "exposure_pct": 19.6,
+          "regime_bar_counts": {
+            "TREND_UP": 926,
+            "RANGE_CALM": 489,
+            "HIGH_VOL_BEAR": 2868,
+            "UNSPECIFIED": 0
+          },
+          "yearly_metrics": [
+            {
+              "year": 2025,
+              "return_pct": -8.51,
+              "max_drawdown_pct": 32.01,
+              "bars": 2189
+            },
+            {
+              "year": 2026,
+              "return_pct": -7.34,
+              "max_drawdown_pct": 24.74,
+              "bars": 2094
+            }
+          ]
+        },
+        {
+          "coin_pair": "KRW-BTC",
+          "policy": "SELECTOR_TREND_OR_CASH",
+          "fee_rate": 0.0005,
+          "slippage_rate": 0.001,
+          "eval_bars": 4283,
+          "initial_capital_krw": 1000000.0,
+          "final_equity_krw": 1177690.49,
+          "total_return_pct": 17.77,
+          "cagr_pct": 8.72,
+          "max_drawdown_pct": 9.49,
+          "sharpe_annualized": 0.576,
+          "round_trip_trades": 23,
+          "win_rate_pct": 43.5,
+          "net_profit_factor": 1.704,
+          "total_fee_krw": 23466.28,
+          "total_slippage_krw": 46932.8,
+          "total_execution_cost_krw": 70399.08,
+          "regime_switches": 62,
+          "forced_rotations": 0,
+          "forced_rotation_cost_krw": 0.0,
+          "conflict_blocked_count": 0,
+          "unspecified_blocked_count": 0,
+          "cooldown_suppressed_count": 20,
+          "exposure_pct": 29.6,
+          "regime_bar_counts": {
+            "TREND_UP": 981,
+            "RANGE_CALM": 883,
+            "HIGH_VOL_BEAR": 2419,
+            "UNSPECIFIED": 0
+          },
+          "yearly_metrics": [
+            {
+              "year": 2025,
+              "return_pct": 2.53,
+              "max_drawdown_pct": 9.49,
+              "bars": 2189
+            },
+            {
+              "year": 2026,
+              "return_pct": 14.86,
+              "max_drawdown_pct": 8.61,
+              "bars": 2094
+            }
+          ]
+        },
+        {
+          "coin_pair": "KRW-ETH",
+          "policy": "SELECTOR_TREND_OR_CASH",
+          "fee_rate": 0.0005,
+          "slippage_rate": 0.001,
+          "eval_bars": 4283,
+          "initial_capital_krw": 1000000.0,
+          "final_equity_krw": 1204271.3,
+          "total_return_pct": 20.43,
+          "cagr_pct": 9.97,
+          "max_drawdown_pct": 37.2,
+          "sharpe_annualized": 0.473,
+          "round_trip_trades": 28,
+          "win_rate_pct": 28.6,
+          "net_profit_factor": 1.234,
+          "total_fee_krw": 33397.48,
+          "total_slippage_krw": 66795.27,
+          "total_execution_cost_krw": 100192.76,
+          "regime_switches": 68,
+          "forced_rotations": 0,
+          "forced_rotation_cost_krw": 0.0,
+          "conflict_blocked_count": 0,
+          "unspecified_blocked_count": 0,
+          "cooldown_suppressed_count": 29,
+          "exposure_pct": 30.6,
+          "regime_bar_counts": {
+            "TREND_UP": 1132,
+            "RANGE_CALM": 706,
+            "HIGH_VOL_BEAR": 2445,
+            "UNSPECIFIED": 0
+          },
+          "yearly_metrics": [
+            {
+              "year": 2025,
+              "return_pct": 19.72,
+              "max_drawdown_pct": 32.73,
+              "bars": 2189
+            },
+            {
+              "year": 2026,
+              "return_pct": 0.59,
+              "max_drawdown_pct": 17.94,
+              "bars": 2094
+            }
+          ]
+        },
+        {
+          "coin_pair": "KRW-SOL",
+          "policy": "SELECTOR_TREND_OR_CASH",
+          "fee_rate": 0.0005,
+          "slippage_rate": 0.001,
+          "eval_bars": 4283,
+          "initial_capital_krw": 1000000.0,
+          "final_equity_krw": 1291071.77,
+          "total_return_pct": 29.11,
+          "cagr_pct": 13.95,
+          "max_drawdown_pct": 33.44,
+          "sharpe_annualized": 0.549,
+          "round_trip_trades": 33,
+          "win_rate_pct": 27.3,
+          "net_profit_factor": 1.46,
+          "total_fee_krw": 37208.52,
+          "total_slippage_krw": 74417.45,
+          "total_execution_cost_krw": 111625.97,
+          "regime_switches": 74,
+          "forced_rotations": 0,
+          "forced_rotation_cost_krw": 0.0,
+          "conflict_blocked_count": 0,
+          "unspecified_blocked_count": 0,
+          "cooldown_suppressed_count": 39,
+          "exposure_pct": 30.3,
+          "regime_bar_counts": {
+            "TREND_UP": 1207,
+            "RANGE_CALM": 404,
+            "HIGH_VOL_BEAR": 2672,
+            "UNSPECIFIED": 0
+          },
+          "yearly_metrics": [
+            {
+              "year": 2025,
+              "return_pct": 24.67,
+              "max_drawdown_pct": 26.86,
+              "bars": 2189
+            },
+            {
+              "year": 2026,
+              "return_pct": 3.56,
+              "max_drawdown_pct": 30.15,
+              "bars": 2094
+            }
+          ]
+        },
+        {
+          "coin_pair": "KRW-XRP",
+          "policy": "SELECTOR_TREND_OR_CASH",
+          "fee_rate": 0.0005,
+          "slippage_rate": 0.001,
+          "eval_bars": 4283,
+          "initial_capital_krw": 1000000.0,
+          "final_equity_krw": 960418.49,
+          "total_return_pct": -3.96,
+          "cagr_pct": -2.04,
+          "max_drawdown_pct": 36.11,
+          "sharpe_annualized": 0.105,
+          "round_trip_trades": 32,
+          "win_rate_pct": 21.9,
+          "net_profit_factor": 0.949,
+          "total_fee_krw": 31714.53,
+          "total_slippage_krw": 63429.12,
+          "total_execution_cost_krw": 95143.65,
+          "regime_switches": 72,
+          "forced_rotations": 0,
+          "forced_rotation_cost_krw": 0.0,
+          "conflict_blocked_count": 0,
+          "unspecified_blocked_count": 0,
+          "cooldown_suppressed_count": 28,
+          "exposure_pct": 24.3,
+          "regime_bar_counts": {
+            "TREND_UP": 926,
+            "RANGE_CALM": 489,
+            "HIGH_VOL_BEAR": 2868,
+            "UNSPECIFIED": 0
+          },
+          "yearly_metrics": [
+            {
+              "year": 2025,
+              "return_pct": -2.38,
+              "max_drawdown_pct": 36.11,
+              "bars": 2189
+            },
+            {
+              "year": 2026,
+              "return_pct": -1.62,
+              "max_drawdown_pct": 23.33,
+              "bars": 2094
+            }
+          ]
+        },
+        {
+          "coin_pair": "KRW-BTC",
+          "policy": "SELECTOR_CONSERVATIVE_FALLBACK",
+          "fee_rate": 0.0005,
+          "slippage_rate": 0.001,
+          "eval_bars": 4283,
+          "initial_capital_krw": 1000000.0,
+          "final_equity_krw": 1075989.34,
+          "total_return_pct": 7.6,
+          "cagr_pct": 3.82,
+          "max_drawdown_pct": 11.29,
+          "sharpe_annualized": 0.306,
+          "round_trip_trades": 26,
+          "win_rate_pct": 38.5,
+          "net_profit_factor": 1.267,
+          "total_fee_krw": 25941.84,
+          "total_slippage_krw": 51883.83,
+          "total_execution_cost_krw": 77825.66,
+          "regime_switches": 163,
+          "forced_rotations": 0,
+          "forced_rotation_cost_krw": 0.0,
+          "conflict_blocked_count": 17,
+          "unspecified_blocked_count": 0,
+          "cooldown_suppressed_count": 112,
+          "exposure_pct": 30.0,
+          "regime_bar_counts": {
+            "TREND_UP": 981,
+            "RANGE_CALM": 883,
+            "HIGH_VOL_BEAR": 2419,
+            "UNSPECIFIED": 0
+          },
+          "yearly_metrics": [
+            {
+              "year": 2025,
+              "return_pct": -0.25,
+              "max_drawdown_pct": 11.29,
+              "bars": 2189
+            },
+            {
+              "year": 2026,
+              "return_pct": 7.86,
+              "max_drawdown_pct": 8.37,
+              "bars": 2094
+            }
+          ]
+        },
+        {
+          "coin_pair": "KRW-ETH",
+          "policy": "SELECTOR_CONSERVATIVE_FALLBACK",
+          "fee_rate": 0.0005,
+          "slippage_rate": 0.001,
+          "eval_bars": 4283,
+          "initial_capital_krw": 1000000.0,
+          "final_equity_krw": 1162876.43,
+          "total_return_pct": 16.29,
+          "cagr_pct": 8.02,
+          "max_drawdown_pct": 35.04,
+          "sharpe_annualized": 0.416,
+          "round_trip_trades": 30,
+          "win_rate_pct": 36.7,
+          "net_profit_factor": 1.203,
+          "total_fee_krw": 35988.12,
+          "total_slippage_krw": 71976.52,
+          "total_execution_cost_krw": 107964.65,
+          "regime_switches": 140,
+          "forced_rotations": 0,
+          "forced_rotation_cost_krw": 0.0,
+          "conflict_blocked_count": 3,
+          "unspecified_blocked_count": 0,
+          "cooldown_suppressed_count": 136,
+          "exposure_pct": 30.5,
+          "regime_bar_counts": {
+            "TREND_UP": 1132,
+            "RANGE_CALM": 706,
+            "HIGH_VOL_BEAR": 2445,
+            "UNSPECIFIED": 0
+          },
+          "yearly_metrics": [
+            {
+              "year": 2025,
+              "return_pct": 24.73,
+              "max_drawdown_pct": 29.13,
+              "bars": 2189
+            },
+            {
+              "year": 2026,
+              "return_pct": -6.76,
+              "max_drawdown_pct": 18.97,
+              "bars": 2094
+            }
+          ]
+        },
+        {
+          "coin_pair": "KRW-SOL",
+          "policy": "SELECTOR_CONSERVATIVE_FALLBACK",
+          "fee_rate": 0.0005,
+          "slippage_rate": 0.001,
+          "eval_bars": 4283,
+          "initial_capital_krw": 1000000.0,
+          "final_equity_krw": 1191400.32,
+          "total_return_pct": 19.14,
+          "cagr_pct": 9.37,
+          "max_drawdown_pct": 32.68,
+          "sharpe_annualized": 0.431,
+          "round_trip_trades": 33,
+          "win_rate_pct": 30.3,
+          "net_profit_factor": 1.28,
+          "total_fee_krw": 37429.8,
+          "total_slippage_krw": 74859.9,
+          "total_execution_cost_krw": 112289.7,
+          "regime_switches": 139,
+          "forced_rotations": 0,
+          "forced_rotation_cost_krw": 0.0,
+          "conflict_blocked_count": 4,
+          "unspecified_blocked_count": 0,
+          "cooldown_suppressed_count": 106,
+          "exposure_pct": 30.0,
+          "regime_bar_counts": {
+            "TREND_UP": 1207,
+            "RANGE_CALM": 404,
+            "HIGH_VOL_BEAR": 2672,
+            "UNSPECIFIED": 0
+          },
+          "yearly_metrics": [
+            {
+              "year": 2025,
+              "return_pct": 23.19,
+              "max_drawdown_pct": 25.68,
+              "bars": 2189
+            },
+            {
+              "year": 2026,
+              "return_pct": -3.28,
+              "max_drawdown_pct": 28.98,
+              "bars": 2094
+            }
+          ]
+        },
+        {
+          "coin_pair": "KRW-XRP",
+          "policy": "SELECTOR_CONSERVATIVE_FALLBACK",
+          "fee_rate": 0.0005,
+          "slippage_rate": 0.001,
+          "eval_bars": 4283,
+          "initial_capital_krw": 1000000.0,
+          "final_equity_krw": 912558.79,
+          "total_return_pct": -8.74,
+          "cagr_pct": -4.57,
+          "max_drawdown_pct": 41.85,
+          "sharpe_annualized": 0.022,
+          "round_trip_trades": 29,
+          "win_rate_pct": 20.7,
+          "net_profit_factor": 0.881,
+          "total_fee_krw": 29555.5,
+          "total_slippage_krw": 59111.01,
+          "total_execution_cost_krw": 88666.51,
+          "regime_switches": 138,
+          "forced_rotations": 0,
+          "forced_rotation_cost_krw": 0.0,
+          "conflict_blocked_count": 4,
+          "unspecified_blocked_count": 0,
+          "cooldown_suppressed_count": 97,
+          "exposure_pct": 23.8,
+          "regime_bar_counts": {
+            "TREND_UP": 926,
+            "RANGE_CALM": 489,
+            "HIGH_VOL_BEAR": 2868,
+            "UNSPECIFIED": 0
+          },
+          "yearly_metrics": [
+            {
+              "year": 2025,
+              "return_pct": 1.78,
+              "max_drawdown_pct": 31.49,
+              "bars": 2189
+            },
+            {
+              "year": 2026,
+              "return_pct": -10.34,
+              "max_drawdown_pct": 27.07,
+              "bars": 2094
+            }
+          ]
+        }
+      ]
+    },
+    "slip_20bps": {
+      "slippage_rate_one_way": 0.002,
+      "policy_averages": {
+        "BASELINE_BUY_HOLD": {
+          "avg_total_return_pct": -65.39,
+          "avg_cagr_pct": -42.11,
+          "avg_mdd_pct": 75.98,
+          "max_mdd_pct": 82.84,
+          "avg_sharpe": -0.671,
+          "total_trades": 0,
+          "total_exec_cost_krw": 9979.04,
+          "total_forced_rotations": 0,
+          "total_conflict_blocked": 0,
+          "avg_exposure_pct": 100.0
+        },
+        "BASELINE_SINGLE_TREND": {
+          "avg_total_return_pct": 3.65,
+          "avg_cagr_pct": 1.48,
+          "avg_mdd_pct": 34.98,
+          "max_mdd_pct": 48.92,
+          "avg_sharpe": 0.22,
+          "total_trades": 187,
+          "total_exec_cost_krw": 925318.15,
+          "total_forced_rotations": 0,
+          "total_conflict_blocked": 0,
+          "avg_exposure_pct": 32.9
+        },
+        "BASELINE_SINGLE_MR": {
+          "avg_total_return_pct": -1.58,
+          "avg_cagr_pct": -0.89,
+          "avg_mdd_pct": 10.13,
+          "max_mdd_pct": 13.18,
+          "avg_sharpe": -0.028,
+          "total_trades": 36,
+          "total_exec_cost_krw": 179145.89,
+          "total_forced_rotations": 0,
+          "total_conflict_blocked": 0,
+          "avg_exposure_pct": 1.6
+        },
+        "SELECTOR_HOLD_EXISTING": {
+          "avg_total_return_pct": 2.64,
+          "avg_cagr_pct": 1.22,
+          "avg_mdd_pct": 31.83,
+          "max_mdd_pct": 43.63,
+          "avg_sharpe": 0.186,
+          "total_trades": 118,
+          "total_exec_cost_krw": 626862.69,
+          "total_forced_rotations": 0,
+          "total_conflict_blocked": 28,
+          "avg_exposure_pct": 28.6
+        },
+        "SELECTOR_FORCE_ROTATE": {
+          "avg_total_return_pct": -2.36,
+          "avg_cagr_pct": -1.44,
+          "avg_mdd_pct": 34.0,
+          "max_mdd_pct": 43.54,
+          "avg_sharpe": 0.058,
+          "total_trades": 158,
+          "total_exec_cost_krw": 810407.46,
+          "total_forced_rotations": 121,
+          "total_conflict_blocked": 0,
+          "avg_exposure_pct": 24.3
+        },
+        "SELECTOR_TREND_OR_CASH": {
+          "avg_total_return_pct": 9.62,
+          "avg_cagr_pct": 4.66,
+          "avg_mdd_pct": 30.65,
+          "max_mdd_pct": 38.87,
+          "avg_sharpe": 0.323,
+          "total_trades": 116,
+          "total_exec_cost_krw": 611811.15,
+          "total_forced_rotations": 0,
+          "total_conflict_blocked": 0,
+          "avg_exposure_pct": 28.7
+        },
+        "SELECTOR_CONSERVATIVE_FALLBACK": {
+          "avg_total_return_pct": 2.64,
+          "avg_cagr_pct": 1.22,
+          "avg_mdd_pct": 31.83,
+          "max_mdd_pct": 43.63,
+          "avg_sharpe": 0.186,
+          "total_trades": 118,
+          "total_exec_cost_krw": 626862.69,
+          "total_forced_rotations": 0,
+          "total_conflict_blocked": 28,
+          "avg_exposure_pct": 28.6
+        }
+      },
+      "by_coin": [
+        {
+          "coin_pair": "KRW-BTC",
+          "policy": "BASELINE_BUY_HOLD",
+          "fee_rate": 0.0005,
+          "slippage_rate": 0.002,
+          "eval_bars": 4283,
+          "initial_capital_krw": 1000000.0,
+          "final_equity_krw": 428742.76,
+          "total_return_pct": -57.13,
+          "cagr_pct": -35.15,
+          "max_drawdown_pct": 67.34,
+          "sharpe_annualized": -0.902,
+          "round_trip_trades": 0,
+          "win_rate_pct": 0.0,
+          "net_profit_factor": null,
+          "total_fee_krw": 499.75,
+          "total_slippage_krw": 1995.01,
+          "total_execution_cost_krw": 2494.76,
+          "regime_switches": 0,
+          "forced_rotations": 0,
+          "forced_rotation_cost_krw": 0.0,
+          "conflict_blocked_count": 0,
+          "unspecified_blocked_count": 0,
+          "cooldown_suppressed_count": 0,
+          "exposure_pct": 100.0,
+          "regime_bar_counts": {
+            "TREND_UP": 981,
+            "RANGE_CALM": 883,
+            "HIGH_VOL_BEAR": 2419,
+            "UNSPECIFIED": 0
+          },
+          "yearly_metrics": [
+            {
+              "year": 2025,
+              "return_pct": -8.85,
+              "max_drawdown_pct": 30.86,
+              "bars": 2189
+            },
+            {
+              "year": 2026,
+              "return_pct": -52.97,
+              "max_drawdown_pct": 58.99,
+              "bars": 2094
+            }
+          ]
+        },
+        {
+          "coin_pair": "KRW-ETH",
+          "policy": "BASELINE_BUY_HOLD",
+          "fee_rate": 0.0005,
+          "slippage_rate": 0.002,
+          "eval_bars": 4283,
+          "initial_capital_krw": 1000000.0,
+          "final_equity_krw": 374064.46,
+          "total_return_pct": -62.59,
+          "cagr_pct": -39.52,
+          "max_drawdown_pct": 73.56,
+          "sharpe_annualized": -0.548,
+          "round_trip_trades": 0,
+          "win_rate_pct": 0.0,
+          "net_profit_factor": null,
+          "total_fee_krw": 499.75,
+          "total_slippage_krw": 1995.01,
+          "total_execution_cost_krw": 2494.76,
+          "regime_switches": 0,
+          "forced_rotations": 0,
+          "forced_rotation_cost_krw": 0.0,
+          "conflict_blocked_count": 0,
+          "unspecified_blocked_count": 0,
+          "cooldown_suppressed_count": 0,
+          "exposure_pct": 100.0,
+          "regime_bar_counts": {
+            "TREND_UP": 1132,
+            "RANGE_CALM": 706,
+            "HIGH_VOL_BEAR": 2445,
+            "UNSPECIFIED": 0
+          },
+          "yearly_metrics": [
+            {
+              "year": 2025,
+              "return_pct": -13.65,
+              "max_drawdown_pct": 60.84,
+              "bars": 2189
+            },
+            {
+              "year": 2026,
+              "return_pct": -56.68,
+              "max_drawdown_pct": 64.03,
+              "bars": 2094
+            }
+          ]
+        },
+        {
+          "coin_pair": "KRW-SOL",
+          "policy": "BASELINE_BUY_HOLD",
+          "fee_rate": 0.0005,
+          "slippage_rate": 0.002,
+          "eval_bars": 4283,
+          "initial_capital_krw": 1000000.0,
+          "final_equity_krw": 261873.63,
+          "total_return_pct": -73.81,
+          "cagr_pct": -49.6,
+          "max_drawdown_pct": 82.84,
+          "sharpe_annualized": -0.677,
+          "round_trip_trades": 0,
+          "win_rate_pct": 0.0,
+          "net_profit_factor": null,
+          "total_fee_krw": 499.75,
+          "total_slippage_krw": 1995.01,
+          "total_execution_cost_krw": 2494.76,
+          "regime_switches": 0,
+          "forced_rotations": 0,
+          "forced_rotation_cost_krw": 0.0,
+          "conflict_blocked_count": 0,
+          "unspecified_blocked_count": 0,
+          "cooldown_suppressed_count": 0,
+          "exposure_pct": 100.0,
+          "regime_bar_counts": {
+            "TREND_UP": 1207,
+            "RANGE_CALM": 404,
+            "HIGH_VOL_BEAR": 2672,
+            "UNSPECIFIED": 0
+          },
+          "yearly_metrics": [
+            {
+              "year": 2025,
+              "return_pct": -36.19,
+              "max_drawdown_pct": 66.39,
+              "bars": 2189
+            },
+            {
+              "year": 2026,
+              "return_pct": -58.96,
+              "max_drawdown_pct": 65.31,
+              "bars": 2094
+            }
+          ]
+        },
+        {
+          "coin_pair": "KRW-XRP",
+          "policy": "BASELINE_BUY_HOLD",
+          "fee_rate": 0.0005,
+          "slippage_rate": 0.002,
+          "eval_bars": 4283,
+          "initial_capital_krw": 1000000.0,
+          "final_equity_krw": 319810.84,
+          "total_return_pct": -68.02,
+          "cagr_pct": -44.17,
+          "max_drawdown_pct": 80.18,
+          "sharpe_annualized": -0.559,
+          "round_trip_trades": 0,
+          "win_rate_pct": 0.0,
+          "net_profit_factor": null,
+          "total_fee_krw": 499.75,
+          "total_slippage_krw": 1995.01,
+          "total_execution_cost_krw": 2494.76,
+          "regime_switches": 0,
+          "forced_rotations": 0,
+          "forced_rotation_cost_krw": 0.0,
+          "conflict_blocked_count": 0,
+          "unspecified_blocked_count": 0,
+          "cooldown_suppressed_count": 0,
+          "exposure_pct": 100.0,
+          "regime_bar_counts": {
+            "TREND_UP": 926,
+            "RANGE_CALM": 489,
+            "HIGH_VOL_BEAR": 2868,
+            "UNSPECIFIED": 0
+          },
+          "yearly_metrics": [
+            {
+              "year": 2025,
+              "return_pct": -14.59,
+              "max_drawdown_pct": 48.95,
+              "bars": 2189
+            },
+            {
+              "year": 2026,
+              "return_pct": -62.56,
+              "max_drawdown_pct": 71.59,
+              "bars": 2094
+            }
+          ]
+        },
+        {
+          "coin_pair": "KRW-BTC",
+          "policy": "BASELINE_SINGLE_TREND",
+          "fee_rate": 0.0005,
+          "slippage_rate": 0.002,
+          "eval_bars": 4283,
+          "initial_capital_krw": 1000000.0,
+          "final_equity_krw": 1094077.25,
+          "total_return_pct": 9.41,
+          "cagr_pct": 4.7,
+          "max_drawdown_pct": 18.62,
+          "sharpe_annualized": 0.341,
+          "round_trip_trades": 43,
+          "win_rate_pct": 25.6,
+          "net_profit_factor": 1.2,
+          "total_fee_krw": 43142.56,
+          "total_slippage_krw": 172571.5,
+          "total_execution_cost_krw": 215714.06,
+          "regime_switches": 0,
+          "forced_rotations": 0,
+          "forced_rotation_cost_krw": 0.0,
+          "conflict_blocked_count": 0,
+          "unspecified_blocked_count": 0,
+          "cooldown_suppressed_count": 0,
+          "exposure_pct": 35.7,
+          "regime_bar_counts": {
+            "TREND_UP": 981,
+            "RANGE_CALM": 883,
+            "HIGH_VOL_BEAR": 2419,
+            "UNSPECIFIED": 0
+          },
+          "yearly_metrics": [
+            {
+              "year": 2025,
+              "return_pct": 3.82,
+              "max_drawdown_pct": 18.62,
+              "bars": 2189
+            },
+            {
+              "year": 2026,
+              "return_pct": 5.38,
+              "max_drawdown_pct": 13.55,
+              "bars": 2094
+            }
+          ]
+        },
+        {
+          "coin_pair": "KRW-ETH",
+          "policy": "BASELINE_SINGLE_TREND",
+          "fee_rate": 0.0005,
+          "slippage_rate": 0.002,
+          "eval_bars": 4283,
+          "initial_capital_krw": 1000000.0,
+          "final_equity_krw": 1182155.3,
+          "total_return_pct": 18.22,
+          "cagr_pct": 8.93,
+          "max_drawdown_pct": 31.67,
+          "sharpe_annualized": 0.43,
+          "round_trip_trades": 40,
+          "win_rate_pct": 25.0,
+          "net_profit_factor": 1.192,
+          "total_fee_krw": 44550.17,
+          "total_slippage_krw": 178202.28,
+          "total_execution_cost_krw": 222752.45,
+          "regime_switches": 0,
+          "forced_rotations": 0,
+          "forced_rotation_cost_krw": 0.0,
+          "conflict_blocked_count": 0,
+          "unspecified_blocked_count": 0,
+          "cooldown_suppressed_count": 0,
+          "exposure_pct": 35.0,
+          "regime_bar_counts": {
+            "TREND_UP": 1132,
+            "RANGE_CALM": 706,
+            "HIGH_VOL_BEAR": 2445,
+            "UNSPECIFIED": 0
+          },
+          "yearly_metrics": [
+            {
+              "year": 2025,
+              "return_pct": 22.11,
+              "max_drawdown_pct": 24.42,
+              "bars": 2189
+            },
+            {
+              "year": 2026,
+              "return_pct": -3.19,
+              "max_drawdown_pct": 19.05,
+              "bars": 2094
+            }
+          ]
+        },
+        {
+          "coin_pair": "KRW-SOL",
+          "policy": "BASELINE_SINGLE_TREND",
+          "fee_rate": 0.0005,
+          "slippage_rate": 0.002,
+          "eval_bars": 4283,
+          "initial_capital_krw": 1000000.0,
+          "final_equity_krw": 1119396.74,
+          "total_return_pct": 11.94,
+          "cagr_pct": 5.94,
+          "max_drawdown_pct": 40.73,
+          "sharpe_annualized": 0.339,
+          "round_trip_trades": 56,
+          "win_rate_pct": 21.4,
+          "net_profit_factor": 1.136,
+          "total_fee_krw": 55891.05,
+          "total_slippage_krw": 223565.8,
+          "total_execution_cost_krw": 279456.85,
+          "regime_switches": 0,
+          "forced_rotations": 0,
+          "forced_rotation_cost_krw": 0.0,
+          "conflict_blocked_count": 0,
+          "unspecified_blocked_count": 0,
+          "cooldown_suppressed_count": 0,
+          "exposure_pct": 33.5,
+          "regime_bar_counts": {
+            "TREND_UP": 1207,
+            "RANGE_CALM": 404,
+            "HIGH_VOL_BEAR": 2672,
+            "UNSPECIFIED": 0
+          },
+          "yearly_metrics": [
+            {
+              "year": 2025,
+              "return_pct": 16.22,
+              "max_drawdown_pct": 33.04,
+              "bars": 2189
+            },
+            {
+              "year": 2026,
+              "return_pct": -3.68,
+              "max_drawdown_pct": 35.49,
+              "bars": 2094
+            }
+          ]
+        },
+        {
+          "coin_pair": "KRW-XRP",
+          "policy": "BASELINE_SINGLE_TREND",
+          "fee_rate": 0.0005,
+          "slippage_rate": 0.002,
+          "eval_bars": 4283,
+          "initial_capital_krw": 1000000.0,
+          "final_equity_krw": 750493.3,
+          "total_return_pct": -24.95,
+          "cagr_pct": -13.65,
+          "max_drawdown_pct": 48.92,
+          "sharpe_annualized": -0.231,
+          "round_trip_trades": 48,
+          "win_rate_pct": 14.6,
+          "net_profit_factor": 0.749,
+          "total_fee_krw": 41478.99,
+          "total_slippage_krw": 165915.8,
+          "total_execution_cost_krw": 207394.79,
+          "regime_switches": 0,
+          "forced_rotations": 0,
+          "forced_rotation_cost_krw": 0.0,
+          "conflict_blocked_count": 0,
+          "unspecified_blocked_count": 0,
+          "cooldown_suppressed_count": 0,
+          "exposure_pct": 27.2,
+          "regime_bar_counts": {
+            "TREND_UP": 926,
+            "RANGE_CALM": 489,
+            "HIGH_VOL_BEAR": 2868,
+            "UNSPECIFIED": 0
+          },
+          "yearly_metrics": [
+            {
+              "year": 2025,
+              "return_pct": -18.88,
+              "max_drawdown_pct": 48.92,
+              "bars": 2189
+            },
+            {
+              "year": 2026,
+              "return_pct": -7.49,
+              "max_drawdown_pct": 29.73,
+              "bars": 2094
+            }
+          ]
+        },
+        {
+          "coin_pair": "KRW-BTC",
+          "policy": "BASELINE_SINGLE_MR",
+          "fee_rate": 0.0005,
+          "slippage_rate": 0.002,
+          "eval_bars": 4283,
+          "initial_capital_krw": 1000000.0,
+          "final_equity_krw": 932689.14,
+          "total_return_pct": -6.73,
+          "cagr_pct": -3.5,
+          "max_drawdown_pct": 9.48,
+          "sharpe_annualized": -0.495,
+          "round_trip_trades": 12,
+          "win_rate_pct": 41.7,
+          "net_profit_factor": 0.536,
+          "total_fee_krw": 11501.35,
+          "total_slippage_krw": 46005.34,
+          "total_execution_cost_krw": 57506.69,
+          "regime_switches": 0,
+          "forced_rotations": 0,
+          "forced_rotation_cost_krw": 0.0,
+          "conflict_blocked_count": 0,
+          "unspecified_blocked_count": 0,
+          "cooldown_suppressed_count": 0,
+          "exposure_pct": 2.7,
+          "regime_bar_counts": {
+            "TREND_UP": 981,
+            "RANGE_CALM": 883,
+            "HIGH_VOL_BEAR": 2419,
+            "UNSPECIFIED": 0
+          },
+          "yearly_metrics": [
+            {
+              "year": 2025,
+              "return_pct": -5.14,
+              "max_drawdown_pct": 8.98,
+              "bars": 2189
+            },
+            {
+              "year": 2026,
+              "return_pct": -1.68,
+              "max_drawdown_pct": 4.37,
+              "bars": 2094
+            }
+          ]
+        },
+        {
+          "coin_pair": "KRW-ETH",
+          "policy": "BASELINE_SINGLE_MR",
+          "fee_rate": 0.0005,
+          "slippage_rate": 0.002,
+          "eval_bars": 4283,
+          "initial_capital_krw": 1000000.0,
+          "final_equity_krw": 1120027.38,
+          "total_return_pct": 12.0,
+          "cagr_pct": 5.97,
+          "max_drawdown_pct": 5.89,
+          "sharpe_annualized": 1.005,
+          "round_trip_trades": 9,
+          "win_rate_pct": 66.7,
+          "net_profit_factor": 2.287,
+          "total_fee_krw": 9612.55,
+          "total_slippage_krw": 38450.89,
+          "total_execution_cost_krw": 48063.44,
+          "regime_switches": 0,
+          "forced_rotations": 0,
+          "forced_rotation_cost_krw": 0.0,
+          "conflict_blocked_count": 0,
+          "unspecified_blocked_count": 0,
+          "cooldown_suppressed_count": 0,
+          "exposure_pct": 1.1,
+          "regime_bar_counts": {
+            "TREND_UP": 1132,
+            "RANGE_CALM": 706,
+            "HIGH_VOL_BEAR": 2445,
+            "UNSPECIFIED": 0
+          },
+          "yearly_metrics": [
+            {
+              "year": 2025,
+              "return_pct": 8.89,
+              "max_drawdown_pct": 5.89,
+              "bars": 2189
+            },
+            {
+              "year": 2026,
+              "return_pct": 2.85,
+              "max_drawdown_pct": 2.28,
+              "bars": 2094
+            }
+          ]
+        },
+        {
+          "coin_pair": "KRW-SOL",
+          "policy": "BASELINE_SINGLE_MR",
+          "fee_rate": 0.0005,
+          "slippage_rate": 0.002,
+          "eval_bars": 4283,
+          "initial_capital_krw": 1000000.0,
+          "final_equity_krw": 955230.19,
+          "total_return_pct": -4.48,
+          "cagr_pct": -2.31,
+          "max_drawdown_pct": 11.97,
+          "sharpe_annualized": -0.246,
+          "round_trip_trades": 8,
+          "win_rate_pct": 50.0,
+          "net_profit_factor": 0.713,
+          "total_fee_krw": 7855.5,
+          "total_slippage_krw": 31421.98,
+          "total_execution_cost_krw": 39277.49,
+          "regime_switches": 0,
+          "forced_rotations": 0,
+          "forced_rotation_cost_krw": 0.0,
+          "conflict_blocked_count": 0,
+          "unspecified_blocked_count": 0,
+          "cooldown_suppressed_count": 0,
+          "exposure_pct": 1.4,
+          "regime_bar_counts": {
+            "TREND_UP": 1207,
+            "RANGE_CALM": 404,
+            "HIGH_VOL_BEAR": 2672,
+            "UNSPECIFIED": 0
+          },
+          "yearly_metrics": [
+            {
+              "year": 2025,
+              "return_pct": -2.19,
+              "max_drawdown_pct": 5.2,
+              "bars": 2189
+            },
+            {
+              "year": 2026,
+              "return_pct": -2.34,
+              "max_drawdown_pct": 7.14,
+              "bars": 2094
+            }
+          ]
+        },
+        {
+          "coin_pair": "KRW-XRP",
+          "policy": "BASELINE_SINGLE_MR",
+          "fee_rate": 0.0005,
+          "slippage_rate": 0.002,
+          "eval_bars": 4283,
+          "initial_capital_krw": 1000000.0,
+          "final_equity_krw": 928848.72,
+          "total_return_pct": -7.12,
+          "cagr_pct": -3.7,
+          "max_drawdown_pct": 13.18,
+          "sharpe_annualized": -0.376,
+          "round_trip_trades": 7,
+          "win_rate_pct": 42.9,
+          "net_profit_factor": 0.59,
+          "total_fee_krw": 6859.68,
+          "total_slippage_krw": 27438.59,
+          "total_execution_cost_krw": 34298.27,
+          "regime_switches": 0,
+          "forced_rotations": 0,
+          "forced_rotation_cost_krw": 0.0,
+          "conflict_blocked_count": 0,
+          "unspecified_blocked_count": 0,
+          "cooldown_suppressed_count": 0,
+          "exposure_pct": 1.0,
+          "regime_bar_counts": {
+            "TREND_UP": 926,
+            "RANGE_CALM": 489,
+            "HIGH_VOL_BEAR": 2868,
+            "UNSPECIFIED": 0
+          },
+          "yearly_metrics": [
+            {
+              "year": 2025,
+              "return_pct": -5.54,
+              "max_drawdown_pct": 11.05,
+              "bars": 2189
+            },
+            {
+              "year": 2026,
+              "return_pct": -1.67,
+              "max_drawdown_pct": 2.73,
+              "bars": 2094
+            }
+          ]
+        },
+        {
+          "coin_pair": "KRW-BTC",
+          "policy": "SELECTOR_HOLD_EXISTING",
+          "fee_rate": 0.0005,
+          "slippage_rate": 0.002,
+          "eval_bars": 4283,
+          "initial_capital_krw": 1000000.0,
+          "final_equity_krw": 1022488.06,
+          "total_return_pct": 2.25,
+          "cagr_pct": 1.14,
+          "max_drawdown_pct": 12.17,
+          "sharpe_annualized": 0.152,
+          "round_trip_trades": 26,
+          "win_rate_pct": 38.5,
+          "net_profit_factor": 1.073,
+          "total_fee_krw": 25289.38,
+          "total_slippage_krw": 101158.12,
+          "total_execution_cost_krw": 126447.5,
+          "regime_switches": 163,
+          "forced_rotations": 0,
+          "forced_rotation_cost_krw": 0.0,
+          "conflict_blocked_count": 17,
+          "unspecified_blocked_count": 0,
+          "cooldown_suppressed_count": 112,
+          "exposure_pct": 30.0,
+          "regime_bar_counts": {
+            "TREND_UP": 981,
+            "RANGE_CALM": 883,
+            "HIGH_VOL_BEAR": 2419,
+            "UNSPECIFIED": 0
+          },
+          "yearly_metrics": [
+            {
+              "year": 2025,
+              "return_pct": -2.71,
+              "max_drawdown_pct": 12.17,
+              "bars": 2189
+            },
+            {
+              "year": 2026,
+              "return_pct": 5.1,
+              "max_drawdown_pct": 9.0,
+              "bars": 2094
+            }
+          ]
+        },
+        {
+          "coin_pair": "KRW-ETH",
+          "policy": "SELECTOR_HOLD_EXISTING",
+          "fee_rate": 0.0005,
+          "slippage_rate": 0.002,
+          "eval_bars": 4283,
+          "initial_capital_krw": 1000000.0,
+          "final_equity_krw": 1101736.41,
+          "total_return_pct": 10.17,
+          "cagr_pct": 5.08,
+          "max_drawdown_pct": 36.84,
+          "sharpe_annualized": 0.317,
+          "round_trip_trades": 30,
+          "win_rate_pct": 36.7,
+          "net_profit_factor": 1.124,
+          "total_fee_krw": 35012.05,
+          "total_slippage_krw": 140049.32,
+          "total_execution_cost_krw": 175061.37,
+          "regime_switches": 140,
+          "forced_rotations": 0,
+          "forced_rotation_cost_krw": 0.0,
+          "conflict_blocked_count": 3,
+          "unspecified_blocked_count": 0,
+          "cooldown_suppressed_count": 136,
+          "exposure_pct": 30.5,
+          "regime_bar_counts": {
+            "TREND_UP": 1132,
+            "RANGE_CALM": 706,
+            "HIGH_VOL_BEAR": 2445,
+            "UNSPECIFIED": 0
+          },
+          "yearly_metrics": [
+            {
+              "year": 2025,
+              "return_pct": 20.68,
+              "max_drawdown_pct": 29.97,
+              "bars": 2189
+            },
+            {
+              "year": 2026,
+              "return_pct": -8.7,
+              "max_drawdown_pct": 19.85,
+              "bars": 2094
+            }
+          ]
+        },
+        {
+          "coin_pair": "KRW-SOL",
+          "policy": "SELECTOR_HOLD_EXISTING",
+          "fee_rate": 0.0005,
+          "slippage_rate": 0.002,
+          "eval_bars": 4283,
+          "initial_capital_krw": 1000000.0,
+          "final_equity_krw": 1114025.74,
+          "total_return_pct": 11.4,
+          "cagr_pct": 5.68,
+          "max_drawdown_pct": 34.68,
+          "sharpe_annualized": 0.332,
+          "round_trip_trades": 33,
+          "win_rate_pct": 30.3,
+          "net_profit_factor": 1.16,
+          "total_fee_krw": 36204.98,
+          "total_slippage_krw": 144821.11,
+          "total_execution_cost_krw": 181026.09,
+          "regime_switches": 139,
+          "forced_rotations": 0,
+          "forced_rotation_cost_krw": 0.0,
+          "conflict_blocked_count": 4,
+          "unspecified_blocked_count": 0,
+          "cooldown_suppressed_count": 106,
+          "exposure_pct": 30.0,
+          "regime_bar_counts": {
+            "TREND_UP": 1207,
+            "RANGE_CALM": 404,
+            "HIGH_VOL_BEAR": 2672,
+            "UNSPECIFIED": 0
+          },
+          "yearly_metrics": [
+            {
+              "year": 2025,
+              "return_pct": 19.07,
+              "max_drawdown_pct": 26.42,
+              "bars": 2189
+            },
+            {
+              "year": 2026,
+              "return_pct": -6.44,
+              "max_drawdown_pct": 30.68,
+              "bars": 2094
+            }
+          ]
+        },
+        {
+          "coin_pair": "KRW-XRP",
+          "policy": "SELECTOR_HOLD_EXISTING",
+          "fee_rate": 0.0005,
+          "slippage_rate": 0.002,
+          "eval_bars": 4283,
+          "initial_capital_krw": 1000000.0,
+          "final_equity_krw": 867175.94,
+          "total_return_pct": -13.28,
+          "cagr_pct": -7.03,
+          "max_drawdown_pct": 43.63,
+          "sharpe_annualized": -0.057,
+          "round_trip_trades": 29,
+          "win_rate_pct": 13.8,
+          "net_profit_factor": 0.826,
+          "total_fee_krw": 28865.54,
+          "total_slippage_krw": 115462.2,
+          "total_execution_cost_krw": 144327.73,
+          "regime_switches": 138,
+          "forced_rotations": 0,
+          "forced_rotation_cost_krw": 0.0,
+          "conflict_blocked_count": 4,
+          "unspecified_blocked_count": 0,
+          "cooldown_suppressed_count": 97,
+          "exposure_pct": 23.8,
+          "regime_bar_counts": {
+            "TREND_UP": 926,
+            "RANGE_CALM": 489,
+            "HIGH_VOL_BEAR": 2868,
+            "UNSPECIFIED": 0
+          },
+          "yearly_metrics": [
+            {
+              "year": 2025,
+              "return_pct": -1.43,
+              "max_drawdown_pct": 32.65,
+              "bars": 2189
+            },
+            {
+              "year": 2026,
+              "return_pct": -12.03,
+              "max_drawdown_pct": 28.3,
+              "bars": 2094
+            }
+          ]
+        },
+        {
+          "coin_pair": "KRW-BTC",
+          "policy": "SELECTOR_FORCE_ROTATE",
+          "fee_rate": 0.0005,
+          "slippage_rate": 0.002,
+          "eval_bars": 4283,
+          "initial_capital_krw": 1000000.0,
+          "final_equity_krw": 946354.64,
+          "total_return_pct": -5.36,
+          "cagr_pct": -2.78,
+          "max_drawdown_pct": 18.0,
+          "sharpe_annualized": -0.087,
+          "round_trip_trades": 41,
+          "win_rate_pct": 36.6,
+          "net_profit_factor": 0.888,
+          "total_fee_krw": 39144.63,
+          "total_slippage_krw": 156579.07,
+          "total_execution_cost_krw": 195723.69,
+          "regime_switches": 163,
+          "forced_rotations": 33,
+          "forced_rotation_cost_krw": 78638.82,
+          "conflict_blocked_count": 0,
+          "unspecified_blocked_count": 0,
+          "cooldown_suppressed_count": 112,
+          "exposure_pct": 24.9,
+          "regime_bar_counts": {
+            "TREND_UP": 981,
+            "RANGE_CALM": 883,
+            "HIGH_VOL_BEAR": 2419,
+            "UNSPECIFIED": 0
+          },
+          "yearly_metrics": [
+            {
+              "year": 2025,
+              "return_pct": -0.36,
+              "max_drawdown_pct": 18.0,
+              "bars": 2189
+            },
+            {
+              "year": 2026,
+              "return_pct": -5.03,
+              "max_drawdown_pct": 8.85,
+              "bars": 2094
+            }
+          ]
+        },
+        {
+          "coin_pair": "KRW-ETH",
+          "policy": "SELECTOR_FORCE_ROTATE",
+          "fee_rate": 0.0005,
+          "slippage_rate": 0.002,
+          "eval_bars": 4283,
+          "initial_capital_krw": 1000000.0,
+          "final_equity_krw": 1026598.43,
+          "total_return_pct": 2.66,
+          "cagr_pct": 1.35,
+          "max_drawdown_pct": 37.43,
+          "sharpe_annualized": 0.184,
+          "round_trip_trades": 38,
+          "win_rate_pct": 36.8,
+          "net_profit_factor": 1.03,
+          "total_fee_krw": 42790.14,
+          "total_slippage_krw": 171161.52,
+          "total_execution_cost_krw": 213951.67,
+          "regime_switches": 140,
+          "forced_rotations": 29,
+          "forced_rotation_cost_krw": 80035.45,
+          "conflict_blocked_count": 0,
+          "unspecified_blocked_count": 0,
+          "cooldown_suppressed_count": 136,
+          "exposure_pct": 26.0,
+          "regime_bar_counts": {
+            "TREND_UP": 1132,
+            "RANGE_CALM": 706,
+            "HIGH_VOL_BEAR": 2445,
+            "UNSPECIFIED": 0
+          },
+          "yearly_metrics": [
+            {
+              "year": 2025,
+              "return_pct": 18.46,
+              "max_drawdown_pct": 25.4,
+              "bars": 2189
+            },
+            {
+              "year": 2026,
+              "return_pct": -13.34,
+              "max_drawdown_pct": 22.48,
+              "bars": 2094
+            }
+          ]
+        },
+        {
+          "coin_pair": "KRW-SOL",
+          "policy": "SELECTOR_FORCE_ROTATE",
+          "fee_rate": 0.0005,
+          "slippage_rate": 0.002,
+          "eval_bars": 4283,
+          "initial_capital_krw": 1000000.0,
+          "final_equity_krw": 1142996.47,
+          "total_return_pct": 14.3,
+          "cagr_pct": 7.07,
+          "max_drawdown_pct": 37.02,
+          "sharpe_annualized": 0.373,
+          "round_trip_trades": 38,
+          "win_rate_pct": 28.9,
+          "net_profit_factor": 1.173,
+          "total_fee_krw": 42477.31,
+          "total_slippage_krw": 169910.68,
+          "total_execution_cost_krw": 212387.99,
+          "regime_switches": 139,
+          "forced_rotations": 31,
+          "forced_rotation_cost_krw": 87198.67,
+          "conflict_blocked_count": 0,
+          "unspecified_blocked_count": 0,
+          "cooldown_suppressed_count": 106,
+          "exposure_pct": 26.7,
+          "regime_bar_counts": {
+            "TREND_UP": 1207,
+            "RANGE_CALM": 404,
+            "HIGH_VOL_BEAR": 2672,
+            "UNSPECIFIED": 0
+          },
+          "yearly_metrics": [
+            {
+              "year": 2025,
+              "return_pct": 13.19,
+              "max_drawdown_pct": 20.97,
+              "bars": 2189
+            },
+            {
+              "year": 2026,
+              "return_pct": 0.98,
+              "max_drawdown_pct": 28.48,
+              "bars": 2094
+            }
+          ]
+        },
+        {
+          "coin_pair": "KRW-XRP",
+          "policy": "SELECTOR_FORCE_ROTATE",
+          "fee_rate": 0.0005,
+          "slippage_rate": 0.002,
+          "eval_bars": 4283,
+          "initial_capital_krw": 1000000.0,
+          "final_equity_krw": 789598.17,
+          "total_return_pct": -21.04,
+          "cagr_pct": -11.38,
+          "max_drawdown_pct": 43.54,
+          "sharpe_annualized": -0.24,
+          "round_trip_trades": 41,
+          "win_rate_pct": 22.0,
+          "net_profit_factor": 0.804,
+          "total_fee_krw": 37668.84,
+          "total_slippage_krw": 150675.27,
+          "total_execution_cost_krw": 188344.11,
+          "regime_switches": 138,
+          "forced_rotations": 28,
+          "forced_rotation_cost_krw": 62802.37,
+          "conflict_blocked_count": 0,
+          "unspecified_blocked_count": 0,
+          "cooldown_suppressed_count": 97,
+          "exposure_pct": 19.5,
+          "regime_bar_counts": {
+            "TREND_UP": 926,
+            "RANGE_CALM": 489,
+            "HIGH_VOL_BEAR": 2868,
+            "UNSPECIFIED": 0
+          },
+          "yearly_metrics": [
+            {
+              "year": 2025,
+              "return_pct": -12.45,
+              "max_drawdown_pct": 33.18,
+              "bars": 2189
+            },
+            {
+              "year": 2026,
+              "return_pct": -9.81,
+              "max_drawdown_pct": 26.6,
+              "bars": 2094
+            }
+          ]
+        },
+        {
+          "coin_pair": "KRW-BTC",
+          "policy": "SELECTOR_TREND_OR_CASH",
+          "fee_rate": 0.0005,
+          "slippage_rate": 0.002,
+          "eval_bars": 4283,
+          "initial_capital_krw": 1000000.0,
+          "final_equity_krw": 1125867.33,
+          "total_return_pct": 12.59,
+          "cagr_pct": 6.25,
+          "max_drawdown_pct": 10.73,
+          "sharpe_annualized": 0.441,
+          "round_trip_trades": 23,
+          "win_rate_pct": 43.5,
+          "net_profit_factor": 1.461,
+          "total_fee_krw": 22943.86,
+          "total_slippage_krw": 91776.4,
+          "total_execution_cost_krw": 114720.26,
+          "regime_switches": 62,
+          "forced_rotations": 0,
+          "forced_rotation_cost_krw": 0.0,
+          "conflict_blocked_count": 0,
+          "unspecified_blocked_count": 0,
+          "cooldown_suppressed_count": 20,
+          "exposure_pct": 29.6,
+          "regime_bar_counts": {
+            "TREND_UP": 981,
+            "RANGE_CALM": 883,
+            "HIGH_VOL_BEAR": 2419,
+            "UNSPECIFIED": 0
+          },
+          "yearly_metrics": [
+            {
+              "year": 2025,
+              "return_pct": 0.2,
+              "max_drawdown_pct": 10.3,
+              "bars": 2189
+            },
+            {
+              "year": 2026,
+              "return_pct": 12.36,
+              "max_drawdown_pct": 9.34,
+              "bars": 2094
+            }
+          ]
+        },
+        {
+          "coin_pair": "KRW-ETH",
+          "policy": "SELECTOR_TREND_OR_CASH",
+          "fee_rate": 0.0005,
+          "slippage_rate": 0.002,
+          "eval_bars": 4283,
+          "initial_capital_krw": 1000000.0,
+          "final_equity_krw": 1146672.23,
+          "total_return_pct": 14.67,
+          "cagr_pct": 7.25,
+          "max_drawdown_pct": 38.87,
+          "sharpe_annualized": 0.386,
+          "round_trip_trades": 28,
+          "win_rate_pct": 28.6,
+          "net_profit_factor": 1.165,
+          "total_fee_krw": 32569.74,
+          "total_slippage_krw": 130280.19,
+          "total_execution_cost_krw": 162849.93,
+          "regime_switches": 68,
+          "forced_rotations": 0,
+          "forced_rotation_cost_krw": 0.0,
+          "conflict_blocked_count": 0,
+          "unspecified_blocked_count": 0,
+          "cooldown_suppressed_count": 29,
+          "exposure_pct": 30.6,
+          "regime_bar_counts": {
+            "TREND_UP": 1132,
+            "RANGE_CALM": 706,
+            "HIGH_VOL_BEAR": 2445,
+            "UNSPECIFIED": 0
+          },
+          "yearly_metrics": [
+            {
+              "year": 2025,
+              "return_pct": 16.3,
+              "max_drawdown_pct": 33.53,
+              "bars": 2189
+            },
+            {
+              "year": 2026,
+              "return_pct": -1.4,
+              "max_drawdown_pct": 18.76,
+              "bars": 2094
+            }
+          ]
+        },
+        {
+          "coin_pair": "KRW-SOL",
+          "policy": "SELECTOR_TREND_OR_CASH",
+          "fee_rate": 0.0005,
+          "slippage_rate": 0.002,
+          "eval_bars": 4283,
+          "initial_capital_krw": 1000000.0,
+          "final_equity_krw": 1204815.67,
+          "total_return_pct": 20.48,
+          "cagr_pct": 10.0,
+          "max_drawdown_pct": 35.55,
+          "sharpe_annualized": 0.447,
+          "round_trip_trades": 33,
+          "win_rate_pct": 27.3,
+          "net_profit_factor": 1.308,
+          "total_fee_krw": 35972.48,
+          "total_slippage_krw": 143891.48,
+          "total_execution_cost_krw": 179863.96,
+          "regime_switches": 74,
+          "forced_rotations": 0,
+          "forced_rotation_cost_krw": 0.0,
+          "conflict_blocked_count": 0,
+          "unspecified_blocked_count": 0,
+          "cooldown_suppressed_count": 39,
+          "exposure_pct": 30.3,
+          "regime_bar_counts": {
+            "TREND_UP": 1207,
+            "RANGE_CALM": 404,
+            "HIGH_VOL_BEAR": 2672,
+            "UNSPECIFIED": 0
+          },
+          "yearly_metrics": [
+            {
+              "year": 2025,
+              "return_pct": 20.14,
+              "max_drawdown_pct": 27.74,
+              "bars": 2189
+            },
+            {
+              "year": 2026,
+              "return_pct": 0.28,
+              "max_drawdown_pct": 31.95,
+              "bars": 2094
+            }
+          ]
+        },
+        {
+          "coin_pair": "KRW-XRP",
+          "policy": "SELECTOR_TREND_OR_CASH",
+          "fee_rate": 0.0005,
+          "slippage_rate": 0.002,
+          "eval_bars": 4283,
+          "initial_capital_krw": 1000000.0,
+          "final_equity_krw": 907195.96,
+          "total_return_pct": -9.28,
+          "cagr_pct": -4.86,
+          "max_drawdown_pct": 37.44,
+          "sharpe_annualized": 0.019,
+          "round_trip_trades": 32,
+          "win_rate_pct": 18.8,
+          "net_profit_factor": 0.884,
+          "total_fee_krw": 30875.35,
+          "total_slippage_krw": 123501.65,
+          "total_execution_cost_krw": 154377.0,
+          "regime_switches": 72,
+          "forced_rotations": 0,
+          "forced_rotation_cost_krw": 0.0,
+          "conflict_blocked_count": 0,
+          "unspecified_blocked_count": 0,
+          "cooldown_suppressed_count": 28,
+          "exposure_pct": 24.3,
+          "regime_bar_counts": {
+            "TREND_UP": 926,
+            "RANGE_CALM": 489,
+            "HIGH_VOL_BEAR": 2868,
+            "UNSPECIFIED": 0
+          },
+          "yearly_metrics": [
+            {
+              "year": 2025,
+              "return_pct": -5.83,
+              "max_drawdown_pct": 37.44,
+              "bars": 2189
+            },
+            {
+              "year": 2026,
+              "return_pct": -3.67,
+              "max_drawdown_pct": 24.47,
+              "bars": 2094
+            }
+          ]
+        },
+        {
+          "coin_pair": "KRW-BTC",
+          "policy": "SELECTOR_CONSERVATIVE_FALLBACK",
+          "fee_rate": 0.0005,
+          "slippage_rate": 0.002,
+          "eval_bars": 4283,
+          "initial_capital_krw": 1000000.0,
+          "final_equity_krw": 1022488.06,
+          "total_return_pct": 2.25,
+          "cagr_pct": 1.14,
+          "max_drawdown_pct": 12.17,
+          "sharpe_annualized": 0.152,
+          "round_trip_trades": 26,
+          "win_rate_pct": 38.5,
+          "net_profit_factor": 1.073,
+          "total_fee_krw": 25289.38,
+          "total_slippage_krw": 101158.12,
+          "total_execution_cost_krw": 126447.5,
+          "regime_switches": 163,
+          "forced_rotations": 0,
+          "forced_rotation_cost_krw": 0.0,
+          "conflict_blocked_count": 17,
+          "unspecified_blocked_count": 0,
+          "cooldown_suppressed_count": 112,
+          "exposure_pct": 30.0,
+          "regime_bar_counts": {
+            "TREND_UP": 981,
+            "RANGE_CALM": 883,
+            "HIGH_VOL_BEAR": 2419,
+            "UNSPECIFIED": 0
+          },
+          "yearly_metrics": [
+            {
+              "year": 2025,
+              "return_pct": -2.71,
+              "max_drawdown_pct": 12.17,
+              "bars": 2189
+            },
+            {
+              "year": 2026,
+              "return_pct": 5.1,
+              "max_drawdown_pct": 9.0,
+              "bars": 2094
+            }
+          ]
+        },
+        {
+          "coin_pair": "KRW-ETH",
+          "policy": "SELECTOR_CONSERVATIVE_FALLBACK",
+          "fee_rate": 0.0005,
+          "slippage_rate": 0.002,
+          "eval_bars": 4283,
+          "initial_capital_krw": 1000000.0,
+          "final_equity_krw": 1101736.41,
+          "total_return_pct": 10.17,
+          "cagr_pct": 5.08,
+          "max_drawdown_pct": 36.84,
+          "sharpe_annualized": 0.317,
+          "round_trip_trades": 30,
+          "win_rate_pct": 36.7,
+          "net_profit_factor": 1.124,
+          "total_fee_krw": 35012.05,
+          "total_slippage_krw": 140049.32,
+          "total_execution_cost_krw": 175061.37,
+          "regime_switches": 140,
+          "forced_rotations": 0,
+          "forced_rotation_cost_krw": 0.0,
+          "conflict_blocked_count": 3,
+          "unspecified_blocked_count": 0,
+          "cooldown_suppressed_count": 136,
+          "exposure_pct": 30.5,
+          "regime_bar_counts": {
+            "TREND_UP": 1132,
+            "RANGE_CALM": 706,
+            "HIGH_VOL_BEAR": 2445,
+            "UNSPECIFIED": 0
+          },
+          "yearly_metrics": [
+            {
+              "year": 2025,
+              "return_pct": 20.68,
+              "max_drawdown_pct": 29.97,
+              "bars": 2189
+            },
+            {
+              "year": 2026,
+              "return_pct": -8.7,
+              "max_drawdown_pct": 19.85,
+              "bars": 2094
+            }
+          ]
+        },
+        {
+          "coin_pair": "KRW-SOL",
+          "policy": "SELECTOR_CONSERVATIVE_FALLBACK",
+          "fee_rate": 0.0005,
+          "slippage_rate": 0.002,
+          "eval_bars": 4283,
+          "initial_capital_krw": 1000000.0,
+          "final_equity_krw": 1114025.74,
+          "total_return_pct": 11.4,
+          "cagr_pct": 5.68,
+          "max_drawdown_pct": 34.68,
+          "sharpe_annualized": 0.332,
+          "round_trip_trades": 33,
+          "win_rate_pct": 30.3,
+          "net_profit_factor": 1.16,
+          "total_fee_krw": 36204.98,
+          "total_slippage_krw": 144821.11,
+          "total_execution_cost_krw": 181026.09,
+          "regime_switches": 139,
+          "forced_rotations": 0,
+          "forced_rotation_cost_krw": 0.0,
+          "conflict_blocked_count": 4,
+          "unspecified_blocked_count": 0,
+          "cooldown_suppressed_count": 106,
+          "exposure_pct": 30.0,
+          "regime_bar_counts": {
+            "TREND_UP": 1207,
+            "RANGE_CALM": 404,
+            "HIGH_VOL_BEAR": 2672,
+            "UNSPECIFIED": 0
+          },
+          "yearly_metrics": [
+            {
+              "year": 2025,
+              "return_pct": 19.07,
+              "max_drawdown_pct": 26.42,
+              "bars": 2189
+            },
+            {
+              "year": 2026,
+              "return_pct": -6.44,
+              "max_drawdown_pct": 30.68,
+              "bars": 2094
+            }
+          ]
+        },
+        {
+          "coin_pair": "KRW-XRP",
+          "policy": "SELECTOR_CONSERVATIVE_FALLBACK",
+          "fee_rate": 0.0005,
+          "slippage_rate": 0.002,
+          "eval_bars": 4283,
+          "initial_capital_krw": 1000000.0,
+          "final_equity_krw": 867175.94,
+          "total_return_pct": -13.28,
+          "cagr_pct": -7.03,
+          "max_drawdown_pct": 43.63,
+          "sharpe_annualized": -0.057,
+          "round_trip_trades": 29,
+          "win_rate_pct": 13.8,
+          "net_profit_factor": 0.826,
+          "total_fee_krw": 28865.54,
+          "total_slippage_krw": 115462.2,
+          "total_execution_cost_krw": 144327.73,
+          "regime_switches": 138,
+          "forced_rotations": 0,
+          "forced_rotation_cost_krw": 0.0,
+          "conflict_blocked_count": 4,
+          "unspecified_blocked_count": 0,
+          "cooldown_suppressed_count": 97,
+          "exposure_pct": 23.8,
+          "regime_bar_counts": {
+            "TREND_UP": 926,
+            "RANGE_CALM": 489,
+            "HIGH_VOL_BEAR": 2868,
+            "UNSPECIFIED": 0
+          },
+          "yearly_metrics": [
+            {
+              "year": 2025,
+              "return_pct": -1.43,
+              "max_drawdown_pct": 32.65,
+              "bars": 2189
+            },
+            {
+              "year": 2026,
+              "return_pct": -12.03,
+              "max_drawdown_pct": 28.3,
+              "bars": 2094
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "judgement": {
+    "candidate": "SELECTOR_TREND_OR_CASH",
+    "baseline": "BASELINE_SINGLE_TREND",
+    "verdict": "PASS_HOLDOUT",
+    "checks": {
+      "slip_10bps": {
+        "gate1_sharpe": true,
+        "gate2_mdd": true,
+        "gate3_cost": true,
+        "gate4_return_trades": true
+      },
+      "slip_20bps": {
+        "gate1_sharpe": true,
+        "gate2_mdd": true,
+        "gate3_cost": true,
+        "gate4_return_trades": true
+      }
+    },
+    "failure_reasons": []
+  }
+}

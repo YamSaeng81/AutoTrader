@@ -100,3 +100,11 @@
 2. **Gate 1 (Holdout 사전등록 1회 검증):** 후보 풀을 `TREND`(예: 검증된 `H4_TREND_EXPANSION` 또는 `MTF_BTC`) + `CASH` 또는 별도 Dev 통과 제2전략으로 고정한 뒤, 봉인된 2025~2026 Holdout에서 `BASELINE_SINGLE_TREND` 대비 **비용·MDD·Sharpe 우위**를 1회 검증.
 3. **Gate 2 (PAPER 전용 격리 프로토타입):** Holdout 통과 시에만 `PAPER` 전용(`readiness=BLOCKED`)으로 백엔드 프로토타입 이식 + 8~12주 전향 모의 대조(동일 코인 단일전략 vs 선택기).
 4. **Gate 3 (소액 실전 별도 승인):** 전향 모의 대조 통과 후 사용자 명시 승인으로 소액 `LIVE` 승격 검토.
+
+## 6. Holdout 1회 개방 판정 결과 (2026-12-28)
+
+- **판정: `PASS_HOLDOUT`** — `SELECTOR_TREND_OR_CASH` 가 `BASELINE_SINGLE_TREND` 대비 §5 Gate 1 4조건을 10bps·20bps 모두 충족. `simulator.py` 무변경, 1회 실행.
+- 10bps: 수익 15.84% vs 13.37%, MDD 29.06% vs 32.72%, Sharpe 0.426 vs 0.380, 거래 116 vs 187, 비용 377,361 vs 580,705원.
+- 20bps: 수익 9.62% vs 3.65%, MDD 30.65% vs 34.98%, Sharpe 0.323 vs 0.220, 비용 611,811 vs 925,318원.
+- 한계: ETH는 후보 열위(MDD 악화), XRP는 후보도 손실, BTC 10bps Sharpe 동률. Gate 2(PAPER 전용, readiness=BLOCKED) 착수 자격만 부여하며 실전·금액 결정은 포함하지 않는다.
+- 근거: [fd14-holdout-20261228/README.md](evidence/fd14-holdout-20261228/README.md), [holdout_simulation_results.json](evidence/fd14-holdout-20261228/holdout_simulation_results.json)
