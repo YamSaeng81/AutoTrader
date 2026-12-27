@@ -15,7 +15,7 @@ import java.util.Optional;
  *
  * <h3>가시성 티어({@link Visibility})</h3>
  * <ul>
- *   <li>{@link Visibility#TRADABLE} — 백테스트·모의투자·실전/동적 UI 전면 노출 핵심 전략 (11종)</li>
+ *   <li>{@link Visibility#TRADABLE} — 백테스트·모의투자·실전/동적 UI 전면 노출 핵심 전략 (12종)</li>
  *   <li>{@link Visibility#COMPONENT_ONLY} — 복합 전략 조합 내부 부품 전용 (10종, 매매 UI 비노출)</li>
  *   <li>{@link Visibility#LEGACY_HIDDEN} — 운영 DB RUNNING/과거 이력/V41 호환 보존 (6종, UI 비노출·신규 실전 차단)</li>
  * </ul>
@@ -66,7 +66,7 @@ public final class StrategyCatalog {
     private static final Map<String, Entry> CATALOG = Map.ofEntries(
 
             // ══════════════════════════════════════════════════════════════════════
-            // ① TRADABLE — 핵심 운용·검증 후보 (11종, UI 전면 노출)
+            // ① TRADABLE — 핵심 운용·검증 후보 (12종, UI 전면 노출)
             // ══════════════════════════════════════════════════════════════════════
             e("DAILY_SMA20", Visibility.TRADABLE, false, true,
                     LiveReadiness.ENABLED,
@@ -154,6 +154,15 @@ public final class StrategyCatalog {
                     "[H4 추세 확장 — H4 전용, PAPER 전용] BTC H4 EMA180 상승 레짐에서 종가 > EMA180, HH48 돌파, "
                             + "ATR12/ATR72 > 1.15 변동성 확장 시 진입. 변동성 목표 비중(최대 25%), "
                             + "LL24 이탈 또는 Chandelier(최고 종가 − 3.5×ATR24) 청산, 진입 당봉 청산 금지."),
+
+            e("SELECTOR_TREND_OR_CASH", Visibility.TRADABLE, false, true,
+                    LiveReadiness.BLOCKED,
+                    "FD14 Gate 1 봉인 Holdout(2025~2026) 통과(PASS_HOLDOUT, 10bps +15.84%·Sharpe 0.426 / 20bps +9.62%·Sharpe 0.323). "
+                            + "Gate 2 PAPER 전용 격리 프로토타입 — 실자금 LIVE/DYNAMIC 생성 차단(전향 대조·별도 승인 전까지).",
+                    H4_ONLY, List.of("BTC", "ETH", "SOL", "XRP"),
+                    "[FD14 전략 선택형 국면 게이트 — H4 전용, PAPER 전용] EMA20/60/180·ATR20% 인과 국면 분류로 "
+                            + "TREND_UP 에서만 추세 진입하고 RANGE_CALM·HIGH_VOL_BEAR·UNSPECIFIED 는 현금 방어(CASH). "
+                            + "기존 보유는 강제 교체(FORCE_ROTATE) 없이 추세 이탈(EMA20<EMA60 또는 종가<EMA180)로만 청산."),
 
             // ══════════════════════════════════════════════════════════════════════
             // ② COMPONENT_ONLY — 복합 전략 내부 부품 전용 (10종, 매매 UI 비노출)

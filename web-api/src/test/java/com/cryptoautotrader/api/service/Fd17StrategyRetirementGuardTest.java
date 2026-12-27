@@ -52,7 +52,7 @@ class Fd17StrategyRetirementGuardTest extends IntegrationTestBase {
     private static final Set<String> TRADABLE = Set.of(
             "DAILY_SMA20", "COMPOSITE_MOMENTUM_ICHIMOKU_V2", "COMPOSITE_BREAKOUT", "COMPOSITE_REGIME_ROUTER",
             "COMPOSITE_MTF_BTC", "COMPOSITE_MTF_MOMENTUM", "COMPOSITE_MTF_CONFIRMED", "COMPOSITE_MEANREV_BB",
-            "COMPOSITE_PULLBACK_MTF", "HEIKIN_ASHI_STOCH", "H4_TREND_EXPANSION");
+            "COMPOSITE_PULLBACK_MTF", "HEIKIN_ASHI_STOCH", "H4_TREND_EXPANSION", "SELECTOR_TREND_OR_CASH");
     private static final Set<String> COMPONENT_ONLY = Set.of(
             "VWAP", "EMA_CROSS", "BOLLINGER", "GRID", "RSI", "MACD", "SUPERTREND", "ATR_BREAKOUT",
             "ORDERBOOK_IMBALANCE", "VOLUME_DELTA");
@@ -98,9 +98,9 @@ class Fd17StrategyRetirementGuardTest extends IntegrationTestBase {
     }
 
     @Test
-    @DisplayName("카탈로그 27키 분류 무결성 — TRADABLE 11 / COMPONENT_ONLY 10 / LEGACY_HIDDEN 6")
+    @DisplayName("카탈로그 28키 분류 무결성 — TRADABLE 12 / COMPONENT_ONLY 10 / LEGACY_HIDDEN 6")
     void catalogClassificationIntegrity() {
-        assertThat(StrategyCatalog.all()).hasSize(27);
+        assertThat(StrategyCatalog.all()).hasSize(28);
         assertThat(keysOf(Visibility.TRADABLE)).containsExactlyInAnyOrderElementsOf(TRADABLE);
         assertThat(keysOf(Visibility.COMPONENT_ONLY)).containsExactlyInAnyOrderElementsOf(COMPONENT_ONLY);
         assertThat(keysOf(Visibility.LEGACY_HIDDEN)).containsExactlyInAnyOrderElementsOf(LEGACY_HIDDEN);
@@ -109,6 +109,7 @@ class Fd17StrategyRetirementGuardTest extends IntegrationTestBase {
         StrategyCatalog.all().forEach((k, e) -> assertThat(e.name()).isEqualTo(k));
         assertThat(registry.getReadiness("MACD")).isEqualTo(LiveReadiness.BLOCKED);
         assertThat(registry.getReadiness("H4_TREND_EXPANSION")).isEqualTo(LiveReadiness.BLOCKED);
+        assertThat(registry.getReadiness("SELECTOR_TREND_OR_CASH")).isEqualTo(LiveReadiness.BLOCKED);
     }
 
     @Test
@@ -126,6 +127,7 @@ class Fd17StrategyRetirementGuardTest extends IntegrationTestBase {
             "COMPOSITE_MTF_MOMENTUM_CLOSED,H1",
             "COMPOSITE_MTF_BTC_STRICT,H1",
             "H4_TREND_EXPANSION,H4",
+            "SELECTOR_TREND_OR_CASH,H4",
             "MACD,H1"
     })
     void realMoneyCreationBlocked(String strategy, String timeframe) {
