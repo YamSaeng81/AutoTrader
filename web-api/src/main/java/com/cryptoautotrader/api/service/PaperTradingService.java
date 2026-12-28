@@ -134,8 +134,13 @@ public class PaperTradingService {
         return Instant.ofEpochSecond(Math.floorDiv(t.getEpochSecond(), fourHours) * fourHours);
     }
 
-    private static boolean isAligned(VirtualBalanceEntity s) {
-        return s != null && PaperExecutionMode.isLiveAligned(s.getStrategyParams());
+    static boolean isAligned(VirtualBalanceEntity s) {
+        if (s == null) return false;
+        try {
+            return PaperExecutionMode.isLiveAligned(s.getStrategyParams());
+        } catch (IllegalStateException e) {
+            return false; // 평가 경로가 같은 예외로 그 세션만 실패시킨다(루프의 오류 로그)
+        }
     }
 
     // ── 10-인자 생성자 필수 의존성 (기존 단위 테스트 호환을 위해 시그니처 불변) ──

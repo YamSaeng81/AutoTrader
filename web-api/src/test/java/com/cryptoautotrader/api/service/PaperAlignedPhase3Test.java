@@ -182,4 +182,16 @@ class PaperAlignedPhase3Test {
         assertThat(pos.getExitDecidedAt()).isNotNull();
         assertThat(byCoin.get("KRW-BTC")).contains(200L);
     }
+
+    @Test
+    @DisplayName("(6) isAligned 는 잘못된 executionMode 값에서 IllegalStateException 을 삼키고 false 로 격리한다")
+    void isAlignedIsolatesInvalidExecutionMode() {
+        VirtualBalanceEntity bad = VirtualBalanceEntity.builder()
+                .id(99L).strategyParams(Map.of(PaperExecutionMode.KEY, "INVALID_UNKNOWN_MODE")).build();
+        VirtualBalanceEntity aligned = VirtualBalanceEntity.builder()
+                .id(100L).strategyParams(Map.of(PaperExecutionMode.KEY, PaperExecutionMode.LIVE_ALIGNED)).build();
+        assertThat(PaperTradingService.isAligned(bad)).isFalse();
+        assertThat(PaperTradingService.isAligned(null)).isFalse();
+        assertThat(PaperTradingService.isAligned(aligned)).isTrue();
+    }
 }

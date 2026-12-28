@@ -569,6 +569,6 @@ public class PaperAlignedSettlement {
     }
 
     private static boolean isAligned(VirtualBalanceEntity s) {
-        return s != null && PaperExecutionMode.isLiveAligned(s.getStrategyParams());
+        return PaperTradingService.isAligned(s);
     }
 }

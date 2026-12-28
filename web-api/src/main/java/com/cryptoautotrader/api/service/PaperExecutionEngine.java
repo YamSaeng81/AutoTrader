@@ -56,11 +56,7 @@ public class PaperExecutionEngine {
     }
 
     private static boolean isAligned(VirtualBalanceEntity s) {
-        try {
-            return PaperExecutionMode.isLiveAligned(s.getStrategyParams());
-        } catch (IllegalStateException e) {
-            return false;   // 평가 경로가 같은 예외로 그 세션만 실패시킨다(루프는 오류 로그)
-        }
+        return PaperTradingService.isAligned(s);
     }
 
     /** 커밋 뒤 실행 — 실행기가 없으면 PaperTradingService.afterCommit 과 같은 동기화 등록/즉시 실행. */

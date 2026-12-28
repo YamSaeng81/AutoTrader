@@ -6,7 +6,7 @@
   - 원복 전 (분해 시작): **2,465줄**
   - Phase 1 후: **2,205줄** (`PaperSessionQueryService`, `PaperSessionDeletionService`)
   - Phase 2 후: **2,166줄** (`PaperMarketDataProvider`)
-  - **Phase 3 완료 후: 826줄 (목표 `<= 1,000줄` 달성, -66.5% 축소)**
+  - **Phase 3 완료 후: 938줄 (목표 `<= 1,000줄` 달성, -61.9% 축소)**
 
 ## 2. Phase 3 신규 전담 서비스 (4종)
 | 서비스 | 역할 |
