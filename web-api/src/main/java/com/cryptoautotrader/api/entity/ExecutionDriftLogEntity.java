@@ -65,6 +65,13 @@ public class ExecutionDriftLogEntity {
     @Column(name = "slippage_pct", nullable = false, precision = 10, scale = 6)
     private BigDecimal slippagePct;
 
+    /**
+     * 거래소 주문 제출 HTTP 왕복 지연(ms, V104, nullable).
+     * {@code System.nanoTime()} 단조 시계로 측정하며, 계측 전 행·PAPER·재기동 복구 정산은 {@code NULL}.
+     */
+    @Column(name = "latency_ms")
+    private Long latencyMs;
+
     @Column(name = "executed_at", nullable = false)
     private Instant executedAt;
 

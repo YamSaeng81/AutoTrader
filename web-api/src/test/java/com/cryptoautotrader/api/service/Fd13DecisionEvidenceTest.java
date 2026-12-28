@@ -204,6 +204,20 @@ class Fd13DecisionEvidenceTest {
         assertThat(s.avgLatencyMs()).isNull();
     }
 
+    @Test
+    void driftAggregatesNonNullLatencyMsOnly() {
+        var s = DecisionEvidenceService.summarizeDrift(List.of(
+                ExecutionDriftLogEntity.builder().slippagePct(new BigDecimal("0.05")).latencyMs(100L).build(),
+                ExecutionDriftLogEntity.builder().slippagePct(new BigDecimal("0.10")).latencyMs(null).build(),
+                ExecutionDriftLogEntity.builder().slippagePct(new BigDecimal("-0.05")).latencyMs(200L).build(),
+                ExecutionDriftLogEntity.builder().slippagePct(new BigDecimal("0.02")).latencyMs(155L).build(),
+                ExecutionDriftLogEntity.builder().slippagePct(new BigDecimal("0.01")).latencyMs(-5L).build()));
+        assertThat(s.status()).isEqualTo("OK");
+        assertThat(s.sampleCount()).isEqualTo(5);
+        // 유효 latency 표본 3건: (100 + 200 + 155) / 3 = 151.67
+        assertThat(s.avgLatencyMs()).isEqualByComparingTo("151.67");
+    }
+
     // ── 5. HTTP ──────────────────────────────────────────────────────────────
     @Test
     void httpStatusCodes() throws Exception {

@@ -59,7 +59,33 @@ public class ExecutionDriftTracker {
     /** 전략별 마지막 알림 상태 — 재시작 시 초기화되어 1회 재발송될 수 있음(허용) */
     private final Map<String, AlertState> lastAlerts = new ConcurrentHashMap<>();
 
+    /**
+     * 주문 제출 직전~응답 수신 지연(ms) 인메모리 임시 버퍼 (V104, orderId → latencyMs).
+     * 주문 엔티티에 영속하지 않으며 정산 기록 시 1회 소비된다. 재기동·재조정 정산은 NULL 유지.
+     */
+    static final int MAX_PENDING_LATENCY_ENTRIES = 2048;
+    private final Map<Long, Long> orderSubmitLatencyMs = new ConcurrentHashMap<>();
+
     private record AlertState(Instant sentAt, double valuePct) {}
+
+    /**
+     * 거래소 주문 생성 HTTP 왕복 지연(ms)을 메모리 버퍼에 임시 기록한다 (V104).
+     * {@code orderId == null} 이거나 음수 지연이면 무시하며, 상한 초과 시 버퍼를 비워 메모리 누수를 막는다.
+     */
+    public void recordOrderSubmitLatency(Long orderId, long latencyMs) {
+        if (orderId == null || latencyMs < 0L) {
+            return;
+        }
+        if (orderSubmitLatencyMs.size() >= MAX_PENDING_LATENCY_ENTRIES) {
+            orderSubmitLatencyMs.clear();
+        }
+        orderSubmitLatencyMs.put(orderId, latencyMs);
+    }
+
+    /** 기록된 주문 제출 지연(ms)을 1회 소비하며 반환한다. 없으면 {@code null}. */
+    Long consumeOrderSubmitLatency(Long orderId) {
+        return orderId == null ? null : orderSubmitLatencyMs.remove(orderId);
+    }
 
     /**
      * 체결 완료 시 drift 기록.
@@ -77,7 +103,7 @@ public class ExecutionDriftTracker {
     public void record(Long sessionId, String sessionKind, String coinPair, String strategyType,
                        String side, BigDecimal signalPrice, BigDecimal fillPrice,
                        Instant executedAt) {
-        saveDrift(sessionId, sessionKind, coinPair, strategyType, side, signalPrice, fillPrice, executedAt, null);
+        saveDrift(sessionId, sessionKind, coinPair, strategyType, side, signalPrice, fillPrice, executedAt, null, null);
     }
 
     /**
@@ -85,34 +111,40 @@ public class ExecutionDriftTracker {
      *
      * <p>정산·청산 커밋 이후({@code afterCommit}) 또는 외부 트랜잭션 경계 밖에서 호출되며,
      * 저장 실패가 정산·청산 트랜잭션을 롤백하거나 호출자에게 전파되지 않도록 격리한다.
-     * {@code orderId} 가 주어지면 주문당 최대 1회만 기록한다(중복 시 조용히 생략).</p>
-     *
-     * @param sessionId    세션 ID
-     * @param sessionKind  세션 출처 (LIVE | DYNAMIC | DYN_PAPER | PAPER)
-     * @param coinPair     코인 페어 (예: KRW-BTC)
-     * @param strategyType 전략명 (null/공백이면 {@code "UNKNOWN"} 으로 대체)
-     * @param side         BUY | SELL
-     * @param signalPrice  신호/트리거 시점 가정 체결가
-     * @param fillPrice    실제 누적 평균 체결가
-     * @param executedAt   체결 시각 (null 이면 현재 시각)
-     * @param orderId      주문 ID (멱등 키, null 가능)
+     * {@code orderId} 가 주어지면 주문당 최대 1회만 기록하며(중복 시 조용히 생략),
+     * {@link #recordOrderSubmitLatency(Long, long)} 로 계측된 지연(ms)이 있으면 자동 매칭한다.</p>
      */
     public void recordInNewTransaction(Long sessionId, String sessionKind, String coinPair, String strategyType,
                                        String side, BigDecimal signalPrice, BigDecimal fillPrice,
                                        Instant executedAt, Long orderId) {
+        recordInNewTransaction(sessionId, sessionKind, coinPair, strategyType, side,
+                signalPrice, fillPrice, executedAt, orderId, null);
+    }
+
+    /**
+     * 독립 트랜잭션({@code REQUIRES_NEW})으로 체결 drift 와 주문 제출 지연(ms)을 함께 기록한다 (FD13 V104).
+     *
+     * @param latencyMs 명시적 주문 제출 지연(ms, null 이면 {@code orderId} 매칭 버퍼를 조회, 없으면 NULL 저장)
+     */
+    public void recordInNewTransaction(Long sessionId, String sessionKind, String coinPair, String strategyType,
+                                       String side, BigDecimal signalPrice, BigDecimal fillPrice,
+                                       Instant executedAt, Long orderId, Long latencyMs) {
         if (!isValidInput(sessionId, coinPair, side, signalPrice, fillPrice)) {
             return;
         }
+        Long resolvedLatencyMs = (latencyMs != null && latencyMs >= 0L)
+                ? latencyMs
+                : consumeOrderSubmitLatency(orderId);
         try {
             if (txManager != null) {
                 TransactionTemplate tx = new TransactionTemplate(txManager);
                 tx.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
                 tx.executeWithoutResult(status -> saveDrift(
                         sessionId, sessionKind, coinPair, strategyType, side,
-                        signalPrice, fillPrice, executedAt, orderId));
+                        signalPrice, fillPrice, executedAt, orderId, resolvedLatencyMs));
             } else {
                 saveDrift(sessionId, sessionKind, coinPair, strategyType, side,
-                        signalPrice, fillPrice, executedAt, orderId);
+                        signalPrice, fillPrice, executedAt, orderId, resolvedLatencyMs);
             }
         } catch (DataIntegrityViolationException dup) {
             log.debug("[DriftTracker] 동일 orderId 중복 기록 생략 (orderId={}, {} {})",
@@ -134,7 +166,7 @@ public class ExecutionDriftTracker {
 
     private void saveDrift(Long sessionId, String sessionKind, String coinPair, String strategyType,
                            String side, BigDecimal signalPrice, BigDecimal fillPrice,
-                           Instant executedAt, Long orderId) {
+                           Instant executedAt, Long orderId, Long latencyMs) {
         if (!isValidInput(sessionId, coinPair, side, signalPrice, fillPrice)) {
             return; // 가정가/체결가/필수키 없으면 기록 생략
         }
@@ -149,6 +181,8 @@ public class ExecutionDriftTracker {
                 .divide(signalPrice, 6, RoundingMode.HALF_UP)
                 .multiply(BigDecimal.valueOf(100));
 
+        Long safeLatencyMs = (latencyMs != null && latencyMs >= 0L) ? latencyMs : null;
+
         ExecutionDriftLogEntity record = ExecutionDriftLogEntity.builder()
                 .sessionId(sessionId)
                 .sessionKind(sessionKind)
@@ -158,13 +192,14 @@ public class ExecutionDriftTracker {
                 .signalPrice(signalPrice)
                 .fillPrice(fillPrice)
                 .slippagePct(slippagePct)
+                .latencyMs(safeLatencyMs)
                 .executedAt(resolvedExecutedAt)
                 .orderId(orderId)
                 .build();
         driftRepo.save(record);
 
-        log.info("[DriftTracker] {} {} 체결 — 신호가:{} 체결가:{} slippage:{}% (orderId={})",
-                resolvedStrategy, side, signalPrice, fillPrice, slippagePct, orderId);
+        log.info("[DriftTracker] {} {} 체결 — 신호가:{} 체결가:{} slippage:{}% latencyMs:{} (orderId={})",
+                resolvedStrategy, side, signalPrice, fillPrice, slippagePct, safeLatencyMs, orderId);
     }
 
     /**

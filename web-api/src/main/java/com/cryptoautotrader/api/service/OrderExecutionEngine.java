@@ -2515,8 +2515,33 @@ public class OrderExecutionEngine {
         }
         // 🔴 **식별자를 함께 보낸다** (V84). 응답을 잃어도 이 값으로 조회할 수 있다 — UUID 는
         //    응답에만 오므로 응답 유실과 함께 사라진다.
-        return upbitOrderClient.createOrder(order.getCoinPair(), upbitSide, volume, price,
+        // FD13 V104: 주문 생성 HTTP 왕복 지연(ms) 단조 시계 측정 (매매·예외 흐름 무변경)
+        long submitStartNanos = nanoTimeSupplier.getAsLong();
+        UpbitOrderClient.ExchangeResult response = upbitOrderClient.createOrder(order.getCoinPair(), upbitSide, volume, price,
                 upbitOrderType, order.getClientOrderId());
+        recordOrderSubmitLatencySafe(order.getId(), submitStartNanos);
+        return response;
+    }
+
+    /** FD13 V104 주문 제출 지연 측정용 단조 시계 (테스트 시 주입 가능, 생성자 시그니처 무변경). */
+    private java.util.function.LongSupplier nanoTimeSupplier = System::nanoTime;
+
+    void setNanoTimeSupplier(java.util.function.LongSupplier supplier) {
+        this.nanoTimeSupplier = supplier != null ? supplier : System::nanoTime;
+    }
+
+    private void recordOrderSubmitLatencySafe(Long orderId, long startNanos) {
+        if (executionDriftTracker == null || orderId == null) {
+            return;
+        }
+        try {
+            long elapsedNanos = nanoTimeSupplier.getAsLong() - startNanos;
+            if (elapsedNanos >= 0L) {
+                executionDriftTracker.recordOrderSubmitLatency(orderId, elapsedNanos / 1_000_000L);
+            }
+        } catch (RuntimeException ignored) {
+            // 지연 계측 실패는 주문 흐름에 절대 영향을 주지 않는다.
+        }
     }
 
     /**

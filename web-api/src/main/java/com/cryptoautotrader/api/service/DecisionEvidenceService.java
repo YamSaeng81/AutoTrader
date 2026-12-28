@@ -43,7 +43,7 @@ import java.util.function.Function;
  *   <li>설정 출처는 {@code SESSION_OVERRIDE}/{@code GLOBAL_DB}/{@code CODE_DEFAULT}/{@code UNSET} 중 하나이며,
  *       미설정 값을 0 으로 채우지 않는다.</li>
  *   <li>{@code marketRegime} 공란은 {@code UNSPECIFIED}, {@code rulesetHash} 공란은 {@code UNKNOWN} 으로만 표기한다(재분류 없음).</li>
- *   <li>드리프트 표본 0건은 수치 {@code null} + {@code NO_SAMPLES}. 지연 컬럼은 {@code execution_drift_log} 에 없어 항상 {@code null}.</li>
+ *   <li>드리프트 표본 0건은 수치 {@code null} + {@code NO_SAMPLES}. 지연({@code latency_ms}, V104)은 유효 표본 평균이며 표본 0건은 {@code null}.</li>
  * </ul>
  * 매매 판단·실행 로직과 DB 쓰기는 0건이다.
  */
@@ -277,7 +277,20 @@ public class DecisionEvidenceService {
         BigDecimal avg = sum.divide(BigDecimal.valueOf(bps.size()), 4, RoundingMode.HALF_UP);
         BigDecimal maxAbs = bps.stream().map(BigDecimal::abs).max(Comparator.naturalOrder()).orElseThrow()
                 .setScale(4, RoundingMode.HALF_UP);
-        return new DriftSummary("OK", bps.size(), avg, maxAbs, null);
+        List<Long> latencies = rows.stream()
+                .map(ExecutionDriftLogEntity::getLatencyMs)
+                .filter(v -> v != null && v >= 0L)
+                .toList();
+        BigDecimal avgLatencyMs = null;
+        if (!latencies.isEmpty()) {
+            long latSum = 0L;
+            for (Long v : latencies) {
+                latSum += v;
+            }
+            avgLatencyMs = BigDecimal.valueOf(latSum)
+                    .divide(BigDecimal.valueOf(latencies.size()), 2, RoundingMode.HALF_UP);
+        }
+        return new DriftSummary("OK", bps.size(), avg, maxAbs, avgLatencyMs);
     }
 
     private static boolean isBlank(String s) { return s == null || s.isBlank(); }

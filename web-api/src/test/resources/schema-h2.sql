@@ -872,3 +872,6 @@ ALTER TABLE daily_health_snapshot ADD COLUMN IF NOT EXISTS error_type     VARCHA
 ALTER TABLE daily_health_snapshot ADD COLUMN IF NOT EXISTS trigger_source VARCHAR(16)  NOT NULL DEFAULT 'SCHEDULED';
 CREATE INDEX IF NOT EXISTS idx_daily_health_snapshot_checked_status
     ON daily_health_snapshot (checked_at DESC, status);
+
+-- V104 — FD13 5차 execution_drift_log 주문 제출 지연(latency_ms, nullable) (2026-12-28)
+ALTER TABLE execution_drift_log ADD COLUMN IF NOT EXISTS latency_ms BIGINT;
