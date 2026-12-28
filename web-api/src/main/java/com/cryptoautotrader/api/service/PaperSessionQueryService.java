@@ -94,6 +94,11 @@ public class PaperSessionQueryService {
         return positionRepo.findHeldBySessionId(sessionId);
     }
 
+    /** ReflectionTestUtils 로 PaperTradingService.positionRepo 를 대체한 테스트와 호환 확인용. */
+    PaperPositionRepository positionRepoRef() {
+        return this.positionRepo;
+    }
+
     @Transactional(readOnly = true)
     public List<PaperPositionEntity> getAllPositions(Long sessionId) {
         return positionRepo.findBySessionId(sessionId);

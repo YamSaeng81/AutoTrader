@@ -198,7 +198,11 @@ public class PaperAlignedSettlement {
         return balanceRepo.save(session);
     }
 
-    public List<PaperTradingService.SessionValuation> stopAll(Context ctx) {
+    public List<PaperTradingService.SessionValuation> stopAll(
+            Context ctx,
+            Function<Long, PaperTradingService.SessionValuation> singleStopper) {
+        Function<Long, PaperTradingService.SessionValuation> stopper =
+                singleStopper != null ? singleStopper : id -> stopWithOutcome(id, ctx);
         List<VirtualBalanceEntity> allRunning = balanceRepo.findAllByOrderByIdDesc().stream()
                 .filter(s -> "RUNNING".equals(s.getStatus()))
                 .toList();
@@ -212,7 +216,7 @@ public class PaperAlignedSettlement {
         for (VirtualBalanceEntity session : runningSessions) {
             Instant attemptAt = Instant.now().truncatedTo(ChronoUnit.MILLIS);
             try {
-                stopped.add(stopWithOutcome(session.getId(), ctx));
+                stopped.add(stopper.apply(session.getId()));
             } catch (Exception e) {
                 VirtualBalanceEntity now = balanceRepo.findById(session.getId()).orElse(null);
                 if (now != null && "STOPPED".equals(now.getStatus()) && now.getStoppedAt() != null

@@ -54,9 +54,28 @@ class EngineParityTest {
 
     private static final Map<String, String> SOURCES = new LinkedHashMap<>();
 
+    /** PAPER 엔진은 Phase 1~3 분해로 8개 전담 서비스로 구성된다 (외부 계약·정합성은 모듈 전체로 감사). */
+    private static final java.util.List<String> PAPER_ENGINE_FILES = java.util.List.of(
+            "PaperTradingService.java",
+            "PaperSessionQueryService.java",
+            "PaperSessionDeletionService.java",
+            "PaperMarketDataProvider.java",
+            "PaperAlignedRiskGuard.java",
+            "PaperAlignedSettlement.java",
+            "PaperExecutionEngine.java",
+            "PaperEvaluationGates.java"
+    );
+
     private static String source(String engine) {
         return SOURCES.computeIfAbsent(engine, e -> {
             try {
+                if ("Paper".equals(e)) {
+                    StringBuilder sb = new StringBuilder();
+                    for (String file : PAPER_ENGINE_FILES) {
+                        sb.append(Files.readString(SERVICE_DIR.resolve(file))).append('\n');
+                    }
+                    return sb.toString();
+                }
                 return Files.readString(SERVICE_DIR.resolve(e + "TradingService.java"));
             } catch (IOException ex) {
                 throw new IllegalStateException("엔진 소스를 읽을 수 없습니다: " + e, ex);
