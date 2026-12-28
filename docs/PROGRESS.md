@@ -1,6 +1,6 @@
 # 최근 작업 이력
 
-**12-28 08:09 12월 최종 종합 평가 실측 PASS (`READY_FOR_JAN_REVIEW`) & 1월 전환 패키지 통합:**
+**12-28 08:09~14:31 12월 최종 평가 PASS (`READY_FOR_JAN_REVIEW`) & 1월 전환·FD14 Gate 2·FD13 V104·Phase 1~3 운영 배포 완료 (`5bd392e7`, 사용자 실행·수용, `paper_running=107`):**
 - **12월 최종 실측 (`report_december_evaluation_prod.ps1`, 1-SSH READ ONLY):** 미결/정산대기 `0`, FD02 원장 오차 `0.0000`, FD03 미판정 `0`, FD05 자동 27+수동 8 전원 OK, 보호 66세션 `63R/3S`(성과 비열람 유지). BTC `-16.76%` 하락장에서 실거래 누적 `-598원`(허용손실 40,000원의 1.5% 미만). 전향 A/B ON `+0.32%`(3건) vs OFF `+0.04%`(8건, `KEEP_OBSERVING`), Arm C VT 3/3 축소 실증, Alpha #6 968봉 하락 방어. 근거: [리포트 원문](evidence/december-evaluation-20261228/report-20261228.txt) · [자동 판정](evidence/december-evaluation-20261228/decision-20261228.md)
 - **1월 전환 패키지 + 후속 5트랙 구현:** 백엔드 개선 2종(텔레그램 4,096자 분할 + `DynamicPerformanceSummaryService`) 메인 병합, [1월 실거래 한도 런북](JANUARY_2027_TRIAL_COST_CAP_RUNBOOK.md)·[1월 전환 플레이북](JANUARY_2027_TRANSITION_PLAYBOOK.md) 정정, FD14 Holdout **`PASS_HOLDOUT`**([증적](evidence/fd14-holdout-20261228/README.md)) → **Gate 2 `PAPER` 전용 격리 프로토타입(`SELECTOR_TREND_OR_CASH`, `BLOCKED`, `H4`, 6봉 쿨다운)**([증적](evidence/fd14-gate2-paper-prototype-20261228/README.md)), **FD13 5차 `latency_ms` (Flyway `V104`) 계측·집계**([증적](evidence/fd13-drift-latency-v104-20261228/README.md)), **`PaperTradingService` Phase 1~3 분해 완결 (7종 전담 서비스, 2,465 → 938줄, 목표 `<= 1,000줄` 달성)**([Phase 1](evidence/paper-service-phase1-20261228/README.md)·[Phase 2](evidence/paper-service-phase2-20261228/README.md)·[Phase 3](evidence/paper-service-phase3-20261228/README.md)) 완료.
 
