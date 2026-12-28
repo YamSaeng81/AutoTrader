@@ -170,6 +170,10 @@ public class PaperTradingService {
     @Autowired(required = false)
     private UpbitRestClient upbitRestClient;
 
+    /** 시세·캔들 공급 (Phase 2 분리). 선택 주입 — 10-인자 생성자 테스트는 marketData() 대체 공급자를 쓴다. */
+    @Autowired(required = false)
+    private PaperMarketDataProvider paperMarketDataProvider;
+
     // ── 공개 API ──────────────────────────────────────────────
 
     @Transactional
@@ -625,7 +629,7 @@ public class PaperTradingService {
 
     /** 틱 캐시를 경유한 캔들 조회 — 같은 (코인, 타임프레임)은 틱당 1회만 DB를 친다. */
     private List<Candle> candlesFor(String coinPair, String timeframe) {
-        return TickCandleCache.get(coinPair, timeframe, () -> fetchRecentCandles(coinPair, timeframe));
+        return marketData().candlesFor(coinPair, timeframe);
     }
 
     // ── 내부 메서드 ───────────────────────────────────────────
@@ -1124,10 +1128,7 @@ public class PaperTradingService {
 
     /** H4 추세 전용 900봉 조회 — 전용 캐시 키로 기존 500봉 캐시와 분리한다. */
     private List<Candle> h4TrendCandlesFor(String coinPair, String timeframe, boolean aligned) {
-        String key = timeframe + (aligned ? "@h4trend900@판단시계" : "@h4trend900");
-        Instant to = aligned ? judgeNow() : Instant.now();
-        return TickCandleCache.get(coinPair, key, () -> fetchRecentCandles(coinPair, timeframe, to,
-                com.cryptoautotrader.strategy.h4trend.H4TrendExpansionStrategy.RECOMMENDED_EMA_WARMUP_BARS));
+        return marketData().h4TrendCandlesFor(coinPair, timeframe, aligned, entryClock);
     }
 
     private static boolean isAligned(VirtualBalanceEntity s) {
@@ -2096,100 +2097,60 @@ public class PaperTradingService {
         return false;
     }
 
-    /** 캔들 최신성·결측 필터 — LIVE · DYNAMIC 과 동일 관문 적용 (Phase 0 Wave 1). */
+    /** 캔들 최신성·결측 필터 — PaperMarketDataProvider 위임(Phase 2). 서비스 필드 주입(테스트 포함)을 그대로 넘긴다. */
     private List<Candle> freshCandles(String coinPair, String timeframe, List<Candle> candles) {
-        return candleFreshnessGuard == null ? candles : candleFreshnessGuard.filter("PAPER", coinPair, timeframe, candles);
+        return marketData().freshCandles(coinPair, timeframe, candles, candleFreshnessGuard);
     }
 
-    /** BTC 급락 관문 — 닫힌 봉 + 판정 불가 차단으로 LIVE · DYNAMIC 과 통일 (Phase 0 Wave 1). */
     private BtcMarketGuard.Result btcMarketGate(String coinPair, String timeframe, List<Candle> ownCandles) {
-        List<Candle> btc = "KRW-BTC".equals(coinPair) ? ownCandles : candlesFor("KRW-BTC", timeframe);
-        List<Candle> closedBtc = closedCandleSlice(btc, timeframe);
-        return candleFreshnessGuard == null
-                ? CandleFreshnessGuard.btcGate(timeframe, btc, closedBtc, Instant.now())
-                : candleFreshnessGuard.btcGate("PAPER", timeframe, btc, closedBtc);
+        return marketData().btcMarketGate(coinPair, timeframe, ownCandles, candleFreshnessGuard);
     }
 
     private List<Candle> closedCandleSlice(List<Candle> candles, String timeframe) {
-        return closedCandleSliceAt(candles, timeframe, Instant.now());
+        return marketData().closedCandleSlice(candles, timeframe);
     }
 
     private List<Candle> closedCandleSliceAt(List<Candle> candles, String timeframe, Instant now) {
-        if (candles == null || candles.size() < 2) return candles == null ? List.of() : candles;
-        long periodMin = TimeframeUtils.toMinutes(timeframe);
-        Instant lastTime = candles.get(candles.size() - 1).getTime();
-        boolean closed = !lastTime.plus(periodMin, ChronoUnit.MINUTES).isAfter(now);
-        return closed ? candles : candles.subList(0, candles.size() - 1);
+        return marketData().closedCandleSliceAt(candles, timeframe, now);
     }
 
     private List<Candle> fetchRecentCandles(String coinPair, String timeframe) {
-        return fetchRecentCandles(coinPair, timeframe, Instant.now());
+        return marketData().fetchRecentCandles(coinPair, timeframe);
     }
 
-    /**
-     * 선택 모드(LIVE_ALIGNED) 캔들 — 조회 상한을 판단 시계로(총괄 v1.155 §3, LIVE {@code loadRecentCandles} 와 같은 접점). 틱 캐시는 키 없는 PAPER 와
-     * 다른 키를 쓴다 — 시험 시계와 실제 시각이 다를 때 한 틱 안에서 서로의 조회 결과를 섞지 않는다(운영은 두 시각이 같다).
-     */
     private List<Candle> alignedCandlesFor(String coinPair, String timeframe) {
-        return TickCandleCache.get(coinPair, timeframe + "@판단시계", () -> fetchRecentCandles(coinPair, timeframe, judgeNow()));
+        return marketData().alignedCandlesFor(coinPair, timeframe, entryClock);
     }
 
-    /** F1(BTC 매크로 480H/168H SMA) 전용 600봉 조회 — 전용 캐시 키로 기존 500봉 캐시와 분리한다. */
     private List<Candle> fetchBtcH1MacroCandles(boolean aligned, Instant to) {
-        String cacheKey = aligned ? "H1@entryFilter600@판단시계" : "H1@entryFilter600";
-        return TickCandleCache.get("KRW-BTC", cacheKey, () -> {
-            Instant from = to.minus(600, ChronoUnit.HOURS);
-            return marketDataCacheRepo.findCandles("KRW-BTC", "H1", from, to).stream()
-                    .map(c -> Candle.builder()
-                            .time(c.getTime()).open(c.getOpen()).high(c.getHigh())
-                            .low(c.getLow()).close(c.getClose()).volume(c.getVolume())
-                            .build())
-                    .toList();
-        });
+        return marketData().fetchBtcH1MacroCandles(aligned, to);
     }
 
-    /** 선택 모드 판단 시각 — 공통 시계(운영 기본 시스템 UTC). 감사·체결·주문 생성·실시간 시세 시각에는 쓰지 않는다. */
+    /** 선택 모드 판단 시각 — 서비스의 entryClock 필드를 넘겨 판단 시계를 하나로 유지한다. */
     private Instant judgeNow() {
-        return entryClock != null ? entryClock.now() : Instant.now();
+        return marketData().judgeNow(entryClock);
     }
 
     private List<Candle> fetchRecentCandles(String coinPair, String timeframe, Instant to) {
-        return fetchRecentCandles(coinPair, timeframe, to, CANDLE_LOOKBACK);
+        return marketData().fetchRecentCandles(coinPair, timeframe, to);
     }
 
     private List<Candle> fetchRecentCandles(String coinPair, String timeframe, Instant to, int lookback) {
-        Instant from = to.minus((long) lookback * TimeframeUtils.toMinutes(timeframe), ChronoUnit.MINUTES);
-
-        // MarketDataSyncService 가 미리 DB에 저장한 캔들만 사용
-        return marketDataCacheRepo.findCandles(coinPair, timeframe, from, to).stream()
-                .map(c -> Candle.builder()
-                        .time(c.getTime()).open(c.getOpen()).high(c.getHigh())
-                        .low(c.getLow()).close(c.getClose()).volume(c.getVolume())
-                        .build())
-                .toList();
+        return marketData().fetchRecentCandles(coinPair, timeframe, to, lookback);
     }
 
     private BigDecimal fetchCurrentPrice(String coinPair) {
-        // DB에서 가장 최근 M1 캔들 조회
-        Instant now = Instant.now();
-        Instant from = now.minus(5, ChronoUnit.MINUTES);
-        List<MarketDataCacheEntity> recent = marketDataCacheRepo.findCandles(coinPair, "M1", from, now);
-        if (!recent.isEmpty()) {
-            return recent.get(recent.size() - 1).getClose();
+        return marketData().fetchCurrentPrice(coinPair, upbitRestClient);
+    }
+
+    /** Spring 주입 공급자, 없으면(10-인자 생성자 단위 테스트) 같은 저장소로 만든 대체 공급자. */
+    private PaperMarketDataProvider marketData() {
+        PaperMarketDataProvider p = paperMarketDataProvider;
+        if (p == null) {
+            p = new PaperMarketDataProvider(marketDataCacheRepo);
+            paperMarketDataProvider = p;
         }
-        // M1 캔들이 없으면 주입된 UpbitRestClient 통해 폴백 조회
-        if (upbitRestClient != null) {
-            try {
-                UpbitCandleCollector collector = new UpbitCandleCollector(upbitRestClient);
-                List<Candle> candles = collector.fetchCandles(coinPair, "M1", from, now);
-                if (!candles.isEmpty()) {
-                    return candles.get(candles.size() - 1).getClose();
-                }
-            } catch (Exception e) {
-                log.warn("현재가 조회 실패: {}", e.getMessage());
-            }
-        }
-        return BigDecimal.ZERO;
+        return p;
     }
 
 
