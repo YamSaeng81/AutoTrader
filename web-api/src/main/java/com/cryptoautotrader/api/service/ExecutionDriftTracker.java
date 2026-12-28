@@ -18,6 +18,8 @@ import java.math.RoundingMode;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -62,22 +64,26 @@ public class ExecutionDriftTracker {
     /**
      * 주문 제출 직전~응답 수신 지연(ms) 인메모리 임시 버퍼 (V104, orderId → latencyMs).
      * 주문 엔티티에 영속하지 않으며 정산 기록 시 1회 소비된다. 재기동·재조정 정산은 NULL 유지.
+     * 단일 모니터 락 기반 LRU LinkedHashMap 으로 동시 삽입 시에도 {@value #MAX_PENDING_LATENCY_ENTRIES} 상한을 엄격히 보장한다.
      */
     static final int MAX_PENDING_LATENCY_ENTRIES = 2048;
-    private final Map<Long, Long> orderSubmitLatencyMs = new ConcurrentHashMap<>();
+    private final Map<Long, Long> orderSubmitLatencyMs = Collections.synchronizedMap(
+            new LinkedHashMap<>(64, 0.75f, false) {
+                @Override
+                protected boolean removeEldestEntry(Map.Entry<Long, Long> eldest) {
+                    return size() > MAX_PENDING_LATENCY_ENTRIES;
+                }
+            });
 
     private record AlertState(Instant sentAt, double valuePct) {}
 
     /**
      * 거래소 주문 생성 HTTP 왕복 지연(ms)을 메모리 버퍼에 임시 기록한다 (V104).
-     * {@code orderId == null} 이거나 음수 지연이면 무시하며, 상한 초과 시 버퍼를 비워 메모리 누수를 막는다.
+     * {@code orderId == null} 이거나 음수 지연이면 무시하며, LRU 상한 초과 시 가장 오래된 1건만 원자적으로 축출한다.
      */
     public void recordOrderSubmitLatency(Long orderId, long latencyMs) {
         if (orderId == null || latencyMs < 0L) {
             return;
-        }
-        if (orderSubmitLatencyMs.size() >= MAX_PENDING_LATENCY_ENTRIES) {
-            orderSubmitLatencyMs.clear();
         }
         orderSubmitLatencyMs.put(orderId, latencyMs);
     }
@@ -85,6 +91,11 @@ public class ExecutionDriftTracker {
     /** 기록된 주문 제출 지연(ms)을 1회 소비하며 반환한다. 없으면 {@code null}. */
     Long consumeOrderSubmitLatency(Long orderId) {
         return orderId == null ? null : orderSubmitLatencyMs.remove(orderId);
+    }
+
+    /** 테스트용 버퍼 현재 크기 조회. */
+    int pendingLatencyBufferSize() {
+        return orderSubmitLatencyMs.size();
     }
 
     /**

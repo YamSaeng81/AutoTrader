@@ -188,4 +188,61 @@ class Fd13DriftLatencyTest extends IntegrationTestBase {
         assertThat(ev.executionDrift().sampleCount()).isEqualTo(3);
         assertThat(ev.executionDrift().avgLatencyMs()).isEqualByComparingTo("150.00");
     }
+
+    @Test
+    @DisplayName("(4) 동시 다스레드 삽입 시에도 지연 버퍼는 MAX_PENDING_LATENCY_ENTRIES(2048) 상한을 엄격히 지킨다")
+    void concurrentLatencyBufferEnforcesStrictBound() throws Exception {
+        ExecutionDriftTracker unitTracker = new ExecutionDriftTracker(
+                mock(ExecutionDriftLogRepository.class), mock(TelegramNotificationService.class));
+        int threads = 8;
+        int perThread = 400; // 총 3,200건 동시 삽입
+        java.util.concurrent.ExecutorService pool = java.util.concurrent.Executors.newFixedThreadPool(threads);
+        java.util.concurrent.CountDownLatch start = new java.util.concurrent.CountDownLatch(1);
+        java.util.List<java.util.concurrent.Future<?>> futures = new java.util.ArrayList<>();
+        for (int t = 0; t < threads; t++) {
+            final long base = t * 10_000L;
+            futures.add(pool.submit(() -> {
+                try {
+                    start.await();
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+                for (int i = 0; i < perThread; i++) {
+                    unitTracker.recordOrderSubmitLatency(base + i, i);
+                }
+            }));
+        }
+        start.countDown();
+        for (var f : futures) {
+            f.get();
+        }
+        pool.shutdown();
+
+        assertThat(unitTracker.pendingLatencyBufferSize())
+                .isLessThanOrEqualTo(ExecutionDriftTracker.MAX_PENDING_LATENCY_ENTRIES);
+    }
+
+    @Test
+    @DisplayName("(5) 시작 nanoTimeSupplier 가 예외를 던져도 주문 생성은 정상 실행되고 지연만 null 로 안전 생략된다")
+    void startClockExceptionDoesNotBlockOrderSubmission() throws Exception {
+        UpbitOrderClient mockClient = mock(UpbitOrderClient.class);
+        ExecutionDriftTracker mockTracker = mock(ExecutionDriftTracker.class);
+        UpbitOrderClient.ExchangeResult okResult = mock(UpbitOrderClient.ExchangeResult.class);
+        when(mockClient.createOrder(any(), any(), any(), any(), any(), any())).thenReturn(okResult);
+
+        ReflectionTestUtils.setField(targetEngine, "upbitOrderClient", mockClient);
+        ReflectionTestUtils.setField(targetEngine, "executionDriftTracker", mockTracker);
+        targetEngine.setNanoTimeSupplier(() -> {
+            throw new IllegalStateException("clock unavailable");
+        });
+
+        OrderEntity order = OrderEntity.builder()
+                .id(780L).coinPair("KRW-BTC").side("BUY").orderType("MARKET")
+                .quantity(new BigDecimal("10000")).clientOrderId("cid-780").build();
+
+        UpbitOrderClient.ExchangeResult result = ReflectionTestUtils.invokeMethod(
+                targetEngine, "submitToExchange", order);
+        assertThat(result).isSameAs(okResult);
+        verify(mockTracker, never()).recordOrderSubmitLatency(org.mockito.ArgumentMatchers.anyLong(), org.mockito.ArgumentMatchers.anyLong());
+    }
 }

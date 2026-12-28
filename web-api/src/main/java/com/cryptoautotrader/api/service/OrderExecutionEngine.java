@@ -2515,8 +2515,8 @@ public class OrderExecutionEngine {
         }
         // 🔴 **식별자를 함께 보낸다** (V84). 응답을 잃어도 이 값으로 조회할 수 있다 — UUID 는
         //    응답에만 오므로 응답 유실과 함께 사라진다.
-        // FD13 V104: 주문 생성 HTTP 왕복 지연(ms) 단조 시계 측정 (매매·예외 흐름 무변경)
-        long submitStartNanos = nanoTimeSupplier.getAsLong();
+        // FD13 V104: 주문 생성 HTTP 왕복 지연(ms) 단조 시계 측정 (시작·종료 모두 fail-open 격리, 매매·예외 흐름 무변경)
+        Long submitStartNanos = readNanoTimeSafe();
         UpbitOrderClient.ExchangeResult response = upbitOrderClient.createOrder(order.getCoinPair(), upbitSide, volume, price,
                 upbitOrderType, order.getClientOrderId());
         recordOrderSubmitLatencySafe(order.getId(), submitStartNanos);
@@ -2530,8 +2530,16 @@ public class OrderExecutionEngine {
         this.nanoTimeSupplier = supplier != null ? supplier : System::nanoTime;
     }
 
-    private void recordOrderSubmitLatencySafe(Long orderId, long startNanos) {
-        if (executionDriftTracker == null || orderId == null) {
+    private Long readNanoTimeSafe() {
+        try {
+            return nanoTimeSupplier.getAsLong();
+        } catch (RuntimeException ignored) {
+            return null;
+        }
+    }
+
+    private void recordOrderSubmitLatencySafe(Long orderId, Long startNanos) {
+        if (executionDriftTracker == null || orderId == null || startNanos == null) {
             return;
         }
         try {
