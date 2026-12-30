@@ -9,7 +9,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { Loader2, Play, Square, Plus, TrendingUp, TrendingDown, Activity, History, Bell } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { ALPHA6_H4_TREND_BADGE_LABEL, isAlpha6H4TrendSession, parsePaperSessionBadges } from '@/lib/paperSessionBadges';
+import { ALPHA6_H4_TREND_BADGE_LABEL, isAlpha6H4TrendSession, isFd14SelectorSession, parsePaperSessionBadges } from '@/lib/paperSessionBadges';
 import { isPaperExperimentSummaryCandidate, summarizePaperExperiment, type PaperExperimentMetrics } from '@/lib/paperExperimentSummary';
 import { getPaperStrategyAvailability, isSessionStrategy } from '@/lib/strategyAvailability';
 import { parseEntryFilter, parseMaxHoldHours, parseVolTarget, sessionCreationOptions, type EntryFilterInput, type VolTargetInput } from '@/lib/tradingFormOptions';
@@ -59,6 +59,7 @@ const STRATEGY_LABELS: Record<string, string> = {
     DAILY_SMA20: 'DAILY_SMA20 (일봉 20일 SMA · H1 전용)',
     HEIKIN_ASHI_STOCH: 'HEIKIN_ASHI_STOCH (하이키나시+200EMA+StochRSI)',
     H4_TREND_EXPANSION: 'H4_TREND_EXPANSION (H4 추세 확장 · Alpha #6 · H4 전용)',
+    SELECTOR_TREND_OR_CASH: 'SELECTOR_TREND_OR_CASH (FD14 국면 선택형 · TREND/CASH · H4 전용)',
 };
 
 export default function PaperTradingPage() {
@@ -682,6 +683,11 @@ function SessionCard({ session, badges, onStop, isStopping }: {
                     {isAlpha6H4TrendSession(session.strategyName) && (
                         <span className="rounded-full bg-sky-50 px-2 py-0.5 text-[11px] font-semibold text-sky-900 dark:bg-sky-950/50 dark:text-sky-200">
                             {ALPHA6_H4_TREND_BADGE_LABEL}
+                        </span>
+                    )}
+                    {isFd14SelectorSession(session.strategyName) && (
+                        <span className="rounded-full bg-violet-50 px-2 py-0.5 text-[11px] font-semibold text-violet-900 dark:bg-violet-950/50 dark:text-violet-200">
+                            FD14 · H4 전용
                         </span>
                     )}
                     {badges.entryFilterLabel ? (

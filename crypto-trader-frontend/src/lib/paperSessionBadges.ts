@@ -6,6 +6,11 @@ export function isAlpha6H4TrendSession(strategyName?: string | null): boolean {
   return strategyName?.trim().toUpperCase() === 'H4_TREND_EXPANSION';
 }
 
+/** FD14 Gate 2 국면 선택형(SELECTOR_TREND_OR_CASH) 전략 여부를 공백·대소문자 정규화 후 판별한다. */
+export function isFd14SelectorSession(strategyName?: string | null): boolean {
+  return strategyName?.trim().toUpperCase() === 'SELECTOR_TREND_OR_CASH';
+}
+
 function asRecord(value: unknown): Record<string, unknown> | undefined {
   if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
     return value as Record<string, unknown>;

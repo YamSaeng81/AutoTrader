@@ -11,6 +11,7 @@ import { isAxiosError } from 'axios';
 import { ConfirmStopDialog } from '@/components/AccessibleDialog';
 import { apiErrorMessage, requireApiSuccess } from '@/lib/apiFeedback';
 import { canStopPaperSession, isProtectedPaper } from '@/lib/paperSessionProtection.mjs';
+import { isFd14SelectorSession } from '@/lib/paperSessionBadges';
 import { stopUnprotectedPaperSession } from '@/hooks/usePaperTrading';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { paperTradingApi, logApi } from '@/lib/api';
@@ -360,14 +361,19 @@ export default function SessionDetailPage() {
                 subtitle={`세션 #${sessionId} · ${balance.timeframe || '-'} · ${balance.startedAt ? format(new Date(balance.startedAt), 'yyyy.MM.dd HH:mm') + ' 시작' : ''}`}
                 backHref="/paper-trading"
                 backLabel="모의투자 목록"
-                badge={<span className={cn(
+                badge={<><span className={cn(
                     'px-2 py-0.5 text-xs font-bold rounded-full',
                     isRunning
                         ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200'
                         : 'bg-[#f2f4f6] text-[#4e5968] dark:bg-[#20232d] dark:text-[#b0b8c5]'
                 )}>
                     {isRunning ? '● 실행 중' : '○ 종료'}
-                </span>}
+                </span>
+                {isFd14SelectorSession(balance.strategyName) && (
+                    <span className="ml-1.5 px-2 py-0.5 text-xs font-bold rounded-full bg-violet-50 text-violet-900 dark:bg-violet-950/50 dark:text-violet-200">
+                        FD14 Gate 2 · H4 전용
+                    </span>
+                )}</>}
                 actions={isRunning ? (
                     <button
                         onClick={() => { if (!stopMutation.isPending) setConfirmStop(true); }}

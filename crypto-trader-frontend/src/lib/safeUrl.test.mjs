@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { safeExternalUrl } from './safeUrl.ts';
-import { ALPHA6_H4_TREND_BADGE_LABEL, isAlpha6H4TrendSession } from './paperSessionBadges.ts';
+import { ALPHA6_H4_TREND_BADGE_LABEL, isAlpha6H4TrendSession, isFd14SelectorSession } from './paperSessionBadges.ts';
 
 test('safeExternalUrl은 정상 http 및 https 외부 링크만 정규화해 허용한다', () => {
     assert.equal(safeExternalUrl('https://www.notion.so/page-123'), 'https://www.notion.so/page-123');
@@ -44,4 +44,13 @@ test('safeExternalUrl은 javascript·data·vbscript·file 스킴과 제어문자
     assert.equal(safeExternalUrl(null), undefined);
     assert.equal(safeExternalUrl(undefined), undefined);
     assert.equal(safeExternalUrl('/relative/path'), undefined);
+});
+
+test('FD14 SELECTOR_TREND_OR_CASH 세션 판별은 공백·대소문자를 정규화한다', () => {
+    assert.equal(isFd14SelectorSession('SELECTOR_TREND_OR_CASH'), true);
+    assert.equal(isFd14SelectorSession('selector_trend_or_cash'), true);
+    assert.equal(isFd14SelectorSession('  Selector_Trend_Or_Cash\t'), true);
+    for (const name of ['H4_TREND_EXPANSION', 'SELECTOR_TREND_OR_CASH_X', '', '   ', null, undefined]) {
+        assert.equal(isFd14SelectorSession(name), false);
+    }
 });

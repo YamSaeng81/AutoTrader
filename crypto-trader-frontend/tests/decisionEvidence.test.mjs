@@ -72,6 +72,13 @@ test('NO_SAMPLES/표본 0 은 0 bps 대신 표본 없음, 지연 null 은 미계
   assert.equal(v.latency, '미계측');
 });
 
+test('FD13 avgLatencyMs 는 ms 단위로, null 은 미계측으로 표시', () => {
+  const base = { status: 'OK', sampleCount: 3, avgSlippageBps: 1.5, maxAbsSlippageBps: 4.25 };
+  assert.equal(driftView({ ...base, avgLatencyMs: 151.67 }).latency, '151.67 ms');
+  assert.equal(driftView({ ...base, avgLatencyMs: 0 }).latency, '0 ms');
+  assert.equal(driftView({ ...base, avgLatencyMs: null }).latency, '미계측');
+});
+
 test('설정 출처 4종 배지 라벨과 UNSET 은 0 이 아니라 — 로 표시', () => {
   assert.deepEqual(SETTING_SOURCE_LABEL, { SESSION_OVERRIDE: '세션 지정', GLOBAL_DB: '전역 DB', CODE_DEFAULT: '코드 기본값', UNSET: '미설정' });
   assert.equal(formatSettingValue(null, 'UNSET'), '—');
