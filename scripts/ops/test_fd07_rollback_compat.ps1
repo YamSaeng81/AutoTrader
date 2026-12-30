@@ -34,7 +34,7 @@ try {
     Assert-Fd07 (([regex]::Matches($sql, 'BEGIN TRANSACTION READ ONLY;')).Count -eq 1) 'Expected one read-only transaction'
     Assert-Fd07 (([regex]::Matches($sql, 'ROLLBACK;')).Count -eq 1) 'Expected one rollback'
     Assert-Fd07 ($sql.Contains('psql -X -q -A -t -v ON_ERROR_STOP=1')) 'psql must suppress command tags and ignore user startup files'
-    Assert-Fd07 ($sql.Contains(":'latest_version' <> '103'")) 'V103 schema gate missing'
+    Assert-Fd07 ($sql.Contains(":'latest_version' NOT IN ('103', '104')")) 'V103/V104 schema gate missing'
     $old8 = [regex]::Match($sql, "exit_reason_unknown_to_old8='.*?NOT IN \(([^)]+)\)").Groups[1].Value
     $v103 = [regex]::Match($sql, "exit_reason_unknown_to_v103='.*?NOT IN \(([^)]+)\)").Groups[1].Value
     Assert-Fd07 (($old8.Split(',')).Count -eq 8 -and -not $old8.Contains('ENTRY_REJECTED')) 'Old8 whitelist mismatch'

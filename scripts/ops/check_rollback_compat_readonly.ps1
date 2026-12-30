@@ -91,7 +91,7 @@ SELECT 'DECIDED|closing_without_decided_at=unknown' AS decided
 \endif
 SELECT :'decided' AS decided;
 SELECT CASE
- WHEN :'latest_version' <> '103' OR :failed_migrations <> 0 OR :v96 <> 1
+ WHEN :'latest_version' NOT IN ('103', '104') OR :failed_migrations <> 0 OR :v96 <> 1
    OR EXISTS (SELECT 1 FROM regexp_matches(:'gate', '(exit_reason_unknown_to_old8|exit_reason_unknown_to_v103)=([0-9]+)', 'g') m WHERE m[2]::bigint <> 0)
    OR :'decided' LIKE '%=unknown' THEN 'STOP_INCOMPATIBLE'
  WHEN EXISTS (SELECT 1 FROM regexp_matches(:'gate', '([a-z0-9_]+)=([0-9]+)', 'g') m

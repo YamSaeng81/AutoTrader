@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-    FD16 3차 — V103 격리 PostgreSQL/TimescaleDB 백업 복원 훈련 스크립트 (운영 접속 0회, 성과 미조회).
+    FD16 3차 — V104(V103 하위 호환) 격리 PostgreSQL/TimescaleDB 백업 복원 훈련 스크립트 (운영 접속 0회, 성과 미조회).
 
 .DESCRIPTION
     운영 서버 밖 PC에 보관한 평문 SQL gzip 백업 사본 1개를 포트 비노출(--network none) 임시
@@ -8,10 +8,10 @@
       1. 파일 SHA-256 해시 일치 · .NET GZipStream 압축 무결성 · 말미 "PostgreSQL database dump complete" 마커
       2. --network none 포트 비노출 일회용 컨테이너 기동(일회용 랜덤 비밀번호 미출력) · TimescaleDB 버전 일치
       3. trader 역할 생성 · timescaledb_pre_restore() · psql -v ON_ERROR_STOP=1 복원(오류 1건 즉시 중단) · timescaledb_post_restore()
-      4. V103 확장 스키마 검증 (단일 BEGIN TRANSACTION READ ONLY; ... ROLLBACK;):
+      4. V104 확장 스키마 검증 (단일 BEGIN TRANSACTION READ ONLY; ... ROLLBACK;):
          - 필수 테이블 14종 존재 (기존 5종 + 실거래/로그 5종 + V100~V103 4종)
-         - V96/V102/V103 핵심 컬럼 3종 존재 (exit_decided_at, order_id, status)
-         - Flyway 실패 마이그레이션 0건 및 최신 성공 버전 >= ExpectedMinFlywayVersion (기본 103)
+         - V96/V102/V103/V104 핵심 컬럼 존재 (exit_decided_at, order_id, status; V104 이상이면 latency_ms 포함 4종)
+         - Flyway 실패 마이그레이션 0건 및 최신 성공 버전 >= ExpectedMinFlywayVersion (기본 104, 구 백업은 103 지정 가능)
          - 보호 66세션(#522..587) id|coin_pair가 scripts/forward_aggregate/forward_config.json과 100% 일치
          - FD07 exit_reason 호환성 (public.position + paper_trading.position 미지값 0건)
          - 주요 테이블 행 수 · 전향 모의 3트랙(#607..637) · 실거래 세션 건수 요약 (금액·손익·수익률·잔액 열 0조회)
@@ -42,7 +42,7 @@ param(
     [string]$ExpectedTimescaleVersion,
 
     [Parameter(Mandatory = $false)]
-    [int]$ExpectedMinFlywayVersion = 103,
+    [int]$ExpectedMinFlywayVersion = 104,
 
     [Parameter(Mandatory = $false)]
     [string]$ForwardConfigPath = "",
@@ -318,7 +318,11 @@ if ($expected66Lines.Count -ne 66) {
     Fail-Drill "forward_config.json 세션 목록이 66개가 아닙니다: $($expected66Lines.Count)개"
 }
 
-Write-Host "=== FD16 V103 격리 PostgreSQL 백업 복원 훈련 ===" -ForegroundColor Cyan
+$schemaLabel = "V$ExpectedMinFlywayVersion"
+$requiredColCount = if ($ExpectedMinFlywayVersion -ge 104) { 4 } else { 3 }
+$v104ColRow = if ($ExpectedMinFlywayVersion -ge 104) { ",`n    ('public', 'execution_drift_log', 'latency_ms')" } else { "" }
+
+Write-Host "=== FD16 $schemaLabel 격리 PostgreSQL 백업 복원 훈련 ===" -ForegroundColor Cyan
 Write-Host "백업 사본      : $resolvedBackup"
 Write-Host "대상 이미지    : $Image (기대 TimescaleDB $ExpectedTimescaleVersion)"
 Write-Host "기대 Flyway    : >= V$ExpectedMinFlywayVersion"
@@ -362,7 +366,7 @@ SELECT 'COLS_MISSING|' || coalesce(string_agg(c, ','), '')
 FROM (VALUES
     ('paper_trading', 'position', 'exit_decided_at'),
     ('public', 'execution_drift_log', 'order_id'),
-    ('public', 'daily_health_snapshot', 'status')
+    ('public', 'daily_health_snapshot', 'status')__V104_COL_ROW__
 ) AS req(s, tbl, col)
 CROSS JOIN LATERAL (SELECT req.s || '.' || req.tbl || '.' || req.col AS c) fmt
 WHERE NOT EXISTS (
@@ -402,6 +406,7 @@ FROM paper_trading.virtual_balance
 WHERE id BETWEEN 522 AND 587;
 ROLLBACK;
 '@
+$verifySql = $verifySql.Replace('__V104_COL_ROW__', $v104ColRow)
 
 $executedAtKst = ([DateTimeOffset]::UtcNow.ToOffset([TimeSpan]::FromHours(9)).ToString("yyyy-MM-dd HH:mm:ss zzz"))
 
@@ -511,7 +516,7 @@ try {
     }
     $missingCols = $colsLine.Substring("COLS_MISSING|".Length).Trim()
     if ($missingCols -ne "") {
-        Fail-Drill "V96~V103 필수 컬럼 누락: $missingCols"
+        Fail-Drill "V96~$schemaLabel 필수 컬럼 누락: $missingCols"
     }
 
     if ($flywayLine -notmatch '^FLYWAY\|latest=([^|]+)\|failed=([0-9]+)$') {
@@ -548,7 +553,7 @@ try {
         $countsMap[$Matches[1]] = [long]$Matches[2]
     }
 
-    Write-Host "[OK] V103 필수 테이블 14종 및 핵심 컬럼 3종 존재" -ForegroundColor Green
+    Write-Host "[OK] $schemaLabel 필수 테이블 14종 및 핵심 컬럼 ${requiredColCount}종 존재" -ForegroundColor Green
     Write-Host "[OK] Flyway 최신 V$latestMig (실패 0건) · FD07 exit_reason 미지값 0건" -ForegroundColor Green
     Write-Host "[OK] 보호 66세션 식별자(#522..587 id|coin_pair) 66/66 일치" -ForegroundColor Green
     Write-Host "=== 주요 테이블 행 수 (성과·금액 열 미조회) ==="

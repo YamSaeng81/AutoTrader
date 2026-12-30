@@ -146,8 +146,8 @@ exit /b 0
     $cfg = Get-Content -LiteralPath $forwardConfig -Raw -Encoding UTF8 | ConvertFrom-Json
     $exp66 = @($cfg.sessions | Sort-Object { [long]$_.id } | ForEach-Object { "$($_.id)|$($_.coin)" })
     Assert-Fd16 ($exp66.Count -eq 66) 'A5 forward_config.json 66세션 기준 로드'
-    function New-VerifyText([string]$Tables = '', [string]$Flyway = '103', [int]$Unknown = 0, [string[]]$Prot = $exp66) {
-        @("TABLES_MISSING|$Tables", 'COLS_MISSING|', "FLYWAY|latest=$Flyway|failed=0", "EXIT_REASON|unknown_v103=$Unknown",
+    function New-VerifyText([string]$Tables = '', [string]$Cols = '', [string]$Flyway = '104', [int]$Unknown = 0, [string[]]$Prot = $exp66) {
+        @("TABLES_MISSING|$Tables", "COLS_MISSING|$Cols", "FLYWAY|latest=$Flyway|failed=0", "EXIT_REASON|unknown_v103=$Unknown",
           'COUNTS|vb66=66|pos66=120|ord66=240|vb_all=140|fwd31=31|mdc=5000|live_sessions=3|dynamic_sessions=2|equity_snaps=10|ledger_events=4|drift_logs=7|health_snaps=5',
           ('PROT66|' + ($Prot -join ','))) -join "`n"
     }
@@ -164,7 +164,7 @@ exit /b 0
     $env:CAT_OPS_TEST_MODE = '1'
     Assert-Fd16 ((Get-Command docker).Source -like "$bin*") 'A5 PATH 첫 docker = 가짜 docker.cmd'
 
-    # 정상 V103 전체 복원
+    # 정상 V104 전체 복원 (기본값 104: 14테이블·4컬럼 포함 latency_ms)
     Set-FakeScenario
     $fullReport = Join-Path $work 'full.json'
     $raw = @(& $drill -BackupFile $good -ExpectedSha256 $goodSha -Image $img -ExpectedTimescaleVersion $ver -TestMode -ReportPath $fullReport 6>&1)
@@ -172,8 +172,8 @@ exit /b 0
     $hostText = ($raw | ForEach-Object { "$_" }) -join "`n"
     $calls = Get-Calls
     Assert-Fd16 ($res.passed -and -not $res.dryRun -and $res.timescaleVersion -eq $ver -and $res.postgresVersion -eq '15.10') 'A5 정상 복원 통과 (TimescaleDB 일치)'
-    Assert-Fd16 ($hostText -like '*필수 테이블 14종 및 핵심 컬럼 3종*') 'A5 14테이블·3컬럼 확인'
-    Assert-Fd16 ($res.flywayLatestVersion -eq '103' -and $res.flywayFailedMigrations -eq 0) 'A5 Flyway 103 / failed=0'
+    Assert-Fd16 ($hostText -like '*V104 필수 테이블 14종 및 핵심 컬럼 4종*') 'A5 14테이블·4컬럼(V104 latency_ms 포함) 확인'
+    Assert-Fd16 ($res.flywayLatestVersion -eq '104' -and $res.flywayFailedMigrations -eq 0) 'A5 Flyway 104 / failed=0'
     Assert-Fd16 ($res.protected66Verified -and $hostText -like '*66/66 일치*') 'A5 66세션 forward_config.json 일치'
     Assert-Fd16 ($res.unknownExitReasonsV103 -eq 0) 'A5 exit_reason unknown=0'
     Assert-Fd16 ($res.rowCounts.Count -eq 12 -and $res.rowCounts['vb66'] -eq 66 -and $res.rowCounts['fwd31'] -eq 31) 'A5 행수 집계 12항목'
@@ -184,15 +184,28 @@ exit /b 0
     $pw = [regex]::Match($calls, 'POSTGRES_PASSWORD=([0-9a-f]+)').Groups[1].Value
     Assert-Fd16 ($pw.Length -eq 48 -and -not $hostText.Contains($pw) -and -not ([IO.File]::ReadAllText($fullReport)).Contains($pw)) 'A5 임시 비밀번호 출력/리포트 미노출'
 
-    # 실패 경로 6종
+    # 구 V103 백업 하위 호환 (-ExpectedMinFlywayVersion 103 지정 시 3컬럼·Flyway 103 통과)
+    Set-FakeScenario -Verify (New-VerifyText -Flyway '103')
+    $raw103 = @(& $drill -BackupFile $good -ExpectedSha256 $goodSha -Image $img -ExpectedTimescaleVersion $ver -ExpectedMinFlywayVersion 103 -TestMode 6>&1)
+    $res103 = $raw103 | Where-Object { $_ -is [pscustomobject] -and $_.PSObject.Properties['passed'] } | Select-Object -Last 1
+    $host103 = ($raw103 | ForEach-Object { "$_" }) -join "`n"
+    Assert-Fd16 ($res103.passed -and $res103.flywayLatestVersion -eq '103' -and $host103 -like '*V103 필수 테이블 14종 및 핵심 컬럼 3종*') 'A5b 구 V103 백업 하위 호환 통과'
+
+    # DryRun SQL 에 V104 latency_ms 포함 여부 (기본 104 vs 103)
+    $dry104 = (& $drill -BackupFile $good -ExpectedSha256 $goodSha -Image $img -ExpectedTimescaleVersion $ver -DryRun -TestMode 6>$null)
+    $dry103 = (& $drill -BackupFile $good -ExpectedSha256 $goodSha -Image $img -ExpectedTimescaleVersion $ver -ExpectedMinFlywayVersion 103 -DryRun -TestMode 6>$null)
+    Assert-Fd16 ($dry104.verifySql.Contains('latency_ms') -and -not $dry103.verifySql.Contains('latency_ms')) 'A5c DryRun SQL V104/V103 컬럼 분기'
+
+    # 실패 경로 7종
     $prot65 = @($exp66 | Select-Object -First 65)
     $cases = @(
         @{ Name = 'TimescaleDB 버전 불일치'; Tsdb = '2.16.1'; Verify = (New-VerifyText); Err = $null; Expect = '*TimescaleDB 버전 불일치*' },
         @{ Name = '복원 ERROR:'; Tsdb = '2.17.2'; Verify = (New-VerifyText); Err = 'ERROR:  relation "public.position" already exists'; Expect = '*복원 실패*ERROR:*' },
         @{ Name = '필수 테이블 누락'; Tsdb = '2.17.2'; Verify = (New-VerifyText -Tables 'public.daily_health_snapshot'); Err = $null; Expect = '*필수 테이블 누락*' },
+        @{ Name = 'V104 latency_ms 컬럼 누락'; Tsdb = '2.17.2'; Verify = (New-VerifyText -Cols 'public.execution_drift_log.latency_ms'); Err = $null; Expect = '*필수 컬럼 누락*latency_ms*' },
         @{ Name = '66세션 불일치'; Tsdb = '2.17.2'; Verify = (New-VerifyText -Prot $prot65); Err = $null; Expect = '*66세션*불일치*' },
         @{ Name = 'FD07 exit_reason unknown=1'; Tsdb = '2.17.2'; Verify = (New-VerifyText -Unknown 1); Err = $null; Expect = '*exit_reason 감지*' },
-        @{ Name = 'Flyway 102 미달'; Tsdb = '2.17.2'; Verify = (New-VerifyText -Flyway '102'); Err = $null; Expect = '*Flyway 최신 버전 미달*' }
+        @{ Name = 'Flyway 103 미달(V104 기본 기준)'; Tsdb = '2.17.2'; Verify = (New-VerifyText -Flyway '103'); Err = $null; Expect = '*Flyway 최신 버전 미달*' }
     )
     foreach ($c in $cases) {
         Set-FakeScenario -Tsdb $c.Tsdb -Verify $c.Verify -RestoreErr $c.Err

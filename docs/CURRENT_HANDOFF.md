@@ -1,5 +1,10 @@
 # 현재 인계
 
+**12-30 12:41 KST `5bd392e7` 배포 48시간 안착 점검 ALL GREEN (`verify_prod_health_readonly.ps1 -Hours 48`, 사용자 실행·읽기 전용):**
+- `HEAD=5bd392e7`, `COMPOSE_SHA=0c098dbe…c5c8`, `Backend UP`, **Flyway `V104`(`execution drift latency`, `t`)** 정상 적용.
+- 실거래 `LIVE #217`(20,200원) · `DYNAMIC #96`(10,067.54원) `RUNNING`, 열린/청산중 포지션·미결 주문·정산 대기 전부 `0` (`#96` `12-30 02:05` `CLOSED 0원`은 50,000원 한도 정상 차단).
+- 전향 3트랙(`9+9+9+4=31`)·기타(`13`)·보호 66세션(`63R/3S`, 성과 비열람 유지) 총 `paper_running=107` 무손실. FD05 `12-29/12-30 08:30` `OK`, `BRIEFING_DAILY` 6/6·`EXCHANGE_OUTAGE_HOLD_RELEASED` 2/2 성공, 백업 8개(`172M`)·디스크 `53%`.
+
 **12-28 08:09~14:31 KST 12월 최종 평가 PASS (`READY_FOR_JAN_REVIEW`) · 1월 전환 패키지 & Phase 1~3 운영 배포 완료 (`2aad85db → 6bd5d87e → 15530c86 → 6085b83b → 5bd392e7`, 사용자 실행·수용, Flyway `V104` · `paper_running=107`):**
 - **12월 최종 평가 ([원문](evidence/december-evaluation-20261228/report-20261228.txt) · [자동 판정](evidence/december-evaluation-20261228/decision-20261228.md)):**
   - 안전 게이트 전원 PASS: 실거래 미결·정산대기 `0`, FD02 원장 체인 오차 `0.0000`, FD03 자산곡선 미판정 `0`(`#217` 14,240건·`#96` 13,887건), FD05 12월 자동 27건+수동 8건 전원 OK, 보호 66세션 `63R/3S`(66/66 생존 · **사전등록 규율에 따라 3팔 200거래 또는 2027-04-01까지 성과 비열람 유지**).
