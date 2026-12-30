@@ -429,7 +429,7 @@ if ($DryRun) {
         $saved = Save-OpsReportUtf8 -Path $ReportPath -Text ($dryResult | ConvertTo-Json -Depth 5)
         Write-Host "[INFO] DryRun 리포트 저장 완료: $saved" -ForegroundColor Gray
     }
-    Write-Host "[OK] FD16 V103 격리 복원 훈련 DryRun 통과 (Docker 호출 0회)" -ForegroundColor Green
+    Write-Host "[OK] FD16 $schemaLabel 격리 복원 훈련 DryRun 통과 (Docker 호출 0회)" -ForegroundColor Green
     return [pscustomobject]$dryResult
 }
 
@@ -584,7 +584,7 @@ try {
         Write-Host "[INFO] 복원 훈련 리포트 저장 완료: $saved" -ForegroundColor Gray
     }
 
-    Write-Host "[OK] FD16 V103 격리 복원 훈련 성공 (해시·압축·복원·스키마14종·66세션·FD07·행수, 성과 계산 없음)" -ForegroundColor Green
+    Write-Host "[OK] FD16 $schemaLabel 격리 복원 훈련 성공 (해시·압축·복원·스키마14종·66세션·FD07·행수, 성과 계산 없음)" -ForegroundColor Green
     return [pscustomobject]$summary
 } finally {
     $tmpPw = $null
